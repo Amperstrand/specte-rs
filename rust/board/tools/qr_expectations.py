@@ -20,10 +20,12 @@ checkout of the port, from the requirements of the legacy:
     uv pip install --python ~/specte-virt/venv-qr-embit/bin/python -r <legacy tree>/requirements.txt
 
 For every kind of moment the file says where the payload comes from: the line of the legacy that
-decides it, and the call of `embit` that derives the keys. Nothing is taken from the Rust under
-test, and nothing from `journey.py`: the words of the public vectors come in the request, and
-the first derivation is held against the vectors of BIP-84 before any expectation is written
-(`SELF_CHECK`), so a wrong tree of embit stops the file here.
+decides it, and the call of `embit` that derives the keys. Nothing here is computed by the port,
+and nothing here is taken from `journey.py`. What comes in the request is the words: those of the
+public vectors (which `qr_evidence.py` holds from the constants of `journey.py`, and which the
+first derivation is held to, `SELF_CHECK`), and those of a key a device made, which were read
+from its panel and settled by the checksum of BIP-39 and by the fingerprint that device answers.
+A wrong tree of embit stops the file before any expectation is written.
 """
 
 from __future__ import annotations
@@ -108,8 +110,8 @@ def expect(keys: Keys, spec: dict, words: dict) -> dict:
     if kind == "xpub":
         forms = keys.xpub_forms(words[spec["words"]], spec["path"])
         return {"kind": kind, **forms, "payload": forms["both switches on"],
-                "from": "src/apps/xpubs/screens.py:17-27 (`XPubScreen`: the SLIP-132 key when the path has one, "
-                        "with the origin before it; both switches are on at :34 and :40) and src/apps/xpubs/xpubs.py "
+                "from": "src/apps/xpubs/screens.py:8-27 (`XPubScreen`: the SLIP-132 key when the path has one, "
+                        "with the origin before it; both switches are on at :35 and :43) and src/apps/xpubs/xpubs.py "
                         "(`show_xpub`: `detect_version`, then `[%s%s]` of the fingerprint and the path): embit "
                         "bip32.HDKey.from_seed(bip39.mnemonic_to_seed(words)).derive(path).to_public().to_base58(version)"}
     if kind == "address":
@@ -132,27 +134,27 @@ def expect(keys: Keys, spec: dict, words: dict) -> dict:
         form = spec["form"]
         if form == "plain":  # src/keystore/ram.py:393-394
             return {"kind": kind, "payload": phrase, "bytes": len(phrase),
-                    "from": "src/keystore/ram.py:393-394 (`qr_msg = self.mnemonic`): the words themselves"}
+                    "from": "src/keystore/ram.py:393-395 (`qr_msg = self.mnemonic`): the words themselves"}
         if form == "seedqr":  # src/keystore/ram.py:388-390: the index of every word in four digits
             payload = "".join(("000" + str(keys.bip39.WORDLIST.index(word)))[-4:] for word in phrase.split())
             return {"kind": kind, "payload": payload, "bytes": len(payload),
-                    "from": "src/keystore/ram.py:388-390 (the number of every word in the wordlist, four digits each): embit bip39.WORDLIST"}
+                    "from": "src/keystore/ram.py:387-389 (the number of every word in the wordlist, four digits each): embit bip39.WORDLIST"}
         raw = keys.bip39.mnemonic_to_bytes(phrase)  # src/keystore/ram.py:391-392: the entropy itself
         return {"kind": kind, "payload": None, "hex": raw.hex(), "bytes": len(raw),
-                "from": "src/keystore/ram.py:391-392 (`bip39.mnemonic_to_bytes`): embit's; the bytes are not text"}
+                "from": "src/keystore/ram.py:390-392 (`bip39.mnemonic_to_bytes`): embit's; the bytes are not text"}
     if kind == "bip85_mnemonic":
         return {"kind": kind, "payload": keys.bip85.derive_mnemonic(keys.root(words["test12"]), num_words=spec["words"], index=spec["index"]),
                 "from": "src/apps/bip85.py:106-116 (`bip85.derive_mnemonic`, then `QRAlert(title, message=mnemonic)`): embit bip85"}
     if kind == "bip85_wif":
         return {"kind": kind, "payload": str(keys.bip85.derive_wif(keys.root(words["test12"]), index=spec["index"])),
-                "from": "src/apps/bip85.py:142-144,170 (`str(bip85.derive_wif(root, index))`): embit bip85"}
+                "from": "src/apps/bip85.py:144-147,172-174 (`str(bip85.derive_wif(root, index))`): embit bip85"}
     if kind == "bip85_xprv":
         return {"kind": kind, "payload": str(keys.bip85.derive_xprv(keys.root(words["test12"]), index=spec["index"])),
-                "from": "src/apps/bip85.py:145-147,170 (`str(bip85.derive_xprv(root, index))`): embit bip85"}
+                "from": "src/apps/bip85.py:148-151,172-174 (`str(bip85.derive_xprv(root, index))`): embit bip85"}
     if kind == "bip85_entropy":
         raw = keys.bip85.derive_hex(keys.root(words["test12"]), num_bytes=spec["bytes"], index=spec["index"])
         return {"kind": kind, "payload": hexlify(raw).decode(),
-                "from": "src/apps/bip85.py:148-168 (`hexlify(bip85.derive_hex(root, num_bytes, index))`): embit bip85"}
+                "from": "src/apps/bip85.py:152-174 (`hexlify(bip85.derive_hex(root, num_bytes, index))`): embit bip85"}
     if kind == "signed_psbt":
         return {"kind": kind, "payload": None,
                 "from": "the signed PSBT the device answers (src/hosts/sd.py:114-142 `send_data`, src/hosts/qr.py:1071 "
@@ -177,12 +179,21 @@ def main() -> int:
         spec = dict(m["expect"])
         if m["name"] == "xpub.generated":
             # a key the device made: the words differ on the two sides, so the expectation of each
-            # is made from the words its own panel showed (`payload` is the port's)
-            port = expect(keys, {**spec, "words": "port:generated"}, words)
-            oracle = expect(keys, {**spec, "words": "oracle:generated"}, words)
-            out["moments"][m["name"]] = {
-                **port, "oracle_payload": oracle["payload"],
-                "oracle_forms": {key: oracle[key] for key in ("fingerprint", "xpub", "slip132", "origin")}}
+            # is made from the words its own panel showed (`payload` is the port's). Where they
+            # could not be read, that side has none, and the line says why
+            out["moments"][m["name"]] = {"kind": "xpub", "payload": None, "oracle_payload": None}
+            for side in ("port", "oracle"):
+                phrase = words.get(f"{side}:generated")
+                if not phrase:
+                    out["moments"][m["name"]].update({f"{side}_why": f"the words were not read from the panel of the {side}"})
+                    continue
+                expectation_ = expect(keys, {**spec, "words": f"{side}:generated"}, words)
+                wanted = {f"{side}_payload": expectation_["payload"]}
+                if side == "port":
+                    wanted.update(expectation_)
+                else:
+                    wanted.update({"oracle_forms": {key: expectation_[key] for key in ("fingerprint", "xpub", "slip132", "origin")}})
+                out["moments"][m["name"]].update(wanted)
         else:
             out["moments"][m["name"]] = expect(keys, spec, words)
     json.dump(out, indent=1, ensure_ascii=False, fp=sys.stdout)

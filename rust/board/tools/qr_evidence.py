@@ -20,7 +20,10 @@ directory, one JSON file per step and one PNG per moment and per side:
   It runs in a network namespace of its own, because the simulator's ports belong to other
   projects on a shared host: `--netns` names the command that makes the namespace.
 - `expect`: what each payload must be, made by `qr_expectations.py` in a Python of its own, with
-  the legacy's `embit` and nothing of the port.
+  the legacy's `embit`: nothing of the port computes it, and nothing of what the port computes is
+  in it. Two things come from the sides: the words of the public vectors, which are the constants
+  of `journey.py`, and the words of a key a device made, read from its panel and settled by the
+  checksum of BIP-39 and by the fingerprint that device answers.
 - `table`: the three joined, one line per moment with its verdict on each side.
 
 The decoders are `zbarimg` (zbar) and `zxing-cpp` (its Python package `zxingcpp`). Neither is
@@ -28,10 +31,11 @@ the port's: the port encodes its codes itself (`mod qr` of `rust/model/src/lib.r
 read here was read by something that does not know how it was made.
 
 The verdicts: `equal` (the code says what the expectation says), `different` (both are kept side
-by side), `no code` (the screen shows no code where one was expected), `parts` (a code in
-several frames, of which every frame was read but the whole was not put together here), `not
-reached` (the steps did not get to the screen), `no expectation`. A line also says whether the
-two decoders agree.
+by side), `no code` (the screen shows no code where one was expected), `not decoded` (a UR, or a
+code in several frames of which every frame was read but the whole was not put together here),
+`not reachable` (a note says the side cannot get there: no card, another network), `not reached`
+(the steps were tried and did not get to the screen), `no expectation`. A line also says whether
+the two decoders agree.
 
 Needs what `journey.py` needs (Pillow, `zbarimg`, `tesseract`, `bitcoind` for the moments with a
 transaction), `zxing-cpp`, and for the oracle the harness, the legacy tree with its built
@@ -117,6 +121,7 @@ XPUBS = [
 BIP85 = [
     ("bip85.mnemonic12", "12-word mnemonic", [("click", "Show QR code")], "qr_alert", {"kind": "bip85_mnemonic", "words": 12}),
     ("bip85.mnemonic24", "24-word mnemonic", [("click", "Show QR code")], "qr_alert", {"kind": "bip85_mnemonic", "words": 24}),
+    ("bip85.mnemonic18", "18-word mnemonic", [("click", "Show QR code")], "qr_alert", {"kind": "bip85_mnemonic", "words": 18}),
     ("bip85.wif", "WIF key (single private key)", [], "qr_with_sd", {"kind": "bip85_wif"}),
     ("bip85.xprv", "Master private key (xprv)", [], "qr_with_sd", {"kind": "bip85_xprv"}),
     ("bip85.entropy32", "Raw entropy (16-64 bytes)", [], "qr_with_sd", {"kind": "bip85_entropy", "bytes": 32}),
@@ -124,10 +129,10 @@ BIP85 = [
 MNEMONIC_FORMATS = [("plain", "Plaintext"), ("seedqr", "SeedQR (digits)"), ("compact", "Compact SeedQR (binary)")]
 
 # why a side cannot reach a moment
-NO_CARD = ("not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching "
+NO_CARD = ("not reachable on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching "
            "files found on the SD card` (the card is #172, the lane `storage`)")
-LIQUID_ONLY = "not reached on regtest: the button is on the Liquid networks only (src/apps/blindingkeys/app.py:26-28)"
-NO_CONSOLE_ALERT = ("not reached from the console: the USB host answers with the signed PSBT itself and shows no "
+LIQUID_ONLY = "not reachable on regtest: the button is on the Liquid networks only (src/apps/blindingkeys/app.py:26-29)"
+NO_CONSOLE_ALERT = ("not reachable from the console: the USB host answers with the signed PSBT itself and shows no "
                     "alert (src/hosts/usb.py:87-91). The legacy shows it as a code from its card host and its camera "
                     "host (`send_data`): the three moments `sd.psbt.*`")
 
@@ -198,6 +203,10 @@ def moments() -> list[dict]:
                 "steps": recovered(WORDS24) + TO_MNEMONIC_QR + [("click", "Plaintext")],
                 "expect": {"kind": "mnemonic", "form": "plain", "words": "words24"},
                 "what": "Settings > Show recovery phrase > Show as QR code > Plaintext (24 words)"})
+    out.append({"name": "mnemonic24.seedqr", "screen": "qr_alert", "journey": None,
+                "steps": recovered(WORDS24) + TO_MNEMONIC_QR + [("click", "SeedQR (digits)")],
+                "expect": {"kind": "mnemonic", "form": "seedqr", "words": "words24"},
+                "what": "Settings > Show recovery phrase > Show as QR code > SeedQR (digits) (24 words)"})
     out.append({"name": "mnemonic24.compact", "screen": "qr_alert", "journey": None,
                 "steps": recovered(WORDS24) + TO_MNEMONIC_QR + [("click", "Compact SeedQR (binary)")],
                 "expect": {"kind": "mnemonic", "form": "compact", "words": "words24"},
@@ -240,8 +249,10 @@ def read_zbar(path: Path) -> dict:
     as they are, with no name of the symbol before them and no charset converted."""
     done = subprocess.run(["zbarimg", "--raw", "-q", str(path)], capture_output=True, timeout=60)
     lines = [line for line in done.stdout.split(b"\n") if line.strip()]
+    # zbarimg writes one symbol a line: a payload with a newline in it would be cut in two
+    error = done.stderr.decode("utf-8", "replace").strip() if done.returncode not in (0, 1) else None
     return {"decoder": "zbarimg", "version": zbar_version(), "found": [
-        {"text": line.decode("utf-8", "replace"), "hex": line.hex()} for line in lines], "error": None}
+        {"text": line.decode("utf-8", "replace"), "hex": line.hex()} for line in lines], "error": error}
 
 
 def zbar_version() -> str | None:
@@ -500,7 +511,8 @@ class Core:
 
 def sign_on_port(device: journey.Device, psbt: str) -> dict:
     """`sign` of journey.py, keeping what the console named on the way: every screen between the
-    request and its answer. Said: the signed PSBT too, for Core to judge."""
+    request and its answer. Said: the signed PSBT the console answered (`answer`), for Core to
+    judge and for the codes of that side to be held against."""
     events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt}), 120.0)
     screens = [brief(event) for event in events if event.get("event") == "screen"]
     taps = 0
@@ -513,7 +525,7 @@ def sign_on_port(device: journey.Device, psbt: str) -> dict:
     signed = [event for event in events if event.get("event") == "host"][-1]["result"]
     return {"request_bytes": len(psbt), "taps": taps, "screens": screens,
             "screens_of_a_qr_template": [screen["title"] for screen in screens if screen["template"] in QR_TEMPLATES],
-            "answer_bytes": len(signed), "signed": signed}
+            "answer_bytes": len(signed), "answer": signed}
 
 
 def moved(picture: Path, target: Path) -> Path:
@@ -527,30 +539,64 @@ def moved(picture: Path, target: Path) -> Path:
 
 def opened() -> tuple[journey.Device, journey.LoopbackPort]:
     """The port's device as it comes from a reset: the loopback started with the real wallet, its
-    boot report and first screen read (`wait_for_boot`, as `Device.fresh` reads them)."""
+    boot report and first screen read (`wait_for_boot`, as `Device.fresh` reads them). Its log of
+    the console goes to a directory of its own, gone with the moment."""
     port = journey.LoopbackPort("regtest", more=["--wallet=real"])
     with contextlib.redirect_stdout(io.StringIO()):
         booted = wait_for_boot(port, 120.0)
     if not booted:
         port.close()
         raise journey.JourneyError("the loopback did not come up in 120 s")
-    log_dir = Path(tempfile.mkdtemp(prefix="specte-qr-log-"))
-    return journey.Device(port, log_dir, lambda: journey.LoopbackPort("regtest", more=["--wallet=real"])), port
+    return journey.Device(port, Path(tempfile.mkdtemp(prefix="specte-qr-log-"))), port
+
+
+def settle(line: dict, slot: str, picture: Path, out: Path, fingerprint: str) -> None:
+    """The words a panel showed, read from its picture (`words_on`) and kept under `slot`. A
+    reading that cannot be settled is written down under `words_unsettled`: the moment was
+    reached, and its code has no expectation then."""
+    try:
+        line.setdefault("found", {})[slot] = words_of(words_on(picture, out, fingerprint))
+    except (journey.JourneyError, AssertionError, OSError, ValueError, subprocess.SubprocessError) as error:
+        line["words_unsettled"] = f"{type(error).__name__}: {error}"
+
+
+def against_signed(line: dict, signed: str | None, core: dict | None) -> dict:
+    """What the codes of a moment say against the signed PSBT of that side: the one the port
+    answered over the console, or the one the legacy wrote back to the card. The text format
+    (`Base64QREncoder` of the legacy) is base64, whole where it fits in one code or in parts that
+    name themselves `p<i>of<n> `: it is compared byte for byte where every part was read. A UR is
+    not put together here."""
+    frames = frames_of(line)
+    if not frames:
+        return {"format": None, "compared": False, "why": "nothing was read"}
+    if frames[0]["text"].startswith("UR:"):
+        return {"format": "UR", "frames": len(frames), "compared": False, "why": "a UR is not put together here"}
+    rejoined = line.get("rejoined") or {}
+    said = (rejoined.get("joined") or frames[0]["text"]).strip()
+    whole = bool(rejoined.get("joined")) or not rejoined
+    written = (signed or "").strip()
+    try:  # the legacy's card holds the PSBT as the request gave it: base64, or binary
+        same = said == written or base64.b64decode(said, validate=True) == written.encode("latin1")
+    except (ValueError, binascii.Error):
+        same = False
+    return {"format": "text", "frames": len(frames), "parts": rejoined.get("parts", 1), "every_part_read": whole,
+            "compared": whole and written != "", "same_bytes": whole and same,
+            "core_finalizes": (core or {}).get("complete")}
 
 
 class Port:
     """The port on its loopback, with the real wallet: a fresh device per moment."""
 
-    def __init__(self, out: Path, workdir: Path):
-        self.out, self.workdir = out, workdir
+    def __init__(self, out: Path):
+        self.out = out
 
     def moment(self, m: dict) -> dict:
         line = {"moment": m["name"], "side": "port", "reached": False}
         steps = steps_of(m, "port")
         if steps is None:
-            return {**line, "why": m.get("port") or "no steps for the port"}
+            return {**line, "attempted": False, "why": m.get("port") or "no steps for the port"}
         device, port = opened()
-        core, found = None, {}
+        core = None
         pictures: dict[str, Path] = {}
         try:
             line["identity"] = device.control("!identity")
@@ -560,16 +606,23 @@ class Port:
                 elif step[0] == "sign":
                     core = Core(shutil.which("bitcoind"))
                     line["sign"] = sign_on_port(device, core.transaction())
-                    line["core"] = core.judge(line["sign"].pop("signed"))
                 else:
                     device.command(line_of(step))
             line.update(self.capture(device, m))
+            line.update(reached=True, steps=told(steps), found={})
             # the words are read once the device is at the screen of the moment: the fingerprint
-            # that settles the reading is asked of it then (the legacy answers over USB from its
-            # main menu on)
-            found = {slot: words_of(words_on(picture, self.out / f"port-{m['name']}-words-parted.png", device.host("fingerprint")))
-                     for slot, picture in pictures.items()}
-            line.update(reached=True, found=found, steps=told(steps))
+            # that settles the reading is asked of it then
+            for slot, picture in pictures.items():
+                line["words_pictures"] = sorted(path.name for path in pictures.values())
+                try:
+                    fingerprint = device.host("fingerprint")
+                except journey.JourneyError as error:
+                    line["words_unsettled"] = f"{type(error).__name__}: {error}"
+                    continue
+                settle(line, slot, picture, self.out / f"port-{m['name']}-words-parted.png", fingerprint)
+            if "sign" in line:
+                line["core"] = core.judge(line["sign"]["answer"])
+                line["against"] = against_signed(line, line["sign"]["answer"], line["core"])
         except (journey.JourneyError, AssertionError, OSError, ValueError, KeyError, subprocess.SubprocessError,
                 SystemExit) as error:
             line["why"] = f"{type(error).__name__}: {error}"
@@ -601,7 +654,9 @@ class Port:
         decoded = decode(image, target)
         out = {"screen": screen, "png": png_of(target), "template_has_qr_row": screen["template"] in QR_TEMPLATES,
                "decoded": decoded, "geometry": measure(image, box, decoded)}
-        if box is not None:
+        # the card of the row, cropped as the template gives its box, is read too where a card is
+        # drawn: where none is, the crop would be a picture of the background
+        if box is not None and out["geometry"]["card"]:
             crop = self.out / f"port-{m['name']}-card.png"
             image.crop(box).save(crop)
             out.update(crop=png_of(crop), crop_decoded=decode(Image.open(crop).convert("RGB"), crop))
@@ -609,24 +664,29 @@ class Port:
 
 
 class Oracle:
-    """The legacy firmware in its simulator, through the harness: a fresh simulator per moment."""
+    """The legacy firmware in its simulator, through the harness: a fresh simulator per moment.
+    The logs of the simulators go to a directory of its own until `close`."""
 
-    def __init__(self, out: Path, workdir: Path, legacy_root: Path, bitcoind: str | None):
-        self.out, self.workdir, self.legacy_root, self.bitcoind = out, workdir, legacy_root, bitcoind
+    def __init__(self, out: Path, legacy_root: Path, bitcoind: str | None):
+        self.out, self.legacy_root, self.bitcoind = out, legacy_root, bitcoind
+        self.workdir = Path(tempfile.mkdtemp(prefix="specte-qr-oracle-"))
         sys.path.insert(0, str(ROOT / "python"))
         from specter_harness.device import DeviceSession  # noqa: PLC0415
 
         self.session_class = DeviceSession
 
+    def close(self) -> None:
+        shutil.rmtree(self.workdir, ignore_errors=True)
+
     def moment(self, m: dict) -> dict:
         line = {"moment": m["name"], "side": "oracle", "reached": False}
         steps = steps_of(m, "oracle")
         if steps is None:
-            return {**line, "why": m.get("oracle") or "no steps for the oracle"}
+            return {**line, "attempted": False, "why": m.get("oracle") or "no steps for the oracle"}
         log = self.workdir / f"sim-{m['name']}.log"
         session = self.session_class(target="legacy_sim", legacy_root=self.legacy_root, network="regtest", fresh=True,
                                      screenshots=True, log_path=log, artifacts=str(self.workdir / "artifacts"))
-        core, found = None, {}
+        core = None
         pictures: dict[str, Path] = {}
         try:
             line["identity"] = {key: session._backend.identity_info[key] for key in ("code", "application", "tree", "sd")}
@@ -641,14 +701,21 @@ class Oracle:
                 else:
                     harness_step(session, step)
             line.update(self.capture(session, m, m.get("frames", 1), m.get("every", 0.0)))
+            line.update(reached=True, steps=told(steps), found={})
+            if pictures:
+                line["words_pictures"] = sorted(path.name for path in pictures.values())
+            # the fingerprint that settles the reading is asked over USB, which the legacy opens
+            # from its main menu on
+            for slot, picture in pictures.items():
+                try:
+                    fingerprint = session.host_query("fingerprint").decode().strip()
+                except (AssertionError, OSError, TimeoutError) as error:
+                    line["words_unsettled"] = f"{type(error).__name__}: {error}"
+                    continue
+                settle(line, slot, picture, self.out / f"oracle-{m['name']}-words-parted.png", fingerprint)
             if core is not None:
                 line["card"] = self.judge_card(core, session)
-                line["against_card"] = self.against_card(line, line["card"])
-                line["card"]["bytes"] = len(line["card"].pop("text") or "")
-            found = {slot: words_of(words_on(picture, self.out / f"oracle-{m['name']}-words-parted.png",
-                                             session.host_query("fingerprint").decode().strip()))
-                     for slot, picture in pictures.items()}
-            line.update(reached=True, found=found, steps=told(steps))
+                line["against"] = against_signed(line, line["card"].get("text"), line["card"].get("core"))
         except (AssertionError, OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError, RuntimeError,
                 journey.JourneyError, TimeoutError) as error:
             line["why"] = f"{type(error).__name__}: {error}"
@@ -673,8 +740,8 @@ class Oracle:
         return moved(session.capture(name), self.out / f"{side}-{name}.png")
 
     def judge_card(self, core: Core, session) -> dict:
-        """What the legacy wrote back to the card, and Core on it. The signed PSBT itself is kept
-        for the comparison with what the code said, and left out of the line after that."""
+        """What the legacy wrote back to the card, and Core on it. The signed PSBT is kept in the
+        line: what the code said is held against it."""
         written = sorted(path.name for path in self.card(session).iterdir())
         signed = [name for name in written if ".signed" in name]
         if not signed:
@@ -682,40 +749,21 @@ class Oracle:
         text = (self.card(session) / signed[0]).read_text()
         return {"written": written, "core": core.judge(text), "text": text}
 
-    def against_card(self, line: dict, card: dict) -> dict:
-        """What the code said against the signed PSBT the legacy wrote back to the card. The text
-        format (`Base64QREncoder`) is base64 in parts that name themselves `p<i>of<n> `, or whole
-        where it fits in one code: it is compared byte for byte, where every part was read. The
-        two UR formats are not put together here."""
-        frames = frames_of(line)
-        if not frames:
-            return {"format": None, "compared": False, "why": "nothing was read"}
-        if frames[0]["text"].startswith("UR:"):
-            return {"format": "UR", "frames": len(frames), "compared": False, "why": "a UR is not put together here"}
-        rejoined = line.get("rejoined") or {}
-        said = rejoined.get("joined") or frames[0]["text"]
-        whole = bool(rejoined.get("joined")) or not rejoined
-        written = (card.get("text") or "").strip()
-        # the card holds the PSBT as the request gave it: base64, or binary
-        try:
-            same = said.strip() == written or base64.b64decode(said.strip(), validate=True) == written.encode("latin1")
-        except (ValueError, binascii.Error):
-            same = False
-        return {"format": "text", "frames": len(frames), "parts": rejoined.get("parts", 1), "every_part_read": whole,
-                "compared": whole and written != "", "same_bytes_as_the_file": whole and same}
-
     def capture(self, session, m: dict, frames: int, every: float) -> dict:
         from PIL import Image  # noqa: PLC0415
 
         screen = brief(session.current_screen(timeout=30))
         readings = []
+        began = time.monotonic()
         for i in range(frames):
             shot = session.capture(f"{m['name']}-{i}")
             target = self.out / f"oracle-{m['name']}{'-' + str(i) if frames > 1 else ''}.png"
             moved(shot, target)
             image = Image.open(target).convert("RGB")
             decoded = decode(image, target)
-            readings.append({"png": png_of(target), "decoded": decoded, "geometry": measure(image, decoded=decoded)})
+            # `t`: when the capture ended, in seconds from the first one
+            readings.append({"png": png_of(target), "t": round(time.monotonic() - began, 2), "decoded": decoded,
+                             "geometry": measure(image, decoded=decoded)})
             if every and i < frames - 1:
                 time.sleep(every)
         # a picture is kept for the first frame of every different payload; the others, read and
@@ -730,7 +778,8 @@ class Oracle:
             else:
                 seen.append(said)
         out = {"screen": screen, "png": readings[0]["png"], "decoded": readings[0]["decoded"],
-               "geometry": readings[0]["geometry"], "frames_taken": len(readings), "frames": readings}
+               "geometry": readings[0]["geometry"], "frames_taken": len(readings),
+               "frames_span_seconds": round(time.monotonic() - began, 2), "frames": readings}
         parts = self.rejoin(readings)
         if parts is not None:
             out["rejoined"] = parts
@@ -738,8 +787,8 @@ class Oracle:
 
     def rejoin(self, readings: list[dict]) -> dict | None:
         """The legacy's simple animation (`Base64QREncoder`): the frames that name themselves
-        `p<i>of<n> <part>`, in their order. Where every part was read, what they make is judged
-        by Core. None where no frame names itself so."""
+        `p<i>of<n> <part>`, put in their order. Where every part was read, what they make is
+        `joined`, for the comparison with the signed PSBT. None where no frame names itself so."""
         parts = {}
         for reading in readings:
             for symbol in reading["decoded"]["zxing"]["found"]:
@@ -784,6 +833,8 @@ def judge(line: dict | None, expectation: dict | None, side: str) -> dict:
     if line is None:
         return {"verdict": "not run", "detail": ""}
     if not line.get("reached"):
+        if line.get("attempted") is False:
+            return {"verdict": "not reachable", "detail": line.get("why", "")}
         return {"verdict": "not reached", "detail": line.get("why", "")}
     expectation = expectation or {}
     frames = frames_of(line)
@@ -795,20 +846,22 @@ def judge(line: dict | None, expectation: dict | None, side: str) -> dict:
         return {"verdict": "no code", "detail": why}
     shown = frames[0]
     if expectation.get("kind") == "signed_psbt":
-        # what the code says is judged against the signed PSBT the legacy wrote back to the card,
-        # which Core finalizes (`against_card`)
-        against = line.get("against_card") or {}
+        # what the codes say is held against the signed PSBT of that side, which Core finalizes:
+        # the one the port answered over the console, or the one the legacy wrote back to the card
+        against = line.get("against") or {}
         if not against.get("compared"):
-            if len(frames) > 1 or against.get("format") == "UR":
-                return {"verdict": "parts", "detail": f"{len(frames)} payloads read in the frames, {against.get('format')}: " + (
+            if against.get("format") == "UR" or not against.get("every_part_read", True):
+                return {"verdict": "not decoded", "detail": f"{len(frames)} code(s) read in the frames, {against.get('format')}: " + (
                     against.get("why") or "not every part read")}
-            return {"verdict": "no expectation", "detail": "no signed PSBT on the card to compare with"}
-        if against["same_bytes_as_the_file"] and ((line.get("card") or {}).get("core") or {}).get("complete"):
-            return {"verdict": "equal", "detail": "the code says the signed PSBT the legacy wrote to the card, which Core finalizes"}
-        return {"verdict": "different", "detail": "the code does not say the signed PSBT on the card"}
-    want = expectation.get(f"{side}_payload") or expectation.get("payload")
+            return {"verdict": "no expectation", "detail": "no signed PSBT of that side to compare with"}
+        if against["same_bytes"] and against["core_finalizes"]:
+            return {"verdict": "equal", "detail": "the code says the signed PSBT of that side, which Core finalizes"}
+        return {"verdict": "different", "detail": "the code does not say the signed PSBT of that side"}
+    want = expectation[f"{side}_payload"] if f"{side}_payload" in expectation else expectation.get("payload")
     want_hex = expectation.get("hex")
     if want is None and want_hex is None:
+        if line.get("words_unsettled"):
+            return {"verdict": "no expectation", "detail": "the words of the key the device made could not be settled: " + line["words_unsettled"]}
         return {"verdict": "no expectation", "detail": expectation.get("from", "no expectation for this moment")}
     same = (shown["text"] == want) if want is not None else (shown.get("hex") == want_hex)
     if same:
@@ -833,7 +886,7 @@ def shown(line: dict | None) -> str:
     if line is None:
         return "not run"
     if not line.get("reached"):
-        return "not reached"
+        return "not reachable" if line.get("attempted") is False else "not reached"
     frames = frames_of(line)
     if not frames:
         return "**no code**"
@@ -882,8 +935,8 @@ def run_port(args, out: Path) -> int:
         print("!! --loopback names the loopback built with the real wallet (rust/board: cargo build --target <host> "
               "-p specte-device --example loopback)", file=sys.stderr)
         return 2
-    os.environ["SPECTER_LOOPBACK"] = str(Path(args.loopback).resolve())
-    side = Port(out, Path(tempfile.mkdtemp(prefix="specte-qr-port-")))
+    os.environ["SPECTE_LOOPBACK"] = str(Path(args.loopback).resolve())
+    side = Port(out)
     began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     lines = []
     for m in chosen(args):
@@ -905,16 +958,39 @@ def run_oracle(args, out: Path) -> int:
             sys.executable, str(Path(__file__).resolve()), "oracle", "--out", str(out), "--only", args.only or "",
             "--netns", "", "--legacy-root", str(args.legacy_root)]
         return subprocess.call(command)
-    side = Oracle(out, Path(tempfile.mkdtemp(prefix="specte-qr-oracle-")), Path(args.legacy_root), shutil.which("bitcoind"))
+    side = Oracle(out, Path(args.legacy_root), shutil.which("bitcoind"))
     began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     lines = []
-    for m in chosen(args):
-        print(f"oracle: {m['name']} ...", flush=True)
-        lines.append(side.moment(m))
-        say(lines[-1])
+    try:
+        for m in chosen(args):
+            print(f"oracle: {m['name']} ...", flush=True)
+            lines.append(side.moment(m))
+            say(lines[-1])
+    finally:
+        side.close()
     (out / "oracle.json").write_text(json.dumps({"began": began, "ended": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                                  "moments": lines}, indent=1, ensure_ascii=False) + "\n")
     return 0
+
+
+def checksum_by_core(made: dict) -> None:
+    """Core on the checksum of the descriptor of the export: a second implementation beside the
+    `add_checksum` of embit, for the one expectation whose bytes are not a key, an address or
+    words. Written under `core_checksum` of the expectations."""
+    export = made["moments"].get("wallet.export") or {}
+    if not export.get("payload"):
+        return
+    descriptor = json.loads(export["payload"])["descriptor"].rsplit("#", 1)
+    made["core_checksum"] = {"descriptor": descriptor[0], "embit": descriptor[1] if len(descriptor) > 1 else None, "core": None}
+    if not shutil.which("bitcoind"):
+        made["core_checksum"]["why"] = "bitcoind was not found"
+        return
+    core = Core(shutil.which("bitcoind"))
+    try:
+        info = core.core.ask("getdescriptorinfo", descriptor[0])
+        made["core_checksum"].update(core=info["checksum"], same=info["checksum"] == made["core_checksum"]["embit"])
+    finally:
+        core.stop()
 
 
 def run_expect(args, out: Path) -> int:
@@ -924,7 +1000,8 @@ def run_expect(args, out: Path) -> int:
         print("!! --embit-python names the Python of a venv with the legacy's embit importable (qr_expectations.py says how)",
               file=sys.stderr)
         return 2
-    # the words of the two public vectors, and those the panels showed for the key the device made
+    # the words of the two public vectors (the constants of journey.py), and those the panels
+    # showed for the key each device made
     words = {"test12": TEST12, "words24": WORDS24}
     for side in ("port", "oracle"):
         path = out / f"{side}.json"
@@ -938,8 +1015,13 @@ def run_expect(args, out: Path) -> int:
     if done.returncode:
         print(done.stderr[-3000:], file=sys.stderr)
         return done.returncode
-    (out / "expectations.json").write_text(done.stdout)
-    print(f"expect: {len(json.loads(done.stdout)['moments'])} expectations -> {out / 'expectations.json'}")
+    made = json.loads(done.stdout)
+    # of the lines of the two sides these were made, and Core on the one checksum among them
+    made["made_from"] = {name: hashlib.sha256((out / name).read_bytes()).hexdigest()[:16]
+                         for name in ("port.json", "oracle.json") if (out / name).exists()}
+    checksum_by_core(made)
+    (out / "expectations.json").write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+    print(f"expect: {len(made['moments'])} expectations -> {out / 'expectations.json'}")
     return 0
 
 
@@ -988,7 +1070,7 @@ def main() -> int:
     parser.add_argument("step", choices=["port", "oracle", "expect", "table", "all", "list"])
     parser.add_argument("--loopback", help="the loopback built with the real wallet (rust/board: cargo build --target <host> -p specte-device --example loopback)")
     parser.add_argument("--out", type=Path, default=EVIDENCE, help="where the evidence goes (default: the directory of this unit)")
-    parser.add_argument("--only", help="the moments whose name is one of these, comma-separated (a name with no dot: its group)")
+    parser.add_argument("--only", help="the moments whose name is one of these, comma-separated (a name with no dot: its group); to try moments with: the files of a run are written whole, so the evidence is made by a run without it")
     parser.add_argument("--netns", default=str(ROOT / "tools" / "netns-exec"),
                         help="the command that gives the oracle a network namespace of its own (an empty string: none)")
     parser.add_argument("--legacy-root", default=os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"))

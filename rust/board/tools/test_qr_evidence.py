@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import unittest
 from pathlib import Path
@@ -75,8 +76,9 @@ class TheMoments(unittest.TestCase):
         for m in moments:
             if m.get("screen") is not None:
                 self.assertIsNotNone(tool.qr_box(m["screen"]), f"{m['name']}: {m['screen']} has no qrcode row")
-            at_least_one = [side for side in ("port", "oracle") if tool.steps_of(m, side) is not None]
-            self.assertTrue(at_least_one or (m.get("port") and m.get("oracle")), m["name"])
+            # a moment is walked on a side, or a note says why it cannot be
+            for side in ("port", "oracle"):
+                self.assertTrue(tool.steps_of(m, side) is not None or isinstance(m.get(side), str), f"{m['name']}: {side}")
 
     def test_the_journeys_that_pass_a_code_are_named(self) -> None:
         # every journey of journey.py that reads a code has its moments, by name
@@ -203,7 +205,9 @@ class TheVerdicts(unittest.TestCase):
 
     def test_no_code_not_reached_and_not_run(self) -> None:
         self.assertEqual("not run", tool.judge(None, {"payload": "x"}, "port")["verdict"])
-        self.assertEqual("not reached", tool.judge({"reached": False, "why": "no card"}, {"payload": "x"}, "port")["verdict"])
+        self.assertEqual("not reached", tool.judge({"reached": False, "why": "the steps were refused"}, {"payload": "x"}, "port")["verdict"])
+        note = tool.judge({"reached": False, "attempted": False, "why": "no card"}, {"payload": "x"}, "port")
+        self.assertEqual((note["verdict"], note["detail"]), ("not reachable", "no card"))
         self.assertEqual("no code", tool.judge(self.line(), {"payload": "x"}, "port")["verdict"])
         signed = tool.judge(self.line(reached=True, geometry={"why": "no white card is drawn on the panel"},
                                       sign={"screens": [{"template": "transaction"}, {"template": "menu"}]}),
@@ -220,21 +224,70 @@ class TheVerdicts(unittest.TestCase):
         self.assertEqual("equal", tool.judge(self.line("[bbbb]"), want, "oracle")["verdict"])
         self.assertEqual("different", tool.judge(self.line("[bbbb]"), want, "port")["verdict"])
 
-    def test_a_signed_psbt_against_the_card(self) -> None:
+    def test_a_signed_psbt_against_what_the_side_signed(self) -> None:
         base = {"kind": "signed_psbt"}
-        same = self.line("cHNi", against_card={"format": "text", "compared": True, "same_bytes_as_the_file": True},
-                         card={"core": {"complete": True}})
-        self.assertEqual("equal", tool.judge(same, base, "oracle")["verdict"])
-        other = dict(same, against_card={"format": "text", "compared": True, "same_bytes_as_the_file": False})
-        self.assertEqual("different", tool.judge(other, base, "oracle")["verdict"])
-        ur = self.line("UR:BYTES/x", "UR:BYTES/y", against_card={"format": "UR", "compared": False, "why": "a UR is not put together here"})
-        self.assertEqual("parts", tool.judge(ur, base, "oracle")["verdict"])
+        compared = {"format": "text", "compared": True, "every_part_read": True, "same_bytes": True, "core_finalizes": True}
+        # the port: the answer of the console; the oracle: the file on the card. Same verdicts
+        for side in ("port", "oracle"):
+            same = self.line("cHNi", sign={"answer": "cHNi"}, against=compared)
+            self.assertEqual("equal", tool.judge(same, base, side)["verdict"], side)
+            other = self.line("cHNi", sign={"answer": "cHNj"}, against={**compared, "same_bytes": False})
+            self.assertEqual("different", tool.judge(other, base, side)["verdict"], side)
+        ur = self.line("UR:BYTES/x", "UR:BYTES/y", against={"format": "UR", "compared": False, "why": "a UR is not put together here"})
+        self.assertEqual("not decoded", tool.judge(ur, base, "oracle")["verdict"])
+        one_ur = self.line("UR:BYTES/x", against={"format": "UR", "compared": False, "why": "a UR is not put together here"})
+        self.assertEqual("not decoded", tool.judge(one_ur, base, "oracle")["verdict"])
+        parts = self.line("p1of2 a", "p2of2 b", against={"format": "text", "compared": False, "every_part_read": False, "why": ""})
+        self.assertEqual("not decoded", tool.judge(parts, base, "oracle")["verdict"])
+        none = self.line("cHNi", against={"format": None, "compared": False, "why": "nothing was read"})
+        self.assertEqual("no expectation", tool.judge(none, base, "port")["verdict"])
+
+    def test_against_a_signed_psbt(self) -> None:
+        def read(*texts):
+            return {"decoded": {"zxing": {"found": [{"text": text} for text in texts]}, "zbar": {"found": []}}}
+
+        # whole, in base64: the same text
+        whole = tool.against_signed(read("cHNidP8="), "cHNidP8=", {"complete": True})
+        self.assertEqual((whole["compared"], whole["same_bytes"], whole["core_finalizes"]), (True, True, True))
+        # the card holds the PSBT as the request gave it: the bytes themselves
+        self.assertTrue(tool.against_signed(read("cHNidP8="), "psbt\u00ff", None)["same_bytes"])
+        self.assertFalse(tool.against_signed(read("cHNidP8="), "cHNieP8=", None)["same_bytes"])
+        # in parts that name themselves: put together where every part was read
+        parts = {"frames": [read("p1of2 cHNi"), read("p2of2 dP8=")], "rejoined": {"parts": 2, "joined": "cHNidP8="}}
+        self.assertTrue(tool.against_signed(parts, "cHNidP8=", {"complete": True})["same_bytes"])
+        short = {"frames": [read("p1of2 cHNi")], "rejoined": {"parts_read": [1], "parts": 2}}
+        self.assertFalse(tool.against_signed(short, "cHNidP8=", {"complete": True})["compared"])
+        self.assertEqual("UR", tool.against_signed(read("UR:BYTES/x"), "x", None)["format"])
+        self.assertEqual("nothing was read", tool.against_signed(read(), "x", None)["why"])
+
+    def test_words_that_cannot_be_settled(self) -> None:
+        line = {"reached": True}
+        with tempfile.TemporaryDirectory() as directory:
+            picture = Path(directory) / "panel.png"
+            picture.touch()
+            tool.settle(line, "generated", picture, Path(directory) / "parted.png", "73c5da0a")
+        self.assertEqual({}, line.get("found", {}))
+        self.assertTrue(line["words_unsettled"].startswith("JourneyError:"), line["words_unsettled"])
+        seen = self.line("tpub")
+        seen["words_unsettled"] = line["words_unsettled"]
+        self.assertIn("could not be settled", tool.judge(seen, {"kind": "xpub", "payload": None, "port_why": "not read"}, "port")["detail"])
+        # a side without words of its own is not judged against the other side's words
+        want = {"kind": "xpub", "payload": "[port]", "oracle_payload": None}
+        self.assertEqual("no expectation", tool.judge(self.line("[port]"), want, "oracle")["verdict"])
 
     def test_no_expectation(self) -> None:
         self.assertEqual("no expectation", tool.judge(self.line("x"), None, "port")["verdict"])
         self.assertEqual("no expectation", tool.judge(self.line("x"), {"kind": "x", "payload": None}, "port")["verdict"])
 
 class TheFrames(unittest.TestCase):
+    def test_the_verdicts_of_the_atlas_are_the_tool_s(self) -> None:
+        if not (EVIDENCE / "atlas.json").exists():
+            self.skipTest("the evidence of the unit is not in this checkout")
+        atlas = json.loads((EVIDENCE / "atlas.json").read_text())
+        for m in atlas["moments"]:
+            for side in ("port", "oracle"):
+                self.assertEqual(m[f"{side}_verdict"], tool.judge(m.get(side), m.get("expectation"), side), f"{m['name']}: {side}")
+
     def test_the_parts_of_the_simple_animation_are_joined_in_their_order(self) -> None:
         readings = [{"decoded": {"zxing": {"found": [{"text": "p2of3 bb"}]}, "zbar": {"found": []}}},
                     {"decoded": {"zxing": {"found": [{"text": "p1of3 aa"}]}, "zbar": {"found": []}}},
@@ -275,11 +328,18 @@ class TheEvidence(unittest.TestCase):
                     continue
                 path = EVIDENCE / line["png"]["file"]
                 self.assertTrue(path.exists(), f"{path.name} is named by the atlas and is not there")
-                decoded = tool.decode(Image.open(path).convert("RGB"), path)
-                self.assertEqual(line["decoded"]["agree"], decoded["agree"], f"{path.name}: the decoders disagree with the atlas")
-                self.assertEqual([s["text"] for s in line["decoded"]["zxing"]["found"]], [s["text"] for s in decoded["zxing"]["found"]], path.name)
-                seen += 1
-        self.assertGreater(seen, 20)
+                # every picture kept for the moment: the first, and the first of every other
+                # payload of an animation
+                readings = [line] + [frame for frame in line.get("frames") or [] if frame.get("png")]
+                for reading in readings:
+                    path = EVIDENCE / reading["png"]["file"]
+                    self.assertTrue(path.exists(), f"{path.name} is named by the atlas and is not there")
+                    decoded = tool.decode(Image.open(path).convert("RGB"), path)
+                    self.assertEqual(reading["decoded"]["agree"], decoded["agree"], f"{path.name}: the decoders disagree with the atlas")
+                    self.assertEqual([s["text"] for s in reading["decoded"]["zxing"]["found"]],
+                                     [s["text"] for s in decoded["zxing"]["found"]], path.name)
+                    seen += 1
+        self.assertGreater(seen, 30)
 
     def test_the_code_of_the_single_key_is_the_vector_s_key(self) -> None:
         from PIL import Image
@@ -303,7 +363,15 @@ class TheEvidence(unittest.TestCase):
         path = EVIDENCE / "port-address.0-card.png"
         crop = Image.open(path).convert("RGB")
         self.assertEqual(crop.size, (350, 350))
-        self.assertEqual("agree", tool.decode(crop, path)["agree"])
+        decoded = tool.decode(crop, path)
+        self.assertEqual("agree", decoded["agree"])
+        self.assertEqual(["bitcoin:" + journey.TEST_ADDRESS], [s["text"] for s in decoded["zxing"]["found"]])
+        # where no card is drawn, no crop is kept
+        atlas = json.loads((EVIDENCE / "atlas.json").read_text())
+        blank = [m["name"] for m in atlas["moments"] if (m.get("port") or {}).get("reached") and not (m["port"].get("geometry") or {}).get("card")]
+        for name in blank:
+            self.assertFalse((EVIDENCE / f"port-{name}-card.png").exists(), name)
+        self.assertGreaterEqual(len(blank), 11)
 
 @unittest.skipUnless(EMBIT_PYTHON and Path(EMBIT_PYTHON).exists(), "SPECTER_QR_EMBIT_PYTHON: no Python with the legacy's embit")
 class TheExpectations(unittest.TestCase):
@@ -322,8 +390,6 @@ class TheExpectations(unittest.TestCase):
                 continue  # the words of a key the device made differ at every run
             self.assertEqual({k: v for k, v in committed[name].items() if k != "from"},
                              {k: v for k, v in expectation.items() if k != "from"}, name)
-        self.assertEqual(committed["wallet.export"]["payload"], made["wallet.export"]["payload"])
-        self.assertEqual(json.loads(made["wallet.export"]["payload"])["label"], "Default")
 
 if __name__ == "__main__":
     unittest.main()
