@@ -124,7 +124,7 @@ The columns A to D are the pass of the story at that tier (`-`: not proven at ti
 | `bip85.derive_mnemonic` | legacy_v1 | recorded `mnemonic` |   | nothing | elsewhere, an example of its kind | pass | pass | - | - | genuine |
 | `host.setlabel` | legacy_v1 | nothing of the wallet |   | `getlabel`, `setlabel` |   | pass | pass | - | - | navigation |
 | `host.backup` | legacy_v1 | placeholder `mnemonic_is_valid` | `mnemonic_is_valid` | `backup` | the story | pass | pass | - | - | genuine |
-| `host.signmessage` | legacy_v1 | placeholder `m/84h/1h/0h/0/0`; placeholder `sign_message` | `m/84h/1h/0h/0/0`; `sign_message` | `signmessage` (a shape) | elsewhere, an example of its kind | pass | pass | - | - | genuine |
+| `host.signmessage` | legacy_v1 | placeholder `m/84h/1h/0h/0/0`; placeholder `sign_message` | `m/84h/1h/0h/0/0`; `sign_message` | `signmessage` | elsewhere, an example of its kind | pass | pass | - | - | genuine |
 | `host.getrandom` | legacy_v1 | nothing of the wallet |   | `getrandom` |   | pass | pass | - | - | navigation |
 | `host.addwallet` | legacy_v1 | placeholder `Legacy` | `Legacy` | `addwallet`, `listwallets` | the story | pass | pass | - | - | genuine |
 | `host.sign_cancel` | legacy_v1 | recorded `psbt` |   | nothing | the story, a shape of it; the value elsewhere | pass | pass | - | - | genuine |
@@ -526,7 +526,7 @@ The sources: `CAP.sd`: rust/board/firmware/src/main.rs:226 (`!status`: `sd` is f
 | `STANDIN.xpubs.single_key` | in the gate `m/84h/1h/0h` is a recorded |   | **nowhere** | `m/84h/1h/0h` not at all | nowhere | genuine |
 | `STANDIN.bip85.derive_mnemonic` | in the gate `mnemonic` is a recorded |   | rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`); rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`); rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`) | `mnemonic` not at all | elsewhere | genuine |
 | `STANDIN.host.backup` | in the gate `mnemonic_is_valid` is a placeholder | `mnemonic_is_valid` |   | `mnemonic_is_valid` by value | the story | genuine |
-| `STANDIN.host.signmessage` | in the gate `m/84h/1h/0h/0/0` is a placeholder; `sign_message` is a placeholder | `m/84h/1h/0h/0/0`; `sign_message` | rust/crypto/src/message.rs:321 (`the_screen_of_a_message_signature_shows_the_message`); rust/crypto/src/message.rs:240 (`a_message_signature_is_the_key_s_proof`); rust/board/tools/commands.py:18 | `m/84h/1h/0h/0/0` not at all (step 6; by value at step 5); `sign_message` by a shape only | elsewhere | genuine |
+| `STANDIN.host.signmessage` | in the gate `m/84h/1h/0h/0/0` is a placeholder; `sign_message` is a placeholder | `m/84h/1h/0h/0/0`; `sign_message` | rust/crypto/src/message.rs:321 (`the_screen_of_a_message_signature_shows_the_message`); rust/crypto/src/message.rs:240 (`a_message_signature_is_the_key_s_proof`); rust/board/tools/commands.py:18 | `m/84h/1h/0h/0/0` not at all (step 8; by value at step 7); `sign_message` by a shape only | elsewhere | genuine |
 | `STANDIN.host.addwallet` | in the gate `Legacy` is a placeholder | `Legacy` |   | `Legacy` by value | the story | genuine |
 | `STANDIN.host.sign_cancel` | in the gate `psbt` is a recorded |   | rust/crypto/tests/recorded.rs:262 (`the_example_is_reviewed_and_signed_as_recorded`); journey `register` on `cd4e6de`: `core_mined` | `psbt` by a shape only | the story, a shape of it | genuine |
 | `STANDIN.host.sign_confirm` | in the gate `psbt` is a recorded; `sign` is a recorded |   | rust/crypto/tests/recorded.rs:262 (`the_example_is_reviewed_and_signed_as_recorded`); journey `register` on `cd4e6de`: `core_mined` | `psbt` not at all; `sign` by its signatures | elsewhere | genuine |
@@ -675,16 +675,16 @@ In course: nothing.
 | `TRANS.pin-change-old.click.Cancel` | a transition no story fires: `pin.change.old` click ` Cancel` -> $pop | 1 |   | spec/flows/core.json:1312 |
 | `TRANS.pin-change-old.pin.wrong` | a transition no story fires: `pin.change.old` pin `wrong` -> alert.pin_error | 1 |   | spec/flows/core.json:1319 |
 | `TRANS.prompt-reboot.click.Confirm` | a transition no story fires: `prompt.reboot` click `Confirm` -> boot | 1 |   | spec/flows/core.json:1358 |
-| `TRANS.qr-scan.scan.payload` | a transition no story fires: `qr.scan` scan `$payload` -> $pipeline \| wallet.confirm \| mnemonic.imported | 3 | a QR scanner | spec/flows/host.json:380 |
-| `TRANS.sd-select_file.click.Cancel` | a transition no story fires: `sd.select_file` click `Cancel` -> $pop | 1 | an SD card | spec/flows/host.json:429 |
-| `TRANS.sd-select_file.select.file` | a transition no story fires: `sd.select_file` select `file` -> $pipeline \| error | 2 | an SD card | spec/flows/host.json:436 |
-| `TRANS.prompt-sd_saved.click.Cancel` | a transition no story fires: `prompt.sd_saved` click `Cancel` -> $pop | 1 | an SD card | spec/flows/host.json:481 |
-| `TRANS.prompt-sd_saved.click.Confirm` | a transition no story fires: `prompt.sd_saved` click `Confirm` -> menu.sd_qr_format \| alert.tx_signed | 2 | an SD card | spec/flows/host.json:488 |
-| `TRANS.menu-sd_qr_format.click.format` | a transition no story fires: `menu.sd_qr_format` click `{{format}}` -> alert.tx_signed | 1 | an SD card | spec/flows/host.json:504 |
-| `TRANS.prompt-setlabel.click.Cancel` | a transition no story fires: `prompt.setlabel` click `Cancel` -> $pop | 1 |   | spec/flows/host.json:527 |
-| `TRANS.prompt-setlabel.click.Confirm` | a transition no story fires: `prompt.setlabel` click `Confirm` -> $pop | 1 |   | spec/flows/host.json:538 |
-| `TRANS.prompt-slip77.click.Cancel` | a transition no story fires: `prompt.slip77` click `Cancel` -> $pop | 1 |   | spec/flows/host.json:549 |
-| `TRANS.prompt-slip77.click.Confirm` | a transition no story fires: `prompt.slip77` click `Confirm` -> $pop | 1 |   | spec/flows/host.json:557 |
+| `TRANS.qr-scan.scan.payload` | a transition no story fires: `qr.scan` scan `$payload` -> $pipeline \| wallet.confirm \| mnemonic.imported | 3 | a QR scanner | spec/flows/host.json:381 |
+| `TRANS.sd-select_file.click.Cancel` | a transition no story fires: `sd.select_file` click `Cancel` -> $pop | 1 | an SD card | spec/flows/host.json:430 |
+| `TRANS.sd-select_file.select.file` | a transition no story fires: `sd.select_file` select `file` -> $pipeline \| error | 2 | an SD card | spec/flows/host.json:437 |
+| `TRANS.prompt-sd_saved.click.Cancel` | a transition no story fires: `prompt.sd_saved` click `Cancel` -> $pop | 1 | an SD card | spec/flows/host.json:482 |
+| `TRANS.prompt-sd_saved.click.Confirm` | a transition no story fires: `prompt.sd_saved` click `Confirm` -> menu.sd_qr_format \| alert.tx_signed | 2 | an SD card | spec/flows/host.json:489 |
+| `TRANS.menu-sd_qr_format.click.format` | a transition no story fires: `menu.sd_qr_format` click `{{format}}` -> alert.tx_signed | 1 | an SD card | spec/flows/host.json:505 |
+| `TRANS.prompt-setlabel.click.Cancel` | a transition no story fires: `prompt.setlabel` click `Cancel` -> $pop | 1 |   | spec/flows/host.json:528 |
+| `TRANS.prompt-setlabel.click.Confirm` | a transition no story fires: `prompt.setlabel` click `Confirm` -> $pop | 1 |   | spec/flows/host.json:539 |
+| `TRANS.prompt-slip77.click.Cancel` | a transition no story fires: `prompt.slip77` click `Cancel` -> $pop | 1 |   | spec/flows/host.json:550 |
+| `TRANS.prompt-slip77.click.Confirm` | a transition no story fires: `prompt.slip77` click `Confirm` -> $pop | 1 |   | spec/flows/host.json:558 |
 | `TRANS.numeric-account.text.digits` | a transition no story fires: `numeric.account` text `$digits` -> $self | 1 |   | spec/flows/keys.json:645 |
 | `TRANS.derivation-input.click.Back` | a transition no story fires: `derivation.input` click `Back` -> menu.main | 1 |   | spec/flows/keys.json:726 |
 | `TRANS.xpub-show.click.Use-SLIP-132` | a transition no story fires: `xpub.show` click `Use SLIP-132` -> $self | 4 |   | spec/flows/keys.json:736 |
@@ -764,7 +764,7 @@ In course: nothing.
 | `STATE.alert.xpubs_saved_all` | a state no story reaches: `alert.xpubs_saved_all` |   | spec/flows/keys.json:72 |
 | `STATE.alert.xpubs_saved_all_cc` | a state no story reaches: `alert.xpubs_saved_all_cc` |   | spec/flows/keys.json:81 |
 | `STATE.blinding.key` | a state no story reaches: `blinding.key` |   | spec/flows/keys.json:375 |
-| `STATE.menu.sd_qr_format` | a state no story reaches: `menu.sd_qr_format` | an SD card | spec/flows/host.json:301 |
+| `STATE.menu.sd_qr_format` | a state no story reaches: `menu.sd_qr_format` | an SD card | spec/flows/host.json:302 |
 | `STATE.mnemonic.imported` | a state no story reaches: `mnemonic.imported` |   | spec/flows/core.json:118 |
 | `STATE.modal.mnemonic_exit` | a state no story reaches: `modal.mnemonic_exit` |   | spec/flows/core.json:104 |
 | `STATE.progress.card_wait` | a state no story reaches: `progress.card_wait` | a smart card | spec/flows/keys.json:369 |
@@ -777,13 +777,13 @@ In course: nothing.
 | `STATE.prompt.file_exists` | a state no story reaches: `prompt.file_exists` |   | spec/flows/keys.json:245 |
 | `STATE.prompt.mnemonic_overwrite_sd` | a state no story reaches: `prompt.mnemonic_overwrite_sd` | an SD card | spec/flows/core.json:208 |
 | `STATE.prompt.overwrite_sd` | a state no story reaches: `prompt.overwrite_sd` | an SD card | spec/flows/wallets.json:49 |
-| `STATE.prompt.sd_saved` | a state no story reaches: `prompt.sd_saved` | an SD card | spec/flows/host.json:291 |
-| `STATE.prompt.setlabel` | a state no story reaches: `prompt.setlabel` |   | spec/flows/host.json:316 |
+| `STATE.prompt.sd_saved` | a state no story reaches: `prompt.sd_saved` | an SD card | spec/flows/host.json:292 |
+| `STATE.prompt.setlabel` | a state no story reaches: `prompt.setlabel` |   | spec/flows/host.json:317 |
 | `STATE.prompt.sighash` | a state no story reaches: `prompt.sighash` |   | spec/flows/wallets.json:105 |
-| `STATE.prompt.slip77` | a state no story reaches: `prompt.slip77` |   | spec/flows/host.json:326 |
+| `STATE.prompt.slip77` | a state no story reaches: `prompt.slip77` |   | spec/flows/host.json:327 |
 | `STATE.prompt.unknown_wallet` | a state no story reaches: `prompt.unknown_wallet` |   | spec/flows/wallets.json:125 |
 | `STATE.prompt.xpubs_overwrite_sd` | a state no story reaches: `prompt.xpubs_overwrite_sd` | an SD card | spec/flows/keys.json:194 |
-| `STATE.sd.select_file` | a state no story reaches: `sd.select_file` | an SD card | spec/flows/host.json:275 |
+| `STATE.sd.select_file` | a state no story reaches: `sd.select_file` | an SD card | spec/flows/host.json:276 |
 | `STATE.storage.smartcard` | a state no story reaches: `storage.smartcard` | a smart card | spec/flows/keys.json:228 |
 
 In course: nothing.

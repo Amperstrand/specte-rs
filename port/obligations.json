@@ -5439,7 +5439,7 @@
     "signmessage"
    ],
    "compares_how": {
-    "signmessage": "shape"
+    "signmessage": "value"
    },
    "compares_value": [],
    "judged": "elsewhere",
@@ -5452,12 +5452,12 @@
     "shape"
    ],
    "least": [
-    6,
-    5
+    8,
+    7
    ],
    "most": [
-    5,
-    5
+    7,
+    7
    ],
    "blind": [],
    "judged_elsewhere": {
@@ -5489,7 +5489,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1424",
+    "spec/stories/legacy_v1.json:1438",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet",
@@ -5557,7 +5557,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1514",
+    "spec/stories/legacy_v1.json:1528",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_cancel",
@@ -5612,7 +5612,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1565",
+    "spec/stories/legacy_v1.json:1579",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_confirm",
@@ -5686,7 +5686,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1614",
+    "spec/stories/legacy_v1.json:1628",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet_foreign",
@@ -5752,7 +5752,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1875",
+    "spec/stories/legacy_v1.json:1889",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wipe.cancel",
@@ -10246,7 +10246,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:242",
+    "spec/flows/host.json:243",
     "rust/model/src/crypto.rs:630",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
@@ -10278,7 +10278,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:256",
+    "spec/flows/host.json:257",
     "rust/model/src/crypto.rs:630",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:24 ()"
    ],
@@ -10309,7 +10309,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:249",
+    "spec/flows/host.json:250",
     "rust/model/src/crypto.rs:630",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
@@ -10341,7 +10341,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:219",
+    "spec/flows/host.json:220",
     "rust/model/src/crypto.rs:630",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:17 (the_key_of_the_phrase_is_answered ok)"
    ],
@@ -10372,7 +10372,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:231",
+    "spec/flows/host.json:232",
     "rust/model/src/crypto.rs:630",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
@@ -10449,7 +10449,7 @@
    "dependencies": [],
    "source": "a host command no story sends",
    "evidence": [
-    "spec/flows/host.json:193",
+    "spec/flows/host.json:194",
     "rust/model/src/crypto.rs:630",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:15 (is_derived_from_the_words ok)",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:26 (is_derived_from_the_words ok)"
@@ -11652,9 +11652,9 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:380",
-    "spec/flows/host.json:390",
-    "spec/flows/host.json:399"
+    "spec/flows/host.json:381",
+    "spec/flows/host.json:391",
+    "spec/flows/host.json:400"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -11680,7 +11680,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:429"
+    "spec/flows/host.json:430"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -11706,8 +11706,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:436",
-    "spec/flows/host.json:446"
+    "spec/flows/host.json:437",
+    "spec/flows/host.json:447"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -11733,7 +11733,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:481"
+    "spec/flows/host.json:482"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -11759,8 +11759,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:488",
-    "spec/flows/host.json:496"
+    "spec/flows/host.json:489",
+    "spec/flows/host.json:497"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -11786,7 +11786,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:504"
+    "spec/flows/host.json:505"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -11812,7 +11812,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:527"
+    "spec/flows/host.json:528"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -11836,7 +11836,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:538"
+    "spec/flows/host.json:539"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -11860,7 +11860,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:549"
+    "spec/flows/host.json:550"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -11884,7 +11884,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/host.json:557"
+    "spec/flows/host.json:558"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -13666,7 +13666,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/host.json:301"
+    "spec/flows/host.json:302"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -13970,7 +13970,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/host.json:291"
+    "spec/flows/host.json:292"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -13994,7 +13994,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/host.json:316"
+    "spec/flows/host.json:317"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -14038,7 +14038,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/host.json:326"
+    "spec/flows/host.json:327"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -14106,7 +14106,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/host.json:275"
+    "spec/flows/host.json:276"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -17904,16 +17904,16 @@
     "shape"
    ],
    "least": [
-    6,
-    5
+    8,
+    7
    ],
    "most": [
-    5,
-    5
+    7,
+    7
    ],
    "blind": [],
    "compares_how": {
-    "signmessage": "shape"
+    "signmessage": "value"
    },
    "judged_elsewhere": {
     "m/84h/1h/0h/0/0": [
@@ -17960,7 +17960,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1375",
+    "spec/stories/legacy_v1.json:1389",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18021,7 +18021,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1424",
+    "spec/stories/legacy_v1.json:1438",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18069,7 +18069,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1514",
+    "spec/stories/legacy_v1.json:1528",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18136,7 +18136,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1565",
+    "spec/stories/legacy_v1.json:1579",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18195,7 +18195,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1614",
+    "spec/stories/legacy_v1.json:1628",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18224,7 +18224,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1672",
+    "spec/stories/legacy_v1.json:1686",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18277,7 +18277,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1875",
+    "spec/stories/legacy_v1.json:1889",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18306,7 +18306,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1995",
+    "spec/stories/legacy_v1.json:2009",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18335,7 +18335,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2072",
+    "spec/stories/legacy_v1.json:2086",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18364,7 +18364,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2163",
+    "spec/stories/legacy_v1.json:2177",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18393,7 +18393,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2263",
+    "spec/stories/legacy_v1.json:2277",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },

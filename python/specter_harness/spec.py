@@ -874,6 +874,20 @@ class SpecModel:
                 else:
                     self.host_result = self.spec["commands"]["getrandom"]["errors"]["too many"]
                 return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "signmessage":
+            data = request.partition(" ")[2].strip()
+            if " " in data:
+                path, message = data.split(" ", 1)
+                fp = (self.spec["story_meta"]["test_mnemonic"]["fingerprint"]
+                      if self.vars.get("test_mnemonic") else "73c5da0a").lower()
+                if not path.startswith("m") and path[:8].lower() != fp:
+                    self.as_popup = False
+                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["fingerprint"]
+                    return {"event": "host", "screen": None, "host_result": self.host_result}
+                if not message.startswith(("ascii:", "base64:")):
+                    self.as_popup = False
+                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["encoding"]
+                    return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None

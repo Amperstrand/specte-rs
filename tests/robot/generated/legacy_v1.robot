@@ -267,7 +267,7 @@ host.backup
     Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Confirm    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=success
 
 host.signmessage
-    [Documentation]    signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error
+    [Documentation]    signmessage with another fingerprint or an unknown message encoding is refused before any screen; signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error
     [Tags]    host    usb
     [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
     [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.signmessage.json
@@ -277,6 +277,8 @@ host.signmessage
     Click Button    Enter recovery phrase
     Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
     Click Button    <DONE>
+    Host Request Should Return    signmessage 00000000/84h/1h/0h/0/0 ascii\:hello specter    error\: Not my fingerprint
+    Host Request Should Return    signmessage m/84h/1h/0h/0/0 hello specter    error\: Invalid message encoding!
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Confirm    screen=prompt    title=Sign message with private key at m/84h/1h/0h/0/0?    response_regex=^[A-Za-z0-9+/\=]{88}\$
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Cancel    response=error\: User cancelled
 

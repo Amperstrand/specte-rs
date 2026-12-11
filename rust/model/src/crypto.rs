@@ -643,7 +643,24 @@ impl Crypto for VectorCrypto {
         // the recorded answers have no message: the path as the legacy titles it (a path
         // behind a fingerprint is shown without it), and the placeholder of the spec
         // where the message goes
-        let token = request.split(' ').next().unwrap_or("");
+        let data = request.trim();
+        if let Some((derivation_path, message)) = data.split_once(' ') {
+            if !derivation_path.starts_with('m') {
+                let fp = self
+                    .examples
+                    .get("fingerprint")
+                    .map(String::as_str)
+                    .unwrap_or("73c5da0a");
+                let given = derivation_path.get(..8).unwrap_or(derivation_path);
+                if !given.eq_ignore_ascii_case(fp) {
+                    return Err(String::from("error: Not my fingerprint"));
+                }
+            }
+            if !message.starts_with("ascii:") && !message.starts_with("base64:") {
+                return Err(String::from("error: Invalid message encoding!"));
+            }
+        }
+        let token = data.split(' ').next().unwrap_or("");
         let path = match (token.strip_prefix('m'), token.chars().count() > 8) {
             (Some(_), _) | (None, false) => String::from(token),
             (None, true) => format!("m{}", token.chars().skip(8).collect::<String>()),
