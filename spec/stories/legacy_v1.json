@@ -4,7 +4,40 @@
     "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
     "fingerprint": "73c5da0a",
     "xpub_m44h1h0h": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
-    "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)"
+    "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)",
+    "xpub screens": {
+      "$comment": "What the screen of a master public key shows for the test mnemonic on regtest, as the legacy simulator answered over its host port (`xpub <path>`: the key in its canonical form) and showed on its panel (#199, recorded on 2026-12-11 with rust/board/tools/qr_payloads.py record): by network and derivation, that key, the same key in the SLIP-132 form of its account type (nothing where the path has none), and the origin that goes before it. Six derivations: the five entries of the menus and one typed. The recorded answers of the Rust model (VectorCrypto) answer with these; the flows hold the same forms in the rows that open the screen, for the spec model, and a test of the model holds the two equal.",
+      "regtest/m/84h/1h/0h": {
+        "canonical": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+        "slip132": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+        "origin": "[73c5da0a/84h/1h/0h]"
+      },
+      "regtest/m/86h/1h/0h": {
+        "canonical": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+        "slip132": "",
+        "origin": "[73c5da0a/86h/1h/0h]"
+      },
+      "regtest/m/49h/1h/0h": {
+        "canonical": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+        "slip132": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+        "origin": "[73c5da0a/49h/1h/0h]"
+      },
+      "regtest/m/48h/1h/0h/2h": {
+        "canonical": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+        "slip132": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+        "origin": "[73c5da0a/48h/1h/0h/2h]"
+      },
+      "regtest/m/48h/1h/0h/1h": {
+        "canonical": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ",
+        "slip132": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+        "origin": "[73c5da0a/48h/1h/0h/1h]"
+      },
+      "regtest/m/84h/1h/5h/7h": {
+        "canonical": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+        "slip132": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+        "origin": "[73c5da0a/84h/1h/5h/7h]"
+      }
+    }
   },
   "pin_alias": {
     "label": "1234"

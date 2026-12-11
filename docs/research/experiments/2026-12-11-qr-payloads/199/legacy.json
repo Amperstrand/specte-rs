@@ -1,0 +1,1118 @@
+[
+ {
+  "id": "qr.wallet_export",
+  "ok": true,
+  "moments": [
+   {
+    "name": "wallet.export",
+    "step": 9,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Export wallet Default",
+    "note": "",
+    "message": "Scan this QR code with compatible software wallet",
+    "labels": [
+     "Export wallet Default",
+     "Scan this QR code with compatible software wallet"
+    ],
+    "buttons": [
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     15,
+     71,
+     450,
+     450
+    ],
+    "widget": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+    "widget_text": "{\"descriptor\": \"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)#evh9fu0w\", \"label\": \"Default\"}",
+    "picture": "qr.wallet_export-wallet.export.png",
+    "zbar": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+    "zxing": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+    "printed": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.mnemonic_plaintext",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.plain",
+    "step": 10,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "labels": [
+     "Your mnemonic as QR code",
+     "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "widget_text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "picture": "qr.mnemonic_plaintext-mnemonic.plain.png",
+    "zbar": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "zxing": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "printed": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "agrees": true
+   },
+   {
+    "name": "mnemonic.plain.transcribe",
+    "step": 12,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "labels": [
+     "Your mnemonic as QR code",
+     "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "widget_text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "picture": "qr.mnemonic_plaintext-mnemonic.plain.transcribe.png",
+    "zbar": null,
+    "zxing": null,
+    "printed": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.mnemonic_seedqr",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.seedqr",
+    "step": 10,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "000000000000000000000000000000000000000000000003",
+    "labels": [
+     "Your mnemonic as QR code",
+     "000000000000000000000000000000000000000000000003"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "widget_text": "000000000000000000000000000000000000000000000003",
+    "picture": "qr.mnemonic_seedqr-mnemonic.seedqr.png",
+    "zbar": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "zxing": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "printed": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "agrees": true
+   },
+   {
+    "name": "mnemonic.seedqr.transcribe",
+    "step": 12,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "000000000000000000000000000000000000000000000003",
+    "labels": [
+     "Your mnemonic as QR code",
+     "000000000000000000000000000000000000000000000003"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "widget_text": "000000000000000000000000000000000000000000000003",
+    "picture": "qr.mnemonic_seedqr-mnemonic.seedqr.transcribe.png",
+    "zbar": null,
+    "zxing": null,
+    "printed": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.mnemonic_compact",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.compact",
+    "step": 10,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "00000000000000000000000000000000",
+    "labels": [
+     "Your mnemonic as QR code",
+     "00000000000000000000000000000000"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "00000000000000000000000000000000",
+    "widget_text": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "picture": "qr.mnemonic_compact-mnemonic.compact.png",
+    "zbar": "00000000000000000000000000000000",
+    "zxing": "00000000000000000000000000000000",
+    "printed": "00000000000000000000000000000000",
+    "agrees": true
+   },
+   {
+    "name": "mnemonic.compact.transcribe",
+    "step": 12,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "00000000000000000000000000000000",
+    "labels": [
+     "Your mnemonic as QR code",
+     "00000000000000000000000000000000"
+    ],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     71,
+     350,
+     350
+    ],
+    "widget": "00000000000000000000000000000000",
+    "widget_text": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "picture": "qr.mnemonic_compact-mnemonic.compact.transcribe.png",
+    "zbar": null,
+    "zxing": null,
+    "printed": "00000000000000000000000000000000",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_mnemonic12",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic12",
+    "step": 8,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Derived 12-word mnemonic",
+    "note": "index: 0",
+    "message": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+    "labels": [
+     "Derived 12-word mnemonic",
+     "index: 0",
+     "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    ],
+    "buttons": [
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+    "widget_text": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+    "picture": "qr.bip85_mnemonic12-bip85.mnemonic12.png",
+    "zbar": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+    "zxing": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+    "printed": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_mnemonic18",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic18",
+    "step": 8,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Derived 18-word mnemonic",
+    "note": "index: 0",
+    "message": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+    "labels": [
+     "Derived 18-word mnemonic",
+     "index: 0",
+     "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox"
+    ],
+    "buttons": [
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+    "widget_text": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+    "picture": "qr.bip85_mnemonic18-bip85.mnemonic18.png",
+    "zbar": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+    "zxing": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+    "printed": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_mnemonic24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic24",
+    "step": 8,
+    "taps": [],
+    "screen": "QRAlert",
+    "title": "Derived 24-word mnemonic",
+    "note": "index: 0",
+    "message": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+    "labels": [
+     "Derived 24-word mnemonic",
+     "index: 0",
+     "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar"
+    ],
+    "buttons": [
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+    "widget_text": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+    "picture": "qr.bip85_mnemonic24-bip85.mnemonic24.png",
+    "zbar": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+    "zxing": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+    "printed": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_wif",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.wif",
+    "step": 7,
+    "taps": [],
+    "screen": "QRWithSD",
+    "title": "Derived private key",
+    "note": "index: 0",
+    "message": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+    "labels": [
+     "Derived private key",
+     "index: 0",
+     "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr"
+    ],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+    "widget_text": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+    "picture": "qr.bip85_wif-bip85.wif.png",
+    "zbar": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+    "zxing": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+    "printed": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_xprv",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.xprv",
+    "step": 7,
+    "taps": [],
+    "screen": "QRWithSD",
+    "title": "Derived master private key",
+    "note": "index: 0",
+    "message": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+    "labels": [
+     "Derived master private key",
+     "index: 0",
+     "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG"
+    ],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+    "widget_text": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+    "picture": "qr.bip85_xprv-bip85.xprv.png",
+    "zbar": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+    "zxing": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+    "printed": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.bip85_entropy32",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.entropy32",
+    "step": 8,
+    "taps": [],
+    "screen": "QRWithSD",
+    "title": "Derived 32-byte entropy",
+    "note": "index: 0",
+    "message": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+    "labels": [
+     "Derived 32-byte entropy",
+     "index: 0",
+     "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45"
+    ],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "switches": {},
+    "box": [
+     65,
+     94,
+     350,
+     350
+    ],
+    "widget": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+    "widget_text": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+    "picture": "qr.bip85_entropy32-bip85.entropy32.png",
+    "zbar": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+    "zxing": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+    "printed": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_single_key",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.single",
+    "step": 6,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "widget_text": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "picture": "qr.xpub_single_key-xpub.single.png",
+    "zbar": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "zxing": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "printed": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single.noslip",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": false,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "widget_text": "[73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+    "picture": "qr.xpub_single_key-xpub.single.noslip.png",
+    "zbar": "5b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "5b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "printed": "5b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single.plain",
+    "step": 6,
+    "taps": [
+     "Show derivation path"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": false,
+     "prefix_switch": false
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "widget_text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+    "picture": "qr.xpub_single_key-xpub.single.plain.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "printed": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single.nopath",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": false
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "widget_text": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "picture": "qr.xpub_single_key-xpub.single.nopath.png",
+    "zbar": "76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "zxing": "76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "printed": "76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_native_segwit",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.native",
+    "step": 7,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "widget_text": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+    "picture": "qr.xpub_native_segwit-xpub.native.png",
+    "zbar": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "zxing": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "printed": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_multisig_native",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig_native",
+    "step": 7,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "widget_text": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+    "picture": "qr.xpub_multisig_native-xpub.multisig_native.png",
+    "zbar": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "zxing": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "printed": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_taproot",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.taproot",
+    "step": 7,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3836682f31682f30685d74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+    "widget_text": "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+    "picture": "qr.xpub_taproot-xpub.taproot.png",
+    "zbar": "5b37336335646130612f3836682f31682f30685d74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+    "zxing": "5b37336335646130612f3836682f31682f30685d74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+    "printed": "5b37336335646130612f3836682f31682f30685d74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_nested_segwit",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.nested",
+    "step": 7,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3439682f31682f30685d757075623545465536354874563554656953486d5a5a6d374655666642477938554b65717037767734336a5962765a50706f5673675539336f616337576b3375366d6f4b656741455774474e4638446568726e48747632315858454d5952556f6348716775796a6b6e464859666759",
+    "widget_text": "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+    "picture": "qr.xpub_nested_segwit-xpub.nested.png",
+    "zbar": "5b37336335646130612f3439682f31682f30685d757075623545465536354874563554656953486d5a5a6d374655666642477938554b65717037767734336a5962765a50706f5673675539336f616337576b3375366d6f4b656741455774474e4638446568726e48747632315858454d5952556f6348716775796a6b6e464859666759",
+    "zxing": "5b37336335646130612f3439682f31682f30685d757075623545465536354874563554656953486d5a5a6d374655666642477938554b65717037767734336a5962765a50706f5673675539336f616337576b3375366d6f4b656741455774474e4638446568726e48747632315858454d5952556f6348716775796a6b6e464859666759",
+    "printed": "5b37336335646130612f3439682f31682f30685d757075623545465536354874563554656953486d5a5a6d374655666642477938554b65717037767734336a5962765a50706f5673675539336f616337576b3375366d6f4b656741455774474e4638446568726e48747632315858454d5952556f6348716775796a6b6e464859666759",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_multisig_nested",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig_nested",
+    "step": 7,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3438682f31682f30682f31685d5570756235544a704b6774773463426361416f6d3774797147317955336753736a5456506b77577552393776677243684873543453364d396433424a336a526d556743554a5a353847555a686b577436654755564d377364697a6165755a717643363154475253503433564876476d",
+    "widget_text": "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+    "picture": "qr.xpub_multisig_nested-xpub.multisig_nested.png",
+    "zbar": "5b37336335646130612f3438682f31682f30682f31685d5570756235544a704b6774773463426361416f6d3774797147317955336753736a5456506b77577552393776677243684873543453364d396433424a336a526d556743554a5a353847555a686b577436654755564d377364697a6165755a717643363154475253503433564876476d",
+    "zxing": "5b37336335646130612f3438682f31682f30682f31685d5570756235544a704b6774773463426361416f6d3774797147317955336753736a5456506b77577552393776677243684873543453364d396433424a336a526d556743554a5a353847555a686b577436654755564d377364697a6165755a717643363154475253503433564876476d",
+    "printed": "5b37336335646130612f3438682f31682f30682f31685d5570756235544a704b6774773463426361416f6d3774797147317955336753736a5456506b77577552393776677243684873543453364d396433424a336a526d556743554a5a353847555a686b577436654755564d377364697a6165755a717643363154475253503433564876476d",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_multisig",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig",
+    "step": 6,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "widget_text": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+    "picture": "qr.xpub_multisig-xpub.multisig.png",
+    "zbar": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "zxing": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "printed": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_custom",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.custom",
+    "step": 8,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3834682f31682f35682f37685d76707562356157565744777443634d44625878623364614c4c634c7575315772365963506d534c46504a356f6966464e594a64595a71594b3646387443504e485257427978554c4d773779706e505539796a5966355958483855503843316176714d5a4b6a76353737556b73354341",
+    "widget_text": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+    "picture": "qr.xpub_custom-xpub.custom.png",
+    "zbar": "5b37336335646130612f3834682f31682f35682f37685d76707562356157565744777443634d44625878623364614c4c634c7575315772365963506d534c46504a356f6966464e594a64595a71594b3646387443504e485257427978554c4d773779706e505539796a5966355958483855503843316176714d5a4b6a76353737556b73354341",
+    "zxing": "5b37336335646130612f3834682f31682f35682f37685d76707562356157565744777443634d44625878623364614c4c634c7575315772365963506d534c46504a356f6966464e594a64595a71594b3646387443504e485257427978554c4d773779706e505539796a5966355958483855503843316176714d5a4b6a76353737556b73354341",
+    "printed": "5b37336335646130612f3834682f31682f35682f37685d76707562356157565744777443634d44625878623364614c4c634c7575315772365963506d534c46504a356f6966464e594a64595a71594b3646387443504e485257427978554c4d773779706e505539796a5966355958483855503843316176714d5a4b6a76353737556b73354341",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_account1",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.account1",
+    "step": 10,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[73c5da0a/84h/1h/1h]vpub5Y6cjg78GGuNQePrLecqwMCGL7x8YYGFKqN5LCciiMAuXWPjwsX9pvXhqKJdkzDeoE9xvFGM1j6cVLPqHEVDK5idBAye5LzWyqxjXcen358",
+    "labels": [
+     "Your master public key",
+     "[73c5da0a/84h/1h/1h]vpub5Y6cjg78GGuNQePrLecqwMCGL7x8YYGFKqN5LCciiMAuXWPjwsX9pvXhqKJdkzDeoE9xvFGM1j6cVLPqHEVDK5idBAye5LzWyqxjXcen358"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b37336335646130612f3834682f31682f31685d76707562355936636a6737384747754e516550724c656371774d43474c377838595947464b714e354c436369694d41755857506a7773583970765868714b4a646b7a44656f4539787646474d316a3663564c5071484556444b35696442417965354c7a577971786a5863656e333538",
+    "widget_text": "[73c5da0a/84h/1h/1h]vpub5Y6cjg78GGuNQePrLecqwMCGL7x8YYGFKqN5LCciiMAuXWPjwsX9pvXhqKJdkzDeoE9xvFGM1j6cVLPqHEVDK5idBAye5LzWyqxjXcen358",
+    "picture": "qr.xpub_account1-xpub.account1.png",
+    "zbar": "5b37336335646130612f3834682f31682f31685d76707562355936636a6737384747754e516550724c656371774d43474c377838595947464b714e354c436369694d41755857506a7773583970765868714b4a646b7a44656f4539787646474d316a3663564c5071484556444b35696442417965354c7a577971786a5863656e333538",
+    "zxing": "5b37336335646130612f3834682f31682f31685d76707562355936636a6737384747754e516550724c656371774d43474c377838595947464b714e354c436369694d41755857506a7773583970765868714b4a646b7a44656f4539787646474d316a3663564c5071484556444b35696442417965354c7a577971786a5863656e333538",
+    "printed": "5b37336335646130612f3834682f31682f31685d76707562355936636a6737384747754e516550724c656371774d43474c377838595947464b714e354c436369694d41755857506a7773583970765868714b4a646b7a44656f4539787646474d316a3663564c5071484556444b35696442417965354c7a577971786a5863656e333538",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ },
+ {
+  "id": "qr.xpub_words24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.single24",
+    "step": 6,
+    "taps": [],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "labels": [
+     "Your master public key",
+     "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b35343336643732342f3834682f31682f30685d767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "widget_text": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "picture": "qr.xpub_words24-xpub.single24.png",
+    "zbar": "5b35343336643732342f3834682f31682f30685d767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "zxing": "5b35343336643732342f3834682f31682f30685d767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "printed": "5b35343336643732342f3834682f31682f30685d767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single24.noslip",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "labels": [
+     "Your master public key",
+     "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": false,
+     "prefix_switch": true
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "5b35343336643732342f3834682f31682f30685d7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "widget_text": "[5436d724/84h/1h/0h]tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+    "picture": "qr.xpub_words24-xpub.single24.noslip.png",
+    "zbar": "5b35343336643732342f3834682f31682f30685d7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "5b35343336643732342f3834682f31682f30685d7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "printed": "5b35343336643732342f3834682f31682f30685d7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single24.plain",
+    "step": 6,
+    "taps": [
+     "Show derivation path"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "labels": [
+     "Your master public key",
+     "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": false,
+     "prefix_switch": false
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "widget_text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+    "picture": "qr.xpub_words24-xpub.single24.plain.png",
+    "zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "printed": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "agrees": true
+   },
+   {
+    "name": "xpub.single24.nopath",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "labels": [
+     "Your master public key",
+     "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV"
+    ],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "switches": {
+     "slip_switch": true,
+     "prefix_switch": false
+    },
+    "box": [
+     80,
+     71,
+     320,
+     320
+    ],
+    "widget": "767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "widget_text": "vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+    "picture": "qr.xpub_words24-xpub.single24.nopath.png",
+    "zbar": "767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "zxing": "767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "printed": "767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+    "agrees": true
+   }
+  ],
+  "errors": []
+ }
+]
