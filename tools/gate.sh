@@ -17,6 +17,9 @@
 # spec/legacy-map.json is generated from the port map and the spec, and the gate
 # asks whether it is current: it was stale on main after a landing that added a
 # story, and nothing asked (#110). tools/test_gate_legacy_map_step.sh tries the step.
+# port/obligations.json and docs/coordination/OBLIGATIONS.md are generated from the tree
+# and from port/ledger.json, and the gate asks whether they are what the tree gives
+# (#145). tools/test_gate_obligations_step.sh tries the step.
 # build/gate.log is read by tools/status.py.
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
@@ -55,6 +58,12 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   # Made from the port map and the spec. A story that lands changes it, and a landing
   # that does not write it again leaves main with a map that is wrong (#110, #115).
   .venv/bin/python tools/legacy_map.py --check | tee -a "$LOG" || fail "legacy_map --check"
+  step "obligations ledger is what the tree gives"
+  # Generated from the tree and from port/ledger.json. A landing that moves the port map, a
+  # story or the registry without writing it again leaves main with a ledger that is wrong (#145).
+  # A ledger that owes more than the committed one is written only with --accept-additions.
+  # What is stale, or why the tool refuses, is said on stderr: both streams go to the log.
+  .venv/bin/python tools/obligations.py --check 2>&1 | tee -a "$LOG" || fail "obligations --check"
   step "coverage of the spec by the stories (informational)"
   .venv/bin/python tools/coverage.py | tee -a "$LOG"
   step "spec integrity + story replay in the spec model"
@@ -64,6 +73,11 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   rm -rf build/robot-spec
   run_robot "robot spec" 900 .venv/bin/robot --pythonpath python --log NONE --report NONE \
     --outputdir build/robot-spec tests/robot/generated
+  step "Python spec model: the table of what it answers the host is what the tree says"
+  # docs/research/experiments/2026-12-10-host-session-matrix/python-spec-model.md is written
+  # and compared by this script, which first holds what the model must answer in every place of
+  # a session: the refusal where the device is not unlocked (#143).
+  .venv/bin/python tools/host_session_matrix.py --check | tee -a "$LOG" || fail "host_session_matrix --check"
   step "Rust model replays the stories"
   # The whole output of cargo is read from its own file: not from the log of the gate,
   # where a line of an earlier step could stand for it, and not through a pipe into
