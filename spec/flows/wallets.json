@@ -336,7 +336,7 @@
       "when": "sd_absent",
       "to": "error",
       "error": "Wallet error: SD card is not present",
-      "source": "src/apps/wallets/wallet.py:90. From the source, not recorded: no recorded path reaches it (the simulator's card is emulated), so it fires only when a story sets sd_absent"
+      "source": "src/apps/wallets/wallet.py:90. From the source: it fires only when a story sets sd_absent. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: a tap does not reach it. The menu has the button inactive without a card (the third element of the button is its flag, platform.sdcard.is_present, src/apps/wallets/wallet.py:75, and a button without its flag gets no callback and the inactive state, src/gui/screens/menu.py:28-35), and the simulator refuses the tap: 'button has no action'. The models have the flag on the button and take the tap all the same"
     },
     {
       "from": "alert.wallet_exported",

@@ -819,12 +819,13 @@ impl Model {
         } else if target == "$self" {
             target = self.state.clone();
         } else if target == "error" {
+            // the alert of an error (`Specter.handle_exception`, src/specter.py:125-154): the name of
+            // the error is its title and its text its message, and the row that enters carries both
+            // in its `error`. The state is the spec's (`error`), with its button and its rows out
             let text = error.unwrap_or("Unknown error");
-            let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
-            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
-                             modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
-            self.spec.states.insert("dyn.error".into(), st);
-            target = "dyn.error".into();
+            let (title, message) = text.split_once(": ").unwrap_or((text, ""));
+            self.set("error_title", Var::Str(title.to_string()));
+            self.set("error_message", Var::Str(message.to_string()));
         }
         self.state = target;
         // automatic transitions (boot)
