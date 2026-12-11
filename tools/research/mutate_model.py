@@ -8,7 +8,7 @@
   python3 tools/research/mutate_model.py oreport --scratch DIR [--json OUT.json]
   python3 tools/research/mutate_model.py variants --scratch DIR --robot SUITE.robot [--jobs N] [--limit N]
   python3 tools/research/mutate_model.py vreport --scratch DIR [--json OUT.json]
-  python3 tools/research/mutate_model.py standins --record OUT.json [OUT.json ...] [--mutants FILE.json] [--out TABLE.md]
+  python3 tools/research/mutate_model.py standins --record OUT.json [OUT.json ...] [--mutants FILE.json] [--unnamed ROWS.json] [--out TABLE.md]
 
 The method's fallback for a missing mutation tool (Q3): a hand-made mutant set, applied to a scratch
 copy of `rust/`, judged by the tests of the crate itself.
@@ -122,6 +122,8 @@ TEST_LINE = re.compile(r"^test (.*) \.\.\. (ok|FAILED|ignored)\s*$")
 LIST_LINE = re.compile(r"^(\S+): test$", re.M)
 RESULT_LINE = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored", re.M)
 RUNNING_LINE = re.compile(r"^running (\d+) tests?")
+# a verdict on a line of its own: what the harness prints after the output of a test run with --nocapture
+ALONE_LINE = re.compile(r"^(ok|FAILED|ignored)(?: \(.*\))?\s*$")
 IDENT = re.compile(r"[A-Za-z0-9_]")
 WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 NUM = re.compile(r"\d[\w.]*")
@@ -827,8 +829,8 @@ def standin_kills(recs: list[dict], journal: dict | None = None, mutants: dict |
     (`steps`), those that passed through a number of stand-ins the journal does not keep
     (`standins`), and `alone`: no step of any story went otherwise, the stand-in killed it. Per
     story of `standins`, `through`: what it passed through and what the journal keeps (the two
-    numbers of the assertion), and against the unmutated model the stand-ins `added` and `gone`;
-    None where the record keeps neither the lines nor the journal."""
+    numbers of the assertion), and against the unmutated model the stand-ins `added` and `gone`,
+    which are None unless the record keeps both the lines and the journal."""
     rows = []
     for r in recs:
         if not r.get("standins"):
@@ -847,9 +849,9 @@ def standin_kills(recs: list[dict], journal: dict | None = None, mutants: dict |
                 "added": [l for l in lines if l not in base] if both else None,
                 "gone": [l for l in base if l not in lines] if both else None,
             }
-        rows.append({"id": r["id"], "file": r["file"], "line": r["line"], "col": r.get("col"), "kind": r["kind"],
-                     "orig": m.get("orig"), "repl": m.get("repl"), "text": m.get("text"), "function": function_of(r["file"], r["line"]),
-                     "class": r["class"], "failing": r.get("failing", []), "steps": steps, "standins": standins,
+        rows.append({"id": r["id"], "file": r.get("file", ""), "line": r.get("line", 0), "col": r.get("col"), "kind": r.get("kind", ""),
+                      "orig": m.get("orig"), "repl": m.get("repl"), "text": m.get("text"), "function": function_of(r.get("file", ""), r.get("line", 0)),
+                      "class": r.get("class", ""), "failing": r.get("failing") or [], "steps": steps, "standins": standins,
                      "alone": not steps, "through": through})
     return sorted(rows, key=lambda r: (r["file"], r["line"], r["col"] or 0, r["kind"]))
 
@@ -890,18 +892,21 @@ def standins_of(record: dict) -> dict:
     """What a record keeps of the kills that went through a stand-in: `rows` (one row per kill in
     a record written since the rows are kept; those of `by_class`, their lists cut at six, in a
     `report` as it was; none in an `oreport` as it was, which keeps the count alone), the `count`
-    it gives, and the mutants killed under the stories by class."""
-    classes = record.get("classes") or record.get("mutants", {}).get("under_the_stories") or {}
+    it gives, and the mutants killed under the stories by class. A record of another kind, which
+    keeps no count of them, is refused (ValueError)."""
+    if not any(k in record for k in ("kills_through_a_stand_in", "by_class", "story_kills_through_a_stand_in")):
+        raise ValueError("no count of the kills through a stand-in in it: not a record of `report` or `oreport`")
+    classes = record.get("classes") or (record.get("mutants") or {}).get("under_the_stories") or {}
     killed = {c: classes.get(c, 0) for c in KILLED}
     rows = record.get("kills_through_a_stand_in")
     keeps = "one row per kill"
     if not isinstance(rows, list):
-        keeps = "none: the count alone" if "by_class" not in record else "the rows of `by_class`, their lists cut at six"
+        keeps = "the rows of `by_class`, their lists cut at six" if isinstance(record.get("by_class"), dict) else "none: the count alone"
         rows = []
         for c in KILLED:
-            for r in (record.get("by_class") or {}).get(c, []):
+            for r in ((record.get("by_class") or {}).get(c) or []):
                 if r.get("standins"):
-                    rows.append({**r, "class": c, "steps": [s for s in r["failing"] if s not in r["standins"]],
+                    rows.append({**r, "class": c, "steps": [s for s in r.get("failing") or [] if s not in r["standins"]],
                                  "through": {s: {"went_through": None, "keeps": None, "added": None, "gone": None} for s in r["standins"]}})
     for r in rows:
         r["alone"] = not r["steps"]
@@ -911,10 +916,13 @@ def standins_of(record: dict) -> dict:
 
 def killed_without_a_row(record: dict, mutants: list[dict]) -> list[dict]:
     """The mutants of the list of which the record keeps no row: everything enumerated, less every
-    row it keeps (under the stories or under every test) and its unviable. In an `oreport` as it
-    was, they are the mutants killed under the stories."""
-    kept = {r["id"] for r in record.get("rows", [])} | {u["id"] for u in record.get("unviable", [])}
-    kept |= {r["id"] for rows in record.get("by_class", {}).values() for r in rows}
+    row it keeps (under the stories, through a stand-in, or under every test) and its unviable.
+    In an `oreport` as it was, which keeps the count alone, they are the mutants of which the
+    stories gave no verdict that kept a row: the killed under the stories, and a timeout, a no-end
+    or a build timeout where the record has any."""
+    kept = {r["id"] for r in record.get("rows") or []} | {u["id"] for u in record.get("unviable") or []}
+    kept |= {r["id"] for rows in (record.get("by_class") or {}).values() for r in rows or []}
+    kept |= {r["id"] for r in record.get("kills_through_a_stand_in") or []}
     return [m for m in mutants if m["id"] not in kept]
 
 
@@ -936,34 +944,44 @@ def standin_markdown(name: str, got: dict, unnamed: list[dict] | None = None) ->
            "|---|---|---|---|---|---|---|---|"]
 
     def counts(d: dict) -> str:
-        return ", ".join(f"`{k}` ×{v}" for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
+        return ", ".join(f"`{k.replace('|', chr(92) + '|')}` ×{v}" for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
 
     for story, d in got["by_story"].items():
-        out.append(f"| `{story}` | {d['kills']} | {d['no_step']} | {d['alone']} | {d['killed-gate']}, {d['killed-other']} | "
+        out.append(f"| `{story.replace('|', chr(92) + '|')}` | {d['kills']} | {d['no_step']} | {d['alone']} | {d['killed-gate']}, {d['killed-other']} | "
                    f"{counts(d['passed_through'])} | {counts(d['added'])} | {counts(d['gone'])} |")
     if unnamed is not None:
-        out += ["", f"Of the mutants of the list given with `--mutants`, {len(unnamed)} have no row in the record: "
-               + _tally(unnamed, lambda m: m["file"]) + "; by function: " + _tally(unnamed, lambda m: function_of(m["file"], m["line"])) + "."]
+        more = ([f"Of the mutants of the list given with `--mutants`, {len(unnamed)} have no row in the record: "
+                 + _tally(unnamed, lambda m: m["file"]) + "; by function: " + _tally(unnamed, lambda m: function_of(m["file"], m["line"])) + "."]
+                if unnamed else ["Of the mutants of the list given with `--mutants`, none is without a row in the record."])
+        out += ["", *more]
     return "\n".join(out)
 
 
 def cmd_standins(a: argparse.Namespace) -> int:
     """The table by story of the kills that went through a stand-in, one section per record the
     reports wrote; nothing is written inside the checkout."""
+    if a.unnamed and (a.mutants is None or len(a.record) != 1):
+        print("standins: --unnamed takes --mutants and one record", file=sys.stderr)
+        return 2
+    out = outside_root(a.out, "--out") if a.out else None
+    unnamed = outside_root(a.unnamed, "--unnamed") if a.unnamed else None
     mutants = json.loads(Path(a.mutants).read_text(encoding="utf-8")) if a.mutants else None
-    records = [json.loads(Path(p).read_text(encoding="utf-8")) for p in a.record]
-    if a.unnamed:
-        if mutants is None or len(records) != 1:
-            print("standins: --unnamed takes --mutants and one record", file=sys.stderr)
+    kept, records = [], []
+    for p in a.record:
+        r = json.loads(Path(p).read_text(encoding="utf-8"))
+        try:
+            kept.append(standins_of(r))
+        except ValueError as e:
+            print(f"standins: {Path(p).name}: {e}", file=sys.stderr)
             return 2
-        a.unnamed = outside_root(a.unnamed, "--unnamed")
-        a.unnamed.write_text(json.dumps(killed_without_a_row(records[0], mutants), indent=1) + "\n", encoding="utf-8")
-    text = "\n\n".join(standin_markdown(Path(p).name, standins_of(r), killed_without_a_row(r, mutants) if mutants is not None else None)
-                       for p, r in zip(a.record, records)) + "\n"
-    if a.out:
-        a.out = outside_root(a.out, "--out")
-        a.out.write_text(text, encoding="utf-8")
-        print(f"written {a.out}")
+        records.append(r)
+    text = "\n\n".join(standin_markdown(Path(p).name, got, killed_without_a_row(r, mutants) if mutants is not None else None)
+                       for p, got, r in zip(a.record, kept, records)) + "\n"
+    if unnamed:
+        unnamed.write_text(json.dumps(killed_without_a_row(records[0], mutants), indent=1) + "\n", encoding="utf-8")
+    if out:
+        out.write_text(text, encoding="utf-8")
+        print(f"written {out}")
     else:
         print(text, end="")
     return 0
@@ -1083,17 +1101,26 @@ def test_targets(rust_src: Path) -> list[str]:
 
 def verdicts_of(out: str) -> dict[str, str]:
     """{test: verdict} as the harness printed them, read between `running` and its summary: the
-    failures it prints again after the summary are no second verdict."""
+    failures it prints again after the summary are no second verdict. Under `--nocapture` what the
+    test printed is glued to the line that names it, and the verdict stands on a line of its own
+    after that: it is read as the verdict of the test named before it."""
     res: dict[str, str] = {}
+    named = ""
     in_run = False
     for line in out.splitlines():
         if in_run:
             m = TEST_LINE.match(line)
             if m:
                 res[m.group(1)] = m.group(2)
+                named = ""
                 continue
             if line.startswith("test result:") or line.startswith("failures:"):
                 in_run = False
+            elif line.startswith("test ") and " ... " in line:
+                named = line.split(" ... ", 1)[0][len("test "):]
+            elif named and ALONE_LINE.match(line):
+                res[named] = ALONE_LINE.match(line).group(1)
+                named = ""
         elif RUNNING_LINE.match(line):
             in_run = True
     return res
@@ -1302,9 +1329,16 @@ def judged_or_not(rows: list[dict], again: list[str], empty: str) -> int:
     return 0
 
 
+_sources: dict = {}
+
+
 def function_of(file: str, line: int) -> str:
-    """the nearest `fn` above the line (by name only: two impls of one name are counted together)."""
-    lines = (SRC / file).read_text(encoding="utf-8").splitlines()
+    """the nearest `fn` above the line (by name only: two impls of one name are counted together);
+    a file is read once."""
+    path = str(SRC / file)
+    if path not in _sources:
+        _sources[path] = (SRC / file).read_text(encoding="utf-8").splitlines()
+    lines = _sources[path]
     for k in range(min(line, len(lines)) - 1, -1, -1):
         m = re.search(r"\bfn (\w+)", lines[k])
         if m:
