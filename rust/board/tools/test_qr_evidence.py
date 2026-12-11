@@ -267,7 +267,8 @@ class TheVerdicts(unittest.TestCase):
             picture.touch()
             tool.settle(line, "generated", picture, Path(directory) / "parted.png", "73c5da0a")
         self.assertEqual({}, line.get("found", {}))
-        self.assertTrue(line["words_unsettled"].startswith("JourneyError:"), line["words_unsettled"])
+        # an empty file is no picture: the reader's error is the one written down
+        self.assertTrue(line["words_unsettled"].startswith("UnidentifiedImageError:"), line["words_unsettled"])
         seen = self.line("tpub")
         seen["words_unsettled"] = line["words_unsettled"]
         self.assertIn("could not be settled", tool.judge(seen, {"kind": "xpub", "payload": None, "port_why": "not read"}, "port")["detail"])
