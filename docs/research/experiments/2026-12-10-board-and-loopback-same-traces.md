@@ -79,3 +79,33 @@ why the step lists are compared too, and for that control they differ.
 
 The read was made once, on one tree. A second tree and its two runs are needed before it is
 called a property; the script is there for the next one.
+
+## The second read, with both sides pinned (2026-12-10, read at 20:33 UTC)
+
+The second tree is `ae2c2ac` (#179 on `main`), and this time the loopback was built by the
+coordinator on ai-legion, so its source is named as well as its bytes. The script is the same
+(`trace_ab.py` in the directory of this note); the result is `trace-ab-pinned.json` beside it.
+
+| | the board | the loopback of the host |
+|---|---|---|
+| commit | `eb0d4eb` | `ae2c2ac` |
+| the bytes | the image `3227c742511eebb5…`, 1,675,644: the file the board was written with | the example `loopback`, sha256 `50eba4ef2dda0662…` |
+| ran | the run of 16:11 to 17:01 UTC, read again | 19:26:43 to 19:32:39 UTC (`recorded` 316 s, `wallet_types` 40 s) |
+| where the files are | the coordinator's scratch `/tmp/opencode/specte-coord/m7-eb0d4eb/` | `/tmp/opencode/specte-coord/ab/loop-evidence/` |
+
+| suite | stories | steps | actions | screens | traces equal |
+|---|---|---|---|---|---|
+| `recorded` | 38 | 544 | 253 | 291 | 38 of 38 |
+| `edges` | 59 | 819 | 380 | 439 | 59 of 59 |
+| `wallet_types` | 4 | 68 | 32 | 36 | 4 of 4 |
+| the three | 101 | 1,431 | 665 | 766 | 101 of 101 |
+
+**The second read gives what the first gave: 101 traces equal, and the same counts on each
+line.** The controls of the comparator, run on the story `crawl.001`: another story put on the
+other side gives 15 steps that differ; one button changed on a screen gives 1; the screens of
+the menu removed from one side give 61; one action changed is not seen by the comparator, which
+reads screens only (0), and the lists of steps then differ, which the comparator says apart. So
+the equality is of what a trace carries, and the comparator does not call equal what is not.
+
+What is still not shown is what the first read did not show: the pixels, the time, the slide of
+a finger (#39), the journeys, the table of the host, and the stories outside the three suites.
