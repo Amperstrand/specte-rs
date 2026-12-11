@@ -121,7 +121,8 @@ Measured, not built; written on #137 with this note.
   set); the recorded card (what it answers, and that everything else is refused); a transcript
   without the applet; a card that answers (delete whole, save and load refused, nothing
   written); a card that does not answer (the lines of the legacy); the way to another card
-  unchanged. `cargo test -p specte-model`: 185 tests, all green, the story suites with their
+  unchanged. With the seam neutralised, every row answered as if the card had agreed, five of
+  the six fail; the sixth passes by design, it pins what must not change. `cargo test -p specte-model`: 185 tests, all green, the story suites with their
   budgets among them; the workspace of the host (`cargo test --workspace` under `rust/`): 2,648
   tests in 16 binaries, none failed. The ledger of the obligations is what the tree gives
   (`tools/obligations.py --check`): the 44 values it changed are the line numbers it cites in
@@ -131,6 +132,10 @@ Measured, not built; written on #137 with this note.
   legacy computes (`legacy_hexid`) into the transcripts it takes from now on, and the fixture
   of 2026-12-10 gives `bca4e01f`, which the recorded card names.
 - `2026-12-11-smartcard-seam/simulators-crypto-api.txt`: the measurement of the two simulators.
+- The image of the firmware, built in its box by `rust/board/tools/build_image.py` on the same
+  toolchain (1.100.1), on this hub: `main` at `41f2106` is 1,859,356 bytes and this change makes
+  it 1,862,716, so the seam costs 3,360 bytes of the 2 MiB of the chip, 234,436 of which stay
+  free. Not run on a board.
 
 ## Limits
 
