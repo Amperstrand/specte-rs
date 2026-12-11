@@ -1,0 +1,15 @@
+The row wallet.name_input -> wallet.confirm (keys.json): Done on the screen of the name, when "new wallet name != ''".
+The name of the variable has spaces. What the two models make of the guard:
+
+  the spec model, eval_expr("new wallet name != ''") with new wallet name = 'My wallet'  -> False
+  the spec model, eval_expr("wallet.name != ''") with new wallet name = 'My wallet'  -> True
+  the spec model, eval_expr("'My wallet' == new wallet name") with new wallet name = 'My wallet'  -> False
+  the spec model, eval_expr('wallets') with new wallet name = 'My wallet'  -> True
+
+  the compiled tables of the Rust model, the same row: when ['var', 'new']
+
+So Done does nothing in either model: the wallet is never made from the screen of a master
+public key. The legacy makes it: record-legacy-the-six-ways.json, xpubs_wallet_created (Done ->
+ConfirmWalletScreen 'Add wallet "My wallet"?', Confirm -> Menu 'Select the key', Back -> the main menu).
+
+The other variable whose name has spaces in a `set` key is `seed name`; no guard reads it.

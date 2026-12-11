@@ -1,0 +1,13 @@
+clicks: 23095, screens with variables seen: 7291, depth 5
+
+== stay: a `$pop` of depth 1 that lands on the screen it was taken on  (0 rows)
+
+== own: after the action the top of the stack is the screen shown  (7 rows)
+   bip85.menu              Back                           -> $pop                   push=None (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Deterministic derivation (BIP-85) /  Back | stack ('menu.main',))
+   mnemonic.new            Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Generate new key /  Done | stack ('menu.main',))
+   mnemonic.recover        Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Enter recovery phrase /  Done | stack ('menu.main',))
+   qr.scan                Cancel                           -> $pop                   push=None (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Scan QR code / Cancel | stack ('menu.main',))
+   settings                Back                           -> $pop                   push=None (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Settings /  Back | stack ('menu.main',))
+   wallets.list            Back                           -> $pop                   push=None (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Wallets /  Back | stack ('menu.main',))
+   xpubs.menu              Back                           -> $pop                   push=None (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Master public keys /  Back | stack ('menu.main',))
+exit 0

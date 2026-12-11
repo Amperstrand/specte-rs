@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 160,
+  "stories": 164,
   "states": 111,
-  "states_exercised": 77,
+  "states_exercised": 78,
   "transitions": 319,
-  "transitions_exercised": 147,
+  "transitions_exercised": 153,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 100,
-   "no test": 50,
+   "done": 101,
+   "no test": 49,
    "no ui element": 1
   }
  },
@@ -126,6 +126,7 @@
       "ways_back.bip85_mnemonic_saved",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved"
      ]
     },
@@ -225,6 +226,7 @@
       "qr.bip85_xprv",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved"
      ]
@@ -298,7 +300,8 @@
       "qr.bip85_mnemonic12",
       "qr.bip85_mnemonic18",
       "qr.bip85_mnemonic24",
-      "ways_back.bip85_mnemonic_saved"
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr"
      ]
     },
     "new": {
@@ -611,8 +614,10 @@
       "crawl.015",
       "crawl.028",
       "wallets.rename",
+      "ways_back.flash_key_stored",
       "ways_back.rename_back",
-      "ways_back.rename_done"
+      "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back"
      ]
     },
     "new": {
@@ -830,13 +835,17 @@
       "wallets.rename",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.delete_cancel",
       "ways_back.delete_confirm",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "ways_back.rename_back",
       "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1088,13 +1097,17 @@
       "wallets.rename",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.delete_cancel",
       "ways_back.delete_confirm",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "ways_back.rename_back",
       "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "xpubs.single_key"
      ]
     },
@@ -1167,6 +1180,7 @@
       "qr.xpub_account1",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "xpubs.single_key"
@@ -1356,13 +1370,17 @@
       "wallets.rename",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.delete_cancel",
       "ways_back.delete_confirm",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "ways_back.rename_back",
       "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1512,7 +1530,8 @@
       "qr.mnemonic_compact",
       "qr.mnemonic_plaintext",
       "qr.mnemonic_seedqr",
-      "qr.wallet_export"
+      "qr.wallet_export",
+      "ways_back.bip85_qr"
      ]
     },
     "new": {
@@ -1996,6 +2015,8 @@
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
       "wallet_type.taproot_recommended",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "xpubs.single_key"
      ]
     },
@@ -2127,6 +2148,8 @@
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
       "wallet_type.taproot_recommended",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "xpubs.single_key"
      ]
     },
@@ -2275,7 +2298,8 @@
       "crawl.007",
       "divergence.storage_delete_cancel",
       "edge.059",
-      "edge.060"
+      "edge.060",
+      "ways_back.flash_key_stored"
      ]
     },
     "new": {
@@ -2290,14 +2314,14 @@
      "port_map": {
       "states:alert.key_deleted": "no test",
       "states:alert.key_loaded_storage": "no test",
-      "states:alert.key_stored": "no test",
+      "states:alert.key_stored": "done",
       "states:storage.flash": "done",
       "menus:storage.flash": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 3 no test"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2672,13 +2696,17 @@
       "wallets.rename",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.delete_cancel",
       "ways_back.delete_confirm",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "ways_back.rename_back",
       "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -2857,13 +2885,17 @@
       "wallets.rename",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.delete_cancel",
       "ways_back.delete_confirm",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "ways_back.rename_back",
       "ways_back.rename_done",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.confirm",
       "xpubs.single_key"
@@ -2951,6 +2983,7 @@
       "qr.mnemonic_seedqr",
       "settings.navigate",
       "settings.network_label",
+      "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "wipe.cancel",
       "wipe.confirm"
@@ -3311,6 +3344,8 @@
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
       "wallet_type.taproot_recommended",
+      "ways_back.xpubs_name_input_back",
+      "ways_back.xpubs_type_menu_back",
       "xpubs.single_key"
      ]
     },

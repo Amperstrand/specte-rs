@@ -1,0 +1,86 @@
+The screen of the file selection on flash (storage.select_file): what the legacy lists, and what the two models list.
+Recorded on 2026-12-10; the models read on the tree of the pull request of #188.
+
+== the menu as the spec holds it (spec/menus.json, storage.select_file)
+[
+ {
+  "section": "Internal storage"
+ },
+ {
+  "value": "file:{{path}}",
+  "label": "{{name}}",
+  "repeat": "saved key files (reckless.<name>)",
+  "empty_section": "No files found"
+ },
+ {
+  "section": "SD card",
+  "when": "SDKeyStore"
+ },
+ {
+  "value": "file:{{path}}",
+  "label": "{{name}}",
+  "repeat": "specterdiy<hexid>.<name> files on the SD card",
+  "when": "SDKeyStore and sd_present"
+ },
+ {
+  "section": "No SD card present",
+  "when": "SDKeyStore and not sd_present"
+ }
+]
+
+== the legacy simulator: a key saved on flash as `My key`, then 'Delete key' (record-legacy-the-six-ways.json, flash_key_deleted, step 11)
+{"screen": "menu", "title": "Select a file", "buttons": ["My key", "Cancel"]}
+
+== the spec model: the same way, to the same screen
+state storage.select_file; buttons the model shows: ['Default', 'Default', 'Cancel']
+(`Default` is the wallet the key made: the model lists the wallets, not the saved key files.)
+
+== why: the two models expand every `repeat` of a menu over the wallets
+python/specter_harness/spec.py:
+ 272  def menu_items(menu: dict, variables: dict) -> list[dict]:
+ 273      """Expand a menu definition into the ordered list of visible entries."""
+ 274      items: list[dict] = []
+ 275      src = list(menu.get("items", [])) + list(menu.get("then", []))
+ 276      for it in src:
+ 277          if "repeat" in it:
+ 278              if it["repeat"].startswith("wallets where watchonly"):
+ 279                  for w in variables.get("wallets", []):
+ 280                      if isinstance(w, dict) and w.get("watchonly"):
+ 281                          items.append({"label": w["name"], "value": "wallet:" + w["name"]})
+ 282              else:
+ 283                  for w in variables.get("wallets", []):
+ 284                      name = w["name"] if isinstance(w, dict) else w
+ 285                      items.append({"label": name, "value": "wallet:" + name})
+ 286              continue
+ 287          if it.get("when") and not eval_expr(it["when"], variables, {}):
+ 288              continue
+ 289          items.append(it)
+ 290      return items
+ 291  
+ 292  
+tools/compile_spec.py:
+ 160      for mid, m in spec["menus"]["menus"].items():
+ 161          items = []
+ 162          for it in list(m.get("items", [])) + list(m.get("then", [])):
+ 163              if "repeat" in it:
+ 164                  items.append({"repeat": "watchonly" if "watchonly" in it["repeat"].split("not")[-1] and "not watchonly" not in it["repeat"] 
+ 165                  continue
+ 166              items.append({
+ 167                  "section": it.get("section"), "label": it.get("label"), "value": it.get("value"), "color": it.get("color"),
+ 168                  "when": compile_guard(it.get("when")), "enabled_when": compile_guard(it.get("enabled_when")),
+ 169              })
+ 170          menus[mid] = {"title": m.get("title"), "note": m.get("note"), "items": items,
+ 171                        "back": m.get("back"), "source": m.get("source")}
+ 172      transitions = []
+ 173      for t in spec["transitions"]:
+ 174          transitions.append({
+ 175              "from": t["from"], "do": t.get("do"), "arg": t.get("arg"), "to": t.get("to"), "depth": t.get("depth", 1),
+ 176              "push": t.get("push"), "when": compile_guard(t.get("when")), "set": compile_set(t.get("set")),
+ 177              "host_result": t.get("host_result"), "pipeline": t.get("pipeline"), "error": t.get("error"),
+ 178              "source": t.get("source"),
+ 179          })
+ 180      return {
+ 181          "legacy_commit": spec["theme"]["legacy_commit"],
+
+the compiled tables of the Rust model, the same menu:
+{"back": {"label": "Cancel", "value": null}, "items": [{"color": null, "enabled_when": true, "label": null, "section": "Internal storage", "value": null, "when": true}, {"repeat": "wallets"}, {"color": null, "enabled_when": true, "label": null, "section": "SD card", "value": null, "when": ["var", "SDKeyStore"]}, {"repeat": "wallets"}, {"color": null, "enabled_when": true, "label": null, "section": "No SD card present", "value": null, "when": ["and", ["var", "SDKeyStore"], ["not", ["var", "sd_pre

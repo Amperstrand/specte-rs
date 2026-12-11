@@ -1,0 +1,36 @@
+== before (the seven rows as they are on main)
+  ways_back.bip85_qr                   FAIL at step 10 of 10
+      step 10: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+      step 10: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)
+      step 10: button 'Master public keys' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private
+  ways_back.flash_key_stored           FAIL at step 11, 12 of 12
+      step 11: button 'Flash & SD card storage' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+      step 11: button 'Enter passphrase' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+      step 11: button 'Show recovery phrase' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  ways_back.xpubs_name_input_back      FAIL at step 9 of 9
+      step 9: title: expected 'What do you want to do?', device shows 'Select the key'
+      step 9: button 'Wallets' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for th
+      step 9: button 'Master public keys' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all 
+  ways_back.xpubs_type_menu_back       FAIL at step 8 of 8
+      step 8: title: expected 'What do you want to do?', device shows 'Select the key'
+      step 8: button 'Wallets' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for th
+      step 8: button 'Master public keys' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all 
+  stories failed: 4/4
+== after (the seven rows without a push)
+  ways_back.bip85_qr                   ok
+  ways_back.flash_key_stored           ok
+  ways_back.xpubs_name_input_back      ok
+  ways_back.xpubs_type_menu_back       ok
+  stories failed: 0/4
+== the two recorded ways that are not stories, with the rows without a push (the model cannot walk them)
+  flash_key_deleted      FAIL at step 11, 12
+      step 11: button 'My key' missing; device buttons: ['Default', 'Default', 'Cancel']
+      step 12 (click 'My key'): no transition for {'do': 'click', 'label': 'My key'} in state 'storage.select_file'
+  xpubs_wallet_created   FAIL at step 9
+      step 9 (click '\uf00c Done'): no transition for {'do': 'click', 'label': '\uf00c Done'} in state 'wallet.name_input'
+== the delete of a key on flash, its selection taken as the model takes it (a `select` action)
+  on the screen of the files, the buttons the model shows: ['Default', 'Default', 'Cancel']  stack ['menu.main', 'settings', 'storage.flash']
+  select -> alert.key_deleted  stack ['menu.main', 'settings', 'storage.flash']
+  OK      -> storage.flash  stack ['menu.main', 'settings']   (the storage menu is back, once)
+  Back    -> settings  stack ['menu.main']
+  Back    -> menu.main  stack []

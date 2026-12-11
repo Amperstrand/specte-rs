@@ -276,3 +276,10 @@ ways_back.delete_cancel	2	recorded	generate		-
 ways_back.delete_cancel	5	placeholder	wallet_address	Default	-
 ways_back.delete_confirm	2	recorded	generate		-
 ways_back.delete_confirm	5	placeholder	wallet_address	Default	-
+ways_back.bip85_qr	2	recorded	generate		-
+ways_back.bip85_qr	7	recorded	bip85	mnemonic	-
+ways_back.flash_key_stored	2	recorded	generate		-
+ways_back.xpubs_name_input_back	2	recorded	generate		-
+ways_back.xpubs_name_input_back	5	recorded	xpub_export	m/84h/1h/0h	-
+ways_back.xpubs_type_menu_back	2	recorded	generate		-
+ways_back.xpubs_type_menu_back	5	recorded	xpub_export	m/84h/1h/0h	-

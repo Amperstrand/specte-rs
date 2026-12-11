@@ -846,7 +846,7 @@
       "do": "click",
       "arg": " Create wallet",
       "to": "xpubs.create_wallet",
-      "push": "xpubs.menu",
+      "push": null,
       "source": "src/apps/xpubs/xpubs.py:298 (create_wallet)"
     },
     {
@@ -1109,7 +1109,7 @@
       "do": "click",
       "arg": "{{type}}",
       "to": "wallet.name_input",
-      "push": "xpubs.menu",
+      "push": null,
       "set": {
         "wallet.type": "$label",
         "new wallet name": ""
@@ -1133,7 +1133,7 @@
       "arg": " Done",
       "when": "new wallet name != ''",
       "to": "wallet.confirm",
-      "push": "xpubs.menu",
+      "push": null,
       "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)"
     },
     {
@@ -1324,7 +1324,7 @@
       "do": "click",
       "arg": "Show QR code",
       "to": "bip85.qr",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:114"
     },
     {
@@ -1541,7 +1541,7 @@
       "arg": " Done",
       "when": "not file_exists",
       "to": "alert.key_stored",
-      "push": "storage.flash",
+      "push": null,
       "set": {
         "key_saved": true
       },
@@ -1567,7 +1567,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.key_stored",
-      "push": "storage.flash",
+      "push": null,
       "set": {
         "key_saved": true
       },
