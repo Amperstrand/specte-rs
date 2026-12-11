@@ -36,18 +36,23 @@ use alloc::vec;
 use alloc::vec::Vec;
 use serde::Deserialize;
 use serde_json::Value as J;
+use smartcard::Asked;
 
 pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 mod page;
 mod saves;
+mod smartcard;
 mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
+pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
+#[cfg(feature = "std")]
+pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -545,9 +550,14 @@ pub struct Model {
     crypto: Box<dyn Crypto>,
     /// the card the files are saved to (see [`Storage`])
     storage: Box<dyn Storage>,
+    /// the smartcard the key of the keystore can live on (see [`Smartcard`])
+    smartcard: Box<dyn Smartcard>,
     /// the file a prompt of the card asks of the user while the prompt is up: the save
     /// and the place of the file among its files (see `saves`)
     card_ask: Option<(Save, usize)>,
+    /// what the smartcard said to the guard of a row that reads the data on it, from the
+    /// guard until `act` reads it back (see `smartcard_step`)
+    card_refused: Option<SmartcardError>,
     /// the request of the host without its command word, while one is under way
     host_args: String,
     /// what the wallet read in the request under way, as the guard flags name it
@@ -600,14 +610,14 @@ impl Model {
     /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
     }
 
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
     /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
     /// and empty.
     pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
     }
 
     /// The model with the card of the caller too (see [`Storage`]): the card of a host
@@ -620,11 +630,27 @@ impl Model {
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
     ) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, storage)
+        Model::with_parts(spec, start, variables, clock, crypto, storage, Box::new(AbsentSmartcard::new()))
+    }
+
+    /// The model with the smartcard of the caller too (see [`Smartcard`]): the card of a
+    /// transcript that was recorded ([`RecordedSmartcard`]), or none ([`AbsentSmartcard`]).
+    #[cfg(feature = "std")]
+    pub fn with_smartcard(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        smartcard: Box<dyn Smartcard>,
+    ) -> Model {
+        Model::with_parts(spec, start, variables, clock, crypto, storage, smartcard)
     }
 
     /// The model with every part of it given: the spec, the screen it starts on, the
-    /// variables that differ from the spec's, its clock, its wallet and its card.
+    /// variables that differ from the spec's, its clock, its wallet, its card and its
+    /// smartcard.
     fn with_parts(
         spec: Spec,
         start: &str,
@@ -632,6 +658,7 @@ impl Model {
         clock: Box<dyn Clock>,
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
+        smartcard: Box<dyn Smartcard>,
     ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
@@ -655,7 +682,9 @@ impl Model {
             clock,
             crypto,
             storage,
+            smartcard,
             card_ask: None,
+            card_refused: None,
             host_args: String::new(),
             host_flags: BTreeMap::new(),
             review_open: false,
@@ -715,6 +744,14 @@ impl Model {
         self.card_ask = None;
     }
 
+    /// The smartcard of the device is another one from now on (see [`Smartcard`]): a card
+    /// swapped in under a model keeps nothing of what the model asked of the one before,
+    /// and a refusal the card made that no action read yet goes with it.
+    pub fn set_smartcard(&mut self, smartcard: Box<dyn Smartcard>) {
+        self.smartcard = smartcard;
+        self.card_refused = None;
+    }
+
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
     /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
     #[cfg(feature = "std")]
@@ -723,13 +760,14 @@ impl Model {
         // filesystem took is a line too, never a silent success
         let mut lines = self.crypto.fallbacks();
         lines.extend(self.storage.fallbacks());
+        lines.extend(self.smartcard.fallbacks());
         lines
     }
 
     /// How many answers so far nothing computed.
     #[cfg(feature = "std")]
     pub fn fallback_count(&self) -> usize {
-        self.crypto.fallback_count() + self.storage.fallbacks().len()
+        self.crypto.fallback_count() + self.storage.fallbacks().len() + self.smartcard.fallbacks().len()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -1099,6 +1137,13 @@ impl Model {
                 if saves::reads(when, "sd_absent") {
                     flags.insert("sd_absent".into(), Val::Bool(!self.storage.present()));
                 }
+                // the data on the smartcard is the card's to say, as a file of the SD card is
+                // the SD card's: a card that does not answer refuses the row, and what it said
+                // is kept for `act` (`smartcard_step`)
+                if saves::reads(when, "card_data") {
+                    let data = smartcard::data_of_the_card(self.smartcard.as_mut(), &mut self.card_refused);
+                    flags.insert("card_data".into(), Val::Bool(data));
+                }
             }
             if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
                 continue;
@@ -1226,6 +1271,8 @@ impl Model {
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
+        // what the smartcard says to a guard is said to this action alone
+        self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
         self.confirmed = self.confirmation_given(&prev_state, action);
@@ -1240,7 +1287,13 @@ impl Model {
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
         self.wallet_before(&t)?;
-        self.apply_set(&t.set, &flags);
+        // the smartcard: what the row asks of the card is asked before anything of the row is
+        // set, and a card that does not answer refuses the whole row (`smartcard`)
+        let refused = self.card_refused.take();
+        let asked = self.smartcard_step(&t, refused);
+        if asked == Asked::Answered {
+            self.apply_set(&t.set, &flags);
+        }
         // the screen of a wallet's address shows what the wallet derives for the index it is at
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
             self.show_wallet_address();
@@ -1260,19 +1313,32 @@ impl Model {
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let mut target = t.to.clone().unwrap_or_default();
         let mut error = t.error.clone();
-        let push = t.push.clone();
+        let mut push = t.push.clone();
         // the card: a row that saves writes here, under the name and with the content of
         // the legacy, or stops on its prompt; a save that fails shows the error of the
         // legacy and no success (`saves`)
-        match self.card_step(&t) {
-            Err(line) => {
+        match asked {
+            // the smartcard refused: the alert of the legacy, and nothing of the row was set
+            Asked::Refused(line) => {
                 target = String::from("error");
                 error = Some(line);
             }
-            // the next file of a range is there already after an answer to the same save:
-            // the question again, instead of where the row says
-            Ok(Some(Gone::Prompt { state })) => target = state,
-            Ok(None) => {}
+            // the legacy waits on its screen for a card that is not there: no way back is
+            // pushed onto a screen that has no row out of it
+            Asked::Waiting => {
+                target = String::from("progress.card_wait");
+                push = None;
+            }
+            Asked::Answered => match self.card_step(&t) {
+                Err(line) => {
+                    target = String::from("error");
+                    error = Some(line);
+                }
+                // the next file of a range is there already after an answer to the same save:
+                // the question again, instead of where the row says
+                Ok(Some(Gone::Prompt { state })) => target = state,
+                Ok(None) => {}
+            },
         }
         let depth = self.depth_of(&t);
         if let Some(push) = &push {
