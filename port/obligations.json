@@ -4442,10 +4442,10 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/src/frame.rs:549 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:568 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:587 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:538 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:603 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
+    "rust/board/device/src/frame.rs:540 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:559 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:578 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:529 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:594 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
     "rust/board/device/src/frame.rs:113"
    ],
-   "proof": "rust/board/device/src/frame.rs:549 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:568 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:587 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:538 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:603 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
+   "proof": "rust/board/device/src/frame.rs:540 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:559 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:578 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:529 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:594 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
    "partial": "the registers of the display controller are the board's (a pitch of 1920 bytes, 800 lines, the framebuffer at the start of the SDRAM): the tests drive the geometry, and the slice the firmware makes of it is read on the board only",
    "in_course": {
     "who": "a test of the tree, in part",
@@ -28545,7 +28545,7 @@
     }
    ],
    "partial": "the registers of the display controller are the board's (a pitch of 1920 bytes, 800 lines, the framebuffer at the start of the SDRAM): the tests drive the geometry, and the slice the firmware makes of it is read on the board only",
-   "proof_where": "rust/board/device/src/frame.rs:549 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:568 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:587 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:538 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:603 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
+   "proof_where": "rust/board/device/src/frame.rs:540 (`a_framebuffer_outside_the_sdram_is_an_error_whatever_side`); rust/board/device/src/frame.rs:559 (`nothing_of_a_framebuffer_outside_the_sdram_is_read`); rust/board/device/src/frame.rs:578 (`a_framebuffer_inside_the_sdram_is_read_whole_and_only_it`); rust/board/device/src/frame.rs:529 (`the_framebuffer_of_the_board_is_inside_the_sdram_whole`); rust/board/device/src/frame.rs:594 (`a_geometry_of_numbers_too_big_is_refused_not_wrapped`)",
    "sources": [
     "rust/board/device/src/frame.rs:113"
    ]
