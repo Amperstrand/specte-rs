@@ -539,7 +539,9 @@ class TheLoopbackRunOfLegacyV1(unittest.TestCase):
         log = (LOOPBACK_RUN / "loopback.legacy_v1.after.log").read_text()
         run = json.loads([line for line in log.splitlines() if line.startswith('{"target":')][-1])
         tar = tarfile.open(LOOPBACK_RUN / "loopback.legacy_v1.traces.tar.gz")
-        return run, tar, R.load_stories("recorded", [], STORIES / "legacy_v1.json")
+        # the run holds the 24 stories legacy_v1.json had on 2026-12-10, and the tar holds their traces alone
+        stories = R.load_stories("recorded", [], STORIES / "legacy_v1.json")
+        return run, tar, [s for s in stories if s["id"] in run["stories"]]
 
     def test_replayed_on_its_traces_the_run_keeps_its_verdicts(self):
         run, tar, stories = self.load()

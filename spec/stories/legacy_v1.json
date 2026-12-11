@@ -1065,6 +1065,168 @@
       ]
     },
     {
+      "id": "xpubs.wallet_confirm",
+      "title": "Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet",
+      "tags": [
+        "xpubs",
+        "smoke"
+      ],
+      "source": "docs/research/experiments/2026-12-10-the-seven-other-rows/record-legacy-the-six-ways.json (the way xpubs_wallet_created, the output of the legacy simulator on 2026-12-10), src/apps/xpubs/xpubs.py:373-377 (the name is asked), src/apps/wallets/manager.py:671-681 (the confirmation of the wallet)",
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "<NEXT>"
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "<BACK>",
+              "<DONE>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export multiple accounts",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single key"
+        },
+        {
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "<SAVE>",
+              "<PLUS>",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<PLUS>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select wallet type to create",
+            "buttons": [
+              "Native Segwit",
+              "Nested Segwit",
+              "Legacy",
+              "Taproot",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Legacy"
+        },
+        {
+          "expect": {
+            "screen": "input",
+            "title": "Name your wallet"
+          }
+        },
+        {
+          "action": "text",
+          "value": "My wallet"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "wallet_confirm",
+            "title": "Add wallet \"My wallet\"?",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          },
+          "note": "the recorded way goes on: Confirm makes the wallet and is back on the menu of the keys. The story stops on the confirmation, the wallet of the port making no wallet on the device yet (rust/crypto/README.md:178, work unit 114)"
+        }
+      ]
+    },
+    {
       "id": "bip85.derive_mnemonic",
       "title": "BIP-85: derive a 12-word mnemonic at index 0, show it, close back to the derivation menu",
       "tags": [

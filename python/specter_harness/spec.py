@@ -102,7 +102,7 @@ DEFAULT_VARS = {
     "keystore.name": "internal storage", "keystore.color": "FF9A00",
     "keystore.storage_button": "Flash & SD card storage", "keystore.load_button": "Load key",
     "firmware_note": "Firmware version 1.10.5", "card_inserted": False, "card_data": False,
-    "words": 12, "bip85.item": None, "n": 12, "bytes": 32, "file": "", "new wallet name": "", "about_depth": 1,
+    "words": 12, "bip85.item": None, "n": 12, "bytes": 32, "file": "", "new_wallet_name": "", "about_depth": 1,
     "first word": "abandon", "label": "Specter-DIY",
 }
 
@@ -749,7 +749,7 @@ class SpecModel:
                     name = self.vars.get("wallet.name")
                     self.vars["wallets"] = [w for w in self.vars["wallets"] if (w["name"] if isinstance(w, dict) else w) != name]
                 elif isinstance(val, str) and val.startswith("add"):
-                    name = self.vars.get("new wallet name") or "Untitled"
+                    name = self.vars.get("new_wallet_name") or "Untitled"
                     self.vars["wallets"].append(name)
                 continue
             self.vars[key] = self._value_of(val, action, flags)
@@ -911,8 +911,8 @@ class SpecModel:
                 self.vars["label_new"] = request.split(" ", 1)[1]
                 self.vars["label"] = self.vars["label_new"]
             if first_screen == "wallet.confirm":
-                self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
-                self.vars["wallet.name"] = self.vars["new wallet name"]
+                self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+                self.vars["wallet.name"] = self.vars["new_wallet_name"]
                 origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
                 if origin and origin.group(1) != "/44h/1h/0h":
                     first_screen = "prompt.wallet_nokey"  # key not ours: warning first
@@ -947,8 +947,8 @@ class SpecModel:
             self._enter("$pop")
             return snap
         if first_screen == "wallet.confirm":
-            self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
-            self.vars["wallet.name"] = self.vars["new wallet name"]
+            self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+            self.vars["wallet.name"] = self.vars["new_wallet_name"]
             # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
             # other origin path in the descriptor is a key that is not ours
             origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)

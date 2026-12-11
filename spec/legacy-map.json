@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 164,
+  "stories": 165,
   "states": 111,
   "states_exercised": 78,
   "transitions": 319,
-  "transitions_exercised": 153,
+  "transitions_exercised": 155,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -391,7 +391,8 @@
      ],
      "transitions": [],
      "stories": [
-      "host.addwallet"
+      "host.addwallet",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -617,7 +618,8 @@
       "ways_back.flash_key_stored",
       "ways_back.rename_back",
       "ways_back.rename_done",
-      "ways_back.xpubs_name_input_back"
+      "ways_back.xpubs_name_input_back",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -849,7 +851,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -1108,7 +1111,8 @@
       "ways_back.rename_done",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -1384,7 +1388,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -2017,7 +2022,8 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -2085,8 +2091,8 @@
       "numeric.account_start: key ",
       "prompt.xpubs_overwrite_sd: click Cancel",
       "prompt.xpubs_overwrite_sd: click Confirm",
+      "wallet.name_input: click  Done",
       "wallet.name_input: click  Back",
-      "wallet.name_input: key  Done",
       "xpub.show: click Close",
       "xpub.show: click  Create wallet",
       "xpub.show: click  Save to SD",
@@ -2150,7 +2156,8 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -2710,7 +2717,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -2898,7 +2906,8 @@
       "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.confirm",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {
@@ -3346,7 +3355,8 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
-      "xpubs.single_key"
+      "xpubs.single_key",
+      "xpubs.wallet_confirm"
      ]
     },
     "new": {

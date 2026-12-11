@@ -160,7 +160,7 @@
   "mnemonic_loaded": false,
   "n": 12,
   "network": "main",
-  "new wallet name": "",
+  "new_wallet_name": "",
   "passphrase": "",
   "pin": null,
   "pin_flow": "setup",
@@ -2954,7 +2954,7 @@
    "note": null,
    "screen": "wallet_confirm",
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
-   "title": "Add wallet \"{{new wallet name}}\"?",
+   "title": "Add wallet \"{{new_wallet_name}}\"?",
    "with_cancel": false
   },
   "wallet.export": {
@@ -5031,6 +5031,167 @@
     "smoke"
    ],
    "title": "Master public keys: recommended single-key xpub screen, Close returns to the key menu"
+  },
+  {
+   "id": "xpubs.wallet_confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       "<BACK>"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Single key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<SAVE>",
+       "<PLUS>",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<PLUS>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Legacy"
+    },
+    {
+     "expect": {
+      "screen": "input",
+      "title": "Name your wallet"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My wallet"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "wallet_confirm",
+      "title": "Add wallet \"My wallet\"?"
+     },
+     "note": "the recorded way goes on: Confirm makes the wallet and is back on the menu of the keys. The story stops on the confirmation, the wallet of the port making no wallet on the device yet (rust/crypto/README.md:178, work unit 114)"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "smoke"
+   ],
+   "title": "Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet"
   },
   {
    "id": "bip85.derive_mnemonic",
@@ -28384,7 +28545,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],
@@ -31168,7 +31329,7 @@
      "op": "set_from"
     },
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set",
      "value": ""
     }
@@ -31189,7 +31350,7 @@
    "set": [
     {
      "from": "text",
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set_from"
     }
    ],
@@ -31200,7 +31361,7 @@
   {
    "arg": " Done",
    "depth": 1,
-   "do": "key",
+   "do": "click",
    "error": null,
    "from": "wallet.name_input",
    "host_result": null,
@@ -31210,8 +31371,15 @@
    "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
    "to": "wallet.confirm",
    "when": [
-    "var",
-    "new"
+    "!=",
+    [
+     "var",
+     "new_wallet_name"
+    ],
+    [
+     "lit",
+     ""
+    ]
    ]
   },
   {
@@ -33556,7 +33724,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],

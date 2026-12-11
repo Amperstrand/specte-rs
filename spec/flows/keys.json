@@ -1112,7 +1112,7 @@
       "push": null,
       "set": {
         "wallet.type": "$label",
-        "new wallet name": ""
+        "new_wallet_name": ""
       },
       "source": "src/apps/xpubs/xpubs.py:353-377",
       "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion (src/apps/xpubs/xpubs.py:373), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
@@ -1123,18 +1123,19 @@
       "arg": "$text",
       "to": "$self",
       "set": {
-        "new wallet name": "$text"
+        "new_wallet_name": "$text"
       },
       "source": "src/gui/screens/input.py:178"
     },
     {
       "from": "wallet.name_input",
-      "do": "key",
+      "do": "click",
       "arg": " Done",
-      "when": "new wallet name != ''",
+      "when": "new_wallet_name != ''",
       "to": "wallet.confirm",
       "push": null,
-      "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)"
+      "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
+      "note": "the Done of this screen is the click of its caption, as on the other screens of text: on the legacy it is a key of the keyboard with the OK symbol and its caption (`InputScreen.CHARSET`, src/gui/screens/input.py:61), and the screen reads the first character of the key (src/gui/screens/input.py:178). Taken once a name is typed: the legacy refuses the key while nothing is typed (`min_length=1`, src/apps/xpubs/xpubs.py:373-377; `check_text`, src/gui/screens/input.py:194-200). The variable has no space in its name: the guard language of both models cuts a name at a space (#124)."
     },
     {
       "from": "wallet.name_input",
