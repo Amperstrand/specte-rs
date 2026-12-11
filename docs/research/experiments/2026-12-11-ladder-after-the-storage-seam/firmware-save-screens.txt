@@ -1,0 +1,26 @@
+The legacy simulator and the Rust model on three save screens of the generated tier (after run, 2fc4e42).
+The expectation in each is the one the tier made from the spec model.
+
+--- the legacy firmware, gen.010:
+screen mismatch:
+  - message 'Extended public key is saved to the file:\n\n' not found on screen; texts: ['Saved!', 'Saved!', 'Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt']
+  device: Alert 'Saved!' buttons=['Close']
+
+--- the Rust model, gen.010 step 11:
+- gen.010 step 11 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+
+--- the legacy firmware, gen.013:
+screen mismatch:
+  - message 'File was successfully saved under:\n\n' not found on screen; texts: ['Success!', 'Success!', 'File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt']
+  device: Alert 'Success!' buttons=['OK']
+
+--- the Rust model, gen.013 step 9:
+- gen.013 step 9 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+
+--- the legacy firmware, gen.017:
+screen mismatch:
+  - message '{{Mnemonic|Data}} is saved as\n\n' not found on screen; texts: ['Success', 'Success', 'Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt']
+  device: Alert 'Success' buttons=['Close']
+
+--- the Rust model, gen.017 step 8:
+- gen.017 step 8 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
