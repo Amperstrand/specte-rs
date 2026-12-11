@@ -958,7 +958,9 @@ def run_table(args, out: Path) -> int:
         row["port_verdict"] = judge(row["port"], row["expectation"], "port")
         row["oracle_verdict"] = judge(row["oracle"], row["expectation"], "oracle")
         atlas["moments"].append(row)
-    atlas["counts"] = dict(sorted(Counter((m["port_verdict"]["verdict"], m["oracle_verdict"]["verdict"]) for m in atlas["moments"]).items()))
+    # how many moments have each pair of verdicts: "the port's / the oracle's"
+    atlas["counts"] = {" / ".join(pair): count for pair, count in sorted(
+        Counter((m["port_verdict"]["verdict"], m["oracle_verdict"]["verdict"]) for m in atlas["moments"]).items())}
     (out / "atlas.json").write_text(json.dumps(atlas, indent=1, ensure_ascii=False) + "\n")
     print(table(atlas))
     return 0
