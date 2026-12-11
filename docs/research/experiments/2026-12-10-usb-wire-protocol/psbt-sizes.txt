@@ -1,0 +1,7 @@
+300 coins, each of a transaction of 3 outputs (the first such: [284, 284, 432, 284, 284] bytes); 301 unspent; 35.5 s
+   1 inputs:     692 characters of base64  ( 692.0 per input)
+  10 inputs:    4960 characters of base64  ( 496.0 per input)
+  50 inputs:   23708 characters of base64  ( 474.2 per input)
+ 100 inputs:   45860 characters of base64  ( 458.6 per input)
+ 200 inputs:   91832 characters of base64  ( 459.2 per input)
+ 300 inputs:  136192 characters of base64  ( 454.0 per input)

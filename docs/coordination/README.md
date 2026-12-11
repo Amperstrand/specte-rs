@@ -57,6 +57,91 @@ For a pull request whose head is `H`:
    with the tree that was gated. When they differ, `main` moved under the merge: run the
    gate on `main` before the next merge and say so in the ledger.
 
+## The manifest of a run
+
+`tools/manifest.py DIR` reads what a run left in `DIR` and writes one JSON file, the
+manifest of that run. It holds the commit and the tree of the checkout, the legacy commit
+as the spec names it and as the running simulator names it, the digest of the simulator
+binary, the revision and the shape of the spec, the toolchain and its pin, the digest of a
+lock file, every suite with its counts (passed, failed, skipped, and what ran without a
+verdict), the executor (the spec model, `rust_sim`, `legacy_sim`, the loopback, the board
+with its chip), the crypto backend and the digest of the image. For every field it names
+the file the value was read from. What a run did not leave is `null` with the reason: a
+manifest takes no value from another run, and none from the checkout it is made in
+(`made_in` names that checkout and fills nothing). A skipped test is never a pass, and two
+files of the run that disagree give no value. Under the directory of a `gate.log`, what the
+gate does not write is named under `not_of_this_run` and is not read: a Robot output is the
+gate's when the log names its target and the output began after the log. Without a
+`gate.log` nothing tells the files of one run from those of another, so a directory holds
+one run. A file that carries the name of a record and not its shape is named under
+`refused`, reads no further, and the rest of the run is read.
+
+The next run is recorded so:
+
+    tools/manifest.py <directory of the run> --out docs/coordination/runs/<time the run began, UTC>-<what ran>[-<commit>].json
+    tools/manifest.py --check docs/coordination/runs/<file>.json --tree <checkout> [--legacy-root <legacy tree>] [--image <image file>]
+    tools/manifest.py <directory of the run> --record <ledger>.jsonl
+
+The first line is run once the run has ended, and its file is committed with the pull
+request it is evidence for; the tool makes it, and no hand edits it. The second names each
+fact that agrees with a checkout, an image file or a legacy tree with its simulator, each
+that differs, each the manifest does not state, and each that could not be compared; it
+exits 1 on a difference and 2 when nothing could be compared. The third appends one line to
+a ledger and rewrites none.
+
+The runs of 2026-12-10 whose files the coordinator had kept. The tool made each file from
+those files; `directory` in each says where they were.
+
+- `2026-12-10T15-15-25Z-board-6ae223f.json`: the image built at `6ae223f` (`image.json`
+  names the commit) and, in the same directory, on the board `STM32F469I-DISCO`: 12
+  journeys passed, 23 requests of the host's table (22 passed, 1 with no check: it asks for
+  a scan), and the suites `recorded` (38 stories: 35 passed, 3 skipped), `edges` (59: 57
+  passed, 2 skipped) and `wallet_types` (4 passed). The logs of the suites name the board
+  and the spec, not the image: nothing in the files says it was this image.
+- `2026-12-10T15-42-24Z-gate-165.json`: the gate the coordinator kept as `build-gate-165`
+  (by its name, the gate of #165), `PASS`: 72 tests on each of the spec model, `rust_sim`
+  and `legacy_sim`; 132 stories, 274 transitions, 108 states. It names no commit of its
+  checkout, no toolchain, no lock and no simulator: which binary ran the legacy suite, and
+  which commit its frozen application names, nothing under `build/` says (#82). The legacy
+  commit the spec names it does say, in the line of its legacy map.
+- `2026-12-10T15-46-06Z-image-ce72164.json`: the image built at `ce72164`; the directory
+  holds nothing else.
+- `2026-12-10T16-11-12Z-board-eb0d4eb.json`: the image built at `eb0d4eb` (the same bytes as
+  the image of `ce72164`) and, in the same run, on the board: 12 journeys passed, 23 requests of
+  the host's table (22 passed, 1 with no check), and the suites `recorded` (38: 35 passed, 3
+  skipped), `edges` (59: 57 passed, 2 skipped) and `wallet_types` (4 passed). Made by the
+  coordinator with the tool, after #174.
+- `2026-12-10T17-12-50Z-board-eb0d4eb-others.json`: the same image, already on the board (no
+  write): 12 journeys passed; the three files of stories that are not the three suites:
+  `research.json` (1 passed), `divergences_v1.json` (6: 4 passed, 2 skipped at a step that needs
+  a card) and `legacy_v1.json` (24: 1 passed, 7 failed at a step of the host and 16 not judged,
+  for two defects of `tools/run_stories.py` on a board, #54). **The counts of that last suite
+  are `null` with `why: the readings disagree`**: the reading of the lines of the log does not
+  know the line of a story that could not be judged, so it counts 8 stories where the summary
+  counts 24; the three readings are kept under `readings` (#82).
+
+## The nightly tier
+
+The gate keeps one story per screen; the other recorded paths exist only in the nightly tier
+(`tests/robot/nightly`), which `tools/gate.sh` does not run and a change to a file that judges
+the work runs by hand before its merge. The three invocations are those of the gate with
+`tests/robot/nightly` in place of `tests/robot/generated` (each writes under `build/`, as the
+gate's do). Judge each by its last summary line (60 tests on 2026-12-10) and by the executor its
+output names (`tools/manifest.py build` says it under `executors`): a run without
+`--variable SPECTER_TARGET:legacy_sim` is a run on the spec model, which passes the 60 in a
+second; and every option must come before the path, because Robot takes what follows a path
+for a path:
+
+    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-spec tests/robot/nightly
+    tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-rust --variable SPECTER_TARGET:rust_sim tests/robot/nightly
+    env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-legacy --variable SPECTER_TARGET:legacy_sim tests/robot/nightly
+
+The third is the leg on one Robot, as the gate ran it before #186; it still runs. On several
+Robots at once, as the gate runs it since #186 (the tool clears the directory it is given, and
+refuses a run in which a story did not run exactly once):
+
+    .venv/bin/python tools/robot_shards.py run --executor legacy_sim --outputdir build/robot-nightly-legacy tests/robot/nightly -- env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+
 ## Banking
 
 Work that is finished but uncommitted in a worktree is banked, not reviewed: commit it on

@@ -338,6 +338,68 @@ of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model
 answers is 834 KiB of the 2 MiB flash, most of it the compiled spec and the fonts; with the
 wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the text is).
 
+## The wire of Specter-DIY on a port
+
+The loopback speaks the device side of the legacy's USB protocol on a TCP port, as the legacy
+simulator has it on 8789: `--usb=<host>:<port>`. The framing is the legacy's own
+(`src/hosts/usb.py` of the firmware, line for line in `specte_device::wire`): a command is
+ended by `\r\n`, `\r` or `\n`, the device answers `ACK\r\n` first and then the answer ended by
+`\r\n`. A command goes in as a request of the host on the console's path, so it is on the
+console's log, and one that needs the user waits for a tap on the console: nothing confirms
+over this wire. It has the commands of the legacy's table (`fingerprint`, `xpub`, `sign`,
+`signmessage`, `showaddr`, `getrandom`, `addwallet`, `getlabel`, `setlabel`, `listwallets`,
+`slip77`, the backup by its prefix `bip39:`, and what the legacy detects: the words of a
+mnemonic, a wallet file, an address to verify) and nothing of the console: `!fb`, `!identity`,
+`!wipe`, `quit` and a line of JSON are, to it, requests no app knows. The console line is for
+developing; this port is what a wallet speaks to. Its vectors are the bytes the legacy
+simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` records, replays
+and proves them against the port. A command may hold at most 1,048,576 bytes on this port; a
+longer one is acknowledged and then answered `error: command too long`. That limit is the
+port's, with its reason where it is named (`LIMIT`, `device/examples/loopback/usb.rs`): the
+legacy writes the command to a file on its card and has none of its own.
+
+One of two commands puts a device on the address. Run both and the second to bind finds the
+address taken: the console tool then starts its device without its wire and says so on its
+standard output, and the example prints that it cannot listen and ends:
+
+```
+cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789
+python3 rust/board/tools/loopback_console.py --real --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
+```
+
+The device answers a key only once it is unlocked, with a PIN set or entered and a key on it;
+until then it answers `ACK\r\nerror: Device is locked\r\n` to everything but an empty command.
+With the console tool every connection to `socket://…` gets a device of its own, and the wire
+is the first device's: it comes up with the first connection to the console and again after
+that device starts over (a `!wipe`, a `!reset`).
+
+A wallet on a computer reaches the device through a serial port. `socat` makes one, a
+pseudo-terminal in a temporary directory bridged to the port of the loopback, and the legacy's
+own client (`hwidevice.py` in the tree of the legacy, which needs `pyserial` and the `hwi`
+package of PyPI for `hwilib`) speaks to the port as it speaks to a board through a cable:
+
+```
+D=$(mktemp -d) && export D
+socat -d -d pty,raw,echo=0,link=$D/specter-usb tcp:127.0.0.1:8789
+```
+
+```python
+import importlib.util, os
+spec = importlib.util.spec_from_file_location("hwidevice", "<the tree of the legacy>/hwidevice.py")
+hwidevice = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hwidevice)
+wallet = hwidevice.SpecterClient(os.environ["D"] + "/specter-usb")
+print(wallet.get_master_fingerprint().hex())     # 73c5da0a for the test mnemonic of the stories
+```
+
+A pseudo-terminal is not a USB device, so the client's `enumerate()` does not list it: the
+path is given, as a wallet of a computer lets its user name a port. Where the port shares a
+network namespace with the legacy simulator, 8789 is the simulator's: the port takes 8790,
+which the client looks at too. One connection is served at a time, as the legacy's client
+connects (one per query). On the board the firmware has no USB device stack yet: its console
+is the serial line of the bench, and the wire on the board's USB connector is a unit that
+needs the bench.
+
 ## Traps
 
 - The linker is not told to use `link.x` unless someone says so. Without it the link

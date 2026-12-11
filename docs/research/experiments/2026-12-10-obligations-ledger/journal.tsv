@@ -224,3 +224,17 @@ wallet_type.legacy_custom_derivation	7	recorded	answer	fingerprint	-
 wallet_type.multisig_no_recommendation	2	recorded	generate		-
 wallet_type.multisig_no_recommendation	5	recorded	answer	xpub	-
 wallet_type.multisig_no_recommendation	5	recorded	answer	fingerprint	-
+ways_back.bip85_mnemonic_saved	2	recorded	generate		-
+ways_back.bip85_wif_saved	2	recorded	generate		-
+ways_back.bip85_xprv_saved	2	recorded	generate		-
+ways_back.bip85_entropy_saved	2	recorded	generate		-
+ways_back.mnemonic_saved	2	recorded	generate		-
+ways_back.mnemonic_saved	6	recorded	phrase		-
+ways_back.rename_back	2	recorded	generate		-
+ways_back.rename_back	5	placeholder	wallet_address	Default	-
+ways_back.rename_done	2	recorded	generate		-
+ways_back.rename_done	5	placeholder	wallet_address	Default	-
+ways_back.delete_cancel	2	recorded	generate		-
+ways_back.delete_cancel	5	placeholder	wallet_address	Default	-
+ways_back.delete_confirm	2	recorded	generate		-
+ways_back.delete_confirm	5	placeholder	wallet_address	Default	-

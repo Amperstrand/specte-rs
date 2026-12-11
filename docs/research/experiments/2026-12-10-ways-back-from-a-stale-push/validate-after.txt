@@ -1,0 +1,11 @@
+spec: 108 states, 274 transitions, 22 menus, 23 screen templates, 18 host commands, 141 stories
+story ways_back.bip85_mnemonic_saved: ok
+story ways_back.bip85_wif_saved: ok
+story ways_back.bip85_xprv_saved: ok
+story ways_back.bip85_entropy_saved: ok
+story ways_back.mnemonic_saved: ok
+story ways_back.rename_back: ok
+story ways_back.rename_done: ok
+story ways_back.delete_cancel: ok
+story ways_back.delete_confirm: ok
+integrity errors: 0, stories failed: 0/141
