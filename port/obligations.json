@@ -15474,7 +15474,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/wallet/src/mnemonic.rs:20",
+    "rust/wallet/src/mnemonic.rs:23",
     "rust/crypto/README.md:185"
    ],
    "kind": "finding",
@@ -27251,7 +27251,7 @@
    "kind": "finding",
    "closes_when": "Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted.",
    "evidence": [
-    "rust/wallet/src/mnemonic.rs:20",
+    "rust/wallet/src/mnemonic.rs:23",
     "rust/crypto/README.md:185"
    ],
    "issue": "#88",

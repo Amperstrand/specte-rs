@@ -8,6 +8,9 @@
 //! key in `rust/crypto` does. The parsed mnemonic, which is the words in another form, wipes
 //! itself when it is dropped (the `zeroize` feature of `bip39`).
 
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
 use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex};
 use zeroize::Zeroizing;
