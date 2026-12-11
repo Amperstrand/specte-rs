@@ -262,6 +262,9 @@ impl HdKey {
         index: u32,
         secp: &Secp256k1<C>,
     ) -> Result<HdKey, Error> {
+        if !self.is_private() {
+            return Err(Error::HDError);
+        }
         let number = if index >= HARDENED {
             ChildNumber::from_hardened_idx(index - HARDENED).map_err(|_| Error::HDError)?
         } else {

@@ -1,0 +1,284 @@
+[
+ {
+  "id": "qr.wallet_export",
+  "ok": true,
+  "moments": [
+   {
+    "name": "wallet.export",
+    "step": 9,
+    "screen": "qr_alert",
+    "title": "Export wallet Default",
+    "note": "",
+    "message": "Scan this QR code with compatible software wallet",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.wallet_export-wallet.export.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_plaintext",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.plain",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_plaintext-mnemonic.plain.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_seedqr",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.seedqr",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_seedqr-mnemonic.seedqr.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_compact",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.compact",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_compact-mnemonic.compact.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic12",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic12",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 12-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic12-bip85.mnemonic12.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic18",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic18",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 18-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic18-bip85.mnemonic18.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic24",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 24-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic24-bip85.mnemonic24.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_wif",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.wif",
+    "step": 7,
+    "screen": "qr_with_sd",
+    "title": "Derived private key",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_wif-bip85.wif.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_xprv",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.xprv",
+    "step": 7,
+    "screen": "qr_with_sd",
+    "title": "Derived master private key",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_xprv-bip85.xprv.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_entropy32",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.entropy32",
+    "step": 8,
+    "screen": "qr_with_sd",
+    "title": "Derived 32-byte entropy",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_entropy32-bip85.entropy32.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ }
+]

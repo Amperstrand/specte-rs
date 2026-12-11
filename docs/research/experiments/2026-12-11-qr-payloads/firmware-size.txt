@@ -1,0 +1,31 @@
+# The firmware for the board, release, with the wallet: arm-none-eabi-size
+
+Built with `cd rust/board && cargo build --release --features wallet` under the ceiling, in one target directory,
+each in its own tree; `size` on the ELF. The flash of the board is 2,097,152 bytes; the image is 8 to
+48 bytes more than text and data (rust/board/README.md).
+
+## main at 2fc4e42 (built in a scratch worktree of the lane)
+
+```
+$ arm-none-eabi-size specte-board
+   text	   data	    bss	    dec	    hex	filename
+1740840	     84	   8400	1749324	 1ab14c	specte-board-main-2fc4e42.elf
+$ arm-none-eabi-size -A specte-board | grep -E '^\.(text|rodata|data|bss)'
+.text               925080   134218168
+.rodata             815324   135143248
+.data                   84   536870912
+.bss                  8400   536871000
+```
+
+## the branch at 5967577 (the merge of that main: #198 and #199)
+
+```
+$ arm-none-eabi-size specte-board
+   text	   data	    bss	    dec	    hex	filename
+1847484	     84	   8480	1856048	 1c5230	thumbv7em-none-eabihf/release/specte-board
+$ arm-none-eabi-size -A specte-board | grep -E '^\.(text|rodata|data|bss)'
+.text               935320   134218168
+.rodata             911728   135153488
+.data                   84   536870912
+.bss                  8480   536871000
+```

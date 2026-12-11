@@ -1,0 +1,4 @@
+The nightly tier on main 2fc4e42 (tests/robot/nightly: recorded_edges.robot, research.robot), 2026-12-11, on ai-legion. The `generated` stamp of each output.xml is the local time of the host (UTC+1): 08:57 UTC.
+spec   2026-12-11T09:57:55.409234: summary 60 passed, 0 failed; by the status of every test: {'PASS': 60}
+rust   2026-12-11T09:57:56.689618: summary 60 passed, 0 failed; by the status of every test: {'PASS': 60}
+legacy 2026-12-11T09:57:59.875104: summary 60 passed, 0 failed; by the status of every test: {'PASS': 60}

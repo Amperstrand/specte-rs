@@ -1,0 +1,33 @@
+# tools/run_stories.py on the legacy simulator, 2026-12-11 (lane qr2)
+
+## spec/stories/qr_payloads_v1.json (the gate tier)
+
+simulator: frozen application of commit fa39eb7, tree fa39eb7f9787 (src/ clean, the tree's src/ current); binary 38c55f9d of 2588088 bytes, built 2026-12-10 16:06
+qr.wallet_export PASS 11/11 steps   11.5 s
+qr.mnemonic_plaintext PASS 16/16 steps   18.5 s
+qr.mnemonic_seedqr PASS 16/16 steps   18.5 s
+qr.mnemonic_compact PASS 16/16 steps   18.5 s
+qr.bip85_mnemonic12 PASS 10/10 steps   10.7 s
+qr.bip85_mnemonic18 PASS 10/10 steps   10.7 s
+qr.bip85_mnemonic24 PASS 10/10 steps   10.7 s
+qr.bip85_wif PASS 9/9 steps    9.8 s
+qr.bip85_xprv PASS 9/9 steps    9.8 s
+qr.bip85_entropy32 PASS 10/10 steps   10.7 s
+qr.xpub_single_key PASS 9/9 steps    9.8 s
+qr.xpub_native_segwit PASS 10/10 steps   10.7 s
+qr.xpub_multisig_native PASS 10/10 steps   10.7 s
+qr.xpub_taproot PASS 10/10 steps   10.7 s
+qr.xpub_nested_segwit PASS 10/10 steps   10.7 s
+qr.xpub_multisig_nested PASS 10/10 steps   10.6 s
+qr.xpub_multisig PASS 9/9 steps    9.8 s
+qr.xpub_custom PASS 11/11 steps   13.7 s
+qr.xpub_account1 PASS 13/13 steps   15.4 s
+
+the summary line of the runner:
+{
+ "target": "legacy_sim",
+ "suite": "spec/stories/qr_payloads_v1.json",
+ "stories": 19,
+ "steps_passed": 209,
+ "ok": 19
+}

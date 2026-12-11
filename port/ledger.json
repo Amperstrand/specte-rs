@@ -1769,6 +1769,44 @@
         "test": "a_wallet_without_the_phrase_refuses_the_way_to_the_export"
       }
     ],
+    "seed_qr": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_three_moments_of_a_phrase_of_24_words_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/wallet/src/mnemonic.rs",
+        "test": "the_code_of_the_phrase_in_its_three_forms"
+      }
+    ],
+    "bip85": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/wallet/src/bip85.rs",
+        "test": "the_answers_of_the_firmware_for_the_test_mnemonic"
+      },
+      {
+        "file": "rust/wallet/src/bip85.rs",
+        "test": "the_key_the_xprv_and_the_entropy_are_the_firmware_s"
+      }
+    ],
+    "wallet_export": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_wallet_answers_the_payloads"
+      }
+    ],
     "storage": [
       {
         "file": "rust/model/tests/storage.rs",

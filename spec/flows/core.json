@@ -188,6 +188,7 @@
     "qr.mnemonic": {
       "screen": "qr_alert",
       "title": "Your mnemonic as QR code",
+      "message": "{{mnemonic qr message}}",
       "buttons": [
         "Toggle transcribe",
         "Close"
@@ -982,9 +983,60 @@
     {
       "from": "menu.mnemonic_qr_format",
       "do": "click",
-      "arg": "{{format}}",
+      "arg": "Plaintext",
       "to": "qr.mnemonic",
-      "source": "src/keystore/ram.py:386-396"
+      "set": {
+        "mnemonic qr form": "plaintext",
+        "mnemonic qr message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+        "qr_spacing": 0
+      },
+      "source": "src/keystore/ram.py:393-396 (qr_msg = msg = self.mnemonic). The message is the legacy simulator's own for the test mnemonic of the spec (#198, recorded 2026-12-11): where a wallet holds the words of the device, it answers for them"
+    },
+    {
+      "from": "menu.mnemonic_qr_format",
+      "do": "click",
+      "arg": "SeedQR (digits)",
+      "to": "qr.mnemonic",
+      "set": {
+        "mnemonic qr form": "digits",
+        "mnemonic qr message": "000000000000000000000000000000000000000000000003",
+        "qr_spacing": 0
+      },
+      "source": "src/keystore/ram.py:386-389,396 ((\"000\"+str(n))[-4:] over the index of every word; qr_msg = msg). The message is the legacy simulator's own for the test mnemonic (#198, recorded 2026-12-11)"
+    },
+    {
+      "from": "menu.mnemonic_qr_format",
+      "do": "click",
+      "arg": "Compact SeedQR (binary)",
+      "to": "qr.mnemonic",
+      "set": {
+        "mnemonic qr form": "compact",
+        "mnemonic qr message": "00000000000000000000000000000000",
+        "qr_spacing": 0
+      },
+      "source": "src/keystore/ram.py:390-392,396 (qr_msg = bip39.mnemonic_to_bytes(mnemonic), the entropy itself; msg = hexlify(qr_msg)). The message is the legacy simulator's own for the test mnemonic (#198, recorded 2026-12-11); the code holds the bytes of it"
+    },
+    {
+      "from": "qr.mnemonic",
+      "do": "click",
+      "arg": "Toggle transcribe",
+      "to": "$self",
+      "when": "qr_spacing == 3",
+      "set": {
+        "qr_spacing": 0
+      },
+      "source": "src/gui/screens/qralert.py:28-29 (toggle_transcribe: self.qr.spacing = 0 if self.qr.spacing else 3: the border of the code, 3 px wide, goes and the code is as it was)"
+    },
+    {
+      "from": "qr.mnemonic",
+      "do": "click",
+      "arg": "Toggle transcribe",
+      "to": "$self",
+      "when": "qr_spacing != 3",
+      "set": {
+        "qr_spacing": 3
+      },
+      "source": "src/gui/screens/qralert.py:28-29 (toggle_transcribe: the border of the code grows to 3 px; the screen stays, and its snapshot is the same before and after: measured on the simulator, #198)"
     },
     {
       "from": "qr.mnemonic",

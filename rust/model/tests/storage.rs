@@ -216,7 +216,7 @@ fn to_main_menu(model: &mut Model, spec: &Spec) {
 #[test]
 fn the_saves_write_the_files_of_the_legacy() {
     let spec = Spec::load();
-    let phrase = spec.test_mnemonic["phrase"].clone();
+    let phrase = spec.test_vector("phrase").expect("the phrase of the test mnemonic").to_string();
     let cases = [
         ("crawl.013", "alert.wallet_exported", "Default.json", DESCRIPTOR, "Success!", "Wallet descriptor is written to\n\nDefault.json"),
         ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
@@ -663,7 +663,7 @@ fn what_the_legacy_refuses_writes_nothing() {
 #[test]
 fn the_mnemonic_in_plaintext_is_the_first_word() {
     let spec = Spec::load();
-    let phrase = spec.test_mnemonic["phrase"].clone();
+    let phrase = spec.test_vector("phrase").expect("the phrase of the test mnemonic").to_string();
     let warning = "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?";
     let (mut model, held) = model_with(&spec, "boot", Told::default());
     to_mnemonic_export(&mut model, &spec);

@@ -1,0 +1,2754 @@
+{
+  "$comment": "Hand-written stories (2026-12-11) for the codes the port drew none of (#198), the export of a wallet, the recovery phrase as a code in its three forms, the derivations of BIP-85, and for the screen of a master public key (#199). Each recovers the public vector of BIP-39 (no key is made on any device) and expects what the legacy simulator shows; what a story cannot see, the bytes of the compact SeedQR and the JSON of the export, rust/crypto/tests/qr_payloads.rs holds. `code` names the steps where a code is on the panel: rust/board/tools/qr_payloads.py reads it there on the legacy and on the port, and after the switches its `taps` name.",
+  "description": "The codes the port drew none of, and the codes of the master public keys: what each screen shows and what its code says",
+  "stories": [
+    {
+      "id": "qr.wallet_export",
+      "title": "The code of the export of the Default wallet says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Export wallet descriptor"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Export wallet descriptor",
+          "expect": {
+            "screen": "menu",
+            "title": "Export wallet Default",
+            "buttons": [
+              "Show QR code"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show QR code",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Export wallet Default",
+            "message": "Scan this QR code with compatible software wallet",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Export wallet Default"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 9,
+          "name": "wallet.export"
+        }
+      ]
+    },
+    {
+      "id": "qr.mnemonic_plaintext",
+      "title": "The code of the recovery phrase as Plaintext says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Show recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show recovery phrase",
+          "expect": {
+            "screen": "prompt",
+            "title": "Warning",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show as QR code",
+          "expect": {
+            "screen": "menu",
+            "title": "Select encoding format",
+            "buttons": [
+              "SeedQR (digits)",
+              "Compact SeedQR (binary)",
+              "Plaintext"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Plaintext",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code",
+              "OK"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 10,
+          "name": "mnemonic.plain"
+        },
+        {
+          "at": 12,
+          "name": "mnemonic.plain.transcribe"
+        }
+      ]
+    },
+    {
+      "id": "qr.mnemonic_seedqr",
+      "title": "The code of the recovery phrase as SeedQR (digits) says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Show recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show recovery phrase",
+          "expect": {
+            "screen": "prompt",
+            "title": "Warning",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show as QR code",
+          "expect": {
+            "screen": "menu",
+            "title": "Select encoding format",
+            "buttons": [
+              "SeedQR (digits)",
+              "Compact SeedQR (binary)",
+              "Plaintext"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "SeedQR (digits)",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "000000000000000000000000000000000000000000000003",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "000000000000000000000000000000000000000000000003",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "000000000000000000000000000000000000000000000003",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code",
+              "OK"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 10,
+          "name": "mnemonic.seedqr"
+        },
+        {
+          "at": 12,
+          "name": "mnemonic.seedqr.transcribe"
+        }
+      ]
+    },
+    {
+      "id": "qr.mnemonic_compact",
+      "title": "The code of the recovery phrase as Compact SeedQR (binary) says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Show recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show recovery phrase",
+          "expect": {
+            "screen": "prompt",
+            "title": "Warning",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show as QR code",
+          "expect": {
+            "screen": "menu",
+            "title": "Select encoding format",
+            "buttons": [
+              "SeedQR (digits)",
+              "Compact SeedQR (binary)",
+              "Plaintext"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Compact SeedQR (binary)",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "00000000000000000000000000000000",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "00000000000000000000000000000000",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Toggle transcribe"
+        },
+        {
+          "in_place": true,
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Your mnemonic as QR code",
+            "message": "00000000000000000000000000000000",
+            "buttons": [
+              "Toggle transcribe",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code",
+              "OK"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 10,
+          "name": "mnemonic.compact"
+        },
+        {
+          "at": 12,
+          "name": "mnemonic.compact.transcribe"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_mnemonic12",
+      "title": "The code of the derived 12-word mnemonic says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "12-word mnemonic",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "bip85_mnemonic",
+            "title": "Derived 12-word mnemonic",
+            "note": "index: 0",
+            "buttons": [
+              "Use now (load to device)",
+              "Show QR code",
+              "Save to SD card",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show QR code",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Derived 12-word mnemonic",
+            "note": "index: 0",
+            "message": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 8,
+          "name": "bip85.mnemonic12"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_mnemonic18",
+      "title": "The code of the derived 18-word mnemonic says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "18-word mnemonic",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "bip85_mnemonic",
+            "title": "Derived 18-word mnemonic",
+            "note": "index: 0",
+            "buttons": [
+              "Use now (load to device)",
+              "Show QR code",
+              "Save to SD card",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show QR code",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Derived 18-word mnemonic",
+            "note": "index: 0",
+            "message": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 8,
+          "name": "bip85.mnemonic18"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_mnemonic24",
+      "title": "The code of the derived 24-word mnemonic says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "24-word mnemonic",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "bip85_mnemonic",
+            "title": "Derived 24-word mnemonic",
+            "note": "index: 0",
+            "buttons": [
+              "Use now (load to device)",
+              "Show QR code",
+              "Save to SD card",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show QR code",
+          "expect": {
+            "screen": "qr_alert",
+            "title": "Derived 24-word mnemonic",
+            "note": "index: 0",
+            "message": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 8,
+          "name": "bip85.mnemonic24"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_wif",
+      "title": "The code of the derived WIF key says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "WIF key (single private key)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived private key",
+            "note": "index: 0",
+            "message": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 7,
+          "name": "bip85.wif"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_xprv",
+      "title": "The code of the derived master private key says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master private key (xprv)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived master private key",
+            "note": "index: 0",
+            "message": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 7,
+          "name": "bip85.xprv"
+        }
+      ]
+    },
+    {
+      "id": "qr.bip85_entropy32",
+      "title": "The code of the derived entropy of 32 bytes says what the legacy's says",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Raw entropy (16-64 bytes)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Number of bytes to generate",
+            "note": "16 <= N <= 64. Default: 32"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived 32-byte entropy",
+            "note": "index: 0",
+            "message": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 8,
+          "name": "bip85.entropy32"
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_single_key",
+      "title": "The code of the master public key of Single key carries the origin and the SLIP-132 form, as the legacy's does, and its two switches give four positions",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single key",
+          "expect": {
+            "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.single",
+          "at": 6
+        },
+        {
+          "name": "xpub.single.noslip",
+          "taps": [
+            "Use SLIP-132"
+          ],
+          "at": 6
+        },
+        {
+          "name": "xpub.single.plain",
+          "taps": [
+            "Show derivation path"
+          ],
+          "at": 6
+        },
+        {
+          "name": "xpub.single.nopath",
+          "taps": [
+            "Use SLIP-132"
+          ],
+          "at": 6
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_native_segwit",
+      "title": "The code of the master public key of Single Native Segwit carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Native Segwit\nm/84h/1h/0h",
+          "expect": {
+            "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.native",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_multisig_native",
+      "title": "The code of the master public key of Multisig Native Segwit carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Multisig Native Segwit\nm/48h/1h/0h/2h",
+          "expect": {
+            "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.multisig_native",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_taproot",
+      "title": "The code of the master public key of Single Taproot carries the origin, and the screen has no switch of SLIP-132",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Taproot\nm/86h/1h/0h",
+          "expect": {
+            "message": "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.taproot",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_nested_segwit",
+      "title": "The code of the master public key of Single Nested Segwit carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Nested Segwit\nm/49h/1h/0h",
+          "expect": {
+            "message": "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.nested",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_multisig_nested",
+      "title": "The code of the master public key of Multisig Nested Segwit carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Multisig Nested Segwit\nm/48h/1h/0h/1h",
+          "expect": {
+            "message": "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.multisig_nested",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_multisig",
+      "title": "The code of the master public key of Multisig carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Multisig",
+          "expect": {
+            "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.multisig",
+          "at": 6
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_custom",
+      "title": "The code of the master public key of a derivation typed on the keypad carries the origin and the SLIP-132 form",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter custom derivation",
+          "expect": {
+            "screen": "derivation_input",
+            "title": "Enter derivation path"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "84h1h5h7h"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "message": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "name": "xpub.custom",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "id": "qr.xpub_account1",
+      "title": "The screen of a master public key on another account opens from the entry the tables hold no forms for",
+      "tags": [
+        "qr",
+        "recorded"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Change account number",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter account number",
+            "note": "Current account number: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 1",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 1",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Native Segwit\nm/84h/1h/1h",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 1",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 10,
+          "name": "xpub.account1"
+        }
+      ]
+    }
+  ]
+}
