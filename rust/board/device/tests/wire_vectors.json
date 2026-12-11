@@ -1,0 +1,515 @@
+{
+ "about": "What the legacy simulator (the oracle) wrote on its USB wire for a list of commands, byte for byte and exchange by exchange. Replayed against the codec by rust/board/device/tests/wire.rs and against the port by rust/board/tools/test_usb_wire.py. Made by rust/board/tools/usb_wire.py record.",
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  },
+  "recorded": "2026-12-10T23:46:22Z",
+  "state": "the test mnemonic of the stories at its main menu, regtest; a label is set by one of the cases and stays for those after it"
+ },
+ "cases": [
+  {
+   "name": "a command ended by CRLF",
+   "writes": [
+    "hello\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "a command ended by a line feed alone",
+   "writes": [
+    "hello\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "a command ended by a carriage return alone",
+   "writes": [
+    "hello\r"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "the client's form: the start-over and the command in one write",
+   "writes": [
+    "\r\n\r\ngetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "an empty command answers an empty line",
+   "writes": [
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\n\r\n",
+     "command": ""
+    }
+   ]
+  },
+  {
+   "name": "the client's form of an empty command",
+   "writes": [
+    "\r\n\r\n\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\n\r\n",
+     "command": ""
+    }
+   ]
+  },
+  {
+   "name": "the start-over alone leaves an empty command under way",
+   "writes": [
+    "\r\n\r\n",
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 2,
+     "tap": null,
+     "reply": "ACK\r\n\r\n",
+     "command": ""
+    }
+   ]
+  },
+  {
+   "name": "the start-over drops what came before it",
+   "writes": [
+    "junk\r\n\r\ngetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "the start-over drops the command under way",
+   "writes": [
+    "getlabel and ju",
+    "\r\n\r\ngetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 2,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "what follows the start-over is kept until its end",
+   "writes": [
+    "old\r\n\r\ngetla",
+    "bel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 2,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "two line feeds start over",
+   "writes": [
+    "hello\n\ngetlabel\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "two carriage returns start over",
+   "writes": [
+    "hello\r\rgetlabel\r"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "a carriage return ends a command that holds two line feeds",
+   "writes": [
+    "hello\n\ngetlabel\r"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "hello\n\ngetlabel",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "CRLF ends the command before two line feeds start over",
+   "writes": [
+    "getlabel\n\ngetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "getlabel\n\ngetlabel",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\n\\ngetlabel'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "CRLF is looked for before two carriage returns start over",
+   "writes": [
+    "getlabel\r\rgetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "getlabel\r\rgetlabel",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\r\\rgetlabel'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "of two commands in one read the second is thrown away",
+   "writes": [
+    "hello\r\ngetlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "an end that comes in two reads ends two commands",
+   "writes": [
+    "getlabel\r",
+    "\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nSpecter-DIY\r\n",
+     "command": "getlabel"
+    },
+    {
+     "after": 2,
+     "tap": null,
+     "reply": "ACK\r\n\r\n",
+     "command": ""
+    }
+   ]
+  },
+  {
+   "name": "three carriage returns: a start-over, then an empty command",
+   "writes": [
+    "hello\r\r\r"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\n\r\n",
+     "command": ""
+    }
+   ]
+  },
+  {
+   "name": "a command with no end is no command",
+   "writes": [
+    "getlabel"
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "a command longer than a read comes in reads of 64 bytes",
+   "writes": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxx",
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 4,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "over 240 bytes the legacy echoes the hundred bytes that follow them",
+   "writes": [
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "zzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwww",
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 8,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n",
+     "command": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "the wallets of the device",
+   "writes": [
+    "listwallets\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\n[\"Default\"]\r\n",
+     "command": "listwallets"
+    }
+   ]
+  },
+  {
+   "name": "a long answer, in pieces of 32 bytes",
+   "writes": [
+    "getrandom 200\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\n4333f4777eee1be317846c1ce9b4ba38625c3809541d853c7dcac18e49fdfff8ac96b8a0808121104243bba3e04be28df9377ba78b5f1e81c3c9e1394878834e7e523dbcfc50e543c25928607789ab8d92a1d244ef8bb80df08713b1e3a2df51ab14011849159d0e4812679ddb417cc0cdd10fc19c289097ef6c67d6e95ed370f8dfc71ed1a42290a647b5bf5f467c65007621939105a64dbcfd7c48e7da77b5475bfec201a0b2e271d2a1766a90debe6c8340a0431a5f42f96fb7d1205536f9ac2d4f5a06ceedbe\r\n",
+     "command": "getrandom 200",
+     "shape": "[0-9a-f]{400}\\r\\n",
+     "the_port": "ACK\r\nsuccess\r\n"
+    }
+   ],
+   "stand_in": "the recorded wallet answers success to a valid getrandom count: its stories hold the two refusals alone (a difference of the recorded answer, said and not fixed)"
+  },
+  {
+   "name": "the words of a mnemonic the host sends, refused by the user",
+   "writes": [
+    "abandon abandon abandon abandon abandon abandon abandon abandon ",
+    "abandon abandon abandon about",
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 3,
+     "tap": "Cancel",
+     "reply": "ACK\r\nerror: User cancelled\r\n",
+     "tapped": 1.6019,
+     "command": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    }
+   ]
+  },
+  {
+   "name": "set_mnemonic from a host: no app takes it",
+   "writes": [
+    "set_mnemonic abandon abandon abandon abandon abandon abandon aba",
+    "ndon abandon abandon abandon abandon about",
+    "\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 3,
+     "tap": null,
+     "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
+     "command": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
+    }
+   ],
+   "issue": "#176"
+  },
+  {
+   "name": "the acknowledgement comes before the user is asked",
+   "writes": [
+    "setlabel Home\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": "Confirm",
+     "reply": "ACK\r\nHome\r\n",
+     "tapped": 0.8008,
+     "command": "setlabel Home"
+    }
+   ]
+  },
+  {
+   "name": "the label the user confirmed",
+   "writes": [
+    "getlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nHome\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "a label the user refuses",
+   "writes": [
+    "setlabel Elsewhere\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": "Cancel",
+     "reply": "ACK\r\nerror: User cancelled\r\n",
+     "tapped": 0.8008,
+     "command": "setlabel Elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "the label stayed",
+   "writes": [
+    "getlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nHome\r\n",
+     "command": "getlabel"
+    }
+   ]
+  },
+  {
+   "name": "a label that is nothing is refused before any screen",
+   "writes": [
+    "setlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Device label cannot be empty\r\n",
+     "command": "setlabel"
+    }
+   ]
+  },
+  {
+   "name": "a label of spaces alone is nothing",
+   "writes": [
+    "setlabel   \r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nerror: Device label cannot be empty\r\n",
+     "command": "setlabel   "
+    }
+   ]
+  },
+  {
+   "name": "the label is still the one confirmed",
+   "writes": [
+    "getlabel\r\n"
+   ],
+   "exchanges": [
+    {
+     "after": 1,
+     "tap": null,
+     "reply": "ACK\r\nHome\r\n",
+     "command": "getlabel"
+    }
+   ]
+  }
+ ]
+}

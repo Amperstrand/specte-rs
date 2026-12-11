@@ -2691,7 +2691,7 @@
    "evidence": [
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/board/README.md:497",
+    "rust/board/README.md:559",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -13835,7 +13835,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:311"
+    "spec/legacy-map.json:320"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:9",
@@ -13858,7 +13858,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:399",
+    "spec/legacy-map.json:408",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -13884,7 +13884,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:438"
+    "spec/legacy-map.json:447"
    ],
    "open": [],
    "legacy": "src/gui/screens/settings.py:42",
@@ -13907,7 +13907,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:513",
+    "spec/legacy-map.json:525",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -13933,7 +13933,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:568",
+    "spec/legacy-map.json:580",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -13959,7 +13959,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:617"
+    "spec/legacy-map.json:629"
    ],
    "open": [],
    "legacy": "src/apps/wallets/liquid/manager.py:31",
@@ -13982,7 +13982,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:649",
+    "spec/legacy-map.json:661",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14008,7 +14008,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:826",
+    "spec/legacy-map.json:848",
     "no screen template in the spec"
    ],
    "open": [
@@ -14034,7 +14034,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:871"
+    "spec/legacy-map.json:893"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:27",
@@ -14057,7 +14057,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:905"
+    "spec/legacy-map.json:927"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:9",
@@ -14080,7 +14080,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1085",
+    "spec/legacy-map.json:1107",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14106,7 +14106,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1148",
+    "spec/legacy-map.json:1176",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14132,7 +14132,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1326",
+    "spec/legacy-map.json:1364",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14158,7 +14158,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1366",
+    "spec/legacy-map.json:1404",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14184,7 +14184,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1420",
+    "spec/legacy-map.json:1461",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14210,7 +14210,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1460",
+    "spec/legacy-map.json:1510",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14236,7 +14236,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1503",
+    "spec/legacy-map.json:1556",
     "port/map.json: 1 no test"
    ],
    "open": [
@@ -14262,7 +14262,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1567",
+    "spec/legacy-map.json:1630",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -14288,7 +14288,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1653",
+    "spec/legacy-map.json:1716",
     "no screen template in the spec",
     "port/map.json: 3 no test"
    ],
@@ -14316,7 +14316,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1820"
+    "spec/legacy-map.json:1885"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:7",
@@ -14339,7 +14339,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1910",
+    "spec/legacy-map.json:1975",
     "no screen template in the spec",
     "port/map.json: 5 no test"
    ],
@@ -14367,7 +14367,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2047"
+    "spec/legacy-map.json:2112"
    ],
    "open": [],
    "legacy": "src/gui/async_gui.py:121",
@@ -14390,7 +14390,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2077"
+    "spec/legacy-map.json:2142"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:31",
@@ -14413,7 +14413,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2117",
+    "spec/legacy-map.json:2182",
     "no screen template in the spec",
     "port/map.json: 3 no test"
    ],
@@ -14441,7 +14441,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2178",
+    "spec/legacy-map.json:2243",
     "no screen template in the spec"
    ],
    "open": [
@@ -14467,7 +14467,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2229"
+    "spec/legacy-map.json:2294"
    ],
    "open": [],
    "legacy": "src/keystore/memorycard.py:359",
@@ -14490,7 +14490,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2291",
+    "spec/legacy-map.json:2356",
     "no screen template in the spec"
    ],
    "open": [
@@ -14516,7 +14516,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2338"
+    "spec/legacy-map.json:2403"
    ],
    "open": [],
    "legacy": "src/keystore/sdcard.py:167",
@@ -14539,7 +14539,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2368",
+    "spec/legacy-map.json:2433",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -14567,7 +14567,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2564",
+    "spec/legacy-map.json:2639",
     "no screen template in the spec"
    ],
    "open": [
@@ -14593,7 +14593,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2727",
+    "spec/legacy-map.json:2812",
     "no screen template in the spec"
    ],
    "open": [
@@ -14619,7 +14619,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2811",
+    "spec/legacy-map.json:2899",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -14647,7 +14647,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2850",
+    "spec/legacy-map.json:2938",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -14675,7 +14675,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2910",
+    "spec/legacy-map.json:2999",
     "no screen template in the spec"
    ],
    "open": [
@@ -14701,7 +14701,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2981",
+    "spec/legacy-map.json:3071",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -14729,7 +14729,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3030"
+    "spec/legacy-map.json:3121"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:40",
@@ -14752,7 +14752,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3060",
+    "spec/legacy-map.json:3151",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -14780,7 +14780,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3169",
+    "spec/legacy-map.json:3260",
     "no screen template in the spec",
     "port/map.json: 2 no test"
    ],

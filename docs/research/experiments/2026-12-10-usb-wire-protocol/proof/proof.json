@@ -1,0 +1,3405 @@
+{
+ "began": "2026-12-10T23:47:37Z",
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  }
+ },
+ "port": {
+  "board": "loopback",
+  "crypto": "specte-wallet",
+  "entropy": "host-urandom",
+  "event": "identity",
+  "renderer": "embedded-graphics",
+  "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "version": "0.1.0",
+  "wallet": true
+ },
+ "the_port_listens_on": [
+  "127.0.0.1",
+  8790
+ ],
+ "core": "/home/ubuntu/.local/bin/bitcoind",
+ "findings": {
+  "high_r": "#181",
+  "the_maps": "#182"
+ },
+ "checks": {
+  "the_fingerprint_is_equal_hex": true,
+  "the_fingerprint_is_the_vectors": true,
+  "the_xpub_is_equal_m/84h/1h/0h": true,
+  "the_xpub_reads_as_an_account_key_m/84h/1h/0h": true,
+  "the_xpub_is_equal_m/44h/1h/0h": true,
+  "the_xpub_reads_as_an_account_key_m/44h/1h/0h": true,
+  "the_xpub_is_equal_m/49h/1h/0h": true,
+  "the_xpub_reads_as_an_account_key_m/49h/1h/0h": true,
+  "the_xpub_is_equal_m/86h/1h/0h": true,
+  "the_xpub_reads_as_an_account_key_m/86h/1h/0h": true,
+  "each_answer_is_a_psbt": true,
+  "core_finalizes_each": true,
+  "the_signatures_differ_as_the_high_r_finding": true,
+  "the_two_finalized_transactions_are_one": true,
+  "the_mempool_takes_each": true,
+  "core_takes_the_transaction_to_a_block": true,
+  "core_finalizes_all_24": true,
+  "the_oracle_never_signs_a_high_r": true,
+  "the_port_signs_a_high_r_in_some": true,
+  "the_same_bytes_whenever_the_port_r_is_low": true,
+  "the_port_keeps_what_the_legacy_leaves_out": true,
+  "sign_refused_is_the_same_line": true,
+  "sign_refused_is_the_legacy_line": true,
+  "getrandom_is_32_hex_on_each": true,
+  "an unknown command_differs_as_known": true,
+  "an empty line_is_the_same_bytes": true,
+  "a doubled EOL_is_the_same_bytes": true
+ },
+ "transcript": [
+  {
+   "name": "fingerprint",
+   "writes": [
+    "fingerprint\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "fingerprint\r\n"
+    ],
+    "reads": [
+     [
+      0.0028,
+      "ACK\r\n"
+     ],
+     [
+      0.0057,
+      "73c5da0a\r\n"
+     ]
+    ],
+    "marks": [
+     15
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\n73c5da0a\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "fingerprint\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n"
+     ],
+     [
+      0.0003,
+      "73c5da0a\r\n"
+     ]
+    ],
+    "marks": [
+     15
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\n73c5da0a\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "xpub m/84h/1h/0h",
+   "writes": [
+    "xpub m/84h/1h/0h\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "xpub m/84h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0056,
+      "ACK\r\n"
+     ],
+     [
+      0.0113,
+      "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGi"
+     ],
+     [
+      0.0113,
+      "YZqrA9DsP4zbQ1M"
+     ],
+     [
+      0.0113,
+      "\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "xpub m/84h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0004,
+      "ACK\r\n"
+     ],
+     [
+      0.0014,
+      "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVW"
+     ],
+     [
+      0.0014,
+      "bVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+     ],
+     [
+      0.0014,
+      "\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "xpub m/44h/1h/0h",
+   "writes": [
+    "xpub m/44h/1h/0h\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "xpub m/44h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0078,
+      "ACK\r\n"
+     ],
+     [
+      0.0135,
+      "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohf"
+     ],
+     [
+      0.0135,
+      "k7pgjhaPCdXpoba\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "xpub m/44h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0003,
+      "ACK\r\n"
+     ],
+     [
+      0.0015,
+      "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVM"
+     ],
+     [
+      0.0015,
+      "vcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+     ],
+     [
+      0.0015,
+      "\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "xpub m/49h/1h/0h",
+   "writes": [
+    "xpub m/49h/1h/0h\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "xpub m/49h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0163,
+      "ACK\r\n"
+     ],
+     [
+      0.0218,
+      "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "xpub m/49h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0003,
+      "ACK\r\n"
+     ],
+     [
+      0.0016,
+      "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1S"
+     ],
+     [
+      0.0016,
+      "cziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "xpub m/86h/1h/0h",
+   "writes": [
+    "xpub m/86h/1h/0h\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "xpub m/86h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0005,
+      "ACK\r\n"
+     ],
+     [
+      0.0065,
+      "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPB"
+     ],
+     [
+      0.0066,
+      "JLVQRpzEnjfjZzX\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "xpub m/86h/1h/0h\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n"
+     ],
+     [
+      0.0013,
+      "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPB"
+     ],
+     [
+      0.0013,
+      "JLVQRpzEnjfjZzX\r\n"
+     ]
+    ],
+    "marks": [
+     118
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\ntpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sign, confirmed",
+   "writes": [
+    "sign cHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+Rp",
+    "yAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAA",
+    "AABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAAAAABAHECAAAAAUOC0F/YwaABxXR",
+    "YZbMJfzWwCJIIghwSlqFLEid2sSOeAAAAAAD9////AvMACycBAAAAFgAU69B87NN",
+    "ButMIsYWzKX8CRNMdMLGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQA",
+    "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+    "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+    "AAAA=\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "sign cHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+Rp",
+     "yAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAA",
+     "AABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAAAAABAHECAAAAAUOC0F/YwaABxXR",
+     "YZbMJfzWwCJIIghwSlqFLEid2sSOeAAAAAAD9////AvMACycBAAAAFgAU69B87NN",
+     "ButMIsYWzKX8CRNMdMLGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQA",
+     "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+     "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+     "AAAA=\r\n"
+    ],
+    "reads": [
+     [
+      0.7153,
+      "ACK\r\n"
+     ],
+     [
+      1.5412,
+      "cHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+RpyAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2Hj"
+     ],
+     [
+      1.5412,
+      "EBYng9Kp6yIXF088MjeAlpgAAAAAABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAA"
+     ],
+     [
+      1.5413,
+      "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+     ],
+     [
+      1.5413,
+      "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+     ],
+     [
+      1.5413,
+      "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCID6MQwpBIgkVvDXfDX0LK5klt2FW"
+     ],
+     [
+      1.5413,
+      "btEXoWzQVo4uaDzJAiBjjzmzZZ2zHuh6"
+     ],
+     [
+      1.5414,
+      "gbp2M7HRpcX7fPnWl93dLJWJ2aa3KQEA"
+     ],
+     [
+      1.5414,
+      "AAA="
+     ],
+     [
+      1.5414,
+      "\r\n"
+     ]
+    ],
+    "marks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "tapped": 1.5022,
+    "tap": "Confirm",
+    "exchanges": [
+     {
+      "after": 8,
+      "tap": "Confirm",
+      "reply": "ACK\r\ncHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+RpyAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAAAABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCID6MQwpBIgkVvDXfDX0LK5klt2FWbtEXoWzQVo4uaDzJAiBjjzmzZZ2zHuh6gbp2M7HRpcX7fPnWl93dLJWJ2aa3KQEAAAA=\r\n",
+      "tapped": 1.5022
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "sign cHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+Rp",
+     "yAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAA",
+     "AABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAAAAABAHECAAAAAUOC0F/YwaABxXR",
+     "YZbMJfzWwCJIIghwSlqFLEid2sSOeAAAAAAD9////AvMACycBAAAAFgAU69B87NN",
+     "ButMIsYWzKX8CRNMdMLGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQA",
+     "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+     "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+     "AAAA=\r\n"
+    ],
+    "reads": [
+     [
+      0.7014,
+      "ACK\r\n"
+     ],
+     [
+      1.8915,
+      "cHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+RpyAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAAAABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAA"
+     ],
+     [
+      1.8915,
+      "AAABAHECAAAAAUOC0F/YwaABxXRYZbMJfzWwCJIIghwSlqFLEid2sSOeAAAAAAD9"
+     ],
+     [
+      1.8916,
+      "////AvMACycBAAAAFgAU69B87NNButMI"
+     ],
+     [
+      1.8916,
+      "sYWzKX8CRNMdMLGA8PoCAAAAABYAFNDE"
+     ],
+     [
+      1.8916,
+      "o+8J6Ze26Z45flGP4+QaEYyhZQAAAAEB"
+     ],
+     [
+      1.8916,
+      "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+     ],
+     [
+      1.8916,
+      "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+     ],
+     [
+      1.8916,
+      "nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+     ],
+     [
+      1.8916,
+      "ALze75qFfssQ05K7qRafro/LgjzF7E1A"
+     ],
+     [
+      1.8916,
+      "12gIYKFFUqojAiARvg315Q9cuFCNN+v3"
+     ],
+     [
+      1.8916,
+      "VoVwDIJErP5err/G2VUTOi0O9AEiBgLn"
+     ],
+     [
+      1.8917,
+      "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+     ],
+     [
+      1.8917,
+      "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+     ]
+    ],
+    "marks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "tapped": 1.5022,
+    "tap": "Confirm",
+    "exchanges": [
+     {
+      "after": 8,
+      "tap": "Confirm",
+      "reply": "ACK\r\ncHNidP8BAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+RpyAQAAAAD9////AnNZYgIAAAAAFgAUhzLKY2HjEBYng9Kp6yIXF088MjeAlpgAAAAAABYAFCxFIPv1vva/g4+9pes2GIr3l6DsAAAAAAABAHECAAAAAUOC0F/YwaABxXRYZbMJfzWwCJIIghwSlqFLEid2sSOeAAAAAAD9////AvMACycBAAAAFgAU69B87NNButMIsYWzKX8CRNMdMLGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhALze75qFfssQ05K7qRafro/LgjzF7E1A12gIYKFFUqojAiARvg315Q9cuFCNN+v3VoVwDIJErP5err/G2VUTOi0O9AEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+      "tapped": 1.5022
+     }
+    ]
+   },
+   "core": [
+    {
+     "complete": true,
+     "txid": "ad20ba76c2edefad28cdc6c28811fad562e8698ddecb7190a44627744a49ff0a",
+     "bytes": 222,
+     "signatures": [
+      [
+       "304402203e8c430a41220915bc35df0d7d0b2b9925b761566ed117a16cd0568e2e683cc90220638f39b3659db31ee87a81ba7633b1d1a5c5fb7cf9d697dddd2c9589d9a6b72901",
+       "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+      ]
+     ],
+     "r_bits": [
+      254
+     ]
+    },
+    {
+     "complete": true,
+     "txid": "ad20ba76c2edefad28cdc6c28811fad562e8698ddecb7190a44627744a49ff0a",
+     "bytes": 223,
+     "signatures": [
+      [
+       "3045022100bcdeef9a857ecb10d392bba9169fae8fcb823cc5ec4d40d7680860a14552aa23022011be0df5e50f5cb8508d37ebf75685700c8244acfe5eaebfc6d955133a2d0ef401",
+       "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+      ]
+     ],
+     "r_bits": [
+      256
+     ]
+    }
+   ],
+   "maps": {
+    "given": [
+     "bip32_derivs",
+     "non_witness_utxo",
+     "witness_utxo"
+    ],
+    "oracle": [
+     "partial_signatures",
+     "witness_utxo"
+    ],
+    "port": [
+     "bip32_derivs",
+     "non_witness_utxo",
+     "partial_signatures",
+     "witness_utxo"
+    ]
+   },
+   "known_difference": "#181",
+   "core_mempool": [
+    true,
+    true
+   ],
+   "core_block": {
+    "complete": true,
+    "mempool": true,
+    "txid": "ad20ba76c2edefad28cdc6c28811fad562e8698ddecb7190a44627744a49ff0a",
+    "confirmations": 1
+   },
+   "the_same_bytes": false
+  },
+  {
+   "name": "sign, twelve transactions",
+   "rows": [
+    {
+     "name": "sign, transaction 1 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1",
+      "YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAA",
+      "AABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAHECAAAAAU3HoomJpGODMCY",
+      "PoAmEM+/uFgNEoRc3i5nUX8wY+RpyAAAAAAD9////AuYPECQBAAAAFgAU+rCq1j7",
+      "s+xFXoSkiQCRePtG4vdGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1",
+       "YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAA",
+       "AABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAHECAAAAAU3HoomJpGODMCY",
+       "PoAmEM+/uFgNEoRc3i5nUX8wY+RpyAAAAAAD9////AuYPECQBAAAAFgAU+rCq1j7",
+       "s+xFXoSkiQCRePtG4vdGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.709,
+        "ACK\r\n"
+       ],
+       [
+        1.5368,
+        "cHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAAAABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIEMGITDz9Q4aQWSIiBiTBHC/Ne2StXcvKf2FHS5re4OzAiBzBMT+zlaWb49r8gOFE8DfEsBWLmxBDhUYdSrWNPqd7AEAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5025,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAAAABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIEMGITDz9Q4aQWSIiBiTBHC/Ne2StXcvKf2FHS5re4OzAiBzBMT+zlaWb49r8gOFE8DfEsBWLmxBDhUYdSrWNPqd7AEAAAA=\r\n",
+        "tapped": 1.5025
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1",
+       "YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAA",
+       "AABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAHECAAAAAU3HoomJpGODMCY",
+       "PoAmEM+/uFgNEoRc3i5nUX8wY+RpyAAAAAAD9////AuYPECQBAAAAFgAU+rCq1j7",
+       "s+xFXoSkiQCRePtG4vdGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8907,
+        "cHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXe"
+       ],
+       [
+        1.8907,
+        "MbVrkcK6QrralsFYccaAlpgAAAAAABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAA"
+       ],
+       [
+        1.8907,
+        "AAABAHECAAAAAU3HoomJpGODMCYPoAmE"
+       ],
+       [
+        1.8908,
+        "M+/uFgNEoRc3i5nUX8wY+RpyAAAAAAD9////AuYPECQBAAAAFgAU+rCq1j7s+xFXoSkiQCRePtG4vdGA8PoCAAAAABYAFNDE"
+       ],
+       [
+        1.8908,
+        "o+8J6Ze26Z45flGP4+QaEYyhZwAAAAEB"
+       ],
+       [
+        1.8908,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8908,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8908,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.8908,
+        "AJfNung6w97ixfxlrIj41NgXyTNhUpEa"
+       ],
+       [
+        1.8908,
+        "n8ptSpd+4TNkAiAO3fq91YYElQMjIVqR"
+       ],
+       [
+        1.8908,
+        "haT8sPvMGFcv2d9ozGDJmsS8YAEiBgLn"
+       ],
+       [
+        1.8909,
+        "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.8909,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAQAAAAD9////AnNZYgIAAAAAFgAU5p4gEIXeMbVrkcK6QrralsFYccaAlpgAAAAAABYAFB056OoFqIFsV+Q8UbKj2szjip2yAAAAAAABAHECAAAAAU3HoomJpGODMCYPoAmEM+/uFgNEoRc3i5nUX8wY+RpyAAAAAAD9////AuYPECQBAAAAFgAU+rCq1j7s+xFXoSkiQCRePtG4vdGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAJfNung6w97ixfxlrIj41NgXyTNhUpEan8ptSpd+4TNkAiAO3fq91YYElQMjIVqRhaT8sPvMGFcv2d9ozGDJmsS8YAEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "3669909e66e932bd607a985765818f4960a2f14d67d5322006b980b94981738b",
+       "bytes": 222,
+       "signatures": [
+        [
+         "3044022043062130f3f50e1a4164888818930470bf35ed92b5772f29fd851d2e6b7b83b302207304c4fece56966f8f6bf2038513c0df12c0562e6c410e1518752ad634fa9dec01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "3669909e66e932bd607a985765818f4960a2f14d67d5322006b980b94981738b",
+       "bytes": 223,
+       "signatures": [
+        [
+         "304502210097cdba783ac3dee2c5fc65ac88f8d4d817c9336152911a9fca6d4a977ee1336402200eddfabdd58604950323215a9185a4fcb0fbcc18572fd9df68cc60c99ac4bc6001",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 2 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8",
+      "KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAA",
+      "AABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAHECAAAAAb1J3kA43fhrOlu",
+      "3rnninhsgCVrQEuirt1L9wxm5xt1YAAAAAAD9////AtkeFSEBAAAAFgAUnH7VVU8",
+      "3+oP/olYVf+rwGghKNDSA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhaAA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8",
+       "KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAA",
+       "AABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAHECAAAAAb1J3kA43fhrOlu",
+       "3rnninhsgCVrQEuirt1L9wxm5xt1YAAAAAAD9////AtkeFSEBAAAAFgAUnH7VVU8",
+       "3+oP/olYVf+rwGghKNDSA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhaAA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7122,
+        "ACK\r\n"
+       ],
+       [
+        1.5401,
+        "cHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJ"
+       ],
+       [
+        1.5401,
+        "IlsuySGvlRbk1Frb0UeAlpgAAAAAABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFQfH8ol2cklkb5LN2KzVGlQAnqT"
+       ],
+       [
+        1.5401,
+        "BD0Uk04ppGm0KPN5AiAL7/G+prTina9M"
+       ],
+       [
+        1.5402,
+        "XgeBwJqkGsLSJ/3allUYsDVqFgbZCAEA"
+       ],
+       [
+        1.5402,
+        "AAA="
+       ],
+       [
+        1.5402,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5027,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAAAABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFQfH8ol2cklkb5LN2KzVGlQAnqTBD0Uk04ppGm0KPN5AiAL7/G+prTina9MXgeBwJqkGsLSJ/3allUYsDVqFgbZCAEAAAA=\r\n",
+        "tapped": 1.5027
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8",
+       "KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAA",
+       "AABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAHECAAAAAb1J3kA43fhrOlu",
+       "3rnninhsgCVrQEuirt1L9wxm5xt1YAAAAAAD9////AtkeFSEBAAAAFgAUnH7VVU8",
+       "3+oP/olYVf+rwGghKNDSA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhaAA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8902,
+        "cHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAAAABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAA"
+       ],
+       [
+        1.8902,
+        "AAABAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAAAAAAD9"
+       ],
+       [
+        1.8902,
+        "////AtkeFSEBAAAAFgAUnH7VVU83+oP/"
+       ],
+       [
+        1.8902,
+        "olYVf+rwGghKNDSA8PoCAAAAABYAFNDE"
+       ],
+       [
+        1.8902,
+        "o+8J6Ze26Z45flGP4+QaEYyhaAAAAAEB"
+       ],
+       [
+        1.8903,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8903,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8903,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.8903,
+        "AJURZtaSNIzW3m+iYwC87U8+D/bGo2QB"
+       ],
+       [
+        1.8903,
+        "z+k4XNBw/DcJAiBCUoLIG9Ovb1lFafSI"
+       ],
+       [
+        1.8903,
+        "Jb4MmMa97FBcnaFaBxuBOoRN6wEiBgLn"
+       ],
+       [
+        1.8903,
+        "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.8904,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8KAQAAAAD9////AnNZYgIAAAAAFgAUDBzjYZSJIlsuySGvlRbk1Frb0UeAlpgAAAAAABYAFCk9hP/ypZ6QCC3Tmo6aSkakFkyKAAAAAAABAHECAAAAAb1J3kA43fhrOlu3rnninhsgCVrQEuirt1L9wxm5xt1YAAAAAAD9////AtkeFSEBAAAAFgAUnH7VVU83+oP/olYVf+rwGghKNDSA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhaAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAJURZtaSNIzW3m+iYwC87U8+D/bGo2QBz+k4XNBw/DcJAiBCUoLIG9Ovb1lFafSIJb4MmMa97FBcnaFaBxuBOoRN6wEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "71e4aadab746a69007e226bc5f9cd0cf17f34d533d46c11e0453392b035711b9",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220541f1fca25d9c92591be4b3762b3546950027a93043d14934e29a469b428f37902200beff1bea6b4e29daf4c5e0781c09aa41ac2d227fdda965518b0356a1606d90801",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "71e4aadab746a69007e226bc5f9cd0cf17f34d533d46c11e0453392b035711b9",
+       "bytes": 223,
+       "signatures": [
+        [
+         "3045022100951166d692348cd6de6fa26300bced4f3e0ff6c6a36401cfe9385cd070fc37090220425282c81bd3af6f594569f48825be0c98c6bdec505c9da15a071b813a844deb01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 3 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/m",
+      "hAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE9/l/2DmnZPJV6sqqyvtzWWICAAA",
+      "AABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAAAAABAHECAAAAAYYmxfrlrW0HG9U",
+      "nvNujjME/vV33aQsrlB98f8vv3p8KAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFPNcbPHK/o2GqpLiVuk7/BejpwEzaQA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/m",
+       "hAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE9/l/2DmnZPJV6sqqyvtzWWICAAA",
+       "AABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAAAAABAHECAAAAAYYmxfrlrW0HG9U",
+       "nvNujjME/vV33aQsrlB98f8vv3p8KAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFPNcbPHK/o2GqpLiVuk7/BejpwEzaQA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7035,
+        "ACK\r\n"
+       ],
+       [
+        1.5319,
+        "cHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE"
+       ],
+       [
+        1.5319,
+        "9/l/2DmnZPJV6sqqyvtzWWICAAAAABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAA"
+       ],
+       [
+        1.5319,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5319,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5319,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGWPRbuBKAhPejcDppDHDxH1Jqh+"
+       ],
+       [
+        1.532,
+        "dpxf5v8UuUeJ8vZrAiAtE+S22Mirf62e"
+       ],
+       [
+        1.532,
+        "+iHKPVSpCOv0NicqijignTpw0g5ghAEA"
+       ],
+       [
+        1.532,
+        "AAA="
+       ],
+       [
+        1.532,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5021,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE9/l/2DmnZPJV6sqqyvtzWWICAAAAABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGWPRbuBKAhPejcDppDHDxH1Jqh+dpxf5v8UuUeJ8vZrAiAtE+S22Mirf62e+iHKPVSpCOv0NicqijignTpw0g5ghAEAAAA=\r\n",
+        "tapped": 1.5021
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/m",
+       "hAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE9/l/2DmnZPJV6sqqyvtzWWICAAA",
+       "AABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAAAAABAHECAAAAAYYmxfrlrW0HG9U",
+       "nvNujjME/vV33aQsrlB98f8vv3p8KAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFPNcbPHK/o2GqpLiVuk7/BejpwEzaQA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7018,
+        "ACK\r\n"
+       ],
+       [
+        1.8898,
+        "cHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE"
+       ],
+       [
+        1.8898,
+        "9/l/2DmnZPJV6sqqyvtzWWICAAAAABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAA"
+       ],
+       [
+        1.8898,
+        "AAABAHECAAAAAYYmxfrlrW0HG9UnvNuj"
+       ],
+       [
+        1.8898,
+        "jME/vV33aQsrlB98f8vv3p8KAAAAAAD9"
+       ],
+       [
+        1.8898,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bp"
+       ],
+       [
+        1.8898,
+        "njl+UY/j5BoRjKHMLRoeAQAAABYAFPNc"
+       ],
+       [
+        1.8899,
+        "bPHK/o2GqpLiVuk7/BejpwEzaQAAAAEB"
+       ],
+       [
+        1.8899,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8899,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8899,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.8899,
+        "ZY9Fu4EoCE96NwOmkMcPEfUmqH52nF/m"
+       ],
+       [
+        1.8899,
+        "/xS5R4ny9msCIC0T5LbYyKt/rZ76Ico9"
+       ],
+       [
+        1.8899,
+        "VKkI6/Q2JyqKOKCdOnDSDmCEASIGAuer"
+       ],
+       [
+        1.8899,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR"
+       ],
+       [
+        1.89,
+        "zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAAAAAAD9////AoCWmAAAAAAAFgAU20zouTcE9/l/2DmnZPJV6sqqyvtzWWICAAAAABYAFGKJLnZYZRuOHFTSgH9SRVpPXkXiAAAAAAABAHECAAAAAYYmxfrlrW0HG9UnvNujjME/vV33aQsrlB98f8vv3p8KAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFPNcbPHK/o2GqpLiVuk7/BejpwEzaQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgZY9Fu4EoCE96NwOmkMcPEfUmqH52nF/m/xS5R4ny9msCIC0T5LbYyKt/rZ76Ico9VKkI6/Q2JyqKOKCdOnDSDmCEASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "8839f11608e0e74d0740513feabf95d55c0c665c19bc28620e0c8473af471b78",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220658f45bb8128084f7a3703a690c70f11f526a87e769c5fe6ff14b94789f2f66b02202d13e4b6d8c8ab7fad9efa21ca3d54a908ebf436272a8a38a09d3a70d20e608401",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "8839f11608e0e74d0740513feabf95d55c0c665c19bc28620e0c8473af471b78",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220658f45bb8128084f7a3703a690c70f11f526a87e769c5fe6ff14b94789f2f66b02202d13e4b6d8c8ab7fad9efa21ca3d54a908ebf436272a8a38a09d3a70d20e608401",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    },
+    {
+     "name": "sign, transaction 4 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+      "lAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAA",
+      "AABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+      "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+      "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAA",
+       "AABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7031,
+        "ACK\r\n"
+       ],
+       [
+        1.535,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2P"
+       ],
+       [
+        1.535,
+        "mPlaODrNSu8NpS+pUZZzWWICAAAAABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAA"
+       ],
+       [
+        1.535,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5351,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5351,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFEW87qAP1pUx2hsTruPmVVZd8uW"
+       ],
+       [
+        1.5351,
+        "scvxtqntMEnBfHY7AiB+bRn48Krmct2s"
+       ],
+       [
+        1.5351,
+        "15G/Rs3YWnQN907lCHwk5FN5WXP15wEA"
+       ],
+       [
+        1.5351,
+        "AAA="
+       ],
+       [
+        1.5351,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAAAABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFEW87qAP1pUx2hsTruPmVVZd8uWscvxtqntMEnBfHY7AiB+bRn48Krmct2s15G/Rs3YWnQN907lCHwk5FN5WXP15wEAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAA",
+       "AABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7015,
+        "ACK\r\n"
+       ],
+       [
+        1.8899,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAAAABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3o"
+       ],
+       [
+        1.89,
+        "RUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEB"
+       ],
+       [
+        1.89,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.89,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.89,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.89,
+        "AJmScI/KE6CFiq4cpWTzq8wRiEzD/oMt"
+       ],
+       [
+        1.89,
+        "Adsu1IY+xrsdAiBTBZpPNciwdSY8Dee+"
+       ],
+       [
+        1.89,
+        "xlY/CB90kWNZUg1/Zk1e2pC95wEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.8901,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5019,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAAAABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAJmScI/KE6CFiq4cpWTzq8wRiEzD/oMtAdsu1IY+xrsdAiBTBZpPNciwdSY8Dee+xlY/CB90kWNZUg1/Zk1e2pC95wEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5019
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "02e2034115a9a9e8b9016b34f27e3e14b5684f7d0af6ea6d3f860be6c65330c1",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402205116f3ba803f5a54c7686c4ebb8f99555977cb96b1cbf1b6a9ed3049c17c763b02207e6d19f8f0aae672ddacd791bf46cdd85a740df74ee5087c24e453795973f5e701",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "02e2034115a9a9e8b9016b34f27e3e14b5684f7d0af6ea6d3f860be6c65330c1",
+       "bytes": 223,
+       "signatures": [
+        [
+         "30450221009992708fca13a0858aae1ca564f3abcc11884cc3fe832d01db2ed4863ec6bb1d022053059a4f35c8b075263c0de7bec6563f081f74916359520d7f664d5eda90bde701",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 5 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+      "lAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAA",
+      "AABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+      "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+      "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAA",
+       "AABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7218,
+        "ACK\r\n"
+       ],
+       [
+        1.5424,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeC"
+       ],
+       [
+        1.5425,
+        "ByxoXsUhuCcSd3I2HQ5zWWICAAAAABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAA"
+       ],
+       [
+        1.5425,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5425,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5425,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlH"
+       ],
+       [
+        1.5425,
+        "MEQCIFzxRrAeFCRpSi1s6ccGd82XXtvO"
+       ],
+       [
+        1.5426,
+        "taVkfPuGPYb8mH2JAiAVhfzHiIKRMGCS"
+       ],
+       [
+        1.5426,
+        "411eyyLQqg8zvJVdy88dpJxG4S7EpAEA"
+       ],
+       [
+        1.5426,
+        "AAA="
+       ],
+       [
+        1.5426,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5025,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAAAABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFzxRrAeFCRpSi1s6ccGd82XXtvOtaVkfPuGPYb8mH2JAiAVhfzHiIKRMGCS411eyyLQqg8zvJVdy88dpJxG4S7EpAEAAAA=\r\n",
+        "tapped": 1.5025
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAA",
+       "AABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8899,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAAAABYA"
+       ],
+       [
+        1.8899,
+        "FKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3o"
+       ],
+       [
+        1.8899,
+        "RUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9"
+       ],
+       [
+        1.89,
+        "////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ"
+       ],
+       [
+        1.89,
+        "1WlLFxComNFAT9CA8PoCAAAAABYAFNDE"
+       ],
+       [
+        1.89,
+        "o+8J6Ze26Z45flGP4+QaEYyhagAAAAEB"
+       ],
+       [
+        1.89,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.89,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.89,
+        "XPFGsB4UJGlKLWzpxwZ3zZde2861pWR8"
+       ],
+       [
+        1.89,
+        "+4Y9hvyYfYkCIBWF/MeIgpEwYJLjXV7L"
+       ],
+       [
+        1.8901,
+        "ItCqDzO8lV3Lzx2knEbhLsSkASIGAuer"
+       ],
+       [
+        1.8901,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR"
+       ],
+       [
+        1.8901,
+        "zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5017,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUWgK5KDeCByxoXsUhuCcSd3I2HQ5zWWICAAAAABYAFKBQbYueYR1OaecYa8+IGa0AcZ+8AAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXPFGsB4UJGlKLWzpxwZ3zZde2861pWR8+4Y9hvyYfYkCIBWF/MeIgpEwYJLjXV7LItCqDzO8lV3Lzx2knEbhLsSkASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5017
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "e59970e2273aa7414797dd2201f275543911ac75740d863298a6dc0575123e1f",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402205cf146b01e1424694a2d6ce9c70677cd975edbceb5a5647cfb863d86fc987d8902201585fcc7888291306092e35d5ecb22d0aa0f33bc955dcbcf1da49c46e12ec4a401",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "e59970e2273aa7414797dd2201f275543911ac75740d863298a6dc0575123e1f",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402205cf146b01e1424694a2d6ce9c70677cd975edbceb5a5647cfb863d86fc987d8902201585fcc7888291306092e35d5ecb22d0aa0f33bc955dcbcf1da49c46e12ec4a401",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    },
+    {
+     "name": "sign, transaction 6 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+      "lAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAA",
+      "AABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+      "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+      "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAA",
+       "AABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7122,
+        "ACK\r\n"
+       ],
+       [
+        1.5475,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAAAABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAFP0iSEOoJwkD8+t0bQ4r1mB8/+3HNpmNwBAWtpm2YuAiALsGo7lWziYBX/Wa7hmp3EW4TMg9m1PnzMchGofY/vNwEAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5029,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAAAABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAFP0iSEOoJwkD8+t0bQ4r1mB8/+3HNpmNwBAWtpm2YuAiALsGo7lWziYBX/Wa7hmp3EW4TMg9m1PnzMchGofY/vNwEAAAA=\r\n",
+        "tapped": 1.5029
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAA",
+       "AABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8919,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAAAABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9"
+       ],
+       [
+        1.8919,
+        "////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ"
+       ],
+       [
+        1.8919,
+        "1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEB"
+       ],
+       [
+        1.8919,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8919,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.892,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.892,
+        "AOpQqN6LkFarFZ8NGPwZRjKccZiKurti"
+       ],
+       [
+        1.892,
+        "f+A9hzvMLgUdAiBqDTXN7oobuO7NRFMe"
+       ],
+       [
+        1.892,
+        "KFiODkpQZe2TGjAHgR+pFwue9AEiBgLn"
+       ],
+       [
+        1.892,
+        "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.892,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AnNZYgIAAAAAFgAUjRCCjTL+4vPGcm4puvVgOwa8dyaAlpgAAAAAABYAFAgVaUM6YZz+noiwkEvbXv2zxeJAAAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAOpQqN6LkFarFZ8NGPwZRjKccZiKurtif+A9hzvMLgUdAiBqDTXN7oobuO7NRFMeKFiODkpQZe2TGjAHgR+pFwue9AEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "d14158c40bb539ce59056c696b324215ed9bda74ebbb2219fc886bfe2bfcdb18",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220014fd224843a8270903f3eb746d0e2bd6607cffedc736998dc01016b699b662e02200bb06a3b956ce26015ff59aee19a9dc45b84cc83d9b53e7ccc7211a87d8fef3701",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        249
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "d14158c40bb539ce59056c696b324215ed9bda74ebbb2219fc886bfe2bfcdb18",
+       "bytes": 223,
+       "signatures": [
+        [
+         "3045022100ea50a8de8b9056ab159f0d18fc1946329c71988ababb627fe03d873bcc2e051d02206a0d35cdee8a1bb8eecd44531e28588e0e4a5065ed931a3007811fa9170b9ef401",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 7 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k",
+      "6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23XCY76c9BJWPHOI+/y/+AlpgAAAA",
+      "AABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAHECAAAAAdNWDAEIuYBunJy",
+      "VbLLl8+Aa8F73spIIJUkpWxgnctBQAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKGYaS4SAQAAABYAFJQ2Gftagx/OEl5IJMqGiPSKtXbybQA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k",
+       "6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23XCY76c9BJWPHOI+/y/+AlpgAAAA",
+       "AABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAHECAAAAAdNWDAEIuYBunJy",
+       "VbLLl8+Aa8F73spIIJUkpWxgnctBQAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGYaS4SAQAAABYAFJQ2Gftagx/OEl5IJMqGiPSKtXbybQA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.705,
+        "ACK\r\n"
+       ],
+       [
+        1.526,
+        "cHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AAAA"
+       ],
+       [
+        1.526,
+        "AAD9////AnNZYgIAAAAAFgAUlUx4We23"
+       ],
+       [
+        1.5261,
+        "XCY76c9BJWPHOI+/y/+AlpgAAAAAABYA"
+       ],
+       [
+        1.5261,
+        "FOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAA"
+       ],
+       [
+        1.5261,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5261,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5262,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlH"
+       ],
+       [
+        1.5262,
+        "MEQCIDeYt8HoHwrTQhyMAODnch0ozMQGbQY//Bg31OVhe4UoAiB4tmPiR1U8yolUM2nNBB5Iza/VMtUFn8t3zshE57aKjQEAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23XCY76c9BJWPHOI+/y/+AlpgAAAAAABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDeYt8HoHwrTQhyMAODnch0ozMQGbQY//Bg31OVhe4UoAiB4tmPiR1U8yolUM2nNBB5Iza/VMtUFn8t3zshE57aKjQEAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k",
+       "6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23XCY76c9BJWPHOI+/y/+AlpgAAAA",
+       "AABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAHECAAAAAdNWDAEIuYBunJy",
+       "VbLLl8+Aa8F73spIIJUkpWxgnctBQAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGYaS4SAQAAABYAFJQ2Gftagx/OEl5IJMqGiPSKtXbybQA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7019,
+        "ACK\r\n"
+       ],
+       [
+        1.8926,
+        "cHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23"
+       ],
+       [
+        1.8926,
+        "XCY76c9BJWPHOI+/y/+AlpgAAAAAABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAHECAAAAAdNWDAEIuYBunJyVbLLl"
+       ],
+       [
+        1.8926,
+        "8+Aa8F73spIIJUkpWxgnctBQAQAAAAD9"
+       ],
+       [
+        1.8926,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bp"
+       ],
+       [
+        1.8926,
+        "njl+UY/j5BoRjKGYaS4SAQAAABYAFJQ2"
+       ],
+       [
+        1.8926,
+        "Gftagx/OEl5IJMqGiPSKtXbybQAAAAEB"
+       ],
+       [
+        1.8926,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8926,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.8927,
+        "ALW+vCtyv88OplqpEYtlqWE/ZkA6DMeU"
+       ],
+       [
+        1.8927,
+        "pz9MscheCbbBAiAHtus1bPj2yrE6um6K"
+       ],
+       [
+        1.8927,
+        "QTUwB6Vl/2tWHdVhJcdfePiRywEiBgLn"
+       ],
+       [
+        1.8927,
+        "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.8927,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5026,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AAAAAAD9////AnNZYgIAAAAAFgAUlUx4We23XCY76c9BJWPHOI+/y/+AlpgAAAAAABYAFOa7jbMgTmgIZmOlOZ3JZFrONB5SAAAAAAABAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctBQAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGYaS4SAQAAABYAFJQ2Gftagx/OEl5IJMqGiPSKtXbybQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhALW+vCtyv88OplqpEYtlqWE/ZkA6DMeUpz9MscheCbbBAiAHtus1bPj2yrE6um6KQTUwB6Vl/2tWHdVhJcdfePiRywEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5026
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "5216aaccbef0afa5811c792061513d386c209e9b8b8889393c8ec9b34a0297a4",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402203798b7c1e81f0ad3421c8c00e0e7721d28ccc4066d063ffc1837d4e5617b8528022078b663e247553cca89543369cd041e48cdafd532d5059fcb77cec844e7b68a8d01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        254
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "5216aaccbef0afa5811c792061513d386c209e9b8b8889393c8ec9b34a0297a4",
+       "bytes": 223,
+       "signatures": [
+        [
+         "3045022100b5bebc2b72bfcf0ea65aa9118b65a9613f66403a0cc794a73f4cb1c85e09b6c1022007b6eb356cf8f6cab13aba6e8a41353007a565ff6b561dd56125c75f78f891cb01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 8 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+      "QAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAA",
+      "AABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+      "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAA",
+       "AABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7188,
+        "ACK\r\n"
+       ],
+       [
+        1.5455,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6G"
+       ],
+       [
+        1.5455,
+        "GSe3BFzVPWIFJj2w5Y+AlpgAAAAAABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAA"
+       ],
+       [
+        1.5455,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5455,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5456,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFnspRwN3Lro7SzxG2PKQzFswYf6"
+       ],
+       [
+        1.5456,
+        "c1lqM7RoTvAJoghIAiBJnmOmDrYSbrms"
+       ],
+       [
+        1.5456,
+        "6gnECzMKsvEcvDKDKwDpt0kotvk57AEA"
+       ],
+       [
+        1.5456,
+        "AAA="
+       ],
+       [
+        1.5456,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAAAABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFnspRwN3Lro7SzxG2PKQzFswYf6c1lqM7RoTvAJoghIAiBJnmOmDrYSbrms6gnECzMKsvEcvDKDKwDpt0kotvk57AEAAAA=\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAA",
+       "AABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7017,
+        "ACK\r\n"
+       ],
+       [
+        1.8916,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAAAABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9"
+       ],
+       [
+        1.8917,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZ"
+       ],
+       [
+        1.8917,
+        "gw9gDC0BWpsNw0A+/GVl/8iObgAAAAEB"
+       ],
+       [
+        1.8917,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8917,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8917,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.8917,
+        "WeylHA3cuujtLPEbY8pDMWzBh/pzWWoz"
+       ],
+       [
+        1.8917,
+        "tGhO8AmiCEgCIEmeY6YOthJuuazqCcQL"
+       ],
+       [
+        1.8917,
+        "Mwqy8Ry8MoMrAOm3SSi2+TnsASIGAuer"
+       ],
+       [
+        1.8918,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR"
+       ],
+       [
+        1.8918,
+        "zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5019,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUqRDl+Z6GGSe3BFzVPWIFJj2w5Y+AlpgAAAAAABYAFMLguPrVatUuDIyO8LHJgTpEaT7gAAAAAAABAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgWeylHA3cuujtLPEbY8pDMWzBh/pzWWoztGhO8AmiCEgCIEmeY6YOthJuuazqCcQLMwqy8Ry8MoMrAOm3SSi2+TnsASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5019
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "b614885b8b4f0a43ec0240f27e8993b76f483ae094ff4b9964b738ea33016106",
+       "bytes": 222,
+       "signatures": [
+        [
+         "3044022059eca51c0ddcbae8ed2cf11b63ca43316cc187fa73596a33b4684ef009a208480220499e63a60eb6126eb9acea09c40b330ab2f11cbc32832b00e9b74928b6f939ec01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "b614885b8b4f0a43ec0240f27e8993b76f483ae094ff4b9964b738ea33016106",
+       "bytes": 222,
+       "signatures": [
+        [
+         "3044022059eca51c0ddcbae8ed2cf11b63ca43316cc187fa73596a33b4684ef009a208480220499e63a60eb6126eb9acea09c40b330ab2f11cbc32832b00e9b74928b6f939ec01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    },
+    {
+     "name": "sign, transaction 9 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctB",
+      "QAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAA",
+      "AABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAHECAAAAAVMZAZe+yxJaV6N",
+      "IERORTFX2msZqh7wf899uKNd5ugpVAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKGlWikVAQAAABYAFAIQMZkGvnBKHc140IN94OFuByyqbAA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctB",
+       "QAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAA",
+       "AABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAHECAAAAAVMZAZe+yxJaV6N",
+       "IERORTFX2msZqh7wf899uKNd5ugpVAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGlWikVAQAAABYAFAIQMZkGvnBKHc140IN94OFuByyqbAA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7049,
+        "ACK\r\n"
+       ],
+       [
+        1.5411,
+        "cHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctBQAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTn"
+       ],
+       [
+        1.5411,
+        "ugK4gFLmmKgUYkBUmfpzWWICAAAAABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAA"
+       ],
+       [
+        1.5412,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5412,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5412,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIA4yzXArFWnoc237TphPNxU5ysBX"
+       ],
+       [
+        1.5412,
+        "0OOQ1EXhB44D7qzhAiAmfc9fDEFmDx4G"
+       ],
+       [
+        1.5412,
+        "gOoY3+685F8izi1d1qCheiVseBhVwwEA"
+       ],
+       [
+        1.5412,
+        "AAA="
+       ],
+       [
+        1.5413,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5023,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctBQAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAAAABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIA4yzXArFWnoc237TphPNxU5ysBX0OOQ1EXhB44D7qzhAiAmfc9fDEFmDx4GgOoY3+685F8izi1d1qCheiVseBhVwwEAAAA=\r\n",
+        "tapped": 1.5023
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctB",
+       "QAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAA",
+       "AABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAHECAAAAAVMZAZe+yxJaV6N",
+       "IERORTFX2msZqh7wf899uKNd5ugpVAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGlWikVAQAAABYAFAIQMZkGvnBKHc140IN94OFuByyqbAA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7017,
+        "ACK\r\n"
+       ],
+       [
+        1.8894,
+        "cHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctBQAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAAAABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAHECAAAAAVMZAZe+yxJaV6NIERORTFX2msZqh7wf899uKNd5ugpVAAAAAAD9"
+       ],
+       [
+        1.8894,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGlWikVAQAAABYAFAIQ"
+       ],
+       [
+        1.8894,
+        "MZkGvnBKHc140IN94OFuByyqbAAAAAEB"
+       ],
+       [
+        1.8894,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8894,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8895,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.8895,
+        "DjLNcCsVaehzbftOmE83FTnKwFfQ45DU"
+       ],
+       [
+        1.8895,
+        "ReEHjgPurOECICZ9z18MQWYPHgaA6hjf"
+       ],
+       [
+        1.8895,
+        "7rzkXyLOLV3WoKF6JWx4GFXDASIGAuer"
+       ],
+       [
+        1.8895,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR"
+       ],
+       [
+        1.8895,
+        "zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5025,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAdNWDAEIuYBunJyVbLLl8+Aa8F73spIIJUkpWxgnctBQAAAAAAD9////AoCWmAAAAAAAFgAUkOPmfvTnugK4gFLmmKgUYkBUmfpzWWICAAAAABYAFCjdZPcEkCjWat+wxl9xI0C/eP75AAAAAAABAHECAAAAAVMZAZe+yxJaV6NIERORTFX2msZqh7wf899uKNd5ugpVAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGlWikVAQAAABYAFAIQMZkGvnBKHc140IN94OFuByyqbAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgDjLNcCsVaehzbftOmE83FTnKwFfQ45DUReEHjgPurOECICZ9z18MQWYPHgaA6hjf7rzkXyLOLV3WoKF6JWx4GFXDASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5025
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "fd6efaf1a294ccb64a9915e65af820595f14271c3d246f285c8b8586829d861d",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402200e32cd702b1569e8736dfb4e984f371539cac057d0e390d445e1078e03eeace10220267dcf5f0c41660f1e0680ea18dfeebce45f22ce2d5dd6a0a17a256c781855c301",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        252
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "fd6efaf1a294ccb64a9915e65af820595f14271c3d246f285c8b8586829d861d",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402200e32cd702b1569e8736dfb4e984f371539cac057d0e390d445e1078e03eeace10220267dcf5f0c41660f1e0680ea18dfeebce45f22ce2d5dd6a0a17a256c781855c301",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        252
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    },
+    {
+     "name": "sign, transaction 10 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+      "QAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAA",
+      "AABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+      "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAA",
+       "AABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7201,
+        "ACK\r\n"
+       ],
+       [
+        1.5564,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAA"
+       ],
+       [
+        1.5565,
+        "AAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAAAABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5565,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGqli8t3mZxli6OcRC88H5QWDJ0R"
+       ],
+       [
+        1.5566,
+        "eHzapcK1HkgNGplAAiBh9kVD13IyQ+ok"
+       ],
+       [
+        1.5566,
+        "s+uFZ+BTSSr70z9V7uQtnZa3whjyQwEA"
+       ],
+       [
+        1.5566,
+        "AAA="
+       ],
+       [
+        1.5566,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5025,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAAAABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGqli8t3mZxli6OcRC88H5QWDJ0ReHzapcK1HkgNGplAAiBh9kVD13IyQ+oks+uFZ+BTSSr70z9V7uQtnZa3whjyQwEAAAA=\r\n",
+        "tapped": 1.5025
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAA",
+       "AABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8898,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAAAABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAA"
+       ],
+       [
+        1.8898,
+        "AAABAHECAAAAAasajNY/UkF7d4wXpxWX"
+       ],
+       [
+        1.8898,
+        "dcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9"
+       ],
+       [
+        1.8898,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZ"
+       ],
+       [
+        1.8898,
+        "gw9gDC0BWpsNw0A+/GVl/8iObgAAAAEB"
+       ],
+       [
+        1.8899,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8899,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh"
+       ],
+       [
+        1.8899,
+        "APlgfUrkfKYkA2vH9B2HgAeflI0n3qap"
+       ],
+       [
+        1.8899,
+        "MjJj6U4yRO09AiBtnPhgAv0ax8Pd9ftP"
+       ],
+       [
+        1.8899,
+        "d2xdjQHJUHiQ0IXlfsxJVWg6ngEiBgLn"
+       ],
+       [
+        1.8899,
+        "qyU3tdSelwMJquBunknzbOHJ/rvUTsjg"
+       ],
+       [
+        1.89,
+        "0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5019,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AoCWmAAAAAAAFgAU8cgiX2c6aef+eDi4LiIpFLs7akhzWWICAAAAABYAFBEABn7skrzXip+ba6mbLCd3n/eaAAAAAAABAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAPlgfUrkfKYkA2vH9B2HgAeflI0n3qapMjJj6U4yRO09AiBtnPhgAv0ax8Pd9ftPd2xdjQHJUHiQ0IXlfsxJVWg6ngEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+        "tapped": 1.5019
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "c4f795443a0b310dc4239e3d8adf3d63f057989fd62afaf754ac2c17e7d0c7dc",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402206aa58bcb77999c658ba39c442f3c1f94160c9d11787cdaa5c2b51e480d1a9940022061f64543d7723243ea24b3eb8567e053492afbd33f55eee42d9d96b7c218f24301",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "c4f795443a0b310dc4239e3d8adf3d63f057989fd62afaf754ac2c17e7d0c7dc",
+       "bytes": 223,
+       "signatures": [
+        [
+         "3045022100f9607d4ae47ca624036bc7f41d8780079f948d27dea6a9323263e94e3244ed3d02206d9cf86002fd1ac7c3ddf5fb4f776c5d8d01c9507890d085e57ecc4955683a9e01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        256
+       ]
+      }
+     ],
+     "same_bytes": false,
+     "high_r": [
+      false,
+      true
+     ]
+    },
+    {
+     "name": "sign, transaction 11 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+      "QAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAA",
+      "AABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAHECAAAAAasajNY/UkF7d4w",
+      "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+      "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAA",
+       "AABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7067,
+        "ACK\r\n"
+       ],
+       [
+        1.5308,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/"
+       ],
+       [
+        1.5308,
+        "z6hW8ikg1AOw4pOIiOOAlpgAAAAAABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAA"
+       ],
+       [
+        1.5308,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5308,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5309,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlH"
+       ],
+       [
+        1.5309,
+        "MEQCICIsiDRCpUybgyk/aew2ZbDQUYc2"
+       ],
+       [
+        1.5309,
+        "pQrpII23LF5xrhFAAiBojTj+xvx+paCZ"
+       ],
+       [
+        1.5309,
+        "qXCLwVMMAglVjtL7rJ4/VEAQ5XXD5QEA"
+       ],
+       [
+        1.5309,
+        "AAA="
+       ],
+       [
+        1.5309,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5028,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAAAABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICIsiDRCpUybgyk/aew2ZbDQUYc2pQrpII23LF5xrhFAAiBojTj+xvx+paCZqXCLwVMMAglVjtL7rJ4/VEAQ5XXD5QEAAAA=\r\n",
+        "tapped": 1.5028
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37o",
+       "QAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAA",
+       "AABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAHECAAAAAasajNY/UkF7d4w",
+       "XpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn",
+       "pl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7014,
+        "ACK\r\n"
+       ],
+       [
+        1.8901,
+        "cHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAAAABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9"
+       ],
+       [
+        1.8901,
+        "////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZ"
+       ],
+       [
+        1.8901,
+        "gw9gDC0BWpsNw0A+/GVl/8iObgAAAAEB"
+       ],
+       [
+        1.8901,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8901,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8901,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.8901,
+        "IiyINEKlTJuDKT9p7DZlsNBRhzalCukg"
+       ],
+       [
+        1.8901,
+        "jbcsXnGuEUACIGiNOP7G/H6loJmpcIvB"
+       ],
+       [
+        1.8902,
+        "UwwCCVWO0vusnj9UQBDldcPlASIGAuer"
+       ],
+       [
+        1.8902,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR"
+       ],
+       [
+        1.8902,
+        "zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5022,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAWUqHDJh9eNfPks/icTYSaJOdKJV6dXBQcsEiVli37oQAAAAAAD9////AnNZYgIAAAAAFgAUCKwc/+3/z6hW8ikg1AOw4pOIiOOAlpgAAAAAABYAFLFby8CY/t+VUaRhU/9hdiZs3zP7AAAAAAABAHECAAAAAasajNY/UkF7d4wXpxWXdcLXPNSrWPF9wC2JWiftl1k6AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFDaZgw9gDC0BWpsNw0A+/GVl/8iObgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgIiyINEKlTJuDKT9p7DZlsNBRhzalCukgjbcsXnGuEUACIGiNOP7G/H6loJmpcIvBUwwCCVWO0vusnj9UQBDldcPlASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5022
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "8cedeccbb47b685cd1dbcfb00b570332a4d195db9cc0638eff92ba6fb7f1eea8",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220222c883442a54c9b83293f69ec3665b0d0518736a50ae9208db72c5e71ae11400220688d38fec6fc7ea5a099a9708bc1530c0209558ed2fbac9e3f544010e575c3e501",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        254
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "8cedeccbb47b685cd1dbcfb00b570332a4d195db9cc0638eff92ba6fb7f1eea8",
+       "bytes": 222,
+       "signatures": [
+        [
+         "30440220222c883442a54c9b83293f69ec3665b0d0518736a50ae9208db72c5e71ae11400220688d38fec6fc7ea5a099a9708bc1530c0209558ed2fbac9e3f544010e575c3e501",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        254
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    },
+    {
+     "name": "sign, transaction 12 of 12",
+     "writes": [
+      "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+      "lAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAA",
+      "AABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+      "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+      "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+      "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+      "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+      "AAAA=\r\n"
+     ],
+     "oracle": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAA",
+       "AABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7209,
+        "ACK\r\n"
+       ],
+       [
+        1.5514,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAA"
+       ],
+       [
+        1.5514,
+        "AAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAAAABYA"
+       ],
+       [
+        1.5515,
+        "FNAOW7pnn8IzY4VxHvHcFlbR10d5AAAA"
+       ],
+       [
+        1.5515,
+        "AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2"
+       ],
+       [
+        1.5515,
+        "6Z45flGP4+QaEYyhIgIC56slN7XUnpcD"
+       ],
+       [
+        1.5515,
+        "Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFtBFGSD6OoyTXVCgfqyx9omykU6"
+       ],
+       [
+        1.5515,
+        "OCuA3wsEk6eqGsagAiAP9SYtAS//5s1K"
+       ],
+       [
+        1.5516,
+        "H4GntIqxjmrIfhDzDL4YU1EJ/AFunAEA"
+       ],
+       [
+        1.5516,
+        "AAA="
+       ],
+       [
+        1.5516,
+        "\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5024,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAAAABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFtBFGSD6OoyTXVCgfqyx9omykU6OCuA3wsEk6eqGsagAiAP9SYtAS//5s1KH4GntIqxjmrIfhDzDL4YU1EJ/AFunAEAAAA=\r\n",
+        "tapped": 1.5024
+       }
+      ]
+     },
+     "port": {
+      "writes": [
+       "sign cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeq",
+       "lAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAA",
+       "AABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAHECAAAAARmIR6N/TGyjb2L",
+       "ykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7N",
+       "Zr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA",
+       "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+       "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+       "AAAA=\r\n"
+      ],
+      "reads": [
+       [
+        0.7015,
+        "ACK\r\n"
+       ],
+       [
+        1.8891,
+        "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAAAABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3o"
+       ],
+       [
+        1.8891,
+        "RUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ"
+       ],
+       [
+        1.8891,
+        "1WlLFxComNFAT9CA8PoCAAAAABYAFNDE"
+       ],
+       [
+        1.8891,
+        "o+8J6Ze26Z45flGP4+QaEYyhagAAAAEB"
+       ],
+       [
+        1.8891,
+        "H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+"
+       ],
+       [
+        1.8891,
+        "UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu"
+       ],
+       [
+        1.8891,
+        "nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg"
+       ],
+       [
+        1.8892,
+        "W0EUZIPo6jJNdUKB+rLH2ibKRTo4K4Df"
+       ],
+       [
+        1.8892,
+        "CwSTp6oaxqACIA/1Ji0BL//mzUofgae0"
+       ],
+       [
+        1.8892,
+        "irGOash+EPMMvhhTUQn8AW6cASIGAuer"
+       ],
+       [
+        1.8892,
+        "JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAA"
+       ],
+       [
+        1.8892,
+        "AAAAAAAAAAAAAA==\r\n"
+       ]
+      ],
+      "marks": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      "tapped": 1.5023,
+      "tap": "Confirm",
+      "exchanges": [
+       {
+        "after": 8,
+        "tap": "Confirm",
+        "reply": "ACK\r\ncHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUwFSL5rmuTd4yN3x0r4ooK/GjqZtzWWICAAAAABYAFNAOW7pnn8IzY4VxHvHcFlbR10d5AAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgW0EUZIPo6jJNdUKB+rLH2ibKRTo4K4DfCwSTp6oaxqACIA/1Ji0BL//mzUofgae0irGOash+EPMMvhhTUQn8AW6cASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n",
+        "tapped": 1.5023
+       }
+      ]
+     },
+     "core": [
+      {
+       "complete": true,
+       "txid": "efddcaaf95894a63ec0ac8ea11a4b59ee2904aee3300ed0695968a97f860e910",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402205b41146483e8ea324d754281fab2c7da26ca453a382b80df0b0493a7aa1ac6a002200ff5262d012fffe6cd4a1f81a7b48ab18e6ac87e10f30cbe18535109fc016e9c01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      },
+      {
+       "complete": true,
+       "txid": "efddcaaf95894a63ec0ac8ea11a4b59ee2904aee3300ed0695968a97f860e910",
+       "bytes": 222,
+       "signatures": [
+        [
+         "304402205b41146483e8ea324d754281fab2c7da26ca453a382b80df0b0493a7aa1ac6a002200ff5262d012fffe6cd4a1f81a7b48ab18e6ac87e10f30cbe18535109fc016e9c01",
+         "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319"
+        ]
+       ],
+       "r_bits": [
+        255
+       ]
+      }
+     ],
+     "same_bytes": true,
+     "high_r": [
+      false,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sign, refused",
+   "writes": [
+    "sign cHNidP8BAHECAAAAAXvbn3QlhZnjdl7BQuL3W4H9bu9ahY97t88Q1gDQWmu",
+    "0AQAAAAD9////AnNZYgIAAAAAFgAU/AIHOj/gZixTDjkFzSx2DBbYivuAlpgAAAA",
+    "AABYAFKgtsIR7Oc67x03uZDg0lQ/Hn5dRAAAAAAABAHECAAAAAUSp7Zop5vJkTLJ",
+    "0+Jw/hJBUwvi0mWkN9rBIWGtGX0zUAAAAAAD9////AnocrwIBAAAAFgAU75+rm3c",
+    "xwR+ROMaGp6rtk7q5UTyA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcwA",
+    "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+    "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+    "AAAA=\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "sign cHNidP8BAHECAAAAAXvbn3QlhZnjdl7BQuL3W4H9bu9ahY97t88Q1gDQWmu",
+     "0AQAAAAD9////AnNZYgIAAAAAFgAU/AIHOj/gZixTDjkFzSx2DBbYivuAlpgAAAA",
+     "AABYAFKgtsIR7Oc67x03uZDg0lQ/Hn5dRAAAAAAABAHECAAAAAUSp7Zop5vJkTLJ",
+     "0+Jw/hJBUwvi0mWkN9rBIWGtGX0zUAAAAAAD9////AnocrwIBAAAAFgAU75+rm3c",
+     "xwR+ROMaGp6rtk7q5UTyA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcwA",
+     "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+     "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+     "AAAA=\r\n"
+    ],
+    "reads": [
+     [
+      0.7076,
+      "ACK\r\n"
+     ],
+     [
+      1.519,
+      "error: User cancelled\r\n"
+     ]
+    ],
+    "marks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "tapped": 1.5014,
+    "tap": "Cancel",
+    "exchanges": [
+     {
+      "after": 8,
+      "tap": "Cancel",
+      "reply": "ACK\r\nerror: User cancelled\r\n",
+      "tapped": 1.5014
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "sign cHNidP8BAHECAAAAAXvbn3QlhZnjdl7BQuL3W4H9bu9ahY97t88Q1gDQWmu",
+     "0AQAAAAD9////AnNZYgIAAAAAFgAU/AIHOj/gZixTDjkFzSx2DBbYivuAlpgAAAA",
+     "AABYAFKgtsIR7Oc67x03uZDg0lQ/Hn5dRAAAAAAABAHECAAAAAUSp7Zop5vJkTLJ",
+     "0+Jw/hJBUwvi0mWkN9rBIWGtGX0zUAAAAAAD9////AnocrwIBAAAAFgAU75+rm3c",
+     "xwR+ROMaGp6rtk7q5UTyA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcwA",
+     "AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM",
+     "JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA",
+     "AAAA=\r\n"
+    ],
+    "reads": [
+     [
+      0.7015,
+      "ACK\r\n"
+     ],
+     [
+      1.8031,
+      "error: User cancelled\r\n"
+     ]
+    ],
+    "marks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "tapped": 1.502,
+    "tap": "Cancel",
+    "exchanges": [
+     {
+      "after": 8,
+      "tap": "Cancel",
+      "reply": "ACK\r\nerror: User cancelled\r\n",
+      "tapped": 1.502
+     }
+    ]
+   }
+  },
+  {
+   "name": "getrandom 16",
+   "writes": [
+    "getrandom 16\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "getrandom 16\r\n"
+    ],
+    "reads": [
+     [
+      0.0208,
+      "ACK\r\n"
+     ],
+     [
+      0.0242,
+      "938f926c77934e385edecd3b51826783\r\n"
+     ]
+    ],
+    "marks": [
+     39
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\n938f926c77934e385edecd3b51826783\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "getrandom 16\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n"
+     ],
+     [
+      0.0003,
+      "fccfe7929818424bcf6e233a498f3b0e\r\n"
+     ]
+    ],
+    "marks": [
+     39
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\nfccfe7929818424bcf6e233a498f3b0e\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an unknown command",
+   "writes": [
+    "hello\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "hello\r\n"
+    ],
+    "reads": [
+     [
+      0.0185,
+      "ACK\r\n"
+     ],
+     [
+      0.022,
+      "error: Can't find matching app for this request:\n\n b''\r\n"
+     ]
+    ],
+    "marks": [
+     61
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "hello\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n"
+     ],
+     [
+      0.0004,
+      "error: Can't find matching app for this request:\n\n b'hello'\r\n"
+     ]
+    ],
+    "marks": [
+     66
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+     }
+    ]
+   },
+   "known_difference": "#176"
+  },
+  {
+   "name": "an empty line",
+   "writes": [
+    "\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "\r\n"
+    ],
+    "reads": [
+     [
+      0.02,
+      "ACK\r\n"
+     ],
+     [
+      0.02,
+      "\r\n"
+     ]
+    ],
+    "marks": [
+     7
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\n\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n\r\n"
+     ]
+    ],
+    "marks": [
+     7
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\n\r\n"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a doubled EOL",
+   "writes": [
+    "junk\r\n\r\ngetlabel\r\n"
+   ],
+   "oracle": {
+    "writes": [
+     "junk\r\n\r\ngetlabel\r\n"
+    ],
+    "reads": [
+     [
+      0.0092,
+      "ACK\r\n"
+     ],
+     [
+      0.0127,
+      "Specter-DIY\r\n"
+     ]
+    ],
+    "marks": [
+     18
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\nSpecter-DIY\r\n"
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "junk\r\n\r\ngetlabel\r\n"
+    ],
+    "reads": [
+     [
+      0.0001,
+      "ACK\r\n"
+     ],
+     [
+      0.0004,
+      "Specter-DIY\r\n"
+     ]
+    ],
+    "marks": [
+     18
+    ],
+    "tapped": null,
+    "tap": null,
+    "exchanges": [
+     {
+      "after": 1,
+      "tap": null,
+      "reply": "ACK\r\nSpecter-DIY\r\n"
+     }
+    ]
+   }
+  }
+ ]
+}
