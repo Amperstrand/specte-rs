@@ -1058,9 +1058,14 @@ def made_by(files: dict, expectation_file: dict) -> dict:
         return {"identity": lines[0].get("identity"), "began": files[side].get("began"),
                 "decoders": {"zbarimg": decoded["zbar"]["version"], "zxing-cpp": decoded["zxing"]["version"]}}
 
-    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True).stdout.strip()
-    return {"tool": "rust/board/tools/qr_evidence.py and qr_expectations.py", "checkout": {"commit": head, "tracked_files_changed": bool(dirty)},
+    def git(*arguments: str) -> str:
+        return subprocess.run(["git", "-C", str(ROOT), *arguments], capture_output=True, text=True).stdout.strip()
+
+    # the files of the tool and of the checkout beside the evidence: the evidence itself is
+    # written again by every run
+    dirty = git("status", "--porcelain", "--untracked-files=no", "--", ".", f":!{EVIDENCE.relative_to(ROOT)}")
+    return {"tool": "rust/board/tools/qr_evidence.py and qr_expectations.py",
+            "checkout": {"commit": git("rev-parse", "HEAD"), "tracked_files_changed": bool(dirty)},
             "port": first("port"), "oracle": first("oracle"), "embit": expectation_file.get("embit"),
             "self_check": expectation_file.get("self_check")}
 
