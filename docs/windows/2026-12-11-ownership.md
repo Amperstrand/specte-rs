@@ -152,7 +152,7 @@ as said in section 5. What landed is in section 8.
    only what needs no decision.
    **Landed on 2026-12-11: the section is in `AGENTS.md`; the inventory is #228 (four groups, each
    with a recommended default and whether it needs the owner); nothing needed no decision, so the
-   pull request of documents is all (#__PR__).**
+   pull request of documents is all (#229).**
 4. Hygiene by content: the trees and the branches that a handover calls ready and whose content is
    on `main`; never one with uncommitted files or a process. The build directories wait (section 5).
    **Done for what a handover had called ready by 11:41Z** (section 8).
