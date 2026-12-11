@@ -104,3 +104,43 @@ counted: from each leg's `output.xml`, by the status of every test and by the su
   before and after.
 - The before side ran without its three Robot legs (3 minutes against 17): the comparison of
   those legs is against the counts recorded before, not against a run of this session.
+
+## Added at 11:50Z: the two runs of #223, the same tier on the head and on the parent
+
+The coordinator `w16:p4N`, after the merge of #223 (the unit of #188, `0ed9aed` on `main`). The
+change of #223 is under `spec/` and in the stories, so the ladder ran on its head. The tier it made
+is not the one of this note (the tier is made from the tables of the moment: five commits on `main`
+since `2fc4e42`, and the exploration reached 277 stories where it reached 207), so the same tier ran
+on the parent too: the two sides are compared on one set of stories.
+
+| side | commit | tree | run (UTC) | robot legs |
+|---|---|---|---|---|
+| the head of #223 | `ed59d46` | `9beafd51c07b76fa3032745ee631fa48550a3732` | 10:55:27 to 11:15:08 | all three |
+| the parent | `0b5a7a1` | `7bedd2267b15fe68fe2a098e89dfd8b1e5ed2b14` | 11:22:15 to 11:26:57 | `legacy_sim` skipped |
+
+`tools/specgen/verify_tier.py --build-sim`, each side in a worktree of its own with its own venv and
+build directory, on ai-legion; the parent with `--stories` and the tier of the head. The evidence of
+each side is beside this note, as the tool wrote it: `after-ed59d46/` and `parent-0b5a7a1/`
+(`report.md`, `rust-divergences.txt`, `snapshot-parity.txt`).
+
+| | the parent, `0b5a7a1` | the head, `ed59d46` |
+|---|---|---|
+| tier | 277 stories, 2,982 steps, 52 replayable on the firmware | the same tier |
+| Python model, every story replays | 0 integrity errors, 0 of 437 failed | 0 integrity errors, 0 of 441 failed |
+| Rust model against the stories' expectations | 53 differing | 53 differing; the same lines |
+| whole snapshots against the Python model | 137 differing fields in 76 stories | the same 137 lines |
+| by field | buttons 1, message 61, popup 43, response 16, title 16 | the same |
+| Robot spec | 51 of 52 passed | 51 of 52; the same story failing |
+| Robot rust_sim | 42 of 52 passed | 42 of 52; the same ten failing |
+| Robot legacy_sim | not run | 31 of 52 passed |
+| what the committed stories fire | 147 of 319 transitions, 79 of 111 states | 153 of 319 transitions, 81 of 111 states |
+
+Both sides exit 2: the models disagree, as before. **The change of #223 moved nothing between the
+models**; it fires six transitions and two states more. The nightly tier on the head is green three
+times: 60 tests, 60 passed, 0 failed on each executor (`nightly-223.txt`).
+
+**The class `title` is new to this record, not to `main`.** Sixteen fields in four stories
+(`gen.010`, `gen.062`, `gen.121`, `gen.172`): after `addwallet Legacy` on the screen of the wallet
+`Default`, the spec model shows the menu of `Legacy`, the Rust model the menu of `Default`, and the
+firmware `Default` too. The parent has the same sixteen lines, and the tier of the run above had no
+such story. Filed as #226.
