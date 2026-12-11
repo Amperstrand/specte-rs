@@ -4988,7 +4988,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:219",
+    "spec/stories/legacy_v1.json:223",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "onboarding.recover",
@@ -5066,7 +5066,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:675",
+    "spec/stories/legacy_v1.json:679",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wallets.browse_default",
@@ -5135,7 +5135,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:852",
+    "spec/stories/legacy_v1.json:856",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wallets.rename",
@@ -5233,7 +5233,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:949",
+    "spec/stories/legacy_v1.json:953",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "xpubs.single_key",
@@ -5285,7 +5285,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1068",
+    "spec/stories/legacy_v1.json:1072",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "bip85.derive_mnemonic",
@@ -5341,7 +5341,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1254",
+    "spec/stories/legacy_v1.json:1258",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.backup",
@@ -5407,7 +5407,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1318",
+    "spec/stories/legacy_v1.json:1322",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.signmessage",
@@ -5489,7 +5489,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1438",
+    "spec/stories/legacy_v1.json:1442",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet",
@@ -5557,7 +5557,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1528",
+    "spec/stories/legacy_v1.json:1532",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_cancel",
@@ -5612,7 +5612,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1579",
+    "spec/stories/legacy_v1.json:1583",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_confirm",
@@ -5686,7 +5686,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1628",
+    "spec/stories/legacy_v1.json:1632",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet_foreign",
@@ -5752,7 +5752,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1889",
+    "spec/stories/legacy_v1.json:1893",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wipe.cancel",
@@ -17324,7 +17324,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:61",
+    "spec/stories/legacy_v1.json:65",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17353,7 +17353,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:146",
+    "spec/stories/legacy_v1.json:150",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17424,7 +17424,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:219",
+    "spec/stories/legacy_v1.json:223",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17453,7 +17453,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:308",
+    "spec/stories/legacy_v1.json:312",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17482,7 +17482,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:398",
+    "spec/stories/legacy_v1.json:402",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17511,7 +17511,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:563",
+    "spec/stories/legacy_v1.json:567",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17573,7 +17573,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:675",
+    "spec/stories/legacy_v1.json:679",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17664,7 +17664,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:852",
+    "spec/stories/legacy_v1.json:856",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17709,7 +17709,7 @@
    ],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:949",
+    "spec/stories/legacy_v1.json:953",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17758,7 +17758,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1068",
+    "spec/stories/legacy_v1.json:1072",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17793,7 +17793,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1172",
+    "spec/stories/legacy_v1.json:1176",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17852,7 +17852,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1254",
+    "spec/stories/legacy_v1.json:1258",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17927,7 +17927,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1318",
+    "spec/stories/legacy_v1.json:1322",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17960,7 +17960,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1389",
+    "spec/stories/legacy_v1.json:1393",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18021,7 +18021,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1438",
+    "spec/stories/legacy_v1.json:1442",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18069,7 +18069,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1528",
+    "spec/stories/legacy_v1.json:1532",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18136,7 +18136,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1579",
+    "spec/stories/legacy_v1.json:1583",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18195,7 +18195,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1628",
+    "spec/stories/legacy_v1.json:1632",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18224,7 +18224,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1686",
+    "spec/stories/legacy_v1.json:1690",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18277,7 +18277,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1889",
+    "spec/stories/legacy_v1.json:1893",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18306,7 +18306,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2009",
+    "spec/stories/legacy_v1.json:2013",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18335,7 +18335,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2086",
+    "spec/stories/legacy_v1.json:2090",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18364,7 +18364,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2177",
+    "spec/stories/legacy_v1.json:2181",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18393,7 +18393,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2277",
+    "spec/stories/legacy_v1.json:2281",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },

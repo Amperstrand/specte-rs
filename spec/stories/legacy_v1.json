@@ -37,6 +37,10 @@
         "slip132": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
         "origin": "[73c5da0a/84h/1h/5h/7h]"
       }
+    },
+    "wallet policy": {
+      "$comment": "What the legacy writes on the line of the policy for the wallet the device makes from its own key: `Wallet.policy`, src/apps/wallets/wallet.py:340-346, the script type and then `Descriptor.brief_policy` (f469-disco/libs/common/embit/src/embit/descriptor/descriptor.py:138-142: a wallet of one key says `single key`). Recorded on the legacy simulator at fa39eb7 for the Default wallet of the test mnemonic on regtest (docs/research/experiments/2026-12-10-qr-evidence/oracle.json, the screens of address.0 to address.2: one of the labels of the screen), 2026-12-10 with rust/board/tools/qr_payloads.py record. The spec model has no wallet and draws this line on the three screens that carry it, where no row says otherwise. The recorded answers of the Rust model (VectorCrypto) answer with it. No address is recorded: the stories make a key at each run.",
+      "value": "Native Segwit, single key"
     }
   },
   "pin_alias": {

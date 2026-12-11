@@ -381,6 +381,14 @@ class ATreeMadeForTheTest(unittest.TestCase):
         stands((0, "placeholder", "show_message", "m/84h/1h"), (1, "placeholder", "show_message", "m/84h/1h"))
         self.assertEqual(read(), (["nothing"], ["value"], "nowhere", []))
         self.assertIn("`m/84h/1h` not at all (step 1; by value at step 0)", ob.render(ob.build(self.root)))
+        # the address of a wallet: the stand-in draws the address and the line of the policy, never the title.
+        # A step that looks at the title and the note sees nothing of it; one that expects a text of the screen does
+        address = {"action": "click", "label": "Default"}
+        story(self.root, [dict(address, expect={"screen": "wallet_address", "title_contains": "Default", "note": "Receiving address #0"})])
+        stands((0, "placeholder", "wallet_address", "Default"))
+        self.assertEqual(read(), (["nothing"], ["nothing"], "nowhere", [["placeholder", "wallet_address", "Default"]]))
+        story(self.root, [dict(address, expect={"screen": "wallet_address", "message": "Native Segwit, single key"})])
+        self.assertEqual(read(), (["value"], ["value"], "the story", []))
         # a call this tool cannot read is refused, not guessed
         stands((0, "recorded", "mystery", ""))
         self.refused("a stand-in this tool does not read: mystery")
