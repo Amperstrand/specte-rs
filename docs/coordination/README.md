@@ -49,7 +49,8 @@ For a pull request whose head is `H`:
    gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
 3. `tools/gate.sh all` there, with a build directory of its own
-   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` since 2026-12-11;
+   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` for the gate worktree and
+   `/root/.cargo-target-specte-owner` for the checkout of the coordinator since 2026-12-11;
    `/root/.cargo-target-specte-coordinator` in the window of 2026-12-10): the shared
    `/root/.cargo-target` lets one checkout's stale artifact fail another's gate
    (`docs/handoff/hermes.md`, decision 8).

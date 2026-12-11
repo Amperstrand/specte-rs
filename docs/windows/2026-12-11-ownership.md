@@ -60,6 +60,9 @@ Read from `herdr agent list` between 10:13Z and 10:34Z.
 | `w16:p3W` | OpenCode `specte-rs-port` | the lane rust-anything: no claim, no pull request | comment 7617387863 | three trees (`specte-rs-rust-anything` with its `.venv`; two of merged units); `/tmp/opencode/spike005` |
 | `w16:p2G` | Hermes | a mission of another repository | not asked: it is not on this repository | its own |
 
+The table is as of the takeover. What was removed since is in section 8; what the research lane did after
+its handover, on a word of the owner in its pane, is there too.
+
 ## 4. The state taken over
 
 Numbers from commands between 10:27Z and 10:36Z, on `origin/main` `e9002a8`.
@@ -116,18 +119,32 @@ to the owner (`docs/coordination/README.md`, "What the coordinator does not deci
 6. The cleanup of what is not plainly dead: the two trees with uncommitted files, the 14 local
    branches that are on no remote (#56), the build directories, and the processes that belong to
    no session on the repository (`bitcoind -regtest` on 18553, `Xvfb :99`, two `opencode serve`
-   and one suspended `opencode` of 2026-12-05, the virtual card of the bench).
+    and one suspended `opencode` of 2026-12-05, the virtual card of the bench). Since the checkpoint
+    of 11:45Z: `/root/.cargo-target-specte-triage-stalepush` (4.4 GB) is free, and the lane that
+    made it allowed its removal when #188 landed.
+7. The third row of line 5 of #88 (`signmessage`): designed, not begun; the design is on #88
+    (comment 7618815147). It is written in `python/specter_harness/spec.py`, one of the six files,
+   as #128 and #131 were. One word for the row, or for the rows of that line, starts it; one fresh
+   session does it in one pull request.
+8. #224: the screen of the file selection lists the wallets in both models where the legacy lists
+   the saved key files. The change is in `python/specter_harness/spec.py` and
+   `tools/compile_spec.py`: the owner's word, like #149 and #189.
+9. The research wake. The job `specte-rs-research-wake` of the Hermes cron is enabled still (every
+   day at 06:40, the next on 2026-12-12; the run of 2026-12-11 ended in `error`; it reads in the
+   main checkout, and the two lines of the claim log that are uncommitted there are its work of
+   2026-12-10). Under section 7 it is the one wake that is left. The owner says whether it stays
+   or is disabled.
 
 ## 6. Next, in order
 
 The plan of the session. The owner may re-order it; each unit lands by the rule of D1 or waits,
-as said in section 5.
+as said in section 5. What landed is in section 8.
 
 1. This note, the handover (`docs/handoff/hermes.md`), the pointer of the runbook, and the ledger:
-   one pull request of documents.
-2. #188 (`spec/seven-more-stale-pushes`, `58c55b3`, pushed): what the head lacks is what a run of
-   the head writes (the port map, the ledger, the legacy map); then the gate, the pull request
-   with its evidence, the claim, the merge, the release.
+    one pull request of documents. **Landed: #222, `0b5a7a1`.**
+2. #188 (`spec/seven-more-stale-pushes`): what the head lacks is what a run of the head writes
+   (the port map, the ledger, the legacy map); then the gate, the pull request with its evidence,
+   the claim, the merge, the release. **Landed: #223, `0ed9aed`; #188 is closed.**
 3. Unit B of the mission, on the direction the owner gave `w16:p2H` on the morning of 2026-12-11
    (comment 7614480460: "see if there are things that you can simplify or deduplicate so that we
    get a more unified direction for the project"): a section `Land early` in `AGENTS.md`; the
@@ -135,10 +152,14 @@ as said in section 5.
    only what needs no decision.
 4. Hygiene by content: the trees and the branches that a handover calls ready and whose content is
    on `main`; never one with uncommitted files or a process. The build directories wait (section 5).
+   **Done for what a handover had called ready by 11:41Z** (section 8).
 5. Unit C: the finding of #179 (92 of 117 mutants killed through a stand-in). Unit D: #137, the
    Card seam.
 6. The units the virtualization lane named next: #200 (the encoder's limit of 213 bytes) and the
    card as a host (the brief `sdhost`, built on #172).
+7. #226, found by the ladder of #223: which model departs from the legacy after `addwallet` on the
+   screen of a wallet. A lane reads the legacy first; the owner's word only if the spec model is
+   the one that departs.
 
 ## 7. The wake protocol
 
@@ -149,8 +170,10 @@ as said in section 5.
   #50 before each merge, and the release after it.
 - The worktrees of the coordinator: `specte-rs-owner` (its checkout) and `specte-rs-gate-1210`
   (the gate worktree, taken over from `w16:p41` and re-pointed to the `main` of the moment).
-- The build directory of the coordinator: `/root/.cargo-target-specte-next`, taken over from the
-  mission.
+- The build directories of the coordinator, one by checkout as the runbook says (decision 8):
+  `/root/.cargo-target-specte-next` for the gate worktree (taken over from the mission), and
+  `/root/.cargo-target-specte-owner` for its own checkout (copied on 2026-12-11 from the build
+  directory of the triage lane).
 - A checkpoint goes here and in the claim log of `docs/handoff/hermes.md`.
 
 ## 8. Checkpoints
@@ -158,3 +181,27 @@ as said in section 5.
 - **2026-12-11T10:36Z, the takeover.** Eight sessions handed over; nothing of the repository runs
   on either host; no claim stands; `main` at `e9002a8`. Sections 4 and 5 are the state of that
   minute.
+- **2026-12-11T11:45Z, the first units landed.** Read between 11:41Z and 11:44Z. `main` at `f8525b8`; no claim; no lane works;
+  nothing of the repository runs on either host.
+  - Landed, each on a green gate on the union, with the tree of `main` compared with the gated
+    tree: #222, the record of the takeover (`0b5a7a1`, 10:47:03Z); #223, the unit of #188
+    (`0ed9aed`, 11:33:20Z; #188 closed); #225, the records of #128 and #131 (`f8525b8`,
+    11:40:30Z), made by the research lane `w16:p35` on a word of the owner given in its pane
+    after its handover. The lane stopped after it.
+  - #223: the nightly tier 60 of 60 on each executor. The ladder exits 2 on the head and on the
+    parent `0b5a7a1`, the same tier on both, and the lines are the same (53 expectations, 137
+    fields of the snapshots): the change moved nothing between the models. Both runs are beside
+    the note of #172, in `docs/research/experiments/2026-12-11-ladder-after-the-storage-seam/`.
+  - Filed: #224 and #226, and what #188 adds on #124. The design of the third row of line 5 of
+    #88 is on #88 (comment 7618815147).
+  - Hygiene by content: seven trees and four local branches whose content is on `main`
+    (`specte-rs-gen030-b`, `specte-rs-review-merge`, `/tmp/opencode/gen030-review-135` with its
+    worktree and its scratch, `specte-rs-legacy-reboot`, `specte-rs-gate-legacy-map`,
+    `specte-rs-stale-push`, `specte-rs-records-128-131`). Worktrees 25 to 19. The build
+    directories are all still there: 41.5 GB in ten (`/root/.cargo-target-specte-*`); `-next`
+    and `-owner` are in use.
+  - Numbers (`tools/status.py` on `f8525b8`): 153 of 319 transitions fired (124 of 181 that the
+    simulator can test, 68.5 %); 81 of 111 states seen; 9 of 18 host commands; the port map 101
+    `done`, 49 `no test`, 1 `no ui element`. Pull requests: 145; 136 merged, 5 open drafts (the
+    same five), 4 closed without a merge. Issues: 58 open. The disk of ai-legion: 91 % used,
+    86 GB free.
