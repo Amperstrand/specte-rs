@@ -3955,6 +3955,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -3970,6 +3971,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #1",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -4012,6 +4014,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"

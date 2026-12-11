@@ -72,14 +72,14 @@
    "on_a_stand_in": 78,
    "in_the_gate": 62,
    "in_the_nightly": 16,
-   "blind": 26,
-   "comparing": 51,
+   "blind": 25,
+   "comparing": 52,
    "comparing_a_shape": 5,
-   "judged_by_the_story": 41,
-   "judged_elsewhere": 32,
+   "judged_by_the_story": 42,
+   "judged_elsewhere": 31,
    "judged_nowhere": 0,
    "judged_at": {
-    "B": 27,
+    "B": 28,
     "C": 12,
     "D": 16
    }
@@ -621,39 +621,9 @@
    "n": 17
   },
   {
-   "title": "14 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "title": "3 stories that pass at tier A on `wallet_address` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.divergence.wallet_address_after_info",
-    "STANDIN.qr.wallet_export",
-    "STANDIN.crawl.001",
-    "STANDIN.crawl.008",
-    "STANDIN.crawl.009",
-    "STANDIN.crawl.014",
-    "STANDIN.crawl.015",
-    "STANDIN.edge.003",
-    "STANDIN.edge.004",
-    "STANDIN.edge.005",
-    "STANDIN.ways_back.rename_back",
-    "STANDIN.ways_back.rename_done",
-    "STANDIN.ways_back.delete_cancel",
-    "STANDIN.ways_back.delete_confirm"
-   ],
-   "why": "in the gate `Default` is a placeholder",
-   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
-   "verification": "B, then C, then D",
-   "tier": "B, C, D",
-   "executors": [
-    "rust_sim+wallet",
-    "loopback",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "stand-in",
-   "n": 18
-  },
-  {
-   "title": "2 stories that pass at tier A on `wallet_address` and compare it: keep the comparison where the answer is computed, with the real wallet",
-   "closes": [
     "STANDIN.wallets.browse_default",
     "STANDIN.wallets.rename"
    ],
@@ -668,7 +638,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 19
+   "n": 18
   },
   {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -686,7 +656,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 19
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -704,7 +674,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 20
   },
   {
    "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -723,7 +693,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 22
+   "n": 21
   },
   {
    "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -735,6 +705,36 @@
     "STANDIN.edge.048"
    ],
    "why": "in the gate `psbt` is a recorded; `sign` is a recorded",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 22
+  },
+  {
+   "title": "13 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "closes": [
+    "STANDIN.qr.wallet_export",
+    "STANDIN.crawl.001",
+    "STANDIN.crawl.008",
+    "STANDIN.crawl.009",
+    "STANDIN.crawl.014",
+    "STANDIN.crawl.015",
+    "STANDIN.edge.003",
+    "STANDIN.edge.004",
+    "STANDIN.edge.005",
+    "STANDIN.ways_back.rename_back",
+    "STANDIN.ways_back.rename_done",
+    "STANDIN.ways_back.delete_cancel",
+    "STANDIN.ways_back.delete_confirm"
+   ],
+   "why": "in the gate `Default` is a placeholder; `Default` is a recorded",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
    "verification": "B, then C, then D",
    "tier": "B, C, D",
@@ -4956,13 +4956,19 @@
    ],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
     9
@@ -4970,21 +4976,8 @@
    "most": [
     9
    ],
-   "blind": [
-    [
-     "placeholder",
-     "wallet_address",
-     "Default"
-    ]
-   ],
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "blind": [],
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder"
@@ -17263,13 +17256,19 @@
     ]
    ],
    "compares": [],
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
     9
@@ -17277,22 +17276,9 @@
    "most": [
     9
    ],
-   "blind": [
-    [
-     "placeholder",
-     "wallet_address",
-     "Default"
-    ]
-   ],
+   "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [

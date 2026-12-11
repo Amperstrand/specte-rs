@@ -4498,15 +4498,19 @@ mod view_model_tests {
         assert_eq!(shown.labels, [said]);
     }
 
-    /// The stories of a wallet's address expect the line of the policy on every screen of an
-    /// address they reach (#179): the expectation is what makes a model that stops asking the
-    /// wallet fail there, where before only the count of stand-ins saw it.
+    /// The stories of a wallet's address that were written by hand expect the line of the
+    /// policy on every screen of an address they reach (#179): the expectation is what makes a
+    /// model that stops asking the wallet fail there, where before only the count of stand-ins
+    /// saw it. The stories the crawler recorded are not among them yet: a line in a file the
+    /// crawler writes again is the owner's to allow.
     #[test]
     fn the_stories_of_an_address_expect_the_line_of_the_policy() {
         let spec = Spec::load();
         let policy = spec.test_mnemonic["wallet policy"]["value"].as_str().expect("the policy is recorded");
         let mut expected = 0;
-        for story in spec.stories.iter().filter(|s| matches!(s.id.as_str(), "wallets.browse_default" | "wallets.rename")) {
+        for story in spec.stories.iter().filter(|s| {
+            matches!(s.id.as_str(), "wallets.browse_default" | "wallets.rename" | "divergence.wallet_address_after_info")
+        }) {
             for step in &story.steps {
                 let screen = step.get("expect").and_then(|e| e.get("screen")).and_then(|s| s.as_str());
                 if screen == Some("wallet_address") {
@@ -4515,7 +4519,7 @@ mod view_model_tests {
                 }
             }
         }
-        assert_eq!(expected, 7);
+        assert_eq!(expected, 10);
     }
 
     /// The forms of the key of the test mnemonic on the screen of Single key, as the legacy
