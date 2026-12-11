@@ -591,3 +591,33 @@ the next units.
       of the second host. Memory: 6.3 GB available. Disk: 88 GB free.
     - **Next.** Read the two jobs; the record of the two holds is in `SEATS.md` and on #184; no
       lane is started; the close-out at the end of the window, with the dispositions.
+- 2026-12-11T04:40Z, checkpoint 7 (21 hours 45 minutes in), the last before the close-out.
+  Elapsed 21 hours 45 minutes; **`main` at `532af14`** (checkpoint 6, #204, merged at 04:04Z:
+  twenty-seven merges by the coordinator's wakes since the open); the board unchanged: the
+  image of `dd3e799` (`14a9c386…`), up, the place free, no whole run on it; the campaign of
+  the bench still running.
+    - **The two heads are verified on the second host, independently of the gate** (the verify
+      job of the Hermes session's rig; two jobs put in its queue by the coordinator at 03:55Z,
+      all five steps each; the files under `~/specte-virt/evidence/` on `ai-legion-small`):
+
+      | job | commit | ran | steps | stories of the three suites |
+      |---|---|---|---|---|
+      | `pr-184-head` | `62452ea`, the head of #184 | 03:55:14Z to 04:10:24Z | all rc 0 | 101: 96 pass, 5 skipped, 0 fail, 0 unjudged |
+      | `main-dd3e799` | `dd3e799`, `main` before #204 (which changes documents only) | 04:10:24Z to 04:25:35Z | all rc 0 | 101: 96 pass, 5 skipped, 0 fail, 0 unjudged |
+
+      So `main` at `dd3e799` has, off the board: the gates of its merges, the by-hand checks,
+      and the three suites on the loopback of the second host. What it has not is the run of
+      its image on the board.
+    - #191 and `tools/gate.sh` (D1): the body of #191 records that the owner's word was given
+      at about 19:10Z on 2026-12-10, to the Hermes session `w16:p2H`. The coordinator did not
+      see that word; the gates of #187, #178 and #204 passed with the gate as #191 left it.
+    - New since checkpoint 6: #205 (the loopback of the second host hung on two jobs of
+      `f623f70`; the cause is not found); the collision on the board is recorded on #50 and on
+      Amperstrand/conwrt-bench#171.
+    - **One decision more for the owner: #184.** Merge it on the evidence of the loopback (its
+      gate, the by-hand checks, its twelve journeys, the three suites on the second host), or
+      wait for the 95 minutes of a board free of the campaign. The coordinator held it, by its
+      rule that a change to the firmware lands after its image has run on the board.
+    - Lanes: none in course under the coordinator; the tree of the invariants lane is kept
+      until #184 lands. Queues of this coordinator: empty. The close-out, with the
+      dispositions of the trees, is on #50 and on #56.
