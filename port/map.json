@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-10T23:04:14+01:00",
+  "gate_run": "2026-12-11T09:46:03+01:00",
   "stories": 141,
   "proven_stories": 81,
   "rows_by_status": {
    "done": 97,
-   "no test": 50,
+   "no test": 53,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -2065,6 +2065,14 @@
    "source": "src/apps/backup.py:26",
    "rendered": true
   },
+  "prompt.bip85_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "rendered": true
+  },
   "prompt.card_delete": {
    "rust": "rust/model",
    "ui": "screen:prompt",
@@ -2103,6 +2111,14 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/keystore/flash.py:230",
+   "rendered": true
+  },
+  "prompt.mnemonic_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "rendered": true
   },
   "prompt.mnemonic_sd_warning": {
@@ -2262,6 +2278,14 @@
     "wipe.confirm"
    ],
    "source": "src/specter.py:600",
+   "rendered": true
+  },
+  "prompt.xpubs_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "rendered": true
   },
   "qr.mnemonic": {

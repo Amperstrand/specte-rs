@@ -1,0 +1,5 @@
+commit 10afdce319cba0c74635955c1291d0ff590cd1b1
+built 2026-12-11T00:49:23Z on ai-legion-small in a worktree and a build directory of its own; rustc 1.99.0, cargo 1.99.0
+release, the profile of the board (size: text data bss; the chip has 2,097,152 bytes of flash)
+with the wallet: text 1705524 data 84 bss 8384 left 391544
+the recorded answers: text 847112 data 80 bss 7904 left 1249960

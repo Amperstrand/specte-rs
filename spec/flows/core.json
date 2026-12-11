@@ -205,6 +205,16 @@
       ],
       "source": "src/keystore/ram.py:400"
     },
+    "prompt.mnemonic_overwrite_sd": {
+      "screen": "prompt",
+      "title": "Overwrite?",
+      "message": "File {{file}} already exists on the SD card. Overwrite?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
     "alert.mnemonic_saved": {
       "screen": "alert",
       "title": "Mnemonic is saved!",
@@ -948,6 +958,16 @@
       "from": "mnemonic.export",
       "do": "click",
       "arg": "Save to SD card (plaintext)",
+      "when": "sd_absent",
+      "error": "Keystore error: SD card is not present",
+      "to": "error",
+      "source": "src/keystore/ram.py:397-399 (raise KeyStoreError before the prompt \"Are you sure?\" of :400). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "mnemonic.export",
+      "do": "click",
+      "arg": "Save to SD card (plaintext)",
+      "when": "not sd_absent",
       "to": "prompt.mnemonic_sd_warning",
       "push": "mnemonic.export",
       "source": "src/keystore/ram.py:397"
@@ -1036,9 +1056,34 @@
       "from": "prompt.mnemonic_sd_warning",
       "do": "click",
       "arg": "Confirm",
+      "when": "file_exists",
+      "to": "prompt.mnemonic_overwrite_sd",
+      "source": "src/keystore/ram.py:401-404 (the card mounted, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :404). The file is \"<first word>.txt\", the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.mnemonic_sd_warning",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "not file_exists",
       "to": "alert.mnemonic_saved",
       "push": null,
       "source": "src/keystore/ram.py:401-409"
+    },
+    {
+      "from": "prompt.mnemonic_overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "depth": 2,
+      "source": "src/keystore/ram.py:405-406 (return: out of show_mnemonic, to the settings menu, as Back on \"Select encoding format\" at :384-385). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.mnemonic_overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.mnemonic_saved",
+      "push": null,
+      "source": "src/keystore/ram.py:407-409. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
       "from": "alert.mnemonic_saved",

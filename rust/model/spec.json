@@ -2465,6 +2465,20 @@
    "title": "Load this mnemonic to memory?",
    "with_cancel": false
   },
+  "prompt.bip85_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
+   "with_cancel": false
+  },
   "prompt.card_delete": {
    "buttons": [
     "Cancel",
@@ -2533,6 +2547,20 @@
    "screen": "prompt",
    "source": "src/keystore/flash.py:230",
    "title": "\n\nFile already exists: {{name}}\n",
+   "with_cancel": false
+  },
+  "prompt.mnemonic_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
    "with_cancel": false
   },
   "prompt.mnemonic_sd_warning": {
@@ -2729,6 +2757,20 @@
    "screen": "prompt",
    "source": "src/specter.py:600",
    "title": "Wiping the device will erase everything in the internal storage!",
+   "with_cancel": false
+  },
+  "prompt.xpubs_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
    "with_cancel": false
   },
   "qr.mnemonic": {
@@ -26664,6 +26706,23 @@
    "arg": "Save to SD card (plaintext)",
    "depth": 1,
    "do": "click",
+   "error": "Keystore error: SD card is not present",
+   "from": "mnemonic.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:397-399 (raise KeyStoreError before the prompt \"Are you sure?\" of :400). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
+   ]
+  },
+  {
+   "arg": "Save to SD card (plaintext)",
+   "depth": 1,
+   "do": "click",
    "error": null,
    "from": "mnemonic.export",
    "host_result": null,
@@ -26672,7 +26731,13 @@
    "set": [],
    "source": "src/keystore/ram.py:397",
    "to": "prompt.mnemonic_sd_warning",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_absent"
+    ]
+   ]
   },
   {
    "arg": " Back",
@@ -26876,7 +26941,58 @@
    "pipeline": null,
    "push": null,
    "set": [],
+   "source": "src/keystore/ram.py:401-404 (the card mounted, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :404). The file is \"<first word>.txt\", the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.mnemonic_overwrite_sd",
+   "when": [
+    "var",
+    "file_exists"
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_sd_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
    "source": "src/keystore/ram.py:401-409",
+   "to": "alert.mnemonic_saved",
+   "when": [
+    "not",
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 2,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:405-406 (return: out of show_mnemonic, to the settings menu, as Back on \"Select encoding format\" at :384-385). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:407-409. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "to": "alert.mnemonic_saved",
    "when": true
   },
@@ -29423,6 +29539,23 @@
    "arg": " Save to SD",
    "depth": 1,
    "do": "click",
+   "error": "Unknown error: SD card is not present",
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:76-78), an error the legacy does not expect (Specter.handle_exception, src/specter.py:150-156: its alert \"Error!\" with the traceback). The row carries the message of the exception after \"Unknown error\", as the model writes one the legacy does not catch; the alert of the panel is not recorded. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty. No question where the file is there already: sd.open(filename, \"w\") over it without a word (:302-304)",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
+   ]
+  },
+  {
+   "arg": " Save to SD",
+   "depth": 1,
+   "do": "click",
    "error": null,
    "from": "xpub.show",
    "host_result": null,
@@ -29431,7 +29564,13 @@
    "set": [],
    "source": "src/apps/xpubs/xpubs.py:300-309",
    "to": "alert.xpub_saved_single",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_absent"
+    ]
+   ]
   },
   {
    "arg": " Create wallet",
@@ -29529,27 +29668,90 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above",
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives no format) -> :196-199: the files are those of Cold Card and their names begin with None (:146). The row sets the format of Cold Card, which the rows of the prompt read. Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above. The row sets the format of Cold Card, as the row above does: where a later file of the range is on the card already, the model asks the question again before the alert, and the rows of the question read the format (without it they took the one file of Specter-DIY for the alert)",
    "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
      ],
      [
-      "lit",
-      "range"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
     ]
    ]
@@ -29632,27 +29834,131 @@
      "value": "specter-diy"
     }
    ],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :398-401 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
    "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25, edge.036 step 6: 'Saved!' with the single button 'Close' after 'Export all keys for this account'). The guard is sd_absent, not sd_present: the legacy simulator emulates the card, so the save succeeds without SD hardware",
    "to": "alert.xpub_saved",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
      ],
      [
-      "lit",
-      "account"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :402-403 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
     ]
    ]
   },
@@ -29677,6 +29983,56 @@
    "when": [
     "and",
     [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "file_exists"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (export_multiple_accounts_xpubs: one file for the range, :180-184). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
      "==",
      [
       "var",
@@ -29684,15 +30040,12 @@
      ],
      [
       "lit",
-      "account"
+      "range"
      ]
     ],
     [
-     "not",
-     [
-      "var",
-      "sd_absent"
-     ]
+     "var",
+     "file_exists"
     ]
    ]
   },
@@ -29715,14 +30068,24 @@
    "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (all accounts in one file; this branch has no SD card check). From the source, not recorded",
    "to": "alert.xpubs_saved_all",
    "when": [
-    "==",
+    "and",
     [
-     "var",
-     "xpubs.export"
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
     ],
     [
-     "lit",
-     "range"
+     "not",
+     [
+      "var",
+      "file_exists"
+     ]
     ]
    ]
   },
@@ -29773,26 +30136,83 @@
      "value": "ckcc"
     }
    ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-199 (one file per account, through save_all_to_sd and its question, :153-157). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
    "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26, crawl.json edges 87-88): 'Export multiple accounts', START 1, END 1 -> 'Cold Card (json)' -> 'Success!' with the single button 'OK' -> OK -> 'What do you want to do?'. The guard was sd_present, false by default in both models, so this recorded path took the 'Please insert SD card' row instead; it is not sd_absent now, like the single-account rows: the legacy simulator emulates the card",
    "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
      ],
      [
-      "lit",
-      "range"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
     ]
    ]
@@ -29814,6 +30234,214 @@
    "source": "src/apps/xpubs/xpubs.py:105-110, then :139 (return False ends the app loop, src/specter.py:376)",
    "to": "menu.main",
    "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:156-157 (return: no file, no alert), then :139 (return False ends the app loop). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "menu.main",
+   "when": [
+    "==",
+    [
+     "var",
+     "xpubs.export"
+    ],
+    [
+     "lit",
+     "account"
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:183-184 (return: no file, no alert), then :139. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "menu.main",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:196-206 -> :156-157: the file of that account is left as it is, and the loop goes on with the next account, its question included, then the alert of :200-206 whatever was left. Where the next file is there already the model asks again before the alert. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:158-161 (the file written), :105-110. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpub_saved",
+   "when": [
+    "==",
+    [
+     "var",
+     "xpubs.export"
+    ],
+    [
+     "lit",
+     "account"
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:185-195. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:199 -> :158-161, then :200-206. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
   },
   {
    "arg": "OK",
@@ -30648,9 +31276,32 @@
    "pipeline": null,
    "push": null,
    "set": [],
+   "source": "src/apps/bip85.py:118-127 (the card mounted with no check of its own: :122, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :124). The file is the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.bip85_overwrite_sd",
+   "when": [
+    "var",
+    "file_exists"
+   ]
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
    "source": "src/apps/bip85.py:118-136",
    "to": "alert.bip85_saved",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
   },
   {
    "arg": "Close",
@@ -30766,6 +31417,34 @@
    "set": [],
    "source": "src/apps/bip85.py:130 -> return True",
    "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.bip85_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:126-127 (return True: the menu of the app again). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.bip85_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.bip85_saved",
    "when": true
   },
   {

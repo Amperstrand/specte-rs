@@ -42,6 +42,15 @@ can the export of the account's key, that judges the form of its code (`--probe 
 run they are journeys like the others, and one that fails on a defect the port still has is
 said as `KNOWN FAIL` with the checks that fail, and does not count against the exit code.
 
+A thirteenth journey runs with `--card`, on the loopback alone: "what the card holds". A raw
+FAT image is put in the slot of the device, one save of each kind is driven (the descriptor of
+a wallet, one key, every key of an account in both formats, a mnemonic and a WIF of BIP-85, the
+mnemonic in plaintext), and the image is read back here with the DOS tools of the host
+(`sdcard.py`), never with the code of the port, and held against what the legacy writes
+(`legacy_files.py`: the functions of the legacy under CPython). **On a board this journey
+needs the backend of the card, the driver of the slot, which is not built**: a board reports
+no card, and the journey is not run there.
+
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
 The exit code is 0 when every journey passed (a journey that fails as known does not count).
@@ -87,6 +96,9 @@ sys.path.insert(0, str(HERE))
 from console import ANSWER_OF, LoopbackPort, SerialPort, event_of, wait_for_boot  # noqa: E402
 from fb import decode as decode_frame, framebuffer, to_image  # noqa: E402
 from firmware import image_identity  # noqa: E402
+import card_drives  # noqa: E402
+import legacy_files  # noqa: E402
+import sdcard  # noqa: E402
 
 # The public test vector of BIP-84: the words, and what its account is on testnet, m/84h/1h/0h.
 TEST_WORDS = " ".join(["abandon"] * 11 + ["about"])
@@ -1180,6 +1192,61 @@ def journey_reset(device: Device) -> dict:
     return record
 
 
+def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
+    """What the card holds. A fresh image goes in the slot and the device starts over with it;
+    one save of each kind is driven; then the card is read back from the host with the DOS
+    tools and held against the files the legacy writes for the same words. Nothing of the
+    reading is the port: a success screen is not taken for a file.
+
+    The journey needs the backend of the card behind the `Storage` seam of the model. On the
+    loopback that is the image of the host (`--sd`); on a board it is the driver of the slot,
+    which is not built, so the journey runs on the loopback alone (`--card`)."""
+    record = {"name": "card", "checks": {}}
+    began = time.monotonic()
+    sdcard.make(image)
+    device.fresh()
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+    card_drives.unlocked(click, device.command, words, screen)
+    said = device.control("!identity")
+    status = device.control("!status")
+    alerts = card_drives.every_save(click, device.command, screen, TEST_FINGERPRINT, words.split()[0])
+    record["alerts"] = {name: [alert.get("title"), alert.get("message")] for name, alert in alerts.items()}
+    try:
+        legacy = legacy_files.Legacy()
+    except (FileNotFoundError, ImportError, OSError) as error:
+        record["error"] = f"the legacy cannot say what it writes: {error}"
+        record["seconds"] = round(time.monotonic() - began, 3)
+        return record
+    wanted = legacy_files.files_of(words)
+    held = {entry.name: entry.size for entry in sdcard.list_(image)}
+    # what the card holds goes with the evidence of the run: the words of the test mnemonic,
+    # as the legacy exports them in plaintext
+    (out / "card").mkdir(exist_ok=True)
+    for name in wanted:
+        (out / "card" / name).write_bytes(sdcard.cat(image, name))
+    record["files"] = sorted(held)
+    record["not_checked"] = {
+        "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says "
+                                              "Mnemonic or Data (src/apps/bip85.py:133, :184)",
+    }
+    record["checks"] = {
+        "the_device_says_a_card_is_there": status.get("sd") is True,
+        "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
+        "the_files_are_the_legacy_s_under_its_names": held == {name: len(content) for name, content in wanted.items()},
+        "the_bytes_are_the_legacy_s": all(sdcard.cat(image, name) == content for name, content in wanted.items()),
+        # the title of every alert is the legacy's, and it names its file. The message of the
+        # two alerts of BIP-85 is not the legacy's: the port prints the alternation of the
+        # spec where the legacy says `Mnemonic` or `Data` (not_checked, below)
+        "every_alert_has_the_title_of_the_legacy_and_names_its_file": all(
+            alert.get("title") in ("Success", "Success!", "Saved!", "Mnemonic is saved!") and name in alert.get("message", "")
+            for name, alert in alerts.items()),
+        "the_volume_is_clean": sdcard.fsck(image)[0] == 0,
+    }
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1216,8 +1283,15 @@ def run(args, port) -> dict:
     """The journeys on a console that is open, each judged, all of it written to `args.out`.
     A board whose boot report is still to come (`args.booted`) is read as it boots first.
     The console is closed at the end. Said: the report."""
-    restart = (lambda: LoopbackPort("regtest", more=["--wallet=real"] if args.real else None)) if args.loopback else None
-    device = Device(port, args.out, restart)
+    # the device of the loopback: with the real wallet where `--real` says so, and with the card
+    # of the run where `--card` does
+    def restart() -> LoopbackPort:
+        more = ["--wallet=real"] if args.real else []
+        if args.card:
+            more.append(f"--sd={args.out / 'card.img'}")
+        return LoopbackPort("regtest", more=more)
+
+    device = Device(port, args.out, restart if args.loopback else None)
     core = None
     report = {
         "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1305,6 +1379,19 @@ def run(args, port) -> dict:
         # of them whether it holds. The journeys that need no reset come first, from the menu
         # the recovered key opens; `register` and `session` end where a reset begins
         done(journey_export(device, TEST_WORDS))
+        # the thirteenth, with `--card` alone: it starts the device over with a fresh image
+        if args.card:
+            if not args.loopback:
+                raise JourneyError("the journey of the card runs on the loopback alone: a board has no backend of the card")
+            # it goes on record whatever the card holds: a journey that cannot read it fails
+            record = {"name": "card", "checks": {}}
+            report["journeys"].append(record)
+            try:
+                record.update(journey_card(device, args.out / "card.img", TEST_WORDS, args.out))
+            except Exception as error:
+                record["error"] = f"{type(error).__name__}: {error}"
+                record["where"] = traceback.format_exc().strip().splitlines()[-3]
+            done(record)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)
@@ -1340,6 +1427,8 @@ def main() -> int:
     parser.add_argument("--booted", action="store_true", help="the boot report of the board is still to come")
     parser.add_argument("--image", type=Path, help="the image the board is expected to run")
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
+    parser.add_argument("--card", action="store_true",
+                        help="with --loopback: the journey of the card runs, with an image of a raw FAT volume in the slot")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
     parser.add_argument("--probe", choices=sorted(PROBES), help="run one of the journeys that began as probes after the recovered key, instead of the journeys of a run")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
@@ -1348,13 +1437,21 @@ def main() -> int:
         parser.error("one of --loopback or --port")
     if args.real and not args.loopback:
         parser.error("--real is for --loopback")
+    if args.card and not (args.loopback and args.real):
+        parser.error("--card is for --loopback with --real: the files are made by the wallet")
     try:
         self_check()
     except JourneyError as error:
         print(f"!! {error}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.card:
+        # the card of the run: made here, so that the first device finds one; the journey of
+        # the card makes it fresh again
+        sdcard.make(args.out / "card.img")
     more = ["--wallet=real"] if args.real else None
+    if args.card:
+        more = [*(more or []), f"--sd={args.out / 'card.img'}"]
     port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1
 

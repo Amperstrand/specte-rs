@@ -4,8 +4,14 @@ divergence.bip85_bytes_refused	2	recorded	generate		-
 divergence.bip85_bytes_refused	9	recorded	bip85	entropy	-
 divergence.bip85_wif_title	2	recorded	generate		-
 divergence.bip85_wif_title	7	recorded	bip85	wif	-
+divergence.bip85_wif_title	8	recorded	answer	fingerprint	-
+divergence.bip85_wif_title	8	shaped	saved	bip85 wif	-
+divergence.bip85_wif_title	8	placeholder	storage.write	bip85-73c5da0a-wif-1.txt	-
 divergence.bip85_xprv_title	2	recorded	generate		-
 divergence.bip85_xprv_title	7	recorded	bip85	xprv	-
+divergence.bip85_xprv_title	8	recorded	answer	fingerprint	-
+divergence.bip85_xprv_title	8	shaped	saved	bip85 xprv	-
+divergence.bip85_xprv_title	8	placeholder	storage.write	bip85-73c5da0a-xprv-1.txt	-
 divergence.storage_delete_cancel	2	recorded	generate		-
 divergence.settings_usb_error_with_key	2	recorded	generate		-
 divergence.wallet_address_after_info	2	recorded	generate		-
@@ -90,6 +96,9 @@ crawl.009	7	placeholder	wallet_address	Default	-
 crawl.011	2	recorded	generate		-
 crawl.013	2	recorded	generate		-
 crawl.013	5	placeholder	wallet_address	Default	-
+crawl.013	8	shaped	saved	wallet descriptor	-
+crawl.013	8	placeholder	storage	memory card	-
+crawl.013	8	placeholder	storage.write	Default.json	-
 crawl.014	2	recorded	generate		-
 crawl.014	5	placeholder	wallet_address	Default	-
 crawl.015	2	recorded	generate		-
@@ -100,8 +109,17 @@ crawl.018	2	recorded	generate		-
 crawl.018	7	recorded	bip85	mnemonic	-
 crawl.019	2	recorded	generate		-
 crawl.019	7	recorded	bip85	mnemonic	-
+crawl.019	8	recorded	answer	fingerprint	-
+crawl.019	8	recorded	answer	fingerprint	-
+crawl.019	8	recorded	answer	fingerprint	-
+crawl.019	8	recorded	saved	bip85 mnemonic	-
+crawl.019	8	placeholder	storage.write	bip85-73c5da0a-mnemonic-12-1.txt	-
 crawl.020	2	recorded	generate		-
 crawl.020	5	recorded	xpub_export	m/84h/1h/0h	-
+crawl.020	6	recorded	answer	fingerprint	-
+crawl.020	6	shaped	saved	one key	-
+crawl.020	6	placeholder	storage	memory card	-
+crawl.020	6	placeholder	storage.write	73c5da0a-84h-1h-0h.txt	-
 crawl.021	2	recorded	generate		-
 crawl.022	2	recorded	generate		-
 crawl.023	2	recorded	generate		-
@@ -124,6 +142,10 @@ edge.005	5	placeholder	wallet_address	Default	-
 edge.006	2	recorded	generate		-
 edge.007	2	recorded	generate		-
 edge.007	5	recorded	xpub_export	m/84h/1h/0h	-
+edge.007	6	recorded	answer	fingerprint	-
+edge.007	6	shaped	saved	one key	-
+edge.007	6	placeholder	storage	memory card	-
+edge.007	6	placeholder	storage.write	73c5da0a-84h-1h-0h.txt	-
 edge.008	2	recorded	generate		-
 edge.008	5	recorded	xpub_export	m/48h/1h/0h/2h	-
 edge.021	2	recorded	generate		-
@@ -142,6 +164,12 @@ edge.034	6	recorded	xpub_export	m/84h/1h/0h	-
 edge.035	2	recorded	generate		-
 edge.035	5	recorded	xpub_export	m/84h/1h/0h	-
 edge.036	2	recorded	generate		-
+edge.036	6	recorded	answer	fingerprint	-
+edge.036	6	recorded	answer	fingerprint	-
+edge.036	6	recorded	answer	fingerprint	-
+edge.036	6	shaped	saved	account keys	-
+edge.036	6	placeholder	storage	memory card	-
+edge.036	6	placeholder	storage.write	specter-diy-73c5da0a-0-all.txt	-
 edge.037	2	recorded	generate		-
 edge.039	2	recorded	generate		-
 edge.039	8	recorded	xpub_export	m/84h/1h/1h	-
@@ -212,14 +240,34 @@ wallet_type.multisig_no_recommendation	2	recorded	generate		-
 wallet_type.multisig_no_recommendation	5	recorded	xpub_export	m/48h/1h/0h/2h	-
 ways_back.bip85_mnemonic_saved	2	recorded	generate		-
 ways_back.bip85_mnemonic_saved	7	recorded	bip85	mnemonic	-
+ways_back.bip85_mnemonic_saved	8	recorded	answer	fingerprint	-
+ways_back.bip85_mnemonic_saved	8	recorded	answer	fingerprint	-
+ways_back.bip85_mnemonic_saved	8	recorded	answer	fingerprint	-
+ways_back.bip85_mnemonic_saved	8	recorded	saved	bip85 mnemonic	-
+ways_back.bip85_mnemonic_saved	8	placeholder	storage.write	bip85-73c5da0a-mnemonic-12-1.txt	-
 ways_back.bip85_wif_saved	2	recorded	generate		-
 ways_back.bip85_wif_saved	7	recorded	bip85	wif	-
+ways_back.bip85_wif_saved	8	recorded	answer	fingerprint	-
+ways_back.bip85_wif_saved	8	shaped	saved	bip85 wif	-
+ways_back.bip85_wif_saved	8	placeholder	storage.write	bip85-73c5da0a-wif-1.txt	-
 ways_back.bip85_xprv_saved	2	recorded	generate		-
 ways_back.bip85_xprv_saved	7	recorded	bip85	xprv	-
+ways_back.bip85_xprv_saved	8	recorded	answer	fingerprint	-
+ways_back.bip85_xprv_saved	8	shaped	saved	bip85 xprv	-
+ways_back.bip85_xprv_saved	8	placeholder	storage.write	bip85-73c5da0a-xprv-1.txt	-
 ways_back.bip85_entropy_saved	2	recorded	generate		-
 ways_back.bip85_entropy_saved	8	recorded	bip85	entropy	-
+ways_back.bip85_entropy_saved	9	recorded	answer	fingerprint	-
+ways_back.bip85_entropy_saved	9	shaped	saved	bip85 entropy	-
+ways_back.bip85_entropy_saved	9	placeholder	storage.write	bip85-73c5da0a-hex-32-0.txt	-
 ways_back.mnemonic_saved	2	recorded	generate		-
 ways_back.mnemonic_saved	6	recorded	phrase		-
+ways_back.mnemonic_saved	8	placeholder	storage	memory card	-
+ways_back.mnemonic_saved	9	recorded	phrase		-
+ways_back.mnemonic_saved	9	recorded	phrase		-
+ways_back.mnemonic_saved	9	recorded	phrase		-
+ways_back.mnemonic_saved	9	placeholder	storage	memory card	-
+ways_back.mnemonic_saved	9	placeholder	storage.write	abandon.txt	-
 ways_back.rename_back	2	recorded	generate		-
 ways_back.rename_back	5	placeholder	wallet_address	Default	-
 ways_back.rename_done	2	recorded	generate		-
