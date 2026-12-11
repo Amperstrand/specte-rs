@@ -38,9 +38,21 @@
 //! acknowledgement; `{"cmd":"host","request":"sign cHNi..."}` shows the confirmation and
 //! waits for the user, who is not here: without a `confirm` label nothing is ever tapped, so
 //! the request waits until the line `{"cmd":"click","text":"Cancel"}` (or `Confirm`) comes.
+//!
+//! `--usb=<address>` is the wire of Specter-DIY on a TCP port, as the legacy simulator has
+//! it on 8789 (`examples/loopback/usb.rs`): a host that speaks to a Specter-DIY over a
+//! serial port or a socket speaks to this. The bytes are the legacy's (`specte_device::wire`)
+//! and a command goes in as a request of the host on the console's path: the request is on
+//! the console's log, and one that needs the user waits for a tap on the console.
+
+#[path = "loopback/usb.rs"]
+mod usb;
 
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
+use std::net::TcpListener;
+use std::sync::mpsc;
+use std::thread;
 use std::time::Instant;
 
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
@@ -196,6 +208,31 @@ impl Clock for Wallclock {
     }
 }
 
+/// What comes to the device: a line of its console, a command the wire took (with the way
+/// back to the connection that asked), or the end of the console.
+enum Incoming {
+    Console(Vec<u8>),
+    Wire {
+        request: Vec<u8>,
+        reply: mpsc::Sender<String>,
+    },
+    End,
+}
+
+/// The console: the lines of standard input, as the firmware's loop reads them.
+fn console(incoming: mpsc::Sender<Incoming>) {
+    let mut reader = LineReader::<4096>::new();
+    for byte in std::io::stdin().lock().bytes() {
+        let Ok(byte) = byte else { break };
+        if let Some(line) = reader.push(byte) {
+            if incoming.send(Incoming::Console(line.to_vec())).is_err() {
+                return;
+            }
+        }
+    }
+    let _ = incoming.send(Incoming::End);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let network = args
@@ -226,6 +263,7 @@ fn main() {
         },
     };
     let storage = if card.is_some() { "image" } else { "absent" };
+    let usb = args.iter().find_map(|arg| arg.strip_prefix("--usb="));
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str(network.clone()));
     vars.insert("pin_set".to_string(), Var::Bool(false));
@@ -277,17 +315,39 @@ fn main() {
     let opening = session.opening();
     say(&mut stdout, &opening);
 
+    // the wire, on the port given: without one there is none, as without a cable
+    let (incoming, inbox) = mpsc::channel::<Incoming>();
+    let of_the_console = incoming.clone();
+    thread::spawn(move || console(of_the_console));
+    if let Some(address) = usb {
+        match TcpListener::bind(address) {
+            Ok(listener) => {
+                thread::spawn(move || usb::serve(listener, incoming));
+            }
+            Err(e) => {
+                say(
+                    &mut stdout,
+                    &json!({ "event": "error", "where": "usb", "error": format!("cannot listen on {address}: {e}") })
+                        .to_string(),
+                );
+                std::process::exit(2);
+            }
+        }
+    }
+
     // as long as the firmware's: a PSBT to sign comes on one line
-    let mut reader = LineReader::<4096>::new();
-    for byte in std::io::stdin().lock().bytes() {
-        let Ok(byte) = byte else { break };
-        let Some(line) = reader.push(byte) else {
-            continue;
+    let mut waiting: Option<mpsc::Sender<String>> = None;
+    while let Ok(next) = inbox.recv() {
+        let (line, asked) = match next {
+            Incoming::Console(line) => (line, None),
+            Incoming::Wire { request, reply } => (usb::console_line(&request), Some(reply)),
+            Incoming::End => break,
         };
-        let flow = session.command(line, &mut out, &mut panel);
+        let flow = session.command(&line, &mut out, &mut panel);
         for answer in &out {
             say(&mut stdout, answer);
         }
+        usb::route(&out, asked, &mut waiting);
         out.clear();
         // the answer goes out first; then the panel shows what the answer was about
         if session.take_screen().is_some() {

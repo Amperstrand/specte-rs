@@ -1,0 +1,116 @@
+{
+ "lane": "vusb, ai-legion-small, worktree ~/specte-virt/worktrees/specte-rs-vusb, branch board/usb-wire-protocol, pull request #178",
+ "tree_the_evidence_ran_on": {
+  "base": "403879a1f00f0f3575dcade13f8321927527164c (the merge of origin/main 10afdce)",
+  "what": "the working tree on it that became the head of the pull request, frozen before this run: the limit on the receiver of the port"
+ },
+ "main_merged": {
+  "10afdce": "10afdce319cba0c74635955c1291d0ff590cd1b1"
+ },
+ "made_from": {
+  "2a6c24c": "the commit of main the branch was made from"
+ },
+ "the_tool": {
+  "path": "rust/board/tools/usb_wire.py",
+  "sha256": "25d64bcaa371835988202e32d948d632038098168d45b9414c0829aeeb134b6b",
+  "the copy beside the evidence": "usb_wire.py in this directory is the same file (cmp): it made this evidence"
+ },
+ "the_runs_utc": {
+  "record": "began 2026-12-10T23:45:23Z, wrote the vectors at 2026-12-10T23:46:22Z",
+  "replay": "began 2026-12-10T23:47:31Z",
+  "prove": "began 2026-12-10T23:47:37Z",
+  "ended": "2026-12-10T23:49:40Z",
+  "the_limit": "the-limit.txt, made whole at 2026-12-10T23:56Z: the port with its limit, the port without it (the mutant), and a fault of the codec had and caught",
+  "readme_check": "2026-12-10T23:50:32Z",
+  "firmware_record": "firmware.txt, 2026-12-10T23:50:06Z",
+  "earlier_evidence": "of 16:55Z, 17:11Z, 19:00Z, 22:26Z and 23:32Z, replaced by this run (the first three are in the history of the directory)"
+ },
+ "under": "the memory ceiling of ~/specte-virt/lanes/bounded.sh (6G) and CARGO_BUILD_JOBS=4, since the reboot of the host at 21:52Z",
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  },
+  "recorded": "2026-12-10T23:46:22Z",
+  "state": "the test mnemonic of the stories at its main menu, regtest; a label is set by one of the cases and stays for those after it"
+ },
+ "the_port": {
+  "replay": {
+   "board": "loopback",
+   "crypto": "recorded",
+   "entropy": "not built in",
+   "event": "identity",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+   "version": "0.1.0",
+   "wallet": false
+  },
+  "prove": {
+   "board": "loopback",
+   "crypto": "specte-wallet",
+   "entropy": "host-urandom",
+   "event": "identity",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+   "version": "0.1.0",
+   "wallet": true
+  }
+ },
+ "tools": {
+  "rustc in rust/board (the pin of rust-toolchain.toml)": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "rustc elsewhere on the PATH": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "python": "Python 3.12.3",
+  "hwi": "3.2.0",
+  "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49",
+  "bitcoind": "Bitcoin Core version v27.1.0\nCopyright (C) 2009-2024 The Bitcoin Core developers\n\nPlease contribute if you find Bitcoin Core useful. Visit\n<https://bitcoincore.org/> for further information about the software.\nThe source code is available from <https://github.com/bitcoin/bitcoin>.\n\nThis is experimental software.\nDistributed under the MIT software license, see the accompanying file COPYING\nor <https://opensource.org/licenses/MIT>"
+ },
+ "counts": {
+  "cases_of_the_vectors": 32,
+  "replay": {
+   "same": 21,
+   "shape": 0,
+   "stand_in": 1,
+   "known": 10,
+   "new": 0
+  },
+  "checks_of_the_proof": "27 of 27 true",
+  "twelve_transactions_this_run": "6 of 12 the same bytes; the port's R of 256 bits in 6, the oracle's in 0",
+  "twelve_transactions_five_runs": "33 of 60 the same bytes (8, 7, 7, 5, 6 of 12); the port's R high in the other 27; the oracle's in none",
+  "unit_tests_of_the_codec": "30 (six of the limit)"
+ },
+ "the_limit_of_the_port": {
+  "bytes": 1048576,
+  "why": "the-limit.txt and psbt-sizes.txt beside this file",
+  "measured": "the device grows 2060 KiB through a flood of 64 MiB and stays; without the limit 66572 KiB, and the test fails on that"
+ },
+ "firmware_release_wallet_feature": {
+  "text": 1705444,
+  "data": 84,
+  "bss": 8384,
+  "left_of_2097152": 391624,
+  "with_the_codec_out_of_the_crate": "the same figures (firmware.txt: both built on the same tree); no symbol of specte_device::wire in the image",
+  "built": "cargo build --release -p specte-board --features wallet, plainly in the worktree, in rust/board: the profile of rust/board/Cargo.toml, opt-level = s (the workspace above, rust/Cargo.toml, has z and does not govern this build)"
+ },
+ "findings": {
+  "#176": "the echo of a request no app knows",
+  "#181": "high R in the signatures of the port",
+  "#182": "the signed PSBT keeps the non-witness UTXO and the derivations",
+  "the stand-in": "the recorded wallet answers success to a valid getrandom count: said, not fixed"
+ },
+ "not_run": [
+  "tools/gate.sh (it runs at the integration)",
+  "tools/status.py (the legacy's f469-disco submodule, where the harness takes embit, is not checked out under any reference root of this host)",
+  "Sparrow, or any wallet software"
+ ]
+}

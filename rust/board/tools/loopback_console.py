@@ -30,7 +30,11 @@ was written with the DOS tools after the run.
 
 `--loopback PATH` runs that program instead of building the example (a binary built from
 another checkout, with `cargo build -p specte-device --example loopback --target <host>`).
-Ends on Ctrl-C or SIGTERM, and the devices with it.
+`--usb HOST:PORT` is the wire of Specter-DIY on a TCP port of its own, the legacy simulator's
+8789: a wallet that speaks to a Specter-DIY reaches the device there, as `rust/board/README.md`
+says. The device of every connection would listen there; as one address is one listener, the
+device that finds it taken comes up without its wire. Ends on Ctrl-C or SIGTERM, and the
+devices with it.
 """
 
 from __future__ import annotations
@@ -56,6 +60,22 @@ BOARD = ROOT / "rust" / "board"
 WALLET_FLAG = "--wallet=real"
 # the flag of the card (rust/board/device/examples/loopback.rs): the image of a raw FAT volume
 CARD_FLAG = "--sd="
+# the flag the example reads for the wire (rust/board/device/examples/loopback.rs)
+USB_FLAG = "--usb"
+
+
+def usb_taken(address: str) -> bool:
+    """Whether nothing can listen on `HOST:PORT` of the wire any more. Asked as the loopback
+    asks the same address when it binds (`SO_REUSEADDR`): a connection of the device before,
+    still closing, does not keep the next one from listening; a device that listens does."""
+    host, _, port = address.rpartition(":")
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host or "127.0.0.1", int(port)))
+            return False
+        except OSError:
+            return True
 
 
 def host_triple() -> str:
@@ -80,15 +100,18 @@ def build_loopback() -> list[str]:
     return [str(binary)]
 
 
-def command_for(loopback: Path | None, real: bool, build=build_loopback, sd: Path | None = None) -> list[str]:
+def command_for(loopback: Path | None, real: bool, build=build_loopback, sd: Path | None = None,
+                 usb: str | None = None) -> list[str]:
     """What is started behind a pty for every connection: the program given, or the example
-    built here; then the wallet flag when the device is to have the real wallet, and the
-    card flag with the image of the card."""
+    built here; then the wallet flag when the device is to have the real wallet, the card
+    flag with the image of the card, and the address of the wire when it is to have one."""
     command = [str(loopback)] if loopback is not None else list(build())
     if real:
         command.append(WALLET_FLAG)
     if sd is not None:
         command.append(CARD_FLAG + str(sd))
+    if usb is not None:
+        command.append(f"{USB_FLAG}={usb}")
     return command
 
 
@@ -147,12 +170,20 @@ class Device:
         self.master = -1
         self.child: subprocess.Popen | None = None
         self.starts = 0
+        self.without_wire: str | None = None
         self.start()
 
     def start(self) -> None:
+        command = self.command
+        self.without_wire = None
+        usb = next((arg for arg in command if arg.startswith(USB_FLAG + "=")), None)
+        if usb is not None and usb_taken(usb.split("=", 1)[1]):
+            # another device of this console listens there: this one comes up without its wire
+            command = [arg for arg in command if arg != usb]
+            self.without_wire = f"without its wire, {usb.split('=', 1)[1]} is taken by another device"
         self.master, slave = pty.openpty()
         tty.setraw(slave)
-        self.child = subprocess.Popen(self.command, stdin=slave, stdout=slave, stderr=subprocess.DEVNULL,
+        self.child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=subprocess.DEVNULL,
                                       start_new_session=True)
         os.close(slave)
         self.starts += 1
@@ -182,13 +213,21 @@ class Device:
             self.master = -1
 
 
+def up(dev: Device, what: str, log) -> None:
+    """Says a device is up. When it came up without its wire, standard output says so as well as
+    the log: the address printed at the start is then nobody's for the connection."""
+    log(f"{what} ({dev.starts})" + (f", {dev.without_wire}" if dev.without_wire else ""))
+    if dev.without_wire:
+        print(f"usb: a device came up {dev.without_wire}", flush=True)
+
+
 def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = None) -> None:
     """One connection: what comes from the client goes to the device, a line at a time; what the
     device says goes to the client. A device that ended is started again at once. The devices
     of a connection share one card."""
     command = cards.for_connection() if cards is not None else command
     dev = Device(command)
-    log(f"device up ({dev.starts})")
+    up(dev, "device up", log)
     pending = b""
     try:
         while True:
@@ -203,6 +242,7 @@ def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = No
                     if not dev.alive():
                         dev.end()
                         dev.start()
+                        up(dev, "device started over", log)
                     dev.write(line + b"\n")
                     if line.strip() == b"!wipe":
                         # the device answers and ends; nothing more is read from it before it does
@@ -217,7 +257,7 @@ def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = No
                         # it said all it had to; the next device's first screen is what the harness waits for
                         dev.end()
                         dev.start()
-                        log(f"device started over ({dev.starts})")
+                        up(dev, "device started over", log)
                     continue
                 conn.sendall(data)
     except OSError:
@@ -237,16 +277,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--port", type=int, default=7100, help="the local port the console is served on")
     ap.add_argument("--loopback", type=Path, help="the loopback program, built already (default: build it)")
+    ap.add_argument("--usb", metavar="HOST:PORT",
+                    help="the device's wire on this address, as the legacy simulator has it on 127.0.0.1:8789")
     ap.add_argument("--real", action="store_true",
                     help="the device has the real wallet behind the model's Crypto seam (--wallet=real)")
     ap.add_argument("--sd", type=Path, help="the card of every device: a raw FAT volume in a file; each "
                     "connection gets a copy of it, so a fresh device has a fresh card")
     ap.add_argument("--sd-keep", type=Path, help="keep the card of each connection under this directory "
                     "(0001.img, in the order of the connections), to read what was written")
-    ap.add_argument("--quiet", action="store_true", help="only the URL is printed")
+    ap.add_argument("--quiet", action="store_true",
+                    help="no log: only the URL is printed, and the lines of the wire (its address, "
+                         "and a device that came up without it)")
     args = ap.parse_args()
 
-    command = command_for(args.loopback, args.real, sd=args.sd)
+    command = command_for(args.loopback, args.real, sd=args.sd, usb=args.usb)
     if args.sd_keep is not None:
         args.sd_keep.mkdir(parents=True, exist_ok=True)
     cards = cards_for(command, args.sd_keep)
@@ -257,6 +301,8 @@ def main() -> int:
     srv.listen(8)
     url = f"socket://127.0.0.1:{args.port}"
     print(url, flush=True)
+    if args.usb is not None:
+        print(f"usb={args.usb}", flush=True)
 
     def log(text: str) -> None:
         if not args.quiet:
