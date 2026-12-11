@@ -27,9 +27,10 @@ copy of `rust/`, judged by the tests of the crate itself.
   that went otherwise, or a stand-in the journal of `tests/fallbacks.json` does not keep), or
    `no-story` where the assertion names none; over the time limit is `timeout`; a process that ends
    without the harness judging the test is `no-end`). A hang and a run that never was are never a
-   kill. The test runs with `--nocapture`, so the journal it prints is read in every run: a killed
-   row keeps, per story that names a stand-in, what it passed through and what the journal keeps,
-   and the stand-ins of the story; a control row keeps the journal of the unmutated model.
+   kill. The journal the test prints is read: a killed row keeps, per story that names a
+   stand-in, what it passed through and what the journal keeps, and the stand-ins of the
+   story; a control row (the unmutated model, run with `--nocapture`, since a pass swallows
+   what the test printed) keeps the journal of the unmutated model.
    Each worker judges the unmutated model before its first mutant and after its last one, and
    stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call judges the
    mutants that have no verdict, and those whose verdict says nothing of them (`--again`). The verdicts
@@ -59,7 +60,7 @@ copy of `rust/`, judged by the tests of the crate itself.
   kills that went through a stand-in, with the stand-in named, and the line that says what the
   record keeps: an `oreport` as it was (before the rows were kept) keeps the count alone. With
   `--mutants`, the mutants of the tree of the record of which the record keeps no row are named
-  by file and by function.
+  by file and by function, and `--unnamed` writes their rows.
 
 Nothing in the repository is written by the work of the tool: the scratch, the copies, the mutants,
 the results and the runs of Robot live in `DIR`, and a scratch, an output of `enumerate` or a name
@@ -111,8 +112,9 @@ STANDIN_LINE = re.compile(r"^  - (\S+) passes through \d+ stand-ins", re.M)
 # the two lines the journal writes of a story: what it passed through, and what it keeps
 STANDIN_MORE = re.compile(r"^  - (\S+) passes through (\d+) stand-ins; tests/fallbacks\.json keeps (\d+)", re.M)
 STANDIN_FEWER = re.compile(r"^  - (\S+) passes through (\d+) stand-ins now, fewer than the (\d+) in tests/fallbacks\.json", re.M)
-# a line of the journal the test prints: the story, the step, the kind, the call of the wallet, what was asked for
-JOURNAL_LINE = re.compile(r"^stand-in\t(\S+)\t(\S+)\t(\S+)\t(\S+)\t(.*)$", re.M)
+# a line of the journal the test prints: the story, the step, the kind, the call of the wallet, what
+# was asked for (`--nocapture` glues the first line to the one of the harness that names the test)
+JOURNAL_LINE = re.compile(r"^(?:test .* \.\.\. )?stand-in\t(\S+)\t(\S+)\t(\S+)\t(\S+)\t(.*)$", re.M)
 KILLED_BUILD = re.compile(r"signal: *\d+|SIGKILL|SIGTERM|out of memory", re.I)
 # what a second call takes again: the outcomes that say nothing of the mutant
 AGAIN = ["no-end", "build-timeout"]
@@ -562,17 +564,19 @@ def build(cwd: Path, env: dict, args: list[str], package: str = PACKAGE):
     return p.returncode, exes, err or "\n".join(p.stderr.splitlines()[-15:])
 
 
-def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dict:
+def run_test(exe: str, env: dict, timeout: int, story: str | None = None, journal: bool = False) -> dict:
     """The story replay run alone: outcome, the stories its assertion names (`failing`: a step
     that went otherwise; `standins`: a stand-in the journal of `tests/fallbacks.json` does not
     keep; `steps`: those of `failing` a step of which went otherwise), seconds and detail.
     `killed` only where the harness judged the test FAILED and the assertion names a story, in
     a line of either kind (more stand-ins than the journal keeps, or fewer); `no-story` where it
     judged it FAILED and none is named (the test panicked); `no-end` where the process ended
-    without a verdict; `timeout`. The journal the test prints is read too (`--nocapture`, so a
-    story that passes prints it): `counts` is {story: [what it passed through, what the journal
-    keeps]} as the assertion names them, and `lines` {story: [[kind, call, what], ...]}, the
-    same stand-in asked for again being one line, as the test counts it."""
+    without a verdict; `timeout`. The journal the test prints is read too: `counts` is {story:
+    [what it passed through, what the journal keeps]} as the assertion names them, and `lines`
+    {story: [[kind, call, what], ...]}, the same stand-in asked for again being one line, as the
+    test counts it. A pass swallows what the test printed, so `journal` (the unmutated model)
+    runs with `--nocapture`; a mutant runs as it always did: its output is captured, and the
+    harness prints it with its failure."""
     e = dict(env)
     if story:
         e["SPECTE_MUTANT_STORY"] = story
@@ -581,7 +585,7 @@ def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dic
     t0 = time.time()
     rec = {"failing": [], "standins": [], "steps": [], "counts": {}, "lines": {}, "detail": ""}
     try:
-        p = subprocess.run([exe, "--test-threads=1", "--nocapture"], capture_output=True, text=True, timeout=timeout, env=e)
+        p = subprocess.run([exe, "--test-threads=1", *(["--nocapture"] if journal else [])], capture_output=True, text=True, timeout=timeout, env=e)
     except subprocess.TimeoutExpired:
         return dict(rec, outcome="timeout", seconds=time.time() - t0)
     out = p.stdout + p.stderr
@@ -723,7 +727,7 @@ def cmd_run(a: argparse.Namespace) -> int:
             if rc != 0 or STORIES not in exes:
                 rec.update(outcome=build_class(err), detail=build_detail(err))
                 return rec
-            got = run_test(exes[STORIES], env, a.test_timeout)
+            got = run_test(exes[STORIES], env, a.test_timeout, journal=m is None)
             rec["run_s"] = round(got["seconds"], 2)
             if got["outcome"] in ("timeout", "no-story", "no-end"):
                 # a hang, a panic, a run without an end: name the first stories that do not pass alone
@@ -947,8 +951,15 @@ def cmd_standins(a: argparse.Namespace) -> int:
     """The table by story of the kills that went through a stand-in, one section per record the
     reports wrote; nothing is written inside the checkout."""
     mutants = json.loads(Path(a.mutants).read_text(encoding="utf-8")) if a.mutants else None
-    text = "\n\n".join(standin_markdown(Path(p).name, standins_of(json.loads(Path(p).read_text(encoding="utf-8"))),
-                                        killed_without_a_row(json.loads(Path(p).read_text(encoding="utf-8")), mutants) if mutants is not None else None) for p in a.record) + "\n"
+    records = [json.loads(Path(p).read_text(encoding="utf-8")) for p in a.record]
+    if a.unnamed:
+        if mutants is None or len(records) != 1:
+            print("standins: --unnamed takes --mutants and one record", file=sys.stderr)
+            return 2
+        a.unnamed = outside_root(a.unnamed, "--unnamed")
+        a.unnamed.write_text(json.dumps(killed_without_a_row(records[0], mutants), indent=1) + "\n", encoding="utf-8")
+    text = "\n\n".join(standin_markdown(Path(p).name, standins_of(r), killed_without_a_row(r, mutants) if mutants is not None else None)
+                       for p, r in zip(a.record, records)) + "\n"
     if a.out:
         a.out = outside_root(a.out, "--out")
         a.out.write_text(text, encoding="utf-8")
@@ -1673,6 +1684,7 @@ def main() -> int:
     p = sub.add_parser("standins")
     p.add_argument("--record", type=Path, nargs="+", required=True, help="the JSON a report or an oreport wrote")
     p.add_argument("--mutants", type=Path, help="the list `enumerate` wrote for the tree of the record: the mutants of it of which the record keeps no row are named")
+    p.add_argument("--unnamed", type=Path, help="with --mutants and one record: where to write the rows of those mutants; refused inside the repository")
     p.add_argument("--out", type=Path, help="where to write the table; the screen by default, and refused inside the repository")
     p.set_defaults(fn=cmd_standins)
 

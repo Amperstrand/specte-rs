@@ -198,24 +198,37 @@ MUTANT = {"standin": [("crawl.011", "setup", "recorded", "generate", ""), ("craw
           "edge": [("edge.007", "2", "recorded", "generate", "")],
           "step-and-standin": [("crawl.011", "setup", "recorded", "generate", ""), ("crawl.011", "2", "recorded", "generate", ""),
                                ("crawl.011", "5", "placeholder", "wallet_address", "Default"), ("crawl.013", "2", "recorded", "answer", "xpub")]}
-LINES = {"standin": "  - crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2\n"
-                    "  - crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there\n",
-         "one": "  - crawl.011 passes through 2 stand-ins; tests/fallbacks.json keeps 1\n",
-         "edge": "  - edge.007 passes through 7 stand-ins; tests/fallbacks.json keeps 6\n",
-         "step-and-standin": "  - crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2\n"
-                             "  - crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there\n"
-                             '  - crawl.010 step 3: screen: expected "menu", model shows "alert"\n'
-                             '  - crawl.011 step 4: button "Back" missing; model buttons ["OK"]\n'}
-for s, i, kind, asked, what in (MUTANT[mode] if mutated else JOURNAL):
-    print("stand-in\t%s\t%s\t%s\t%s\t%s" % (s, i, kind, asked, what))
+LINES = {"standin": ["crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2",
+                     "crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there"],
+         "one": ["crawl.011 passes through 2 stand-ins; tests/fallbacks.json keeps 1"],
+         "edge": ["edge.007 passes through 7 stand-ins; tests/fallbacks.json keeps 6"],
+         "step-and-standin": ["crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2",
+                              "crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there",
+                              'crawl.010 step 3: screen: expected "menu", model shows "alert"',
+                              'crawl.011 step 4: button "Back" missing; model buttons ["OK"]']}
+print("running 1 test", flush=True)
+nocapture = "--nocapture" in sys.argv[1:]
 if not mutated:
-    print("stand-ins: 2 of 4 stories pass through one")
-    print("running 1 test\ntest stories_replay_in_the_model ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s")
+    # the unmutated model runs with --nocapture, as the harness of 1.100.1 prints it: the journal
+    # comes right after the name of the test, on the same line, and the verdict on a line of its own
+    print("test stories_replay_in_the_model ... ", end="")
+    for s, i, kind, asked, what in JOURNAL:
+        print("stand-in\t%s\t%s\t%s\t%s\t%s" % (s, i, kind, asked, what))
+    print("ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s")
     sys.exit(0)
-print("running 1 test\ntest stories_replay_in_the_model ... FAILED\n")
-print("---- stories_replay_in_the_model stdout ----\n%d story step(s) failed:\n%s" % (LINES[mode].count("\n"), LINES[mode]))
-print("failures:\n    stories_replay_in_the_model")
+# a mutant: its output is captured, and the harness prints it under the failure; under --nocapture
+# (which the tool must not give it) the output is glued to the line that names the test instead
+if not nocapture:
+    print("test stories_replay_in_the_model ... FAILED\n\nfailures:\n\n---- stories_replay_in_the_model stdout ----")
+else:
+    print("test stories_replay_in_the_model ... ", end="")
+for s, i, kind, asked, what in MUTANT[mode]:
+    print("stand-in\t%s\t%s\t%s\t%s\t%s" % (s, i, kind, asked, what))
+print("stand-ins: 2 of 4 stories pass through one")
+print(("FAILED" if nocapture else "") + "\n\nfailures:\n    stories_replay_in_the_model")
 print("test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s")
+print("thread 'stories_replay_in_the_model' panicked at model/tests/stories.rs:356:5:\n%d story step(s) failed:\n  - %s"
+      % (len(LINES[mode]), "\n  - ".join(LINES[mode])), file=sys.stderr)
 sys.exit(101)
 '''
 
@@ -766,10 +779,15 @@ class KillsThroughAStandIn(Tool):
         self.assertEqual(rc, 0, err)
         return json.loads(j.read_text())
 
-    def test_the_stories_run_with_their_journal_printed_and_the_controls_keep_it(self):
+    def test_the_unmutated_model_runs_with_its_journal_printed_and_the_controls_keep_it(self):
+        """a pass swallows what the test printed, so the control alone runs with `--nocapture`. A
+        mutant does not: under `--nocapture` the harness prints no line of verdict the tool reads
+        (seen on a real kill, 2026-12-11), and the kill would be filed `no-end`."""
         r, _ = self.journal_run("standin")
         args = (self.tmp / "args.txt").read_text().splitlines()
-        self.assertEqual(args, ["--test-threads=1 --nocapture"] * 3, "the control, the mutant, the control at the end")
+        self.assertEqual(args, ["--test-threads=1 --nocapture", "--test-threads=1", "--test-threads=1 --nocapture"],
+                         "the control, the mutant, the control at the end")
+        self.assertEqual(r["outcome"], "killed")
         controls = [x for x in self.rows_of(self.scratch / "results.jsonl") if x["id"] != r["id"]]
         self.assertEqual([c["outcome"] for c in controls], ["alive", "alive"])
         self.assertEqual(controls[0]["journal"], {"crawl.011": [["recorded", "generate", ""]],
@@ -855,6 +873,13 @@ class KillsThroughAStandIn(Tool):
         self.assertIn("| story | kills through it |", out)
         self.assertNotIn("| `", out)
         self.assertIn("2 have no row in the record: `lib.rs` 2; by function: ", out)
+        rc, out, err = self.tool("standins", "--record", record, "--unnamed", self.tmp / "u.json")
+        self.assertEqual((rc, "--unnamed takes --mutants and one record" in err, (self.tmp / "u.json").exists()), (2, True, False))
+        rc, out, err = self.tool("standins", "--record", record, "--mutants", self.write_mutants([a, b, c]), "--unnamed", mm.ROOT / "build" / "unnamed.json")
+        self.assertEqual((rc, "refused" in err), (2, True), "--unnamed is refused inside the checkout")
+        rc, out, err = self.tool("standins", "--record", record, "--mutants", self.write_mutants([a, b, c]), "--unnamed", self.tmp / "unnamed.json")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual([m["id"] for m in json.loads((self.tmp / "unnamed.json").read_text())], [b["id"], c["id"]])
         inside = mm.ROOT / "build" / "stand-ins.md"
         rc, out, err = self.tool("standins", "--record", record, "--out", inside)
         self.assertEqual((rc, "refused" in err, inside.exists()), (2, True, False))
