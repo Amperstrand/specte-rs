@@ -695,6 +695,72 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         self.assertEqual(ob.build(self.root)["divergences"][0]["evidence"], ["issue #9"])
 
+    def test_a_line_of_the_card_is_judged_by_what_reads_the_card_never_by_the_story(self) -> None:
+        """#196: `storage`, `storage.write` and `saved` are read; they are stand-ins; no step of a story judges
+        them; a test of the tree does, named per call; and a line nothing judges is owed."""
+        # a story that saves: its steps expect screens and answers, never a byte of the card
+        save = [{"action": "click", "label": "Save to SD card", "expect": {"title": "Success", "message": "Mnemonic is saved as"}},
+                {"action": "click", "label": "Close", "expect": {"title": "What do you want to derive?"}}]
+        story(self.root, PING + save)
+        put(self.root, "e/card.rs", "#[test]\nfn the_seam_on_fat() {\n    assert!(true);\n}\n")
+        put(self.root, "e/test_card.py", "import unittest\n\n\nclass TheCard(unittest.TestCase):\n"
+                                         "    def test_the_file_is_read_back(self):\n        self.assertTrue(True)\n")
+        # the rule: whatever a step expects of the answer the host is given or of the panel, a line
+        # of the card is compared by nothing
+        step = {"action": "host", "request": "showaddr", "expect": {"response": "bcrt1q", "title": "Success", "message": "saved"}}
+        self.assertEqual([ob.stand_rank(call, step) for call in ob.CARD_BY], [0, 0, 0])
+        self.assertEqual([ob.stand_rank(call, {}) for call in ob.CARD_BY], [0, 0, 0])
+        # the journal of a story that saves, as the crate prints it: the content of the file as the
+        # wallet answered it, the card that says what it is, the write it took
+        journal(self.root, (1, "recorded", "saved", "bip85 mnemonic", "-"), (1, "placeholder", "storage", "memory card", "-"),
+                (1, "placeholder", "storage.write", "bip85-73c5da0a-mnemonic-12-1.txt", "-"))
+        row = ob.build(self.root)["stories"]["s.1"]
+        self.assertEqual((row["level"], row["seen"], row["judged"]), (["nothing"] * 3, ["nothing"] * 3, "nowhere"))
+        # the class: the card and its write are placeholders; the content is recorded where the answers are
+        self.assertEqual([ob.JOURNAL_KINDS[k] for k in ("placeholder", "recorded", "shaped", "rule")], ["placeholder", "recorded", "placeholder", "placeholder"])
+        self.assertEqual(row["cannot_see"], [["placeholder", "storage", "memory card"], ["placeholder", "storage.write", "bip85-73c5da0a-mnemonic-12-1.txt"]])
+        self.assertEqual(row["blind"], [["placeholder", "storage", "memory card"], ["placeholder", "storage.write", "bip85-73c5da0a-mnemonic-12-1.txt"]])
+        # who judges: a test of the tree, in Rust or a method of a file of unittest, named per call
+        n = note(self.root)
+        n["elsewhere"].update({"saved": [{"file": "e/test_card.py", "test": "test_the_file_is_read_back"}],
+                               "storage": [{"file": "e/card.rs", "test": "the_seam_on_fat"}],
+                               "storage.write": [{"file": "e/card.rs", "test": "the_seam_on_fat"}, {"file": "e/test_card.py", "test": "test_the_file_is_read_back"}]})
+        save_note(self.root, n)
+        ledger = ob.build(self.root)
+        row = ledger["stories"]["s.1"]
+        self.assertEqual(row["judged"], "elsewhere")
+        self.assertEqual(row["judged_elsewhere"], {
+            "memory card": ["e/card.rs:2 (`the_seam_on_fat`)"],
+            "bip85-73c5da0a-mnemonic-12-1.txt": ["e/card.rs:2 (`the_seam_on_fat`)", "e/test_card.py:5 (`test_the_file_is_read_back`)"],
+            "bip85 mnemonic": ["e/test_card.py:5 (`test_the_file_is_read_back`)"]})
+        page = ob.render(ledger)
+        self.assertIn("`memory card` is a placeholder; `bip85-73c5da0a-mnemonic-12-1.txt` is a placeholder; `bip85 mnemonic` is a recorded", page)
+        self.assertIn("elsewhere, an example of its kind", page)
+        # the page says how a line of the card is compared, and only where a story rests on one
+        self.assertIn("A stand-in that went to the card is compared by no step", page)
+        journal(self.root, (1, "placeholder", "wallet_address", "", "-"))  # a story with no line of the card
+        self.assertNotIn("went to the card", ob.render(ob.build(self.root)))  # the page is what it was
+        journal(self.root, (1, "recorded", "saved", "bip85 mnemonic", "-"), (1, "placeholder", "storage", "memory card", "-"),
+                (1, "placeholder", "storage.write", "bip85-73c5da0a-mnemonic-12-1.txt", "-"))
+        # one line without a judge is owed: the story is nowhere for it
+        n["elsewhere"]["storage"] = []
+        save_note(self.root, n)
+        row = ob.build(self.root)["stories"]["s.1"]
+        self.assertEqual((row["judged"], row["nowhere"]), ("nowhere", ["memory card"]))
+        self.assertIn("**nowhere**", ob.render(ob.build(self.root)))
+        # a judge is a test the file has: a method of a class of TestCase, with its self
+        put(self.root, "e/test_card.py", "def test_the_file_is_read_back():\n    assert True\n")
+        self.refused("no test method `test_the_file_is_read_back`")
+        n["elsewhere"].update({"saved": [], "storage": [{"file": "e/test_card.py", "test": "no_such_test"}]})
+        save_note(self.root, n)
+        self.refused("no test method `no_such_test`")
+        # the class is the journal's to give: a write that says itself genuine is not a line of the journal
+        journal(self.root, (1, "genuine", "storage.write", "Default.json", "-"))
+        self.refused("the journal has a kind this tool does not read: genuine")
+        # and a call of the card this tool does not read is refused, not guessed
+        journal(self.root, (1, "placeholder", "storage.read", "Default.json", "-"))
+        self.refused("a stand-in this tool does not read: storage.read")
+
     def test_the_journal_is_recorded_from_what_the_crate_prints(self) -> None:
         fake = self.root / "fake-bin"
         put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t3\\tplaceholder\\twallet_address\\t\\n'\n")
@@ -708,6 +774,13 @@ class ATreeMadeForTheTest(unittest.TestCase):
         put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t1\\tplaceholder\\twallet_address\\t\\n'\n")
         self.assertEqual(ob.record_journal(self.root).splitlines()[2], "s.1\t1\tplaceholder\twallet_address\t\tshowaddr")
         self.assertTrue(text.startswith("# recorded "))
+        # a line of the card is recorded like any other: its kind is the crate's (never `genuine`)
+        put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t1\\tplaceholder\\twallet_address\\t\\n"
+                                        "stand-in\\ts.1\\t1\\tplaceholder\\tstorage.write\\tDefault.json\\nstand-in\\ts.1\\t1\\trecorded\\tsaved\\twallet descriptor\\n'\n")
+        self.assertEqual([line.split("\t")[2:] for line in ob.record_journal(self.root).splitlines()[2:]],
+                         [["placeholder", "wallet_address", "", "showaddr"], ["placeholder", "storage.write", "Default.json", "showaddr"],
+                          ["recorded", "saved", "wallet descriptor", "showaddr"]])
+        put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t1\\tplaceholder\\twallet_address\\t\\n'\n")
         self.assertEqual(ob.read_journal(self.root / "e/journal.tsv"), {"s.1": {("placeholder", "wallet_address", "")}})
         self.assertEqual(ob.journal_steps(self.root / "e/journal.tsv"), {"s.1": {("placeholder", "wallet_address", ""): [1]}})
         (fake / "cargo").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")

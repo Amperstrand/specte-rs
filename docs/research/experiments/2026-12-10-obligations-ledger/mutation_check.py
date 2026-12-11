@@ -194,6 +194,25 @@ MUTATIONS = {
     "a journal behind the fallbacks is believed": (
         '''        if len(stands) != fallbacks.get(sid, 0):''',
         '''        if False:'''),
+    "a line of the card is judged as the answer the host is given (#196)": (
+        '''    if call in CARD_BY:
+        return 0''',
+        '''    if False and call in CARD_BY:
+        return 0'''),
+    "the lines of the card are not read at all (#196)": (
+        '''CARD_BY = ("storage", "storage.write", "saved")''',
+        '''CARD_BY = ()'''),
+    "a write that says itself genuine is a line of the journal (#196)": (
+        '''    if unknown:
+        raise Refused("the journal has a kind''',
+        '''    if False:
+        raise Refused("the journal has a kind'''),
+    "a method of Python that is no test of unittest is a proof (#196)": (
+        '''            if re.match(r"    def %s\\(self" % re.escape(test), line):''',
+        '''            if re.match(r"def %s\\(" % re.escape(test), line):'''),
+    "the page says of the card where no story rests on it (#196)": (
+        '''                if any(call in CARD_BY for e in es for _kind, call, _what in e["stands"]):''',
+        '''                if True:'''),
 }
 bad = 0
 try:
