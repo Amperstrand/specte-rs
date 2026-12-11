@@ -1,0 +1,134 @@
+== 1. this tree, 4ae4a81 (4 of the files of the change not committed): is the ledger of main what it was?
+commit of the tool of main here: origin/main 4ae4a81
+646a1b5720de08a24ad945f1d6f04d8318d7a0a14d0deef4e93b4f83e2c1544b port/obligations.json
+d3cb7b08b159c1b1bbfd2fad7ae2929b2b249b93ffc4736891470648d82dd455 docs/coordination/OBLIGATIONS.md
+bba7212087e3a252ee5feccd57251afaf9825974f31738e08591396a3d42b3ac docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+--- the tool of main: --journal --check
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+obligations: port/obligations.json and docs/coordination/OBLIGATIONS.md are what the tree gives
+   after the tool of main: 646a1b5720de08a24ad945f1d6f04d8318d7a0a14d0deef4e93b4f83e2c1544b port/obligations.json
+   after the tool of main: d3cb7b08b159c1b1bbfd2fad7ae2929b2b249b93ffc4736891470648d82dd455 docs/coordination/OBLIGATIONS.md
+   after the tool of main: bba7212087e3a252ee5feccd57251afaf9825974f31738e08591396a3d42b3ac docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+--- the tool of this tree: --journal --check, then --write
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+obligations: port/obligations.json and docs/coordination/OBLIGATIONS.md are what the tree gives
+wrote port/obligations.json and docs/coordination/OBLIGATIONS.md
+   after the tool of this tree: 646a1b5720de08a24ad945f1d6f04d8318d7a0a14d0deef4e93b4f83e2c1544b port/obligations.json
+   after the tool of this tree: d3cb7b08b159c1b1bbfd2fad7ae2929b2b249b93ffc4736891470648d82dd455 docs/coordination/OBLIGATIONS.md
+   after the tool of this tree: bba7212087e3a252ee5feccd57251afaf9825974f31738e08591396a3d42b3ac docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+the three files as the tree holds them, after the tool of this tree wrote them: 0 differ
+== 2. the tests of the tool, and its mutation check
+Ran 31 tests in 1.132s
+
+OK
+mutation check: restored: 585d0f882234bb53 | survivors: 0 | killed 53, survived 0
+kills a line of the card is judged as the answer the host is given (#196) :: FAIL: test_a_line_of_the_card_is_judged_by_
+kills the lines of the card are not read at all (#196) :: FAIL: test_a_line_of_the_card_is_judged_by_what_reads_the_card
+kills a write that says itself genuine is a line of the journal (#196) :: ERROR: test_a_line_of_the_card_is_judged_by_wh
+kills a method of Python that is no test of unittest is a proof (#196) :: ERROR: test_a_line_of_the_card_is_judged_by_wh
+kills the page says of the card where no story rests on it (#196) :: FAIL: test_a_line_of_the_card_is_judged_by_what_rea
+== 3. another tree, never pushed: main with origin/board/storage-seam (34bc01e) and the change on top
+main 4ae4a81 merged: yes; the change: 4 files
+=== before: the tool of main on this tree
+obligations: refused: the journal has a stand-in this tool does not read: saved, storage, storage.write: say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+exit 2
+=== after: the tool of this tree on the same tree
+--- --journal
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+obligations: 355 owed (350 open, 5 in course), 0 waived; 134 work units
+  a security invariant without a test: 6 (2 in course)
+  a capability the board does not report having: 5 (2 in course)
+  a story whose pass rests on a stand-in: 51
+  a host command no story sends: 8
+  an interaction or a row the view model does not have: 19
+  a transition of the spec no story fires: 111
+  a state of the spec no story reaches: 36
+  a row of the port map no story proves: 51
+  an item of the legacy map stubbed, specified or missing: 40
+  an open finding or decision of the research registry: 28 (1 in course)
+tiers on record, the stories each vouches for:
+  A the characterization gate: 60 not run, 81 pass (the gate of 2026-12-10T23:04:14+01:00)
+  B the simulator with the real wallet: 10 not run, 131 pass (B-2026-12-10-simulator-real-wallet)
+  C the firmware compiled, and the device crate on the host: 44 not run, 92 pass, 5 skipped (C-2026-12-10-loopback-real-wallet)
+  D the board: 40 not run, 96 pass, 5 skipped (D-2026-12-10-board-milestone-2)
+stories: 51 pass at tier A on a stand-in (36 in the gate, 15 in the nightly suite; 27 blind, 6 comparing the answer, 1 a shape of it, 45 judged elsewhere, 0 nowhere)
+port map: 148 rows, 97 done, 5 done on a stand-in, 46 no evidence
+beside tools/status.py: transitions 131 fired of 293 there, 111 never fired here; states 77 seen there, 75 reached here; host commands 9 exercised there, 10 sent here (backup as bip39:, by the prefix of its row)
+work units: 134; the first: 1. what stays of: What the user confirms as read is on the panel whole: every line ; 2. what stays of: Before the PIN is set or entered, the host is not answered: no ho; 3. the test of: A key the device makes comes from th
+against the committed ledger: 17 added, 0 closed
+  + STANDIN.crawl.019
+  + STANDIN.divergence.bip85_wif_title
+  + STANDIN.divergence.bip85_xprv_title
+  + STANDIN.edge.036
+  + STANDIN.ways_back.bip85_entropy_saved
+  + STANDIN.ways_back.bip85_mnemonic_saved
+  + STANDIN.ways_back.bip85_wif_saved
+  + STANDIN.ways_back.bip85_xprv_saved
+  + STATE.prompt.bip85_overwrite_sd
+  + STATE.prompt.mnemonic_overwrite_sd
+  + STATE.prompt.xpubs_overwrite_sd
+  + TRANS.prompt-bip85_overwrite_sd.click.Cancel
+  + TRANS.prompt-bip85_overwrite_sd.click.Confirm
+  + TRANS.prompt-mnemonic_overwrite_sd.click.Cancel
+  + TRANS.prompt-mnemonic_overwrite_sd.click.Confirm
+  + TRANS.prompt-xpubs_overwrite_sd.click.Cancel
+  + TRANS.prompt-xpubs_overwrite_sd.click.Confirm
+exit 0
+--- --write, without --accept-additions: the tool names what the tree owes more
+obligations: refused: 17 added for 0 closed: nothing is added without --accept-additions, whatever was closed.
+  + STANDIN.crawl.019
+  + STANDIN.divergence.bip85_wif_title
+  + STANDIN.divergence.bip85_xprv_title
+  + STANDIN.edge.036
+  + STANDIN.ways_back.bip85_entropy_saved
+  + STANDIN.ways_back.bip85_mnemonic_saved
+  + STANDIN.ways_back.bip85_wif_saved
+  + STANDIN.ways_back.bip85_xprv_saved
+  + STATE.prompt.bip85_overwrite_sd
+  + STATE.prompt.mnemonic_overwrite_sd
+  + STATE.prompt.xpubs_overwrite_sd
+  + TRANS.prompt-bip85_overwrite_sd.click.Cancel
+  + TRANS.prompt-bip85_overwrite_sd.click.Confirm
+  + TRANS.prompt-mnemonic_overwrite_sd.click.Cancel
+  + TRANS.prompt-mnemonic_overwrite_sd.click.Confirm
+  + TRANS.prompt-xpubs_overwrite_sd.click.Cancel
+  + TRANS.prompt-xpubs_overwrite_sd.click.Confirm
+exit 1
+--- --write --accept-additions
+wrote port/obligations.json and docs/coordination/OBLIGATIONS.md
+exit 0
+--- --check
+obligations: port/obligations.json and docs/coordination/OBLIGATIONS.md are what the tree gives
+exit 0
+--- --journal --check
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+obligations: port/obligations.json and docs/coordination/OBLIGATIONS.md are what the tree gives
+exit 0
+--- what that tree holds that its two parents do not
+ M docs/coordination/OBLIGATIONS.md
+ M docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+ M docs/research/experiments/2026-12-10-obligations-ledger/mutation_check.py
+ M port/ledger.json
+ M port/obligations.json
+ M tools/obligations.py
+ M tools/test_obligations.py
+ docs/coordination/OBLIGATIONS.md                   |  851 ++---
+ .../2026-12-10-obligations-ledger/journal.tsv      |   48 +
+ port/obligations.json                              | 3850 ++++++++++++++++----
+ 3 files changed, 3548 insertions(+), 1201 deletions(-)
+--- the lines of the card in the journal of that tree
+      6 placeholder	storage
+     12 placeholder	storage.write
+      2 recorded	saved
+      9 shaped	saved
+--- the tests of the tool on that tree, its ledger written
+Ran 31 tests in 1.243s
+
+OK
+counts, before: {'total': 141, 'on_a_stand_in': 43, 'in_the_gate': 29, 'in_the_nightly': 14, 'blind': 16, 'judged_by_the_story': 5, 'judged_elsewhere': 37, 'judged_nowhere': 0}
+counts, after:  {'total': 141, 'on_a_stand_in': 51, 'in_the_gate': 36, 'in_the_nightly': 15, 'blind': 27, 'judged_by_the_story': 5, 'judged_elsewhere': 45, 'judged_nowhere': 0}
+owed, before: 338 (333 open, 5 in course) | after: 355 (350 open, 5 in course)
+obligations added: 17 | closed: 0
+stories whose row the ledger says otherwise: 27
+== ended 2026-12-11T04:40:30Z; the worktree of the third part: gone, its branch: 0

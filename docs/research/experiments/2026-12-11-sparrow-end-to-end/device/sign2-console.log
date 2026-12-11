@@ -1,0 +1,36 @@
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":7}
+> !identity
+< {"board":"loopback","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","storage":"absent","version":"0.1.0","wallet":true}
+> !status
+< {"crypto":{"load_mnemonic":{"calls":1,"last_us":22197,"total_us":22197,"worst_us":22197},"phrase":{"calls":5,"last_us":11,"total_us":39,"worst_us":11}},"event":"status","screen":"Menu","sd":false,"seq":7,"template":"menu"}
+> {"cmd": "host", "request": "listwallets"}
+< {"event":"host","result":"[\"Default\"]","seq":7}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":7}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAd/9AQbDX5hICQdVLVyvkbb2njMPa+zGnUYnZevWlPOtAQAAAAD9////AgAtMQEAAAAAFgAUjkq5nIWP0Rbl2bY4jaSF2ue8cb1mwskBAAAAABYAFLORC3Bb25zAdlMg/ECW6GXoStLITgEAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8DA87hD/PfSWJ5eyIR1TmQCAnqJC0EHPF2gpUAACAAQAAgAAAAIAAAQBxAgAAAAG7eITRKsAI6klE0EKLTYiZ8Hn67YUwacAnQW5e0zXNxwEAAAAA/f///wKA8PoCAAAAABYAFI5KuZyFj9EW5dm2OI2khdrnvHG98+/6AgAAAAAWABQvNKoc8ApTsFWikaA6fUXwppiLUk0BAAABAR/z7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAQMEAQAAACIGA11J7M1U0AmeQ2did8em1GJdYR2oil30m/lReneRp3elGHPF2gpUAACAAQAAgAAAAIABAAAAAAAAAAAAIgID83+WB75GYVEIhfT5YJVNrfwK+R6nIv4pNco5weVMKUgYc8XaClQAAIABAACAAAAAgAEAAAABAAAAAA=="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":8,"template":"transaction","title":"Inputs:\n0.49999859 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":9,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAAd/9AQbDX5hICQdVLVyvkbb2njMPa+zGnUYnZevWlPOtAQAAAAD9////AgAtMQEAAAAAFgAUjkq5nIWP0Rbl2bY4jaSF2ue8cb1mwskBAAAAABYAFLORC3Bb25zAdlMg/ECW6GXoStLITgEAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8DA87hD/PfSWJ5eyIR1TmQCAnqJC0EHPF2gpUAACAAQAAgAAAAIAAAQBxAgAAAAG7eITRKsAI6klE0EKLTYiZ8Hn67YUwacAnQW5e0zXNxwEAAAAA/f///wKA8PoCAAAAABYAFI5KuZyFj9EW5dm2OI2khdrnvHG98+/6AgAAAAAWABQvNKoc8ApTsFWikaA6fUXwppiLUk0BAAABAR/z7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6VHMEQCIDGZKUyzXtmAqIdsqmWDk33JP1AYXKZ9bu3npqEUCzs0AiA0gti4j1xBFcLVhcwopqD0jLlXGf6hdfFQXAj/RUyUNAEBAwQBAAAAIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAAAiAgPzf5YHvkZhUQiF9PlglU2t/Ar5Hqci/ik1yjnB5UwpSBhzxdoKVAAAgAEAAIAAAACAAQAAAAEAAAAA","seq":9}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":9}
+quit

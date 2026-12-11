@@ -1,0 +1,114 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Enter recovery phrase"
+  },
+  {
+   "step": "action",
+   "kind": "mnemonic",
+   "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "screen": "ConfirmWalletScreen",
+   "popup": true,
+   "title": "Add wallet \"Legacy\"?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Cancel"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+   "response": "error: User cancelled"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "listwallets",
+   "response": "[\"Default\"]"
+  },
+  {
+   "screen": "ConfirmWalletScreen",
+   "popup": true,
+   "title": "Add wallet \"Legacy\"?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Confirm"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+   "response": "success"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "listwallets",
+   "response": "[\"Default\", \"Legacy\"]"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Wallets"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Default",
+    "Legacy",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Back"
+  }
+ ]
+}

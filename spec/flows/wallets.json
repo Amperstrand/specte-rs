@@ -212,7 +212,7 @@
       "do": "click",
       "arg": "title",
       "to": "wallet.rename",
-      "push": "wallets.list",
+      "push": null,
       "set": {
         "rename_text": ""
       },
@@ -258,7 +258,7 @@
       "do": "click",
       "arg": " Change the name",
       "to": "wallet.rename",
-      "push": "wallets.list",
+      "push": null,
       "set": {
         "rename_text": ""
       },
@@ -270,7 +270,7 @@
       "do": "click",
       "arg": " Delete wallet",
       "to": "prompt.wallet_delete",
-      "push": "wallets.list",
+      "push": null,
       "source": "src/apps/wallets/wallet.py:53 (DELETE)"
     },
     {
@@ -287,7 +287,22 @@
       "from": "wallet.export",
       "do": "click",
       "arg": "Show QR code",
+      "when": "wallet.name == \"Default\" and network == \"regtest\"",
       "to": "wallet.export.qr",
+      "set": {
+        "wallet export": "{\"descriptor\": \"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)#evh9fu0w\", \"label\": \"Default\"}"
+      },
+      "source": "src/apps/wallets/wallet.py:78-87 (QRAlert(qr_message=json.dumps(obj)): the code is the object, add_checksum over the first branch then the label). The value is the legacy simulator's own for the Default wallet of the test mnemonic on regtest (#198, recorded 2026-12-11): where a wallet holds the wallets of the device, it encodes them"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": "Show QR code",
+      "when": "wallet.name != \"Default\" or network != \"regtest\"",
+      "to": "wallet.export.qr",
+      "set": {
+        "wallet export": ""
+      },
       "source": "src/apps/wallets/wallet.py:85"
     },
     {
@@ -506,6 +521,30 @@
         "gaps": "updated"
       },
       "source": "src/apps/wallets/manager.py:329-332 (sign)"
+    },
+    {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "toggle",
+      "arg2": "Show detailed information",
+      "when": "not details",
+      "to": "$self",
+      "set": {
+        "details": true
+      },
+      "source": "src/gui/screens/transaction.py:248-254 (toggle_details: the switch on shows the page of the inputs)"
+    },
+    {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "toggle",
+      "arg2": "Show detailed information",
+      "when": "details",
+      "to": "$self",
+      "set": {
+        "details": false
+      },
+      "source": "src/gui/screens/transaction.py:248-254 (toggle_details: the switch off shows the page of the outputs)"
     },
     {
       "from": "alert.tx_signed",

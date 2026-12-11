@@ -339,6 +339,33 @@
       "purpose": "Alert whose message is also shown as a QR code.",
       "widgets": [
         {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}",
+          "note": "the title of the screen, as Alert draws it (alert.py: super().__init__ before the code)"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true,
+          "note": "a note lowers the code and its message by its height and the 5 px under it: measured on the simulator (the code at 71 without, 94 with: #198)"
+        },
+        {
           "role": "qr",
           "type": "qrcode",
           "box": [
@@ -2023,6 +2050,31 @@
       "base": "qr_alert",
       "purpose": "QR alert with an extra 'Save to SD card' button above Close.",
       "widgets": [
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
         {
           "role": "qr",
           "type": "qrcode",

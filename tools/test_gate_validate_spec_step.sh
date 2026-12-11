@@ -4,15 +4,17 @@
 # and its exit status, and by nothing an earlier step left in the log of the gate? (#166)
 #
 #   tools/test_gate_validate_spec_step.sh
+#   KNOWN=1 tools/test_gate_validate_spec_step.sh
 #
 # The fake interpreter prints what validate_spec printed and ends as validate_spec ended. The
 # functions and the constants of the gate are taken from before its first step, and the lines of
 # the step from the step itself, so this checks the step as it stands and not a copy of it.
 # Bash and the coreutils are all it needs.
 #
-# The cases the gate gets wrong today (the line looked for in the whole log, the exit status not
-# read) are added with the change to the step, which needs the owner's word:
-# docs/research/experiments/2026-12-10-gate-false-greens.md.
+# A case the gate gets wrong today (the exit status of validate_spec is not read: the line is
+# looked for in the whole log of the gate) is said with KNOWN=1 as a false green, never a failure
+# here: the step is the gate's until its change lands, which needs the owner's word
+# (docs/research/experiments/2026-12-10-gate-false-greens.md).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -83,5 +85,22 @@ check "a story fails to replay" "$BAD_RUN" 1 1 "GATE FAILED: validate_spec"
 check "validate_spec crashes before its summary" "$CRASH_RUN" 1 1 "GATE FAILED: validate_spec"
 EARLIER=$'== an earlier step\nintegrity errors: 0, stories failed: 3/130'
 check "an earlier step left the line of a failing run in the log, and this step is good" "$GOOD_RUN" 0 0
+# known NAME OUTPUT EXIT : a run the gate passes on today where it must fail (a false green, #166).
+# Said with KNOWN=1, and never a failure while the step is as it is; the day the gate fails it,
+# the line says that the case must become a check.
+known() {
+  local name="$1" pyout="$2" pyexit="$3"
+  [[ ${KNOWN:-} ]] || return 0
+  cases=$((cases + 1))
+  : > "$devnull"
+  if run_step; then
+    echo "known $name: the gate passes it today (a false green, #166)"
+  else
+    bad=$((bad + 1))
+    echo "FAIL $name: the gate fails it today, so it is no false green any more: make it a check"
+  fi
+}
+EARLIER='== an earlier step'
+known "validate_spec ends with status 1 after a summary where every story passed" "$GOOD_RUN" 1
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

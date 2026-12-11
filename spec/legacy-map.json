@@ -15,8 +15,8 @@
  "summary": {
   "by_kind": {
    "screen": {
-    "ported": 6,
-    "stubbed": 14,
+    "ported": 7,
+    "stubbed": 13,
     "specified": 2,
     "hardware-only": 0,
     "missing": 1,
@@ -40,18 +40,18 @@
    }
   },
   "total": {
-   "ported": 6,
-   "stubbed": 30,
+   "ported": 7,
+   "stubbed": 29,
    "specified": 5,
    "hardware-only": 0,
    "missing": 6,
    "total": 47
   },
-  "stories": 131,
-  "states": 108,
-  "states_exercised": 73,
-  "transitions": 272,
-  "transitions_exercised": 123,
+  "stories": 160,
+  "states": 111,
+  "states_exercised": 77,
+  "transitions": 319,
+  "transitions_exercised": 147,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 94,
-   "no test": 53,
+   "done": 100,
+   "no test": 50,
    "no ui element": 1
   }
  },
@@ -121,7 +121,12 @@
       "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
-      "settings.network_label"
+      "settings.network_label",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.mnemonic_saved"
      ]
     },
     "new": {
@@ -167,6 +172,7 @@
       "numeric.bip85_bytes",
       "numeric.bip85_index",
       "prompt.backup",
+      "prompt.bip85_overwrite_sd",
       "prompt.setlabel"
      ],
      "transitions": [
@@ -189,6 +195,8 @@
       "numeric.bip85_index: key ",
       "prompt.backup: click Cancel",
       "prompt.backup: click Confirm",
+      "prompt.bip85_overwrite_sd: click Cancel",
+      "prompt.bip85_overwrite_sd: click Confirm",
       "prompt.set_mnemonic: click Cancel",
       "prompt.setlabel: click Cancel",
       "prompt.setlabel: click Confirm"
@@ -208,7 +216,17 @@
       "edge.043",
       "edge.044",
       "edge.045",
-      "host.backup"
+      "host.backup",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
      ]
     },
     "new": {
@@ -231,13 +249,14 @@
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
       "states:prompt.backup": "done",
+      "states:prompt.bip85_overwrite_sd": "no test",
       "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 1 no test"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -275,7 +294,11 @@
       "crawl.003",
       "crawl.018",
       "crawl.019",
-      "edge.021"
+      "edge.021",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "ways_back.bip85_mnemonic_saved"
      ]
     },
     "new": {
@@ -406,6 +429,7 @@
      "transitions": [],
      "stories": [
       "crawl.027",
+      "qr.xpub_custom",
       "wallet_type.legacy_custom_derivation"
      ]
     },
@@ -459,7 +483,7 @@
    {
     "id": "src/gui/screens/mnemonic.py:ExportMnemonicScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/gui/screens/mnemonic.py",
      "line": 35,
@@ -478,7 +502,11 @@
      ],
      "transitions": [],
      "stories": [
-      "edge.048"
+      "edge.048",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "ways_back.mnemonic_saved"
      ]
     },
     "new": {
@@ -491,12 +519,10 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:mnemonic.export": "no test"
+      "states:mnemonic.export": "done"
      }
     },
-    "open": [
-     "port/map.json: 1 no test"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -584,7 +610,9 @@
       "crawl.007",
       "crawl.015",
       "crawl.028",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -758,6 +786,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -771,6 +800,25 @@
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
       "pin.wrong_until_wipe",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -780,6 +828,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1014,6 +1071,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "host.backup",
       "host.getrandom",
       "host.setlabel",
@@ -1028,6 +1086,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "xpubs.single_key"
      ]
     },
@@ -1091,6 +1158,17 @@
       "edge.042",
       "edge.043",
       "edge.044",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.xpub_account1",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
       "xpubs.single_key"
      ]
     },
@@ -1233,6 +1311,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -1247,6 +1326,25 @@
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
       "pin.wrong_until_wipe",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -1256,6 +1354,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1348,6 +1455,12 @@
       "host.addwallet_foreign",
       "host.backup",
       "host.signmessage",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm"
@@ -1386,15 +1499,24 @@
      ],
      "menus": [],
      "states": [],
-     "transitions": [],
+     "transitions": [
+      "qr.mnemonic: click Toggle transcribe"
+     ],
      "stories": [
       "crawl.001",
       "crawl.018",
-      "host.sign_confirm"
+      "host.sign_confirm",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export"
      ]
     },
     "new": {
-     "model": null,
+     "model": "rust/model",
      "modules": [],
      "renderer": {
       "slint": "rendered",
@@ -1430,7 +1552,13 @@
      "stories": [
       "divergence.bip85_bytes_refused",
       "divergence.bip85_wif_title",
-      "divergence.bip85_xprv_title"
+      "divergence.bip85_xprv_title",
+      "qr.bip85_entropy32",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
      ]
     },
     "new": {
@@ -1488,6 +1616,25 @@
       "host.signmessage",
       "onboarding.recover",
       "pin.wrong_until_wipe",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "wipe.cancel",
       "wipe.confirm"
      ]
@@ -1530,14 +1677,16 @@
      ],
      "menus": [],
      "states": [],
-     "transitions": [],
+     "transitions": [
+      "tx.confirm: click toggle"
+     ],
      "stories": [
       "host.sign_cancel",
       "host.sign_confirm"
      ]
     },
     "new": {
-     "model": null,
+     "model": "rust/model",
      "modules": [],
      "renderer": {
       "slint": "rendered",
@@ -1662,8 +1811,13 @@
       "host.addwallet_foreign",
       "host.sign_cancel",
       "host.sign_confirm",
+      "qr.wallet_export",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -1732,8 +1886,13 @@
       "edge.003",
       "edge.004",
       "edge.005",
+      "qr.wallet_export",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -1807,7 +1966,10 @@
      "states": [
       "xpub.show"
      ],
-     "transitions": [],
+     "transitions": [
+      "xpub.show: click Show derivation path",
+      "xpub.show: click Use SLIP-132"
+     ],
      "stories": [
       "crawl.006",
       "crawl.020",
@@ -1820,6 +1982,16 @@
       "edge.051",
       "edge.052",
       "edge.053",
+      "edge.xpub-repeat",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1873,6 +2045,7 @@
       "numeric.account",
       "numeric.account_end",
       "numeric.account_start",
+      "prompt.xpubs_overwrite_sd",
       "wallet.name_input",
       "xpubs.create_wallet",
       "xpubs.menu",
@@ -1889,6 +2062,8 @@
       "numeric.account: key ",
       "numeric.account_end: key ",
       "numeric.account_start: key ",
+      "prompt.xpubs_overwrite_sd: click Cancel",
+      "prompt.xpubs_overwrite_sd: click Confirm",
       "wallet.name_input: click  Back",
       "wallet.name_input: key  Done",
       "xpub.show: click Close",
@@ -1904,6 +2079,11 @@
       "xpubs.menu: click Show more keys",
       "xpubs.menu: click Single key",
       "xpubs.menu: click  Back",
+      "xpubs.menu_more: click Multisig Native Segwit\nm/48h/1h/0h/2h",
+      "xpubs.menu_more: click Multisig Nested Segwit\nm/48h/1h/0h/1h",
+      "xpubs.menu_more: click Single Native Segwit\nm/84h/1h/0h",
+      "xpubs.menu_more: click Single Nested Segwit\nm/49h/1h/0h",
+      "xpubs.menu_more: click Single Taproot\nm/86h/1h/0h",
       "xpubs.menu_more: click {{key}}",
       "xpubs.menu_more: click  Back",
       "xpubs.save_format: click Cold Card (json)",
@@ -1933,6 +2113,16 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "edge.xpub-repeat",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1958,6 +2148,7 @@
       "states:numeric.account": "done",
       "states:numeric.account_end": "done",
       "states:numeric.account_start": "done",
+      "states:prompt.xpubs_overwrite_sd": "no test",
       "states:wallet.name_input": "done",
       "states:xpubs.create_wallet": "done",
       "states:xpubs.menu": "done",
@@ -1971,7 +2162,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 no test"
+     "port/map.json: 6 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -2437,6 +2628,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -2450,6 +2642,25 @@
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
       "pin.wrong_until_wipe",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2459,6 +2670,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -2593,6 +2813,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -2606,6 +2827,25 @@
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
       "pin.wrong_until_wipe",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
+      "qr.wallet_export",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2615,6 +2855,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.confirm",
       "xpubs.single_key"
@@ -2697,8 +2946,12 @@
       "edge.059",
       "edge.060",
       "home.menus_exact",
+      "qr.mnemonic_compact",
+      "qr.mnemonic_plaintext",
+      "qr.mnemonic_seedqr",
       "settings.navigate",
       "settings.network_label",
+      "ways_back.mnemonic_saved",
       "wipe.cancel",
       "wipe.confirm"
      ]
@@ -2795,6 +3048,7 @@
      "stories": [
       "crawl.001",
       "crawl.013",
+      "qr.wallet_export",
       "wallets.browse_default"
      ]
     },
@@ -2863,8 +3117,13 @@
       "edge.005",
       "edge.006",
       "host.addwallet",
+      "qr.wallet_export",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -2914,8 +3173,13 @@
       "crawl.015",
       "divergence.wallet_address_after_info",
       "edge.004",
+      "qr.wallet_export",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -3033,6 +3297,16 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "edge.xpub-repeat",
+      "qr.xpub_account1",
+      "qr.xpub_custom",
+      "qr.xpub_multisig",
+      "qr.xpub_multisig_native",
+      "qr.xpub_multisig_nested",
+      "qr.xpub_native_segwit",
+      "qr.xpub_nested_segwit",
+      "qr.xpub_single_key",
+      "qr.xpub_taproot",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",

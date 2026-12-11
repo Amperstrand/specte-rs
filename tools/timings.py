@@ -20,6 +20,10 @@ them, so a number is always that of a run made for another reason, never of a se
 to measure. No file times the whole gate: the figure here is from the first line of
 `build/gate.log` to the end of the last Robot suite, within the second.
 
+A leg that ran on several Robots at once (`tools/robot_shards.py`, the legacy simulator since
+#186) leaves one output for them all: its seconds are those of the leg, and the share of a
+keyword is of the sum of the stories, which ran at once.
+
 A keyword that holds other keywords (`Run Keywords`) counts for its own time only, so the
 parts of a story add up to the story. A record is one line of JSON, appended and never
 rewritten; `--against` names the stories that moved, not only the executors. A run is not
@@ -69,8 +73,11 @@ def elapsed(node) -> float:
 
 def read_robot(path: Path) -> dict:
     """One Robot output: the seconds of the suite, when it began, the seconds of every story,
-    the stories that did not pass, and the seconds of every keyword by name."""
-    suite = ET.parse(path).getroot().find("suite")
+    the stories that did not pass, and the seconds of every keyword by name. An output that
+    stands for a run of several Robots at once (`tools/robot_shards.py`) is read the same way:
+    its seconds are those of the whole leg, and `robots` says how many ran it (one else)."""
+    root = ET.parse(path).getroot()
+    suite = root.find("suite")
     if suite is None or suite.find("status") is None:
         raise ValueError(f"{path}: no suite with a status")
     stories: dict[str, float] = {}
@@ -94,8 +101,13 @@ def read_robot(path: Path) -> dict:
             failed.append(name)
         for keyword in story.findall("kw"):
             take(keyword)
+    try:
+        robots = int(root.get("shards") or 1)
+    except ValueError:
+        robots = 1
     return {"seconds": elapsed(suite), "start": suite.find("status").get("start"),
-            "stories": stories, "count": count, "failed": failed, "keywords": keywords}
+            "stories": stories, "count": count, "failed": failed, "keywords": keywords,
+            "robots": max(1, robots)}
 
 
 def read_cargo(path: Path) -> dict | None:
@@ -228,13 +240,18 @@ def report(run: dict, slow: int) -> list[str]:
         times = sorted(execution["stories"].values())
         median = statistics.median(times) if times else 0.0
         slowest = sorted(execution["stories"].items(), key=lambda item: (-item[1], item[0]))[:slow]
+        robots = execution.get("robots", 1)
+        together = f" on {robots} Robots at once" if robots > 1 else ""
         lines.append(f"{name:{NAME}s} {execution['count']:3d} stories, {len(execution['failed'])} failed,"
-                     f" {execution['seconds']:8.2f} s   median {median:.3f} s")
+                     f" {execution['seconds']:8.2f} s{together}   median {median:.3f} s")
         lines.append("            slowest: " + ", ".join(f"{story} {seconds:.2f} s" for story, seconds in slowest))
         keywords = sorted(execution["keywords"].items(), key=lambda item: -item[1])[:5]
-        if execution["seconds"]:
+        # the share of a keyword is of the time of the suite; on several Robots the stories ran
+        # at once, so it is of their sum
+        whole = sum(execution["stories"].values()) if robots > 1 and execution["stories"] else execution["seconds"]
+        if whole:
             lines.append("            keywords: " + ", ".join(
-                f"{key} {seconds:.1f} s ({seconds / execution['seconds']:.0%})" for key, seconds in keywords))
+                f"{key} {seconds:.1f} s ({seconds / whole:.0%})" for key, seconds in keywords))
     cargo = run["cargo"]
     if cargo:
         top = sorted(cargo["binaries"], key=lambda binary: -binary["seconds"])[:3]

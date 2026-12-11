@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
-# The Robot steps of tools/gate.sh ("Robot: target=spec", "... = rust_sim", "... = legacy_sim"),
-# read from that file and run against a robot that is not there: does every run that must fail
-# fail the gate, and does a run where every test passed pass it? (#166)
+# The Robot steps of tools/gate.sh ("Robot: target=spec" and "... = rust_sim"), read from that
+# file and run against a robot that is not there: does every run that must fail fail the gate,
+# and does a run where every test passed pass it? (#166)
 #
 #   tools/test_gate_robot_step.sh
+#   KNOWN=1 tools/test_gate_robot_step.sh
 #
 # The fake robot prints what Robot printed, ends as Robot ended and sleeps when told; it keeps
 # what it was asked and what it found. The functions and the constants of the gate are taken
 # from before its first step, and the lines of each step from that step, so this checks the
 # steps as they stand and not a copy of them. Bash and the coreutils are all it needs.
 #
-# The cases the gate gets wrong today (a run of no test, fewer tests than the suites hold, a
-# bad exit status, a timeout after a first suite) are added with the change to the step, which
-# needs the owner's word: docs/research/experiments/2026-12-10-gate-false-greens.md.
+# The leg on the legacy simulator is not here. Since #186 it goes through tools/robot_shards.py,
+# and tools/test_gate_legacy_step.sh runs that step with the real tool and a fake Robot.
+#
+# With KNOWN=1 a line that says `known` is a false green of today: the gate passes where it must
+# fail. It is not a failure here, because the step is the gate's until its change lands, and that
+# needs the owner's word (docs/research/experiments/2026-12-10-gate-false-greens.md). The day
+# the gate fails that case, the test says so: the case is then made a check.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,7 +27,7 @@ gate=${GATE:-tools/gate.sh}
 # the block it is in
 step_of() { awk -v t="  step \"$1" 'index($0, t) == 1 {p = 1} p && (/^  step "/ || /^[^[:space:]]/) && index($0, t) != 1 {exit} p{print}' "$gate"; }
 # everything of the gate before its first step: its functions and its constants
-prologue=$(awk '/^(step "|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
+prologue=$(awk '/^(step \"|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
 [[ -n $prologue && -n $(step_of "Robot: target=spec") ]] || { echo "test_gate_robot_step: the functions or the Robot steps are not in $gate"; exit 2; }
 
 tmp=$(mktemp -d)
@@ -64,6 +69,10 @@ GOOD_RUN=$(printf '%s\n72 tests, 72 passed, 0 failed\n' "$SUITES")
 FAIL_RUN=$'onboarding.recover :: First boot: recover the test mnemonic, host s... | FAIL |\nError: the host did not answer\n72 tests, 71 passed, 1 failed'
 CRASH_RUN='OSError: [Errno 28] No space left on device'
 SKIP_RUN=$'crawl.019 :: Recorded: Open SD card file                 | SKIP |\nTest skipped using '"'"'robot:skip'"'"' tag.\n72 tests, 71 passed, 0 failed, 1 skipped'
+# for what the gate passes on today: a run that stopped after two suites, and one of no test
+TWO_SUITES_RUN=$'6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed'
+ZERO_RUN='0 tests, 0 passed, 0 failed'
+ONE_SUITE_RUN='6 tests, 6 passed, 0 failed'
 
 # run_step OUTPUT-FILE EXIT : the status of the gate after that Robot step alone ran on that
 # run. The step is given what the gate has there: the count of the dry run (EXPECT), the binary
@@ -107,8 +116,25 @@ check() {  # check TARGET NAME OUTPUT-FILE EXIT STATUS-WANTED (0 = the gate pass
     echo "ok   $target, $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails)"
   fi
 }
+# known TARGET NAME OUTPUT-FILE EXIT : a case the gate passes on today where it must fail (a false
+# green, #166). Said with KNOWN=1, and never a failure while the step is as it is; the day the
+# gate fails it, the line says that the case must become a check.
+known() {
+  local target="$1" name="$2" out="$3" status="$4"
+  [[ ${KNOWN:-} ]] || return 0
+  cases=$((cases + 1))
+  step_src=$(step_of "Robot: target=$target")
+  if run_step "$out" "$status"; then
+    echo "known $target, $name: the gate passes it today (a false green, #166)"
+  else
+    bad=$((bad + 1))
+    echo "FAIL $target, $name: the gate fails it today, so it is no false green any more: make it a check"
+  fi
+  HANG=
+}
+
 EXPECT=72
-for target in spec rust_sim legacy_sim; do
+for target in spec rust_sim; do
   check "$target" "every test passed" "$(file good "$GOOD_RUN")" 0 0 "72 tests, 72 passed, 0 failed"
   check "$target" "a test failed" "$(file fail "$FAIL_RUN")" 0 1 "GATE FAILED: robot $target"
   check "$target" "robot crashed before a summary" "$(file crash "$CRASH_RUN")" 70 1 "no summary"
@@ -128,6 +154,12 @@ for target in spec rust_sim legacy_sim; do
     fi
     rm -rf "$tmp/work/$out"
   fi
+
+  # what the gate passes on today
+  known "$target" "Robot ran nothing" "$(file zero "$ZERO_RUN")" 0
+  known "$target" "one suite of the four ran, and the run ended" "$(file one "$ONE_SUITE_RUN")" 0
+  HANG=1 known "$target" "the timeout of the step ended Robot after two suites" "$(file two "$TWO_SUITES_RUN")" 0
+  known "$target" "Robot ended with status 1 after a summary where every test passed" "$tmp/good.out" 1
 done
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

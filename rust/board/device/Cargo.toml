@@ -13,9 +13,17 @@ serde_json = { workspace = true }
 specte-model = { workspace = true }
 
 [dev-dependencies]
-# The stories are replayed with every screen on the way drawn.
+# The stories are replayed with every screen on the way drawn; the test of the review of a
+# transaction writes its screens as pictures.
 embedded-graphics = { workspace = true }
-specte-render = { path = "../render" }
+specte-render = { path = "../render", features = ["png"] }
 # The loopback example runs with the real wallet behind the model's `Crypto` seam as
 # well: without default features, as the firmware links it.
 specte-crypto = { path = "../../crypto", default-features = false }
+# And with a card: the FAT image of the host behind the model's `Storage` seam, when the
+# example is given `--sd=<image>`. The host alone: it is `std`.
+specte-card = { path = "../card" }
+# The test of the review builds its transactions as a host does, with the types the wallet
+# reads and the scripts it pays to.
+bitcoin = { version = "=0.32.102", default-features = false, features = ["std"] }
+specte-wallet = { path = "../../wallet", features = ["std"] }

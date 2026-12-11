@@ -40,8 +40,14 @@ use serde_json::Value as J;
 pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
+mod page;
+mod saves;
+mod storage;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
+pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
+pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -152,12 +158,20 @@ pub struct Spec {
     #[serde(default)]
     pub templates: BTreeMap<String, J>,
     pub stories: Vec<Story>,
-    pub test_mnemonic: BTreeMap<String, String>,
+    /// What the spec records of its test mnemonic (`test_mnemonic` of the stories: the phrase,
+    /// the fingerprint, the one xpub it holds, and what its screens of a master public key
+    /// show, by network and derivation).
+    pub test_mnemonic: BTreeMap<String, J>,
 }
 
 impl Spec {
     pub fn load() -> Spec {
         serde_json::from_str(SPEC_JSON).expect("rust/model/spec.json must parse (run tools/compile_spec.py)")
+    }
+
+    /// A text the spec records of its test mnemonic under `key`.
+    pub fn test_vector(&self, key: &str) -> Option<&str> {
+        self.test_mnemonic.get(key).and_then(|v| v.as_str())
     }
 }
 
@@ -339,6 +353,18 @@ pub fn recommended_type(derivation: &str) -> Option<&'static str> {
     None
 }
 
+/// The number typed on a numeric screen, as the legacy reads it (`int(text)`: a number as
+/// large as was typed). Digits alone are a number; one too large for the model to hold is
+/// the largest it holds: the legacy refuses an account number and an index of BIP-85 from
+/// 2^31 on, and so the model does (`saves`), where a number read as zero was written as the
+/// file of the account or the index 0, with a success shown. Anything else is `None`.
+pub fn typed_number(text: &str) -> Option<i64> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some(text.parse::<i64>().unwrap_or(i64::MAX))
+}
+
 /// The derivation the custom derivation screen of the legacy application builds from the keys
 /// typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
 /// adds "h/", and "/" is added only after a digit or an "h". The same rule as typed_path in the
@@ -413,6 +439,26 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
 pub struct Button {
     pub text: String,
     pub value: Option<J>,
+}
+
+/// The transaction a review showed, and what it showed of it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Reviewed {
+    /// The digest of the bytes the wallet read and will sign.
+    digest: [u8; 32],
+    /// The lines of the two pages, as the review gave them.
+    page: Vec<String>,
+    page2: Vec<String>,
+}
+
+/// The confirmation the user gave at the confirmation of a transaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Confirmation {
+    /// The transaction it names: the digest of the bytes the wallet read.
+    pub digest: [u8; 32],
+    /// The page that was up (`true`: the details) and its row at the top of the screen.
+    pub details: bool,
+    pub first: usize,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -497,12 +543,24 @@ pub struct Model {
     clock: Box<dyn Clock>,
     /// the wallet that answers what needs a key (see [`Crypto`])
     crypto: Box<dyn Crypto>,
+    /// the card the files are saved to (see [`Storage`])
+    storage: Box<dyn Storage>,
+    /// the file a prompt of the card asks of the user while the prompt is up: the save
+    /// and the place of the file among its files (see `saves`)
+    card_ask: Option<(Save, usize)>,
     /// the request of the host without its command word, while one is under way
     host_args: String,
     /// what the wallet read in the request under way, as the guard flags name it
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
     review_open: bool,
+    /// the transaction the review showed, by the digest of the bytes the wallet read, and
+    /// what it showed of it: what a confirmation names, and is given on
+    reviewed: Option<Reviewed>,
+    /// the confirmation the user gave at the confirmation of a transaction. It lives for
+    /// the action that gave it: every other action starts without one (a lock, the end of
+    /// the request, a wipe), and the signature spends it
+    confirmed: Option<Confirmation>,
     /// what a sign request of the host was signed to, until its request is closed; a
     /// request that shows an address sets it to what the host gets, however its screen
     /// closes
@@ -542,17 +600,39 @@ impl Model {
     /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
-        Model::with_parts(spec, start, variables, clock, crypto)
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
     }
 
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
+    /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
+    /// and empty.
     pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto)
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
+    }
+
+    /// The model with the card of the caller too (see [`Storage`]): the card of a host
+    /// image, the slot of a board, or none ([`AbsentCard`]).
+    pub fn with_storage(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+    ) -> Model {
+        Model::with_parts(spec, start, variables, clock, crypto, storage)
     }
 
     /// The model with every part of it given: the spec, the screen it starts on, the
-    /// variables that differ from the spec's, its clock and its wallet.
-    fn with_parts(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
+    /// variables that differ from the spec's, its clock, its wallet and its card.
+    fn with_parts(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+    ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
             vars.insert(k.clone(), Var::from_json(v));
@@ -574,9 +654,13 @@ impl Model {
             pad_seq: 0,
             clock,
             crypto,
+            storage,
+            card_ask: None,
             host_args: String::new(),
             host_flags: BTreeMap::new(),
             review_open: false,
+            reviewed: None,
+            confirmed: None,
             answer_signed: None,
             wallet_under: None,
             typed_on: BTreeSet::new(),
@@ -622,17 +706,30 @@ impl Model {
         self.crypto = crypto;
     }
 
+    /// The card of the device is another one from now on ([`Storage`]): a device with no
+    /// slot for it, or one whose slot has no backend yet, gives it [`AbsentCard`], so that
+    /// a save shows the error the legacy shows for a missing card. A question a prompt of
+    /// the card asked is dropped with the card it was asked of.
+    pub fn set_card(&mut self, card: Box<dyn Storage>) {
+        self.storage = card;
+        self.card_ask = None;
+    }
+
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
     /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
     #[cfg(feature = "std")]
     pub fn fallbacks(&self) -> Vec<Fallback> {
-        self.crypto.fallbacks()
+        // the lines of the wallet, then those of a card that is a stand-in: a write no
+        // filesystem took is a line too, never a silent success
+        let mut lines = self.crypto.fallbacks();
+        lines.extend(self.storage.fallbacks());
+        lines
     }
 
     /// How many answers so far nothing computed.
     #[cfg(feature = "std")]
     pub fn fallback_count(&self) -> usize {
-        self.crypto.fallback_count()
+        self.crypto.fallback_count() + self.storage.fallbacks().len()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -651,6 +748,29 @@ impl Model {
 
     pub fn str_var(&self, key: &str) -> String {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
+    }
+
+    /// Scrolls the page of the screen shown by `rows`: what stands below the screen comes
+    /// up (`rows` above zero), what stands above it comes down. The page that is up moves,
+    /// the one the details switch shows, and never past its last row. `false` where the
+    /// screen has no page, or the page is at that end already.
+    pub fn scroll(&mut self, rows: i64) -> bool {
+        // a finger moves over every screen, and the widgets are built for a page only where
+        // the screen has the lines of a review
+        if !LINES_ON.contains(&self.state.as_str()) {
+            return false;
+        }
+        let Some(page) = page_of(&self.spec, self, &self.snapshot()) else {
+            return false;
+        };
+        let var = if self.vars.get("details") == Some(&Var::Bool(true)) { "page2 scroll" } else { "page scroll" };
+        let now = match self.vars.get(var) { Some(Var::Int(rows)) => *rows, _ => 0 };
+        let to = page_window(page.rows.len(), page.shown, now + rows) as i64;
+        if to == now {
+            return false;
+        }
+        self.set(var, Var::Int(to));
+        true
     }
 
     /// What was typed on the current screen into the text area a keypad fills, before any
@@ -767,8 +887,13 @@ impl Model {
         } else if target == "error" {
             let text = error.unwrap_or("Unknown error");
             let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
-            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
-                             modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
+            // the message is what follows the name of the class, when one is named
+            let text = text.split_once(": ").map(|(_, message)| message).unwrap_or(text).to_string();
+            // the alert of the legacy shows the message after the name of its class
+            // (`gui.alert(e.NAME, "%s" % e)`, src/specter.py:141), and its button is OK
+            // (src/gui/async_gui.py:144)
+            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: Some(text.into()),
+                             modal: false, menu: None, buttons: vec!["OK".into()], with_cancel: false };
             self.spec.states.insert("dyn.error".into(), st);
             target = "dyn.error".into();
         }
@@ -909,7 +1034,12 @@ impl Model {
         }
     }
 
-    fn find_transition(&self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
+    /// The row an action takes, with the flags its guards read. The flags of the card are
+    /// the card's to answer (`sd_absent`, `file_exists`), and they are answered when a
+    /// guard reads them, not before: the card is asked nothing on a screen whose rows do
+    /// not name it. `file_exists` asks for the name the legacy would write from this row
+    /// (`Model::file_at`), the name the write takes if the row fires.
+    fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
         let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
             flags.insert("host request".into(), Val::Bool(true));
@@ -922,14 +1052,15 @@ impl Model {
             _ => None,
         };
         let mut value: Option<J> = None;
-        for t in &self.spec.transitions {
-            if t.from != self.state || t.do_ != Some(action.kind().into()) {
+        for at in 0..self.spec.transitions.len() {
+            let row = &self.spec.transitions[at];
+            if row.from != self.state || row.do_ != Some(action.kind().into()) {
                 continue;
             }
             match action {
                 Action::Click(_) => {
                     let want = label.as_deref().unwrap_or("");
-                    let arg = t.arg.clone().unwrap_or_default();
+                    let arg = row.arg.clone().unwrap_or_default();
                     if arg == "title" {
                         continue;
                     } else if arg.contains("{{") {
@@ -942,22 +1073,64 @@ impl Model {
                         value = self.menu_value(want);
                     }
                 }
-                Action::Pin(p) => match t.arg.as_deref() {
+                Action::Pin(p) => match row.arg.as_deref() {
                     Some("correct") => if *p != self.str_var("pin") { continue; },
                     Some("wrong") => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
                     _ => {}
                 },
                 Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
-                Action::Key(k) => if t.arg.as_deref() != Some(k.as_str()) { continue; },
+                Action::Key(k) => if row.arg.as_deref() != Some(k.as_str()) { continue; },
                 _ => {}
             }
             let guard_vars = self.vars.clone();
-            if !t.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+            if row.when.as_ref().is_some_and(|when| saves::reads(when, "file_exists")) {
+                // the card is asked for the file of this row, and the model is the
+                // card's alone meanwhile: the row is taken by value
+                let row = row.clone();
+                if let Some(when) = &row.when {
+                    self.card_flags(when, &row, &mut flags);
+                }
+                if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+                    continue;
+                }
+                return Some((row, flags, value));
+            }
+            if let Some(when) = &row.when {
+                if saves::reads(when, "sd_absent") {
+                    flags.insert("sd_absent".into(), Val::Bool(!self.storage.present()));
+                }
+            }
+            if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
                 continue;
             }
-            return Some((t.clone(), flags, value));
+            return Some((row.clone(), flags, value));
         }
         None
+    }
+
+    /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
+    /// no card is there; `file_exists` asks for the name the legacy would write from the
+    /// row (`Model::file_at`), the name the write takes if the row fires. A card that
+    /// cannot say has no file: the write that follows answers the error.
+    fn card_flags(&mut self, when: &J, row: &Transition, flags: &mut BTreeMap<String, Val>) {
+        if saves::reads(when, "sd_absent") {
+            let absent = Val::Bool(!self.storage.present());
+            flags.insert("sd_absent".into(), absent);
+        }
+        if saves::reads(when, "file_exists") {
+            // the card answers for a row that saves; another row that reads the name (the
+            // keystore of the flash asks whether its file is there) keeps the variable, as
+            // the Python model reads it
+            if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {
+                let there = self
+                    .file_at(save, 0, &row.from)
+                    .ok()
+                    .flatten()
+                    .and_then(|name| self.storage.exists(&name).ok())
+                    .unwrap_or(false);
+                flags.insert("file_exists".into(), Val::Bool(there));
+            }
+        }
     }
 
     /// The value a click on `label` carries: the value of the button of the screen it names.
@@ -1003,8 +1176,26 @@ impl Model {
 
     pub fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
         self.host_result = None;
+        // no confirmation outlives the action that gave it: the one this action gives, if it
+        // gives one, is taken by the signature in the same action
+        self.confirmed = None;
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
+        }
+        // The alert of an error: its OK returns the device to the menu it has with its key,
+        // as the alert of the legacy returns the coroutine to the loop of the main menu
+        // (`handle_exception` answers `next_fn`: `mainmenu`, src/specter.py:143-154), the
+        // menu of a device without a key otherwise. A request of the host, if one was open,
+        // is over.
+        if self.state == "dyn.error" {
+            if let Action::Click(label) = action {
+                if label.trim() == "OK" {
+                    self.leave_request();
+                    self.stack.clear();
+                    let loaded = matches!(self.vars.get("mnemonic_loaded"), Some(Var::Bool(true)));
+                    return Ok(self.enter(if loaded { "menu.main" } else { "menu.init" }, 1, "", None));
+                }
+            }
         }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);
@@ -1037,6 +1228,7 @@ impl Model {
         let was_request = self.in_host_request;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        self.confirmed = self.confirmation_given(&prev_state, action);
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
@@ -1058,10 +1250,32 @@ impl Model {
         if t.to.as_deref() == Some("xpub.show") {
             self.show_xpub();
         }
+        // a switch of the screen of a master public key was tapped: the caption and the code follow it
+        if prev_state == "xpub.show" && t.to.as_deref() == Some("$self") {
+            self.show_xpub_text();
+        }
+        // the screens whose code is a payload of its own, as the legacy passes `qr_message`
+        // to `QRAlert` and `QRWithSD`, hold what the wallet gives for them
+        self.show_code(t.to.as_deref().unwrap_or(""));
         self.host_result = self.map_host_result(t.host_result.as_deref());
-        let target = t.to.clone().unwrap_or_default();
+        let mut target = t.to.clone().unwrap_or_default();
+        let mut error = t.error.clone();
+        let push = t.push.clone();
+        // the card: a row that saves writes here, under the name and with the content of
+        // the legacy, or stops on its prompt; a save that fails shows the error of the
+        // legacy and no success (`saves`)
+        match self.card_step(&t) {
+            Err(line) => {
+                target = String::from("error");
+                error = Some(line);
+            }
+            // the next file of a range is there already after an answer to the same save:
+            // the question again, instead of where the row says
+            Ok(Some(Gone::Prompt { state })) => target = state,
+            Ok(None) => {}
+        }
         let depth = self.depth_of(&t);
-        if let Some(push) = &t.push {
+        if let Some(push) = &push {
             self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
         }
         if target == "boot" {
@@ -1086,7 +1300,7 @@ impl Model {
         // what the request was signed to, read before the screen changes: closing the request
         // forgets it, and it is the answer whatever closed it
         let signed = self.answer_signed.clone();
-        let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
+        let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), error.as_deref());
         if !self.signed() {
             return Ok(self.request_refused());
         }
@@ -1182,20 +1396,146 @@ impl Model {
     }
 
     /// The screen of a master public key: the key of the device at the derivation the
-    /// user chose, as the wallet answers the `xpub` command of the host for it, and the
-    /// fingerprint of the device for the caption of the code. The layout of the screen
-    /// reads the code from the variable that holds the xpub of the test mnemonic
-    /// (`xpub_m44h1h0h`), so that is where the key of the device goes; where the wallet
-    /// knows none (the recorded answers) it is that xpub again. A wallet that refuses the
-    /// derivation leaves no code: the one it showed before is of another path.
+    /// user chose, as the wallet gives it in the three forms the screen is made of
+    /// (`show_xpub`, src/apps/xpubs/xpubs.py:280-296): the key in its canonical form, the
+    /// same key in the SLIP-132 form its account type calls for (nothing where the path has
+    /// none), and the origin that goes before it. Both switches are on, as the legacy opens
+    /// the screen (src/apps/xpubs/screens.py:30-44). A wallet that refuses the derivation
+    /// leaves no key: the one the screen showed before is of another path.
     pub fn show_xpub(&mut self) {
+        // the path as the legacy asks for the key: without the slash a path typed on the keypad
+        // ends with (`derivation.rstrip("/")`, src/apps/xpubs/xpubs.py:282)
         let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let derivation = derivation.trim_end_matches('/');
         let network = self.str_var("network");
-        let xpub = self.crypto.answer("xpub", &derivation, &network).unwrap_or_default();
-        self.set("xpub_m44h1h0h", Var::Str(xpub));
-        if let Ok(fingerprint) = self.crypto.answer("fingerprint", "", &network) {
-            self.set("fingerprint", Var::Str(fingerprint));
+        let shown = self.crypto.xpub_export(derivation, &network).ok().flatten();
+        let (canonical, slip132, origin) = match shown {
+            Some(shown) => (shown.canonical, shown.slip132, shown.origin),
+            None => (String::new(), String::new(), String::new()),
+        };
+        self.set("xpub.canonical", Var::Str(canonical));
+        self.set("xpub.slip132", Var::Str(slip132));
+        self.set("xpub.origin", Var::Str(origin));
+        self.set("xpub.path_on", Var::Bool(true));
+        self.set("xpub.slip_on", Var::Bool(true));
+        self.show_xpub_text();
+    }
+
+    /// What the caption of the screen of a master public key says and its code holds: the
+    /// legacy gives the same text to both (`XPubScreen`, src/apps/xpubs/screens.py:19-24,
+    /// and `toggle_event`, :66-73). The origin goes before the key while the switch of the
+    /// path is on; the key is in its SLIP-132 form while that switch is on and the path has
+    /// one, and in its canonical form otherwise.
+    pub fn show_xpub_text(&mut self) {
+        let (canonical, slip132, origin) = (self.str_var("xpub.canonical"), self.str_var("xpub.slip132"), self.str_var("xpub.origin"));
+        let on = |name: &str| self.vars.get(name) == Some(&Var::Bool(true));
+        let path_part = if on("xpub.path_on") { origin } else { String::new() };
+        let key_part = if on("xpub.slip_on") && !slip132.is_empty() { slip132 } else { canonical };
+        self.set("xpub.path_part", Var::Str(path_part));
+        self.set("xpub.key_part", Var::Str(key_part));
+    }
+
+    /// The screens with a `qrcode` row whose payload the legacy passes apart from the
+    /// message (`qr_message` of `QRAlert`, `QRWithSD`): the recovery phrase as a code, the
+    /// derivations of BIP-85 and the export of a wallet. Each asks the wallet when it is
+    /// entered; where the wallet knows none, the flows hold what the legacy shows for the
+    /// test mnemonic, and the screen shows that. A screen entered again from under a popup
+    /// (`$pop`) asks nothing: it keeps what it held.
+    pub fn show_code(&mut self, target: &str) {
+        match target {
+            "qr.mnemonic" => self.show_mnemonic_qr(),
+            "bip85.mnemonic" | "bip85.qr" | "bip85.wif" | "bip85.xprv" | "bip85.entropy" => self.show_bip85(target),
+            "wallet.export.qr" => self.show_wallet_export(),
+            _ => {}
         }
+    }
+
+    /// The screens that hold a payload of a code, and keep it while they are shown, a
+    /// popup of the host over them included.
+    const CODE_SCREENS: [&'static str; 7] =
+        ["qr.mnemonic", "bip85.mnemonic", "bip85.qr", "bip85.wif", "bip85.xprv", "bip85.entropy", "wallet.export.qr"];
+
+    /// Keeps the payload of the code of the screen shown: as the text the screen shows
+    /// where the code holds that text, and as lowercase hex where it holds other bytes (the
+    /// compact SeedQR is the entropy, `src/keystore/ram.py:391`), which is how the layout of
+    /// the row reads it (`layout.qrs`: `text`, then `hex`). Bytes that happen to read as text
+    /// are still not the text of the screen: they are held as what they are.
+    fn hold_code(&mut self, shown: &str, bytes: Vec<u8>) {
+        if bytes == shown.as_bytes() {
+            self.set("qr_message", Var::Str(shown.to_string()));
+            self.set("qr_message_hex", Var::Str(String::new()));
+        } else {
+            let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+            self.set("qr_message", Var::Str(String::new()));
+            self.set("qr_message_hex", Var::Str(hex));
+        }
+    }
+
+    /// "Your mnemonic as QR code" (`show_mnemonic`, src/keystore/ram.py:386-396): the form
+    /// is the one the user chose (`mnemonic qr form`, set by the row of the menu); the
+    /// message and the bytes of the code are what the wallet gives for the phrase. Where
+    /// the wallet knows none, the flow holds the message the legacy shows for the test
+    /// mnemonic, and the code of the compact form is the bytes of the hex under it.
+    fn show_mnemonic_qr(&mut self) {
+        let form = match self.str_var("mnemonic qr form").as_str() {
+            "digits" => SeedQr::Digits,
+            "compact" => SeedQr::Compact,
+            _ => SeedQr::Plaintext,
+        };
+        match self.crypto.seed_qr(form) {
+            Ok(Some((text, bytes))) => {
+                self.set("mnemonic qr message", Var::Str(text.clone()));
+                self.hold_code(&text, bytes);
+            }
+            Ok(None) => {
+                let text = self.str_var("mnemonic qr message");
+                let bytes = if form == SeedQr::Compact { unhex(&text).unwrap_or_default() } else { text.clone().into_bytes() };
+                self.hold_code(&text, bytes);
+            }
+            Err(_) => {
+                self.set("mnemonic qr message", Var::Str(String::new()));
+                self.hold_code("", Vec::new());
+            }
+        }
+    }
+
+    /// The screens of BIP-85 (src/apps/bip85.py:106-116, :144-174): what the app derives
+    /// for the entry the user chose and the index typed, as the wallet gives it; where the
+    /// wallet knows none, the flow holds what the legacy derives from the test mnemonic.
+    /// The code is the message (`QRAlert(title, message=mnemonic, note)`,
+    /// `QRWithSD(title, message=res, note)` pass no `qr_message`). The screen of the QR
+    /// code is entered from the screen of the words and asks nothing again.
+    fn show_bip85(&mut self, target: &str) {
+        if target != "bip85.qr" {
+            let index = self.int_var("index").max(0) as u32;
+            let what = match target {
+                "bip85.mnemonic" => Bip85::Mnemonic(self.int_var("n").max(0) as usize),
+                "bip85.wif" => Bip85::Wif,
+                "bip85.xprv" => Bip85::Xprv,
+                _ => Bip85::Hex(self.int_var("bytes").max(0) as usize),
+            };
+            match self.crypto.bip85(what, index) {
+                Ok(Some(value)) => self.set("bip85 value", Var::Str(value)),
+                Ok(None) => {}
+                Err(_) => self.set("bip85 value", Var::Str(String::new())),
+            }
+        }
+        let value = self.str_var("bip85 value");
+        self.hold_code(&value, value.clone().into_bytes());
+    }
+
+    /// "Export wallet" (`export_menu`, src/apps/wallets/wallet.py:78-87): the object the
+    /// legacy encodes, `json.dumps` of the descriptor of the first branch with its
+    /// checksum and the label, as the wallet gives it; where the wallet knows none, the
+    /// flow holds what the legacy encodes for the Default wallet on regtest.
+    fn show_wallet_export(&mut self) {
+        let wallet = self.str_var("wallet.name");
+        let export = match self.crypto.wallet_export(&wallet) {
+            Ok(Some(json)) => json,
+            Ok(None) => self.str_var("wallet export"),
+            Err(_) => String::new(),
+        };
+        self.hold_code(&export, export.clone().into_bytes());
     }
 
     /// What a request that shows an address puts on the screen: the wallet, its place
@@ -1341,6 +1681,15 @@ impl Model {
         if !self.in_host_request && self.state != "mnemonic.new" {
             self.set("new key words", Var::Str(String::new()));
         }
+        // what the screens of a code hold of the key leaves with them: the forms of the
+        // recovery phrase, and the words, keys and entropy BIP-85 derives
+        if !self.in_host_request && !Self::CODE_SCREENS.contains(&self.state.as_str()) {
+            for var in ["qr_message", "qr_message_hex", "mnemonic qr message", "bip85 value"] {
+                if self.vars.get(var).is_some_and(|held| held.as_str() != "") {
+                    self.set(var, Var::Str(String::new()));
+                }
+            }
+        }
     }
 
     /// How many screens a row's `$pop` takes off the stack.
@@ -1372,14 +1721,52 @@ impl Model {
         }
     }
 
+    /// The confirmation an action gives where it gives one: Confirm at the confirmation of a
+    /// transaction (`tx.confirm`), on the pages of the transaction the review showed
+    /// ([`Model::reviewed`]). Nothing for any other action, and nothing where the pages on
+    /// the screen are not those of the review: what the user confirmed then is not the
+    /// transaction the wallet will sign.
+    fn confirmation_given(&self, state: &str, action: &Action) -> Option<Confirmation> {
+        if state != "tx.confirm" || !matches!(action, Action::Click(label) if label == "Confirm") {
+            return None;
+        }
+        let reviewed = self.reviewed.as_ref()?;
+        let shown = match (self.vars.get("page lines"), self.vars.get("page2 lines")) {
+            (Some(Var::List(page)), Some(Var::List(page2))) => page == &reviewed.page && page2 == &reviewed.page2,
+            _ => false,
+        };
+        if !shown {
+            return None;
+        }
+        // and a row of the page is on the screen: a title that pushes every row of the page
+        // off it leaves nothing that was read
+        if !page_of(&self.spec, self, &self.snapshot()).is_some_and(|page| page.shown > 0) {
+            return None;
+        }
+        let details = self.vars.get("details") == Some(&Var::Bool(true));
+        let first = self.int_var(if details { "page2 scroll" } else { "page scroll" });
+        Some(Confirmation { digest: reviewed.digest, details, first: first.max(0) as usize })
+    }
+
+
+    /// The confirmation the user just gave at the confirmation of a transaction: the
+    /// transaction it names, and where the user stood on the pages. It is there between the
+    /// Confirm of `tx.confirm` and the answer of the wallet to the signature, and nowhere
+    /// else.
+    pub fn confirmation(&self) -> Option<Confirmation> {
+        self.confirmed
+    }
+
     /// The request of the host is over, however it ended: what was read or sent for it is
     /// forgotten here and in the wallet, and what its popup wrote over the screen under
     /// it is put back. True when a wallet's screen got its own back.
     fn request_over(&mut self) -> bool {
         self.review_open = false;
+        self.reviewed = None;
+        self.confirmed = None;
         self.host_flags.clear();
         self.host_args.clear();
-        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash"] {
+        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
             self.vars.remove(var);
         }
         self.forget_words();
@@ -1434,7 +1821,7 @@ impl Model {
     /// The phrase the spec records for its test mnemonic: what the model shows where the
     /// wallet names no words.
     fn recorded_phrase(&self) -> String {
-        self.spec.test_mnemonic.get("phrase").cloned().unwrap_or_default()
+        self.spec.test_vector("phrase").unwrap_or_default().to_string()
     }
 
     /// The phrase a mnemonic table shows on a state: what the user typed on a state that
@@ -1462,6 +1849,12 @@ impl Model {
         // where it sent none
         if state == "prompt.backup" {
             return self.str_var("mnemonic");
+        }
+        // the table of BIP-85 lists the words the app derives from the key (`bip85 value`,
+        // set where its screen is entered); where nothing was derived, no words of another
+        // key stand in for them
+        if state == "bip85.mnemonic" {
+            return self.str_var("bip85 value");
         }
         let (held, as_sent) = match state {
             "mnemonic.new" => (self.str_var("new key words"), false),
@@ -1495,18 +1888,25 @@ impl Model {
     }
 
     /// The last screen of a request that was signed: USB answers with the PSBT itself,
-    /// so the answer is made the moment that screen is reached. `false` when the signature
-    /// failed: the host has the line of the refusal, and the screen that says the
-    /// transaction is signed must not stay up.
+    /// so the answer is made the moment that screen is reached. The signature is for the
+    /// transaction the user confirmed at its review, and for no other: the wallet is asked
+    /// with the digest the confirmation names, and nothing is signed where no confirmation
+    /// was given ([`UNCONFIRMED`]) or where the wallet holds another transaction
+    /// ([`ANOTHER_TRANSACTION`]). `false` when nothing was signed: the host has the line of
+    /// the refusal, and the screen that says the transaction is signed must not stay up.
     fn signed(&mut self) -> bool {
         if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
             return true;
         }
         self.review_open = false;
+        let Some(confirmed) = self.confirmed.take() else {
+            self.host_result = Some(format!("error: {UNCONFIRMED}"));
+            return false;
+        };
         // what the user chose on the prompt about sighash flags is the spec's variable
         // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
         let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
-        match self.crypto.sign(sighash) {
+        match self.crypto.sign(sighash, confirmed.digest) {
             Ok(answer) => {
                 self.host_result = Some(answer.clone());
                 self.answer_signed = Some(answer);
@@ -1567,8 +1967,9 @@ impl Model {
                         "changed" => Val::Bool(true),
                         "-1" => Val::Int(self.int_var("attempts_left") - 1),
                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
-                        "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
-                        "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
+                        "account_input or 0" => Val::Int(typed_number(&self.str_var("account_input")).unwrap_or(0)),
+                        "account_input or account" => Val::Int(typed_number(&self.str_var("account_input"))
+                            .unwrap_or_else(|| self.int_var("account"))),
                         "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
                         "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
                         "derived" => Val::Str("derived mnemonic".into()),
@@ -1922,8 +2323,12 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                         self.set("inputs summary", Var::Str(review.summary.clone()));
                         self.set("page lines", Var::List(review.page.clone()));
                         self.set("page2 lines", Var::List(review.page2.clone()));
+                        // the legacy forces the switch of the details on when an input
+                        // carries a sighash type (transaction.py:18-29)
+                        self.set("details", Var::Bool(review.custom_sighash));
                         self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
                         self.host_flags = Review::flags(&review);
+                        self.reviewed = Some(Reviewed { digest: review.digest, page: review.page.clone(), page2: review.page2.clone() });
                         self.review_open = true;
                         self.stack.push(self.state.clone());
                         self.in_host_request = true;
@@ -2077,8 +2482,10 @@ pub mod qr {
     }
 
     /// The code as rows of modules (true = dark); empty for no payload or one that does not fit.
-    pub fn encode(text: &str) -> Vec<Vec<bool>> {
-        let bytes = text.as_bytes();
+    /// The payload is bytes: text where it is text, and what is not (the compact SeedQR is the
+    /// entropy itself, src/keystore/ram.py:391).
+    pub fn encode(payload: &[u8]) -> Vec<Vec<bool>> {
+        let bytes = payload;
         if bytes.is_empty() { return vec![]; }
         let Some((vi, _)) = BLOCKS.iter().enumerate().find(|(i, b)| {
             let dcw = b[1] * b[2] + b[3] * b[4];
@@ -2237,7 +2644,10 @@ pub struct KeyVm {
 #[derive(Clone, Debug, PartialEq)]
 pub struct QrVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    /// the payload of the row with the model variables filled in
+    /// the payload of the row with what the model holds filled in
+    pub payload: Vec<u8>,
+    /// the payload where it is text; what is not text is its lowercase hex, as the legacy
+    /// shows the compact SeedQR under its code (`hexlify(qr_msg)`, src/keystore/ram.py:392)
     pub text: String,
     /// modules per side; `modules` is the code row-major, true = dark
     pub n: usize,
@@ -2246,6 +2656,10 @@ pub struct QrVm {
     pub card: String, pub module: String, pub radius: i64,
     /// the square the code fills (quiet zone included), whole modules like lvgl: `zoom` px per module
     pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
+    /// The space left around every dark module, in pixels, when the screen's "Toggle
+    /// transcribe" sets it (`qr.spacing`, src/gui/components/qrcode.py:67-72: the border of
+    /// the code grows to 3 px and back, and the modules stand apart as a grid); 0 otherwise.
+    pub spacing: i64,
 }
 
 /// A spinner arc (lv.arc, progress.py:17-21): a ring in its box with a 30 degree
@@ -2278,6 +2692,9 @@ pub struct ScreenWidgets {
     pub qrs: Vec<QrVm>,
     pub arcs: Vec<ArcVm>,
     pub mboxes: Vec<MboxVm>,
+    /// the pages of the screen (lines more than a box holds): every row of each, and the
+    /// rows on the screen
+    pub pages: Vec<PageVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -2288,6 +2705,15 @@ fn jstr(v: &J, key: &str) -> String {
 
 fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
+}
+
+/// The bytes of a text of lowercase hex, two digits per byte; `None` for anything else.
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 || !text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return None;
+    }
+    let digit = |byte: u8| (byte as char).to_digit(16);
+    text.as_bytes().chunks(2).map(|pair| Some(digit(pair[0])? as u8 * 16 + digit(pair[1])? as u8)).collect()
 }
 
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
@@ -2308,23 +2734,53 @@ pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
 pub fn plain(text: &str) -> String {
+    spaced(&without_markup(text), " ")
+}
+
+/// [`plain`] with the line breaks kept: a label of the legacy shows them (lv.label breaks
+/// its line at a newline), so a title or a line of a page that says several things says
+/// them one under the other.
+pub fn plain_lines(text: &str) -> String {
+    without_markup(text)
+        .split('\n')
+        .map(|line| spaced(line, " "))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The text with its runs of whitespace as one `separator`.
+fn spaced(text: &str, separator: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(separator)
+}
+
+/// The text without what is not text.
+fn without_markup(text: &str) -> String {
     // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
     // not text: drop the colour token, the closing mark and the private-use glyphs
     let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();
     let mut out = String::new();
     let mut rest = stripped.as_str();
+    // whether a colour directive is open: its closing mark is dropped with its opening one
+    let mut open = false;
     while let Some(pos) = rest.find('#') {
         let (head, tail) = rest.split_at(pos);
         out.push_str(head);
         let hex = tail[1..].chars().take(6).collect::<String>();
-        if hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        if !open && hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
             rest = &tail[7..];
+            open = true;
+        } else if open {
+            rest = &tail[1..];
+            open = false;
         } else {
+            // a '#' that opens no colour is a character (the number of an address:
+            // `Default change #5`)
+            out.push('#');
             rest = &tail[1..];
         }
     }
     out.push_str(rest);
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    out
 }
 
 /// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
@@ -2378,7 +2834,26 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
 /// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
 const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
 
+/// The states whose page lists the lines a request read: the confirmation of a
+/// transaction, where the TransactionScreen of the legacy fills its pages with what the
+/// wallet read (transaction.py:32-37, 56-99). A prompt has a page as well, and it holds the
+/// message of the prompt and nothing else (prompt.py:16-18): the lines of the request that
+/// is open stand in a variable the whole request long, and were drawn over the message of
+/// the prompt that asks about an input of an unknown wallet.
+const LINES_ON: [&str; 1] = ["tx.confirm"];
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
+    let shown = model.words_shown(&snap.state);
+    widgets_of(spec, model, snap, &shown)
+}
+
+/// The page that is up on the screen, as [`snapshot_widgets`] draws it: for what asks of the
+/// page alone (a scroll, a confirmation). The wallet is asked for nothing here.
+pub fn page_of(spec: &Spec, model: &Model, snap: &Snapshot) -> Option<PageVm> {
+    widgets_of(spec, model, snap, &[]).pages.into_iter().next()
+}
+
+fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String]) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
     let layout = &theme["layout"];
@@ -2386,7 +2861,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], pages: vec![], background, topbar };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
@@ -2459,6 +2934,21 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let toggle_action = |t: Option<&Transition>| -> String {
         t.map(|t| if t.do_.as_deref() == Some("click") { t.arg.clone().unwrap_or_default() } else { "toggle".into() }).unwrap_or_default()
     };
+    // The rows that turn a switch a caption names: clicks on that caption (`layout.switches`
+    // says which caption stands beside which switch of the template), one row to turn it and
+    // one to turn it back, each behind its guard. A row whose guard holds now is open. A row
+    // that would set its variable to false is open only while the switch is on, and one that
+    // would set it to true only while it is off: so the open rows say where the switch stands,
+    // and a tap sends the caption. A switch the screen marks optional is drawn only while a
+    // row is open for it: the legacy draws the switch of SLIP-132 alone where the path has a
+    // form (src/apps/xpubs/screens.py:38-44)
+    let clicks_on = |caption: &str| -> Vec<&Transition> {
+        spec.transitions.iter()
+            .filter(|t| t.from == snap.state && t.do_.as_deref() == Some("click") && t.arg.as_deref() == Some(caption))
+            .collect()
+    };
+    let open = |t: &Transition| t.when.as_ref().map(|w| eval(w, &model.vars, &BTreeMap::new())).unwrap_or(true);
+    let turns_off = |t: &Transition| t.set.iter().any(|op| op["op"] == "set" && op["value"] == J::from(false));
     let controls: Vec<(&Transition, String)> = spec.transitions.iter()
         .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
         .map(|t| (t, template(t.arg.as_deref().unwrap_or(""), &model.vars, spec)))
@@ -2483,8 +2973,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         .unwrap_or_else(|| vec![40, 180, 40, 180]);
     let table_rows = jint(layout, "table_rows", 12).max(1);
     let index_opacity = jint(colors, "table_index_opacity", 100);
-    let shown = model.words_shown(&snap.state);
-    let words: Vec<&str> = shown.iter().map(String::as_str).collect();
+    let words: Vec<&str> = words_shown.iter().map(String::as_str).collect();
     let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
         let (size, color, center) = style_of("body");
         out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, char_wrap: false, opacity });
@@ -2498,7 +2987,9 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     // the descriptor origin of the derivation the user chose: fingerprint/path without its leading m/
     let mut device = model.vars.clone();
     for (k, v) in &spec.test_mnemonic {
-        device.entry(k.clone()).or_insert_with(|| Var::Str(v.clone()));
+        if let Some(text) = v.as_str() {
+            device.entry(k.clone()).or_insert_with(|| Var::Str(text.to_string()));
+        }
     }
     let derivation = template(&model.str_var("derivation"), &model.vars, spec);
     if !derivation.is_empty() {
@@ -2517,11 +3008,80 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         .map(|i| i - 1).collect();
     // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
     let mut mbox_row: Option<[i64; 5]> = None;
+    // for every box of a button, whether the screen marks it optional (see how the buttons
+    // of the state take the boxes, after the loop)
+    let mut optional_box: Vec<bool> = Vec::new();
+    // The rows a text takes at a font size of the theme, in a width: its lines one under
+    // the other (a label of the legacy breaks its line at a newline), a long one broken as
+    // a page breaks its lines.
+    let rows_of = |text: &str, size: i64, width: i64| {
+        page_rows(
+            &text.split('\n').map(String::from).collect::<Vec<_>>(),
+            (width / char_px(size)).max(1) as usize,
+        ).len() as i64
+    };
+    // A title says more lines than its box holds, and grows, as the label of the legacy
+    // does (lv.label keeps its width in LONG.BREAK and grows with its text,
+    // common.py:131-134). The legacy lays a screen out from its title: what the template
+    // puts between the box of the title and the top of a page follows that top, and the
+    // page is shorter by the growth, so that it still ends where the template puts it
+    // (TransactionScreen: `self.page.set_pos(0, lbl.get_y()+20)`, `set_size(480,
+    // 800-130-lbl.get_y())`, transaction.py:32-33; Prompt: `self.page.align(self.title,
+    // OUT_BOTTOM_MID)`, prompt.py:17). What stands elsewhere (the buttons, a warning
+    // over them) stays. Nothing of this where the template has no page: there the title
+    // keeps its box. (The bottom of the title's box, its rows, its growth, the page's top.)
+    let page_top = widgets.iter()
+        .filter(|w| s(w, "type") == "page")
+        .map(|w| box_of(w)[1])
+        .min();
+    let title_rows = widgets.iter()
+        .find(|w| s(w, "type") == "label" && s(w, "role") == "title" && !snap.title.is_empty())
+        .filter(|_| page_top.is_some())
+        .map(|w| {
+            let style = &s(w, "style");
+            let (size, _, _) = style_of(style);
+            let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
+            let [_, ty, tw, th] = box_of(w);
+            let box_h = th.max(31);
+            let rows = rows_of(&plain_lines(&snap.title), size, tw);
+            (ty + box_h, rows, (rows * jint(font, "line_height", size) - box_h).max(0), page_top)
+        });
+    let lowered = |y: i64| match title_rows {
+        Some((bottom, _, grown, Some(top))) if grown > 0 && y >= bottom && y <= top => y + grown,
+        _ => y,
+    };
+    // The screens of a code with a note: the code and its message follow the note by its
+    // height and the 5 px under it. QRAlert aligns the code to the top of its page
+    // (qralert.py:22) and the message under the code (:23), and the page of the legacy
+    // starts under the note: the code stands at 71 without a note and at 94 with one
+    // (measured on the simulator, #198)
+    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !snap.note.is_empty() {
+        jint(&theme["fonts"][theme["styles"]["hint"]["font"].as_str().unwrap_or("roboto_mono_16")], "line_height", 18) + 5
+    } else {
+        0
+    };
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
         if caption_rows.contains(&wi) { continue; }
-        let [x, y, ww, h] = box_of(w);
+        let [x, raw_y, ww, h] = box_of(w);
+        let follows_note = under_note * i64::from(matches!(s(w, "role").as_str(), "qr" | "message"));
+        let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) + follows_note };
+        // a page under a title that grew is shorter by the growth
+        let h = if s(w, "type") == "page" { h - (y - raw_y) } else { h };
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
-            ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
+            ("label", "title") => if !snap.title.is_empty() {
+                // the title says its lines one under the other, as the label of the legacy
+                // does; over a page a long line is broken as a page is, and the box of the
+                // title holds what it says
+                let style = &s(w, "style");
+                let (size, color, center) = style_of(style);
+                let text = plain_lines(&snap.title);
+                let (rows, wrap) = title_rows.map_or((1, false), |(_, rows, _, _)| (rows, rows > 1));
+                let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
+                // a line without a space to break at is broken anywhere
+                let char_wrap = wrap && !text.chars().any(char::is_whitespace);
+                let height = (rows * jint(font, "line_height", size)).max(h.max(31));
+                out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
+            },
             ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
@@ -2531,19 +3091,36 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             ("sw", _) => {
                 // a switch: its state and its tap come from the toggle row of the state at its rank
                 // (the first switch takes the first row); with no row it is as its spec row says
-                // (`on`, layout.switches) and takes no tap. The label row before it is its caption,
-                // running from its box up to the switch
+                // (`on`, layout.switches) and takes no tap, unless rows turn it by its caption
+                // (see `clicks_on`). The label row before it is its caption, running from its
+                // box up to the switch
                 let rank = switch_ranks.iter().position(|&i| i == wi);
                 let row = rank.and_then(|i| toggles.get(i)).copied();
                 let meta = switch_meta(w).unwrap_or(J::Null);
+                let caption = s(&meta, "label");
+                let rows = clicks_on(&caption);
+                let by_caption = !caption.is_empty() && !rows.is_empty();
+                let mut on = row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false);
+                let mut action = toggle_action(row);
+                if by_caption {
+                    let open_now: Vec<&Transition> = rows.iter().copied().filter(|t| open(t)).collect();
+                    if open_now.is_empty() {
+                        // no row is open: the switch is not on the screen when the template has it optional
+                        if w["optional"].as_bool() == Some(true) {
+                            continue;
+                        }
+                    } else {
+                        on = open_now.iter().any(|t| turns_off(t));
+                    }
+                    action = caption.clone();
+                }
                 if wi > 0 && caption_rows.contains(&(wi - 1)) {
                     let [cx, cy, cw, ch] = box_of(&widgets[wi - 1]);
                     let (size, color, _) = style_of("body");
-                    let text = plain(&s(&meta, "label"));
-                    out.labels.push(Lbl { x: cx, y: cy, w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
+                    let text = plain(&caption);
+                    out.labels.push(Lbl { x: cx, y: lowered(cy), w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
                 }
-                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false),
-                                         action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
+                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on, action, track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
             }
             ("table", _) if table_cols.len() >= 2 => {
                 if w["optional"].as_bool() == Some(true) && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str()) {
@@ -2579,6 +3156,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // a box with a text of its own is filled already
                 let own = w["text"].as_str().map(plain).filter(|t| !t.is_empty()).unwrap_or_default();
                 out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text: own, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                optional_box.push(w["optional"].as_bool() == Some(true));
             }
             ("ta", _) => {
                 // single line text area: the text typed so far, in the buffer the spec names for this
@@ -2626,9 +3204,22 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // qr code: the payload of the row (layout.qrs of the template; model variables filled in,
                 // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
-                // in the card colour
+                // in the card colour. A row whose payload is bytes the template names in `hex`
+                // (layout.qrs) takes them from there, as lowercase hex; a variable nothing holds
+                // leaves no code (the placeholder is not encoded)
                 let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
-                let modules = qr::encode(&text);
+                let hex = template(qr_row["hex"].as_str().unwrap_or(""), &device, spec);
+                let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
+                    match unhex(&hex) {
+                        Some(bytes) => bytes,
+                        None => return out,
+                    }
+                } else if text.contains("{{") {
+                    return out;
+                } else {
+                    text.clone().into_bytes()
+                };
+                let modules = qr::encode(&payload);
                 if !modules.is_empty() {
                     let n = modules.len();
                     let quiet = jint(layout, "qr_quiet_zone", 4);
@@ -2636,9 +3227,12 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     let zoom = (ww.min(h) / total).max(1);
                     let ms = zoom * total;
                     out.qrs.push(QrVm {
-                        x, y, w: ww, h, text, n, modules: modules.into_iter().flatten().collect(),
+                        x, y, w: ww, h,
+                        text: if payload == text.as_bytes() { text } else { hex },
+                        payload, n, modules: modules.into_iter().flatten().collect(),
                         card: s(colors, "qr_card"), module: s(colors, "qr_module"), radius: jint(layout, "qr_radius", 10),
                         zoom, quiet, mx: x + (ww - ms) / 2, my: y + (h - ms) / 2, ms,
+                        spacing: model.int_var("qr_spacing").max(0),
                     });
                 }
             }
@@ -2678,19 +3272,29 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             }
             ("page", role) => {
                 // a page shows the lines the wallet read for the request, the variable of its
-                // role (`page lines`, `page2 lines`): one label per line from the top of the
-                // box. The details switch (`details`) says which of the two is up
+                // role (`page lines`, `page2 lines`): every line of it as rows from the top
+                // of the box, as many rows as the box holds on the screen, and the rows beyond
+                // them reached by scrolling (`page scroll`, `page2 scroll`: the first row on
+                // the screen). The details switch (`details`) says which of the two is up
+                if !LINES_ON.contains(&snap.state.as_str()) { continue; }
                 let details = model.vars.get("details") == Some(&Var::Bool(true));
-                if details == (role == "page2") {
-                    let font = &theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")];
-                    let line_h = jint(font, "line_height", 24);
-                    if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
-                        for (i, line) in lines.iter().enumerate() {
-                            let top = y + i as i64 * line_h;
-                            if top + line_h > y + h { break; }
-                            push_label(&mut out, x, top, ww, line_h, line, &s(w, "style"), true);
-                        }
-                    }
+                if details != (role == "page2") { continue; }
+                let name = if s(w, "style").is_empty() { "body" } else { &s(w, "style") };
+                let (size, color, _) = style_of(name);
+                let font = &theme["fonts"][theme["styles"][name]["font"].as_str().unwrap_or("roboto_22")];
+                let line_h = jint(font, "line_height", 24);
+                let scroll = match model.vars.get(&format!("{role} scroll")) { Some(Var::Int(rows)) => *rows, _ => 0 };
+                if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
+                    // the page begins under the switch of the details, whose box is taller
+                    // than the row it stands in, so that no row runs under it
+                    let (raw, y) = (y, out.switches.iter().fold(y, |top, s| top.max(s.y + s.h)));
+                    let h = h - (y - raw);
+                    // the lines stand in from the edges of the page as the labels of the
+                    // legacy do (add_label: x = PADDING, width 480 - 2 * PADDING)
+                    let (left, width) = (x + pad, ww - 2 * pad);
+                    let rows = page_rows(lines, (width / char_px(size)).max(1) as usize);
+                    let shown = (h / line_h).max(0) as usize;
+                    out.pages.push(PageVm { x: left, y, w: width, h, first: page_window(rows.len(), shown, scroll), shown, rows, size, line_h, color, warned: s(colors, "warning"), thumb: s(colors, "text_secondary") });
                 }
             }
             _ => {}
@@ -2700,8 +3304,14 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     // the boxes were met in the template's order, which is the firmware's order of creation
     // (pin.change.old lists Cancel first where the firmware creates next_button first). The
     // buttons of the state take the boxes in the order the boxes stand; a box left without a
-    // text is not drawn.
-    let places: Vec<Place> = out.buttons.iter().enumerate().map(|(i, b)| (b.y, b.x, i)).collect();
+    // text is not drawn. A box the screen marks optional is for a button the state lists
+    // besides the others, so it is left out while the state has a button for every box that
+    // is not optional: "Close" on a QRAlert without "Toggle transcribe" stands at the bottom,
+    // where the legacy puts it (qralert.py:24-26 adds the transcribe button over it).
+    let fewer = snap.buttons.len() < out.buttons.len();
+    let places: Vec<Place> = out.buttons.iter().enumerate().zip(&optional_box)
+        .filter(|(_, optional)| !(fewer && **optional))
+        .map(|((i, b), _)| (b.y, b.x, i)).collect();
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
             let text = plain(&button.text);
@@ -2788,7 +3398,7 @@ mod view_model_tests {
                 ..Review::default()
             })
         }
-        fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
+        fn sign(&mut self, _sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
             Ok("signed".into())
         }
         fn cancel(&mut self) {}
@@ -2797,6 +3407,254 @@ mod view_model_tests {
     /// The model on a state with a wallet of the test behind it.
     fn model_with(state: &str, crypto: Box<dyn Crypto>) -> Model {
         Model::with_crypto(Spec::load(), state, BTreeMap::new(), Box::new(FixedClock(1)), crypto)
+    }
+
+    /// A wallet that reads one transaction at a time and signs only for the digest of what
+    /// it read, as the wallet of the port does (`RealCrypto::sign`): the digest is a
+    /// stand-in for SHA-256 of the bytes, another one for another request. What it is asked
+    /// to sign, it tells in `asked`.
+    struct Bound {
+        read: Option<[u8; 32]>,
+        asked: std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>,
+    }
+
+    /// The digest a [`Bound`] wallet gives a request.
+    fn digest(request: &str) -> [u8; 32] {
+        let mut digest = [0u8; 32];
+        for (at, byte) in request.bytes().enumerate() {
+            digest[at % 32] ^= byte.wrapping_add(at as u8);
+        }
+        digest
+    }
+
+    impl Bound {
+        fn new() -> (Self, std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>) {
+            let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            (Self { read: None, asked: std::sync::Arc::clone(&asked) }, asked)
+        }
+    }
+
+    impl Crypto for Bound {
+        fn answer(&self, _command: &str, _args: &str, _network: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
+            Ok(ShownMessage { path: String::new(), message: String::new() })
+        }
+        fn wallet_address(&self, _wallet: &str, _index: u32, _branch: u32, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn show_address(&self, _command: &str, _args: &str, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn slip77(&self) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn check_wallet(&self, _name: &str, _descriptor: &str) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn add_wallet(&mut self, _name: &str, _descriptor: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn rename_wallet(&mut self, _from: &str, _to: &str) {}
+        fn remove_wallet(&mut self, _name: &str) {}
+        fn generate(&mut self, _words: usize) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn phrase(&self) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn mnemonic_is_valid(&self, _words: &str) -> bool {
+            true
+        }
+        fn load_kept(&mut self, _from: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn unload(&mut self) {}
+        fn lock(&mut self) {}
+        fn unlock(&mut self) {}
+        fn is_locked(&self) -> bool {
+            false
+        }
+        fn review(&mut self, psbt: &str, _network: &str) -> Result<Review, String> {
+            // the lines the legacy shows, more than one screen holds: a payment, and the input
+            self.read = Some(digest(psbt));
+            let lines = |what: &str| (0..30).map(|at| format!("{at}: {what}")).collect();
+            Ok(Review {
+                inputs: 1,
+                summary: String::from("0.10000000 tBTC\nfrom \"Default\""),
+                page: lines("0.09000000 tBTC to bcrt1q"),
+                page2: lines("0.10000000 tBTC from Default"),
+                digest: digest(psbt),
+                ..Review::default()
+            })
+        }
+        fn sign(&mut self, _sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+            self.asked.lock().unwrap().push(confirmed);
+            if self.read == Some(confirmed) {
+                Ok("signed".into())
+            } else {
+                Err(format!("error: {ANOTHER_TRANSACTION}"))
+            }
+        }
+        fn cancel(&mut self) {
+            self.read = None;
+        }
+    }
+
+    /// The model on the confirmation of a transaction a [`Bound`] wallet read from
+    /// `request`, and what that wallet was asked to sign.
+    fn over(request: &str) -> (Model, std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>) {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        assert_eq!(model.host_begin(request).expect("a screen").state, "tx.confirm", "{request}");
+        (model, asked)
+    }
+
+    /// The signature is asked for with the digest of the transaction the review showed, and
+    /// the confirmation is spent by it.
+    #[test]
+    fn a_confirmation_names_the_transaction_that_was_reviewed() {
+        let (mut model, asked) = over("sign psbt-a");
+        assert_eq!(model.confirmation(), None, "nothing is confirmed before the user confirms");
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("signed");
+        assert_eq!(model.state, "alert.tx_signed");
+        assert_eq!(model.host_result.as_deref(), Some("signed"));
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")], "the wallet is asked with the digest the review gave");
+        assert_eq!(model.confirmation(), None, "spent by the signature");
+    }
+
+    /// The confirmation says where the user stood: the page that was up, and its row at the
+    /// top of the screen.
+    #[test]
+    fn a_confirmation_says_where_the_user_stood() {
+        let (mut model, _asked) = over("sign psbt-a");
+        let confirm = Action::Click("Confirm".into());
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 }));
+        model.scroll(2);
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm).map(|c| c.first), Some(2));
+        model.act(&Action::Click("toggle".into())).expect("the details");
+        model.scroll(1);
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), Some(Confirmation { digest: digest("psbt-a"), details: true, first: 1 }));
+        // not the confirmation of a transaction, or not Confirm: nothing
+        assert_eq!(model.confirmation_given("prompt.unknown_wallet", &confirm), None);
+        assert_eq!(model.confirmation_given("tx.confirm", &Action::Click("Cancel".into())), None);
+        assert_eq!(model.confirmation_given("tx.confirm", &Action::Key("x".into())), None);
+    }
+
+    /// The signing path answers no signature where no confirmation names the transaction:
+    /// the request was cancelled, or the lock of the device or the end of the request took
+    /// the confirmation with it.
+    #[test]
+    fn nothing_is_signed_where_no_confirmation_names_the_transaction() {
+        let (mut model, asked) = over("sign psbt-a");
+        model
+            .act(&Action::Click("Cancel".into()))
+            .expect("cancelled");
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+        assert_eq!(model.confirmation(), None);
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+
+        // the end of the signing path with no confirmation: nothing is signed, and the
+        // host has the line that says so
+        let (mut model, asked) = over("sign psbt-a");
+        model.state = "alert.tx_signed".into();
+        assert!(!model.signed());
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+        // a new request of the host: what the one before confirmed is not a confirmation for it
+        assert_eq!(model.confirmation(), None);
+    }
+
+    /// The signing path answers no signature where the confirmation names another
+    /// transaction than the one the wallet holds: the wallet says so, and the screen that
+    /// says the transaction is signed does not come up.
+    #[test]
+    fn nothing_is_signed_where_the_confirmation_names_another_transaction() {
+        let (mut model, asked) = over("sign psbt-a");
+        // the wallet read another transaction since the review (a stand-in for the two
+        // getting out of step: the model names what it showed, the wallet signs what it read)
+        model.crypto.review("psbt-b", "regtest").expect("read");
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("refused");
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")]);
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {ANOTHER_TRANSACTION}").as_str()));
+        assert_ne!(model.state, "alert.tx_signed");
+        assert_eq!(model.confirmation(), None);
+    }
+
+    /// What the user confirmed has to be the review: where the pages on the screen are not
+    /// those the wallet gave, the confirmation names nothing, and nothing is signed.
+    #[test]
+    fn nothing_is_signed_where_the_screen_is_not_the_review() {
+        let (mut model, asked) = over("sign psbt-a");
+        model.set("page lines", Var::List(vec![String::from("0.00000001 tBTC to")]));
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("refused");
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+    }
+
+    /// A confirmation lives for the action that gave it: any other action, a lock of the
+    /// device included, finds none and leaves none.
+    #[test]
+    fn a_confirmation_does_not_outlive_the_action_that_gave_it() {
+        let (mut model, _asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.act(&Action::Click("toggle".into())).expect("the details");
+        assert_eq!(model.confirmation(), None, "another action starts without one");
+
+        let (wallet, _asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.act(&Action::Click("Lock device".into())).expect("locked");
+        assert!(model.host_closed());
+        assert_eq!(model.confirmation(), None, "the lock leaves no confirmation");
+
+        // a new request of the host while one waits: the confirmation of the first is over with it
+        let (mut model, _asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.host_begin("sign psbt-b").expect("a screen");
+        assert_eq!(model.confirmation(), None);
+        assert_eq!(model.reviewed.as_ref().map(|r| r.digest), Some(digest("psbt-b")));
+
+        // an action that has no transition of its own ends it too: the signing path that
+        // would follow finds no confirmation
+        let (mut model, asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        let _ = model.act(&Action::Click("No such button".into()));
+        assert_eq!(model.confirmation(), None, "an action that changes nothing ends the confirmation that was there");
+        model.state = "alert.tx_signed".into();
+        assert!(!model.signed());
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+    }
+
+    /// A screen that shows no row of the page is not a review: a title that takes the place
+    /// of the page leaves nothing that was read, and Confirm there confirms nothing.
+    #[test]
+    fn nothing_is_signed_where_the_screen_shows_no_row_of_the_review() {
+        let (mut model, asked) = over("sign psbt-a");
+        let confirm = Action::Click("Confirm".into());
+        assert!(model.confirmation_given("tx.confirm", &confirm).is_some());
+        let title = (0..40).map(|at| format!("0.0000000{at} tBTC\nfrom \"Wallet {at}\"")).collect::<Vec<_>>().join("\n");
+        model.set("inputs summary", Var::Str(title));
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), None, "no row of the page is on the screen");
+        model.act(&confirm).expect("refused");
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
     }
 
     fn vm_of(state: &str) -> (Model, ScreenWidgets) {
@@ -2837,7 +3695,7 @@ mod view_model_tests {
         // message (src/apps/backup.py:26-29), not a MnemonicPrompt: the class is Prompt, the
         // message is on the screen, and the table lists the words of the request
         let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
-        let phrase = model.spec.test_mnemonic.get("phrase").cloned().expect("the spec keeps its test phrase");
+        let phrase = model.spec.test_vector("phrase").expect("the spec keeps its test phrase").to_string();
         let snap = model.host_begin(&format!("bip39: {phrase}")).expect("the words make a key: the prompt opens");
         assert_eq!((snap.template.as_str(), snap.legacy_class.as_str()), ("prompt", "Prompt"));
         assert_eq!((snap.title.as_str(), snap.message.as_str()), ("Load this mnemonic to memory?", "Mnemonic:"));
@@ -3620,47 +4478,249 @@ mod view_model_tests {
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
     }
 
+    /// The forms of the key of the test mnemonic on the screen of Single key, as the legacy
+    /// simulator showed them (#199): the canonical key, its SLIP-132 form, and the origin.
+    fn xpub_forms() -> (String, String, String) {
+        let spec = Spec::load();
+        let shown = &spec.test_mnemonic["xpub screens"]["regtest/m/84h/1h/0h"];
+        let text = |key: &str| shown[key].as_str().expect("the recorded forms").to_string();
+        (text("canonical"), text("slip132"), text("origin"))
+    }
+
+    /// The screen of a master public key of Single key, as the legacy opens it
+    /// (src/apps/xpubs/screens.py:8-54): the title, under the code the caption that is also
+    /// the code (the origin before the key in its SLIP-132 form), the two captions of the
+    /// switches, both switches on, and the three buttons.
     #[test]
     fn xpub_screen_qr_switches_and_captions() {
-        let spec = Spec::load();
-        let xpub = spec.test_mnemonic["xpub_m44h1h0h"].clone();
-        let vars = BTreeMap::from([
-            ("network".to_string(), Var::Str("regtest".into())),
-            ("derivation".to_string(), Var::Str("m/84h/{{coin}}h/{{account}}h".into())),
-        ]);
-        let mut model = Model::new(spec, "xpub.show", vars);
+        let (_canonical, slip132, origin) = xpub_forms();
+        let vars = BTreeMap::from([("network".to_string(), Var::Str("regtest".into()))]);
+        let mut model = Model::new(Spec::load(), "xpubs.menu", vars);
+        let shown = model.act(&Action::Click("Single key".into())).expect("Single key");
+        assert_eq!(shown.state, "xpub.show");
+        assert_eq!(shown.message, format!("{origin}{slip132}"));
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.template, "xpub");
-        // title, the xpub text under the code with its origin, then the two captions of the
-        // switches (left aligned in their boxes, the body font)
+        // title, the caption under the code, then the two captions of the switches (left
+        // aligned in their boxes, the body font)
         let texts: Vec<(i64, i64, i64, i64, bool, &str)> = vm.labels.iter().map(|l| (l.x, l.y, l.w, l.h, l.center, l.text.as_str())).collect();
-        let origin_text = format!("[73c5da0a/84h/1h/0h]{xpub}");
+        let caption = format!("{origin}{slip132}");
         assert_eq!(texts.len(), 4);
         assert_eq!(texts[0], (20, 20, 440, 31, true, "Your master public key"));
-        assert_eq!(texts[1], (20, 420, 440, 48, true, origin_text.as_str()));
-        // the xpub has no space to break at: it wraps anywhere, like lv.label breaks a word longer than its line
+        assert_eq!(texts[1], (20, 420, 440, 48, true, caption.as_str()));
+        // the caption has no space to break at: it wraps anywhere, like lv.label breaks a word longer than its line
         assert_eq!((vm.labels[1].wrap, vm.labels[1].char_wrap), (true, true));
         // the captions run from their box up to their switch (370), so the 22 px text is not elided
         assert_eq!(&texts[2..], &[(40, 500, 330, 24, false, "Show derivation path"), (40, 560, 330, 24, false, "Use SLIP-132")]);
-        // two switches in their spec boxes, both on as their rows say, no tap: the flow tables
-        // have no toggle row for this screen
+        // two switches in their spec boxes, both on as the legacy opens the screen, and a tap on
+        // each sends its caption
         let switches: Vec<(i64, i64, i64, i64, bool, &str)> = vm.switches.iter().map(|s| (s.x, s.y, s.w, s.h, s.on, s.action.as_str())).collect();
-        assert_eq!(switches, [(370, 497, 60, 30, true, ""), (370, 557, 60, 30, true, "")]);
-        // one code of the xpub in the 320 px box the legacy passes (qr_width=320): 111 bytes need
-        // version 7 (45 modules), with the quiet zone 53 modules of 6 px = 318 px, centred
+        assert_eq!(switches, [(370, 497, 60, 30, true, "Show derivation path"), (370, 557, 60, 30, true, "Use SLIP-132")]);
+        // one code of the caption in the 320 px box the legacy passes (qr_width=320): 131 bytes
+        // need version 8 (49 modules), with the quiet zone 57 modules of 5 px = 285 px, centred
         assert_eq!(vm.qrs.len(), 1);
         let qr = &vm.qrs[0];
         assert_eq!((qr.x, qr.y, qr.w, qr.h), (80, 80, 320, 320));
-        assert_eq!(qr.text, xpub);
-        assert_eq!((qr.n, qr.modules.len(), qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (45, 2025, 6, 4, 81, 81, 318));
+        assert_eq!(qr.text, caption);
+        assert_eq!(qr.payload, caption.as_bytes());
+        assert_eq!((qr.n, qr.modules.len(), qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (49, 2401, 5, 4, 97, 97, 285));
         // the three buttons of the state fill the three button boxes of the template
         let buttons: Vec<(i64, i64, i64, i64, &str)> = vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect();
         assert_eq!(buttons, [(20, 610, 210, 70, "Save to SD"), (250, 610, 210, 70, "Create wallet"), (20, 700, 440, 70, "Close")]);
-        // the origin follows the derivation the user chose; the code stays the key's xpub
-        model.vars.insert("derivation".to_string(), Var::Str("m/48h/1h/0h/2h".into()));
+        // the origin and the form follow the derivation the user chose: Show more keys > Single
+        // Nested Segwit is m/49h/1h/0h, where the legacy showed the key in the form of a nested
+        // account (the recorded answers hold what the spec records for that derivation too)
+        let (nested, _) = xpub_at("Show more keys", "Single Nested Segwit\nm/49h/1h/0h");
+        assert_eq!(nested.snapshot().message, "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY");
+    }
+
+    /// The rows of the flows that open the screen of a master public key with the forms of a key
+    /// hold the same three forms as the test mnemonic of the spec (`test_mnemonic["xpub screens"]`),
+    /// which the recorded answers read: the same legacy text in two places, held equal here.
+    #[test]
+    fn the_forms_of_the_key_of_the_stories_are_the_same_in_the_flows_and_in_the_test_mnemonic() {
+        let spec = Spec::load();
+        let screens = spec.test_mnemonic["xpub screens"].as_object().expect("the xpub screens of the test mnemonic");
+        let mut held = BTreeMap::new();
+        for t in spec.transitions.iter().filter(|t| t.to.as_deref() == Some("xpub.show")) {
+            let text = |key: &str| t.set.iter().find(|op| op["op"] == "set" && op["key"] == key).and_then(|op| op["value"].as_str()).unwrap_or_default().to_string();
+            let origin = text("xpub.origin");
+            if origin.is_empty() {
+                continue;
+            }
+            held.insert(origin, (text("xpub.canonical"), text("xpub.slip132")));
+        }
+        assert_eq!(held.len(), screens.len() - 1, "every derivation of the test mnemonic has its row: {held:?}");
+        for (where_, forms) in screens.iter().filter(|(where_, _)| !where_.starts_with('$')) {
+            let text = |key: &str| forms[key].as_str().expect("a text").to_string();
+            assert_eq!(held.get(&text("origin")), Some(&(text("canonical"), text("slip132"))), "{where_}");
+        }
+    }
+
+    /// The model on the screen of a master public key, reached through the menu.
+    fn xpub_at(entry: &str, key: &str) -> (Model, ScreenWidgets) {
+        let vars = BTreeMap::from([("network".to_string(), Var::Str("regtest".into()))]);
+        let mut model = Model::new(Spec::load(), "xpubs.menu", vars);
+        if entry == "Show more keys" {
+            model.act(&Action::Click(entry.into())).expect("Show more keys");
+        }
+        model.act(&Action::Click(key.into())).expect("the key");
+        assert_eq!(model.state, "xpub.show");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
-        assert_eq!(vm.qrs[0].text, xpub);
+        (model, vm)
+    }
+
+    /// The four positions of the two switches of the screen of a master public key, as the
+    /// legacy's simulator showed them (#199, a finger on each switch; `toggle_event`,
+    /// src/apps/xpubs/screens.py:66-73): the caption and the code say the same thing at each,
+    /// the screen stays, and each switch stands where its caption's last tap put it.
+    #[test]
+    fn xpub_screen_four_positions_of_the_switches() {
+        let (canonical, slip132, origin) = xpub_forms();
+        let (mut model, vm) = xpub_at("", "Single key");
+        // (what the caption says, what the code holds, where the switches stand)
+        let shown = |model: &Model| {
+            let snap = model.snapshot();
+            let vm = snapshot_widgets(&model.spec, model, &snap);
+            assert_eq!(model.state, "xpub.show", "the screen stays");
+            assert_eq!(snap.message, vm.qrs[0].text, "the caption and the code say the same thing");
+            let switches: Vec<(bool, String)> = vm.switches.iter().map(|s| (s.on, s.action.clone())).collect();
+            (snap.message, vm.qrs[0].payload.clone(), switches)
+        };
+        let both = || vec![(true, "Show derivation path".to_string()), (true, "Use SLIP-132".to_string())];
+        let path_only = || vec![(true, "Show derivation path".to_string()), (false, "Use SLIP-132".to_string())];
+        let slip_only = || vec![(false, "Show derivation path".to_string()), (true, "Use SLIP-132".to_string())];
+        // both on, as the legacy opens the screen
+        let (text, payload, switches) = shown(&model);
+        assert_eq!((text.as_str(), payload, switches), (format!("{origin}{slip132}").as_str(), format!("{origin}{slip132}").into_bytes(), both()));
+        // "Use SLIP-132" off: the canonical key under the origin
+        model.act(&Action::Click("Use SLIP-132".into())).expect("the switch of SLIP-132");
+        let (text, payload, switches) = shown(&model);
+        assert_eq!((text.as_str(), payload, switches), (format!("{origin}{canonical}").as_str(), format!("{origin}{canonical}").into_bytes(), path_only()));
+        // "Show derivation path" off too: the canonical key alone
+        model.act(&Action::Click("Show derivation path".into())).expect("the switch of the path");
+        let (text, payload, switches) = shown(&model);
+        let none = || vec![(false, "Show derivation path".to_string()), (false, "Use SLIP-132".to_string())];
+        assert_eq!((text.as_str(), payload, switches), (canonical.as_str(), canonical.clone().into_bytes(), none()));
+        // "Use SLIP-132" on again: the key in its SLIP-132 form alone
+        model.act(&Action::Click("Use SLIP-132".into())).expect("the switch of SLIP-132");
+        let (text, payload, switches) = shown(&model);
+        assert_eq!((text.as_str(), payload, switches), (slip132.as_str(), slip132.clone().into_bytes(), slip_only()));
+        // "Show derivation path" on again: the screen is as it opened
+        model.act(&Action::Click("Show derivation path".into())).expect("the switch of the path");
+        assert_eq!(shown(&model).0, format!("{origin}{slip132}"));
+        assert_eq!(vm.qrs[0].modules, snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs[0].modules, "the code of the first position, module for module");
+        // nothing of the switches is kept for the next visit: the screen opens with both on
+        model.act(&Action::Click("Use SLIP-132".into())).expect("the switch of SLIP-132");
+        model.act(&Action::Click("Close".into())).expect("Close");
+        model.act(&Action::Click("Single key".into())).expect("Single key, again");
+        assert_eq!(model.snapshot().message, format!("{origin}{slip132}"));
+    }
+
+    /// Where the path has no SLIP-132 form the screen has no switch for it, as the legacy's
+    /// (`if slip132 is not None`, src/apps/xpubs/screens.py:38-44): on Single Taproot only the
+    /// switch of the path is drawn, and a click on "Use SLIP-132" is refused.
+    #[test]
+    fn xpub_screen_without_a_slip132_form_has_no_switch_for_it() {
+        let (mut model, vm) = xpub_at("Show more keys", "Single Taproot\nm/86h/1h/0h");
+        let switches: Vec<(bool, &str)> = vm.switches.iter().map(|s| (s.on, s.action.as_str())).collect();
+        assert_eq!(switches, [(true, "Show derivation path")]);
+        let texts: Vec<&str> = vm.labels.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(texts, ["Your master public key", "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX", "Show derivation path"]);
+        let line = "no transition for \"click\" in state \"xpub.show\"";
+        assert_eq!(model.act(&Action::Click("Use SLIP-132".into())), Err(line.into()));
+        // the switch of the path turns all the same: the key alone
+        let shown = model.act(&Action::Click("Show derivation path".into())).expect("the switch of the path");
+        assert_eq!(shown.message, "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX");
+    }
+
+    /// The code and the caption of the screen of a master public key follow the forms the
+    /// wallet answers, not the recorded ones: another key's forms are shown as they are
+    /// given, and a wallet that refuses the derivation leaves no key.
+    #[test]
+    fn xpub_screen_code_follows_the_key_of_the_model() {
+        struct Forms(Option<ShownXpub>);
+        impl Crypto for Forms {
+            fn answer(&self, _command: &str, _args: &str, _network: &str) -> Result<String, String> {
+                Ok(String::new())
+            }
+            fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
+                Ok(String::new())
+            }
+            fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
+                Err("refused".into())
+            }
+            fn wallet_address(&self, _wallet: &str, _index: u32, _branch: u32, _network: &str) -> Result<Option<ShownAddress>, String> {
+                Ok(None)
+            }
+            fn show_address(&self, _command: &str, _args: &str, _network: &str) -> Result<Option<ShownAddress>, String> {
+                Ok(None)
+            }
+            fn slip77(&self) -> Result<String, String> {
+                Err("refused".into())
+            }
+            fn check_wallet(&self, _name: &str, _descriptor: &str) -> Result<bool, String> {
+                Ok(false)
+            }
+            fn add_wallet(&mut self, _name: &str, _descriptor: &str) -> Result<(), String> {
+                Ok(())
+            }
+            fn rename_wallet(&mut self, _from: &str, _to: &str) {}
+            fn remove_wallet(&mut self, _name: &str) {}
+            fn generate(&mut self, _words: usize) -> Result<String, String> {
+                Ok(String::new())
+            }
+            fn phrase(&self) -> Result<String, String> {
+                Ok(String::new())
+            }
+            fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
+                Ok(())
+            }
+            fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+                Ok(false)
+            }
+            fn mnemonic_is_valid(&self, _words: &str) -> bool {
+                true
+            }
+            fn load_kept(&mut self, _from: &str) -> Result<(), String> {
+                Ok(())
+            }
+            fn unload(&mut self) {}
+            fn lock(&mut self) {}
+            fn unlock(&mut self) {}
+            fn is_locked(&self) -> bool {
+                false
+            }
+            fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
+                Ok(Review::default())
+            }
+            fn sign(&mut self, _sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
+                Ok(String::new())
+            }
+            fn cancel(&mut self) {}
+            fn xpub_export(&self, _derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
+                self.0.clone().map(Some).ok_or_else(|| "error: Unknown error".into())
+            }
+        }
+        let other = "tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z";
+        let vars = BTreeMap::from([("network".to_string(), Var::Str("regtest".into()))]);
+        // a wallet that answered the forms of another key: the code is the key in its SLIP-132
+        // form under the origin the wallet gave
+        let forms = ShownXpub { canonical: other.into(), slip132: String::new(), origin: "[deadbeef/84h/1h/0h]".into() };
+        let mut model = Model::with_crypto(Spec::load(), "xpubs.menu", vars.clone(), Box::new(SystemClock), Box::new(Forms(Some(forms))));
+        model.act(&Action::Click("Single key".into())).expect("the key");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.qrs.len(), 1);
+        assert_eq!(vm.qrs[0].text, format!("[deadbeef/84h/1h/0h]{other}"));
+        assert_eq!(vm.labels[1].text, format!("[deadbeef/84h/1h/0h]{other}"));
+        // a wallet that refuses the derivation: no code, and the caption without a key
+        let mut model = Model::with_crypto(Spec::load(), "xpubs.menu", vars, Box::new(SystemClock), Box::new(Forms(None)));
+        model.act(&Action::Click("Single key".into())).expect("the key");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.qrs.is_empty());
+        // the title, and the caption of the switch of the path alone: no form, no switch of SLIP-132
+        let texts: Vec<&str> = vm.labels.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(texts, ["Your master public key", "Show derivation path"]);
     }
 
     /// The mnemonic table of the backup prompt lists the words of the request, in their
@@ -3668,7 +4728,7 @@ mod view_model_tests {
     #[test]
     fn backup_prompt_lists_the_words_of_the_request() {
         let spec = Spec::load();
-        let words = spec.test_mnemonic["phrase"].clone();
+        let words = spec.test_vector("phrase").expect("the spec keeps its phrase").to_string();
         let vars = BTreeMap::from([
             ("network".to_string(), Var::Str("regtest".into())),
             ("mnemonic".to_string(), Var::Str(words.clone())),
@@ -3685,54 +4745,31 @@ mod view_model_tests {
         assert_eq!(listed, wanted);
     }
 
-    /// The code of the xpub screen and its caption are what the model holds for the
-    /// wallet's answer (`show_xpub`), where the layout reads them: the code is another
-    /// key's xpub, not the recorded one, and a refused derivation leaves no code.
-    #[test]
-    fn xpub_screen_code_follows_the_key_of_the_model() {
-        let spec = Spec::load();
-        // what `show_xpub` holds for a wallet that answered the key at this derivation,
-        // with the fingerprint of the device
-        let other = "tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z";
-        let vars = BTreeMap::from([
-            ("network".to_string(), Var::Str("regtest".into())),
-            ("derivation".to_string(), Var::Str("m/84h/1h/0h".into())),
-            ("xpub_m44h1h0h".to_string(), Var::Str(other.into())),
-            ("fingerprint".to_string(), Var::Str("deadbeef".into())),
-        ]);
-        let mut model = Model::new(spec, "xpub.show", vars);
-        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        assert_eq!(vm.qrs.len(), 1);
-        assert_eq!(vm.qrs[0].text, other);
-        assert_eq!(vm.labels[1].text, format!("[deadbeef/84h/1h/0h]{other}"));
-        // a wallet that refused the derivation: no code, and the caption without one
-        model.vars.insert("xpub_m44h1h0h".to_string(), Var::Str(String::new()));
-        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        assert!(vm.qrs.is_empty());
-        assert_eq!(vm.labels[1].text, "[deadbeef/84h/1h/0h]");
-    }
-
     #[test]
     fn wallet_address_qr_code() {
-        let (_, vm) = vm_of("wallet.address");
+        let (mut model, _) = vm_of("wallet.address");
+        // the placeholder of an address nothing holds is no payload: no code is drawn of it
+        assert!(snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs.is_empty());
+        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.template, "wallet_address");
         // one code in the box of the qr row (src/apps/wallets/screens.py:22 qr_width=350):
         // the payload of the row, in the white card of the legacy QRCode component with dark modules
         assert_eq!(vm.qrs.len(), 1);
         let qr = &vm.qrs[0];
         assert_eq!((qr.x, qr.y, qr.w, qr.h), (65, 113, 350, 350));
-        assert!(qr.text.starts_with("bitcoin:"), "{}", qr.text);
+        assert_eq!(qr.text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_eq!(qr.payload, qr.text.as_bytes());
         assert_eq!((qr.card.as_str(), qr.module.as_str(), qr.radius), ("#FFFFFF", "#000000", 10));
-        // 20 bytes fit version 2 (25 modules); with the quiet zone of 4 that is 33 modules of
-        // 10 px = 330 px, centred in the 350 px box
-        assert_eq!((qr.n, qr.modules.len()), (25, 625));
-        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (10, 4, 75, 123, 330));
-        // the code changes with the payload: the next address is another code in the same box
-        let (mut model, _) = vm_of("wallet.address");
-        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
-        model.act(&Action::Click("\u{F054}".into())).expect("next row of wallet.address");
+        // 51 bytes fit version 4 (33 modules); with the quiet zone of 4 that is 41 modules of
+        // 8 px = 328 px, centred in the 350 px box
+        assert_eq!((qr.n, qr.modules.len()), (33, 1089));
+        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (8, 4, 76, 124, 328));
+        // the code changes with the payload: another address is another code in the same box
+        let mut model = model;
+        model.vars.insert("address".into(), Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()));
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk");
         assert_ne!(vm.qrs[0].modules, qr.modules);
         assert_eq!((vm.qrs[0].x, vm.qrs[0].y, vm.qrs[0].w, vm.qrs[0].h), (65, 113, 350, 350));
     }
@@ -3742,7 +4779,7 @@ mod view_model_tests {
         // the finder patterns with their separators, and the timing pattern, on every code
         // (the 132-byte mnemonic needs version 8, the version information included)
         for (text, n) in [("a", 21), ("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", 41)] {
-            let code = qr::encode(text);
+            let code = qr::encode(text.as_bytes());
             assert_eq!(code.len(), n);
             let at = |x: usize, y: usize| code[y][x];
             for (fx, fy) in [(0usize, 0usize), (n - 7, 0), (0, n - 7)] {
@@ -3761,7 +4798,7 @@ mod view_model_tests {
         }
         // format information of level M with mask 0 = 101010000010010 (ISO/IEC 18004 Annex C),
         // most significant bit next to the top-left finder
-        let code = qr::encode("a");
+        let code = qr::encode(b"a");
         let mut bits = 0usize;
         for k in (0..15).rev() {
             let b = match k {
@@ -3777,7 +4814,7 @@ mod view_model_tests {
         // the dark module and the quiet zone are not part of the code: 25 modules for version 2
         assert!(code[21 - 8][8]);
         // version 1-M of "a" as a whole: the code the zbarimg decoder reads "a" from
-        let shown: Vec<String> = qr::encode("a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+        let shown: Vec<String> = qr::encode(b"a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
         assert_eq!(shown.join("\n"), concat!(
             "#######.....#.#######\n",
             "#.....#.###.#.#.....#\n",
@@ -3802,7 +4839,262 @@ mod view_model_tests {
             "#######.##..#.#.#.###\n",
         ).trim_end());
         // a payload beyond version 10 gives no code
-        assert!(qr::encode(&"a".repeat(214)).is_empty());
-        assert_eq!(qr::encode(&"a".repeat(213)).len(), 57);
+        assert!(qr::encode("a".repeat(214).as_bytes()).is_empty());
+        assert_eq!(qr::encode("a".repeat(213).as_bytes()).len(), 57);
+    }
+
+    /// What the user confirmed has to be the review, shown: where a page of the review is on
+    /// the screen as anything but a list, the confirmation names nothing, and nothing is
+    /// signed (`Model::confirmation_given` says so of a page that is not there, as of a page
+    /// that is another one).
+    #[test]
+    fn nothing_is_signed_where_a_page_of_the_review_is_not_a_list() {
+        let confirm = Action::Click("Confirm".into());
+        for (page, what) in [("page lines", Var::Str(String::new())), ("page lines", Var::Bool(false)), ("page2 lines", Var::Bool(false)), ("page2 lines", Var::Int(7))] {
+            let (mut model, asked) = over("sign psbt-a");
+            model.set(page, what.clone());
+            assert_eq!(model.confirmation_given("tx.confirm", &confirm), None, "{page} = {what:?}: no page of the review is on the screen");
+            model.act(&confirm).expect("refused");
+            assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()), "{page} = {what:?}");
+            assert!(asked.lock().unwrap().is_empty(), "{page} = {what:?}: the wallet is asked for nothing");
+        }
+    }
+
+    /// Over USB the signature comes back with the PSBT itself: the alert that says the
+    /// transaction is signed does not stay up, and the screen the request opened over is back.
+    #[test]
+    fn a_signature_asked_over_usb_leaves_no_alert_on_the_screen() {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.host("sign psbt-a", Some("Confirm")).expect("signed");
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")], "the wallet is asked with the digest the review gave");
+        assert_eq!(model.host_result.as_deref(), Some("signed"));
+        assert_eq!(model.state, "menu.main", "no alert of the signature stays up");
+        assert!(!model.in_host_request);
+    }
+
+    /// A signature the user backs out of over USB leaves the device as it was, and the screen
+    /// under the request is shown once: nothing is popped a second time.
+    #[test]
+    fn a_signature_backed_out_of_over_usb_shows_the_screen_under_it_once() {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.host("sign psbt-a", Some("Cancel")).expect("cancelled");
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+        assert_eq!(model.state, "menu.main");
+        assert_eq!(model.trace.iter().map(|s| s.state.clone()).collect::<Vec<_>>(), ["menu.main", "tx.confirm", "menu.main"]);
+    }
+
+    /// The label of the device is not touched by a request the user backs out of, a
+    /// transaction's included; the label the user backs out of is not the label, and the one
+    /// confirmed is.
+    #[test]
+    fn a_request_backed_out_of_leaves_the_label_of_the_device_alone() {
+        let (wallet, _) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.set("label", Var::Str("Specter of the test".into()));
+        model.host("sign psbt-a", Some("Cancel")).expect("cancelled");
+        assert_eq!(model.str_var("label"), "Specter of the test", "a signature backed out of touches no label");
+        model.host("setlabel New", Some("Cancel")).expect("cancelled");
+        assert_eq!((model.str_var("label").as_str(), model.host_result.as_deref()), ("Specter of the test", Some("error: User cancelled")));
+        model.host("setlabel Newer", Some("Confirm")).expect("confirmed");
+        assert_eq!((model.str_var("label").as_str(), model.host_result.as_deref()), ("Newer", Some("Newer")));
+    }
+
+    /// Two values of one kind compare as the operators of that kind say, and another operator
+    /// says no; null against null is equal and nothing else; two values of two kinds are
+    /// never equal.
+    #[test]
+    fn a_comparison_of_two_values_of_a_kind_compares_and_no_other_operator_holds() {
+        use Val::*;
+        for (a, b, op, holds) in [
+            (Int(3), Int(3), "==", true),
+            (Int(3), Int(4), "==", false),
+            (Int(3), Int(4), "!=", true),
+            (Int(3), Int(3), "!=", false),
+            (Int(3), Int(3), ">=", true),
+            (Int(3), Int(4), ">=", false),
+            (Int(4), Int(3), ">", true),
+            (Int(3), Int(4), "<", true),
+            (Int(3), Int(3), "<=", true),
+            (Int(4), Int(3), "<=", false),
+            (Int(3), Int(4), "<>", false),
+            (Int(3), Int(3), "like", false),
+            (Str("a".into()), Str("a".into()), "==", true),
+            (Str("a".into()), Str("b".into()), "!=", true),
+            (Str("a".into()), Str("b".into()), "<", false),
+            (Bool(true), Bool(true), "==", true),
+            (Bool(true), Bool(false), "!=", true),
+            (Bool(true), Bool(true), "!=", false),
+            (Bool(false), Bool(false), "==", true),
+            (Bool(true), Bool(false), ">", false),
+            (Null, Null, "==", true),
+            (Null, Null, "!=", false),
+            (Null, Int(1), "==", false),
+            (Null, Int(1), "!=", true),
+            (Null, Str("".into()), "==", false),
+            (Int(1), Null, "!=", true),
+            (Int(1), Str("1".into()), "==", false),
+            (Int(1), Str("1".into()), "!=", true),
+            (Int(1), Str("1".into()), "<", false),
+        ] {
+            assert_eq!(a.cmp(&b, op), holds, "{a:?} {op} {b:?}");
+        }
+    }
+
+    /// A guard that is neither a list nor `false` holds: what says nothing keeps no row.
+    #[test]
+    fn a_guard_that_is_no_expression_holds() {
+        for said in [J::Null, J::from("page lines"), J::from(3), J::Array(Vec::new())] {
+            assert!(eval(&said, &BTreeMap::new(), &BTreeMap::new()), "{said}");
+        }
+        assert!(!eval(&J::from(false), &BTreeMap::new(), &BTreeMap::new()));
+    }
+
+    /// Whole codes, as the zbarimg decoder reads each payload back from it: version 2 (25
+    /// modules: the alignment pattern and the remainder modules), version 7 (45: the version
+    /// information), version 10 (57: a character count of 16 bits). The encoder writes a code
+    /// one way (byte mode, level M, mask 0), so the code of a payload is one.
+    #[test]
+    fn qr_encoder_draws_whole_codes_of_versions_2_7_and_10() {
+        for (payload, code) in [
+            ("bitcoin:bcrt1qtest0000000", concat!(
+            "#######.....#..#..#######\n",
+            "#.....#.###.#####.#.....#\n",
+            "#.###.#...##..###.#.###.#\n",
+            "#.###.#..##.#..##.#.###.#\n",
+            "#.###.#.#.#....#..#.###.#\n",
+            "#.....#.....##.##.#.....#\n",
+            "#######.#.#.#.#.#.#######\n",
+            "...........###.##........\n",
+            "#.#.#.#...#..##.#...#..#.\n",
+            ".#..##....#####.###.....#\n",
+            "#.###.#....##.#.#.#...###\n",
+            "#..#...#.#..##.##.##.....\n",
+            ".##.###...#####..##......\n",
+            ".#.###.#.######.#.#..#.##\n",
+            "#..##.#.#..##.#...#..#.##\n",
+            ".####..####.##.#.####..##\n",
+            "#...###...#####.#####...#\n",
+            "........##.#.##.#...#.###\n",
+            "#######...#.#.###.#.##.##\n",
+            "#.....#..#.#.#..#...#....\n",
+            "#.###.#.##...##.#####....\n",
+            "#.###.#......##.....###..\n",
+            "#.###.#.#.#.#.#.##..###.#\n",
+            "#.....#..###.#..#..##..#.\n",
+            "#######.#....##.#.##...##\n"
+        ).trim_end()),
+            ("xpub6HtL5VpeGJWqVRwUj7SywJR8uHf88D7LwyqJqebfo9u2xuC5RFGXN6QrSBXUYEJpMgQhJAehnhQzQVqcbLKdggggggggggggggggggggggg", concat!(
+            "#######..##.....##.#####.######..#..#.#######\n",
+            "#.....#.#.#####.#.....#....#...##..#..#.....#\n",
+            "#.###.#..#.##.#.##..######..##.....#..#.###.#\n",
+            "#.###.#.....#...#...#..####...#....##.#.###.#\n",
+            "#.###.#.##.#.###...#######.##.##.####.#.###.#\n",
+            "#.....#....##.#..#.##...##....#..#....#.....#\n",
+            "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######\n",
+            "............##..#..##...#....####............\n",
+            "#.#.#.#.....#...#.#.#########.#######...#..#.\n",
+            ".#.....#####.#..#..##.##....#..........####.#\n",
+            ".##.#.#..#.###.####.#.##...##..#####..###.###\n",
+            "#.......#....####...#..###.#...####...####.#.\n",
+            "#..#..##..#.#....##...##.#..##.##...#.####...\n",
+            "#..###.#.##.####.#..##.#.#..#..##.......#####\n",
+            "..#.###..#.#..#.#.#..#####.##..###.###.##.###\n",
+            ".#.##....#.#.#.####..#.##......#.#.#.###....#\n",
+            ".##...###.....#.####.##.#..###.#####...######\n",
+            ".##.##.##...#.#.#......#...##...#..#.........\n",
+            "..##.##.#..##.########.###...#.##...##.###.##\n",
+            "..###..#.#....###.#....###..#####...#..#...##\n",
+            "..#.#####.#.#..####.##############..#####...#\n",
+            "#.#.#...#..#.....##.#...##.#....#...#...##..#\n",
+            "##.##.#.#......###.##.#.###..#.##..##.#.#.#.#\n",
+            "###.#...##..###..####...###.#.###..##...#..##\n",
+            "..########.....#.#.######..##..##..#######.##\n",
+            "...#.........#.###...#...#.##.......#.#..##.#\n",
+            "...#####.####.#.##..#..#.#..#...##..####..###\n",
+            ".#.....#...##.###....#.....##..###..###.....#\n",
+            "###...##.#.##..##....###.#####.####....#..##.\n",
+            "#.#..#..##..#..#.###.#.#....#..##..###.#...##\n",
+            ".#..####..###..........######...#..#.##..####\n",
+            "###.#...####..#...##..##.#..##.#.##.#.##....#\n",
+            "..##.##.###...#...#.#############.#..##..####\n",
+            "#...##...###..###...####...........#..#....#.\n",
+            "....#.##.#...####...##......#####.######.#.##\n",
+            ".####.......#....#.####...#.#..##..##.#.....#\n",
+            "#..##.#.#.#.#.#..#..#####..#######..#####...#\n",
+            "........#..#..#.....#...#.####..#..##...#..##\n",
+            "#######....##.####.##.#.#.#.##.##...#.#.#####\n",
+            "#.....#....##...#####...#....###.#..#...#..#.\n",
+            "#.###.#.#####..####.######.##.###.#.#####....\n",
+            "#.###.#.....#..##..##.#.#..##..##..###.#...##\n",
+            "#.###.#.#..#.#.#.#.#..#.#######....##.###.###\n",
+            "#.....#....###.##....###.#.##..##...#....#.#.\n",
+            "#######.#...#...#.###..##..###.######.#..#.##\n"
+        ).trim_end()),
+            ("bitcoin:bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", concat!(
+            "#######........##.####.######################.##..#######\n",
+            "#.....#.#.#........#.#....##..##..##..##..##...#..#.....#\n",
+            "#.###.#..########.##.##.#.##..#.#.##..##..##..##..#.###.#\n",
+            "#.###.#...###..##.#.....#.......#..............#..#.###.#\n",
+            "#.###.#.####...###.###.##.#####..#############.#..#.###.#\n",
+            "#.....#...###.#..##.#.#...#...#.#.##..##..##..#...#.....#\n",
+            "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######\n",
+            "...........#......##.###..#...#.##..##..##..##.#.........\n",
+            "#.#.#.#..#.##...#..###.#.####################..#....#..#.\n",
+            ".##.##.##....##..##..#...#...........................#..#\n",
+            ".#.#..#..#...##.#..#..#####.##..##..##..##..#..###..#####\n",
+            ".##.##.....#.####.##...#...#.#..##..##..##..##.#.#..#....\n",
+            "...#######.####....##.####.#.###################.#####..#\n",
+            "###.#..##....###.##....#.#.##........................#.##\n",
+            ".######........#...#.#######.#..##..##..##..##.###..#####\n",
+            ".#.#.#....##.####.##.#.#.#..##..##..##..##..##.#..#.#....\n",
+            "...#..###..####....##..#.#######################.#.###...\n",
+            "##...#.###.....######....#...........................#..#\n",
+            ".#.#..#..#......##..##.####.##..##..##..##..##.##...#####\n",
+            ".#..##.....#.#####....##....##..##..##..##..##.#.#.##....\n",
+            "...#..###..#.##..#.....#.#.####################..#####..#\n",
+            "##.....###..#..###.......#...#......................##..#\n",
+            "...##.####.##...##.###.####.###.##..##..##..##...#..#..##\n",
+            "##..##.##..######.#.#.##....##.#.#..##..##..##.###..#....\n",
+            ".#.#..####..###..#.....#.#.####.################.####...#\n",
+            ".........###...##........#...........................#..#\n",
+            "##.#######.#.##.###.##.##.#####.##..##..##..##.##########\n",
+            "....#...#..###.##.##..##..#...#.##..##..##..##.##...#....\n",
+            ".#..#.#.##..##...##....#..#.#.################..#.#.##..#\n",
+            "....#...#####.#..##.......#...#................##...##..#\n",
+            "....######..#.##.##.#.#########.##..##..##..##.##########\n",
+            "#..#.#..#..#####..##...#.###..#.##..##..##..##..#.##.....\n",
+            "####..##.#..###.###.....#.##..#################...##.#..#\n",
+            "...###...#####.#.##..##.###....................#.....#.#.\n",
+            "...#######..#....##.###..#.####.##..##..##..##...#######.\n",
+            "#..#.#.#..###..##.##..#.#.##..#.##..##..##..##..#.##...#.\n",
+            "####..##....##.#.####.##.#.##.#################...##.#..#\n",
+            "..#.##...####..#.##.##.....#...................#.....#..#\n",
+            "..###.#####.#....###..###..####.##..##..##..##...########\n",
+            "#..#...#.####..#.......#.#.#..#.##..##..##..##..#.##.....\n",
+            "####..##.#####.#.###..##..##..#################....#.#..#\n",
+            "..#.##.....##..#...#.##..##....................#.....##.#\n",
+            ".##########.........#.####.####.##..##..##..##...########\n",
+            "##.##..#....#..#.#.....#.###..#.##..##..##..##...###.....\n",
+            ".####.#.####.#.#.#.#..##..##.#.############.###.#.#..#..#\n",
+            "..#.....#####..#.##..##..##..##............#....#....#..#\n",
+            "#.#..##..###.#...##...####.###..##..##..##.###.#.##.#####\n",
+            "#####...#..#.###.#.#...#.###.#..##..##..##..##..#.#......\n",
+            "......#####.##.##..#..##..###################...######..#\n",
+            "........####.##...#..##..##...#.................#...##..#\n",
+            "#######..####.#.###...#####.#.#.##..##..##..##..#.#.#####\n",
+            "#.....#....##.#..#.#.###.##...#.##..##..##..##.##...#....\n",
+            "#.###.#.###.#.##...#..#########################.######..#\n",
+            "#.###.#..###.#....#..###..#.##..................##..##.#.\n",
+            "#.###.#.##.##...###..#.##.#####.##..##..##..##.########.#\n",
+            "#.....#..#.##...##.#.###........##..##..##..##.........#.\n",
+            "#######.#...#.##.....###.##.##.################.##..##.##\n"
+        ).trim_end()),
+        ] {
+            let shown: Vec<String> = qr::encode(payload.as_bytes()).iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+            assert_eq!(shown.join("\n"), code, "{payload}");
+        }
     }
 }

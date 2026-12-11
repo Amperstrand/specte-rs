@@ -79,14 +79,17 @@ _ON_RELEASE_INNER = {}   # id(on_release wrapper) -> inner callable
 _CB_ARGS = {}            # id(cb_with_args closure) -> (callback, args, kwargs)
 SCREEN_BTNS = {}         # id(screen) -> [{"btn": obj, "text": str, "value": obj, "has_value": bool}]
 SCREEN_LBLS = {}         # id(screen) -> [{"lbl": obj, "text": str, "style": str}]
+_CB_TAIL = []            # (gen, dict, key): callback-wrapper entries, newest per key, see _prune
+_CB_KEEP_GEN = 1         # callback entries survive this many earlier screen generations (see _prune)
 _STATE = {"last_screen": None, "container_owner": {},   # widget -> owning screen (see _resolve_owner)
-          "gen": 0}   # screen generation: widgets registered during the construction of screen N carry gen N
+          "gen": 0,      # screen generation: widgets registered during the construction of screen N carry gen N
+          "prev_instance": {}}   # screen class name -> id of the previous instance that was loaded
 
 
 def _prune(scr):
     """Drop registry entries of DELETED screens that happened to be allocated at
-    the same address as `scr` (MicroPython reuses ids eagerly). Entries of the
-    screen being loaded were registered after the previous load, so they carry
+    the same address as `scr` (MicroPython reuses ids eagerly). Entries of
+    the screen being loaded were registered after the previous load, so they carry
     the current generation; anything older is stale."""
     for reg in (SCREEN_BTNS, SCREEN_LBLS):
         bucket = reg.get(id(scr))
@@ -96,6 +99,31 @@ def _prune(scr):
             fresh = [e for e in bucket if e.get("scr") is scr]
             if len(fresh) != len(bucket):
                 reg[id(scr)] = fresh
+    # The registries hold strong references (to the screen, its buttons and its
+    # callbacks). Without a bound a long session leaks every screen it visited
+    # and the MicroPython heap is full after a few memory-hungry screens (an
+    # XPubScreen with its QR data costs ~40 KB per visit; the simulator died in
+    # the 6th cycle of  Master public keys > Single key > Close > Back).
+    # 1. callback wrapper entries are read exactly once, in _register() at button
+    #    registration, which happens in the same screen generation as the wrapper's
+    #    creation (a screen builds all its buttons before it is loaded). Entries from
+    #    earlier generations than the previous one are dead.
+    newest = {}
+    for g, dct, key in _CB_TAIL:
+        newest[(id(dct), key)] = (g, dct, key)
+    _CB_TAIL[:] = [e for e in newest.values() if e[0] >= _STATE["gen"] - _CB_KEEP_GEN]
+    for g, dct, key in newest.values():
+        if g < _STATE["gen"] - _CB_KEEP_GEN:
+            dct.pop(key, None)
+    # 2. when a NEW instance of a screen class is loaded, the previous instance
+    #    of that class is gone from the navigation; its widget bucket goes with it.
+    #    (Screens that are shown again re-register their buttons, as the menus do.)
+    cls = type(scr).__name__
+    prev = _STATE["prev_instance"].get(cls)
+    if prev is not None and prev != id(scr):
+        for reg in (SCREEN_BTNS, SCREEN_LBLS):
+            reg.pop(prev, None)
+    _STATE["prev_instance"][cls] = id(scr)
 
 
 def _instrument():
@@ -111,11 +139,13 @@ def _instrument():
     def on_release(func):
         w = orig_on_release(func)
         _ON_RELEASE_INNER[id(w)] = func
+        _CB_TAIL.append((_STATE["gen"], _ON_RELEASE_INNER, id(w)))
         return w
 
     def cb_with_args(callback, *args, **kwargs):
         cb = orig_cb_with_args(callback, *args, **kwargs)
         _CB_ARGS[id(cb)] = (callback, args, kwargs)
+        _CB_TAIL.append((_STATE["gen"], _CB_ARGS, id(cb)))
         return cb
 
     def _resolve_owner(scr):

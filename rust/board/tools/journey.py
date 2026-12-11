@@ -30,14 +30,26 @@ takes the device's word for itself:
   with, and to the code on its panel;
 - a derivation typed on the keypad of "Enter custom derivation" has to give the key of that
   path, as derived here and as the console says it;
+- the code of a master public key says what the legacy's says (#199): the origin before the
+  key, in its SLIP-132 form where the path has one (`xpub_shown`), on every derivation;
 - a phrase of 24 words, and a passphrase, are derived here with BIP-39's own salt;
 - a tool never taps what is not on the screen: a click that names a button the screen does
   not show ends the journey, where the device would take it as another button.
 
 Four journeys began as probes of defects. Each can be run alone after a recovered key
-(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`); in a
+(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`), and so
+can the export of the account's key, that judges the form of its code (`--probe export`); in a
 run they are journeys like the others, and one that fails on a defect the port still has is
 said as `KNOWN FAIL` with the checks that fail, and does not count against the exit code.
+
+A thirteenth journey runs with `--card`, on the loopback alone: "what the card holds". A raw
+FAT image is put in the slot of the device, one save of each kind is driven (the descriptor of
+a wallet, one key, every key of an account in both formats, a mnemonic and a WIF of BIP-85, the
+mnemonic in plaintext), and the image is read back here with the DOS tools of the host
+(`sdcard.py`), never with the code of the port, and held against what the legacy writes
+(`legacy_files.py`: the functions of the legacy under CPython). **On a board this journey
+needs the backend of the card, the driver of the slot, which is not built**: a board reports
+no card, and the journey is not run there.
 
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
@@ -84,6 +96,9 @@ sys.path.insert(0, str(HERE))
 from console import ANSWER_OF, LoopbackPort, SerialPort, event_of, wait_for_boot  # noqa: E402
 from fb import decode as decode_frame, framebuffer, to_image  # noqa: E402
 from firmware import image_identity  # noqa: E402
+import card_drives  # noqa: E402
+import legacy_files  # noqa: E402
+import sdcard  # noqa: E402
 
 # The public test vector of BIP-84: the words, and what its account is on testnet, m/84h/1h/0h.
 TEST_WORDS = " ".join(["abandon"] * 11 + ["about"])
@@ -187,6 +202,40 @@ def xpub_of(text: str) -> tuple[bytes, int, bytes]:
     if len(text) != 111 or raw[45] not in (2, 3):
         raise JourneyError("not a master public key: " + text[:20])
     return raw[45:78], raw[4], raw[13:45]
+
+
+# The version bytes of the SLIP-132 forms of an account's master public key on testnet, as
+# the legacy's embit picks them from the path (`bip32.detect_version`: `zpub` for 84, `ypub`
+# for 49, `Zpub` and `Ypub` for 48 with 2 and with 1): `vpub`, `upub`, `Vpub` and `Upub`.
+SLIP132_TESTNET = {84: 0x045F1CF6, 49: 0x044A5262, (48, 2): 0x02575483, (48, 1): 0x024289EF}
+
+
+def slip132_version(path: tuple[int, ...]) -> int | None:
+    """The version bytes of the SLIP-132 form of the key of a path on testnet, as the legacy
+    picks them (`detect_version` in embit's `bip32.py`, from the first step of the path, and
+    from the fourth for the two kinds of multisig); `None` where the path has none."""
+    if path[0] in (84, 49):
+        return SLIP132_TESTNET[path[0]]
+    if path[0] == 48 and len(path) >= 4 and path[3] in (1, 2):
+        return SLIP132_TESTNET[(48, path[3])]
+    return None
+
+
+def xpub_shown(fingerprint: str, xpub: str, path: tuple[int, ...]) -> str:
+    """What the legacy shows on the screen of a master public key as the screen opens: the
+    same text as its caption and as its code (`XPubScreen`, src/apps/xpubs/screens.py:19-24,
+    with both switches on). The key is in its SLIP-132 form where the path has one, and the
+    origin goes before it: `[fingerprint/path]`, every step hardened, as `show_xpub` writes it
+    (src/apps/xpubs/xpubs.py:280-296)."""
+    number = 0
+    for char in xpub:
+        number = number * 58 + ALPHABET.index(char)
+    version = slip132_version(path)
+    if version is None:
+        key = xpub
+    else:
+        key = base58(version.to_bytes(4, "big") + number.to_bytes(82, "big")[4:78])
+    return "[%s%s]%s" % (fingerprint, path_text(path)[1:], key)
 
 
 PRIME = 2**256 - 2**32 - 977  # the field of secp256k1
@@ -314,6 +363,16 @@ def self_check() -> None:
     said = (fingerprint_of(WORDS_24), account_of(WORDS_24)[1])
     if said != (FINGERPRINT_24, XPUB_24):
         raise JourneyError(f"the derivation of this file gives {said}, not the reference's for 24 words")
+    # the form of the key the legacy's screen opens with (#199): what its simulator showed for
+    # the words of the vector and for the phrase of 24 words, read from the code on its panel
+    shown = xpub_shown(TEST_FINGERPRINT, TEST_XPUB, ACCOUNT)
+    if shown != "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of the vector is not the legacy's: {shown}")
+    shown = xpub_shown(FINGERPRINT_24, XPUB_24, ACCOUNT)
+    if shown != "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of 24 words is not the legacy's: {shown}")
+    if xpub_shown(TEST_FINGERPRINT, account_of(TEST_WORDS, (86, 1, 0))[1], (86, 1, 0)) != "[73c5da0a/86h/1h/0h]" + account_of(TEST_WORDS, (86, 1, 0))[1]:
+        raise JourneyError("a path without a SLIP-132 form does not show its key as it is")
 
 
 # The words on the panel.
@@ -808,17 +867,18 @@ def export_qr(device: Device, entry: str, name: str) -> tuple[str, Path | None]:
 
 def journey_export(device: Device, words: str) -> dict:
     """The master public key of the account is exported from the panel ("Single key"
-    shows m/84h/1h/0h), as a code. What the code says is derived here from the words, and
-    the device says the same over its console."""
+    shows m/84h/1h/0h), as a code. The code says what the legacy's says (#199): the origin
+    before the key in its SLIP-132 form, as the screen opens with both switches on. That is
+    derived here from the words, and the device says the key itself over its console."""
     record = {"name": "export"}
     began = time.monotonic()
-    _, xpub = account_of(words, ACCOUNT)
+    fingerprint, xpub = account_of(words, ACCOUNT)
     code, picture = export_qr(device, "Single key", "export")
     said = device.host(f"xpub {path_text(ACCOUNT)}")
     record["code"] = code
-    record["picture"] = picture.name
+    record["picture"] = picture.name if picture else None
     record["checks"] = {
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_the_origin_and_the_slip132_form": code == xpub_shown(fingerprint, xpub, ACCOUNT),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -888,11 +948,13 @@ def journey_export_more(device: Device, words: str) -> dict:
     record = {"name": "export-more", "keys": [], "checks": {}}
     began = time.monotonic()
     for entry, path in OTHER_KEYS:
-        _, xpub = account_of(words, path)
+        fingerprint, xpub = account_of(words, path)
         code, picture = export_qr(device, entry, "export" + path_text(path).replace("/", "-"))
         said = device.host(f"xpub {path_text(path)}")
-        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "picture": picture.name})
-        record["checks"][f"{path_text(path)}: the code is the key of that path"] = code == xpub
+        shown = xpub_shown(fingerprint, xpub, path)
+        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "shown": shown, "picture": picture.name})
+        # the code of the legacy: the origin before the key, in its SLIP-132 form where the path has one (#199)
+        record["checks"][f"{path_text(path)}: the code is the key of that path, as the legacy shows it"] = code == shown
         record["checks"][f"{path_text(path)}: the device says the same"] = said == xpub
     record["seconds"] = round(time.monotonic() - began, 3)
     return record
@@ -917,7 +979,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     over its console."""
     record = {"name": "derivation", "checks": {}}
     began = time.monotonic()
-    _, xpub = account_of(words, CUSTOM)
+    fingerprint, xpub = account_of(words, CUSTOM)
     device.command(json.dumps({"cmd": "click", "text": "Master public keys"}))
     screen = device.command(json.dumps({"cmd": "click", "text": "Enter custom derivation"}))
     record["screen"] = screen.get("title")
@@ -935,7 +997,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     record["derived"] = xpub
     record["checks"] = {
         "the_key_of_the_path_is_shown": record["shown"] == "Your master public key",
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_derived_here": code == xpub_shown(fingerprint, xpub, CUSTOM),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -1065,7 +1127,7 @@ def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
         "fingerprint_is_derived_from_the_words": fingerprint == said["fingerprint"],
         "xpub_is_derived_from_the_words": xpub == said["xpub"],
         "the_code_on_the_panel_is_derived_from_the_words": record.get("export", {}).get("checks", {}).get(
-            "the_code_is_derived_here", False
+            "the_code_is_the_origin_and_the_slip132_form", False
         ),
     }
     record["said"] = said
@@ -1130,6 +1192,61 @@ def journey_reset(device: Device) -> dict:
     return record
 
 
+def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
+    """What the card holds. A fresh image goes in the slot and the device starts over with it;
+    one save of each kind is driven; then the card is read back from the host with the DOS
+    tools and held against the files the legacy writes for the same words. Nothing of the
+    reading is the port: a success screen is not taken for a file.
+
+    The journey needs the backend of the card behind the `Storage` seam of the model. On the
+    loopback that is the image of the host (`--sd`); on a board it is the driver of the slot,
+    which is not built, so the journey runs on the loopback alone (`--card`)."""
+    record = {"name": "card", "checks": {}}
+    began = time.monotonic()
+    sdcard.make(image)
+    device.fresh()
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+    card_drives.unlocked(click, device.command, words, screen)
+    said = device.control("!identity")
+    status = device.control("!status")
+    alerts = card_drives.every_save(click, device.command, screen, TEST_FINGERPRINT, words.split()[0])
+    record["alerts"] = {name: [alert.get("title"), alert.get("message")] for name, alert in alerts.items()}
+    try:
+        legacy = legacy_files.Legacy()
+    except (FileNotFoundError, ImportError, OSError) as error:
+        record["error"] = f"the legacy cannot say what it writes: {error}"
+        record["seconds"] = round(time.monotonic() - began, 3)
+        return record
+    wanted = legacy_files.files_of(words)
+    held = {entry.name: entry.size for entry in sdcard.list_(image)}
+    # what the card holds goes with the evidence of the run: the words of the test mnemonic,
+    # as the legacy exports them in plaintext
+    (out / "card").mkdir(exist_ok=True)
+    for name in wanted:
+        (out / "card" / name).write_bytes(sdcard.cat(image, name))
+    record["files"] = sorted(held)
+    record["not_checked"] = {
+        "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says "
+                                              "Mnemonic or Data (src/apps/bip85.py:133, :184)",
+    }
+    record["checks"] = {
+        "the_device_says_a_card_is_there": status.get("sd") is True,
+        "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
+        "the_files_are_the_legacy_s_under_its_names": held == {name: len(content) for name, content in wanted.items()},
+        "the_bytes_are_the_legacy_s": all(sdcard.cat(image, name) == content for name, content in wanted.items()),
+        # the title of every alert is the legacy's, and it names its file. The message of the
+        # two alerts of BIP-85 is not the legacy's: the port prints the alternation of the
+        # spec where the legacy says `Mnemonic` or `Data` (not_checked, below)
+        "every_alert_has_the_title_of_the_legacy_and_names_its_file": all(
+            alert.get("title") in ("Success", "Success!", "Saved!", "Mnemonic is saved!") and name in alert.get("message", "")
+            for name, alert in alerts.items()),
+        "the_volume_is_clean": sdcard.fsck(image)[0] == 0,
+    }
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1151,6 +1268,8 @@ def a_transaction_of_the_device(core: Core | None) -> str | None:
 
 
 PROBES = {
+    # the export of the account's key alone too: it judges the form of the code on the panel (#199)
+    "export": lambda device, core: journey_export(device, TEST_WORDS),
     "session": lambda device, core: journey_session(device, a_transaction_of_the_device(core)),
     "export-more": lambda device, core: journey_export_more(device, TEST_WORDS),
     "derivation": lambda device, core: journey_derivation(device, TEST_WORDS),
@@ -1164,8 +1283,15 @@ def run(args, port) -> dict:
     """The journeys on a console that is open, each judged, all of it written to `args.out`.
     A board whose boot report is still to come (`args.booted`) is read as it boots first.
     The console is closed at the end. Said: the report."""
-    restart = (lambda: LoopbackPort("regtest", more=["--wallet=real"] if args.real else None)) if args.loopback else None
-    device = Device(port, args.out, restart)
+    # the device of the loopback: with the real wallet where `--real` says so, and with the card
+    # of the run where `--card` does
+    def restart() -> LoopbackPort:
+        more = ["--wallet=real"] if args.real else []
+        if args.card:
+            more.append(f"--sd={args.out / 'card.img'}")
+        return LoopbackPort("regtest", more=more)
+
+    device = Device(port, args.out, restart if args.loopback else None)
     core = None
     report = {
         "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1253,6 +1379,19 @@ def run(args, port) -> dict:
         # of them whether it holds. The journeys that need no reset come first, from the menu
         # the recovered key opens; `register` and `session` end where a reset begins
         done(journey_export(device, TEST_WORDS))
+        # the thirteenth, with `--card` alone: it starts the device over with a fresh image
+        if args.card:
+            if not args.loopback:
+                raise JourneyError("the journey of the card runs on the loopback alone: a board has no backend of the card")
+            # it goes on record whatever the card holds: a journey that cannot read it fails
+            record = {"name": "card", "checks": {}}
+            report["journeys"].append(record)
+            try:
+                record.update(journey_card(device, args.out / "card.img", TEST_WORDS, args.out))
+            except Exception as error:
+                record["error"] = f"{type(error).__name__}: {error}"
+                record["where"] = traceback.format_exc().strip().splitlines()[-3]
+            done(record)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)
@@ -1288,6 +1427,8 @@ def main() -> int:
     parser.add_argument("--booted", action="store_true", help="the boot report of the board is still to come")
     parser.add_argument("--image", type=Path, help="the image the board is expected to run")
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
+    parser.add_argument("--card", action="store_true",
+                        help="with --loopback: the journey of the card runs, with an image of a raw FAT volume in the slot")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
     parser.add_argument("--probe", choices=sorted(PROBES), help="run one of the journeys that began as probes after the recovered key, instead of the journeys of a run")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
@@ -1296,13 +1437,21 @@ def main() -> int:
         parser.error("one of --loopback or --port")
     if args.real and not args.loopback:
         parser.error("--real is for --loopback")
+    if args.card and not (args.loopback and args.real):
+        parser.error("--card is for --loopback with --real: the files are made by the wallet")
     try:
         self_check()
     except JourneyError as error:
         print(f"!! {error}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.card:
+        # the card of the run: made here, so that the first device finds one; the journey of
+        # the card makes it fresh again
+        sdcard.make(args.out / "card.img")
     more = ["--wallet=real"] if args.real else None
+    if args.card:
+        more = [*(more or []), f"--sd={args.out / 'card.img'}"]
     port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1
 

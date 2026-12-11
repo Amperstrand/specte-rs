@@ -20,7 +20,9 @@
 //!   harness with the same code for both firmwares.
 //! - `!wipe` is the legacy board's factory reset. This device stores nothing, so there is
 //!   nothing to erase: it answers `wiping` as the legacy board does and starts over, which
-//!   leaves it as fresh as a wipe would.
+//!   leaves it as fresh as a wipe would. Before the reset the session is let go of
+//!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
+//!   keeps its bytes over a reset of the chip.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted.
@@ -32,6 +34,7 @@ use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 
 use crate::frame::{self, Frame};
+use crate::pointer::{Pointer, PointerEvent, Sample, Slide};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
@@ -109,6 +112,15 @@ impl Session {
         self.seq
     }
 
+    /// The device starts over, as it does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+    /// [`Flow::Reset`]): the session is let go of before the chip resets. The memory of a
+    /// board keeps its bytes over a reset of the chip, and a session left alive leaves the
+    /// key it had in it, where a dump of the memory reads it. Letting the session go is
+    /// what wipes the key: the wallet drops it where it is (`tests/no_byte_left.rs`).
+    pub fn start_over(self) {
+        drop(self)
+    }
+
     /// The screen last shown.
     pub fn screen(&self) -> &ScreenWidgets {
         &self.screen
@@ -122,6 +134,61 @@ impl Session {
         } else {
             None
         }
+    }
+
+    /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
+    /// stands below the screen comes up (`rows` above zero), what stands above it comes
+    /// down. The page that is up moves, and never past its last row. `false` where the
+    /// screen has no page or the page is at that end already; otherwise the panel is given
+    /// the screen again.
+    pub fn scroll(&mut self, rows: i64) -> bool {
+        if !self.model.scroll(rows) {
+            return false;
+        }
+        self.fresh = true;
+        self.screen = snapshot_widgets(&self.model.spec, &self.model, &self.model.snapshot());
+        true
+    }
+
+    /// One reading of the touch controller, as the loop of the firmware hands it over. The
+    /// pointer makes an event of it when the finger did something it tells (a finger that
+    /// trembles tells nothing); a slide of the finger scrolls the page that is up, a row of
+    /// the page for a row of its way ([`Slide`]); a tap is the command of the widget it lands
+    /// on, and its lines go to `out`. A finger that slid does not tap. The event is returned
+    /// for the console to say it.
+    pub fn touch(
+        &mut self,
+        pointer: &mut Pointer,
+        slide: &mut Slide,
+        reading: Option<Sample>,
+        out: &mut Vec<String>,
+    ) -> Option<PointerEvent> {
+        let event = pointer.sample(reading)?;
+        let per_row = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
+        let rows = slide.event(event, per_row);
+        if rows != 0 {
+            if !self.scroll(rows) {
+                slide.stopped();
+            }
+        } else if self.page_is_at_an_end(slide.way()) {
+            // a push past an end that is less than a row moves nothing: it is forgotten too,
+            // so that the way back starts at once and not a way and a half later
+            slide.stopped();
+        }
+        if event.tap {
+            self.tap(i64::from(event.x), i64::from(event.y), out);
+        }
+        Some(event)
+    }
+
+    /// Whether the page that is up is at the end the finger pushes towards (`way` above
+    /// zero: up, towards its last row; below zero: down, towards its first). A page that
+    /// has no row outside the screen is at both.
+    fn page_is_at_an_end(&self, way: i64) -> bool {
+        let Some(page) = self.screen.pages.first() else { return false };
+        page.rows.len() <= page.shown
+            || (way > 0 && page.first + page.shown >= page.rows.len())
+            || (way < 0 && page.first == 0)
     }
 
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
@@ -473,6 +540,17 @@ impl Session {
         })
         .to_string()
     }
+}
+
+/// The device starts over, as the firmware does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+/// [`Flow::Reset`]): the session is let go of ([`Session::start_over`]), and then `reset` is
+/// called. The order is the property: the memory of a board keeps its bytes over a reset of
+/// the chip, and a session alive when the chip resets leaves the key it had in it, where a
+/// dump of the memory reads it. The firmware resets through this, so that the order is one
+/// the tests of the host read (`tests/no_byte_left.rs`).
+pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
+    session.start_over();
+    reset()
 }
 
 fn is_digit(key: &str) -> bool {

@@ -1,0 +1,6 @@
+at numeric.bip85_index | snapshot keys of the entry: {'template': 'numeric_input', 'title': 'Enter derivation index', 'note': 'Default: 0', 'message': None}
+after digits "1": vars {'account_input': '1', 'index': 0, 'bip85.item': 5, 'bytes': 32}
+after OK: numeric.bip85_bytes | title: Number of bytes to generate | note: 16 <= N <= 64. Default: 32 | message: None
+vars {'account_input': '1', 'index': 1, 'bip85.item': 5, 'bytes': 32}
+after digits "32": numeric.bip85_bytes | note: '16 <= N <= 64. Default: 32' | vars {'account_input': '132', 'index': 1, 'bip85.item': 5, 'bytes': 32}
+after OK: alert.bip85_bytes | title: Application error | note: None

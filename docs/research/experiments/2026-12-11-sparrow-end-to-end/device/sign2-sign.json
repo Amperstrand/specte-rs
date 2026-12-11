@@ -1,0 +1,66 @@
+{
+ "name": "sparrow-sign",
+ "began_utc": "2026-12-11T04:30:50Z",
+ "psbt_file": "/home/ubuntu/specte-virt/e2e/sd/e2e2.psbt.psbt",
+ "checks": {},
+ "boot_seconds": 0.094,
+ "identity": {
+  "board": "loopback",
+  "crypto": "specte-wallet",
+  "entropy": "host-urandom",
+  "event": "identity",
+  "renderer": "embedded-graphics",
+  "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "storage": "absent",
+  "version": "0.1.0",
+  "wallet": true
+ },
+ "status": {
+  "crypto": {
+   "load_mnemonic": {
+    "calls": 1,
+    "last_us": 22197,
+    "total_us": 22197,
+    "worst_us": 22197
+   },
+   "phrase": {
+    "calls": 5,
+    "last_us": 11,
+    "total_us": 39,
+    "worst_us": 11
+   }
+  },
+  "event": "status",
+  "screen": "Menu",
+  "sd": false,
+  "seq": 7,
+  "template": "menu"
+ },
+ "wallets": "[\"Default\"]",
+ "fingerprint": "73c5da0a",
+ "file_bytes": 499,
+ "file_is_binary_psbt": true,
+ "psbt_chars": 668,
+ "review": {
+  "screen": "TransactionScreen",
+  "popup": true,
+  "title": "Inputs:\n0.49999859 tBTC\nfrom \"Default\"",
+  "labels": [],
+  "buttons": [
+   "Cancel",
+   "Confirm"
+  ]
+ },
+ "picture": "01-review.png",
+ "ack_of_confirm": {
+  "cmd": "click",
+  "error": null,
+  "event": "ack",
+  "ok": true,
+  "seq": 9
+ },
+ "signed_chars": 808,
+ "signed_prefix": "cHNidP8BAHEC",
+ "signed_is_an_error": false,
+ "seconds": 0.719
+}

@@ -4,14 +4,17 @@
 # gate, and does a build that passes let the run go on? (#166)
 #
 #   tools/test_gate_sim_build_step.sh
+#   KNOWN=1 tools/test_gate_sim_build_step.sh
 #
 # The fake cargo prints what cargo printed, ends as cargo ended. The functions and the constants
 # of the gate are taken from before its first step, and the lines of the step from that step, so
 # this checks the step as it stands and not a copy of it. Bash and the coreutils are all it needs.
 #
-# The cases the gate gets wrong today (a build that dies without a line that begins with
-# "error", the binary a run starts) are added with the change to the step, which needs the
-# owner's word: docs/research/experiments/2026-12-10-gate-false-greens.md.
+# A case the gate gets wrong today (a build that dies without a line that begins with "error") is
+# said with KNOWN=1 as a false green, never a failure here: the step is the gate's until its
+# change lands, which needs the owner's word
+# (docs/research/experiments/2026-12-10-gate-false-greens.md). The binary a run starts is not
+# asked by the gate at all today.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -82,5 +85,20 @@ check() {  # check NAME CARGO-OUTPUT CARGO-EXIT STATUS-WANTED (0 = the gate pass
 }
 check "the build passes" "" 0 0 yes
 check "the build prints an error line" 'error: could not compile `specte-sim` (bin) due to 1 previous error' 101 1 yes "error: could not compile" "GATE FAILED: cargo build specte-sim"
+# known NAME CARGO-OUTPUT CARGO-EXIT : a build the gate passes on today where it must fail (a
+# false green, #166). Said with KNOWN=1, and never a failure while the step is as it is; the day
+# the gate fails it, the line says that the case must become a check.
+known() {
+  local name="$1" cout="$2" cexit="$3"
+  [[ ${KNOWN:-} ]] || return 0
+  cases=$((cases + 1))
+  if run_step; then
+    echo "known $name: the gate passes it today (a false green, #166)"
+  else
+    bad=$((bad + 1))
+    echo "FAIL $name: the gate fails it today, so it is no false green any more: make it a check"
+  fi
+}
+known "a build that dies without a line that begins with error" "" 137
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

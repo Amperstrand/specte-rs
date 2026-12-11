@@ -18,10 +18,11 @@ use core::sync::atomic::{AtomicU32, Ordering};
 
 use alloc::boxed::Box;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use serde_json::{json, Value as J};
 
-use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash};
+use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash};
 
 /// The clock the wrapper asks: microseconds since the board came up.
 pub type Micros = Box<dyn Fn() -> u64 + Send>;
@@ -115,6 +116,10 @@ pub enum Method {
     Review,
     Sign,
     Cancel,
+    SeedQr,
+    Bip85,
+    WalletExport,
+    XpubExport,
 }
 
 impl Method {
@@ -144,10 +149,14 @@ impl Method {
             Method::Review => "review",
             Method::Sign => "sign",
             Method::Cancel => "cancel",
+            Method::SeedQr => "seed_qr",
+            Method::Bip85 => "bip85",
+            Method::WalletExport => "wallet_export",
+            Method::XpubExport => "xpub_export",
         }
     }
 
-    const ALL: [Method; 23] = [
+    const ALL: [Method; 27] = [
         Method::Answer,
         Method::SignMessage,
         Method::ShowMessage,
@@ -171,6 +180,10 @@ impl Method {
         Method::Review,
         Method::Sign,
         Method::Cancel,
+        Method::SeedQr,
+        Method::Bip85,
+        Method::WalletExport,
+        Method::XpubExport,
     ];
 }
 
@@ -200,6 +213,10 @@ pub struct Stats {
     review: Stat,
     sign: Stat,
     cancel: Stat,
+    seed_qr: Stat,
+    bip85: Stat,
+    wallet_export: Stat,
+    xpub_export: Stat,
 }
 
 impl Stats {
@@ -252,6 +269,10 @@ impl Stats {
             Method::Review => &self.review,
             Method::Sign => &self.sign,
             Method::Cancel => &self.cancel,
+            Method::SeedQr => &self.seed_qr,
+            Method::Bip85 => &self.bip85,
+            Method::WalletExport => &self.wallet_export,
+            Method::XpubExport => &self.xpub_export,
         }
     }
 }
@@ -405,12 +426,36 @@ impl Crypto for TimedCrypto {
         self.timed_mut(Method::Review, |wallet| wallet.review(psbt, network))
     }
 
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
-        self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash))
+    fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+        self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash, confirmed))
+    }
+
+    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+        // not one of the figures: a file of the card is neither an answer to the host nor
+        // a screen, and what a save takes is the write of the card
+        self.inner.saved(what, network)
     }
 
     fn cancel(&mut self) {
         self.timed_mut(Method::Cancel, |wallet| wallet.cancel())
+    }
+
+    fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        self.timed(Method::SeedQr, |wallet| wallet.seed_qr(form))
+    }
+
+    fn bip85(&self, what: Bip85, index: u32) -> Result<Option<String>, String> {
+        self.timed(Method::Bip85, |wallet| wallet.bip85(what, index))
+    }
+
+    fn wallet_export(&self, wallet: &str) -> Result<Option<String>, String> {
+        self.timed(Method::WalletExport, |inner| inner.wallet_export(wallet))
+    }
+
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        self.timed(Method::XpubExport, |wallet| {
+            wallet.xpub_export(derivation, network)
+        })
     }
 }
 
@@ -526,11 +571,27 @@ mod tests {
             self.told(format!("review {psbt:?} {network:?}"));
             Ok(Review::default())
         }
-        fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        fn sign(&mut self, sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
             Ok(self.told(format!("sign {sighash:?}")))
         }
         fn cancel(&mut self) {
             self.told("cancel".to_string());
+        }
+        fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+            self.told(format!("seed_qr {}", form.name()));
+            Ok(Some((form.name().to_string(), form.name().as_bytes().to_vec())))
+        }
+        fn bip85(&self, what: Bip85, index: u32) -> Result<Option<String>, String> {
+            self.told(format!("bip85 {what:?} {index}"));
+            Ok(Some(what.name().to_string()))
+        }
+        fn wallet_export(&self, wallet: &str) -> Result<Option<String>, String> {
+            self.told(format!("wallet_export {wallet:?}"));
+            Ok(Some("wallet_export".to_string()))
+        }
+        fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+            self.told(format!("xpub_export {derivation:?} {network:?}"));
+            Ok(None)
         }
     }
 
@@ -645,9 +706,24 @@ mod tests {
             ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default())
         }),
         (r#"sign Provided"#, |wallet| {
-            ok(wallet.sign(Sighash::Provided), "sign".into())
+            ok(wallet.sign(Sighash::Provided, [0; 32]), "sign".into())
         }),
         (r#"cancel"#, |wallet| wallet.cancel()),
+        (r#"seed_qr compact"#, |wallet| {
+            ok(
+                wallet.seed_qr(SeedQr::Compact),
+                Some(("compact".to_string(), b"compact".to_vec())),
+            )
+        }),
+        (r#"bip85 Wif 3"#, |wallet| ok(wallet.bip85(Bip85::Wif, 3), Some("wif".into()))),
+        (
+            r#"wallet_export "Default""#,
+            |wallet| ok(wallet.wallet_export("Default"), Some("wallet_export".into())),
+        ),
+        (
+            r#"xpub_export "m/84h/1h/0h" "regtest""#,
+            |wallet| ok(wallet.xpub_export("m/84h/1h/0h", "regtest"), None),
+        ),
     ];
 
     /// A clock a test moves: every reading is the last one plus the next step of its list.
@@ -719,7 +795,7 @@ mod tests {
             wallet.wallet_address("Registered", 0, 0, "regtest"),
             Ok(None)
         );
-        assert_eq!(wallet.sign(Sighash::Provided), Ok("sign".into()));
+        assert_eq!(wallet.sign(Sighash::Provided, [0; 32]), Ok("sign".into()));
         assert_eq!(stats.get(Method::ShowAddress).last_us, 11);
         assert_eq!(stats.get(Method::WalletAddress).calls, 1);
         assert_eq!(

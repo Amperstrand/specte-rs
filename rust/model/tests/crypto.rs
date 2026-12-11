@@ -114,6 +114,17 @@ impl Crypto for Fake {
             message: "hello".into(),
         })
     }
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        // asked as the real wallet is: the key of the derivation and the fingerprint of the
+        // device, each through `answer`, so that a refusal there refuses here
+        let canonical = self.answer("xpub", derivation, network)?;
+        let fingerprint = self.answer("fingerprint", "", network)?;
+        Ok(Some(ShownXpub {
+            canonical,
+            slip132: String::new(),
+            origin: format!("[{fingerprint}{}]", derivation.trim_start_matches('m')),
+        }))
+    }
     fn slip77(&self) -> Result<String, String> {
         self.ready()?;
         self.log.push("slip77".to_string());
@@ -201,7 +212,7 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+    fn sign(&mut self, sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
         self.ready()?;
         self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()
@@ -405,8 +416,12 @@ fn a_screen_walked_to_from_over_the_passphrase_screen_takes_nothing_from_it() {
     assert_eq!(model.act(&Action::Click("\u{F013} Settings".into())).expect("the settings of the wallet").state, "wallet.menu");
     assert_eq!(model.act(&Action::Click("\u{F040} Change the name".into())).expect("the rename").state, "wallet.rename");
     model.act(&Action::Text("Renamed".into())).expect("typing a name");
-    assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
-    assert_eq!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "input.passphrase");
+    // Done on the name leaves the wallet as its Close does, onto the screen the request came
+    // over: the name screen pushes no wallets list (#132)
+    assert_eq!(
+        model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state,
+        "input.passphrase"
+    );
     model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
     assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
 }
@@ -999,8 +1014,9 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
 }
 
 /// The confirmation screen shows what the wallet read: the amounts in the title, the
-/// first page of the transaction; with the `details` variable up (no row of the spec
-/// flips it: the stories and this test set it) the second page is shown instead.
+/// first page of the transaction as rows, and every row of it (not only those a screen
+/// holds). The switch of the details (`toggle`) shows the second page in its place, and
+/// the next tap the first again.
 #[test]
 fn the_confirmation_shows_what_the_wallet_read() {
     let read = Review {
@@ -1020,29 +1036,94 @@ fn the_confirmation_shows_what_the_wallet_read() {
         .expect("the confirmation");
     assert_eq!(snap.state, "tx.confirm");
     assert_eq!(snap.title, "Inputs:\n0.00100000 tBTC\nfrom \"Default\"");
-    let texts = |model: &Model| {
+    let pages = |model: &Model| {
         snapshot_widgets(&model.spec, model, &snap)
-            .labels
+            .pages
             .into_iter()
-            .map(|l| l.text)
+            .map(|page| {
+                page.rows
+                    .into_iter()
+                    .map(|row| row.text)
+                    .collect::<Vec<_>>()
+            })
             .collect::<Vec<_>>()
     };
-    let shown = texts(&model);
-    assert!(
-        shown.contains(&"Fee: 1000 satoshi (1.00%)".to_string()),
-        "{shown:?}"
+    let shown = pages(&model);
+    assert_eq!(
+        shown,
+        [vec![
+            "bcrt1q somewhere".to_string(),
+            "Fee: 1000 satoshi (1.00%)".to_string()
+        ]],
+        "the details are down"
     );
-    assert!(
-        !shown.contains(&"2 INPUTS".to_string()),
-        "the details are down: {shown:?}"
+    // the switch of the details shows the second page, and again the first
+    assert_eq!(
+        model.act(&Action::Click("toggle".into())).expect("toggled").state,
+        "tx.confirm"
     );
-    model.vars.insert("details".into(), Var::Bool(true));
-    let shown = texts(&model);
-    assert!(shown.contains(&"2 INPUTS".to_string()), "{shown:?}");
-    assert!(
-        !shown.contains(&"Fee: 1000 satoshi (1.00%)".to_string()),
-        "the summary is down: {shown:?}"
+    assert_eq!(pages(&model), [vec!["2 INPUTS".to_string()]]);
+    assert_eq!(model.vars.get("details"), Some(&Var::Bool(true)));
+    assert!(model.in_host_request(), "the request is still open");
+    model.act(&Action::Click("toggle".into())).expect("toggled back");
+    assert_eq!(
+        pages(&model),
+        [vec![
+            "bcrt1q somewhere".to_string(),
+            "Fee: 1000 satoshi (1.00%)".to_string()
+        ]]
     );
+}
+
+/// A page longer than its box gives every row to the renderer and a window of them to the
+/// screen; the window moves by the rows of the page and stops at its last row. What the
+/// model lays out is what the box holds, and what stands below is reached by scrolling.
+#[test]
+fn a_long_page_is_scrolled_by_rows_and_never_loses_a_line() {
+    let lines: Vec<String> = (0..60).map(|i| format!("line {i}")).collect();
+    let read = Review {
+        inputs: 1,
+        summary: "0.00100000 tBTC\nfrom \"Default\"".into(),
+        page: lines.clone(),
+        page2: lines.clone(),
+        ..Review::default()
+    };
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
+    model.host_begin(&format!("sign {PSBT}")).expect("the confirmation");
+    let page = |model: &Model| {
+        snapshot_widgets(&model.spec, model, &model.snapshot()).pages.remove(0)
+    };
+    let texts = |page: &PageVm| {
+        page.visible()
+            .iter()
+            .map(|row| row.text.clone())
+            .collect::<Vec<_>>()
+    };
+    let first = page(&model);
+    assert_eq!(first.rows.len(), 60, "every line is a row of the page");
+    assert!(first.shown < 60, "the box holds {} rows", first.shown);
+    assert_eq!(first.first, 0);
+    assert_eq!(texts(&first)[0], "line 0");
+    // a screen with three lines of title: the page ends where the template puts it
+    assert_eq!(first.y + first.h, 114 + 576);
+    assert!(first.y > 114, "the page stands under the title that grew");
+
+    // the last screenful: the last line is on it, and nothing moves it further
+    while model.scroll(first.shown as i64) {}
+    let last = page(&model);
+    assert_eq!(last.first, 60 - last.shown);
+    assert_eq!(texts(&last).last().map(String::as_str), Some("line 59"));
+    assert!(!model.scroll(1), "at the end of the page");
+
+    // the page of the details has a position of its own
+    model.act(&Action::Click("toggle".into())).expect("toggled");
+    assert_eq!(page(&model).first, 0, "the other page starts at its top");
+    assert!(model.scroll(3));
+    assert_eq!(page(&model).first, 3);
+    // a screen with no page does not scroll
+    model.act(&Action::Click("Cancel".into())).expect("cancelled");
+    assert!(!model.scroll(3), "{}", model.state);
 }
 
 /// The recorded answers read nothing, so the title of the confirmation is the one of the
@@ -1526,14 +1607,10 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
         (model.state.as_str(), shown(&model).as_str()),
         ("mnemonic.export", made.as_str())
     );
-    // OK leaves the export: Back from the formats takes what lies under it, OK takes it
+    // OK leaves the export for the settings: the alert of the save pushed nothing, so the one
+    // entry under the export is the one OK takes (#177)
     model.act(&Action::Click("OK".into())).expect("left");
-    assert_eq!(
-        model.state, "mnemonic.export",
-        "the entry the way back from the QR code pushed"
-    );
-    model.act(&Action::Click("OK".into())).expect("left");
-    assert_eq!(model.state, "settings");
+    assert_eq!(model.state, "settings", "one OK leaves the export");
 
     // the legacy keeps its host on over that pad and serves what needs no key: the port
     // refuses every request until the PIN
@@ -1716,6 +1793,9 @@ fn what_the_wallet_read_does_not_outlive_the_request() {
         "page2 lines",
         "custom sighash list",
         "signed_inputs",
+        "page scroll",
+        "page2 scroll",
+        "details",
     ] {
         assert!(
             !model.vars.contains_key(var),
@@ -2401,8 +2481,8 @@ fn a_locked_device_shows_nothing_of_the_host_until_the_pin() {
 }
 
 /// The screen of a master public key asks the wallet for the key of the device at the
-/// derivation the user chose, as the host asks with `xpub`, and for the fingerprint: the
-/// code and its caption are read from what it answered.
+/// derivation the user chose, as the host asks with `xpub`, and for the fingerprint of the
+/// device: the code and its caption are read from what it answered.
 #[test]
 fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
     let log = Log::default();
@@ -2418,8 +2498,9 @@ fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
             "answer fingerprint  regtest"
         ]
     );
-    assert_eq!(model.str_var("xpub_m44h1h0h"), "answered xpub");
-    assert_eq!(model.str_var("fingerprint"), "answered fingerprint");
+    assert_eq!(model.str_var("xpub.canonical"), "answered xpub");
+    assert_eq!(model.str_var("xpub.origin"), "[answered fingerprint/84h/1h/0h]");
+    assert_eq!(model.snapshot().message, "[answered fingerprint/84h/1h/0h]answered xpub");
     model.act(&Action::Click("Close".into())).expect("closed");
     model
         .act(&Action::Click("Show more keys".into()))
@@ -2437,26 +2518,29 @@ fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
     );
 }
 
-/// A wallet that refuses the derivation leaves the screen no code: the key it showed for
-/// another path is not shown for this one. The fingerprint stays what it was.
+/// A wallet that refuses the derivation leaves the screen no key and no code: what the
+/// screen showed for another path is not shown for this one, and the origin is gone with it.
 #[test]
 fn a_refused_derivation_leaves_no_code_on_the_screen() {
     let log = Log::default();
     let mut fake = wallet(&log, Ok(true), one_input(), true);
     fake.refuses_answer = true;
     let (mut model, _) = model_at("xpubs.menu", fake);
-    model.vars.insert(
-        "xpub_m44h1h0h".to_string(),
-        Var::Str("tpubOfAnotherKey".into()),
-    );
     model
         .vars
-        .insert("fingerprint".to_string(), Var::Str("73c5da0a".into()));
+        .insert("xpub.canonical".to_string(), Var::Str("tpubOfAnotherKey".into()));
     model
+        .vars
+        .insert("xpub.origin".to_string(), Var::Str("[73c5da0a/84h/1h/0h]".into()));
+    model.vars.insert("xpub.path_on".to_string(), Var::Bool(true));
+    let shown = model
         .act(&Action::Click("Single key".into()))
         .expect("the key");
-    assert_eq!(model.str_var("xpub_m44h1h0h"), "");
-    assert_eq!(model.str_var("fingerprint"), "73c5da0a");
+    assert_eq!(shown.state, "xpub.show");
+    assert_eq!(shown.message, "");
+    assert_eq!(model.str_var("xpub.canonical"), "");
+    assert_eq!(model.str_var("xpub.origin"), "");
+    assert!(snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs.is_empty());
 }
 
 /// The backup request of the legacy, `bip39:` and a phrase: the panel lists the words of
@@ -2549,8 +2633,10 @@ fn words_that_make_no_key_get_no_prompt() {
     assert_eq!(model.state, "menu.main");
 }
 
-/// Where the wallet holds the words of the device's key, a table that nothing fills shows
-/// no words: the test vector stands in for the device of the recorded answers only.
+/// The table of BIP-85 lists what the app derives from the key, and never the words of
+/// another key: a wallet that holds words and derives nothing shows none (the test vector
+/// stands in for no derivation), and where nothing is known of a key the flow holds what
+/// the legacy derives from the test mnemonic at the index the stories take.
 #[test]
 fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
     let log = Log::default();
@@ -2562,5 +2648,21 @@ fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
         "bip85.mnemonic",
         wallet(&Log::default(), Ok(true), one_input(), true),
     );
-    assert_eq!(model.phrase_for("bip85.mnemonic"), RECORDED);
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
+    // the way of the stories, with the recorded answers: 12 words at index 0 are what the
+    // legacy derives from the test mnemonic; at another index nothing is known, and the
+    // words of the test mnemonic itself are not shown in their place
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the default index");
+    assert_eq!(model.state, "bip85.mnemonic");
+    assert_eq!(
+        model.phrase_for("bip85.mnemonic"),
+        "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    );
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Digits("1".into())).expect("an index");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the index");
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
 }

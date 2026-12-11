@@ -423,7 +423,7 @@ impl Crypto for Pen {
     fn review(&mut self, psbt: &str, _: &str) -> Result<Review, String> {
         noted!(self, "review {psbt}")
     }
-    fn sign(&mut self, _: Sighash) -> Result<String, String> {
+    fn sign(&mut self, _: Sighash, _: [u8; 32]) -> Result<String, String> {
         noted!(self, "sign")
     }
     fn cancel(&mut self) {

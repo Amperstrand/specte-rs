@@ -56,10 +56,15 @@ fn qr_image(qr: &specte_model::QrVm) -> slint::SharedPixelBuffer<slint::Rgb8Pixe
     let mut buffer = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(side, side);
     let (card, dark) = (rgb(&qr.card), rgb(&qr.module));
     let (lo, hi) = (qr.quiet as u32, qr.quiet as u32 + qr.n as u32);
+    // the space "Toggle transcribe" leaves around every module (see the renderer of the board)
+    let inset = (qr.spacing.max(0) as u32).min(zoom / 2);
     for (i, px) in buffer.make_mut_slice().iter_mut().enumerate() {
-        let (x, y) = ((i as u32 % side) / zoom, (i as u32 / side) / zoom);
+        let (px_x, px_y) = (i as u32 % side, i as u32 / side);
+        let (x, y) = (px_x / zoom, px_y / zoom);
+        let apart = px_x % zoom < inset || px_y % zoom < inset || px_x % zoom >= zoom - inset || px_y % zoom >= zoom - inset;
         let on = (lo..hi).contains(&x) && (lo..hi).contains(&y)
-            && qr.modules[((y - lo) * qr.n as u32 + (x - lo)) as usize];
+            && qr.modules[((y - lo) * qr.n as u32 + (x - lo)) as usize]
+            && !(inset > 0 && apart);
         *px = if on { dark } else { card };
     }
     buffer
@@ -141,6 +146,14 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         text: m.text.clone().into(), size: m.size as f32, color: color(&m.color), panel: color(&m.panel),
         radius: m.radius as f32, overlay: m.overlay as f32 / 100.0,
     }).collect();
+    let pages: Vec<Page> = vm.pages.iter().map(|p| Page {
+        x: p.x as f32, y: p.y as f32, w: p.w as f32, h: p.h as f32,
+        rows: ModelRc::new(VecModel::from(p.rows.iter().map(|r| PageRow {
+            text: r.text.clone().into(), warning: r.warning,
+        }).collect::<Vec<_>>())),
+        first: p.first as i32, shown: p.shown as i32, size: p.size as f32, line_h: p.line_h as f32,
+        color: color(&p.color), warned: color(&p.warned), thumb: color(&p.thumb),
+    }).collect();
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
@@ -153,6 +166,7 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
             r.ui.set_qrs(ModelRc::new(VecModel::from(qrs)));
             r.ui.set_arcs(ModelRc::new(VecModel::from(arcs)));
             r.ui.set_mboxes(ModelRc::new(VecModel::from(mboxes)));
+            r.ui.set_pages(ModelRc::new(VecModel::from(pages)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();
@@ -217,7 +231,7 @@ mod render_tests {
     }
 
     #[test]
-    fn draws_the_spinner_and_the_exit_dialog() {
+    fn draws_the_spinner_the_exit_dialog_and_the_thumb_of_a_page() {
         // the two widget types the window lacked: the arc of the progress screen (progress.py:19:
         // angles 0 to 30, a box of 200 centred 150 px above the middle) and the message box of the
         // exit dialog (mnemonic.py:359: the screen under it darkened by half; mnemonic.py:380-387)
@@ -254,5 +268,35 @@ mod render_tests {
                 assert!(vm.buttons[1].x > vm.buttons[0].x && vm.buttons[1].y == vm.buttons[0].y);
             }
         }
+
+        // the page of a review longer than its box: the rows of the window inside the box,
+        // and the thumb beside it, which says where the window is (the thumb stood inside
+        // what the box clips, and was never drawn)
+        let spec = Spec::load();
+        let thumb = hex(spec.theme["colors"]["text_secondary"].as_str().unwrap());
+        let mut vars = std::collections::BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+        vars.insert("page lines".to_string(), Var::List((0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect()));
+        vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+        let mut model = Model::new(spec, "tx.confirm", vars);
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let page = vm.pages[0].clone();
+        assert!(page.rows.len() > page.shown && page.shown > 0, "{} rows, {} shown", page.rows.len(), page.shown);
+        show(&vm, w, h);
+        screenshot("build/render-test/tx_confirm.png", w, h).expect("screenshot");
+        let pixels = frame(w, h).expect("frame");
+        let (x, top, bottom) = (page.x as usize + page.w as usize + 11, page.y as usize, page.y as usize + page.h as usize - 10);
+        assert!(near(rgb(&pixels, x, top + 10), thumb), "the thumb at the top of its way: {:?}", rgb(&pixels, x, top + 10));
+        assert!(near(rgb(&pixels, x - 8, top + 10), background), "the page's background between the rows and the thumb: {:?}", rgb(&pixels, x - 8, top + 10));
+        assert!(!near(rgb(&pixels, x, bottom), thumb), "the thumb is not at the bottom while the window is at the top");
+        // the window at the end of the page: the thumb at the bottom of its way
+        assert!(model.scroll(page.rows.len() as i64), "the page scrolls to its end");
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        show(&vm, w, h);
+        screenshot("build/render-test/tx_confirm_end.png", w, h).expect("screenshot");
+        let pixels = frame(w, h).expect("frame");
+        assert!(near(rgb(&pixels, x, bottom), thumb), "the thumb at the bottom of its way: {:?}", rgb(&pixels, x, bottom));
+        assert!(!near(rgb(&pixels, x, top + 10), thumb), "the thumb left the top of its way");
     }
 }

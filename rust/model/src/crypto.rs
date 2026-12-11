@@ -44,6 +44,70 @@ pub struct ShownAddress {
     pub policy: String,
 }
 
+/// What the app "Deterministic derivation (BIP-85)" derives from the key of the device
+/// (src/apps/bip85.py): the entry its menu gives and the index the user typed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bip85 {
+    /// A mnemonic of 12, 18 or 24 words (:107-109).
+    Mnemonic(usize),
+    /// A private key as WIF text (:146).
+    Wif,
+    /// A master private key, base58 (:150).
+    Xprv,
+    /// So many bytes of entropy, 16 to 64, as lowercase hex (:167-168).
+    Hex(usize),
+}
+
+impl Bip85 {
+    /// The name of the derivation, as the journal prints it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Bip85::Mnemonic(_) => "mnemonic",
+            Bip85::Wif => "wif",
+            Bip85::Xprv => "xprv",
+            Bip85::Hex(_) => "entropy",
+        }
+    }
+}
+
+/// The form of the code of the recovery phrase, as the menu "Select encoding format" offers
+/// it (src/keystore/ram.py:379).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeedQr {
+    /// SeedQR (digits): four digits per word.
+    Digits,
+    /// Compact SeedQR (binary): the entropy itself, which is not text.
+    Compact,
+    /// Plaintext: the words.
+    Plaintext,
+}
+
+impl SeedQr {
+    /// The name of the form, as the journal prints it.
+    pub fn name(self) -> &'static str {
+        match self {
+            SeedQr::Digits => "digits",
+            SeedQr::Compact => "compact",
+            SeedQr::Plaintext => "plaintext",
+        }
+    }
+}
+
+/// What the screen of a master public key shows and encodes (`show_xpub`,
+/// src/apps/xpubs/xpubs.py:280-296; `XPubScreen`, src/apps/xpubs/screens.py:8-27): the
+/// account key in its canonical form, the same key in the SLIP-132 form its path calls for,
+/// and the origin that goes before it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownXpub {
+    /// The account public key with the `xpub` version of the network.
+    pub canonical: String,
+    /// The same key with the SLIP-132 version of its account type; nothing where the path
+    /// has none (taproot, the BIP-44 account), and the legacy draws no switch for it.
+    pub slip132: String,
+    /// `[fingerprint/84h/1h/0h]`: the key origin the device reports.
+    pub origin: String,
+}
+
 /// Why an answer of the device was a stand-in: what it is made of, when nothing computed it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum FallbackKind {
@@ -215,6 +279,9 @@ pub struct Review {
     pub page: Vec<String>,
     /// The lines of the second page: the inputs.
     pub page2: Vec<String>,
+    /// The warnings of the transaction, one per line, as the legacy `add_warnings` makes
+    /// them: the pages start with them under a line "WARNING!".
+    pub warnings: Vec<String>,
     /// An input carries a sighash type other than the default.
     pub custom_sighash: bool,
     /// Every input carries one, so "only sign ALL" has nothing left to sign.
@@ -223,6 +290,9 @@ pub struct Review {
     pub sighash_list: String,
     /// An input belongs to no wallet of the device.
     pub unknown_wallet: bool,
+    /// The transaction, by the digest of the bytes the wallet read and will sign (SHA-256
+    /// of them): what the confirmation of the user names ([`Crypto::sign`]).
+    pub digest: [u8; 32],
 }
 
 impl Review {
@@ -246,6 +316,21 @@ impl Review {
     }
 }
 
+/// The mark of a line of the pages of a [`Review`] that the legacy draws in its warning
+/// style: the LVGL warning symbol (`lv.SYMBOL.WARNING`, the icon of a prompt that warns,
+/// prompt.py:34), which no font outside LVGL has. The view model drops the mark and keeps
+/// the colour of the warning (common.py:118-120).
+pub const WARNED: &str = "\u{F071}";
+
+/// What the host is answered where the signing path finds no confirmation to sign for:
+/// none was given at the confirmation of the transaction, or it was voided since (a lock,
+/// the end of the request).
+pub const UNCONFIRMED: &str = "unconfirmed: the transaction was not confirmed on the device";
+
+/// What the host is answered where the confirmation names a transaction other than the
+/// one the wallet holds for the signature.
+pub const ANOTHER_TRANSACTION: &str = "unconfirmed: the confirmation names another transaction";
+
 /// What the user decided on the prompt about sighash flags, for the signature that
 /// follows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -256,6 +341,50 @@ pub enum Sighash {
     /// Only the inputs of the default type are signed ("Only sign ALL"); the others are
     /// left as they are.
     DefaultOnly,
+}
+
+/// A file the legacy saves to the card, of those whose content the wallet makes. The
+/// model names the file and writes it through [`crate::Storage`]; the wallet gives the
+/// bytes (`Crypto::saved`). The variants are the saves of the legacy, each cited where
+/// its content is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Saved<'a> {
+    /// The descriptor file of a wallet: the descriptor of its first branch with the
+    /// checksum the legacy adds, and the name of the wallet
+    /// (`src/apps/wallets/wallet.py:75-84`).
+    WalletDescriptor { wallet: &'a str },
+    /// Every key of one account, in the format of Specter-DIY (`specter-diy`) or in the
+    /// generic JSON of Cold Card (`ckcc`) (`_dump_account`,
+    /// `src/apps/xpubs/xpubs.py:208-255`).
+    AccountKeys { format: &'a str, account: u32 },
+    /// A mnemonic of BIP-85, of 12, 18 or 24 words (`src/apps/bip85.py:107-109`).
+    Bip85Mnemonic { words: usize, index: u32 },
+    /// A private key of BIP-85 (`src/apps/bip85.py:144-147`).
+    Bip85Wif { index: u32 },
+    /// A master private key of BIP-85 (`src/apps/bip85.py:148-151`).
+    Bip85Xprv { index: u32 },
+    /// Entropy of BIP-85, in lowercase hex (`src/apps/bip85.py:152-169`).
+    Bip85Entropy { bytes: usize, index: u32 },
+    /// One key as its screen shows it: the origin `[fingerprint/path]`, then the key in
+    /// the version of its account type where SLIP-132 has one, else in the plain version
+    /// (`XPubScreen.__init__`, src/apps/xpubs/screens.py:19-24; `show_xpub`,
+    /// src/apps/xpubs/xpubs.py:284-297). `derivation` is the path without a trailing slash.
+    SingleKey { derivation: &'a str },
+}
+
+impl Saved<'_> {
+    /// What was asked for, as the journal names it.
+    pub fn asked(self) -> &'static str {
+        match self {
+            Saved::WalletDescriptor { .. } => "wallet descriptor",
+            Saved::AccountKeys { .. } => "account keys",
+            Saved::Bip85Mnemonic { .. } => "bip85 mnemonic",
+            Saved::Bip85Wif { .. } => "bip85 wif",
+            Saved::Bip85Xprv { .. } => "bip85 xprv",
+            Saved::Bip85Entropy { .. } => "bip85 entropy",
+            Saved::SingleKey { .. } => "one key",
+        }
+    }
 }
 
 /// The wallet behind the device.
@@ -360,7 +489,18 @@ pub trait Crypto: Send {
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
     /// base64. `sighash` is what the user chose on the prompt about sighash flags.
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
+    /// `confirmed` is the digest of the transaction the user confirmed at its review
+    /// ([`Review::digest`]): what was read is signed where it is that transaction, and
+    /// nothing is where it is another ([`ANOTHER_TRANSACTION`]) or nothing was read.
+    fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String>;
+    /// The whole of a file the legacy saves to the card ([`Saved`]), on the network
+    /// `network` names. Nothing is written here: the model writes what this answers
+    /// through [`crate::Storage`]. A wallet that cannot make the file says so: `Err` is
+    /// the line of the legacy for it, and no file is written and no success shown.
+    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+        let _ = network;
+        Err(format!("error: Unknown error: the wallet makes no {}", what.asked()))
+    }
     /// The answers so far that nothing computed, one line each (see [`Fallback`]); empty
     /// behind a wallet. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
@@ -371,6 +511,41 @@ pub trait Crypto: Send {
     #[cfg(feature = "std")]
     fn fallback_count(&self) -> usize {
         0
+    }
+    /// The recovery phrase of the device in the form its code takes (`show_mnemonic`,
+    /// src/keystore/ram.py:386-396): what the screen shows under the code, and the bytes of
+    /// the code, which are not text in the compact form. `Ok(None)` only where nothing is
+    /// known of a key and the flows hold what the legacy shows for the test mnemonic (the
+    /// recorded answers): the screen shows that. A device without a key, or that the user
+    /// locked: an `Err`, and the screen shows nothing. A wallet that does not answer this
+    /// does not get the stand-in: `Err`.
+    fn seed_qr(&self, _form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// What the app of BIP-85 derives from the key of the device at `index`
+    /// (src/apps/bip85.py:106-116, :144-174): the text the screen shows and encodes.
+    /// `Ok(None)` only from the recorded answers, where the flows hold what the legacy
+    /// derives from the test mnemonic. A device without a key, or that the user locked: an
+    /// `Err`, and the screen shows nothing. A wallet that does not answer this does not get
+    /// the stand-in: `Err`.
+    fn bip85(&self, _what: Bip85, _index: u32) -> Result<Option<String>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// The export of a wallet as the legacy encodes it (`export_menu`,
+    /// src/apps/wallets/wallet.py:78-87): `json.dumps` of the descriptor of the first
+    /// branch with its checksum, then the label. `Ok(None)` only from the recorded answers,
+    /// where the flows hold what the legacy encodes for the Default wallet on regtest. A
+    /// wallet the device does not have is an `Err`; a wallet that does not answer this does
+    /// not get the stand-in.
+    fn wallet_export(&self, _wallet: &str) -> Result<Option<String>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// What the screen of a master public key shows for a derivation, with the fingerprint
+    /// of the device in its origin (`show_xpub`, src/apps/xpubs/xpubs.py:280-296).
+    /// `Ok(None)` only from the recorded answers. A derivation the wallet refuses is an
+    /// `Err`, and the screen shows no key.
+    fn xpub_export(&self, _derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
+        Err(String::from("not in this build"))
     }
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
@@ -390,6 +565,13 @@ pub trait Crypto: Send {
 pub struct VectorCrypto {
     /// The `example.response` of every command that has one.
     examples: BTreeMap<String, String>,
+    /// What the screen of a master public key shows for the test mnemonic where the spec
+    /// records it (`test_mnemonic["xpub screens"]`: `network/derivation` to the key in its
+    /// canonical form, its SLIP-132 form and its origin), as the legacy simulator showed it.
+    screens: BTreeMap<String, ShownXpub>,
+    /// The words of the test mnemonic of the spec: what the screens show where the wallet
+    /// derives none, the mnemonic of BIP-85 among them.
+    phrase: String,
     /// One line per answer it gave. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
     journal: core::cell::RefCell<Vec<Fallback>>,
@@ -407,8 +589,25 @@ impl VectorCrypto {
                 examples.insert(id.clone(), response.to_string());
             }
         }
+        let screens = spec
+            .test_mnemonic
+            .get("xpub screens")
+            .and_then(|screens| screens.as_object())
+            .map(|screens| {
+                screens
+                    .iter()
+                    .filter_map(|(where_, shown)| {
+                        let text = |key: &str| shown[key].as_str().map(str::to_string);
+                        Some((where_.clone(), ShownXpub { canonical: text("canonical")?, slip132: text("slip132")?, origin: text("origin")? }))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         VectorCrypto {
             examples,
+            screens,
+            // a text of the test mnemonic, read as one (the map holds the screens of the keys too)
+            phrase: spec.test_vector("phrase").map(str::to_string).unwrap_or_default(),
             #[cfg(feature = "std")]
             journal: core::cell::RefCell::new(Vec::new()),
         }
@@ -563,13 +762,109 @@ impl Crypto for VectorCrypto {
         })
     }
 
-    fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
+    fn sign(&mut self, _sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
         self.record(FallbackKind::Recorded, "sign", "");
         self.examples
             .get("sign")
             .cloned()
             .ok_or_else(|| "error: Unknown error".into())
+    }
+
+    fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        // no key: the flows hold what the legacy shows for the test mnemonic in each form
+        self.record(FallbackKind::Recorded, "seed_qr", form.name());
+        Ok(None)
+    }
+
+    fn bip85(&self, what: Bip85, _index: u32) -> Result<Option<String>, String> {
+        // no key, no derivation: the flows hold what the legacy derives from the test
+        // mnemonic at index 0
+        self.record(FallbackKind::Recorded, "bip85", what.name());
+        Ok(None)
+    }
+
+    fn wallet_export(&self, wallet: &str) -> Result<Option<String>, String> {
+        // no wallet: the flows hold what the legacy encodes for the Default wallet on
+        // regtest
+        self.record(FallbackKind::Recorded, "wallet_export", wallet);
+        Ok(None)
+    }
+
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        // what the legacy showed for the test mnemonic where the spec records it; elsewhere the
+        // one xpub the spec holds, in no SLIP-132 form, under the origin of the derivation, as
+        // this wallet always answered the screen (`answer("xpub")` under `[fingerprint/path]`)
+        self.record(FallbackKind::Recorded, "xpub_export", derivation);
+        Ok(Some(match self.screens.get(&format!("{network}/{derivation}")) {
+            Some(shown) => shown.clone(),
+            None => ShownXpub {
+                canonical: self.examples.get("xpub").cloned().unwrap_or_default(),
+                slip132: String::new(),
+                // the origin of the path as the legacy writes it, without a trailing slash (`show_xpub`)
+                origin: format!("[{}{}]", self.examples.get("fingerprint").map(String::as_str).unwrap_or_default(), derivation.trim_end_matches('/').trim_start_matches('m')),
+            },
+        }))
+    }
+
+    /// What the spec records, and where it records nothing a text of the shape of the
+    /// answer between angle brackets, as the tables of the spec name a value it does not
+    /// have. Each is a stand-in, and journaled as one. The descriptor of a wallet, the keys
+    /// of an account and the private material of BIP-85 are recorded nowhere in the spec;
+    /// the mnemonic of BIP-85 is the recorded phrase, which is what the screen shows
+    /// where the wallet derives none.
+    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+        let kind = if matches!(what, Saved::Bip85Mnemonic { .. }) { FallbackKind::Recorded } else { FallbackKind::Shaped };
+        self.record(kind, "saved", what.asked());
+        Ok(match what {
+            Saved::WalletDescriptor { wallet } => format!(
+                "{{\"descriptor\": \"<descriptor with checksum>\", \"label\": {}}}",
+                crate::json_string(wallet)
+            ),
+            Saved::AccountKeys { format, account } => {
+                // the coin of the network, as the legacy's tables give it
+                let coin = i32::from(network != "main");
+                let fingerprint = self.examples.get("fingerprint").map(String::as_str).unwrap_or("<fingerprint>");
+                let lines: [String; 6] = [
+                    format!("[{fingerprint}/84h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/86h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/49h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/44h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/48h/{coin}h/{account}h/1h]<xpub>\n"),
+                    format!("[{fingerprint}/48h/{coin}h/{account}h/2h]<xpub>\n"),
+                ];
+                if format == "specter-diy" {
+                    lines.concat()
+                } else {
+                    let coin = coin as u32;
+                    let entry = |name: &str, script: &str, deriv: String| {
+                        format!(
+                            ", \"{name}\": {{\"name\": \"{script}\", \"deriv\": \"{deriv}\", \"xpub\": \"<xpub>\", \"_pub\": \"<xpub>\"}}"
+                        )
+                    };
+                    let mut text = format!(
+                        "{{\"xpub\": \"<xpub>\", \"xfp\": \"{fingerprint}\", \"account\": {account}, \"chain\": \"<chain>\"}}"
+                    );
+                    text.push_str(&entry("bip84", "p2wpkh", format!("m/84'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip86", "p2tr", format!("m/86'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip49", "p2sh-p2wpkh", format!("m/49'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip44", "p2pkh", format!("m/44'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip48_1", "p2sh-p2wsh", format!("m/48'/{coin}'/{account}'/1'")));
+                    text.push_str(&entry("bip48_2", "p2wsh", format!("m/48'/{coin}'/{account}'/2'")));
+                    text
+                }
+            }
+            Saved::Bip85Mnemonic { .. } => self.phrase.clone(),
+            Saved::Bip85Wif { .. } => String::from("<wif>"),
+            Saved::Bip85Xprv { .. } => String::from("<xprv>"),
+            Saved::Bip85Entropy { bytes, .. } => format!("<{bytes} bytes of entropy>"),
+            // the origin as the wallet of the legacy builds it (`show_xpub`); the key in the
+            // version of its account type is recorded nowhere in the spec
+            Saved::SingleKey { derivation } => {
+                let origin = derivation.trim_end_matches('/').trim_start_matches('m');
+                format!("[73c5da0a{origin}]<xpub in the version of its account type>")
+            }
+        })
     }
 
     fn cancel(&mut self) {}
@@ -612,7 +907,7 @@ mod tests {
     fn the_recorded_wallet_counts_the_words() {
         let spec = Spec::load();
         let crypto = VectorCrypto::new(&spec);
-        let phrase = spec.test_mnemonic["phrase"].clone();
+        let phrase = spec.test_vector("phrase").expect("the phrase").to_string();
         assert!(crypto.mnemonic_is_valid(&phrase));
         assert!(crypto.mnemonic_is_valid(&format!("{}vote", "zoo ".repeat(23))));
         for words in ["backup", "bip39: word", "zoo zoo zoo", "zoo zoo zoo zoo"] {
@@ -631,7 +926,7 @@ mod tests {
         );
         assert_eq!(
             crypto.answer("xpub", "m/44h/1h/0h", "regtest"),
-            Ok(spec.test_mnemonic["xpub_m44h1h0h"].to_string())
+            Ok(spec.test_vector("xpub_m44h1h0h").expect("the xpub").to_string())
         );
         let placeholder = crypto.sign_message("", "regtest").expect("a signature");
         assert_eq!(placeholder.len(), 88);
@@ -654,16 +949,17 @@ mod tests {
             })
         );
         // the recorded PSBT either way: what the user chose is not the vector's
+        let digest = Review::default().digest;
         assert_eq!(
-            crypto.sign(Sighash::Provided),
+            crypto.sign(Sighash::Provided, digest),
             Ok(spec.commands["sign"]["example"]["response"]
                 .as_str()
                 .unwrap()
                 .to_string())
         );
         assert_eq!(
-            crypto.sign(Sighash::DefaultOnly),
-            crypto.sign(Sighash::Provided)
+            crypto.sign(Sighash::DefaultOnly, digest),
+            crypto.sign(Sighash::Provided, digest)
         );
     }
 
@@ -710,7 +1006,7 @@ mod tests {
     fn only_the_recorded_account_is_ours() {
         let spec = Spec::load();
         let crypto = VectorCrypto::new(&spec);
-        let xpub = &spec.test_mnemonic["xpub_m44h1h0h"];
+        let xpub = spec.test_vector("xpub_m44h1h0h").expect("the xpub");
         assert_eq!(
             crypto.check_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{xpub}/0/*)")),
             Ok(true)

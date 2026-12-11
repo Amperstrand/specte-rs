@@ -15,7 +15,10 @@
 //! bytes made up with zero bytes, as a word handed to the unit has to be whole.
 //!
 //! The software here is the model the firmware checks its unit against at boot, and what a
-//! host computes from an image file to see that the board runs that image.
+//! host computes from an image file to see that the board runs that image. What the board
+//! may then say of its image is decided here too ([`verdict`]): a unit that disagrees with
+//! the model makes the board say that it cannot say which image it runs, and no figure of
+//! it is published (`INV.identity-refused-when-the-unit-disagrees`).
 
 use alloc::format;
 
@@ -69,6 +72,98 @@ impl ImageIdentity {
             "bytes": self.bytes,
             "crc32": format!("{:#010x}", self.crc32),
         })
+    }
+}
+
+/// The example of the reference manual, on which the unit is checked against this model at
+/// boot, as a word made up with zero bytes is handed to it.
+pub const EXAMPLE: &[u8] = b"123456789";
+
+/// What the board says when its CRC unit disagrees with the software model: it cannot say
+/// which image it runs.
+pub const CANNOT_SAY: &str =
+    "the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs";
+
+/// The bytes of the boot line of the image: `image: ` and the image as [`ImageSaid::json`]
+/// says it, at its longest, which is what a unit that disagrees says. The console of the
+/// firmware leaves out a piece that does not fit its line whole, and keeps 160 bytes: the
+/// line of a unit that disagrees is longer, so it is built by [`ImageSaid::boot_line`], in
+/// a buffer of this many bytes.
+pub const LINE_BYTES: usize = 192;
+
+/// What the boot found out about the image, as the identity line says it. It is made by
+/// [`verdict`] alone, and nothing in it is public: a figure is published by the line only
+/// as the verdict of a unit that agrees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ImageSaid {
+    /// The image's length and CRC, when the board can say which image it runs.
+    identity: Option<ImageIdentity>,
+    /// Why the board cannot say which image it runs.
+    error: Option<&'static str>,
+    /// Whether the unit agrees with the software model on the example of the manual.
+    unit_agrees: bool,
+    /// How long the unit took over the image, in milliseconds: nothing when no image was read.
+    ms: u64,
+}
+
+impl ImageSaid {
+    /// As an identity line says it. `image` is the identity, or an error: a board that
+    /// cannot say which image it runs publishes no figure, so that no host takes one for an
+    /// identity. The figure is taken for an identity only of a unit that agrees, whatever
+    /// else this holds.
+    pub fn json(&self) -> J {
+        let image = match (self.unit_agrees, self.identity) {
+            (true, Some(identity)) => identity.json(),
+            _ => json!({ "error": self.error.unwrap_or(CANNOT_SAY) }),
+        };
+        json!({
+            "image": image,
+            "image_unit": if self.unit_agrees { "PASS" } else { "FAIL" },
+            "image_ms": self.ms,
+        })
+    }
+
+    /// The line of the boot report: `image: ` and the image as the identity line says it,
+    /// built whole in a buffer of [`LINE_BYTES`] bytes. [`LineBuf::is_truncated`] says
+    /// whether it did not fit; the longest line does, and a test holds it so.
+    pub fn boot_line(&self) -> crate::lines::LineBuf<LINE_BYTES> {
+        use core::fmt::Write as _;
+        let mut line = crate::lines::LineBuf::<LINE_BYTES>::new();
+        let _ = write!(line, "image: {}", self.json());
+        line
+    }
+}
+
+/// The verdict of the boot on its image: what the board may say. The unit is checked first,
+/// on [`EXAMPLE`]: `unit_gave` is what it answered, and it agrees only when that is the CRC
+/// of the model. A unit that disagrees makes the board say that it cannot say which image it
+/// runs ([`CANNOT_SAY`]), whatever reading came after: the figure of a unit that disagrees
+/// is no identity, and is not published beside `image_unit: FAIL`.
+pub fn verdict(
+    unit_gave: u32,
+    identity: Result<ImageIdentity, &'static str>,
+    ms: u64,
+) -> ImageSaid {
+    let unit_agrees = unit_gave == crc32_of_flash(EXAMPLE);
+    match (unit_agrees, identity) {
+        (false, _) => ImageSaid {
+            identity: None,
+            error: Some(CANNOT_SAY),
+            unit_agrees: false,
+            ms,
+        },
+        (true, Ok(identity)) => ImageSaid {
+            identity: Some(identity),
+            error: None,
+            unit_agrees: true,
+            ms,
+        },
+        (true, Err(why)) => ImageSaid {
+            identity: None,
+            error: Some(why),
+            unit_agrees: true,
+            ms,
+        },
     }
 }
 
@@ -153,5 +248,114 @@ mod tests {
             image_bytes(0, usize::MAX, 0, usize::MAX, usize::MAX),
             outside
         );
+    }
+    /// A figure, as a unit gives one.
+    fn figure() -> ImageIdentity {
+        ImageIdentity {
+            bytes: 700_084,
+            crc32: 0x1234_5678,
+        }
+    }
+
+    /// What a unit that agrees with the model gives for the example.
+    fn agreed() -> u32 {
+        crc32_of_flash(EXAMPLE)
+    }
+
+    /// A unit that disagrees with the model makes the board say that it cannot say which
+    /// image it runs: its figure is published as no identity.
+    #[test]
+    fn a_unit_that_disagrees_with_the_model_is_no_identity() {
+        let said = verdict(0xdead_beef, Ok(figure()), 7);
+        assert!(!said.unit_agrees);
+        let line = said.json();
+        assert_eq!(line["image_unit"], json!("FAIL"));
+        assert_eq!(line["image"]["error"], json!(CANNOT_SAY));
+        assert_eq!(line["image_ms"], json!(7));
+        // and nowhere in the line, as it goes on the wire, a figure
+        let wire = alloc::string::ToString::to_string(&line);
+        assert!(!wire.contains("crc32"), "{wire}");
+        assert!(!wire.contains("700084"), "{wire}");
+        assert!(!wire.contains("12345678"), "{wire}");
+    }
+
+    /// A figure published beside the refusal of the unit is no identity of anything, so
+    /// the line does not trust what it is handed: it gives a figure only of a unit that
+    /// agrees. `verdict` makes no such thing; this is made by hand, as a change could.
+    #[test]
+    fn the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds() {
+        let said = ImageSaid {
+            identity: Some(figure()),
+            error: None,
+            unit_agrees: false,
+            ms: 0,
+        };
+        let line = said.json();
+        assert_eq!(line["image_unit"], json!("FAIL"));
+        assert_eq!(line["image"]["error"], json!(CANNOT_SAY));
+        assert_eq!(line["image"]["crc32"], json!(null));
+        let said = ImageSaid {
+            identity: None,
+            error: None,
+            unit_agrees: true,
+            ms: 0,
+        };
+        assert!(said.json()["image"].get("crc32").is_none());
+    }
+
+    /// The boot line of the image fits the buffer it is built in, at its longest: a unit
+    /// that disagrees, and the longest count of milliseconds. A line that did not fit whole
+    /// would go out without its figure or without its reason. And the line is the identity
+    /// line's image, whole: not a piece of it.
+    #[test]
+    fn the_boot_line_of_the_image_fits_whole_whatever_the_unit_said() {
+        let said = [
+            verdict(0, Ok(figure()), u64::MAX),
+            verdict(0, Err("the linker's marks are outside the flash"), u64::MAX),
+            verdict(agreed(), Ok(figure()), u64::MAX),
+            verdict(agreed(), Err("the linker's marks are outside the flash"), u64::MAX),
+        ];
+        for said in &said {
+            let line = said.boot_line();
+            let whole = format!("image: {}", said.json());
+            assert!(!line.is_truncated(), "the line does not fit: {whole}");
+            assert_eq!(line.as_str(), whole);
+        }
+        let longest = format!("image: {}", said[0].json());
+        assert!(longest.contains(CANNOT_SAY));
+        assert!(
+            longest.len() > 160,
+            "the line a console of 160 bytes cuts: {longest}"
+        );
+    }
+
+    /// A unit that agrees, and an image read: the figure is the identity.
+    #[test]
+    fn a_unit_that_agrees_with_the_model_says_its_image() {
+        let line = verdict(agreed(), Ok(figure()), 9).json();
+        assert_eq!(line["image"], figure().json());
+        assert_eq!(line["image_unit"], json!("PASS"));
+        assert_eq!(line["image_ms"], json!(9));
+        assert_eq!(line["image"]["error"], json!(null));
+    }
+
+    /// A unit that agrees and a flash it cannot measure: an error, and no figure.
+    #[test]
+    fn a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure() {
+        let line = verdict(agreed(), Err("the linker's marks are outside the flash"), 0).json();
+        assert_eq!(
+            line["image"],
+            json!({ "error": "the linker's marks are outside the flash" })
+        );
+        assert_eq!(line["image_unit"], json!("PASS"));
+    }
+
+    /// The unit is checked against the example as the firmware hands it to the unit, made
+    /// up with zero bytes: no other figure of its own passes it.
+    #[test]
+    fn only_the_crc_of_the_example_as_the_unit_reads_it_passes() {
+        assert!(!verdict(0x0376_e6e7, Ok(figure()), 0).unit_agrees);
+        assert!(!verdict(agreed() ^ 1, Ok(figure()), 0).unit_agrees);
+        assert!(verdict(agreed(), Ok(figure()), 0).unit_agrees);
     }
 }

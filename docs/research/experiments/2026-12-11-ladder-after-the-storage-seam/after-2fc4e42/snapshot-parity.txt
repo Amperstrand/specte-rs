@@ -1,0 +1,97 @@
+generated stories, whole snapshots: 207 stories, 2688 snapshots, 0 refused actions, 94 differing fields in 46 stories
+  by field: buttons 1, message 41, popup 37, response 15
+  during host requests: 66 frames, 0 differing fields in 0 stories; by field: 
+  - gen.002 snapshot 6 [popup]: Python true / Rust false
+  - gen.002 snapshot 6 [response]: Python null / Rust "success"
+  - gen.002 snapshot 7 [popup]: Python true / Rust false
+  - gen.002 snapshot 11 [response]: Python null / Rust "error: User cancelled"
+  - gen.010 snapshot 12 [message]: Python "Extended public key is saved to the file:\n\n" / Rust "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+  - gen.010 snapshot 52 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+  - gen.011 snapshot 8 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+  - gen.013 snapshot 10 [message]: Python "File was successfully saved under:\n\n" / Rust "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"
+  - gen.017 snapshot 9 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"
+  - gen.021 snapshot 10 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"
+  - gen.024 snapshot 9 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"
+  - gen.026 snapshot 9 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"
+  - gen.040 snapshot 5 [popup]: Python true / Rust false
+  - gen.040 snapshot 5 [response]: Python null / Rust "success"
+  - gen.040 snapshot 6 [popup]: Python true / Rust false
+  - gen.040 snapshot 10 [response]: Python null / Rust "error: User cancelled"
+  - gen.048 snapshot 11 [message]: Python "Extended public key is saved to the file:\n\n" / Rust "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+  - gen.048 snapshot 51 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+  - gen.049 snapshot 7 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+  - gen.051 snapshot 9 [message]: Python "File was successfully saved under:\n\n" / Rust "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"
+  - gen.055 snapshot 8 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"
+  - gen.059 snapshot 9 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"
+  - gen.062 snapshot 8 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"
+  - gen.064 snapshot 8 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"
+  - gen.085 snapshot 4 [popup]: Python true / Rust false
+  - gen.085 snapshot 4 [response]: Python null / Rust "success"
+  - gen.085 snapshot 5 [popup]: Python true / Rust false
+  - gen.085 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.093 snapshot 10 [message]: Python "Extended public key is saved to the file:\n\n" / Rust "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+  - gen.093 snapshot 50 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+  - gen.094 snapshot 6 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+  - gen.096 snapshot 8 [message]: Python "File was successfully saved under:\n\n" / Rust "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"
+  - gen.100 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"
+  - gen.104 snapshot 8 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"
+  - gen.107 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"
+  - gen.109 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"
+  - gen.122 snapshot 4 [popup]: Python true / Rust false
+  - gen.122 snapshot 4 [response]: Python null / Rust "success"
+  - gen.122 snapshot 5 [popup]: Python true / Rust false
+  - gen.122 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.130 snapshot 10 [message]: Python "Extended public key is saved to the file:\n\n" / Rust "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+  - gen.130 snapshot 50 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+  - gen.131 snapshot 6 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+  - gen.133 snapshot 8 [message]: Python "File was successfully saved under:\n\n" / Rust "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"
+  - gen.137 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"
+  - gen.141 snapshot 8 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"
+  - gen.144 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"
+  - gen.146 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"
+  - gen.169 snapshot 9 [message]: Python "" / Rust "Recovery phrase is not loaded"
+  - gen.169 snapshot 9 [buttons]: Python [[" Back",null]] / Rust [["OK",null]]
+  - gen.178 snapshot 3 [popup]: Python true / Rust false
+  - gen.178 snapshot 3 [response]: Python null / Rust "success"
+  - gen.178 snapshot 4 [popup]: Python true / Rust false
+  - gen.178 snapshot 5 [popup]: Python true / Rust false
+  - gen.178 snapshot 6 [popup]: Python true / Rust false
+  - gen.178 snapshot 7 [popup]: Python true / Rust false
+  - gen.178 snapshot 8 [popup]: Python true / Rust false
+  - gen.178 snapshot 9 [popup]: Python true / Rust false
+  - gen.179 snapshot 3 [popup]: Python true / Rust false
+  - gen.179 snapshot 3 [response]: Python null / Rust "success"
+  - gen.179 snapshot 4 [popup]: Python true / Rust false
+  - gen.179 snapshot 5 [popup]: Python true / Rust false
+  - gen.180 snapshot 3 [popup]: Python true / Rust false
+  - gen.180 snapshot 3 [response]: Python null / Rust "success"
+  - gen.180 snapshot 4 [popup]: Python true / Rust false
+  - gen.180 snapshot 5 [popup]: Python true / Rust false
+  - gen.180 snapshot 6 [popup]: Python true / Rust false
+  - gen.181 snapshot 3 [popup]: Python true / Rust false
+  - gen.181 snapshot 3 [response]: Python null / Rust "success"
+  - gen.181 snapshot 4 [popup]: Python true / Rust false
+  - gen.181 snapshot 5 [popup]: Python true / Rust false
+  - gen.181 snapshot 6 [popup]: Python true / Rust false
+  - gen.181 snapshot 7 [popup]: Python true / Rust false
+  - gen.181 snapshot 8 [popup]: Python true / Rust false
+  - gen.182 snapshot 3 [popup]: Python true / Rust false
+  - gen.182 snapshot 3 [response]: Python null / Rust "success"
+  - gen.182 snapshot 4 [popup]: Python true / Rust false
+  - gen.182 snapshot 5 [popup]: Python true / Rust false
+  - gen.182 snapshot 6 [popup]: Python true / Rust false
+  - gen.182 snapshot 7 [popup]: Python true / Rust false
+  - gen.182 snapshot 8 [popup]: Python true / Rust false
+  - gen.183 snapshot 3 [popup]: Python true / Rust false
+  - gen.183 snapshot 3 [response]: Python null / Rust "success"
+  - gen.183 snapshot 4 [popup]: Python true / Rust false
+  - gen.183 snapshot 5 [popup]: Python true / Rust false
+  - gen.184 snapshot 3 [response]: Python null / Rust "error: User cancelled"
+  - gen.184 snapshot 12 [message]: Python "Extended public key is saved to the file:\n\n" / Rust "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+  - gen.184 snapshot 52 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+  - gen.185 snapshot 5 [message]: Python "Public keys are saved to the file:\n\n" / Rust "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+  - gen.187 snapshot 7 [message]: Python "File was successfully saved under:\n\n" / Rust "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"
+  - gen.191 snapshot 6 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"
+  - gen.195 snapshot 7 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"
+  - gen.198 snapshot 6 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"
+  - gen.200 snapshot 6 [message]: Python "{{Mnemonic|Data}} is saved as\n\n" / Rust "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"

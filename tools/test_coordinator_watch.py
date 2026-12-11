@@ -180,5 +180,33 @@ class TheWatch(unittest.TestCase):
         self.assertEqual(bench.sent, [])
 
 
+class TheCensus(unittest.TestCase):
+    def test_only_the_opencode_panes_are_listed_and_a_stopped_one_says_on_what(self) -> None:
+        panes = [
+            {"agent": "opencode", "pane_id": "w16:p41", "agent_status": "working", "cwd": "/a"},
+            {"agent": "opencode", "pane_id": "w16:p42", "agent_status": "idle", "cwd": "/b"},
+            {"agent": "hermes", "pane_id": "w16:p43", "agent_status": "idle", "cwd": "/c"},
+        ]
+        tails = {"w16:p42": STOPPED_ON_THE_PLAN}
+        rows, counted = cw.census(panes, tail_of_pane=lambda pane: tails.get(pane, QUIET))
+        self.assertEqual([row["pane"] for row in rows], ["w16:p41", "w16:p42"])
+        self.assertNotIn("stopped_on", rows[0])
+        self.assertEqual(rows[1]["stopped_on"], "usage")
+        self.assertEqual(counted, {"working/-": 1, "idle/usage": 1})
+
+    def test_a_pane_that_only_waits_is_not_a_stop(self) -> None:
+        panes = [{"agent": "opencode", "pane_id": "w16:p9", "agent_status": "idle", "cwd": "/a"}]
+        _, counted = cw.census(panes, tail_of_pane=lambda pane: QUIET)
+        self.assertEqual(counted, {"idle/-": 1})
+
+    def test_the_listing_is_read_from_the_terminal_manager(self) -> None:
+        real = cw.run
+        cw.run = lambda command, timeout=30: '{"result": {"agents": [{"agent": "opencode", "pane_id": "w1:p1"}]}}'  # type: ignore[assignment]
+        try:
+            self.assertEqual(cw.listing()[0]["pane_id"], "w1:p1")
+        finally:
+            cw.run = real  # type: ignore[assignment]
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

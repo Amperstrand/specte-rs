@@ -9,6 +9,14 @@
 # print what the real ones print at their best, or what a case tells them to, and keep what they
 # were asked. The script is the one of the checkout, copied; so this checks it as it stands.
 # Bash and the coreutils are all it needs.
+#
+# The leg on the legacy simulator goes through tools/robot_shards.py since #186. Here that tool
+# is a stand-in too, with the contract its own page names: it starts the Robot command the gate
+# gives it after `--` (once: one Robot, whatever --robots says), keeps what Robot printed in the
+# output directory it was given, and prints the line of the union last, in the shape of Robot's
+# own summary, when Robot ended well and printed its summary; else no line in that shape, and
+# status 1. It reads no output: that every test ran exactly once, and that the devices are of the
+# executor the step names, is the real tool's, and tools/test_gate_legacy_step.sh tries it.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,7 +33,35 @@ printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without
 cat > "$work/.venv/bin/python" <<'EOF'
 #!/usr/bin/env bash
 # the interpreter of the checkout, answering for every tool the gate calls by its name
-printf '%s\n' "$*" >> "$FAKE_PY_ASKED"
+printf '%s\n' "$*" >> "${FAKE_PY_ASKED:-/dev/null}"
+if [[ ${1:-} == *robot_shards.py ]]; then
+  # tools/robot_shards.py run: the stand-in the head of this file names
+  [[ ${2:-} == run ]] || exit 0
+  shift 2
+  outdir=; sources=()
+  while (( $# )); do
+    [[ $1 == -- ]] && { shift; break; }
+    case $1 in
+      --outputdir) outdir=$2; shift 2 ;;
+      --robots|--last|--executor) shift 2 ;;
+      -h|--help) exit 0 ;;
+      *) sources+=("$1"); shift ;;
+    esac
+  done
+  mkdir -p "$outdir/shards"
+  "$@" --outputdir "$outdir/shards/shard-0" --output "$outdir/shards/shard-0.xml" "${sources[@]}" \
+    > "$outdir/shards/shard-0.txt" 2>&1
+  code=$?
+  last=$(grep -E '^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed' "$outdir/shards/shard-0.txt" | tail -1)
+  if [[ -n $last && $code -eq 0 ]]; then
+    echo "shard 1 of 1: $last; exit $code; 0.0 s"
+    echo "$last"
+    exit 0
+  fi
+  echo "shard 1 of 1: exit $code; the output of the Robot is not whole"
+  echo "robot_shards: the output of the Robot is not whole; nothing stands for the run"
+  exit 1
+fi
 for a in "$@"; do
   case "$a" in
     *compile_spec.py) echo "rust/model/spec.json up to date" ;;
@@ -40,7 +76,7 @@ EOF
 cat > "$work/.venv/bin/robot" <<'EOF'
 #!/usr/bin/env bash
 # Robot: keeps what it was asked, prints what a case tells it to
-printf '%s\n' "$*" >> "$FAKE_ROBOT_ASKED"
+printf '%s\n' "$*" >> "${FAKE_ROBOT_ASKED:-/dev/null}"
 if [[ " $* " == *" --dryrun "* ]]; then printf '%s\n' "$FAKE_ROBOT_DRY"; exit "${FAKE_ROBOT_DRY_EXIT:-0}"; fi
 case " $* " in
   *" SPECTER_TARGET:legacy_sim "*) printf '%s\n' "$FAKE_ROBOT_LEGACY"; exit "${FAKE_ROBOT_LEGACY_EXIT:-0}" ;;

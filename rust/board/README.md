@@ -70,6 +70,33 @@ serves that loopback to the story tool as a console (`tools/run_stories.py --tar
 against the wallet on the host, with no board, which is where a board run of the suites shows
 its failures first (#136).
 
+`rust/board/tools/loopback_shard.py` runs the story suites on several loopbacks at once:
+every shard is its own loopback, its own console port and its own story ids, and what comes
+out is the union of the shards, judged as the story tool judges it. A story's time is pacing,
+not computing, so this cuts the wall time nearly by the number of loopbacks. With four
+loopbacks and the real wallet, the recorded suite took 86 s and the edge suite 124 s, against
+5 min 16 s and 7 min 57 s one after the other on one loopback; the three suites (101 stories)
+took 222 s in all and gave the same 96 pass, 5 skipped and 0 fail as the board, which took
+38 minutes for them (`docs/research/experiments/2026-12-10-simulated-hardware-first.md`). It
+takes the example built for the host: the crate's default target is the board's, so build it
+with `--target x86_64-unknown-linux-gnu`, as `cargo host-run` does.
+
+```
+python3 rust/board/tools/loopback_shard.py --loopback <the example built for the host> \
+    --spec 8eab8c3 --shards 4 --real --out build/shards
+```
+
+The loopback takes a card: `--sd=<image>` attaches a raw FAT volume in a file to the device,
+behind the `Storage` seam of the model (`rust/model/src/storage.rs`), and `!status` answers
+`"sd": true` only then; without it there is no card, and a save shows the error the legacy
+shows for a missing card. `loopback_console.py --sd IMAGE --sd-keep DIR` gives every device a
+copy of the image and keeps the copies; `rust/board/tools/sdcard.py` makes an image and reads
+one back with the DOS tools (`mkfs.vfat`, `mtools`, `fsck.fat`), so that what reads a card is
+never the port. Both story suites run with the real wallet and a card on the host, none
+skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs` 0.3.6
+over a block device (`rust/board/card`), for the host alone for now: the slot of a board has
+no backend (#172).
+
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
 hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
@@ -98,7 +125,10 @@ The rows are of six builds of one commit (`66d823a`), each in a build directory 
 measured by the board window of 2026-12-09 (report 5). With the profile in the manifest, the
 same two builds of `main` of 2026-12-09 (after #25, #48 and #49) give: the recorded answers
 730,356, 80 and 7,768 (1,366,716 left); the real wallet 1,585,760, 84 and 8,232 (511,308
-left); the real wallet at `3` does not link, 5,856 over.
+left); the real wallet at `3` does not link, 5,856 over. With the review of a transaction
+whole and the slide on the page (#144), the real wallet is 1,632,924, 84 and 8,384
+(464,144 left), 12,032 bytes of text more than `main` at `5a200cc` (1,620,892, 84 and
+8,256: 476,176 left).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -147,14 +177,21 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself
-  (`firmware/src/entropy.rs`). It is brought up at boot and asked through the wallet's
-  `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives a word
-  of zeroes for the key, is refused and the device stays up to say so.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself.
+  What is entropy and what is refused is decided apart from the registers
+  (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
+  registers (`firmware/src/entropy.rs`). It is brought up at boot and asked through the
+  wallet's `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives
+  a word of zeroes for the key, is refused and the device stays up to say so. A fill is
+  whole or not at all: one that stops leaves zeros, and the wallet refuses the key.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
-  example of the manual, then the image), and a barrier follows each start (Traps).
+  example of the manual, then the image), and a barrier follows each start (Traps). The
+  unit is checked against the software model first, and only a unit that agrees reads the
+  image. What the board may then say is `verdict` of `device/src/identity.rs`: a unit that
+  disagrees makes the board say that it cannot say which image it runs, and no figure of
+  it is published.
 
 ## The console line
 
@@ -183,20 +220,28 @@ thing it carries is the first screen. The rules are in the module docs of
   `python/specter_harness/serial_board.py`.
 - `!identity` says what runs: `board`, `chip`, `version`, `spec` (the commit of the legacy
   firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
-  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (`stm32-rng`, or why
-  nothing feeds the wallet), `profile`, and `image`: `bytes` and `crc32` of the image as the
-  unit read it, `image_ms` how long that took, and `image_unit`, whether the unit agreed
+  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (said once, at boot:
+  `stm32-rng`, or why the generator gave no word then), `profile`, and `image`: `bytes` and
+  `crc32` of the image as the unit read it, `image_ms` how long that took, and `image_unit`, whether
   with the software model (`specte_device::identity`) on the example of the reference
-  manual. `tools/firmware_queue.py` computes the same CRC from an image file: a board whose
-  `image.crc32` equals it runs that file.
+  manual. When the board cannot say which image it runs, `image` is an `error` and carries
+  no figure: the unit disagreed with the model (`image_unit: FAIL`), or the marks of the
+  linker say no image. The boot report says the same line after `image: `. The figure is
+  published by `verdict` alone (`specte_device::identity`): a line that holds one beside the
+  refusal of the unit does not print it. `tools/firmware_queue.py` computes the same CRC
+  from an image file: a board whose `image.crc32` equals it runs that file.
 - `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
   and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
   `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
   called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
   (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
-  answered with the same lines. Each pointer event is reported too, as before: one
-  `{"event":"pointer",..}` line per event.
+  answered with the same lines. A finger that moves scrolls the page that is up, a row of
+  the page for a row of its way, and taps nothing (`specte_device::Session::touch`, #144);
+  a push past an end of the page, even less than a row, is forgotten, so that the way back
+  starts at once.
+  Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
+  event; the slide itself has no line of the console.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
@@ -204,7 +249,10 @@ a key made on the device ("Generate new key") comes from the generator of the ch
 it the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
-board starts over, which leaves it as fresh as a wipe would.
+board starts over, which leaves it as fresh as a wipe would. Before the reset the session
+is let go of (`specte_device::session::reset`, which the tests of the host read at the
+moment of the reset), so that the key of the session wipes itself: the SDRAM keeps its bytes
+over a reset of the chip.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:
@@ -315,6 +363,68 @@ of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model
 answers is 834 KiB of the 2 MiB flash, most of it the compiled spec and the fonts; with the
 wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the text is).
 
+## The wire of Specter-DIY on a port
+
+The loopback speaks the device side of the legacy's USB protocol on a TCP port, as the legacy
+simulator has it on 8789: `--usb=<host>:<port>`. The framing is the legacy's own
+(`src/hosts/usb.py` of the firmware, line for line in `specte_device::wire`): a command is
+ended by `\r\n`, `\r` or `\n`, the device answers `ACK\r\n` first and then the answer ended by
+`\r\n`. A command goes in as a request of the host on the console's path, so it is on the
+console's log, and one that needs the user waits for a tap on the console: nothing confirms
+over this wire. It has the commands of the legacy's table (`fingerprint`, `xpub`, `sign`,
+`signmessage`, `showaddr`, `getrandom`, `addwallet`, `getlabel`, `setlabel`, `listwallets`,
+`slip77`, the backup by its prefix `bip39:`, and what the legacy detects: the words of a
+mnemonic, a wallet file, an address to verify) and nothing of the console: `!fb`, `!identity`,
+`!wipe`, `quit` and a line of JSON are, to it, requests no app knows. The console line is for
+developing; this port is what a wallet speaks to. Its vectors are the bytes the legacy
+simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` records, replays
+and proves them against the port. A command may hold at most 1,048,576 bytes on this port; a
+longer one is acknowledged and then answered `error: command too long`. That limit is the
+port's, with its reason where it is named (`LIMIT`, `device/examples/loopback/usb.rs`): the
+legacy writes the command to a file on its card and has none of its own.
+
+One of two commands puts a device on the address. Run both and the second to bind finds the
+address taken: the console tool then starts its device without its wire and says so on its
+standard output, and the example prints that it cannot listen and ends:
+
+```
+cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789
+python3 rust/board/tools/loopback_console.py --real --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
+```
+
+The device answers a key only once it is unlocked, with a PIN set or entered and a key on it;
+until then it answers `ACK\r\nerror: Device is locked\r\n` to everything but an empty command.
+With the console tool every connection to `socket://…` gets a device of its own, and the wire
+is the first device's: it comes up with the first connection to the console and again after
+that device starts over (a `!wipe`, a `!reset`).
+
+A wallet on a computer reaches the device through a serial port. `socat` makes one, a
+pseudo-terminal in a temporary directory bridged to the port of the loopback, and the legacy's
+own client (`hwidevice.py` in the tree of the legacy, which needs `pyserial` and the `hwi`
+package of PyPI for `hwilib`) speaks to the port as it speaks to a board through a cable:
+
+```
+D=$(mktemp -d) && export D
+socat -d -d pty,raw,echo=0,link=$D/specter-usb tcp:127.0.0.1:8789
+```
+
+```python
+import importlib.util, os
+spec = importlib.util.spec_from_file_location("hwidevice", "<the tree of the legacy>/hwidevice.py")
+hwidevice = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hwidevice)
+wallet = hwidevice.SpecterClient(os.environ["D"] + "/specter-usb")
+print(wallet.get_master_fingerprint().hex())     # 73c5da0a for the test mnemonic of the stories
+```
+
+A pseudo-terminal is not a USB device, so the client's `enumerate()` does not list it: the
+path is given, as a wallet of a computer lets its user name a port. Where the port shares a
+network namespace with the legacy simulator, 8789 is the simulator's: the port takes 8790,
+which the client looks at too. One connection is served at a time, as the legacy's client
+connects (one per query). On the board the firmware has no USB device stack yet: its console
+is the serial line of the bench, and the wire on the board's USB connector is a unit that
+needs the bench.
+
 ## Traps
 
 - The linker is not told to use `link.x` unless someone says so. Without it the link
@@ -415,8 +525,8 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   separate the two; a read of `DR` between the reset and the word does not help; a `dsb`
   after the reset does (the experiment of 2026-12-09, report 5). Which it is is decided by
   the code the compiler makes: the wallet firmware of `66d823a` built at `opt-level = 2`
-  fails the check of the unit at every boot (`image_unit: FAIL`) where the same source at
-  `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
+  fails the check of the unit at every boot (`image_unit: FAIL`, and `image` an error
+  without a figure) where the same source at `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
   stays in the boot report. The forum of the vendor has the same for an STM32F407 ("CRC data
   ignored after CRC reset", 2017: one `nop` is not enough, two are, and the reference manual
   names no time to wait). It is seen on the board only: the loopback has no unit.

@@ -146,3 +146,80 @@ pub fn account_file(
         })
         .collect()
 }
+
+/// The account file in the format of Specter-DIY, as the BIP-85 app of the legacy writes
+/// it (`_dump_account`, src/apps/xpubs/xpubs.py:221-228): what [`account_file`] lists, one
+/// line after the other, each ended by a line feed: the last one too, because
+/// `f.write(...)` writes one after every key.
+pub fn account_file_text(
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    let mut text = String::new();
+    for line in account_file(root, network, account, legacy_fingerprint)? {
+        text.push_str(&line);
+        text.push('\n');
+    }
+    Ok(text)
+}
+
+/// A string as `json.dump` writes it on CPython: in double quotes, the quote and the
+/// backslash escaped, and every other character below the space as Python writes it
+/// (`json.dumps` with `ensure_ascii`), which is all the file needs: its other text is
+/// base58, hex and the names of the account types.
+fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 || c as u32 > 0x7e => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The account file in the generic JSON format of Cold Card, as the same app writes it
+/// (`_dump_account`, src/apps/xpubs/xpubs.py:229-255): one object, in the order the
+/// legacy fills it, with the separators `json.dump` uses (`, ` and `: `), and no newline
+/// at the end.
+pub fn coldcard_file(
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    let plain = network.version("xpub").ok_or(Error::ValueError)?;
+    let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
+    let base58 = |key: &HdKey, version: [u8; 4]| key.to_base58(Some(version));
+    let master = root.to_public()?;
+    let mut text = format!(
+        "{{\"xpub\": {}, \"xfp\": \"{}\", \"account\": {}, \"chain\": \"{}\"",
+        json_string(&base58(&master, plain)?),
+        fingerprint,
+        account,
+        if network.is_main() { "BTC" } else { "XTN" },
+    );
+    for account_type in &ACCOUNT_TYPES {
+        let derivation = account_path(account_type, network, account);
+        let xpub = root.derive(&path::parse(&derivation)?)?.to_public()?;
+        let slip132 = slip132::detect_version(&path::parse(&derivation)?, "xpub", Some(network))?;
+        text.push_str(&format!(
+            ", \"{}\": {{\"name\": {}, \"deriv\": {}, \"xpub\": {}, \"_pub\": {}}}",
+            account_type.name,
+            json_string(account_type.script_type),
+            json_string(&derivation),
+            json_string(&base58(&xpub, plain)?),
+            json_string(&base58(&xpub, slip132)?),
+        ));
+    }
+    text.push('}');
+    Ok(text)
+}

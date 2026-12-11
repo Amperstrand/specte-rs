@@ -5,12 +5,14 @@ The table of the Rust model is written by a test of the wallet
 (`docs/research/experiments/2026-12-10-host-session-matrix/rust-model.md`). This script
 writes the same table for the Python spec model, in the same places and with the same
 requests (`rust/model/tests/support/commands.rs`), so that the two columns can be read side
-by side: the Python model has no gate, and what it answers before the PIN is written here.
+by side.
 
     .venv/bin/python tools/host_session_matrix.py --write   # writes the page
     .venv/bin/python tools/host_session_matrix.py --check   # fails when the page is stale
 
-The page is not in the gate yet: the step is proposed to the owner in the issue of decision.
+The page is compared by a step of the gate (`tools/gate.sh`, after the Robot run of the spec
+model), and `--write` as well as `--check` first hold `requirements()`: what the model must
+answer whatever the page says.
 """
 
 from __future__ import annotations
@@ -55,6 +57,16 @@ PLACES = [
     ("after a wipe", "pin.setup.choose"),
 ]
 OPEN = [2, 3, 5]  # the places where the host is heard
+# the five others: the four where the legacy has its hosts off, and the PIN prompt of the export,
+# where the keystore of the legacy is locked
+CLOSED = [p for p in range(len(PLACES)) if p not in OPEN]
+# the screens where a device is closed to its host from its start: the list of `waits_for_pin`
+# in the Rust model (rust/model/src/lib.rs), by hand as the places are. Every place is reached
+# from `boot`, one of the eight, so the start rule is asked screen by screen in `requirements()`
+CLOSED_AT_START = frozenset({
+    "boot", "pin.setup.choose", "pin.setup.confirm", "alert.pin_mismatch", "pin.enter",
+    "alert.pin_error", "alert.pin_attempts_warning", "alert.critical_wipe",
+})
 
 
 def commands(first_address: str) -> list[tuple[str, str]]:
@@ -204,11 +216,13 @@ def page() -> str:
         "Do not edit. The same places and the same requests as the table of the Rust model "
         "(`rust-model.md`, written by a test of the wallet); the legacy column, with file and line, "
         "and the differences are in `../2026-12-10-host-commands-by-session-state.md`.\n",
-        "The Python spec model has **no gate**: it answers the host in every place, the PIN pad of the "
-        "boot and a device locked by `Lock device` included. The legacy has its hosts off in four of "
-        "these eight places, all but the PIN prompt of the export (`Host.enabled`, src/hosts/core.py:44). The model is in "
-        "`python/specter_harness/spec.py`, one of the files that judge the work: closing it is "
-        "proposed to the owner.\n",
+        "The Python spec model closes the device to its host in five of these eight places, on the "
+        "rows that lock the device: `Lock device`, the way to the export of the key, the way to "
+        "another smartcard, a wipe (`_gate` in `python/specter_harness/spec.py`, the rows of "
+        "`wallet_before` in the Rust model). Every command answers `error: Device is locked` and no "
+        "screen opens. The legacy has its hosts off in four of them (`Host.enabled`, "
+        "src/hosts/core.py:44); in the fifth, the PIN prompt of the export, its hosts are on and "
+        "its keystore is locked.\n",
         "| command | request | " + " | ".join(name for name, _ in PLACES) + " |",
         "|---|---|" + "---|" * len(PLACES),
     ]
@@ -236,6 +250,72 @@ def page() -> str:
     return "\n".join(out) + "\n"
 
 
+REFUSAL = "error: Device is locked"
+UNLOCKED = 3  # `at(3)`: unlocked, on the main menu, a key loaded
+
+
+def card_switch(model: SpecModel) -> None:
+    """The way to another smartcard: the device waits on the prompt of the switch."""
+    model.vars["keystore.storage_button"] = "Smartcard storage"
+    tap(model, "Settings")
+    tap(model, "Smartcard storage")
+    tap(model, "Use a different card")
+
+
+def refused(model: SpecModel, where: str) -> None:
+    """Every command gets the refusal from the device `model` is on, and nothing else."""
+    for cmd, request in commands(AN_ADDRESS):
+        screen, answer = asked(model, request, go(cmd))
+        if screen is not None or answer != REFUSAL:
+            raise SystemExit(f"{cmd} {where}: screen {screen!r}, answer {answer!r}")
+
+
+def requirements() -> None:
+    """What the model must answer, whoever writes the page: no signature, no xpub, no
+    fingerprint, no descriptor and no mnemonic leaves a device that is not unlocked. `--check`
+    fails on the first that does not hold, so a rule removed with its page written again does
+    not pass."""
+    for place in CLOSED:
+        name = PLACES[place][0]
+        model = at(place)
+        refused(model, f"at {name}")
+        if model.state != PLACES[place][1] or model.in_host_request:
+            raise SystemExit(f"a request of the host moved the device at {name}")
+    for place in OPEN:
+        screen, answer = asked(at(place), "getlabel", "Confirm")
+        if answer == REFUSAL or screen is not None:
+            raise SystemExit(f"getlabel at {PLACES[place][0]}: the device is closed there")
+    # the way to another smartcard locks the keystore before it asks for the PIN
+    model = at(UNLOCKED)
+    card_switch(model)
+    tap(model, "Confirm")
+    if model.state != "pin.enter":
+        raise SystemExit(f"the card switch leads to {model.state}")
+    refused(model, "on the PIN pad of a card switch")
+    pin(model, PIN)
+    if asked(model, "getlabel", "Confirm")[1] == REFUSAL:
+        raise SystemExit("the device stays closed after the PIN of the card switch")
+    # a wrong old PIN in a PIN change locks nothing, as in the legacy: the device stays open
+    model = at(UNLOCKED)
+    tap(model, "Settings")
+    tap(model, "Device settings")
+    tap(model, "Change PIN code")
+    pin(model, "0000")
+    for screen_name in ("alert.pin_error", "pin.enter"):
+        if model.state != screen_name or asked(model, "fingerprint", "Confirm")[1] == REFUSAL:
+            raise SystemExit(f"a wrong old PIN closed the device on {model.state}")
+        if screen_name == "alert.pin_error":
+            tap(model, "OK")
+    # the start rule, screen by screen: closed where the device waits for its PIN or starts
+    # over, open on every other screen, as the Rust model is (`waits_for_pin`). A place above
+    # that is reached from `boot` cannot tell that another of the eight left the rule
+    spec = load_spec()
+    for state in sorted(spec["states"]):
+        closed = asked(SpecModel(spec, start=state), "getlabel", "Confirm")[1] == REFUSAL
+        if closed != (state in CLOSED_AT_START):
+            raise SystemExit(f"a device started on {state} is {'closed' if closed else 'open'} to its host")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--write", action="store_true", help="write the page")
@@ -243,6 +323,7 @@ def main() -> int:
     args = parser.parse_args()
     if not args.write and not args.check:
         parser.error("--write or --check")
+    requirements()
     text = page()
     if args.write:
         PAGE.parent.mkdir(parents=True, exist_ok=True)
