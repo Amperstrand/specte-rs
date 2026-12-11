@@ -1,0 +1,104 @@
+stories: main 141 | after 141
+counts, before: {'total': 141, 'on_a_stand_in': 43, 'in_the_gate': 29, 'in_the_nightly': 14, 'blind': 16, 'judged_by_the_story': 5, 'judged_elsewhere': 37, 'judged_nowhere': 0}
+counts, after:  {'total': 141, 'on_a_stand_in': 51, 'in_the_gate': 36, 'in_the_nightly': 15, 'blind': 27, 'judged_by_the_story': 5, 'judged_elsewhere': 45, 'judged_nowhere': 0}
+owed, before: 338 (333 open, 5 in course) | after: 355 (350 open, 5 in course)
+obligations added: 17 | closed: 0
+
+story                              | before: main                                                                   | after: with #172 and the change
+divergence.bip85_wif_title         | judged                      blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage.write `bip85-73c5da0a-wif-1.txt`; saved `bip85 wif`
+divergence.bip85_xprv_title        | judged                      blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage.write `bip85-73c5da0a-xprv-1.txt`; saved `bip85 xprv`
+divergence.wallet_address_after_info | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+wallets.browse_default             | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+wallets.rename                     | judged elsewhere            blind 2, card lines: none | judged elsewhere            blind 2, card lines: none
+crawl.001                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+crawl.008                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+crawl.009                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+crawl.013                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 4, card lines: storage `memory card`; storage.write `Default.json`; saved `wallet descriptor`
+crawl.014                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+crawl.015                          | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+crawl.019                          | judged                      blind 0, card lines: none | judged elsewhere            blind 1, card lines: storage.write `bip85-73c5da0a-mnemonic-12-1.txt`; saved `bip85 mnemonic`
+crawl.020                          | judged elsewhere            blind 0, card lines: none | judged elsewhere            blind 3, card lines: storage `memory card`; storage.write `73c5da0a-84h-1h-0h.txt`; saved `one key`
+edge.003                           | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+edge.004                           | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+edge.005                           | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+edge.007                           | judged elsewhere            blind 0, card lines: none | judged elsewhere            blind 3, card lines: storage `memory card`; storage.write `73c5da0a-84h-1h-0h.txt`; saved `one key`
+edge.036                           | judged                      blind 0, card lines: none | judged elsewhere            blind 3, card lines: storage `memory card`; storage.write `specter-diy-73c5da0a-0-all.txt`; saved `account keys`
+ways_back.bip85_mnemonic_saved     | judged                      blind 0, card lines: none | judged elsewhere            blind 1, card lines: storage.write `bip85-73c5da0a-mnemonic-12-1.txt`; saved `bip85 mnemonic`
+ways_back.bip85_wif_saved          | judged                      blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage.write `bip85-73c5da0a-wif-1.txt`; saved `bip85 wif`
+ways_back.bip85_xprv_saved         | judged                      blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage.write `bip85-73c5da0a-xprv-1.txt`; saved `bip85 xprv`
+ways_back.bip85_entropy_saved      | judged                      blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage.write `bip85-73c5da0a-hex-32-0.txt`; saved `bip85 entropy`
+ways_back.mnemonic_saved           | judged elsewhere            blind 0, card lines: none | judged elsewhere            blind 2, card lines: storage `memory card`; storage.write `abandon.txt`
+ways_back.rename_back              | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+ways_back.rename_done              | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+ways_back.delete_cancel            | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+ways_back.delete_confirm           | judged elsewhere            blind 1, card lines: none | judged elsewhere            blind 1, card lines: none
+
+the obligations added, with what the tool says of them:
+  STANDIN.divergence.bip85_wif_title             a story whose pass rests on a stand-in: divergence.bip85_wif_title
+      why: in the gate `bip85-73c5da0a-wif-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 wif` is a placeholder
+      evidence: spec/stories/divergences_v1.json:141; docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))
+  STANDIN.divergence.bip85_xprv_title            a story whose pass rests on a stand-in: divergence.bip85_xprv_title
+      why: in the gate `bip85-73c5da0a-xprv-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 xprv` is a placeholder
+      evidence: spec/stories/divergences_v1.json:261; docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))
+  STANDIN.crawl.019                              a story whose pass rests on a stand-in: crawl.019
+      why: in the gate `bip85-73c5da0a-mnemonic-12-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 mnemonic` is a recorded
+      evidence: spec/stories/recorded.json:2109; docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py)); docs/r
+  STANDIN.edge.036                               a story whose pass rests on a stand-in: edge.036
+      why: in the gate `memory card` is a placeholder; `specter-diy-73c5da0a-0-all.txt` is a placeholder; `fingerprint` is a recorded; `account keys` is a placeholder
+      evidence: spec/stories/recorded_edges.json:3641; docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py)); 
+  STANDIN.ways_back.bip85_mnemonic_saved         a story whose pass rests on a stand-in: ways_back.bip85_mnemonic_saved
+      why: in the gate `bip85-73c5da0a-mnemonic-12-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 mnemonic` is a recorded
+      evidence: spec/stories/ways_back_v1.json:6
+  STANDIN.ways_back.bip85_wif_saved              a story whose pass rests on a stand-in: ways_back.bip85_wif_saved
+      why: in the gate `bip85-73c5da0a-wif-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 wif` is a placeholder
+      evidence: spec/stories/ways_back_v1.json:156
+  STANDIN.ways_back.bip85_xprv_saved             a story whose pass rests on a stand-in: ways_back.bip85_xprv_saved
+      why: in the gate `bip85-73c5da0a-xprv-1.txt` is a placeholder; `fingerprint` is a recorded; `bip85 xprv` is a placeholder
+      evidence: spec/stories/ways_back_v1.json:305
+  STANDIN.ways_back.bip85_entropy_saved          a story whose pass rests on a stand-in: ways_back.bip85_entropy_saved
+      why: in the gate `bip85-73c5da0a-hex-32-0.txt` is a placeholder; `fingerprint` is a recorded; `bip85 entropy` is a placeholder
+      evidence: spec/stories/ways_back_v1.json:454
+  TRANS.prompt-mnemonic_overwrite_sd.click.Cancel a transition no story fires: `prompt.mnemonic_overwrite_sd` click `Cancel` -> $pop
+      why: no story takes this way
+      evidence: spec/flows/core.json:1021
+  TRANS.prompt-mnemonic_overwrite_sd.click.Confirm a transition no story fires: `prompt.mnemonic_overwrite_sd` click `Confirm` -> alert.mnemonic_saved
+      why: no story takes this way
+      evidence: spec/flows/core.json:1029
+  TRANS.prompt-xpubs_overwrite_sd.click.Cancel   a transition no story fires: `prompt.xpubs_overwrite_sd` click `Cancel` -> menu.main | alert.xpubs_s
+      why: no story takes this way
+      evidence: spec/flows/keys.json:747; spec/flows/keys.json:758; spec/flows/keys.json:769
+  TRANS.prompt-xpubs_overwrite_sd.click.Confirm  a transition no story fires: `prompt.xpubs_overwrite_sd` click `Confirm` -> alert.xpub_saved | alert
+      why: no story takes this way
+      evidence: spec/flows/keys.json:777; spec/flows/keys.json:785; spec/flows/keys.json:793
+  TRANS.prompt-bip85_overwrite_sd.click.Cancel   a transition no story fires: `prompt.bip85_overwrite_sd` click `Cancel` -> $pop
+      why: no story takes this way
+      evidence: spec/flows/keys.json:1060
+  TRANS.prompt-bip85_overwrite_sd.click.Confirm  a transition no story fires: `prompt.bip85_overwrite_sd` click `Confirm` -> alert.bip85_saved
+      why: no story takes this way
+      evidence: spec/flows/keys.json:1067
+  STATE.prompt.bip85_overwrite_sd                a state no story reaches: `prompt.bip85_overwrite_sd`
+      evidence: spec/flows/keys.json:199
+  STATE.prompt.mnemonic_overwrite_sd             a state no story reaches: `prompt.mnemonic_overwrite_sd`
+      evidence: spec/flows/core.json:207
+  STATE.prompt.xpubs_overwrite_sd                a state no story reaches: `prompt.xpubs_overwrite_sd`
+      evidence: spec/flows/keys.json:189
+
+who judges the lines of the card, after (a line of the ledger, and the stories it is named for):
+  rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)
+      12: divergence.bip85_wif_title (`bip85-73c5da0a-wif-1.txt`), divergence.bip85_xprv_title (`bip85-73c5da0a-xprv-1.txt`), crawl.013 (`Default.json`), crawl.019 (`bip85-73c5da0a-mnemonic-12-1.txt`), crawl.020 (`73c5da0a-84h-1h-0h.txt`), edge.007 (`73c5da0a-84h-1h-0h.txt`), edge.036 (`specter-diy-73c5da0a-0-all.txt`), ways_back.bip85_mnemonic_saved (`bip85-73c5da0a-mnemonic-12-1.txt`), ways_back.bip85_wif_saved (`bip85-73c5da0a-wif-1.txt`), ways_back.bip85_xprv_saved (`bip85-73c5da0a-xprv-1.txt`), ways_back.bip85_entropy_saved (`bip85-73c5da0a-hex-32-0.txt`), ways_back.mnemonic_saved (`abandon.txt`)
+  rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)
+      12: divergence.bip85_wif_title (`bip85-73c5da0a-wif-1.txt`), divergence.bip85_xprv_title (`bip85-73c5da0a-xprv-1.txt`), crawl.013 (`Default.json`), crawl.019 (`bip85-73c5da0a-mnemonic-12-1.txt`), crawl.020 (`73c5da0a-84h-1h-0h.txt`), edge.007 (`73c5da0a-84h-1h-0h.txt`), edge.036 (`specter-diy-73c5da0a-0-all.txt`), ways_back.bip85_mnemonic_saved (`bip85-73c5da0a-mnemonic-12-1.txt`), ways_back.bip85_wif_saved (`bip85-73c5da0a-wif-1.txt`), ways_back.bip85_xprv_saved (`bip85-73c5da0a-xprv-1.txt`), ways_back.bip85_entropy_saved (`bip85-73c5da0a-hex-32-0.txt`), ways_back.mnemonic_saved (`abandon.txt`)
+  rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)
+      23: divergence.bip85_wif_title (`bip85-73c5da0a-wif-1.txt`), divergence.bip85_wif_title (`bip85 wif`), divergence.bip85_xprv_title (`bip85-73c5da0a-xprv-1.txt`), divergence.bip85_xprv_title (`bip85 xprv`), crawl.013 (`Default.json`), crawl.013 (`wallet descriptor`), crawl.019 (`bip85-73c5da0a-mnemonic-12-1.txt`), crawl.019 (`bip85 mnemonic`), crawl.020 (`73c5da0a-84h-1h-0h.txt`), crawl.020 (`one key`), edge.007 (`73c5da0a-84h-1h-0h.txt`), edge.007 (`one key`), edge.036 (`specter-diy-73c5da0a-0-all.txt`), edge.036 (`account keys`), ways_back.bip85_mnemonic_saved (`bip85-73c5da0a-mnemonic-12-1.txt`), ways_back.bip85_mnemonic_saved (`bip85 mnemonic`), ways_back.bip85_wif_saved (`bip85-73c5da0a-wif-1.txt`), ways_back.bip85_wif_saved (`bip85 wif`), ways_back.bip85_xprv_saved (`bip85-73c5da0a-xprv-1.txt`), ways_back.bip85_xprv_saved (`bip85 xprv`), ways_back.bip85_entropy_saved (`bip85-73c5da0a-hex-32-0.txt`), ways_back.bip85_entropy_saved (`bip85 entropy`), ways_back.mnemonic_saved (`abandon.txt`)
+  rust/crypto/src/lib.rs:1989 (`the_files_are_the_legacy_s`)
+      11: divergence.bip85_wif_title (`bip85 wif`), divergence.bip85_xprv_title (`bip85 xprv`), crawl.013 (`wallet descriptor`), crawl.019 (`bip85 mnemonic`), crawl.020 (`one key`), edge.007 (`one key`), edge.036 (`account keys`), ways_back.bip85_mnemonic_saved (`bip85 mnemonic`), ways_back.bip85_wif_saved (`bip85 wif`), ways_back.bip85_xprv_saved (`bip85 xprv`), ways_back.bip85_entropy_saved (`bip85 entropy`)
+  rust/crypto/src/lib.rs:1596 (`the_address_screen_shows_what_the_legacy_shows`)
+      17: divergence.wallet_address_after_info (`Default`), wallets.browse_default (`Default`), wallets.rename (`Default`), wallets.rename (`Savings`), crawl.001 (`Default`), crawl.008 (`Default`), crawl.009 (`Default`), crawl.013 (`Default`), crawl.014 (`Default`), crawl.015 (`Default`), edge.003 (`Default`), edge.004 (`Default`), edge.005 (`Default`), ways_back.rename_back (`Default`), ways_back.rename_done (`Default`), ways_back.delete_cancel (`Default`), ways_back.delete_confirm (`Default`)
+  rust/crypto/src/lib.rs:1689 (`showaddr_answers_the_address_of_the_key_at_the_path`)
+      17: divergence.wallet_address_after_info (`Default`), wallets.browse_default (`Default`), wallets.rename (`Default`), wallets.rename (`Savings`), crawl.001 (`Default`), crawl.008 (`Default`), crawl.009 (`Default`), crawl.013 (`Default`), crawl.014 (`Default`), crawl.015 (`Default`), edge.003 (`Default`), edge.004 (`Default`), edge.005 (`Default`), ways_back.rename_back (`Default`), ways_back.rename_done (`Default`), ways_back.delete_cancel (`Default`), ways_back.delete_confirm (`Default`)
+  rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)
+      5: crawl.013 (`memory card`), crawl.020 (`memory card`), edge.007 (`memory card`), edge.036 (`memory card`), ways_back.mnemonic_saved (`memory card`)
+  rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)
+      5: crawl.013 (`memory card`), crawl.020 (`memory card`), edge.007 (`memory card`), edge.036 (`memory card`), ways_back.mnemonic_saved (`memory card`)
+  rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)
+      5: crawl.013 (`memory card`), crawl.020 (`memory card`), edge.007 (`memory card`), edge.036 (`memory card`), ways_back.mnemonic_saved (`memory card`)
