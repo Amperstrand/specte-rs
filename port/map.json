@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-12T00:07:54+01:00",
-  "stories": 165,
-  "proven_stories": 105,
+  "gate_run": "2026-12-12T00:31:39+01:00",
+  "stories": 166,
+  "proven_stories": 106,
   "rows_by_status": {
-   "done": 101,
-   "no test": 49,
+   "done": 102,
+   "no test": 48,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -139,8 +139,12 @@
   "alert.key_deleted": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "storage.flash_key_deleted"
+   ],
+   "exercised_by": [
+    "storage.flash_key_deleted"
+   ],
    "source": "src/keystore/flash.py:352",
    "rendered": true
   },
@@ -164,9 +168,11 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:341",
@@ -576,6 +582,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -743,6 +750,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -943,6 +951,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1109,6 +1118,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1210,6 +1220,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1347,6 +1358,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1471,6 +1483,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1579,6 +1592,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1930,6 +1944,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2097,6 +2112,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2210,6 +2226,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2377,6 +2394,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2722,6 +2740,7 @@
     "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
@@ -2760,6 +2779,7 @@
     "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
@@ -2889,6 +2909,7 @@
    "tests": [
     "crawl.007",
     "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
@@ -2896,6 +2917,7 @@
     "divergence.storage_delete_cancel",
     "edge.059",
     "edge.060",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu)",
@@ -2906,10 +2928,12 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)",
@@ -2920,10 +2944,12 @@
    "ui": "screen:input",
    "tests": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:308 (get_input)",
@@ -2934,13 +2960,15 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.038",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted"
    ],
    "exercised_by": [
     "crawl.038",
     "divergence.storage_delete_cancel",
     "edge.001",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted"
    ],
    "source": "src/keystore/flash.py:270 (FlashKeyStore.select_file)",
    "rendered": true
@@ -3708,6 +3736,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3874,6 +3903,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3975,6 +4005,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -4112,6 +4143,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -4210,6 +4242,7 @@
     "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
@@ -4248,6 +4281,7 @@
     "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
@@ -4377,6 +4411,7 @@
    "tests": [
     "crawl.007",
     "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
@@ -4384,6 +4419,7 @@
     "divergence.storage_delete_cancel",
     "edge.059",
     "edge.060",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
@@ -4394,10 +4430,12 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "exercised_by": [
     "crawl.007",
+    "storage.flash_key_deleted",
     "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
@@ -4408,13 +4446,15 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.038",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted"
    ],
    "exercised_by": [
     "crawl.038",
     "divergence.storage_delete_cancel",
     "edge.001",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted"
    ],
    "source": "src/keystore/flash.py:270 / sdcard.py:131 (select_file)",
    "rendered": true

@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 101,
-   "no test": 49,
+   "done": 102,
+   "no test": 48,
    "no ui element": 1
   }
  },
@@ -2325,7 +2325,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.key_deleted": "no test",
+      "states:alert.key_deleted": "done",
       "states:alert.key_loaded_storage": "no test",
       "states:alert.key_stored": "done",
       "states:storage.flash": "done",
@@ -2334,7 +2334,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
