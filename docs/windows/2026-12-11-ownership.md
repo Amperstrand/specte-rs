@@ -120,7 +120,7 @@ to the owner (`docs/coordination/README.md`, "What the coordinator does not deci
    branches that are on no remote (#56), the build directories, and the processes that belong to
    no session on the repository (`bitcoind -regtest` on 18553, `Xvfb :99`, two `opencode serve`
     and one suspended `opencode` of 2026-12-05, the virtual card of the bench). Since the checkpoint
-    of 11:50Z: `/root/.cargo-target-specte-triage-stalepush` (4.4 GB) is free, and the lane that
+    of 11:45Z: `/root/.cargo-target-specte-triage-stalepush` (4.4 GB) is free, and the lane that
     made it allowed its removal when #188 landed.
 7. The third row of line 5 of #88 (`signmessage`): designed, not begun; the design is on #88
     (comment 7618815147). It is written in `python/specter_harness/spec.py`, one of the six files,
@@ -181,7 +181,7 @@ as said in section 5. What landed is in section 8.
 - **2026-12-11T10:36Z, the takeover.** Eight sessions handed over; nothing of the repository runs
   on either host; no claim stands; `main` at `e9002a8`. Sections 4 and 5 are the state of that
   minute.
-- **2026-12-11T11:50Z, the first units landed.** `main` at `f8525b8`; no claim; no lane works;
+- **2026-12-11T11:45Z, the first units landed.** Read between 11:41Z and 11:44Z. `main` at `f8525b8`; no claim; no lane works;
   nothing of the repository runs on either host.
   - Landed, each on a green gate on the union, with the tree of `main` compared with the gated
     tree: #222, the record of the takeover (`0b5a7a1`, 10:47:03Z); #223, the unit of #188

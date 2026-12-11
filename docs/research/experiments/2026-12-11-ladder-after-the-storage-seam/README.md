@@ -105,7 +105,7 @@ counted: from each leg's `output.xml`, by the status of every test and by the su
 - The before side ran without its three Robot legs (3 minutes against 17): the comparison of
   those legs is against the counts recorded before, not against a run of this session.
 
-## Added at 11:50Z: the two runs of #223, the same tier on the head and on the parent
+## Added at 11:45Z: the two runs of #223, the same tier on the head and on the parent
 
 The coordinator `w16:p4N`, after the merge of #223 (the unit of #188, `0ed9aed` on `main`). The
 change of #223 is under `spec/` and in the stories, so the ladder ran on its head. The tier it made

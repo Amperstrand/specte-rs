@@ -1,10 +1,10 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-11 11:55Z by the session that owns the coordination of the repository since that day (OpenCode,
+Updated 2026-12-11 11:48Z by the session that owns the coordination of the repository since that day (OpenCode,
 Herdr pane `w16:p4N`, agent `specte-rs-owner`), on the owner's word: the word, what the takeover did, the state it took
 over, what waits for the owner, the order of the next units and the checkpoints are in
 `docs/windows/2026-12-11-ownership.md` (read it first; its section 8 says what landed). Sections 2, 5 and 8 below are
-as they stood on 2026-12-09: where they differ from that note, the note is right. State at 11:50Z (the second
+as they stood on 2026-12-09: where they differ from that note, the note is right. State at 11:45Z (the second
 checkpoint of the note): `main` at `f8525b8`; no claim stands; no lane works; the five drafts #180, #212, #215, #213
 and #211 are open, four of them for the owner; nothing of the repository runs on either host; the board runs the image
 of `main` at `dd3e799`, and the campaign of the bench is on it. Landed since the takeover: #222, #223 (the unit of
@@ -502,7 +502,7 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
-- 2026-12-11, 10:45 to 11:55Z: three merges by the coordinator (#222, #223 and #225), the hygiene by content of seven
+- 2026-12-11, 10:45 to 11:48Z: three merges by the coordinator (#222, #223 and #225), the hygiene by content of seven
   trees, and the second checkpoint of `docs/windows/2026-12-11-ownership.md`: three lines in the claim log above, the
   header above replaced, `docs/coordination/STATUS.md` written again, the two manifests of the gates and the ladder of
   #223 on both sides under `docs/research/experiments/`.
