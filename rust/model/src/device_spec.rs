@@ -58,10 +58,16 @@ mod tests {
         let text = device_spec_json(SPEC_JSON).expect("the whole spec is an object");
         let whole: Spec = serde_json::from_str(SPEC_JSON).expect("the whole spec parses");
         let part: Spec = serde_json::from_str(&text).expect("the part parses");
-        assert!(!whole.stories.is_empty(), "the whole spec keeps its stories");
+        assert!(
+            !whole.stories.is_empty(),
+            "the whole spec keeps its stories"
+        );
         assert!(part.stories.is_empty());
         assert_eq!(part.legacy_commit, whole.legacy_commit);
-        assert_eq!(part.template_to_legacy_class, whole.template_to_legacy_class);
+        assert_eq!(
+            part.template_to_legacy_class,
+            whole.template_to_legacy_class
+        );
         assert_eq!(part.network_names, whole.network_names);
         assert_eq!(part.network_short_names, whole.network_short_names);
         assert_eq!(part.default_variables, whole.default_variables);
@@ -114,7 +120,7 @@ mod tests {
     /// the host got, and a step neither can take.
     #[test]
     fn every_story_plays_the_same_on_the_part() {
-        use crate::{Action, Model, Var, snapshot_widgets};
+        use crate::{snapshot_widgets, Action, Model, Var};
         use alloc::collections::BTreeMap;
         use alloc::format;
         use alloc::string::ToString;
@@ -127,9 +133,21 @@ mod tests {
         for story in &stories {
             let mut vars: BTreeMap<String, Var> = story.setup["vars"]
                 .as_object()
-                .map(|m| m.iter().map(|(k, v)| (k.clone(), Var::from_json(v))).collect())
+                .map(|m| {
+                    m.iter()
+                        .map(|(k, v)| (k.clone(), Var::from_json(v)))
+                        .collect()
+                })
                 .unwrap_or_default();
-            vars.insert("network".into(), Var::Str(story.setup["vars"]["network"].as_str().unwrap_or("main").to_string()));
+            vars.insert(
+                "network".into(),
+                Var::Str(
+                    story.setup["vars"]["network"]
+                        .as_str()
+                        .unwrap_or("main")
+                        .to_string(),
+                ),
+            );
             let start = story.setup["state"].as_str().unwrap_or("boot");
             let mut on_part = Model::with_clock(
                 serde_json::from_str(&text).expect("the part parses"),
@@ -143,7 +161,12 @@ mod tests {
                 vars,
                 Box::new(Fixed(7)),
             );
-            assert_eq!(on_whole.snapshot(), on_part.snapshot(), "{}: the screen it starts on", story.id);
+            assert_eq!(
+                on_whole.snapshot(),
+                on_part.snapshot(),
+                "{}: the screen it starts on",
+                story.id
+            );
             for (i, step) in story.steps.iter().enumerate() {
                 let value = |k: &str| step[k].as_str().unwrap_or("").to_string();
                 // a step without an action only expects something of the screen that is up
@@ -153,10 +176,19 @@ mod tests {
                     Some("text") => Some(Action::Text(value("value"))),
                     Some("mnemonic") => Some(Action::Mnemonic(value("value"))),
                     Some("digits") => Some(Action::Digits(value("value"))),
-                    Some("key") => Some(Action::Key(value("value").chars().next().map(|c| c.to_string()).unwrap_or_default())),
+                    Some("key") => Some(Action::Key(
+                        value("value")
+                            .chars()
+                            .next()
+                            .map(|c| c.to_string())
+                            .unwrap_or_default(),
+                    )),
                     Some("host") => Some(Action::Host {
                         request: value("request"),
-                        confirm: step.get("confirm").and_then(|c| c.as_str()).map(ToString::to_string),
+                        confirm: step
+                            .get("confirm")
+                            .and_then(|c| c.as_str())
+                            .map(ToString::to_string),
                     }),
                     None => None,
                     other => panic!("{} step {}: unknown action {:?}", story.id, i, other),
@@ -165,21 +197,41 @@ mod tests {
                 steps += 1;
                 let from_whole = on_whole.act(&action);
                 let from_part = on_part.act(&action);
-                let drawn = |model: &Model, snap: &crate::Snapshot| snapshot_widgets(&model.spec, model, snap);
+                let drawn = |model: &Model, snap: &crate::Snapshot| {
+                    snapshot_widgets(&model.spec, model, snap)
+                };
                 match (&from_whole, &from_part) {
                     (Ok(a), Ok(b)) => {
                         assert_eq!(a, b, "{} step {}: the screen", story.id, i);
-                        assert_eq!(drawn(&on_whole, a), drawn(&on_part, b), "{} step {}: what the renderer draws", story.id, i);
+                        assert_eq!(
+                            drawn(&on_whole, a),
+                            drawn(&on_part, b),
+                            "{} step {}: what the renderer draws",
+                            story.id,
+                            i
+                        );
                     }
                     (Err(a), Err(b)) => assert_eq!(a, b, "{} step {}: the refusal", story.id, i),
-                    unexpected => panic!("{} step {}: one model took the step and the other did not: {:?}", story.id, i, unexpected),
+                    unexpected => panic!(
+                        "{} step {}: one model took the step and the other did not: {:?}",
+                        story.id, i, unexpected
+                    ),
                 }
-                assert_eq!(on_whole.host_result, on_part.host_result, "{} step {}: what the host got", story.id, i);
+                assert_eq!(
+                    on_whole.host_result, on_part.host_result,
+                    "{} step {}: what the host got",
+                    story.id, i
+                );
                 if from_whole.is_err() {
                     break;
                 }
             }
-            assert_eq!(format!("{:?}", on_whole.fallbacks()), format!("{:?}", on_part.fallbacks()), "{}: the stand-ins it passed through", story.id);
+            assert_eq!(
+                format!("{:?}", on_whole.fallbacks()),
+                format!("{:?}", on_part.fallbacks()),
+                "{}: the stand-ins it passed through",
+                story.id
+            );
         }
         assert!(steps > 1_000, "{steps} steps replayed on both");
     }
@@ -190,8 +242,20 @@ mod tests {
         let (text, part, _whole) = both();
         assert_eq!(text.lines().count(), 1, "one line: no indentation");
         for name in ["states", "menus", "transitions"] {
-            let parts = part[name].as_object().map(|o| o.values().collect::<Vec<_>>()).unwrap_or_else(|| part[name].as_array().expect("a table or a list").iter().collect());
-            assert!(parts.iter().all(|p| p.get("source").is_none()), "`{name}`: no note left");
+            let parts = part[name]
+                .as_object()
+                .map(|o| o.values().collect::<Vec<_>>())
+                .unwrap_or_else(|| {
+                    part[name]
+                        .as_array()
+                        .expect("a table or a list")
+                        .iter()
+                        .collect()
+                });
+            assert!(
+                parts.iter().all(|p| p.get("source").is_none()),
+                "`{name}`: no note left"
+            );
         }
         assert!(
             text.len() * 4 < SPEC_JSON.len(),

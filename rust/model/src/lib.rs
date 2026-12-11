@@ -2482,196 +2482,47 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
 }
 
 // ------------------------------------------------------------------ qr code
-/// QR encoder of the `qrcode` widget rows (ISO/IEC 18004: byte mode, error correction level M,
-/// versions 1-10, mask 0). Versions 1-10 carry up to 213 bytes, more than a "bitcoin:" address
-/// URI or an xpub; a longer payload gives an empty matrix and no code is drawn.
+/// QR encoder of the `qrcode` widget rows: the `qrcodegen-no-heap` crate (ISO/IEC 18004),
+/// in byte mode at error correction level M and with mask 0: the code of a payload is the one
+/// the encoder written here drew until 2026-12-11, which held versions 1 to 10. Versions 1 to
+/// 40 now: 2,331 bytes at that level where 213 were held before; a longer payload gives an
+/// empty matrix and no code is drawn.
 pub mod qr {
-    // a module of its own: the items of the alloc prelude are not in scope here
     use alloc::vec;
     use alloc::vec::Vec;
-
-    /// level M, per version: error correction codewords per block, then blocks and data codewords of group 1 and 2
-    const BLOCKS: [[usize; 5]; 10] = [
-        [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
-        [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
-    ];
-    /// centres of the alignment patterns, per version
-    const ALIGN: [&[usize]; 10] = [&[], &[6, 18], &[6, 22], &[6, 26], &[6, 30], &[6, 34], &[6, 22, 38], &[6, 24, 42], &[6, 26, 46], &[6, 28, 50]];
-
-    fn gf_mul(mut a: u8, mut b: u8) -> u8 {
-        let mut p = 0;
-        while b != 0 {
-            if b & 1 != 0 { p ^= a; }
-            b >>= 1;
-            a = (a << 1) ^ if a & 0x80 != 0 { 0x1d } else { 0 };
-        }
-        p
-    }
-
-    /// the error correction codewords of one block (Reed-Solomon over GF(2^8), polynomial 0x11d)
-    fn ecc(data: &[u8], count: usize) -> Vec<u8> {
-        let mut gen = vec![1u8];
-        let mut root = 1u8;
-        for _ in 0..count {
-            let mut next = vec![0u8; gen.len() + 1];
-            for (k, &g) in gen.iter().enumerate() {
-                next[k] ^= gf_mul(g, root);
-                next[k + 1] ^= g;
-            }
-            gen = next;
-            root = gf_mul(root, 2);
-        }
-        let mut rem = vec![0u8; count];
-        for &b in data {
-            let f = b ^ rem[0];
-            rem.remove(0);
-            rem.push(0);
-            // the register holds the remainder by falling degree: slot k is degree count-1-k
-            for (k, r) in rem.iter_mut().enumerate() { *r ^= gf_mul(gen[count - 1 - k], f); }
-        }
-        rem
-    }
-
-    fn put(bits: &mut Vec<bool>, val: usize, len: usize) {
-        for k in (0..len).rev() { bits.push(val >> k & 1 == 1); }
-    }
-
-    /// one module of a function pattern; outside the code: ignored
-    fn set(dark: &mut [bool], used: &mut [bool], n: usize, x: i64, y: i64, v: bool) {
-        if x >= 0 && y >= 0 && (x as usize) < n && (y as usize) < n {
-            let i = y as usize * n + x as usize;
-            used[i] = true;
-            dark[i] = v;
-        }
-    }
-
-    /// the format information of level M and a mask, in both copies around the finders
-    fn format(dark: &mut [bool], used: &mut [bool], n: usize, mask: usize) {
-        let mut rem = mask;
-        for _ in 0..10 { rem = (rem << 1) ^ ((rem >> 9) * 0x537); }
-        let bits = ((mask << 10) | rem) ^ 0x5412;
-        let b = |k: i64| bits >> k & 1 == 1;
-        for k in 0..6 { set(dark, used, n, 8, k, b(k)); }
-        set(dark, used, n, 8, 7, b(6));
-        set(dark, used, n, 8, 8, b(7));
-        set(dark, used, n, 7, 8, b(8));
-        for k in 9..15 { set(dark, used, n, 14 - k, 8, b(k)); }
-        for k in 0..8 { set(dark, used, n, n as i64 - 1 - k, 8, b(k)); }
-        for k in 8..15 { set(dark, used, n, 8, n as i64 - 15 + k, b(k)); }
-        set(dark, used, n, 8, n as i64 - 8, true);
-    }
+    use qrcodegen_no_heap::{Mask, QrCode, QrCodeEcc, Version};
 
     /// The code as rows of modules (true = dark); empty for no payload or one that does not fit.
     /// The payload is bytes: text where it is text, and what is not (the compact SeedQR is the
     /// entropy itself, src/keystore/ram.py:391).
     pub fn encode(payload: &[u8]) -> Vec<Vec<bool>> {
-        let bytes = payload;
-        if bytes.is_empty() { return vec![]; }
-        let Some((vi, _)) = BLOCKS.iter().enumerate().find(|(i, b)| {
-            let dcw = b[1] * b[2] + b[3] * b[4];
-            8 * bytes.len() + 4 + if *i >= 9 { 16 } else { 8 } <= 8 * dcw
-        }) else { return vec![] };
-        let [ec, n1, d1, n2, d2] = BLOCKS[vi];
-        let dcw = n1 * d1 + n2 * d2;
-        // the bit stream: mode, character count, the bytes, the terminator, then padding to the capacity
-        let mut bits: Vec<bool> = Vec::new();
-        put(&mut bits, 4, 4);
-        put(&mut bits, bytes.len(), if vi >= 9 { 16 } else { 8 });
-        for &b in bytes { put(&mut bits, b as usize, 8); }
-        let terminator = (8 * dcw - bits.len()).min(4);
-        put(&mut bits, 0, terminator);
-        while bits.len() % 8 != 0 { bits.push(false); }
-        let mut fill = 0xecu8;
-        while bits.len() < 8 * dcw {
-            put(&mut bits, fill as usize, 8);
-            fill ^= 0xec ^ 0x11;
+        if payload.is_empty() {
+            return vec![];
         }
-        let data: Vec<u8> = bits.chunks(8).map(|c| c.iter().fold(0u8, |a, &b| a << 1 | b as u8)).collect();
-        // the blocks, interleaved: the data of every block by position, then the error correction
-        let mut blocks: Vec<&[u8]> = Vec::new();
-        let mut at = 0;
-        for (count, len) in [(n1, d1), (n2, d2)] {
-            for _ in 0..count {
-                blocks.push(&data[at..at + len]);
-                at += len;
+        // the crate writes through two slices of its own size, and the data at the head of the first
+        let room = Version::MAX.buffer_len();
+        let mut data_and_scratch = vec![0u8; room.max(payload.len())];
+        let mut codewords = vec![0u8; room];
+        data_and_scratch[..payload.len()].copy_from_slice(payload);
+        let code = QrCode::encode_binary(
+            &mut data_and_scratch,
+            payload.len(),
+            &mut codewords,
+            QrCodeEcc::Medium,
+            Version::MIN,
+            Version::MAX,
+            Some(Mask::new(0)),
+            false,
+        );
+        match code {
+            Ok(code) => {
+                let n = code.size();
+                (0..n)
+                    .map(|y| (0..n).map(|x| code.get_module(x, y)).collect())
+                    .collect()
             }
+            Err(_) => vec![],
         }
-        let eccs: Vec<Vec<u8>> = blocks.iter().map(|b| ecc(b, ec)).collect();
-        let mut words: Vec<u8> = Vec::new();
-        for i in 0..d1.max(d2) {
-            for b in &blocks {
-                if let Some(&w) = b.get(i) { words.push(w); }
-            }
-        }
-        for i in 0..ec {
-            for e in &eccs { words.push(e[i]); }
-        }
-        // function patterns: timing, finders with their separators (over the timing at their ends),
-        // alignment, format, version
-        let n = 21 + 4 * vi;
-        let mut dark = vec![false; n * n];
-        let mut used = vec![false; n * n];
-        for i in 0..n as i64 {
-            set(&mut dark, &mut used, n, 6, i, i % 2 == 0);
-            set(&mut dark, &mut used, n, i, 6, i % 2 == 0);
-        }
-        for (cx, cy) in [(3i64, 3i64), (n as i64 - 4, 3), (3, n as i64 - 4)] {
-            for dy in -4i64..=4 {
-                for dx in -4i64..=4 {
-                    let d = dx.abs().max(dy.abs());
-                    set(&mut dark, &mut used, n, cx + dx, cy + dy, d != 2 && d != 4);
-                }
-            }
-        }
-        let last = ALIGN[vi].len().saturating_sub(1);
-        for (i, &py) in ALIGN[vi].iter().enumerate() {
-            for (j, &px) in ALIGN[vi].iter().enumerate() {
-                if i == 0 && j == 0 || i == 0 && j == last || i == last && j == 0 { continue; }
-                for dy in -2i64..=2 {
-                    for dx in -2i64..=2 {
-                        set(&mut dark, &mut used, n, px as i64 + dx, py as i64 + dy, dx.abs().max(dy.abs()) != 1);
-                    }
-                }
-            }
-        }
-        format(&mut dark, &mut used, n, 0);
-        if vi >= 6 {
-            let v = vi + 1;
-            let mut rem = v;
-            for _ in 0..12 { rem = (rem << 1) ^ ((rem >> 11) * 0x1f25); }
-            let bits = v << 12 | rem;
-            for k in 0..18 {
-                let (a, b) = (n as i64 - 11 + (k % 3) as i64, (k / 3) as i64);
-                set(&mut dark, &mut used, n, a, b, bits >> k & 1 == 1);
-                set(&mut dark, &mut used, n, b, a, bits >> k & 1 == 1);
-            }
-        }
-        // the codewords in two-column strips, bottom-up and top-down by turns, mask 0 over them
-        let total = words.len() * 8;
-        let mut i = 0;
-        let mut right = n as i64 - 1;
-        while right >= 1 {
-            if right == 6 { right = 5; }
-            for vert in 0..n as i64 {
-                for j in 0..2 {
-                    let (x, y) = (right - j, if (right + 1) & 2 == 0 { n as i64 - 1 - vert } else { vert });
-                    let idx = y as usize * n + x as usize;
-                    if !used[idx] && i < total {
-                        dark[idx] = words[i / 8] >> (7 - i % 8) & 1 == 1;
-                        i += 1;
-                    }
-                }
-            }
-            right -= 2;
-        }
-        for y in 0..n {
-            for x in 0..n {
-                let idx = y * n + x;
-                if !used[idx] { dark[idx] ^= (x + y) % 2 == 0; }
-            }
-        }
-        format(&mut dark, &mut used, n, 0);
-        dark.chunks(n).map(<[bool]>::to_vec).collect()
     }
 }
 
@@ -4918,9 +4769,9 @@ mod view_model_tests {
             "#.....#..##...#...##.\n",
             "#######.##..#.#.#.###\n",
         ).trim_end());
-        // a payload beyond version 10 gives no code
-        assert!(qr::encode("a".repeat(214).as_bytes()).is_empty());
+        // what version 10 holds at level M, 213 bytes in 57 modules; 214 bytes make version 11
         assert_eq!(qr::encode("a".repeat(213).as_bytes()).len(), 57);
+        assert_eq!(qr::encode("a".repeat(214).as_bytes()).len(), 61);
     }
 
     /// What the user confirmed has to be the review, shown: where a page of the review is on
@@ -5176,5 +5027,100 @@ mod view_model_tests {
             let shown: Vec<String> = qr::encode(payload.as_bytes()).iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
             assert_eq!(shown.join("\n"), code, "{payload}");
         }
+    }
+
+    /// The signed PSBT the legacy wrote to its card, 356 bytes in base64
+    /// (`docs/research/experiments/2026-12-10-qr-evidence/`, `sd.psbt.text`): beyond the 213 bytes
+    /// the encoder written here held. Version 14 at level M, 73 modules; the whole code, which the
+    /// `zbarimg` decoder reads the PSBT back from at 5, 4 and 3 px a module. After it the end of
+    /// the standard at level M: 2,331 bytes make version 40, and one byte more makes no code.
+    #[test]
+    fn qr_encoder_draws_the_whole_code_of_a_psbt() {
+        const PSBT: &str = "cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////AoCWmAAAAAAAFgAU0EW0XGONJMyLOVTEaCn9hdw2rhdzWWICAAAAABYAFNS1DzEARh9aEMfFnlv49C7bxBMeAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC6Mlw7cTAbtI9Uopq6hoR4F7MVlJ54hgX0bi3WzRh1rAiAPPAPN9UxWULpTqN4W2xv3jQVNaxJ1fb/DRVl/TOmI8AEAAAA=";
+        let shown: Vec<String> = qr::encode(PSBT.as_bytes())
+            .iter()
+            .map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect())
+            .collect();
+        assert_eq!(
+            shown.join("\n"),
+            concat!(
+                "#######..##.#.#####.####.#...####.#...#..####.....###.###.#.#.#.#.#######\n",
+                "#.....#.##.##.#..#.#..###.#.###...##..#####..##.###...##..#.#.#...#.....#\n",
+                "#.###.#..##.###.###.#.#..#.##...#..#..##..#....#......#...###.....#.###.#\n",
+                "#.###.#..#.#.#..#..#..###.##.....#...###..#..####..##.##.#.#.###..#.###.#\n",
+                "#.###.#.##.#.##.#.##..###########.#..##.###.#####.#.#.#......#.##.#.###.#\n",
+                "#.....#....##...#..#..###...###...##..#..##.#...#####.#.#.##.##...#.....#\n",
+                "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######\n",
+                ".........#....#..#####..#...##...##.##.##...#...######..#.#####..........\n",
+                "#.#.#.#.....###.#.##.#.###################..#####.....#.#.#...#.....#..#.\n",
+                "#...##....#####...#.......#.##.##..##....#.########.###.##..##.#.#.###.#.\n",
+                "##.#..#...#.###..#...#.##...##...##.#....#.##.#.##..#...#....##..##.#..##\n",
+                "....#....#..#...###.##..###.##.#####.#.###....###..##..###.##.#...#..#...\n",
+                "...#.##.#.#.##.##.#..###...##.###.###.#.#####.##..#.......#.###..#.#.#..#\n",
+                "#...#..#.##.#.####..##.#.##.#...#...#......#.###.###.###.#.#.#.#.##.....#\n",
+                "###...###...#..##..#.##.#.#.########..#..####.###...##.....####.####..#.#\n",
+                "##.###.....#..##.#.####.###.##.##.##.#.####..#..#.#.##..##.###..####...#.\n",
+                ".##.####..#...#..##..#..##...##############.#.#.....##..#...##.#..#####.#\n",
+                "#..#....#.#...#...#####....#.#...#.#....##..#.#####..######.#####.###..#.\n",
+                "###...####.##.#..#..##.#...####...###.####.##.##.#..#...#...#...###...###\n",
+                "#...#...#..###.##.....#.#.##.#.#.#..#.##.####.#.#.###..##.####..##.......\n",
+                "..##..####.#.#..####..####.#.###.#..#..##..#..##..#.###.##..###...###...#\n",
+                "...###.####..#####...##.....#..##..........#.#####...#.#.#.#.#.##..#.###.\n",
+                "#.##..####..#.#....#####.#....##.##.#.#######.#.#####..##.......###.#####\n",
+                "..##....#.####.....#..####..#.#.##..#.#..#.....####.##..###..###.#.......\n",
+                "..#######.##.##.#.###.################.############...#...#.###.#####.#..\n",
+                "#...#...#..##..#..#.#..##...#..#.....#......#...##.####.##...#..#...##.#.\n",
+                "..###.#.#.#..########.###.#.#.##...##...#.#.#.#.#..#....##..###.#.#.#####\n",
+                ".#.##...#.###.#...##..###...#...##..####.#.##...#.####.##..##...#...#....\n",
+                "..#.#####..#..#.......#.######.##...#.###########.#..##...#...#.#####.#.#\n",
+                "#...##..#...###..#.##.#........#.......#...###...#.#.###.###.###.#...#..#\n",
+                ".##..##.##.##...#..#..#.#.##.##.#......##.#.#........#..#...##...##.##..#\n",
+                "#####..##.#...##..##.##.#.#..#..###.#####.#.##...####...##..#......#...#.\n",
+                "###.#.#..####..#....#.#####..####.#.#####..#.....##.#.#.....#.....###.###\n",
+                "#..#.#....##.##........#...#...#...##...#..#.#..######.#.##.###..#...#.##\n",
+                "#...###............##..#.####.#...#...###.......#.......##.###.#.##.#####\n",
+                "#...#..##...###..##....#.##.....#...#..#..#.....##..#...###.#......#.....\n",
+                "##########.##.#..#####.#..###...#...#..###....#####...#.##..####..###.#.#\n",
+                ".#.###...##......#..##.#.......#.......#.#.#.#.###..####.#####...#......#\n",
+                ".#.####.#.....#.....##..##.#...########..........#...##.#....######.#.#.#\n",
+                "######.#.......##.....##.##....###.###..##.#.#.#.#.####.#.#####....#.#.##\n",
+                ".###.##.#.#####.#.#...#.##.....##..##.#.###...#.##...##.#.#.#.#.#.###..#.\n",
+                ".####..##.#....##.##.####.####......##.##..#.#####.###.#.#.####.....#....\n",
+                "##.#########.##..#.#..#####.##.#.#.###.###.......#...###...##.....##.####\n",
+                ".##.#.....##.##.#.###...........#...##..#..#.#.#.#...#...#..#.#....#.#..#\n",
+                "###.#####.##.#..###...#######..####.#...##..######..#.#.......########.#.\n",
+                "#...#...#.#........####.#...#..#....#..##...#...##..########.#..#...#...#\n",
+                "....#.#.#######..#####.##.#.#..##..###.#....#.#.#####...#..#....#.#.#.#.#\n",
+                "#.#.#...#.#.#.#..##.##.##...#......##.#.##.##...#####..###.....##...#...#\n",
+                "..#.######.#...##.##....#####.####..#...#.#######.#..#.......##.#####.###\n",
+                "##..##.##..#.#####..#####..#....#...##.#......##.###.#...#.#.##.##.......\n",
+                "#.#.###..###.#.###...#.#.#.#.#..####.#.####.#.#......#..#...##..##..##.##\n",
+                "#.......#......#.##.##.##.....#.#.#.##.####..###...##..###.####.#..###..#\n",
+                "#..##.#...###.#.#.#...#..#.....##..######.#.##....#..#...#....#.####.#.##\n",
+                "#..#.#....#.......##.#.######.###.#.#..##....##..###.###.###.####....#.#.\n",
+                "...#.##.##..##....#.#..##...#.###.#.#.#...#.#.......#....##.....###..#.##\n",
+                "..#..#....###.#.#.##.##....##.#....#..##.#....##...###.####...#.####.....\n",
+                "...####.##.#####..###.#.##.#..#.#..##..##..#####..#.#...###...##..##..#.#\n",
+                "#.#..#.#.###...###.####.#...#..............#..#####.####.########.##..##.\n",
+                "..###.#.##.##.###..#....#.#...#.###.#.#.#.#.#.##.#.##...###.#........#.##\n",
+                "##......#######.#.#.#.#...###..#..#...##.#...###....##.##.###..##.......#\n",
+                "##...###...#..####.##..#..##...###.###.####...#.#.#.#.#.##...##.###.#..##\n",
+                ".#...#.#...#..#...###...#..###.......#.#.........##.###.###########..#.#.\n",
+                "##.#.##....#.#.#..#.#...##...#.##.#.....#.#....##...#...#...#...##.#.####\n",
+                "...##...#...#.#..######...#..##.####.....#...###.#.##..###.##............\n",
+                "#...#.#.##.###..#.##.########.###.###.####.######........##.#.#.#####.#.#\n",
+                "........##.#....#########...#...#..#....#...#...####.#...##..#.##...##..#\n",
+                "#######..#..#.###..#..#.#.#.#..#...###..#..##.#.##..#....##.#...#.#.###.#\n",
+                "#.....#...#.#.##.##.##.##...##.###.#.#.##.#.#...#..##....####...#...#..##\n",
+                "#.###.#.#.#...##.##.##..#########..###.##.#.#####.#.....##..##..#####.###\n",
+                "#.###.#..##.##.#....##..##.##..##....#.##...#..####.###..##.###......#.#.\n",
+                "#.###.#.##.####.#.##.###...#..#...####..##.....#...#...#.#......#..####.#\n",
+                "#.....#..##..#.........##.#..#..#######.####.##....###....#..#.#.#..#..#.\n",
+                "#######.##..##.#.#.#..#..#..###.#..##...##..##..#.#..##.#.#....####...###\n",
+            )
+            .trim_end()
+        );
+        assert_eq!(qr::encode(&vec![b'a'; 2_331]).len(), 177);
+        assert!(qr::encode(&vec![b'a'; 2_332]).is_empty());
     }
 }
