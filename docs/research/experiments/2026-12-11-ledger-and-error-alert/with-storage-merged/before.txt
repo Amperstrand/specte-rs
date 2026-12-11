@@ -1,0 +1,4 @@
+=== before: the tool of main on this tree
+obligations: refused: the journal has a stand-in this tool does not read: saved, storage, storage.write: say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it
+wrote docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv
+exit 2

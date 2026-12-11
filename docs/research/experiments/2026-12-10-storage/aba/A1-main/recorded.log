@@ -1,0 +1,4 @@
+crawl.013 PASS 9/9 steps    9.8 s
+crawl.019 PASS 9/9 steps    9.8 s
+crawl.020 PASS 7/7 steps    7.8 s
+{"target": "serial", "suite": "recorded", "stories": {"crawl.013": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "crawl.019": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "crawl.020": {"ok": true, "steps_total": 7, "seconds": 7.8, "steps_passed": 7}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf", "board": "loopback"}, "passed": 3, "failed": 0, "skipped": 0, "not_judged": 0}

@@ -76,6 +76,20 @@ SYMBOL_ALIASES = {
     "<OK>": "\uf00c",
 }
 
+# The screens where a model that starts there is closed to its host: the device waits for its
+# PIN, or starts over. The hosts of the legacy are off there: nothing is enabled before the PIN
+# is set or entered (`Host.enabled`, src/hosts/core.py:44; the menus enable the hosts after
+# `unlock`, src/specter.py:243-247, :334-338), and `lock` disables every host
+# (src/specter.py:629-635) until the PIN comes again. From there on the gate follows the rows
+# that lock and unlock the device (`_gate`), as the Rust model does (`wallet_before` and the
+# transition to `boot`, rust/model/src/lib.rs): a device that comes to `alert.pin_error` or to
+# `pin.enter` from a PIN change is unlocked and stays open, the legacy locking nothing for one
+# (src/keystore/ram.py:351-365).
+HOST_CLOSED_STATES = frozenset({
+    "boot", "pin.setup.choose", "pin.setup.confirm", "alert.pin_mismatch", "pin.enter",
+    "alert.pin_error", "alert.pin_attempts_warning", "alert.critical_wipe",
+})
+
 DEFAULT_VARS = {
     "pin_set": False, "first_boot": True, "attempts_left": 10, "attempts_max": 10,
     "pin": None, "pin_tmp": None, "pin_flow": "setup",
@@ -425,6 +439,7 @@ class SpecModel:
         self.pipeline_stages: list[str] = []
         self.pipeline_after: str | None = None
         self.in_host_request = False
+        self.host_closed: bool = start in HOST_CLOSED_STATES
         self.pending_confirm: str | None = None
         self.as_popup = False   # screens opened by a host request are popups (legacy show_screen(popup=True))
         self.host_result: str | None = None
@@ -641,6 +656,25 @@ class SpecModel:
         flags["$value"] = button.get("value")
         return True
 
+    def _gate(self, t: dict) -> None:
+        """Close or open the device towards its host on the rows that lock or unlock it: the
+        rows of `wallet_before` and of the transition to `boot` in the Rust model
+        (rust/model/src/lib.rs). A closed device answers nothing but the refusal (`_host`)."""
+        target = t["to"]
+        locks = (
+            target == "boot"
+            or (t["from"] == "menu.main" and t.get("arg") == "Lock device")
+            or (t["from"] in ("prompt.mnemonic_warning", "prompt.card_switch") and target == "pin.enter")
+        )
+        unlocks = (
+            (t["from"] == "pin.enter" and t.get("do") == "pin" and t.get("arg") == "correct")
+            or (t["from"] == "pin.setup.confirm" and target != "alert.pin_mismatch")
+        )
+        if locks:
+            self.host_closed = True
+        elif unlocks:
+            self.host_closed = False
+
     def act(self, action: dict) -> dict:
         """Apply one user action and return the screen snapshot that follows."""
         self.error = None
@@ -659,6 +693,7 @@ class SpecModel:
         if t is None:
             raise SpecError(f"no transition for {action} in state {self.state!r}")
         flags = t.get("_flags", {})
+        self._gate(t)
         self._apply_set(t.get("set"), action, flags)
         self.host_result = self._host_result_from(t.get("host_result"))
         target = t["to"]
@@ -797,6 +832,11 @@ class SpecModel:
 
     def _host(self, action: dict) -> dict:
         request = action.get("request", "")
+        if self.host_closed:
+            # the device is closed to its host: no screen, no answer but the refusal
+            self.as_popup = False
+            self.host_result = "error: Device is locked"
+            return {"event": "host", "screen": None, "host_result": self.host_result}
         self.vars["mnemonic"] = self.vars.get("mnemonic")
         cmd_id = self._host_command(request)
         if cmd_id == "import_mnemonic" and not host_request_is_mnemonic(request):

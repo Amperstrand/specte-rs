@@ -1,0 +1,19 @@
+Running TCP-UART on 127.0.0.1 port 22849 - connect with telnet
+Connect to 127.0.0.1:22849 to send QR code content
+Pin None set to ON
+Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet
+Connect to 127.0.0.1:8789 to do USB communication
+Invalid data: 'hello'
+Traceback (most recent call last):
+  File "hosts/usb.py", line 166, in update
+  File "hosts/usb.py", line 77, in process_command
+  File "specter.py", line 719, in process_host_request
+HostError: Can't find matching app for this request:
+
+ b''
+QUIT!

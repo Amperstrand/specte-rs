@@ -1,0 +1,16 @@
+checkout /home/ubuntu/specte-virt/lanes/storage-scratch/wt-e6d81e7
+commit e6d81e76d65d1868bffda07114130e7db4b6d820
+saves.rs sha256 c90fa4ea90af7b0832d1ad15ec82311f54cdef7999295bf670b3faec3086080a
+swallowed write (a write whose error is not answered): 1
+bound of the files of one save in the loop: 0
+ceiling 2G, swap 0, one thread of test
+started 2026-12-10T22:20:49Z
+binary /home/ubuntu/specte-virt/lanes/storage-scratch/storage-test-at-e6d81e7 17531760 bytes, sha256 67ecf74d1aecf7aa54bd46f5a1ee722ebc4c574c19248463c418f081d0a907d8
+running 9 tests
+test a_card_that_fails_shows_no_success ... FAILED
+test a_file_that_is_there_already_is_asked_about ... ok
+test a_range_of_accounts ... ok
+test a_range_too_large_is_refused_by_the_card ... 
+most memory the binary held: 2022 MiB (ceiling 2G), read from outside every fifth of a second
+Memory cgroup out of memory: Killed process 25152 (storage-test-at) total-vm:2301512kB, anon-rss:2092712kB, file-rss:4584kB, shmem-rss:0kB, UID:1000 pgtables:4172kB oom_score_adj:-500
+ended 2026-12-10T22:20:59Z after 10 s, exit 137
