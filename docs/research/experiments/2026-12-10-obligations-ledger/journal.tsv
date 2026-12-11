@@ -32,7 +32,7 @@ wallets.browse_default	16	placeholder	wallet_address	Default	-
 wallets.browse_default	21	placeholder	wallet_address	Default	-
 wallets.rename	2	recorded	generate		-
 wallets.rename	5	placeholder	wallet_address	Default	-
-wallets.rename	12	placeholder	wallet_address	Savings	-
+wallets.rename	13	placeholder	wallet_address	Savings	-
 xpubs.single_key	2	recorded	generate		-
 xpubs.single_key	6	recorded	xpub_export	m/84h/1h/0h	-
 bip85.derive_mnemonic	2	recorded	generate		-

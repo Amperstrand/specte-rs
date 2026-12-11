@@ -1889,6 +1889,60 @@ fn default_address(index: u32, branch: u32, address: &str) -> ShownAddress {
     }
 }
 
+/// The screen of an address lists the line of the policy among the labels of its screen
+/// event, as the legacy's does (`add_label(wallet.policy)`, src/apps/wallets/screens.py:
+/// 27): the line is what the wallet said of the wallet, so a story can expect it where
+/// the wallet computes it. Where the wallet says the policy and no address (the recorded
+/// answers), the line is said and the address shown before stays. Where it says nothing
+/// of the place, the screen has no line of its own.
+#[test]
+fn the_address_screen_lists_the_line_of_the_policy() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), a0);
+    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+
+    // the policy and no address: the line is said, the address shown before stays
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(ShownAddress {
+        address: String::new(),
+        ..default_address(1, 0, a0)
+    });
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .vars
+        .insert("address".into(), Var::Str("of the tables".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), "of the tables");
+    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+
+    // nothing known of the place: no line
+    let (mut model, _) = model_at(
+        "wallet.address",
+        wallet(&Log::default(), Ok(true), one_input(), true),
+    );
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert!(model.trace.last().unwrap().labels.is_empty());
+}
+
 /// The address screen of the device shows what the wallet derives for the index it is
 /// at, and asks again for the next one; where the wallet knows no address nothing is set.
 #[test]

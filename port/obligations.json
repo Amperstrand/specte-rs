@@ -72,14 +72,14 @@
    "on_a_stand_in": 78,
    "in_the_gate": 62,
    "in_the_nightly": 16,
-   "blind": 28,
-   "comparing": 49,
+   "blind": 26,
+   "comparing": 51,
    "comparing_a_shape": 5,
-   "judged_by_the_story": 39,
-   "judged_elsewhere": 34,
+   "judged_by_the_story": 41,
+   "judged_elsewhere": 32,
    "judged_nowhere": 0,
    "judged_at": {
-    "B": 25,
+    "B": 27,
     "C": 12,
     "D": 16
    }
@@ -621,11 +621,9 @@
    "n": 17
   },
   {
-   "title": "16 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "title": "14 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
     "STANDIN.divergence.wallet_address_after_info",
-    "STANDIN.wallets.browse_default",
-    "STANDIN.wallets.rename",
     "STANDIN.qr.wallet_export",
     "STANDIN.crawl.001",
     "STANDIN.crawl.008",
@@ -654,6 +652,25 @@
    "n": 18
   },
   {
+   "title": "2 stories that pass at tier A on `wallet_address` and compare it: keep the comparison where the answer is computed, with the real wallet",
+   "closes": [
+    "STANDIN.wallets.browse_default",
+    "STANDIN.wallets.rename"
+   ],
+   "why": "in the gate `Default` is a placeholder",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 19
+  },
+  {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.backup"
@@ -669,7 +686,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 19
+   "n": 20
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -687,7 +704,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 21
   },
   {
    "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -706,7 +723,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 22
   },
   {
    "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -728,7 +745,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 22
+   "n": 23
   },
   {
    "title": "1 story that passes at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -746,7 +763,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 23
+   "n": 24
   },
   {
    "title": "2 stories that pass at tier A on `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -765,7 +782,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 24
+   "n": 25
   },
   {
    "title": "3 stories that pass at tier A on `saved`, `storage`, `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -785,7 +802,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 25
+   "n": 26
   },
   {
    "title": "1 story that passes at tier A on `storage`, `storage.write` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -803,7 +820,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 26
+   "n": 27
   },
   {
    "title": "8 host commands no story sends: a story for each, judging its answer and its panel",
@@ -829,7 +846,7 @@
    ],
    "claimed": "",
    "kind": "host-command",
-   "n": 27
+   "n": 28
   },
   {
    "title": "the 16 label rows the view model never draws: draw them, or take them out of the template",
@@ -861,7 +878,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 28
+   "n": 29
   },
   {
    "title": "the 2 inputs with no transition behind them: a transition each, and a story that drives it",
@@ -879,7 +896,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 29
+   "n": 30
   },
   {
    "title": "stories for the 1 transition of `boot` no story fires",
@@ -898,7 +915,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 30
+   "n": 31
   },
   {
    "title": "stories for the 1 transition of `alert-pin` no story fires",
@@ -917,7 +934,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 31
+   "n": 32
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-new` no story fires",
@@ -937,7 +954,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 32
+   "n": 33
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-recover` no story fires",
@@ -957,7 +974,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 33
+   "n": 34
   },
   {
    "title": "stories for the 2 transitions of `modal-mnemonic` no story fires",
@@ -977,7 +994,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 34
+   "n": 35
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-imported` no story fires",
@@ -997,7 +1014,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 35
+   "n": 36
   },
   {
    "title": "stories for the 1 transition of `storage-select` no story fires",
@@ -1016,7 +1033,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 36
+   "n": 37
   },
   {
    "title": "stories for the 3 transitions of `alert-key` no story fires",
@@ -1037,7 +1054,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 37
+   "n": 38
   },
   {
    "title": "stories for the 3 transitions of `input-passphrase` no story fires",
@@ -1058,7 +1075,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 38
+   "n": 39
   },
   {
    "title": "stories for the 1 transition of `prompt-mnemonic` no story fires",
@@ -1077,7 +1094,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 39
+   "n": 40
   },
   {
    "title": "stories for the 1 transition of `host-settings-usb` no story fires",
@@ -1096,7 +1113,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 40
+   "n": 41
   },
   {
    "title": "stories for the 2 transitions of `pin-change-old` no story fires",
@@ -1116,7 +1133,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 41
+   "n": 42
   },
   {
    "title": "stories for the 1 transition of `prompt-reboot` no story fires",
@@ -1135,7 +1152,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 42
+   "n": 43
   },
   {
    "title": "stories for the 2 transitions of `prompt-setlabel` no story fires",
@@ -1155,7 +1172,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 43
+   "n": 44
   },
   {
    "title": "stories for the 2 transitions of `prompt-slip77` no story fires",
@@ -1175,7 +1192,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 44
+   "n": 45
   },
   {
    "title": "stories for the 1 transition of `numeric-account` no story fires",
@@ -1194,7 +1211,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 45
+   "n": 46
   },
   {
    "title": "stories for the 1 transition of `derivation-input` no story fires",
@@ -1213,7 +1230,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 46
+   "n": 47
   },
   {
    "title": "stories for the 2 transitions of `xpub-show` no story fires",
@@ -1233,7 +1250,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 47
+   "n": 48
   },
   {
    "title": "stories for the 1 transition of `alert-xpub` no story fires",
@@ -1252,7 +1269,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 48
+   "n": 49
   },
   {
    "title": "stories for the 2 transitions of `alert-xpubs` no story fires",
@@ -1272,7 +1289,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 49
+   "n": 50
   },
   {
    "title": "stories for the 2 transitions of `wallet-name` no story fires",
@@ -1292,7 +1309,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 50
+   "n": 51
   },
   {
    "title": "stories for the 1 transition of `bip85-entropy` no story fires",
@@ -1311,7 +1328,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 51
+   "n": 52
   },
   {
    "title": "stories for the 2 transitions of `prompt-set` no story fires",
@@ -1331,7 +1348,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 52
+   "n": 53
   },
   {
    "title": "stories for the 1 transition of `storage-media` no story fires",
@@ -1350,7 +1367,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 53
+   "n": 54
   },
   {
    "title": "stories for the 1 transition of `storage-name` no story fires",
@@ -1369,7 +1386,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 54
+   "n": 55
   },
   {
    "title": "stories for the 2 transitions of `prompt-file` no story fires",
@@ -1389,7 +1406,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 55
+   "n": 56
   },
   {
    "title": "stories for the 1 transition of `menu-main` no story fires",
@@ -1408,7 +1425,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 56
+   "n": 57
   },
   {
    "title": "stories for the 1 transition of `blinding-key` no story fires",
@@ -1427,7 +1444,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 57
+   "n": 58
   },
   {
    "title": "stories for the 1 transition of `wallet-address` no story fires",
@@ -1446,7 +1463,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 58
+   "n": 59
   },
   {
    "title": "stories for the 1 transition of `wallet-menu` no story fires",
@@ -1465,7 +1482,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 59
+   "n": 60
   },
   {
    "title": "stories for the 1 transition of `alert-wallet` no story fires",
@@ -1484,7 +1501,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 60
+   "n": 61
   },
   {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
@@ -1503,7 +1520,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 61
+   "n": 62
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1524,7 +1541,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 62
+   "n": 63
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1544,7 +1561,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 63
+   "n": 64
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1564,7 +1581,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 64
+   "n": 65
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1583,7 +1600,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 65
+   "n": 66
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -1602,7 +1619,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 66
+   "n": 67
   },
   {
    "title": "stories for the 6 states of `alert` no story reaches",
@@ -1626,7 +1643,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 67
+   "n": 68
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1645,7 +1662,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 68
+   "n": 69
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1664,7 +1681,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 69
+   "n": 70
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1683,7 +1700,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 70
+   "n": 71
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1707,7 +1724,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 71
+   "n": 72
   },
   {
    "title": "port/map.json: the 49 rows that are `no test`: a story in each row's `tests`",
@@ -1773,7 +1790,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 72
+   "n": 73
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
@@ -1791,7 +1808,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 73
+   "n": 74
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1809,7 +1826,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 74
+   "n": 75
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1827,7 +1844,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 75
+   "n": 76
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1845,7 +1862,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 76
+   "n": 77
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1866,7 +1883,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 77
+   "n": 78
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1885,7 +1902,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 78
+   "n": 79
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -1903,7 +1920,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 79
+   "n": 80
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -1921,7 +1938,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 80
+   "n": 81
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -1939,7 +1956,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 82
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -1959,7 +1976,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -1977,7 +1994,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 84
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -1995,7 +2012,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 85
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2013,7 +2030,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 86
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -2031,7 +2048,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 87
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2049,7 +2066,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 88
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2067,7 +2084,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 89
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2085,7 +2102,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 90
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2103,7 +2120,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 91
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2121,7 +2138,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 92
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2139,7 +2156,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 93
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2157,7 +2174,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 94
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2175,7 +2192,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 95
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2193,7 +2210,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 96
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2211,7 +2228,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 97
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2229,7 +2246,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 98
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2249,7 +2266,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 99
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2267,7 +2284,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 100
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2285,7 +2302,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 101
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2303,7 +2320,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 102
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2321,7 +2338,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 103
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2339,7 +2356,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 104
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2358,7 +2375,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 105
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2372,7 +2389,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 105
+   "n": 106
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2386,7 +2403,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 106
+   "n": 107
   },
   {
    "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
@@ -2400,7 +2417,7 @@
    "executors": [],
    "claimed": "#143",
    "kind": "divergence",
-   "n": 107
+   "n": 108
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2414,7 +2431,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 108
+   "n": 109
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2428,7 +2445,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 109
+   "n": 110
   },
   {
    "title": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
@@ -2442,7 +2459,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 110
+   "n": 111
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2456,7 +2473,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 111
+   "n": 112
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2470,7 +2487,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 113
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2484,7 +2501,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 114
   },
   {
    "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
@@ -2498,7 +2515,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 115
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2512,7 +2529,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 116
   },
   {
    "title": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
@@ -2526,7 +2543,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 117
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2540,7 +2557,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 118
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2554,7 +2571,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 119
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2568,7 +2585,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 120
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2582,7 +2599,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 121
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2596,7 +2613,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 122
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2610,7 +2627,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 123
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2624,7 +2641,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 124
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2638,7 +2655,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 125
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2652,7 +2669,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 126
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2666,7 +2683,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 127
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2680,7 +2697,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 128
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2694,7 +2711,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 129
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2708,7 +2725,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 130
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2722,7 +2739,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 131
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2736,7 +2753,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 132
   }
  ],
  "journeys": [
@@ -4338,12 +4355,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3579 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3601 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
-   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3579 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3601 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -5086,35 +5103,28 @@
    ],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "elsewhere",
-   "level": [
-    "nothing"
-   ],
-   "seen": [
-    "nothing"
-   ],
-   "least": [
-    6
-   ],
-   "most": [
-    6
-   ],
-   "blind": [
+   "compares_value": [
     [
      "placeholder",
      "wallet_address",
      "Default"
     ]
    ],
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder"
@@ -5135,7 +5145,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:856",
+    "spec/stories/legacy_v1.json:861",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wallets.rename",
@@ -5169,25 +5179,7 @@
    "compares_how": {
     "listwallets": "value"
    },
-   "compares_value": [],
-   "judged": "elsewhere",
-   "level": [
-    "nothing",
-    "nothing"
-   ],
-   "seen": [
-    "nothing",
-    "nothing"
-   ],
-   "least": [
-    5,
-    12
-   ],
-   "most": [
-    5,
-    12
-   ],
-   "blind": [
+   "compares_value": [
     [
      "placeholder",
      "wallet_address",
@@ -5199,20 +5191,25 @@
      "Savings"
     ]
    ],
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ],
-    "Savings": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "judged": "the story",
+   "level": [
+    "value",
+    "value"
+   ],
+   "seen": [
+    "value",
+    "value"
+   ],
+   "least": [
+    6,
+    14
+   ],
+   "most": [
+    6,
+    14
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder; `Savings` is a placeholder"
@@ -5233,7 +5230,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:953",
+    "spec/stories/legacy_v1.json:966",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "xpubs.single_key",
@@ -5289,7 +5286,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1072",
+    "spec/stories/legacy_v1.json:1085",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "bip85.derive_mnemonic",
@@ -5345,7 +5342,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1258",
+    "spec/stories/legacy_v1.json:1271",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.backup",
@@ -5411,7 +5408,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1322",
+    "spec/stories/legacy_v1.json:1335",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.signmessage",
@@ -5493,7 +5490,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1442",
+    "spec/stories/legacy_v1.json:1455",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet",
@@ -5561,7 +5558,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1532",
+    "spec/stories/legacy_v1.json:1545",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_cancel",
@@ -5616,7 +5613,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1583",
+    "spec/stories/legacy_v1.json:1596",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_confirm",
@@ -5690,7 +5687,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1632",
+    "spec/stories/legacy_v1.json:1645",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet_foreign",
@@ -5756,7 +5753,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1893",
+    "spec/stories/legacy_v1.json:1906",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wipe.cancel",
@@ -10251,7 +10248,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:243",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
@@ -10283,7 +10280,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:257",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:24 ()"
    ],
    "needs_peripheral": null,
@@ -10314,7 +10311,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:250",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
@@ -10346,7 +10343,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:220",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:17 (the_key_of_the_phrase_is_answered ok)"
    ],
    "needs_peripheral": null,
@@ -10377,7 +10374,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:232",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "rust/crypto/src/lib.rs:333",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
@@ -10409,7 +10406,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:114",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:18 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -10454,7 +10451,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:194",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:15 (is_derived_from_the_words ok)",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:26 (is_derived_from_the_words ok)"
    ],
@@ -10501,7 +10498,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:125",
-    "rust/model/src/crypto.rs:630",
+    "rust/model/src/crypto.rs:650",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:19 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -10530,7 +10527,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10550,7 +10547,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10570,7 +10567,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10590,7 +10587,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10610,7 +10607,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10630,7 +10627,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10650,7 +10647,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10670,7 +10667,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10690,7 +10687,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10710,7 +10707,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10730,7 +10727,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10770,7 +10767,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10790,7 +10787,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10830,7 +10827,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10850,7 +10847,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -10890,7 +10887,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ],
    "kind": "row"
   },
@@ -17544,36 +17541,29 @@
     ]
    ],
    "compares": [],
-   "compares_value": [],
-   "judged": "elsewhere",
-   "level": [
-    "nothing"
-   ],
-   "seen": [
-    "nothing"
-   ],
-   "least": [
-    6
-   ],
-   "most": [
-    6
-   ],
-   "blind": [
+   "compares_value": [
     [
      "placeholder",
      "wallet_address",
      "Default"
     ]
    ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -17618,25 +17608,7 @@
    "compares": [
     "listwallets"
    ],
-   "compares_value": [],
-   "judged": "elsewhere",
-   "level": [
-    "nothing",
-    "nothing"
-   ],
-   "seen": [
-    "nothing",
-    "nothing"
-   ],
-   "least": [
-    5,
-    12
-   ],
-   "most": [
-    5,
-    12
-   ],
-   "blind": [
+   "compares_value": [
     [
      "placeholder",
      "wallet_address",
@@ -17648,27 +17620,32 @@
      "Savings"
     ]
    ],
+   "judged": "the story",
+   "level": [
+    "value",
+    "value"
+   ],
+   "seen": [
+    "value",
+    "value"
+   ],
+   "least": [
+    6,
+    14
+   ],
+   "most": [
+    6,
+    14
+   ],
+   "blind": [],
    "compares_how": {
     "listwallets": "value"
    },
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ],
-    "Savings": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:856",
+    "spec/stories/legacy_v1.json:861",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17717,7 +17694,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:953",
+    "spec/stories/legacy_v1.json:966",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17766,7 +17743,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1072",
+    "spec/stories/legacy_v1.json:1085",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17801,7 +17778,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1176",
+    "spec/stories/legacy_v1.json:1189",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17860,7 +17837,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1258",
+    "spec/stories/legacy_v1.json:1271",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17935,7 +17912,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1322",
+    "spec/stories/legacy_v1.json:1335",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17968,7 +17945,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1393",
+    "spec/stories/legacy_v1.json:1406",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18029,7 +18006,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1442",
+    "spec/stories/legacy_v1.json:1455",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18077,7 +18054,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1532",
+    "spec/stories/legacy_v1.json:1545",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18144,7 +18121,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1583",
+    "spec/stories/legacy_v1.json:1596",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18203,7 +18180,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1632",
+    "spec/stories/legacy_v1.json:1645",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18232,7 +18209,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1690",
+    "spec/stories/legacy_v1.json:1703",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18285,7 +18262,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1893",
+    "spec/stories/legacy_v1.json:1906",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18314,7 +18291,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2013",
+    "spec/stories/legacy_v1.json:2026",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18343,7 +18320,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2090",
+    "spec/stories/legacy_v1.json:2103",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18372,7 +18349,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2181",
+    "spec/stories/legacy_v1.json:2194",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18401,7 +18378,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2281",
+    "spec/stories/legacy_v1.json:2294",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -28306,11 +28283,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3579 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3601 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:2933"
+    "rust/model/src/lib.rs:2955"
    ]
   },
   {
@@ -28352,7 +28329,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3457 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3545 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3515 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1093 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3479 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3567 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3537 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1093 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]

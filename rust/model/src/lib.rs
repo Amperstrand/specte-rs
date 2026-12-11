@@ -878,6 +878,13 @@ impl Model {
         }).collect()
     }
 
+    /// The texts a screen shows beside its title, its note and its message: the sections
+    /// of a menu, and what the other label rows of its template show. Such a row shows the
+    /// variable it is named by, as [`widgets_of`] draws it: the line of the policy of a
+    /// wallet, the warning of an address beyond the gap limit, the read-out of a progress.
+    /// On the legacy each of them is a label of its own (`add_label`), and its simulator
+    /// lists them among the labels of the screen. A row whose variable is empty, or is not
+    /// a text, shows nothing and says nothing here.
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -885,6 +892,17 @@ impl Model {
                 if let Some(s) = it.section {
                     out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
                 }
+            }
+            return out;
+        }
+        let rows = st.screen.as_deref().and_then(|t| self.spec.templates.get(t)).and_then(|t| t["widgets"].as_array());
+        for row in rows.into_iter().flatten() {
+            if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
+                continue;
+            }
+            match row["role"].as_str().and_then(|role| self.vars.get(role)) {
+                Some(Var::Str(text)) if !text.is_empty() => out.push(text.clone()),
+                _ => {}
             }
         }
         out
@@ -1451,9 +1469,10 @@ impl Model {
 
     /// The screen of a wallet's address, reached from the wallet list of the device: the
     /// address and the policy the wallet gives for the wallet, index and branch the
-    /// screen is at. Where the wallet knows none (the recorded answers), nothing is set
-    /// and the screen keeps the placeholders of its tables. Where the wallet refuses the
-    /// place, the screen shows no address: the one it showed before is of another place.
+    /// screen is at. Where the wallet knows none (the recorded answers), the address is
+    /// none: nothing is set and the screen keeps the placeholders of its tables, while
+    /// the policy is said. Where the wallet refuses the place, the screen shows no
+    /// address: the one it showed before is of another place.
     pub fn show_wallet_address(&mut self) {
         let wallet = self.str_var("wallet.name");
         let index = self.int_var("index").max(0) as u32;
@@ -1464,7 +1483,10 @@ impl Model {
         let network = self.str_var("network");
         match self.crypto.wallet_address(&wallet, index, branch, &network) {
             Ok(Some(shown)) => {
-                self.set("address", Var::Str(shown.address.clone()));
+                // an empty address is no address: the screen keeps what it showed
+                if !shown.address.is_empty() {
+                    self.set("address", Var::Str(shown.address.clone()));
+                }
                 self.set("policy", Var::Str(shown.policy.clone()));
             }
             Ok(None) => {}
@@ -4434,6 +4456,66 @@ mod view_model_tests {
         let (_, vm) = vm_of("wallet.confirm");
         assert_eq!(vm.switches.len(), 1);
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
+    }
+
+    /// The line of the policy the spec records for the wallet the test mnemonic makes
+    /// (`test_mnemonic["wallet policy"]`): once a key came, the recorded answers say it of the
+    /// default wallet and give no address, so the screen of an address carries it as its
+    /// label, as the legacy's does (`add_label(wallet.policy)`, src/apps/wallets/screens.py:
+    /// 27). A wallet the device does not have is refused, as the wallet of a key refuses it:
+    /// nothing is said of it, so that a model asking at the wrong place cannot pass for one
+    /// asking at the screen (#179).
+    #[test]
+    fn the_recorded_answers_say_the_policy_the_spec_records() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        assert_eq!(said, "Native Segwit, single key");
+        let mut crypto = VectorCrypto::new(&spec);
+        assert_eq!(crypto.wallet_address("Default", 0, 0, "regtest"), Err(String::from("error: Wallet not found")));
+        crypto.load_mnemonic("").expect("every way a key comes is taken");
+        let shown = crypto
+            .wallet_address("Default", 0, 0, "regtest")
+            .expect("nothing is refused")
+            .expect("the policy is said");
+        assert_eq!((shown.policy.as_str(), shown.address.as_str()), (said.as_str(), ""));
+        assert_eq!(crypto.wallet_address("Savings", 0, 0, "regtest"), Err(String::from("error: Wallet not found")));
+        crypto.rename_wallet("Default", "Savings");
+        let said_by = |crypto: &VectorCrypto, wallet: &str| crypto.wallet_address(wallet, 0, 0, "regtest").map(|shown| shown.map(|shown| shown.policy));
+        assert_eq!(said_by(&crypto, "Savings"), Ok(Some(said.clone())));
+        crypto.unload();
+        assert_eq!(said_by(&crypto, "Savings"), Err(String::from("error: Wallet not found")));
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(Spec::load(), "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+        let shown = model.act(&Action::Click("Default".into())).expect("the wallet");
+        assert_eq!(shown.state, "wallet.address");
+        assert_eq!(shown.labels, [said]);
+    }
+
+    /// The stories of a wallet's address expect the line of the policy on every screen of an
+    /// address they reach (#179): the expectation is what makes a model that stops asking the
+    /// wallet fail there, where before only the count of stand-ins saw it.
+    #[test]
+    fn the_stories_of_an_address_expect_the_line_of_the_policy() {
+        let spec = Spec::load();
+        let policy = spec.test_mnemonic["wallet policy"]["value"].as_str().expect("the policy is recorded");
+        let mut expected = 0;
+        for story in spec.stories.iter().filter(|s| matches!(s.id.as_str(), "wallets.browse_default" | "wallets.rename")) {
+            for step in &story.steps {
+                let screen = step.get("expect").and_then(|e| e.get("screen")).and_then(|s| s.as_str());
+                if screen == Some("wallet_address") {
+                    assert_eq!(step["expect"]["message"].as_str(), Some(policy), "{} on its screen of an address", story.id);
+                    expected += 1;
+                }
+            }
+        }
+        assert_eq!(expected, 7);
     }
 
     /// The forms of the key of the test mnemonic on the screen of Single key, as the legacy
