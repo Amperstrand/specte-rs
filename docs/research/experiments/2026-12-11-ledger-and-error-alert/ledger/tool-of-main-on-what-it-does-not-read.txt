@@ -1,0 +1,3 @@
+the tool of main, a kind it does not know: REFUSED: the journal has a stand-in this tool does not read: storage.write: say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it
+the tool of main, a method of unittest as the judge: REFUSED: /tmp/tmpnfnlznn9/e/test_card.py: no test function `test_the_file_is_read_back`
+the tool of main, a kind it does not know on a call it knows: CRASHES with KeyError: 'genuine'
