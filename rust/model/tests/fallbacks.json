@@ -111,6 +111,7 @@
   "settings.change_pin": 1,
   "settings.navigate": 1,
   "settings.network_label": 1,
+  "storage.flash_key_deleted": 1,
   "wallet_type.legacy_custom_derivation": 2,
   "wallet_type.multisig_no_recommendation": 2,
   "wallet_type.nested_segwit_recommended": 2,

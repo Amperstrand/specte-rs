@@ -532,3 +532,41 @@ pin.wrong_until_wipe
     Device Should Show    screen=pin    title=Confirm your PIN code
     Enter PIN    1234
     Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+storage.flash_key_deleted
+    [Documentation]    Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once
+    [Tags]    storage
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/storage.flash_key_deleted.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["<NEXT>"]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=["<BACK>", "<DONE>"]
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    Flash & SD card storage
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    Save key
+    Device Should Show    screen=menu    title=Where to save?    note=Select media    buttons=["Internal flash", "SD card", "<BACK>"]
+    Click Button    Internal flash
+    Device Should Show    screen=input    title=Enter a name for this seed    note=Naming your seeds allows you to store multiple.\nGive each seed a unique name!
+    Type Text    My key
+    Click Button    <DONE>
+    Device Should Show    screen=alert    title=Success!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    Delete key
+    Device Should Show    screen=menu    title=Select a file    buttons=["My key", "Cancel"]
+    Click Button    My key
+    Device Should Show    screen=alert    title=Success!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]

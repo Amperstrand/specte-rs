@@ -481,10 +481,12 @@
         "key_saved": false,
         "mnemonic_loaded": false,
         "wallets": [],
+        "key files": [],
         "attempts_left": "$attempts_max",
         "first_boot": true
       },
-      "source": "src/specter.py:136 (wipe + reboot)"
+      "source": "src/specter.py:136 (wipe + reboot)",
+      "note": "the files the keystore saved go with the wipe: it deletes everything under /flash and /qspi (src/platform.py:360-371)"
     },
     {
       "from": "menu.init",
@@ -1385,12 +1387,14 @@
         "key_saved": false,
         "mnemonic_loaded": false,
         "wallets": [],
+        "key files": [],
         "attempts_left": "$attempts_max",
         "first_boot": true,
         "host.usb.enabled": false,
         "network": "main"
       },
-      "source": "src/specter.py:606 (wipe -> reboot)"
+      "source": "src/specter.py:606 (wipe -> reboot)",
+      "note": "the files the keystore saved go with the wipe: it deletes everything under /flash and /qspi (src/platform.py:360-371)"
     },
     {
       "from": "alert.about",

@@ -613,12 +613,15 @@ class TheThreeSuites(unittest.TestCase):
                 self.assertEqual(sum(st.get("action") == "host" for st in steps), 0)
 
     def test_legacy_v1_has_the_looks_and_the_confirms_the_issue_counts(self):
+        # the counts of the issue were 91, 26, 212 and 11; the stories of the master public key
+        # signature (host.signmessage) and of the key deleted on flash (storage.flash_key_deleted,
+        # #224) came after
         stories = R.load_stories("recorded", [], STORIES / "legacy_v1.json")
         steps = [st for story in stories for st in story["steps"]]
         counted = R.count_steps(stories)
-        self.assertEqual(counted, {"look": 91, "host": 26, "action": 212, "confirm": 11})
+        self.assertEqual(counted, {"look": 106, "host": 28, "action": 228, "confirm": 11})
         self.assertEqual((sum("action" not in st for st in steps), sum(st.get("action") == "host" for st in steps),
-                          sum(st.get("action") == "host" and "confirm" in st for st in steps)), (91, 26, 11))
+                          sum(st.get("action") == "host" and "confirm" in st for st in steps)), (106, 28, 11))
 
     @unittest.skipUnless(BOARD_RUN.exists(), f"the traces of the board run are not under {BOARD_RUN}")
     def test_replayed_on_the_traces_of_the_board_they_keep_its_verdicts(self):

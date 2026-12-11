@@ -11,8 +11,7 @@
 //! spec/stories/ways_back_v1.json walks the same ways as the legacy simulator showed them.
 //! What is held here is what a story cannot see: the stack as it was before the detour. Left
 //! out: the name screen entered by the `title` of the address screen, since the model takes no
-//! click on a title; and the way back after a delete on flash, since no action of the model
-//! takes the `select` row (the table is held instead, and the spec model walks the way).
+//! click on a title. The way back after a delete on flash is in tests/key_files.rs.
 
 use specte_model::*;
 use std::collections::BTreeMap;
@@ -470,8 +469,7 @@ fn the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once
 }
 
 /// The seven rows as the compiled tables hold them, the row of the delete included: a `select`
-/// that no action of the model takes, so its way back is held by the table here (the spec model
-/// walks it, in tools/specgen/test_ways_back.py) (#188).
+/// that a click on the file of the list takes (tests/key_files.rs) (#188).
 #[test]
 fn the_seven_rows_push_nothing() {
     let spec = Spec::load();
