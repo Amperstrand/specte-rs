@@ -1,0 +1,213 @@
+{
+  "manifest": 1,
+  "kinds": [
+    "gate",
+    "robot"
+  ],
+  "run": {
+    "began": {
+      "value": [
+        {
+          "value": "2026-12-11T14:35:24+01:00",
+          "from": "gate.log:1"
+        }
+      ]
+    },
+    "result": {
+      "value": [
+        {
+          "value": "PASS",
+          "from": "gate.log:255"
+        }
+      ]
+    },
+    "mode": {
+      "value": "all",
+      "from": [
+        "gate.log:1"
+      ]
+    }
+  },
+  "tree": {
+    "commit": {
+      "value": null,
+      "why": "no file of the run names the commit of the checkout it ran in (image.json does; tools/gate.sh writes none into build/)"
+    },
+    "tree": {
+      "value": null,
+      "why": "no file of the run names the tree of the checkout it ran in (image.json does; tools/gate.sh writes none into build/)"
+    },
+    "differs": {
+      "value": null,
+      "why": "no file of the run says whether the checkout differed from its commit (image.json does)"
+    }
+  },
+  "oracle": {
+    "spec_names": {
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "gate.log:15: the commit of the legacy inventory of the tree"
+      ]
+    },
+    "simulator_names": {
+      "value": null,
+      "why": "no file of the run says which commit the frozen application of the simulator names (the harness keeps identity_info, and the gate's legacy suite writes none of it)"
+    },
+    "legacy_tree": {
+      "value": null,
+      "why": "no file of the run says at which commit the tree of the legacy simulator is"
+    },
+    "binary": {
+      "value": null,
+      "why": "no file of the run says the digest of the simulator binary (bin/micropython_unix)"
+    }
+  },
+  "spec": {
+    "revision": {
+      "value": null,
+      "why": "no executor said which spec it ran (a device says it in identity.spec)"
+    },
+    "shape": {
+      "value": {
+        "stories": 164,
+        "transitions": 319,
+        "states": 111
+      },
+      "from": [
+        "gate.log:lines 25, 26, 27"
+      ]
+    }
+  },
+  "toolchain": {
+    "rustc": {
+      "value": null,
+      "why": "no file of the run names the compiler (image.json does; the gate writes none)"
+    },
+    "cargo": {
+      "value": null,
+      "why": "no file of the run names cargo (image.json does)"
+    },
+    "pin": {
+      "value": null,
+      "why": "no file of the run names the channel of the toolchain (image.json does, from rust/board/rust-toolchain.toml)"
+    }
+  },
+  "lock": {
+    "value": null,
+    "why": "no file of the run carries the digest of a lock file (image.json does: rust/board/Cargo.lock)"
+  },
+  "suites": [
+    {
+      "name": "legacy_sim",
+      "kind": "robot",
+      "from": [
+        "gate.log:246: the last summary line of the step",
+        "robot-legacy/output.xml:the status of every test"
+      ],
+      "start": "2026-12-11T14:36:13.930538",
+      "robot": "tools/robot_shards.py over Robot 7.5.1 (Python 3.12.3 on linux)",
+      "statuses": {
+        "PASS": 104
+      },
+      "tests": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
+    },
+    {
+      "name": "rust_sim",
+      "kind": "robot",
+      "from": [
+        "gate.log:238: the last summary line of the step",
+        "robot-rust/output.xml:the status of every test"
+      ],
+      "start": "2026-12-11T14:36:06.911335",
+      "robot": "Robot 7.5.1 (Python 3.12.3 on linux)",
+      "statuses": {
+        "PASS": 104
+      },
+      "tests": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
+    },
+    {
+      "name": "spec",
+      "kind": "robot",
+      "from": [
+        "gate.log:206: the last summary line of the step",
+        "robot-spec/output.xml:the status of every test"
+      ],
+      "start": "2026-12-11T14:35:26.467911",
+      "robot": "Robot 7.5.1 (Python 3.12.3 on linux)",
+      "statuses": {
+        "PASS": 104
+      },
+      "tests": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
+    }
+  ],
+  "executors": [
+    {
+      "name": "legacy_sim",
+      "from": [
+        "gate.log:240",
+        "robot-legacy/output.xml:the messages 'Starting device target=\u2026'"
+      ]
+    },
+    {
+      "name": "rust_sim",
+      "from": [
+        "gate.log:230",
+        "robot-rust/output.xml:the messages 'Starting device target=\u2026'"
+      ]
+    },
+    {
+      "name": "spec",
+      "from": [
+        "gate.log:198",
+        "robot-spec/output.xml:the messages 'Starting device target=\u2026'"
+      ]
+    }
+  ],
+  "crypto": {
+    "backend": {
+      "value": null,
+      "why": "no file of the run says which crypto backend ran (a device says it in identity.crypto)"
+    }
+  },
+  "image": {
+    "sha256": {
+      "value": null,
+      "why": "no file of the run carries the SHA-256 of the image (image.json and the image_expected of a run on a device do; a run of the story suites keeps no digest of what the board ran)"
+    },
+    "crc32": {
+      "value": null,
+      "why": "no file of the run carries the CRC of the image"
+    },
+    "bytes": {
+      "value": null,
+      "why": "no file of the run carries the length of the image"
+    }
+  },
+  "not_of_this_run": [],
+  "refused": [],
+  "directory": "/root/src/worktrees/specte-rs-gate-1210/build",
+  "made_in": {
+    "value": {
+      "commit": "c0b9f9ab2df215aef7515be2e43dcbf28bfd349e",
+      "tree": "942b6927131a84b3ded581050c2d9914d8bb5fb1",
+      "dirty": []
+    },
+    "from": "git rev-parse HEAD in /root/src/worktrees/specte-rs-gate-1210/build, when the manifest was made"
+  },
+  "made": "2026-12-11T13:38:38Z"
+}

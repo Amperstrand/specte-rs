@@ -162,6 +162,45 @@ some hours, or at the owner's word; never while the lane is running.
 4. Commit `STATUS.md` by explicit path when it changed; push.
 5. Open, never close, near the end of a window: finish what is in flight first.
 
+## Starting one lane by hand
+
+For a unit that `tools/supervisor.py` does not take (it takes its own work list), the
+coordinator starts one lane, for one unit, as on 2026-12-11:
+
+1. A worktree of the unit's own, with its Python: `git -C /root/rewrite/specte-rs worktree
+   add -b <branch> /root/src/worktrees/specte-rs-<lane> origin/main`; in it, `uv venv .venv
+   --python /usr/bin/python3 -q && uv pip install --python .venv/bin/python -q -r
+   requirements.txt`.
+2. A tab that does not take the focus: `herdr tab create --workspace w16 --cwd <worktree>
+   --label specte-rs-<lane> --no-focus`. The brief of the lane is a file in the scratch of
+   the coordinator: what to read first, where it works, the rules (those of `AGENTS.md`, no
+   hardware, no `tools/gate.sh`, the files it does not change), the unit, and what stays
+   with the coordinator (the gate, the claim, the merge, the release).
+3. One run in that pane: `opencode-bounded run --title "specte-rs <lane>: <unit>" "$(cat
+   <brief>)"`, in a shell where `CARGO_TARGET_DIR` is the lane's own. No retry on a refusal
+   of the provider: the lane reports it and exits.
+4. The lane claims on the issue of the unit, opens a draft pull request at its first stop,
+   keeps its body as its handover, and says on #50, once, that it is ready. Then the merge
+   procedure above.
+
+First use: the lane `specte-rs-kills-standins` (`w16:p4P`), Unit 3 of the mission of
+2026-12-10 (#179), at 12:13Z on 2026-12-11.
+
+## The end of a lane
+
+After each merge the coordinator tells the lane, on #50, that its unit is merged, and
+whether anything more is wanted of it. The lane does not have to guess, and the owner does
+not have to ask.
+
+- **More is wanted:** the next unit, in a comment that a fresh session could start from.
+- **Nothing more is wanted:** the lane removes its own scratch whose content is not on
+  GitHub, keeps what is, and stops with the six headings. Its worktree is removed by the
+  coordinator when a handover calls it ready and its content is on `main`. The pane goes to
+  whoever opened it: the owner's, or the coordinator's when the coordinator started the lane.
+
+Why this section: on 2026-12-11 the research lane `w16:p35` did not know it could stop
+until the coordinator said so, and the owner had to ask twice.
+
 ## What the coordinator does not decide
 
 The device UI stack, the story catalogue, bench time, licences, anything external. It
