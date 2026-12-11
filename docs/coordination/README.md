@@ -56,10 +56,14 @@ For a pull request whose head is `H`:
    (`docs/handoff/hermes.md`, decision 8).
 4. Read the gate's own result line, not the exit code of the command around it.
 5. Post the evidence as a comment on the pull request.
-6. `gh pr merge N --squash --delete-branch --match-head-commit H`.
+6. Claim the integration point (#50) and squash-merge through `tools/land.sh` (wait at least
+   60 s after the claim before merging):
+   `tools/land.sh claim <claim-body-file>`
+   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file>`
 7. Read back `state`, `mergedAt`, `mergeCommit`; then compare the tree of `origin/main`
    with the tree that was gated. When they differ, `main` moved under the merge: run the
-   gate on `main` before the next merge and say so in the ledger.
+   gate on `main` before the next merge and say so in the ledger. Post the release on #50
+   and the integration evidence table on the pull request.
 
 ## The manifest of a run
 
@@ -226,3 +230,15 @@ most three prompts twenty minutes apart, and it ends when the coordinator works 
 - A lane that can still run a command when it stops on the usage limit starts the watch
   before it ends; one that cannot leaves it to the watch that already runs.
 - What comes of the prompt is the coordinator's protocol, never the tool's.
+
+## Handoff directories on this host
+
+`docs/handoff/hermes.md` is closed (2026-12-11, on the owner's word, #228) and kept as
+historical record only; active coordination state lives in `docs/windows/` and this runbook.
+The specte-rs handoff directories under `/root/handoffs/` on this host are:
+
+| Directory | Role |
+|---|---|
+| `/root/handoffs/specte-rs-next-20261210` | Mission of 2026-12-10 (`MISSION.md`, `STATE.md`, `NOW.md`): Units 1–5 and hard rules |
+| `/root/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
+| `/root/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |

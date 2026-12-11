@@ -259,3 +259,21 @@ as said in section 5. What landed is in section 8.
   - Hygiene: the worktree, the branch and the tab of the lane; the scratch of the replay (150 MB).
     Worktrees: 16 (19 at the checkpoint of 11:45Z; the tree of the lane is one of the three that
     went).
+
+- **Fifth checkpoint (15:02Z, `main` at `a7e5599`):** owner's interview (~14:30Z, two rounds, all
+  recommended defaults) recorded on #50 (comment 7624241641) and on each issue (#179, #180, #212,
+  #215, #213, #211, #54, #228, #88, #224, #124, #56).
+  - **Landed:** #232 (fourth checkpoint, `59131c5`, 14:20:53Z) and #212 (D1 word: `legacy_commit`
+    moved to `fa39eb7`, `a7e5599`, 15:01:00Z).
+  - **#180 held on one remaining item:** on `a7e5599` + #180, `tools/test_oracle_identity.py`
+    passes (18/18), and `tools/oracle_identity.py` exits 1 only because `/root/src/specter-diy`
+    has submodule `f469-disco` at `6388913-dirty` instead of `ada1de2` (comment 7624553955 on #180).
+    Held until the owner cleans `f469-disco` or approves excluding it.
+  - **Actions completed under the owner's words:** Hermes cron `specte-rs-research-wake`
+    (`09ef0643d3cf`) paused at 14:50:30Z; free build directory
+    `/root/.cargo-target-specte-triage-stalepush` (4.4 GB) removed.
+  - **Active lane:** `card-seam` (Unit 4, #137, `model/card-seam`, pane `w16:p4Q`, running since
+    14:29Z).
+  - **Next:** this docs PR (`AGENTS.md` lane-end line, `tools/land.sh`, closing `hermes.md`,
+    handoff index, manifests of #232 and #212), board image build + run when `f469-specter-film`
+    frees, digest of open decisions, then lanes one at a time (#179 twelve stories, #88, #224, #124).

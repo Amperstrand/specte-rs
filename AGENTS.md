@@ -12,8 +12,9 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
    result, coverage, work list, port map. Numbers come from here, never from a note.
 2. `docs/windows/`: notes of the current supervisor window: what the owner decided, what is
    owner-gated, and the wake protocol in the newest file there.
-3. `docs/handoff/hermes.md`: the handover for a session that oversees the loops: state, next
-   task, open decisions.
+3. `docs/coordination/README.md`: the coordination runbook (merge procedure, `tools/land.sh`,
+   starting and ending a lane, handoff index). `docs/handoff/hermes.md` is closed and kept as
+   historical record only.
 4. `docs/research/continuous-improvement.md`: how the production loop and the improvement
    loop work together. `docs/research/experiment-backlog.json`: the improvement backlog, one
    entry per bounded change, each with evidence and a baseline.
@@ -44,6 +45,8 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   `docs/coordination/README.md`, "The merge procedure".
 - A pull request of documents only takes the same road: the gate, the evidence, the claim, the
   merge, the release.
+- A lane ends when its unit is merged and the coordinator says nothing more is wanted
+  (`docs/coordination/README.md`, "The end of a lane").
 
 ## Rules that hold for every session
 

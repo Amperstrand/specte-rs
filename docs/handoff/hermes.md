@@ -1,5 +1,7 @@
 # Handover: overseeing the two loops of specte-rs
 
+> **Closed (2026-12-11, owner's word, #228):** this file is kept as historical record only and is no longer updated. Active coordination state lives in `docs/coordination/README.md` and `docs/windows/`.
+
 Updated 2026-12-11 14:13Z by the session that owns the coordination of the repository since that day (OpenCode,
 Herdr pane `w16:p4N`, agent `specte-rs-owner`), on the owner's word: the word, what the takeover did, the state it took
 over, what waits for the owner, the order of the next units and the checkpoints are in
