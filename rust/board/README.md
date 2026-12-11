@@ -138,6 +138,14 @@ on `cfab932` (1,005,720, 80 and 7,760: 1,091,344 left). The spec the firmware pa
 transition or a menu comes from, on one line. On the host the parsed whole spec holds
 3,295,821 bytes of the heap and the part 782,291. The time of the parse on the board is
 not measured for the part (269 ms for the whole at `"s"`).
+With the QR encoder of the widget rows from `qrcodegen-no-heap` (#240), which goes to version
+40 (2,331 bytes at level M) where the 180 lines of the port went to version 10 (213 bytes),
+the real wallet at `"s"` is 1,335,404, 84 and 8,320 (761,660 left), 1,064 bytes more than on
+`e8006e6` (1,334,340, 84 and 8,320: 762,724 left); the recorded answers at `"s"` are
+475,536, 80 and 7,760 (1,621,528 left), 1,496 more. The crate takes 7,836 bytes of the heap
+at each code it makes, free at return. On the board: the time of an encode is not measured
+(on the host at `"s"`: 168 µs for 356 bytes, 970 µs for 2,331), and no scanner has read a
+code of it.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
