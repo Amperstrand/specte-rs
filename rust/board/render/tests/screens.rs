@@ -130,7 +130,17 @@ fn save(name: &str, pixels: &[Rgb888], size: Size) -> PathBuf {
     let path = dir.join(format!("{name}.png"));
     let mut pixels = pixels.to_vec();
     let canvas = Canvas::new(&mut pixels, size).unwrap();
-    std::fs::write(&path, specte_render::png::encode(&canvas)).unwrap();
+    let file = specte_render::png::encode(&canvas).unwrap();
+    // a picture is a small part of its pixels, also the fullest one: the encoder that wrote
+    // these files before stored them as they were, and a page of the review was 1,152,953 bytes
+    assert!(
+        file.len() * 10 < pixels.len() * 3,
+        "{} is {} bytes for {} bytes of pixels",
+        path.display(),
+        file.len(),
+        pixels.len() * 3
+    );
+    std::fs::write(&path, file).unwrap();
     path
 }
 

@@ -4338,12 +4338,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
     "rust/model/src/lib.rs:3068"
    ],
-   "proof": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -28296,7 +28296,7 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3714 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
@@ -28342,7 +28342,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3592 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3680 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3650 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1089 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3592 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3680 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3650 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1093 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
@@ -29282,8 +29282,8 @@
    "closes_when": "Closed on main: #154 (6ae223f) cuts the two pages into rows of the width of the page (rust/model/src/page.rs), the renderer draws a window of whole rows with a thumb, a slide of the finger on the board moves it (`Session::touch`, `Slide`), the switch shows the second page, and the warnings on inputs of several wallets and on unknown inputs are on both pages; read from the pixels by the tests cited here. What the review does not do yet is owed apart: DIV.review-index-warning and DIV.review-slide-not-felt-by-the-tools; on the board's own panel: INV.review-read-whole.",
    "evidence": [
     "rust/crypto/README.md:197",
-    "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`)",
-    "rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`)"
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`)",
+    "rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`)"
    ],
    "issue": "#144",
    "about": [

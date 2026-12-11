@@ -368,7 +368,11 @@ fn save(picture: &Picture, name: &str) -> PathBuf {
     let mut pixels = picture.pixels.clone();
     let canvas = Canvas::new(&mut pixels, Size::new(WIDTH as u32, HEIGHT as u32))
         .expect("the panel's size");
-    std::fs::write(&path, specte_render::png::encode(&canvas)).expect("the picture written");
+    std::fs::write(
+        &path,
+        specte_render::png::encode(&canvas).expect("the picture written"),
+    )
+    .expect("the picture written");
     path
 }
 

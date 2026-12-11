@@ -184,7 +184,8 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
 pub fn screenshot(path: &str, width: u32, height: u32) -> Result<(), String> {
     let mut drawn = false;
     let buffer = frame(width, height)?;
-    std::fs::write(path, crate::png::encode(width, height, 3, buffer.as_bytes())).map_err(|e| e.to_string())
+    let file = crate::png::encode(width, height, buffer.as_bytes()).map_err(|e| e.to_string())?;
+    std::fs::write(path, file).map_err(|e| e.to_string())
 }
 
 /// The current frame, rendered on demand into a pixel buffer (what `screenshot` writes).
