@@ -35,6 +35,8 @@ SUITES=${SUITES:-recorded edges wallet_types ways_back}
 ROOT=$(cd "$HERE/../../../.." && pwd)
 PY=$ROOT/.venv/bin/python
 LOG=$HERE/run-$LABEL.log
+# the log of this run alone: what a run before kept in it goes
+: > "$LOG"
 ceiling_needed
 [ -n "${SPECTER_LEGACY_ROOT:-}" ] || { echo "REFUSED: SPECTER_LEGACY_ROOT is not set (legacy_root.sh makes a root)" >&2; exit 2; }
 cd "$ROOT" || exit 1
@@ -122,11 +124,13 @@ PORTS=""
 for port in 7101 7102 7103 7104 7105 7106; do
   ss -ltn 2>/dev/null | awk '{ print $4 }' | grep -q -E "[:.]$port\$" && PORTS="$PORTS $port"
 done
-LEFT=$(git status --porcelain -- rust spec tools | wc -l)
-say "left running by this run: $(left_running | head -3 | tr '\n' ';'); a console left on a port:${PORTS:- none}; paths not as committed under rust, spec, tools: $LEFT"
+LEFT_SOURCES=$(git status --porcelain -- rust spec tools | wc -l)
+# alone, kept first: in a pipeline the other commands of it would carry the mark of the run
+LEFT=$(left_running)
+say "left running by this run: ${LEFT//$'\n'/ ;}; a console left on a port:${PORTS:- none}; paths not as committed under rust, spec, tools: $LEFT_SOURCES"
 ceiling_kept || FAILED="$FAILED ceiling"
 [ -z "$PORTS" ] || FAILED="$FAILED ports($PORTS)"
-[ "$LEFT" = 0 ] || FAILED="$FAILED sources-left-modified"
+[ "$LEFT_SOURCES" = 0 ] || FAILED="$FAILED sources-left-modified"
 if [ -n "$FAILED" ]; then
   say "FAILED:${FAILED}"
   exit 1

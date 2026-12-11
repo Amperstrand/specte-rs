@@ -9,7 +9,9 @@
 #   under <mem> <cmd...>    the command under a ceiling of its own
 #   ceiling_kept            false if a command ran without its ceiling: the run is no evidence
 #   left_running            what this run of this script left running: every process that
-#                          carries the mark of the run in its environment
+#                          carries the mark of the run in its environment. Call it alone,
+#                          its answer kept in a variable (`LEFT=$(left_running)`): in a
+#                          pipeline, the other commands of the pipeline carry the mark too.
 #
 # $BOUNDED names the script that makes the ceiling ($HOME/specte-virt/lanes/bounded.sh).
 # It is asked for and not trusted by its name: it must be the script that sets MemoryMax,
@@ -78,13 +80,14 @@ under() {
 # was started by it, directly or not (a console, the loopback it serves, a simulator of the
 # legacy), whatever its cgroup: the scopes of bounded.sh are siblings of the shell's, and
 # other lanes run consoles and simulators with the same names. The shell that calls and its
-# caller carry the mark too: they are left out.
+# caller carry the mark too: they are left out. A process that ends while it is read is
+# not there to be left running.
 left_running() {
   local pid pids=""
   for pid in $(pgrep -u "$(id -u)" 2>/dev/null); do
     [ "$pid" = "$$" ] && continue
     [ "$pid" = "$PPID" ] && continue
-    if tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -q -x "SPECTE_LANE_RUN=$SPECTE_LANE_RUN"; then
+    if tr '\0' '\n' 2>/dev/null < "/proc/$pid/environ" | grep -q -x "SPECTE_LANE_RUN=$SPECTE_LANE_RUN"; then
       pids="$pids $pid"
     fi
   done

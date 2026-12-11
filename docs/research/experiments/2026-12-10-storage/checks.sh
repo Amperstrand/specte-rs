@@ -87,6 +87,8 @@ if grep -q "cannot check the port map" "$KEEP/check-$N.log"; then
 fi
 tail -2 "$KEEP/check-$N.log" | cut -c1-200
 
-echo "== left running by this run (by the mark of the run in the environment of the process): $(left_running | head -3 | tr '\n' ';')"
+# alone, kept first: in a pipeline the other commands of it would carry the mark of the run
+LEFT=$(left_running)
+echo "== left running by this run (a process is found by the mark of the run in its environment): ${LEFT//$'\n'/ ;}"
 echo "== $(date -u +%FT%TZ) failed checks:${FAILED:- none}"
 ceiling_kept && [ -z "$FAILED" ]
