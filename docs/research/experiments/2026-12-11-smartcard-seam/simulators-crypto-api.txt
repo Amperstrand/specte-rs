@@ -1,0 +1,62 @@
+# What the two simulators answer to the crypto the legacy applet asks for
+#
+# Measured 2026-12-11 with javap on the jars, nothing built or run.
+# The applet: Amperstrand/specter-javacard at 563e0e8, src/main/java/toys/ (Secp256k1.java,
+# Crypto.java). The algorithms it names were read in the source:
+#   KeyAgreement.ALG_EC_SVDP_DH_PLAIN (3), ALG_EC_PACE_GM (5), ALG_EC_SVDP_DH_PLAIN_XY (6);
+#   Cipher.ALG_AES_CBC_ISO9797_M2; Signature.ALG_ECDSA_SHA_256.
+
+## /opt/bench/vcard/jcardsim-unsigned.jar
+sha256 b67979c5ab4ca906a3d0d44fe9bc70f3e4f01dd2a3c722d220f9ec9f1b96ac86   classes: 344   built: 2014-06-24 08:58
+Main-Class: 
+has com/licel/jcardsim/io/JavaxSmartCardInterface.class: 1
+has io/cryptoadvance/jcsimcli/JcSimCli.class: 0
+javacard.security.KeyAgreement:
+  public static final byte ALG_EC_SVDP_DH = 1;
+  public static final byte ALG_EC_SVDP_DHC = 2;
+javacardx.crypto.Cipher (AES):
+  public static final byte ALG_AES_BLOCK_128_CBC_NOPAD = 13;
+  public static final byte ALG_AES_BLOCK_128_ECB_NOPAD = 14;
+javacard.security.Signature (ECDSA):
+  public static final byte ALG_ECDSA_SHA = 17;
+KeyAgreementImpl, the algorithms its constructor builds (lookupswitch):
+  1: 36
+  2: 50
+  default: 64
+
+## /tmp/opencode/card-seam/simulator.jar
+sha256 f482d64f7439e31a0d105549e06602351a1610e393000914d370a88c4b77fbe8   classes: 474   built: 2020-02-26 15:55
+Main-Class: io.cryptoadvance.jcsimcli.JcSimCli
+has com/licel/jcardsim/io/JavaxSmartCardInterface.class: 1
+has io/cryptoadvance/jcsimcli/JcSimCli.class: 1
+javacard.security.KeyAgreement:
+  public static final byte ALG_EC_SVDP_DH = 1;
+  public static final byte ALG_EC_SVDP_DH_KDF = 1;
+  public static final byte ALG_EC_SVDP_DHC = 2;
+  public static final byte ALG_EC_SVDP_DHC_KDF = 2;
+  public static final byte ALG_EC_SVDP_DH_PLAIN = 3;
+  public static final byte ALG_EC_SVDP_DHC_PLAIN = 4;
+  public static final byte ALG_EC_PACE_GM = 5;
+  public static final byte ALG_EC_SVDP_DH_PLAIN_XY = 6;
+  public static final byte ALG_DH_PLAIN = 7;
+javacardx.crypto.Cipher (AES):
+  public static final byte ALG_AES_BLOCK_128_CBC_NOPAD = 13;
+  public static final byte ALG_AES_BLOCK_128_ECB_NOPAD = 14;
+  public static final byte ALG_AES_BLOCK_192_CBC_NOPAD = 18;
+  public static final byte ALG_AES_BLOCK_192_ECB_NOPAD = 19;
+  public static final byte ALG_AES_BLOCK_256_CBC_NOPAD = 20;
+  public static final byte ALG_AES_BLOCK_256_ECB_NOPAD = 21;
+  public static final byte ALG_AES_CBC_ISO9797_M1 = 22;
+  public static final byte ALG_AES_CBC_ISO9797_M2 = 23;
+  public static final byte ALG_AES_CBC_PKCS5 = 24;
+  public static final byte ALG_AES_ECB_ISO9797_M1 = 25;
+  public static final byte ALG_AES_ECB_ISO9797_M2 = 26;
+  public static final byte ALG_AES_ECB_PKCS5 = 27;
+  public static final byte ALG_AES_CTR = -16;
+javacard.security.Signature (ECDSA):
+  public static final byte ALG_ECDSA_SHA = 17;
+  public static final byte ALG_ECDSA_SHA_256 = 33;
+  public static final byte ALG_ECDSA_SHA_384 = 34;
+  public static final byte ALG_ECDSA_SHA_224 = 37;
+  public static final byte ALG_ECDSA_SHA_512 = 38;
+KeyAgreementImpl, the algorithms its constructor builds (lookupswitch):

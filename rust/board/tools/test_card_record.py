@@ -62,6 +62,24 @@ class TheRealCard(unittest.TestCase):
         self.assertEqual(record["card"]["atr"], "3BD518FF8191FE1FC38073C821100A")
         self.assertEqual(record["card"]["cplc_registry_key"], "50920920/6782")
 
+    def test_the_fingerprint_of_that_card_is_the_one_the_port_shows(self) -> None:
+        """The transcript was recorded before the recorder wrote the fingerprint; the recorded
+        card of the model names it (`J3R180_HEXID` in rust/model/src/smartcard.rs), and this is
+        what the legacy computes for the key of that transcript."""
+        record = json.loads((Path(__file__).resolve().parent / "fixtures" / "card-j3r180-50920920.json").read_text())
+        self.assertEqual(card_record.legacy_hexid(bytes.fromhex(record["exchanges"][1]["response"])), "bca4e01f")
+        self.assertNotIn("hexid", record["card"])
+
+    def test_a_transcript_carries_the_fingerprint_of_the_key_it_recorded(self) -> None:
+        public = bytes.fromhex("04" + "11" * 64)
+        asked = {"request": "B0B20000", "response": public.hex().upper(), "sw": "9000"}
+        record = card_record.transcript({"atr": "3B00", "exchanges": [asked]}, "a reader", "a-place", "a-lane")
+        self.assertEqual(record["card"]["hexid"], card_record.legacy_hexid(public))
+        # a card that did not answer its key has no fingerprint to carry
+        refused = {"request": "B0B20000", "response": "", "sw": "6D00"}
+        record = card_record.transcript({"atr": "3B00", "exchanges": [refused]}, "a reader", "a-place", "a-lane")
+        self.assertNotIn("hexid", record["card"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
