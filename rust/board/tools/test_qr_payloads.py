@@ -130,19 +130,74 @@ class TheStories(unittest.TestCase):
 
     def test_the_file_of_the_stories_names_a_code_at_a_step_that_shows_one(self) -> None:
         stories = tool.load(tool.STORIES)
-        self.assertEqual(len(stories), 10)
+        self.assertEqual(len(stories), 19)
         self.assertEqual(len(tool.load(tool.STORIES, ["qr.bip85_wif"])), 1)
+        self.assertEqual(len(tool.load(tool.STORIES, ["qr.xpub_taproot", "qr.xpub_custom"])), 2)
         for story in stories:
             self.assertTrue(story["code"], story["id"])
             for code in story["code"]:
                 step = story["steps"][code["at"]]
-                self.assertIn(step["expect"]["screen"], ("qr_alert", "qr_with_sd"), (story["id"], code))
+                self.assertIn(step["expect"]["screen"], ("qr_alert", "qr_with_sd", "xpub"), (story["id"], code))
                 # the stories recover the public vector: no key is made on the device
             self.assertNotIn("Generate new key", [step.get("label") for step in story["steps"]])
         moments = sorted(code["name"] for story in stories for code in story["code"])
         self.assertEqual(moments.count("mnemonic.plain.transcribe") + moments.count("mnemonic.seedqr.transcribe") + moments.count("mnemonic.compact.transcribe"), 3)
         self.assertIn("wallet.export", moments)
         self.assertIn("bip85.entropy32", moments)
+        self.assertEqual(moments.count("xpub.single"), 1)
+        # the four positions of the two switches of the screen of a master public key
+        self.assertEqual(sorted(m for m in moments if m.startswith("xpub.single.")), ["xpub.single.nopath", "xpub.single.noslip", "xpub.single.plain"])
+
+
+class TheMoments(unittest.TestCase):
+    def test_a_moment_without_a_step_follows_the_one_before_and_taps_first(self) -> None:
+        story = {"code": [{"at": 4, "name": "a"}, {"name": "b", "taps": ["Use SLIP-132"]}, {"name": "c", "taps": ["Show derivation path"]},
+                          {"at": 9, "name": "d"}, {"name": "e", "taps": ["Use SLIP-132"]}]}
+        plan = tool.plan_of(story)
+        self.assertEqual([m["name"] for m in plan[4]], ["a", "b", "c"])
+        self.assertEqual([m["name"] for m in plan[9]], ["d", "e"])
+        self.assertEqual(plan[4][1]["taps"], ["Use SLIP-132"])
+        with self.assertRaises(SystemExit):
+            tool.plan_of({"id": "s", "code": [{"name": "before any step"}]})
+
+    def test_the_captions_come_from_the_theme_and_the_switch_from_the_snapshot(self) -> None:
+        captions = tool.switch_captions()
+        self.assertEqual((captions["Use SLIP-132"], captions["Show derivation path"]), ("slip_switch", "prefix_switch"))
+        screen = {"widgets": [{"role": "slip_switch", "t": "sw", "x": 324, "y": 556, "w": 66, "h": 33, "on": True},
+                              {"role": "qr", "t": "QRCode", "x": 80, "y": 71, "w": 320, "h": 320}]}
+        self.assertEqual(tool.box_centre(screen, "slip_switch"), (357, 572))
+        self.assertIsNone(tool.box_centre(screen, "prefix_switch"))
+
+
+class TheVerdicts(unittest.TestCase):
+    def test_the_caption_of_a_tapped_moment_is_what_the_code_of_the_legacy_says(self) -> None:
+        # the snapshot of the legacy keeps the caption the screen opened with after a switch is tapped
+        opening = "5b37336335646130612f3834682f31682f30685d76707562"
+        legacy = [{"id": "s", "ok": True, "errors": [], "moments": [
+            {"name": "single", "title": "Your master public key", "note": "", "message": "[73c5da0a/84h/1h/0h]vpub", "buttons": ["Close"],
+             "printed": opening, "widget": opening, "zbar": opening, "zxing": opening},
+            {"name": "single.plain", "title": "Your master public key", "note": "", "message": "[73c5da0a/84h/1h/0h]vpub", "buttons": ["Close"],
+             "taps": ["Show derivation path"], "printed": "74707562", "widget": "74707562", "zbar": "74707562", "zxing": "74707562"},
+        ]}]
+        port = [{"id": "s", "ok": True, "errors": [], "moments": [
+            {"name": "single", "title": "Your master public key", "note": "", "message": "[73c5da0a/84h/1h/0h]vpub", "buttons": ["Close"],
+             "zbar": opening, "zxing": opening},
+            {"name": "single.plain", "title": "Your master public key", "note": "", "message": "tpub", "buttons": ["Close"],
+             "taps": ["Show derivation path"], "zbar": "74707562", "zxing": "74707562", "refused": []},
+        ]}]
+        rows = tool.judge(legacy, port)
+        self.assertEqual([row["verdict"] for row in rows], ["equal", "equal"])
+        self.assertEqual([row["caption_from"] for row in rows], ["snapshot", "the code"])
+        self.assertEqual([all(row["same"].values()) for row in rows], [True, True])
+        # every story finds the legacy's own record, not the first one's texts
+        other = {"id": "t", "ok": True, "errors": [], "moments": [dict(legacy[0]["moments"][0], name="taproot")]}
+        rows = tool.judge(legacy + [other], port + [{"id": "t", "ok": True, "errors": [], "moments": [dict(port[0]["moments"][0], name="taproot")]}])
+        self.assertEqual([row["verdict"] for row in rows], ["equal", "equal", "equal"])
+        self.assertEqual([row["story"] for row in rows], ["s", "s", "t"])
+        # a switch the port refuses: said on the moment, and the code still read is the opening one
+        port[0]["moments"][1] = dict(port[0]["moments"][0], name="single.plain", taps=["Show derivation path"], refused=["Show derivation path: no transition"])
+        rows = tool.judge(legacy, port)
+        self.assertEqual((rows[1]["verdict"], rows[1]["refused"], rows[1]["same"]["message"]), ("different", ["Show derivation path: no transition"], False))
 
 
 class TheLoopback(unittest.TestCase):

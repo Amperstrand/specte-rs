@@ -197,13 +197,29 @@ fn derived_only(recorded: &Snapshot, real: &Snapshot) -> bool {
         && recorded.buttons == real.buttons
 }
 
+/// Whether two screens differ only on the screen of a master public key, where the recorded
+/// answers hold the forms of the test mnemonic for Single key alone (#199): elsewhere they
+/// show the one xpub the spec records under the origin of the path, where the real wallet has
+/// the key of the path in its SLIP-132 form.
+fn xpub_forms_only(recorded: &Snapshot, real: &Snapshot, recorded_xpub: &str) -> bool {
+    recorded.state == real.state
+        && real.state == "xpub.show"
+        && recorded.title == real.title
+        && recorded.note == real.note
+        && recorded.buttons == real.buttons
+        && recorded.message != real.message
+        && recorded.message.ends_with(recorded_xpub)
+}
+
 /// Every story of the spec plays the same with the real wallet as with the recorded
 /// answers: the same screens, and the host answered the same, except where the spec
-/// records a placeholder and the real wallet signs for real, and except the screens of
-/// BIP-85 at an index other than 0, where only the real wallet has the derivation.
+/// records a placeholder and the real wallet signs for real, except the screens of
+/// BIP-85 at an index other than 0, where only the real wallet has the derivation, and
+/// except the screens of a master public key of a path the spec holds no forms for.
 #[test]
 fn the_stories_play_the_same_with_the_real_wallet() {
     let spec = Spec::load();
+    let recorded_xpub = spec.test_vector("xpub_m44h1h0h").expect("the xpub the spec records");
     let mut failures: Vec<String> = vec![];
     let mut stories = 0;
     let mut steps = 0;
@@ -212,6 +228,7 @@ fn the_stories_play_the_same_with_the_real_wallet() {
     let mut messages = 0;
     let mut transactions = 0;
     let mut derived = 0;
+    let mut forms = 0;
     for story in &spec.stories {
         stories += 1;
         let network = story.setup["vars"]["network"]
@@ -239,6 +256,8 @@ fn the_stories_play_the_same_with_the_real_wallet() {
                 let (recorded, real) = (recorded.snapshot(), real.snapshot());
                 if derived_only(&recorded, &real) {
                     derived += 1;
+                } else if xpub_forms_only(&recorded, &real, recorded_xpub) {
+                    forms += 1;
                 } else if let Some(difference) = screen_differs(&recorded, &real) {
                     failures.push(format!("{} step {}: {difference}", story.id, i));
                 }
@@ -253,6 +272,8 @@ fn the_stories_play_the_same_with_the_real_wallet() {
                 (Ok(recorded_screen), Ok(real_screen)) => {
                     if derived_only(&recorded_screen, &real_screen) {
                         derived += 1;
+                    } else if xpub_forms_only(&recorded_screen, &real_screen, recorded_xpub) {
+                        forms += 1;
                     } else if let Some(difference) = screen_differs(&recorded_screen, &real_screen) {
                         fail(difference);
                     }
@@ -297,8 +318,8 @@ fn the_stories_play_the_same_with_the_real_wallet() {
         }
     }
     assert!(
-        stories > 0 && answers > 0 && signed > 0 && messages > 0 && transactions > 0 && derived > 0,
-        "{stories} stories, {steps} steps, {answers} answers, {signed} signed, {messages} messages signed, {transactions} transaction screens, {derived} screens of BIP-85 only the real wallet derives"
+        stories > 0 && answers > 0 && signed > 0 && messages > 0 && transactions > 0 && derived > 0 && forms > 0,
+        "{stories} stories, {steps} steps, {answers} answers, {signed} signed, {messages} messages signed, {transactions} transaction screens, {derived} screens of BIP-85 only the real wallet derives, {forms} screens of a master public key where only the real wallet has the forms"
     );
     assert!(
         failures.is_empty(),

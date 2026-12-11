@@ -140,10 +140,39 @@ fn the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say() {
     let mut model = recovered(WORDS);
     bip85(&mut model, "Raw entropy (16-64 bytes)");
     model.act(&Action::Key("\u{F00C}".into())).expect("32 bytes by the OK key");
+    assert_eq!(model.state, "bip85.entropy");
     assert_eq!(
         code_of(&model).1,
         b"e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45".to_vec()
     );
+    // another index and another count are derived the same way: what `embit.bip85` gives for the
+    // test mnemonic (the vectors of `rust/wallet/src/bip85.rs`, taken from the firmware's module)
+    let mut model = recovered(WORDS);
+    bip85(&mut model, "Raw entropy (16-64 bytes)");
+    assert_eq!(model.state, "numeric.bip85_bytes");
+    model.act(&Action::Digits("16".into())).expect("16 bytes");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the count by its OK key");
+    assert_eq!(model.snapshot().title, "Derived 16-byte entropy");
+    assert_eq!(code_of(&model).1, b"866a12e42e31a09aa8ca4f25a02e999e".to_vec());
+    let mut model = recovered(WORDS);
+    tap(&mut model, "Deterministic derivation (BIP-85)");
+    tap(&mut model, "Raw entropy (16-64 bytes)");
+    model.act(&Action::Digits("2".into())).expect("the index 2");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the index by its OK key");
+    model.act(&Action::Digits("64".into())).expect("64 bytes");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the count by its OK key");
+    assert_eq!(model.state, "bip85.entropy");
+    assert_eq!(
+        code_of(&model).1,
+        b"42e2903174aaa69f66ec8dd26610bbf26a91925a6e813195a97c1e0149431c622a8ab0a8d874518b688de7b0b33a0f33c981e31b8b9aadf195db1628ab69f82b".to_vec()
+    );
+    let mut model = recovered(WORDS);
+    tap(&mut model, "Deterministic derivation (BIP-85)");
+    tap(&mut model, "WIF key (single private key)");
+    model.act(&Action::Digits("1".into())).expect("the index 1");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the index by its OK key");
+    assert_eq!(model.state, "bip85.wif");
+    assert_eq!(code_of(&model).1, b"L56n7eTvwZXAiSwCPbAbVCe6ocJVC8BdkoBJmTStyms8t4odFKKy".to_vec());
 }
 
 /// The three moments on a phrase of 24 words: 187 bytes of plaintext, 96 digits, 32 bytes.
@@ -282,4 +311,118 @@ fn the_wallet_answers_the_payloads() {
     crypto.lock();
     assert_eq!(crypto.bip85(specte_model::Bip85::Wif, 0), Err("error: Device is locked".into()));
     assert_eq!(crypto.seed_qr(specte_model::SeedQr::Plaintext).err(), Some("error: Device is locked".into()));
+}
+
+/// What the legacy's simulator showed on the screen of a master public key (#199, recorded
+/// on 2026-12-11 with `rust/board/tools/qr_payloads.py record`: the widget of its code, its
+/// print and two decoders of its picture say the same bytes): the origin before the key in
+/// its SLIP-132 form, for the test mnemonic of the spec, on seven derivations.
+const XPUB_SINGLE: &str = "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc";
+const XPUB_TAPROOT: &str = "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX";
+const XPUB_MULTISIG_NESTED: &str = "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm";
+const XPUB_NESTED: &str = "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY";
+const XPUB_MULTISIG: &str = "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq";
+const XPUB_CUSTOM: &str = "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA";
+const XPUB_24: &str = "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV";
+const XPUB_24_PLAIN: &str = "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB";
+
+/// From the main menu to the screen of a master public key, by the entries of its menus.
+fn xpub_screen(model: &mut Model, way: &[&str]) {
+    tap(model, "Master public keys");
+    for entry in way {
+        tap(model, entry);
+    }
+    assert_eq!(model.state, "xpub.show", "{}", way.join(" > "));
+}
+
+/// The code of a master public key is the origin and the key in its SLIP-132 form, as the
+/// legacy's is on every derivation (`XPubScreen`, src/apps/xpubs/screens.py:19-24;
+/// `show_xpub`, src/apps/xpubs/xpubs.py:280-296): five of the menus, one typed on the
+/// keypad, and the key of a phrase of 24 words.
+#[test]
+fn the_code_of_a_master_public_key_is_the_origin_and_the_slip132_form() {
+    let cases: [(&[&str], &str); 6] = [
+        (&["Single key"], XPUB_SINGLE),
+        // the same derivation as Single key, among the other keys
+        (&["Show more keys", "Single Native Segwit\nm/84h/1h/0h"], XPUB_SINGLE),
+        // taproot has no SLIP-132 form: the canonical key under the origin
+        (&["Show more keys", "Single Taproot\nm/86h/1h/0h"], XPUB_TAPROOT),
+        (&["Show more keys", "Single Nested Segwit\nm/49h/1h/0h"], XPUB_NESTED),
+        // the other multisig of the menu, m/48h/1h/0h/1h: in the form of a nested account
+        (&["Show more keys", "Multisig Nested Segwit\nm/48h/1h/0h/1h"], XPUB_MULTISIG_NESTED),
+        (&["Multisig"], XPUB_MULTISIG),
+    ];
+    for (way, said) in cases {
+        let mut model = recovered(WORDS);
+        xpub_screen(&mut model, way);
+        assert_eq!(model.snapshot().title, "Your master public key");
+        assert_eq!(code_of(&model), (said.to_string(), said.as_bytes().to_vec()), "{}", way.join(" > "));
+    }
+    // a derivation typed on the keypad of "Enter custom derivation", a key at a time
+    let mut model = recovered(WORDS);
+    tap(&mut model, "Master public keys");
+    tap(&mut model, "Enter custom derivation");
+    assert_eq!(model.state, "derivation.input");
+    // a wrong digit goes in first and leaves again through the left arrow, as in journey.py
+    for key in ["9", "\u{F053}", "8", "4", "h", "1", "h", "5", "h", "7", "h"] {
+        model.act(&Action::Key(key.into())).unwrap_or_else(|refused| panic!("{key}: {refused}"));
+    }
+    assert_eq!(model.str_var("account_input"), "84h/1h/5h/7h/");
+    let shown = model.act(&Action::Key("\u{F00C}".into())).expect("the entry by its OK key");
+    assert_eq!(shown.state, "xpub.show");
+    assert_eq!(code_of(&model), (XPUB_CUSTOM.to_string(), XPUB_CUSTOM.as_bytes().to_vec()));
+    // a phrase of 24 words: BIP-39's vector with an entropy of zero
+    let mut model = recovered(WORDS_24);
+    xpub_screen(&mut model, &["Single key"]);
+    assert_eq!(code_of(&model), (XPUB_24.to_string(), XPUB_24.as_bytes().to_vec()));
+}
+
+/// The four positions of the two switches of the screen, as the legacy's simulator showed
+/// them to a finger on each (#199): the caption and the code change together, and the screen
+/// stays.
+#[test]
+fn the_switches_of_a_master_public_key_give_four_positions() {
+    let mut model = recovered(WORDS);
+    xpub_screen(&mut model, &["Single key"]);
+    let plain = XPUB_SINGLE.strip_prefix("[73c5da0a/84h/1h/0h]").expect("the key in its SLIP-132 form");
+    let canonical = "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M";
+    for (caption, said) in [
+        ("Use SLIP-132", format!("[73c5da0a/84h/1h/0h]{canonical}")),
+        ("Show derivation path", canonical.to_string()),
+        ("Use SLIP-132", plain.to_string()),
+        ("Show derivation path", XPUB_SINGLE.to_string()),
+    ] {
+        let shown = model.act(&Action::Click(caption.into())).unwrap_or_else(|refused| panic!("{caption}: {refused}"));
+        assert_eq!(shown.state, "xpub.show", "the screen stays");
+        assert_eq!(code_of(&model), (said.clone(), said.into_bytes()));
+    }
+    // a phrase of 24 words at the same four positions
+    let mut model = recovered(WORDS_24);
+    xpub_screen(&mut model, &["Single key"]);
+    let plain = XPUB_24.strip_prefix("[5436d724/84h/1h/0h]").expect("the key in its SLIP-132 form");
+    for (caption, said) in [
+        ("Use SLIP-132", format!("[5436d724/84h/1h/0h]{XPUB_24_PLAIN}")),
+        ("Show derivation path", XPUB_24_PLAIN.to_string()),
+        ("Use SLIP-132", plain.to_string()),
+        ("Show derivation path", XPUB_24.to_string()),
+    ] {
+        let shown = model.act(&Action::Click(caption.into())).expect("the switch");
+        assert_eq!(shown.state, "xpub.show");
+        assert_eq!(code_of(&model), (said.clone(), said.into_bytes()), "{caption}");
+    }
+}
+
+/// Where the path has no SLIP-132 form the legacy draws no switch for it
+/// (src/apps/xpubs/screens.py:38-44): the click is refused, and the key stays canonical.
+#[test]
+fn a_path_without_a_slip132_form_has_no_switch() {
+    let mut model = recovered(WORDS);
+    xpub_screen(&mut model, &["Show more keys", "Single Taproot\nm/86h/1h/0h"]);
+    assert_eq!(
+        model.act(&Action::Click("Use SLIP-132".into())),
+        Err("no transition for \"click\" in state \"xpub.show\"".into())
+    );
+    let shown = model.act(&Action::Click("Show derivation path".into())).expect("the switch of the path");
+    assert_eq!(code_of(&model).0, XPUB_TAPROOT.strip_prefix("[73c5da0a/86h/1h/0h]").expect("the origin"));
+    assert_eq!(shown.state, "xpub.show");
 }

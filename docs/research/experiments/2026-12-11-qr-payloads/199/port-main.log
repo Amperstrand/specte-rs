@@ -1,0 +1,48 @@
+- qr.wallet_export: wallet.export None
+- qr.mnemonic_plaintext: mnemonic.plain None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.mnemonic_seedqr: mnemonic.seedqr None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.mnemonic_compact: mnemonic.compact None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.bip85_mnemonic12: bip85.mnemonic12 None
+- qr.bip85_mnemonic18: bip85.mnemonic18 None
+- qr.bip85_mnemonic24: bip85.mnemonic24 None
+- qr.bip85_wif: bip85.wif None
+- qr.bip85_xprv: bip85.xprv None
+- qr.bip85_entropy32: bip85.entropy32 None
+- qr.xpub_single_key: xpub.single 747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d, xpub.single.noslip 747075624443386d734647654775776e4b47395570673
+- qr.xpub_native_segwit: xpub.native 747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d
+- qr.xpub_multisig_native: xpub.multisig_native 747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551
+- qr.xpub_taproot: xpub.taproot 74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58
+- qr.xpub_nested_segwit: xpub.nested 7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32
+- qr.xpub_multisig_nested: xpub.multisig_nested 747075624446483964677a7665794438794851623856727047384659417577634c4d484d6a653243436362426f31467061477a5956744a6559597863596752715354746135757455467473386e5050487339433262716f78726579356a696136447766396d7077725071375976634a
+- qr.xpub_multisig: xpub.multisig 747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551
+- qr.xpub_custom: xpub.custom 7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d
+- qr.xpub_account1: xpub.account1 747075624443386d734647654775776e50327877545a42425a53696531424c6752416b4a68677a70465954647047675a4e7a67755851684e44565770376d4a62484a556a51517656326d794c5539646b78363761375641556e7a59377954376e7668486a37466753346f4e69767671
+- qr.xpub_words24: xpub.single24 7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942, xpub.single24.noslip 7470756244435769765a703671617143414c43743
+  qr.wallet_export         wallet.export              no code
+  qr.mnemonic_plaintext    mnemonic.plain             no code   differs in: message
+  qr.mnemonic_seedqr       mnemonic.seedqr            no code   differs in: message
+  qr.mnemonic_compact      mnemonic.compact           no code   differs in: message
+  qr.bip85_mnemonic12      bip85.mnemonic12           no code   differs in: message
+  qr.bip85_mnemonic18      bip85.mnemonic18           no code   differs in: message
+  qr.bip85_mnemonic24      bip85.mnemonic24           no code   differs in: message
+  qr.bip85_wif             bip85.wif                  no code   differs in: message
+  qr.bip85_xprv            bip85.xprv                 no code   differs in: message
+  qr.bip85_entropy32       bip85.entropy32            no code   differs in: message
+  qr.xpub_single_key       xpub.single                different   differs in: message
+  qr.xpub_single_key       xpub.single.noslip         different   refused: Use SLIP-132: no transition for "click" in state "xpub.show"   differs in: message
+  qr.xpub_single_key       xpub.single.plain          equal   refused: Show derivation path: no transition for "click" in state "xpub.show"   differs in: message
+  qr.xpub_single_key       xpub.single.nopath         different   refused: Use SLIP-132: no transition for "click" in state "xpub.show"   differs in: message
+  qr.xpub_native_segwit    xpub.native                different   differs in: message
+  qr.xpub_multisig_native  xpub.multisig_native       different   differs in: message
+  qr.xpub_taproot          xpub.taproot               different   differs in: message
+  qr.xpub_nested_segwit    xpub.nested                different   differs in: message
+  qr.xpub_multisig_nested  xpub.multisig_nested       different   differs in: message
+  qr.xpub_multisig         xpub.multisig              different   differs in: message
+  qr.xpub_custom           xpub.custom                different   differs in: message
+  qr.xpub_account1         xpub.account1              different   differs in: message
+  qr.xpub_words24          xpub.single24              different   differs in: message
+  qr.xpub_words24          xpub.single24.noslip       different   refused: Use SLIP-132: no transition for "click" in state "xpub.show"   differs in: message
+  qr.xpub_words24          xpub.single24.plain        equal   refused: Show derivation path: no transition for "click" in state "xpub.show"   differs in: message
+  qr.xpub_words24          xpub.single24.nopath       different   refused: Use SLIP-132: no transition for "click" in state "xpub.show"   differs in: message
+14 different, 2 equal, 10 no code
+1 with the title, the note, the message and the buttons of the legacy

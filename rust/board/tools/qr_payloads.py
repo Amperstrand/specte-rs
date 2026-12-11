@@ -2,7 +2,8 @@
 """The code on the panel, moment by moment: what the legacy draws and what the port draws.
 
 The stories of a file say in their `code` at which steps a code is on the panel
-(`spec/stories/qr_payloads_v1.json`: the thirteen moments of #198). On each executor the
+(`spec/stories/qr_payloads_v1.json`: the thirteen moments of #198 and the eight screens of a
+master public key of #199). On each executor the
 story is walked from a fresh device, and at each of its moments the code is read.
 
 `record` walks them on the legacy simulator, through the harness, with a picture of the
@@ -28,7 +29,7 @@ other bytes), `no code` (nothing was read from the panel where the legacy's was 
 device from the public vector of BIP-39: no key is made.
 
     python3 rust/board/tools/qr_payloads.py record --out DIR
-    python3 rust/board/tools/qr_payloads.py port --recorded DIR --out DIR [--stories qr.bip85_wif]
+    python3 rust/board/tools/qr_payloads.py port --recorded DIR --out DIR [--only qr.bip85_wif]
 
 Needs `zbarimg`, `zxing-cpp` (in `requirements.txt`) and `xdotool` (taps on the simulator);
 Xvfb and
@@ -60,7 +61,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from console import LoopbackPort  # noqa: E402
 from journey import Device  # noqa: E402
 
-STORIES = ROOT / "spec" / "stories" / "qr_payloads_v1.json"
+STORIES = [ROOT / "spec" / "stories" / "qr_payloads_v1.json"]
 QR_ON_SCREEN = "QR on screen: "
 
 
@@ -190,12 +191,13 @@ def finger(display: str, x: int, y: int) -> None:
     """A finger on the window of the simulator, as `xdotool` sends it to its X display: the
     pointer goes to (`x`, `y`) of the panel, presses, and lets go. The simulator reads it as a
     touch, and the firmware of the legacy acts on it as it does on a finger's."""
-    xdotool = ["xdotool", "--display", display]
-    subprocess.run(xdotool + ["mousemove", str(x), str(y)], check=True)
+    window = {**os.environ, "DISPLAY": display}
+    xdotool = ["xdotool"]
+    subprocess.run(xdotool + ["mousemove", str(x), str(y)], check=True, env=window)
     time.sleep(0.1)
-    subprocess.run(xdotool + ["mousedown", "1"], check=True)
+    subprocess.run(xdotool + ["mousedown", "1"], check=True, env=window)
     time.sleep(0.25)
-    subprocess.run(xdotool + ["mouseup", "1"], check=True)
+    subprocess.run(xdotool + ["mouseup", "1"], check=True, env=window)
     time.sleep(0.6)
 
 
@@ -225,8 +227,9 @@ def plan_of(story: dict) -> dict[int, list[dict]]:
 # ------------------------------------------------------------------ the stories
 
 
-def load(path: Path, only: list[str] | None = None) -> list[dict]:
-    stories = json.loads(path.read_text())["stories"]
+def load(paths: list[Path], only: list[str] | None = None) -> list[dict]:
+    """The stories of the files that name a code, in their order; `only` keeps story ids."""
+    stories = [s for path in paths for s in json.loads(path.read_text())["stories"]]
     return [s for s in stories if s.get("code") and (not only or s["id"] in only)]
 
 
@@ -290,7 +293,7 @@ def record_legacy(stories: list[dict], out: Path) -> list[dict]:
                     read = decode(picture)
                     code = next((w for s in [cur] for w in s.get("widgets", []) if w.get("t") == "QRCode"), {})
                     record["moments"].append({
-                        "name": name, "step": i, **shown_text(cur),
+                        "name": name, "step": i, "taps": moment.get("taps", []), **shown_text(cur),
                         "labels": cur.get("labels"), "buttons": [b.get("text") for b in cur.get("buttons", [])],
                         "switches": {w.get("role"): w.get("on") for w in cur.get("widgets", []) if w.get("t") == "sw"},
                         "box": [code.get("x"), code.get("y"), code.get("w"), code.get("h")],
@@ -371,14 +374,21 @@ def record_port(stories: list[dict], out: Path) -> list[dict]:
                 cur = device.command(line) if line else (device.screen or {})
                 for moment in plan.get(i, []):
                     # the switches tapped since the moment before: the click a tap on the switch sends
+                    # (the session of the device turns a finger on a switch into it). One the port
+                    # refuses goes on the moment, and the panel is read all the same
+                    refused = []
                     for caption in moment.get("taps", []):
-                        cur = device.ask(json.dumps({"cmd": "click", "text": caption}))[0]
-                        cur = next((event for event in reversed(cur) if event.get("event") == "screen"), cur[-1])
+                        events, ack = device.ask(json.dumps({"cmd": "click", "text": caption}))
+                        if ack is None or not ack.get("ok"):
+                            refused.append(f"{caption}: {ack.get('error') if ack else 'no acknowledgement'}")
+                            continue
+                        cur = next((event for event in reversed(events) if event.get("event") == "screen"), cur)
                     name = moment["name"]
                     picture = device.picture(f"{story['id']}-{name}")
                     read = decode(picture)
                     record["moments"].append({
-                        "name": name, "step": i, **shown_text({**cur, "screen": cur.get("template")}),
+                        "name": name, "step": i, "taps": moment.get("taps", []), "refused": refused,
+                        **shown_text({**cur, "screen": cur.get("template")}),
                         "buttons": [b.get("text") for b in cur.get("buttons", [])],
                         **read,
                     })
@@ -402,22 +412,35 @@ def record_port(stories: list[dict], out: Path) -> list[dict]:
 
 
 def judge(legacy: list[dict], port: list[dict]) -> list[dict]:
+    """One row per moment of the port: what the legacy's code said, what the port's panel gave
+    the two decoders, whether the title, the note, the message and the buttons are those of the
+    legacy, and the verdict."""
     table = []
-    theirs = {record["id"]: record for record in legacy}
+    records = {record["id"]: record for record in legacy}
     for record in port:
-        other = theirs.get(record["id"], {"moments": []})
+        other = records.get(record["id"], {"moments": []})
         said = {moment["name"]: moment for moment in other["moments"]}
         for moment in record["moments"]:
             was = said.get(moment["name"], {})
             payload = was.get("printed") or was.get("widget")
-            same = {key: was.get(key) == moment.get(key) for key in ("title", "note", "message", "buttons")}
+            shown = {key: was.get(key) for key in ("title", "note", "message", "buttons")}
+            caption_from = "snapshot"
+            if moment.get("taps"):
+                # after a finger on a switch the snapshot of the legacy keeps the caption the
+                # screen opened with (its labels are not read again; the widget of its code is),
+                # and the legacy gives one text to the caption and to the code (`toggle_event`,
+                # src/apps/xpubs/screens.py:66-73): so the caption of such a moment on the legacy
+                # is what its code says
+                shown["message"] = bytes.fromhex(payload).decode("utf-8", errors="replace") if payload else None
+                caption_from = "the code"
+            same = {key: shown[key] == moment.get(key) for key in ("title", "note", "message", "buttons")}
             table.append({
-                "same": same,
+                "same": same, "caption_from": caption_from, "refused": moment.get("refused") or [],
                 "story": record["id"], "moment": moment["name"], "legacy": payload,
                 "legacy_text": was.get("widget_text"), "port_zbar": moment.get("zbar"), "port_zxing": moment.get("zxing"),
                 "port_picture": moment.get("picture"), "legacy_picture": was.get("picture"),
                 "screen": (was.get("screen"), moment.get("screen")), "title": (was.get("title"), moment.get("title")),
-                "note": (was.get("note"), moment.get("note")), "message": (was.get("message"), moment.get("message")),
+                "note": (was.get("note"), moment.get("note")), "message": (shown["message"], moment.get("message")),
                 "buttons": (was.get("buttons"), moment.get("buttons")), "switches": (was.get("switches"), None),
                 "verdict": verdict(bytes.fromhex(payload) if payload else None, was, moment),
             })
@@ -427,13 +450,14 @@ def judge(legacy: list[dict], port: list[dict]) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("what", choices=["record", "port"])
-    ap.add_argument("--stories", type=Path, default=STORIES)
+    ap.add_argument("--stories", type=Path, action="append",
+                    help="a file of stories, as many as given (default: spec/stories/qr_payloads_v1.json)")
     ap.add_argument("--only", nargs="*", help="story ids (default: every story with a code)")
     ap.add_argument("--recorded", type=Path, help="with `port`: what `record` wrote")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    stories = load(args.stories, args.only)
+    stories = load(args.stories or STORIES, args.only)
     if not stories:
         sys.exit("no story with a code")
     if args.what == "record":
@@ -450,6 +474,7 @@ def main() -> int:
     for row in table:
         counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1
         print(f"  {row['story']:<24} {row['moment']:<26} {row['verdict']}"
+              + ("" if not row["refused"] else "   refused: " + "; ".join(row["refused"]))
               + ("" if all(row["same"].values()) else "   differs in: " + ", ".join(k for k, v in row["same"].items() if not v)))
     print(", ".join(f"{count} {name}" for name, count in sorted(counts.items())))
     print(", ".join(f"{count} with the title, the note, the message and the buttons of the legacy" if count else f"{count} texts differ"

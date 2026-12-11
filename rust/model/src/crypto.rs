@@ -513,6 +513,10 @@ pub trait Crypto: Send {
 pub struct VectorCrypto {
     /// The `example.response` of every command that has one.
     examples: BTreeMap<String, String>,
+    /// What the screen of a master public key shows for the test mnemonic where the spec
+    /// records it (`test_mnemonic["xpub screens"]`: `network/derivation` to the key in its
+    /// canonical form, its SLIP-132 form and its origin), as the legacy simulator showed it.
+    screens: BTreeMap<String, ShownXpub>,
     /// One line per answer it gave. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
     journal: core::cell::RefCell<Vec<Fallback>>,
@@ -530,8 +534,23 @@ impl VectorCrypto {
                 examples.insert(id.clone(), response.to_string());
             }
         }
+        let screens = spec
+            .test_mnemonic
+            .get("xpub screens")
+            .and_then(|screens| screens.as_object())
+            .map(|screens| {
+                screens
+                    .iter()
+                    .filter_map(|(where_, shown)| {
+                        let text = |key: &str| shown[key].as_str().map(str::to_string);
+                        Some((where_.clone(), ShownXpub { canonical: text("canonical")?, slip132: text("slip132")?, origin: text("origin")? }))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         VectorCrypto {
             examples,
+            screens,
             #[cfg(feature = "std")]
             journal: core::cell::RefCell::new(Vec::new()),
         }
@@ -715,11 +734,20 @@ impl Crypto for VectorCrypto {
         Ok(None)
     }
 
-    fn xpub_export(&self, derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
-        // the flows hold the forms of the test mnemonic where a story goes, and elsewhere
-        // the screen keeps the one xpub the spec records
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        // what the legacy showed for the test mnemonic where the spec records it; elsewhere the
+        // one xpub the spec holds, in no SLIP-132 form, under the origin of the derivation, as
+        // this wallet always answered the screen (`answer("xpub")` under `[fingerprint/path]`)
         self.record(FallbackKind::Recorded, "xpub_export", derivation);
-        Ok(None)
+        Ok(Some(match self.screens.get(&format!("{network}/{derivation}")) {
+            Some(shown) => shown.clone(),
+            None => ShownXpub {
+                canonical: self.examples.get("xpub").cloned().unwrap_or_default(),
+                slip132: String::new(),
+                // the origin of the path as the legacy writes it, without a trailing slash (`show_xpub`)
+                origin: format!("[{}{}]", self.examples.get("fingerprint").map(String::as_str).unwrap_or_default(), derivation.trim_end_matches('/').trim_start_matches('m')),
+            },
+        }))
     }
 
     fn cancel(&mut self) {}
@@ -762,7 +790,7 @@ mod tests {
     fn the_recorded_wallet_counts_the_words() {
         let spec = Spec::load();
         let crypto = VectorCrypto::new(&spec);
-        let phrase = spec.test_mnemonic["phrase"].clone();
+        let phrase = spec.test_vector("phrase").expect("the phrase").to_string();
         assert!(crypto.mnemonic_is_valid(&phrase));
         assert!(crypto.mnemonic_is_valid(&format!("{}vote", "zoo ".repeat(23))));
         for words in ["backup", "bip39: word", "zoo zoo zoo", "zoo zoo zoo zoo"] {
@@ -781,7 +809,7 @@ mod tests {
         );
         assert_eq!(
             crypto.answer("xpub", "m/44h/1h/0h", "regtest"),
-            Ok(spec.test_mnemonic["xpub_m44h1h0h"].to_string())
+            Ok(spec.test_vector("xpub_m44h1h0h").expect("the xpub").to_string())
         );
         let placeholder = crypto.sign_message("", "regtest").expect("a signature");
         assert_eq!(placeholder.len(), 88);
@@ -861,7 +889,7 @@ mod tests {
     fn only_the_recorded_account_is_ours() {
         let spec = Spec::load();
         let crypto = VectorCrypto::new(&spec);
-        let xpub = &spec.test_mnemonic["xpub_m44h1h0h"];
+        let xpub = spec.test_vector("xpub_m44h1h0h").expect("the xpub");
         assert_eq!(
             crypto.check_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{xpub}/0/*)")),
             Ok(true)

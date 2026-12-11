@@ -289,3 +289,239 @@ qr.bip85_entropy32
     Device Should Show    screen=qr_with_sd    title=Derived 32-byte entropy    note=index\: 0    message=e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45    buttons=["Save to SD card", "Close"]
     Click Button    Close
     Device Should Show    screen=menu    title=What do you want to derive?
+
+qr.xpub_single_key
+    [Documentation]    The code of the master public key of Single key carries the origin and the SLIP-132 form, as the legacy's does, and its two switches give four positions
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_single_key.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Single key
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_native_segwit
+    [Documentation]    The code of the master public key of Single Native Segwit carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_native_segwit.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=[" Back"]
+    Click Button    Single Native Segwit\nm/84h/1h/0h
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_multisig_native
+    [Documentation]    The code of the master public key of Multisig Native Segwit carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_multisig_native.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=[" Back"]
+    Click Button    Multisig Native Segwit\nm/48h/1h/0h/2h
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_taproot
+    [Documentation]    The code of the master public key of Single Taproot carries the origin, and the screen has no switch of SLIP-132
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_taproot.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=[" Back"]
+    Click Button    Single Taproot\nm/86h/1h/0h
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_nested_segwit
+    [Documentation]    The code of the master public key of Single Nested Segwit carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_nested_segwit.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=[" Back"]
+    Click Button    Single Nested Segwit\nm/49h/1h/0h
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_multisig_nested
+    [Documentation]    The code of the master public key of Multisig Nested Segwit carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_multisig_nested.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=[" Back"]
+    Click Button    Multisig Nested Segwit\nm/48h/1h/0h/1h
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_multisig
+    [Documentation]    The code of the master public key of Multisig carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_multisig.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Multisig
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_custom
+    [Documentation]    The code of the master public key of a derivation typed on the keypad carries the origin and the SLIP-132 form
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_custom.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Enter custom derivation
+    Device Should Show    screen=derivation_input    title=Enter derivation path
+    Enter Digits    84h1h5h7h
+    Press Key    \uf00c
+    Device Should Show    screen=xpub    title=Your master public key    message=[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+qr.xpub_account1
+    [Documentation]    The screen of a master public key on another account opens from the entry the tables hold no forms for
+    [Tags]    qr    recorded
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/qr.xpub_account1.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Enter recovery phrase"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=[" Back", "Next word", " Done"]
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Change account number
+    Device Should Show    screen=numeric_input    title=Enter account number    note=Current account number\: 0
+    Enter Digits    1
+    Press Key    \uf00c
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 1    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    Show more keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 1    buttons=[" Back"]
+    Click Button    Single Native Segwit\nm/84h/1h/1h
+    Device Should Show    screen=xpub    title=Your master public key    buttons=[" Save to SD", " Create wallet", "Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 1    buttons=["Single key", "Multisig", "Show more keys", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]

@@ -30,12 +30,15 @@ takes the device's word for itself:
   with, and to the code on its panel;
 - a derivation typed on the keypad of "Enter custom derivation" has to give the key of that
   path, as derived here and as the console says it;
+- the code of a master public key says what the legacy's says (#199): the origin before the
+  key, in its SLIP-132 form where the path has one (`xpub_shown`), on every derivation;
 - a phrase of 24 words, and a passphrase, are derived here with BIP-39's own salt;
 - a tool never taps what is not on the screen: a click that names a button the screen does
   not show ends the journey, where the device would take it as another button.
 
 Four journeys began as probes of defects. Each can be run alone after a recovered key
-(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`); in a
+(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`), and so
+can the export of the account's key, that judges the form of its code (`--probe export`); in a
 run they are journeys like the others, and one that fails on a defect the port still has is
 said as `KNOWN FAIL` with the checks that fail, and does not count against the exit code.
 
@@ -189,6 +192,40 @@ def xpub_of(text: str) -> tuple[bytes, int, bytes]:
     return raw[45:78], raw[4], raw[13:45]
 
 
+# The version bytes of the SLIP-132 forms of an account's master public key on testnet, as
+# the legacy's embit picks them from the path (`bip32.detect_version`: `zpub` for 84, `ypub`
+# for 49, `Zpub` and `Ypub` for 48 with 2 and with 1): `vpub`, `upub`, `Vpub` and `Upub`.
+SLIP132_TESTNET = {84: 0x045F1CF6, 49: 0x044A5262, (48, 2): 0x02575483, (48, 1): 0x024289EF}
+
+
+def slip132_version(path: tuple[int, ...]) -> int | None:
+    """The version bytes of the SLIP-132 form of the key of a path on testnet, as the legacy
+    picks them (`detect_version` in embit's `bip32.py`, from the first step of the path, and
+    from the fourth for the two kinds of multisig); `None` where the path has none."""
+    if path[0] in (84, 49):
+        return SLIP132_TESTNET[path[0]]
+    if path[0] == 48 and len(path) >= 4 and path[3] in (1, 2):
+        return SLIP132_TESTNET[(48, path[3])]
+    return None
+
+
+def xpub_shown(fingerprint: str, xpub: str, path: tuple[int, ...]) -> str:
+    """What the legacy shows on the screen of a master public key as the screen opens: the
+    same text as its caption and as its code (`XPubScreen`, src/apps/xpubs/screens.py:19-24,
+    with both switches on). The key is in its SLIP-132 form where the path has one, and the
+    origin goes before it: `[fingerprint/path]`, every step hardened, as `show_xpub` writes it
+    (src/apps/xpubs/xpubs.py:280-296)."""
+    number = 0
+    for char in xpub:
+        number = number * 58 + ALPHABET.index(char)
+    version = slip132_version(path)
+    if version is None:
+        key = xpub
+    else:
+        key = base58(version.to_bytes(4, "big") + number.to_bytes(82, "big")[4:78])
+    return "[%s%s]%s" % (fingerprint, path_text(path)[1:], key)
+
+
 PRIME = 2**256 - 2**32 - 977  # the field of secp256k1
 CURVE_G = (
     0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
@@ -314,6 +351,16 @@ def self_check() -> None:
     said = (fingerprint_of(WORDS_24), account_of(WORDS_24)[1])
     if said != (FINGERPRINT_24, XPUB_24):
         raise JourneyError(f"the derivation of this file gives {said}, not the reference's for 24 words")
+    # the form of the key the legacy's screen opens with (#199): what its simulator showed for
+    # the words of the vector and for the phrase of 24 words, read from the code on its panel
+    shown = xpub_shown(TEST_FINGERPRINT, TEST_XPUB, ACCOUNT)
+    if shown != "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of the vector is not the legacy's: {shown}")
+    shown = xpub_shown(FINGERPRINT_24, XPUB_24, ACCOUNT)
+    if shown != "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of 24 words is not the legacy's: {shown}")
+    if xpub_shown(TEST_FINGERPRINT, account_of(TEST_WORDS, (86, 1, 0))[1], (86, 1, 0)) != "[73c5da0a/86h/1h/0h]" + account_of(TEST_WORDS, (86, 1, 0))[1]:
+        raise JourneyError("a path without a SLIP-132 form does not show its key as it is")
 
 
 # The words on the panel.
@@ -808,17 +855,18 @@ def export_qr(device: Device, entry: str, name: str) -> tuple[str, Path | None]:
 
 def journey_export(device: Device, words: str) -> dict:
     """The master public key of the account is exported from the panel ("Single key"
-    shows m/84h/1h/0h), as a code. What the code says is derived here from the words, and
-    the device says the same over its console."""
+    shows m/84h/1h/0h), as a code. The code says what the legacy's says (#199): the origin
+    before the key in its SLIP-132 form, as the screen opens with both switches on. That is
+    derived here from the words, and the device says the key itself over its console."""
     record = {"name": "export"}
     began = time.monotonic()
-    _, xpub = account_of(words, ACCOUNT)
+    fingerprint, xpub = account_of(words, ACCOUNT)
     code, picture = export_qr(device, "Single key", "export")
     said = device.host(f"xpub {path_text(ACCOUNT)}")
     record["code"] = code
-    record["picture"] = picture.name
+    record["picture"] = picture.name if picture else None
     record["checks"] = {
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_the_origin_and_the_slip132_form": code == xpub_shown(fingerprint, xpub, ACCOUNT),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -888,11 +936,13 @@ def journey_export_more(device: Device, words: str) -> dict:
     record = {"name": "export-more", "keys": [], "checks": {}}
     began = time.monotonic()
     for entry, path in OTHER_KEYS:
-        _, xpub = account_of(words, path)
+        fingerprint, xpub = account_of(words, path)
         code, picture = export_qr(device, entry, "export" + path_text(path).replace("/", "-"))
         said = device.host(f"xpub {path_text(path)}")
-        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "picture": picture.name})
-        record["checks"][f"{path_text(path)}: the code is the key of that path"] = code == xpub
+        shown = xpub_shown(fingerprint, xpub, path)
+        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "shown": shown, "picture": picture.name})
+        # the code of the legacy: the origin before the key, in its SLIP-132 form where the path has one (#199)
+        record["checks"][f"{path_text(path)}: the code is the key of that path, as the legacy shows it"] = code == shown
         record["checks"][f"{path_text(path)}: the device says the same"] = said == xpub
     record["seconds"] = round(time.monotonic() - began, 3)
     return record
@@ -917,7 +967,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     over its console."""
     record = {"name": "derivation", "checks": {}}
     began = time.monotonic()
-    _, xpub = account_of(words, CUSTOM)
+    fingerprint, xpub = account_of(words, CUSTOM)
     device.command(json.dumps({"cmd": "click", "text": "Master public keys"}))
     screen = device.command(json.dumps({"cmd": "click", "text": "Enter custom derivation"}))
     record["screen"] = screen.get("title")
@@ -935,7 +985,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     record["derived"] = xpub
     record["checks"] = {
         "the_key_of_the_path_is_shown": record["shown"] == "Your master public key",
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_derived_here": code == xpub_shown(fingerprint, xpub, CUSTOM),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -1065,7 +1115,7 @@ def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
         "fingerprint_is_derived_from_the_words": fingerprint == said["fingerprint"],
         "xpub_is_derived_from_the_words": xpub == said["xpub"],
         "the_code_on_the_panel_is_derived_from_the_words": record.get("export", {}).get("checks", {}).get(
-            "the_code_is_derived_here", False
+            "the_code_is_the_origin_and_the_slip132_form", False
         ),
     }
     record["said"] = said
@@ -1151,6 +1201,8 @@ def a_transaction_of_the_device(core: Core | None) -> str | None:
 
 
 PROBES = {
+    # the export of the account's key alone too: it judges the form of the code on the panel (#199)
+    "export": lambda device, core: journey_export(device, TEST_WORDS),
     "session": lambda device, core: journey_session(device, a_transaction_of_the_device(core)),
     "export-more": lambda device, core: journey_export_more(device, TEST_WORDS),
     "derivation": lambda device, core: journey_derivation(device, TEST_WORDS),

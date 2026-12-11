@@ -298,7 +298,7 @@
       "from": "wallet.export",
       "do": "click",
       "arg": "Show QR code",
-      "when": "not wallet.name == \"Default\" or not network == \"regtest\"",
+      "when": "wallet.name != \"Default\" or network != \"regtest\"",
       "to": "wallet.export.qr",
       "set": {
         "wallet export": ""
