@@ -1631,6 +1631,37 @@
         "CAP.smartcard"
       ],
       "tier": "B"
+    },
+    {
+      "id": "psbt-input-read-twice",
+      "what": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
+      "between": [
+        "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
+        "the port: the review and the signature of `rust/crypto/src/sign.rs`"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
+      "evidence": [
+        {
+          "file": "rust/crypto/tests/psbt_reading.rs",
+          "test": "diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out",
+          "find": "OK   both_utxos_witness_larger                  ours               shown=True vals=[10000] labels=['Default'] fee=1000"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-psbt-reading/README.md",
+          "find": "## Left for the owner"
+        }
+      ],
+      "issue": "#277",
+      "about": [
+        "INV.review-read-whole"
+      ],
+      "tier": "B, C"
     }
   ],
   "runs": [
