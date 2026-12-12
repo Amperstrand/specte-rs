@@ -622,10 +622,11 @@ fn the_ways_of_a_range_with_files_there() {
 }
 
 /// What the legacy refuses, nothing is written for: an account number from 2^31 on and an
-/// index of BIP-85 from 2^31 on. The spec has no row for the two checks the legacy makes
-/// there (they raise in its apps), so the model refuses at the save, with the line of the
-/// legacy. A number is never cut to what fits: an index of 2^32+1 was written as the file
-/// of the index 1 under its own name.
+/// index of BIP-85 from 2^31 on. The spec has the rows where the legacy raises (#197), so
+/// the model refuses there, before a card is asked for anything: a range once the format
+/// is chosen, one account and an index of BIP-85 right after Done on their screens. A
+/// number is never cut to what fits: an entry too large for the model to hold is read as
+/// the largest it holds, and refused. The bound itself is walked in `numeric_bounds.rs`.
 #[test]
 fn what_the_legacy_refuses_writes_nothing() {
     let spec = Spec::load();
@@ -639,7 +640,7 @@ fn what_the_legacy_refuses_writes_nothing() {
     for (from, to, choice) in [("0", "2147483648", "Cold Card (json)"), ("4294967297", "1", "Specter-DIY (plaintext)"), ("2147483648", "2147483647", BACK)] {
         let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), from, to);
         let shown = click(&mut model, choice);
-        assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"), "{from} to {to}, {choice}");
+        assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"), "{from} to {to}, {choice}");
         assert!(held.writes().is_empty(), "{from} to {to}: nothing is written");
         click(&mut model, "OK");
         assert_eq!(model.state, "menu.main");
@@ -656,10 +657,10 @@ fn what_the_legacy_refuses_writes_nothing() {
     click(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
 
-    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises. An
-    // entry too large for the model to hold is read as what it is (the largest it holds),
-    // not as zero: the file of the index 0 was written for it, with a success shown
-    for entry in ["4294967297", "99999999999999999999"] {
+    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises, before
+    // anything is derived or shown. An entry too large for the model to hold is read as
+    // what it is (the largest it holds), not as zero, and refused like the others
+    for entry in ["2147483648", "4294967297", "99999999999999999999"] {
         let (mut model, held) = model_with(&spec, "boot", Told::default());
         to_main_menu(&mut model, &spec);
         click(&mut model, "Deterministic derivation (BIP-85)");
@@ -669,19 +670,21 @@ fn what_the_legacy_refuses_writes_nothing() {
             model.act(&Action::Digits(digit.to_string())).expect("a digit");
         }
         model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
-        assert_eq!(model.state, "bip85.mnemonic", "{entry}");
-        let shown = click(&mut model, "Save to SD card");
-        assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "ValueError: Path elements must be less than 2^31"), "{entry}");
+        let shown = last_alert(&model);
+        assert_eq!(model.state, "alert.bip85_index", "{entry}: the words are not shown");
+        assert_eq!((shown.title.as_str(), shown.message.as_str()), ("Error!", "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n"), "{entry}");
         assert!(held.writes().is_empty(), "{entry}: no file for an index the legacy cannot derive");
+        click(&mut model, "OK");
+        assert_eq!(model.state, "menu.main");
     }
     // an entry too large to hold, as the first account of a range: not the current account
     let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "99999999999999999999", "1");
     let shown = click(&mut model, "Specter-DIY (plaintext)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"));
     assert!(held.writes().is_empty());
 
-    // one account: the app raises on its numeric screen (src/apps/xpubs/xpubs.py:93-95);
-    // the spec has no row there (#197), so the model refuses at the save
+    // one account: the app raises on its numeric screen (src/apps/xpubs/xpubs.py:93-95),
+    // and so does the model (#197): right after Done, before the menu of the keys
     let (mut model, held) = model_with(&spec, "boot", Told::default());
     to_main_menu(&mut model, &spec);
     click(&mut model, "Master public keys");
@@ -691,10 +694,11 @@ fn what_the_legacy_refuses_writes_nothing() {
         model.act(&Action::Digits(digit.to_string())).expect("a digit");
     }
     model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
-    click(&mut model, "Export all keys for this account");
-    let shown = click(&mut model, "Cold Card (json)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    let shown = last_alert(&model);
+    assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"));
     assert!(held.writes().is_empty(), "no file for an account the legacy refuses");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main");
 
     // a count of bytes outside 16 to 64 is refused by the spec on its own screen, where
     // the app raises (src/apps/bip85.py:162-166; the row is recorded, `alert.bip85_bytes`):
