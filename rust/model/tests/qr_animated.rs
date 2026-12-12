@@ -409,3 +409,35 @@ fn an_alert_no_transaction_was_handed_to_is_as_it_was() {
     let vm = snapshot_widgets(&given.spec, &given, &given.snapshot());
     assert_eq!(vm.qrs[0].text, legacy::TEXT);
 }
+
+#[test]
+fn large_forward_and_backward_clock_jumps_do_not_stall_and_stay_decodable() {
+    let now = Arc::new(AtomicU64::new(1_000_000_000));
+    let psbt = unhex(legacy::LONG_PSBT_HEX);
+    for entry in ["Text", "Legacy BCUR", "Crypto-psbt"] {
+        at(&now, 1_000);
+        let model = shown_in(entry, &psbt, &now);
+
+        at(&now, 0);
+        let back = model.signed_psbt_frame().expect("backward jump frame");
+        assert!(!back.text.is_empty(), "{entry}");
+
+        let ten_years_ms: u64 = 10 * 365 * 24 * 60 * 60 * 1_000;
+        at(&now, ten_years_ms);
+        let mut decoder = specte_qr_encode::PsbtQrDecoder::new();
+        let mut decoded = None;
+        for step in 0..24u64 {
+            at(&now, ten_years_ms + step * 500);
+            let frame = model.signed_psbt_frame().expect("post-jump frame");
+            if let Some(bytes) = decoder.receive(&frame.text).unwrap() {
+                decoded = Some(bytes);
+                break;
+            }
+        }
+        assert_eq!(decoded, Some(psbt.clone()), "{entry} after 10-year jump");
+
+        now.store(u64::MAX, Ordering::SeqCst);
+        let at_max = model.signed_psbt_frame().expect("u64::MAX frame");
+        assert!(!at_max.text.is_empty(), "{entry} at u64::MAX");
+    }
+}

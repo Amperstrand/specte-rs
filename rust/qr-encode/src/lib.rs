@@ -1,9 +1,10 @@
 //! The codes a wallet shows for a PSBT, and the codes it shows for one to sign: Text (the
 //! PSBT in base64, in one frame or in parts), Legacy BC-UR and Crypto-psbt. [`PsbtQr`]
 //! makes them as the legacy makes them, and [`PsbtQrDecoder`] reads them a frame at a
-//! time, as the camera host of the legacy does; its documentation says where it is not the
-//! legacy. [`decode_legacy_bcur_stream`] is the decoder of the legacy itself, for a code in
-//! Legacy BC-UR a wallet reads over USB.
+//! time, as the camera host of the legacy does, within limits no frame goes past
+//! ([`DecoderLimits`], the defaults or a caller's own); its documentation says where it is
+//! not the legacy. [`decode_legacy_bcur_stream`] is the decoder of the legacy itself, for a
+//! code in Legacy BC-UR a wallet reads over USB.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -17,8 +18,12 @@ mod legacy_bcur;
 use alloc::string::{String, ToString};
 
 pub use base64_qr::Base64Encoder;
-pub use crypto_psbt::{CRYPTO_PSBT_TYPE, CryptoPsbtEncoder, decode_cbor_bytes};
-pub use decoder::{PsbtQrDecoder, decode_psbt_qr};
+pub use crypto_psbt::{CRYPTO_PSBT_TYPE, CryptoPsbtEncoder, MAX_FOUNTAIN_JUMP, decode_cbor_bytes};
+pub use decoder::{
+    DEFAULT_MAX_FOUNTAIN_FRAMES, DEFAULT_MAX_FRAME_BYTES, DEFAULT_MAX_PARTS,
+    DEFAULT_MAX_PAYLOAD_BYTES, DEFAULT_MAX_TOTAL_INPUT_BYTES, DecoderLimits, PsbtQrDecoder,
+    decode_psbt_qr,
+};
 pub use legacy_bcur::{LegacyBcurEncoder, decode_legacy_bcur, decode_legacy_bcur_stream};
 
 pub const DEFAULT_RATE_MS: u64 = 500;
@@ -34,6 +39,10 @@ pub enum Error {
     InvalidBase64,
     FormatMismatch,
     UnsupportedUrType,
+    FrameTooLarge,
+    TooManyParts,
+    PayloadTooLarge,
+    TooManyFountainFrames,
 }
 
 impl core::fmt::Display for Error {
@@ -48,6 +57,10 @@ impl core::fmt::Display for Error {
             Self::InvalidBase64 => write!(f, "invalid base64 QR payload"),
             Self::FormatMismatch => write!(f, "QR frame format mismatch"),
             Self::UnsupportedUrType => write!(f, "unsupported UR type"),
+            Self::FrameTooLarge => write!(f, "QR frame exceeds maximum length"),
+            Self::TooManyParts => write!(f, "QR code declares too many parts"),
+            Self::PayloadTooLarge => write!(f, "QR payload exceeds maximum size"),
+            Self::TooManyFountainFrames => write!(f, "QR fountain scan exceeded maximum frames"),
         }
     }
 }

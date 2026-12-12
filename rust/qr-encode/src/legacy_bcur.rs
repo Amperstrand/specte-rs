@@ -4,7 +4,11 @@ use alloc::vec::Vec;
 use bitcoin_hashes::sha256;
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::{Error, balanced_part_len};
+use crate::crypto_psbt::max_cbor_bytes;
+use crate::{
+    DEFAULT_MAX_FRAME_BYTES, DEFAULT_MAX_PARTS, DEFAULT_MAX_PAYLOAD_BYTES,
+    DEFAULT_MAX_TOTAL_INPUT_BYTES, Error, balanced_part_len,
+};
 
 pub const MAX_PREFIX_LEN: usize = 73;
 
@@ -205,8 +209,15 @@ fn five_bits_to_bytes(values: &[u8; 8], lin: usize, outarr: &mut [u8; 5]) -> usi
 ///   the checksum (`Invalid bech32 checksum`); a carriage return or a line feed ends there;
 /// - nothing after the six is read.
 ///
+/// Not as the legacy, which reads a code of any length: a code of more than
+/// [`DEFAULT_MAX_TOTAL_INPUT_BYTES`] bytes, or that decodes to more than
+/// [`DEFAULT_MAX_PAYLOAD_BYTES`] bytes, is refused (`PayloadTooLarge`).
+///
 /// `Err` is what the legacy raises there, and its host answers `Unknown error`.
 pub fn decode_legacy_bcur_stream(code: &[u8]) -> Result<Vec<u8>, Error> {
+    if code.len() > DEFAULT_MAX_TOTAL_INPUT_BYTES {
+        return Err(Error::PayloadTooLarge);
+    }
     let refused = Error::InvalidLegacyBcur;
     let mut out = Zeroizing::new(Vec::new());
     // one buffer of five bytes for the whole run, as in the legacy: what a block leaves in
@@ -269,6 +280,9 @@ pub fn decode_legacy_bcur_stream(code: &[u8]) -> Result<Vec<u8>, Error> {
                 ltot += lout;
             }
         }
+        if out.len() > DEFAULT_MAX_PAYLOAD_BYTES {
+            return Err(Error::PayloadTooLarge);
+        }
         if l < 8 {
             break;
         }
@@ -288,10 +302,28 @@ pub fn decode_legacy_bcur_stream(code: &[u8]) -> Result<Vec<u8>, Error> {
     Ok(core::mem::take(&mut *out))
 }
 
+/// A code in Legacy BC-UR without `UR:BYTES/`: the PSBT behind a CBOR byte string in
+/// Bech32, checked against `expected_digest` when the code gives one. A code too long to
+/// decode to `max_payload_bytes` bytes or fewer is refused as too large before it is
+/// decoded.
 pub(crate) fn decode_legacy_bcur_payload(
     payload: &str,
     expected_digest: Option<&[u8; 32]>,
+    max_payload_bytes: usize,
 ) -> Result<Vec<u8>, Error> {
+    // five bits a character, and six characters of checksum after the data
+    let max_chars = max_cbor_bytes(max_payload_bytes)
+        .saturating_mul(8)
+        .div_ceil(5)
+        .saturating_add(6);
+    if payload
+        .bytes()
+        .filter(|&b| b != b'\r' && b != b'\n')
+        .count()
+        > max_chars
+    {
+        return Err(Error::PayloadTooLarge);
+    }
     let cbor = Zeroizing::new(decode_bech32_raw(payload)?);
     if let Some(expected) = expected_digest {
         let actual = sha256::Hash::hash(&cbor);
@@ -317,6 +349,9 @@ pub(crate) fn decode_legacy_bcur_payload(
     };
     if offset.checked_add(cbor_len) != Some(cbor.len()) {
         return Err(Error::InvalidLegacyBcur);
+    }
+    if cbor_len > max_payload_bytes {
+        return Err(Error::PayloadTooLarge);
     }
     Ok(cbor[offset..].to_vec())
 }
@@ -608,15 +643,32 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
         return Err(Error::InvalidLegacyBcur);
     }
 
+    // what PsbtQrDecoder holds a frame against
+    if parts
+        .iter()
+        .any(|part| part.trim().len() > DEFAULT_MAX_FRAME_BYTES)
+    {
+        return Err(Error::FrameTooLarge);
+    }
+    let bytes = parts
+        .iter()
+        .map(|part| part.trim().len())
+        .fold(0, usize::saturating_add);
+    if bytes > DEFAULT_MAX_TOTAL_INPUT_BYTES {
+        return Err(Error::PayloadTooLarge);
+    }
+
     if parts.len() == 1 {
         let s = parts[0].trim();
         let rest = strip_prefix_ascii_ci(s, "UR:BYTES/").ok_or(Error::InvalidLegacyBcur)?;
         let segs: Vec<&str> = rest.split('/').collect();
         return match segs.as_slice() {
-            [payload] if !payload.is_empty() => decode_legacy_bcur_payload(payload, None),
+            [payload] if !payload.is_empty() => {
+                decode_legacy_bcur_payload(payload, None, DEFAULT_MAX_PAYLOAD_BYTES)
+            }
             [hash, payload] if !hash.is_empty() && !payload.is_empty() => {
                 let expected = Zeroizing::new(decode_bech32_digest(hash)?);
-                decode_legacy_bcur_payload(payload, Some(&expected))
+                decode_legacy_bcur_payload(payload, Some(&expected), DEFAULT_MAX_PAYLOAD_BYTES)
             }
             [of_part, hash, payload] if !hash.is_empty() && !payload.is_empty() => {
                 let (i, n) = parse_of(of_part)?;
@@ -624,7 +676,7 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
                     return Err(Error::InvalidLegacyBcur);
                 }
                 let expected = Zeroizing::new(decode_bech32_digest(hash)?);
-                decode_legacy_bcur_payload(payload, Some(&expected))
+                decode_legacy_bcur_payload(payload, Some(&expected), DEFAULT_MAX_PAYLOAD_BYTES)
             }
             _ => Err(Error::InvalidLegacyBcur),
         };
@@ -633,7 +685,7 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
     let mut expected_n: Option<usize> = None;
     let mut expected_digest: Option<Zeroizing<[u8; 32]>> = None;
     let mut ordered: Vec<Option<&str>> = Vec::new();
-    for &raw_part in parts {
+    for raw_part in parts {
         let part = raw_part.trim();
         let rest = strip_prefix_ascii_ci(part, "UR:BYTES/").ok_or(Error::InvalidLegacyBcur)?;
         let segs: Vec<&str> = rest.split('/').collect();
@@ -644,6 +696,9 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
             return Err(Error::InvalidLegacyBcur);
         }
         let (i, n) = parse_of(of_part)?;
+        if n > DEFAULT_MAX_PARTS {
+            return Err(Error::TooManyParts);
+        }
         if n > parts.len() {
             return Err(Error::InvalidLegacyBcur);
         }
@@ -677,7 +732,11 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
     for slot in ordered {
         joined.push_str(slot.ok_or(Error::InvalidLegacyBcur)?);
     }
-    decode_legacy_bcur_payload(&joined, expected_digest.as_deref())
+    decode_legacy_bcur_payload(
+        &joined,
+        expected_digest.as_deref(),
+        DEFAULT_MAX_PAYLOAD_BYTES,
+    )
 }
 
 pub(crate) fn parse_of(s: &str) -> Result<(usize, usize), Error> {

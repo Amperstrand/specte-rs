@@ -475,6 +475,29 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
 }
 
 #[test]
+fn a_frame_that_says_more_parts_than_a_code_may_have_ends_the_scan_and_says_what_it_said() {
+    // a count a frame says is read against the limit of the decoder before a part is held
+    // and before the screen is given a mark for each: the legacy makes its list of the
+    // parts as long as the frame says (`self.parts = [None] * n`, src/hosts/qr.py:1008)
+    let digest = legacy::LONG_BCUR[0].split('/').nth(2).expect("the digest of the code");
+    let bcur = format!("UR:BYTES/1OF99999999/{digest}/QQQQ");
+    for (what, frame) in [
+        ("a part of Text", "p1of999999 AAAA"),
+        ("a part of Legacy BC-UR", bcur.as_str()),
+    ] {
+        let mut d = scanning(Ok(String::new()));
+        let alert = d.model.scan_frame(frame).expect("the frame is taken");
+        assert_eq!(
+            Device::said(&alert),
+            ("error".into(), "Unknown error".into(), "QR code declares too many parts".into()),
+            "{what}"
+        );
+        assert!(d.read().is_empty(), "{what}: nothing was read by the wallet");
+        assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
+    }
+}
+
+#[test]
 fn a_frame_changes_nothing_where_no_scan_is_open() {
     let now = Arc::new(AtomicU64::new(0));
     let mut model = model_on(MAIN, Wallet::new(&Spec::load(), Ok(String::new())), &now);

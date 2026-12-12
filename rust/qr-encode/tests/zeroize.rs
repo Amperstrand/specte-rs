@@ -183,3 +183,44 @@ fn decoder_wipes_accumulated_text_and_bcur_parts_on_drop_and_reset() {
         "PsbtQrDecoder leaked accumulated LegacyBcur part on reset"
     );
 }
+
+#[test]
+fn decoder_wipes_oversized_payload_and_parts_on_limit_error() {
+    use specte_qr_encode::{DecoderLimits, Error};
+
+    // 102 bytes are 136 characters in base64: more than the limit of the payload, and few
+    // enough to be decoded before they are refused
+    let psbt = unique_psbt(102);
+    let b64 = Base64Encoder::new(&psbt, 60);
+    assert!(b64.len() >= 2);
+    let mut dec = PsbtQrDecoder::with_limits(DecoderLimits {
+        max_payload_bytes: 100,
+        ..DecoderLimits::DEFAULT
+    });
+
+    let part0 = b64.part(0);
+    let chunk0 = part0.split_once(' ').unwrap().1.as_bytes()[..32].to_vec();
+    let raw_secret = psbt[..32].to_vec();
+    assert_eq!(dec.receive(&part0), Ok(None));
+
+    Freed::arm(&[&chunk0, &raw_secret], &[], &[]);
+    let mut last_err = None;
+    for i in 1..b64.len() {
+        if let Err(err) = dec.receive(&b64.part(i)) {
+            last_err = Some(err);
+            break;
+        }
+    }
+    Freed::disarm();
+
+    assert_eq!(last_err, Some(Error::PayloadTooLarge));
+    assert_eq!(Freed::evicted(), 0);
+    assert!(
+        Freed::holding()[0].is_empty(),
+        "PsbtQrDecoder leaked accumulated Text part on PayloadTooLarge reset"
+    );
+    assert!(
+        Freed::holding()[1].is_empty(),
+        "PsbtQrDecoder leaked decoded payload bytes on PayloadTooLarge"
+    );
+}
