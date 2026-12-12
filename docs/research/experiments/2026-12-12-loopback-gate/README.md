@@ -36,6 +36,7 @@ of 5 GB without swap (the host had 5 to 7 GB free and its swap full).
 | run | tree | began (UTC) | whole gate | spec | rust_sim | legacy_sim | loopback | result |
 |---|---|---|---|---|---|---|---|---|
 | 1 | `6f6f229` | 21:53:47 | 11 min 20 s | 109 | 109 | 109 | 109 (209 s) | `== gate result: PASS` |
+| 2 | `5847156`, the final tree | 22:29:55 | 5 min 33 s | 109 | 109 | 109 | 109 (208 s) | `== gate result: PASS` |
 
 Run 1: `board-host-test` 237 and `cargo-test` 2877 passed; the two firmware checks of the board
 passed; the legacy oracle agreed. The loopback step: `TOTAL 109 109 0 0 109 109 0 0 208.4`, and the
@@ -44,6 +45,12 @@ tool ended `total 209.1 s, exit 0`. Per story file: `divergences_v1` 16.1 s, `le
 adds about 209 s to mode `all`. Files: `run1.gate.log`, `run1.gate-loopback.log`, `run1.result.json`,
 `run1.manifest.json` (suites: `loopback`, kind `loopback`, complete, 109 of 109; executors `spec`,
 `rust_sim`, `legacy_sim`, `loopback`; nothing `not_of_this_run`).
+
+Run 2, on the final tree (the two tests of the panel and this page in it): `board-host-test` 239
+and `cargo-test` 2877 passed; the legacy oracle agreed. The loopback step:
+`TOTAL 109 109 0 0 109 109 0 0 207.8`, and the tool ended `total 208.5 s, exit 0`. The manifest
+counts as in run 1. Files: `run2.gate.log`, `run2.gate-loopback.log`, `run2.result.json`,
+`run2.manifest.json`.
 
 ## 3. The mutants
 
