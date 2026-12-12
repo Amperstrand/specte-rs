@@ -145,9 +145,19 @@ fn alert_step(way: &J) -> Option<usize> {
     way["steps"].as_array()?.iter().position(|st| st["expect"]["screen"] == "alert")
 }
 
+fn model_for(start: &str, vars: BTreeMap<String, Var>) -> Model {
+    if matches!(vars.get("sd_absent"), Some(Var::Bool(true))) {
+        let spec = Spec::load();
+        let crypto: Box<dyn Crypto> = Box::new(VectorCrypto::new(&spec));
+        Model::with_storage(spec, start, vars, Box::new(SystemClock), crypto, Box::new(AbsentCard::new()))
+    } else {
+        Model::new(Spec::load(), start, vars)
+    }
+}
+
 /// A model on the alert of an error, come from `from` by a tap on `button`, with `reads` set.
 fn enter_error(from: &str, reads: &[(&str, Var)], button: &str) -> Model {
-    let mut model = Model::new(Spec::load(), from, vars_with(reads));
+    let mut model = model_for(from, vars_with(reads));
     model.act(&Action::Click(button.into())).unwrap_or_else(|e| panic!("{from}: {e}"));
     assert_eq!(model.state, "error", "the row into `error` is taken from {from}");
     model
@@ -168,7 +178,7 @@ fn every_recorded_way_replays_in_the_model() {
     let mut with_an_alert = 0;
     for way in ways() {
         let id = way["id"].as_str().unwrap_or("");
-        let mut model = Model::new(Spec::load(), way["setup"]["state"].as_str().unwrap_or("boot"), vars_of(&way["setup"]));
+        let mut model = model_for(way["setup"]["state"].as_str().unwrap_or("boot"), vars_of(&way["setup"]));
         let alert = alert_step(&way);
         for (i, step) in way["steps"].as_array().into_iter().flatten().enumerate() {
             let last = match act(&mut model, step) {
@@ -217,7 +227,7 @@ fn the_rows_carry_what_the_legacy_showed() {
         if alert_state(id) != "error" {
             continue;
         }
-        let mut model = Model::new(Spec::load(), "boot", vars_of(&way["setup"]));
+        let mut model = model_for("boot", vars_of(&way["setup"]));
         let steps = way["steps"].as_array().expect("steps");
         for step in &steps[..alert] {
             act(&mut model, step).unwrap_or_else(|e| panic!("{id}: {e}"));
