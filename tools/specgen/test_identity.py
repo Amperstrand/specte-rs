@@ -27,7 +27,7 @@ import identity  # noqa: E402
 import compile_spec  # noqa: E402
 from specter_harness.spec import DEFAULT_VARS, SpecError, SpecModel, eval_expr, load_spec  # noqa: E402
 
-FACTS = {"commit": "f1bdc09", "rows": 272, "keys": 235, "fired": 124, "fired_keys": 119, "no_driver": 14}
+FACTS = {"commit": "c4a912e", "rows": 330, "keys": 258, "fired": 180, "fired_keys": 161, "no_driver": 14}
 
 SPEC = load_spec()
 A = identity.analyse(SPEC)
@@ -82,7 +82,8 @@ class Identity(unittest.TestCase):
         credited = [k for k in {tuple(r["key"]) for r in A["rows"]}
                     if any(r["fired"] for r in A["rows"] if tuple(r["key"]) == k)
                     and any(not r["fired"] for r in A["rows"] if tuple(r["key"]) == k)]
-        self.assertIn(("pin.enter", "pin", "wrong"), credited)
+        self.assertIn(("wallet.rename", "click", "\uf00c Done"), credited)
+        self.assertNotIn(("pin.enter", "pin", "wrong"), credited)
 
 
 class DeadRows(unittest.TestCase):
@@ -143,17 +144,16 @@ class DeadRows(unittest.TestCase):
     def test_live_head_room(self):
         head = [r for r in A["rows"] if r["live"] and not r["fired"] and not r["hardware"]]
         self.assertGreater(len(head), 60)
-        self.assertEqual(ROWS["keys:15"]["from"], "derivation.input")
-        self.assertIn("keys:15", {r["id"] for r in head})
+        back = one(**{"from": "derivation.input", "do": "click", "arg": "Back", "to": "menu.main"})
+        self.assertIn(back["id"], {r["id"] for r in head})
 
 
 class LiveRows(unittest.TestCase):
     def test_both_wrong_pin_rows_are_selectable(self):
-        self.assertEqual(ROWS["core:9"]["to"], "alert.pin_error")
-        self.assertEqual(ROWS["core:10"]["to"], "alert.critical_wipe")
-        for rid, want in (("core:9", "2"), ("core:10", "0")):
-            self.assertTrue(ROWS[rid]["selectable"], rid)
-            self.assertEqual(ROWS[rid]["witness"]["attempts_left"], want, rid)
+        for to, want in (("alert.pin_error", "2"), ("alert.critical_wipe", "0")):
+            r = one(**{"from": "pin.enter", "do": "pin", "arg": "wrong", "to": to})
+            self.assertTrue(r["selectable"], r["id"])
+            self.assertEqual(r["witness"]["attempts_left"], want, r["id"])
 
     def test_interpreter_takes_the_wipe_branch(self):
         m = SpecModel(SPEC, start="pin.enter", variables={"pin_set": True, "first_boot": False, "pin": "1234",
