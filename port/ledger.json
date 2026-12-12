@@ -1084,6 +1084,14 @@
         {
           "file": "rust/qr-encode/src/decoder.rs",
           "find": "A part is `p<m>of<n>` with digits only, and `m` is at least one. The legacy also"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said"
         }
       ],
       "issue": "#201",
@@ -1666,6 +1674,60 @@
       ],
       "tier": "B, C",
       "closed_by": "crypto/psbt-one-reading (Refs #277; decision 7653611054 under 14:34Z standing direction)"
+    },
+    {
+      "id": "qr-import-source-not-read",
+      "what": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
+      "between": [
+        "the model of the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "the list of the sources of an import reads a code as words alone: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_changes_nothing_where_no_scan_is_open"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-answer-without-a-code",
+      "what": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
+      "between": [
+        "the model of the port",
+        "the camera host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "an answer that is not a signed transaction is a code on the legacy: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
