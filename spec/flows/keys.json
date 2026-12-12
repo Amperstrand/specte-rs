@@ -214,7 +214,7 @@
     "alert.bip85_saved": {
       "screen": "alert",
       "title": "Success",
-      "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+      "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
       "buttons": [
         "Close"
       ],
@@ -1351,6 +1351,9 @@
       "when": "not file_exists",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Mnemonic"
+      },
       "source": "src/apps/bip85.py:118-136"
     },
     {
@@ -1366,6 +1369,9 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -1381,6 +1387,9 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -1396,6 +1405,9 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -1428,6 +1440,9 @@
       "arg": "Confirm",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Mnemonic"
+      },
       "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
