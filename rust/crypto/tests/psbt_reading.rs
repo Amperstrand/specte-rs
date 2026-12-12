@@ -229,7 +229,7 @@ fn funding_tx(spk: &ScriptBuf, value: u64, nonce_byte: u8) -> Transaction {
         lock_time: LockTime::ZERO,
         input: vec![TxIn {
             previous_output: OutPoint {
-                txid: Txid::from_raw_hash(sha256d::Hash::hash(&[nonce_byte; 32])),
+                txid: Txid::from_raw_hash(sha256d::Hash::from_byte_array([nonce_byte; 32])),
                 vout: 0,
             },
             script_sig: ScriptBuf::new(),
@@ -1534,5 +1534,191 @@ fn diverges_fee_negative_on_witness_positive_on_non_witness_port_refuses_where_l
     assert_eq!(
         crypto.review(&built.base64, "regtest").unwrap_err(),
         PORT_NEGATIVE_FEE
+    );
+}
+
+/// What the simulator of the legacy answered, one line per PSBT: the scenario, whose
+/// input it is, the sighash type, whether its confirmation was shown, the values it
+/// showed, the fee, `signed`, `shown-then-refused` or `refused-before-panel`, the line
+/// it refused with (`\n` written as two characters), and the PSBT itself. Written by
+/// `legacy_probe.py` next to this file in
+/// `docs/research/experiments/2026-12-12-psbt-reading/`.
+const LEGACY_ROWS: &str =
+    include_str!("../../../docs/research/experiments/2026-12-12-psbt-reading/legacy_rows.tsv");
+
+fn scenario_of(name: &str) -> Scenario {
+    match name {
+        "both_utxos_witness_larger" => Scenario::BothUtxosWitnessLarger,
+        "both_utxos_non_witness_larger" => Scenario::BothUtxosNonWitnessLarger,
+        "both_utxos_different_script" => Scenario::BothUtxosDifferentScript,
+        "witness_utxo_on_p2pkh" => Scenario::WitnessUtxoOnP2pkh,
+        "witness_utxo_on_p2sh" => Scenario::WitnessUtxoOnP2sh,
+        "both_utxos_on_p2pkh_non_witness_larger" => Scenario::BothUtxosOnP2pkhNonWitnessLarger,
+        "wrong_non_witness_utxo_only_p2pkh" => Scenario::WrongNonWitnessUtxoOnlyP2pkh,
+        "wrong_non_witness_utxo_only_p2wpkh" => Scenario::WrongNonWitnessUtxoOnlyP2wpkh,
+        "wrong_non_witness_utxo_with_witness_utxo" => Scenario::WrongNonWitnessUtxoWithWitnessUtxo,
+        "fee_lied_witness_only_p2wpkh" => Scenario::FeeLiedWitnessOnlyP2wpkh,
+        "fee_negative_witness_positive_chain" => Scenario::FeeNegativeWitnessPositiveChain,
+        _ => panic!("unknown scenario {name}"),
+    }
+}
+
+fn ownership_of(name: &str) -> Ownership {
+    match name {
+        "ours" => Ownership::Ours,
+        "foreign_with_ours" => Ownership::ForeignWithOurs,
+        "foreign_only" => Ownership::ForeignOnly,
+        _ => panic!("unknown ownership {name}"),
+    }
+}
+
+/// What differs first between two PSBTs, in words.
+fn first_difference(ours: &Psbt, theirs: &Psbt) -> String {
+    let (a, b) = (&ours.unsigned_tx, &theirs.unsigned_tx);
+    if a.version != b.version {
+        return format!("the version {:?} against {:?}", a.version, b.version);
+    }
+    if a.lock_time != b.lock_time {
+        return "the locktime".into();
+    }
+    for (i, (x, y)) in a.input.iter().zip(&b.input).enumerate() {
+        if x.previous_output != y.previous_output {
+            return format!(
+                "the outpoint of input {i}: {x} against {y}",
+                x = x.previous_output,
+                y = y.previous_output
+            );
+        }
+        if x.sequence != y.sequence {
+            return format!("the sequence of input {i}");
+        }
+        if x.script_sig != y.script_sig {
+            return format!("the script_sig of input {i}");
+        }
+    }
+    if a.input.len() != b.input.len() {
+        return "the count of the inputs".into();
+    }
+    for (i, (x, y)) in a.output.iter().zip(&b.output).enumerate() {
+        if x.value != y.value {
+            return format!("the value of output {i}");
+        }
+        if x.script_pubkey != y.script_pubkey {
+            return format!("the script of output {i}");
+        }
+    }
+    if a.output.len() != b.output.len() {
+        return "the count of the outputs".into();
+    }
+    for (i, (x, y)) in ours.inputs.iter().zip(&theirs.inputs).enumerate() {
+        if x.non_witness_utxo != y.non_witness_utxo {
+            return format!("non_witness_utxo of input {i}");
+        }
+        if x.witness_utxo != y.witness_utxo {
+            return format!("witness_utxo of input {i}");
+        }
+        if x.redeem_script != y.redeem_script {
+            return format!("redeem_script of input {i}");
+        }
+        if x.sighash_type != y.sighash_type {
+            return format!("sighash_type of input {i}");
+        }
+        if x.bip32_derivation != y.bip32_derivation {
+            return format!("bip32_derivation of input {i}");
+        }
+    }
+    for (i, (x, y)) in ours.outputs.iter().zip(&theirs.outputs).enumerate() {
+        if x != y {
+            return format!("the map of output {i}");
+        }
+    }
+    "something else".into()
+}
+
+/// The cross-check of the table: every PSBT this file builds is a PSBT the legacy was
+/// given, and what the legacy answered is what `legacy_oracle` says it answered.
+#[test]
+fn the_psbt_of_every_row_is_the_one_the_legacy_ran_and_the_oracle_is_what_it_answered() {
+    let keys = Keys::new();
+    let mut rows = 0;
+    let mut another = Vec::new();
+    for line in LEGACY_ROWS.lines().filter(|line| !line.is_empty()) {
+        let mut cells = line.split('\t');
+        let scenario = scenario_of(cells.next().expect("scenario"));
+        let ownership = ownership_of(cells.next().expect("ownership"));
+        let sighash_name = cells.next().expect("sighash");
+        let shown = cells.next().expect("shown") == "shown";
+        let values = cells.next().expect("values");
+        let fee = cells.next().expect("fee");
+        let outcome = cells.next().expect("outcome");
+        let error = cells.next().expect("error");
+        let base64 = cells.next().expect("psbt");
+        assert!(cells.next().is_none(), "{line:.80}");
+        let (_, sighash) = SIGHASHES
+            .iter()
+            .find(|(name, _)| *name == sighash_name)
+            .expect("a sighash type of the table");
+        // the PSBT of the table is the PSBT the legacy was given
+        let built = build_psbt(&keys, scenario, ownership, *sighash);
+        let theirs = psbt::decode_base64(base64).expect("the PSBT of the legacy decodes");
+        let row = format!("{scenario:?} {ownership:?} {sighash_name}");
+        if built.psbt != theirs {
+            another.push(format!("{row}: {}", first_difference(&built.psbt, &theirs)));
+        }
+        // what the legacy answered is what the oracle says
+        let panel_values: Vec<u64> = values
+            .split(',')
+            .filter(|value| !value.is_empty())
+            .map(|value| value.parse().expect("a value"))
+            .collect();
+        let panel_fee = || -> u64 { fee.parse().expect("a fee") };
+        let error = error.replace("\\n", "\n");
+        let legacy = legacy_oracle(scenario, ownership);
+        match (&legacy, outcome) {
+            (
+                LegacyOutcome::Signed {
+                    panel_values: said,
+                    panel_fee: said_fee,
+                    ..
+                },
+                "signed",
+            ) => {
+                assert!(shown, "{row}");
+                assert_eq!(*said, panel_values.as_slice(), "{row}");
+                assert_eq!(*said_fee, panel_fee(), "{row}");
+            }
+            (
+                LegacyOutcome::ShownThenRefused {
+                    panel_values: said,
+                    panel_fee: said_fee,
+                    error: said_error,
+                    ..
+                },
+                "shown-then-refused",
+            ) => {
+                assert!(shown, "{row}");
+                assert_eq!(*said, panel_values.as_slice(), "{row}");
+                assert_eq!(*said_fee, panel_fee(), "{row}");
+                assert_eq!(said_error.trim_start_matches("error: "), error, "{row}");
+            }
+            (
+                LegacyOutcome::RefusedBeforePanel {
+                    error: said_error, ..
+                },
+                "refused-before-panel",
+            ) => {
+                assert!(!shown, "{row}");
+                assert_eq!(said_error.trim_start_matches("error: "), error, "{row}");
+            }
+            _ => panic!("{row}: the oracle says {legacy:?}, the legacy answered {outcome}"),
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 143);
+    assert!(
+        another.is_empty(),
+        "{} of the PSBTs of the table are not the PSBTs the legacy was given:\n{}",
+        another.len(),
+        another.join("\n")
     );
 }

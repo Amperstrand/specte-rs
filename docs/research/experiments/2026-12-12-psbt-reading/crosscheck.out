@@ -1,0 +1,147 @@
+both_utxos_witness_larger ours                                 ALL      differ
+both_utxos_witness_larger ours                                 NONE     differ
+both_utxos_witness_larger ours                                 SINGLE   differ
+both_utxos_witness_larger ours                                 ALL|ACP  differ
+both_utxos_witness_larger ours                                 NONE|ACP differ
+both_utxos_witness_larger ours                                 SINGLE|ACP differ
+both_utxos_witness_larger foreign_with_ours                    ALL      differ
+both_utxos_witness_larger foreign_with_ours                    NONE     differ
+both_utxos_witness_larger foreign_with_ours                    SINGLE   differ
+both_utxos_witness_larger foreign_with_ours                    ALL|ACP  differ
+both_utxos_witness_larger foreign_with_ours                    NONE|ACP differ
+both_utxos_witness_larger foreign_with_ours                    SINGLE|ACP differ
+both_utxos_non_witness_larger ours                             ALL      differ
+both_utxos_non_witness_larger ours                             NONE     differ
+both_utxos_non_witness_larger ours                             SINGLE   differ
+both_utxos_non_witness_larger ours                             ALL|ACP  differ
+both_utxos_non_witness_larger ours                             NONE|ACP differ
+both_utxos_non_witness_larger ours                             SINGLE|ACP differ
+both_utxos_non_witness_larger foreign_with_ours                ALL      differ
+both_utxos_non_witness_larger foreign_with_ours                NONE     differ
+both_utxos_non_witness_larger foreign_with_ours                SINGLE   differ
+both_utxos_non_witness_larger foreign_with_ours                ALL|ACP  differ
+both_utxos_non_witness_larger foreign_with_ours                NONE|ACP differ
+both_utxos_non_witness_larger foreign_with_ours                SINGLE|ACP differ
+both_utxos_different_script ours                               ALL      differ
+both_utxos_different_script ours                               NONE     differ
+both_utxos_different_script ours                               SINGLE   differ
+both_utxos_different_script ours                               ALL|ACP  differ
+both_utxos_different_script ours                               NONE|ACP differ
+both_utxos_different_script ours                               SINGLE|ACP differ
+both_utxos_different_script foreign_with_ours                  ALL      agree
+both_utxos_different_script foreign_with_ours                  NONE     agree
+both_utxos_different_script foreign_with_ours                  SINGLE   agree
+both_utxos_different_script foreign_with_ours                  ALL|ACP  agree
+both_utxos_different_script foreign_with_ours                  NONE|ACP agree
+both_utxos_different_script foreign_with_ours                  SINGLE|ACP agree
+witness_utxo_on_p2pkh ours                                     ALL      differ
+witness_utxo_on_p2pkh ours                                     NONE     differ
+witness_utxo_on_p2pkh ours                                     SINGLE   differ
+witness_utxo_on_p2pkh ours                                     ALL|ACP  differ
+witness_utxo_on_p2pkh ours                                     NONE|ACP differ
+witness_utxo_on_p2pkh ours                                     SINGLE|ACP differ
+witness_utxo_on_p2pkh foreign_with_ours                        ALL      agree
+witness_utxo_on_p2pkh foreign_with_ours                        NONE     agree
+witness_utxo_on_p2pkh foreign_with_ours                        SINGLE   agree
+witness_utxo_on_p2pkh foreign_with_ours                        ALL|ACP  agree
+witness_utxo_on_p2pkh foreign_with_ours                        NONE|ACP agree
+witness_utxo_on_p2pkh foreign_with_ours                        SINGLE|ACP agree
+witness_utxo_on_p2sh ours                                      ALL      differ
+witness_utxo_on_p2sh ours                                      NONE     differ
+witness_utxo_on_p2sh ours                                      SINGLE   differ
+witness_utxo_on_p2sh ours                                      ALL|ACP  differ
+witness_utxo_on_p2sh ours                                      NONE|ACP differ
+witness_utxo_on_p2sh ours                                      SINGLE|ACP differ
+witness_utxo_on_p2sh foreign_with_ours                         ALL      agree
+witness_utxo_on_p2sh foreign_with_ours                         NONE     agree
+witness_utxo_on_p2sh foreign_with_ours                         SINGLE   agree
+witness_utxo_on_p2sh foreign_with_ours                         ALL|ACP  agree
+witness_utxo_on_p2sh foreign_with_ours                         NONE|ACP agree
+witness_utxo_on_p2sh foreign_with_ours                         SINGLE|ACP agree
+both_utxos_on_p2pkh_non_witness_larger ours                    ALL      differ
+both_utxos_on_p2pkh_non_witness_larger ours                    NONE     differ
+both_utxos_on_p2pkh_non_witness_larger ours                    SINGLE   differ
+both_utxos_on_p2pkh_non_witness_larger ours                    ALL|ACP  differ
+both_utxos_on_p2pkh_non_witness_larger ours                    NONE|ACP differ
+both_utxos_on_p2pkh_non_witness_larger ours                    SINGLE|ACP differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       ALL      differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       NONE     differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       SINGLE   differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       ALL|ACP  differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       NONE|ACP differ
+both_utxos_on_p2pkh_non_witness_larger foreign_with_ours       SINGLE|ACP differ
+wrong_non_witness_utxo_only_p2pkh ours                         ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh ours                         NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh ours                         SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh ours                         ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh ours                         NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh ours                         SINGLE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2pkh foreign_with_ours            SINGLE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh ours                        SINGLE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_with_ours           SINGLE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo ours                  SINGLE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     NONE     both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     SINGLE   both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     ALL|ACP  both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     NONE|ACP both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_with_ours     SINGLE|ACP both refuse before the panel, another line
+fee_lied_witness_only_p2wpkh ours                              ALL      agree
+fee_lied_witness_only_p2wpkh ours                              NONE     agree
+fee_lied_witness_only_p2wpkh ours                              SINGLE   agree
+fee_lied_witness_only_p2wpkh ours                              ALL|ACP  agree
+fee_lied_witness_only_p2wpkh ours                              NONE|ACP agree
+fee_lied_witness_only_p2wpkh ours                              SINGLE|ACP agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 ALL      agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 NONE     agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 SINGLE   agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 ALL|ACP  agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 NONE|ACP agree
+fee_lied_witness_only_p2wpkh foreign_with_ours                 SINGLE|ACP agree
+fee_negative_witness_positive_chain ours                       ALL      differ
+fee_negative_witness_positive_chain ours                       NONE     differ
+fee_negative_witness_positive_chain ours                       SINGLE   differ
+fee_negative_witness_positive_chain ours                       ALL|ACP  differ
+fee_negative_witness_positive_chain ours                       NONE|ACP differ
+fee_negative_witness_positive_chain ours                       SINGLE|ACP differ
+fee_negative_witness_positive_chain foreign_with_ours          ALL      differ
+fee_negative_witness_positive_chain foreign_with_ours          NONE     differ
+fee_negative_witness_positive_chain foreign_with_ours          SINGLE   differ
+fee_negative_witness_positive_chain foreign_with_ours          ALL|ACP  differ
+fee_negative_witness_positive_chain foreign_with_ours          NONE|ACP differ
+fee_negative_witness_positive_chain foreign_with_ours          SINGLE|ACP differ
+both_utxos_witness_larger foreign_only                         ALL      differ
+both_utxos_non_witness_larger foreign_only                     ALL      differ
+both_utxos_different_script foreign_only                       ALL      agree
+witness_utxo_on_p2pkh foreign_only                             ALL      agree
+witness_utxo_on_p2sh foreign_only                              ALL      agree
+both_utxos_on_p2pkh_non_witness_larger foreign_only            ALL      differ
+wrong_non_witness_utxo_only_p2pkh foreign_only                 ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_only_p2wpkh foreign_only                ALL      both refuse before the panel, another line
+wrong_non_witness_utxo_with_witness_utxo foreign_only          ALL      both refuse before the panel, another line
+fee_lied_witness_only_p2wpkh foreign_only                      ALL      agree
+fee_negative_witness_positive_chain foreign_only               ALL      differ
+PSBTs run on the legacy: 143
+differ                                        70
+both refuse before the panel, another line    39
+agree                                         34
