@@ -193,8 +193,10 @@ connections on the loopback: 25 of 25.
 - **#286** landed the first unit of #166 on `main`. This one is the second, on the same
   tree (`a8533dd`), and uses what #286 began: a step is judged by the status of its tool and
   by the tool's own answer.
-- **#316** is the one commit `main` gained since (`rust/model/host.rs`, and a record): no file
-  in common. The branch merges cleanly with `main` as it stands (`6187762`).
+- **#316 and #315** are the two commits `main` gained before this branch was pushed (a
+  rustfmt pass on `rust/model/host.rs` with a record; the animated code of the devices): no
+  file in common with this branch, and none under `tests/` or `spec/`, so the count the dry
+  run reads is the same. The branch merged cleanly with `main` as it stood (`79b8624`).
 - **#317** (the step of the loopback) changes `tools/gate.sh`, `tools/test_gate_end_to_end.sh`,
   `tools/test_gate_tmp_dir.sh` and `tools/gate_test_tmp.sh` too. A trial merge of the two
   heads was made in memory and resolved in a scratch tree, keeping both sides: four hunks in
