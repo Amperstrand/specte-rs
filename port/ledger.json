@@ -1880,6 +1880,48 @@
       ],
       "image": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/image.json",
       "record": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md"
+    },
+    {
+      "id": "C-2026-12-12-loopback-shadow-e003f7a",
+      "tier": "C",
+      "wallet": "real",
+      "commit": "e003f7a",
+      "date": "2026-12-12",
+      "on_main": "`origin/main` at `e003f7a`; the branch that carries the record changes no crate, no harness, no spec and no story",
+      "executor": "the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record",
+      "suites": [
+        "recorded",
+        "recorded_edges",
+        "wallet_types_v1",
+        "ways_back_v1",
+        "legacy_v1",
+        "divergences_v1",
+        "qr_payloads_v1",
+        "research"
+      ],
+      "says": [
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "| **TOTAL** | **169** | **169** | **0** | **0** | **109** | **109** | **0** | **0** | **345.7** | **344.6** |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 1 (`run1.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 347.2 s (sum of file runs 345.7 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 2 (`run2.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 345.8 s (sum of file runs 344.6 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Verdicts across Run 1 and Run 2 are identical for all 169 stories."
+        }
+      ],
+      "stories": {
+        "passed": "all",
+        "skipped": {}
+      },
+      "record": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md"
     }
   ],
   "journeys": [
