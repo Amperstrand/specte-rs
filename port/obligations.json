@@ -4301,12 +4301,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3683 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3748 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
-   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3683 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3748 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -4737,7 +4737,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 wif": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -4858,7 +4858,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 xprv": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -4925,9 +4925,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5072,9 +5072,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5164,15 +5164,15 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "Savings": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7176,9 +7176,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7248,9 +7248,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7387,13 +7387,13 @@
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "wallet descriptor": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -7463,9 +7463,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7535,9 +7535,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7709,7 +7709,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 mnemonic": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -7857,7 +7857,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "one key": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -7927,9 +7927,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7999,9 +7999,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -8071,9 +8071,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -8221,7 +8221,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "one key": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -8590,7 +8590,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "account keys": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -9335,7 +9335,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 mnemonic": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -9455,7 +9455,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 wif": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -9575,7 +9575,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 xprv": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -9694,7 +9694,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 entropy": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -9864,9 +9864,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -9932,9 +9932,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -10000,9 +10000,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -10068,9 +10068,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -10540,7 +10540,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10560,7 +10560,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10580,7 +10580,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10600,7 +10600,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10620,7 +10620,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10640,7 +10640,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10660,7 +10660,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10680,7 +10680,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10700,7 +10700,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10720,7 +10720,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10740,7 +10740,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10780,7 +10780,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10800,7 +10800,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10840,7 +10840,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10860,7 +10860,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -10900,7 +10900,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ],
    "kind": "row"
   },
@@ -16927,7 +16927,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 wif": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -17041,7 +17041,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 xprv": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -17159,9 +17159,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -17437,9 +17437,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -17522,15 +17522,15 @@
    },
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "Savings": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -19669,9 +19669,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -19734,9 +19734,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -19930,13 +19930,13 @@
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "wallet descriptor": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -20002,9 +20002,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20067,9 +20067,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20291,7 +20291,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 mnemonic": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -20435,7 +20435,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "one key": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -21173,9 +21173,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -21238,9 +21238,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -21303,9 +21303,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -21478,7 +21478,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "one key": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -22583,7 +22583,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "account keys": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -23795,7 +23795,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 mnemonic": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -23908,7 +23908,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 wif": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -24021,7 +24021,7 @@
      "journey `words24` on `cd4e6de`: `the_fingerprint_is_derived_here`"
     ],
     "bip85 xprv": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -24133,7 +24133,7 @@
      "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
     ],
     "bip85 entropy": [
-     "rust/crypto/src/lib.rs:2075 (`the_files_are_the_legacy_s`)",
+     "rust/crypto/src/lib.rs:2128 (`the_files_are_the_legacy_s`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ]
    },
@@ -24289,9 +24289,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -24350,9 +24350,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -24411,9 +24411,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -24472,9 +24472,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -28241,11 +28241,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3683 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:830 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3748 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:3037"
+    "rust/model/src/lib.rs:3102"
    ]
   },
   {
@@ -28287,7 +28287,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3561 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3649 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3619 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1093 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3626 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3714 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3684 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1093 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
@@ -28565,7 +28565,7 @@
      "test": "a_lock_closes_the_transaction_read_for_the_signature"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1237 (`a_locked_device_answers_nothing_until_it_is_unlocked`); rust/crypto/tests/recorded.rs:319 (`a_lock_closes_the_transaction_read_for_the_signature`)",
+   "proof_where": "rust/crypto/src/lib.rs:1246 (`a_locked_device_answers_nothing_until_it_is_unlocked`); rust/crypto/tests/recorded.rs:319 (`a_lock_closes_the_transaction_read_for_the_signature`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28853,7 +28853,7 @@
      "test": "an_invalid_mnemonic_is_refused"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1193 (`words_are_a_key_or_not_before_any_prompt`); rust/crypto/src/lib.rs:1204 (`an_invalid_mnemonic_is_refused`)",
+   "proof_where": "rust/crypto/src/lib.rs:1202 (`words_are_a_key_or_not_before_any_prompt`); rust/crypto/src/lib.rs:1213 (`an_invalid_mnemonic_is_refused`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28877,7 +28877,7 @@
      "test": "a_new_key_needs_a_source_and_a_count_of_bip39"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1319 (`a_new_key_needs_a_source_and_a_count_of_bip39`)",
+   "proof_where": "rust/crypto/src/lib.rs:1372 (`a_new_key_needs_a_source_and_a_count_of_bip39`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28909,7 +28909,7 @@
      "test": "without_a_key_nothing_of_the_key_is_answered"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1224 (`unload_forgets_everything`); rust/crypto/src/lib.rs:1615 (`nothing_is_kept`); rust/crypto/src/lib.rs:1175 (`without_a_key_nothing_of_the_key_is_answered`)",
+   "proof_where": "rust/crypto/src/lib.rs:1233 (`unload_forgets_everything`); rust/crypto/src/lib.rs:1668 (`nothing_is_kept`); rust/crypto/src/lib.rs:1184 (`without_a_key_nothing_of_the_key_is_answered`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28945,7 +28945,7 @@
      "test": "the_address_screen_shows_what_the_legacy_shows"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1775 (`showaddr_answers_the_address_of_the_key_at_the_path`); rust/crypto/src/lib.rs:1890 (`verify_address_finds_the_wallet_at_the_index`); rust/crypto/src/lib.rs:1841 (`showaddr_refuses_what_the_legacy_refuses`); rust/crypto/src/lib.rs:1682 (`the_address_screen_shows_what_the_legacy_shows`)",
+   "proof_where": "rust/crypto/src/lib.rs:1828 (`showaddr_answers_the_address_of_the_key_at_the_path`); rust/crypto/src/lib.rs:1943 (`verify_address_finds_the_wallet_at_the_index`); rust/crypto/src/lib.rs:1894 (`showaddr_refuses_what_the_legacy_refuses`); rust/crypto/src/lib.rs:1735 (`the_address_screen_shows_what_the_legacy_shows`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28969,7 +28969,7 @@
      "test": "a_wallet_the_host_adds_is_checked"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1481 (`a_wallet_the_host_adds_is_checked`)",
+   "proof_where": "rust/crypto/src/lib.rs:1534 (`a_wallet_the_host_adds_is_checked`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -28997,7 +28997,7 @@
      "test": "the_requests_outside_the_table_are_refused"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1400 (`getrandom_answers_hex_within_the_limits`); rust/crypto/src/lib.rs:1445 (`the_requests_outside_the_table_are_refused`)",
+   "proof_where": "rust/crypto/src/lib.rs:1453 (`getrandom_answers_hex_within_the_limits`); rust/crypto/src/lib.rs:1498 (`the_requests_outside_the_table_are_refused`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
