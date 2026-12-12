@@ -28,7 +28,11 @@
 //! `!status` answers `"sd": false`, and a save shows the error the legacy shows for a
 //! missing card. A file that is not a volume is a card that cannot be used: every save
 //! fails with the error of the legacy. `!identity` says which of the two stands behind
-//! the seam in `"storage"`.
+//! the seam in `"storage"`, and says of the console that it is synchronous
+//! (`"console": "sync"`): a line is answered whole, every screen it shows and its
+//! acknowledgement, before the next line is read, so nothing it says for a command comes
+//! after the acknowledgement of it. `tools/run_stories.py --pacing events` reads the
+//! screens of a step from that answer and waits for none.
 //!
 //! `--sd-fail=<n>` is for the tests alone, with `--sd=<image>`: the card fails from the
 //! `n`-th block it is asked to write, and for every one after it, like a card that gives
@@ -130,6 +134,7 @@ impl Board for Panel {
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
+            "console": "sync",
         })
     }
 

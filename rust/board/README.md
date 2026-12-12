@@ -86,6 +86,19 @@ python3 rust/board/tools/loopback_shard.py --loopback <the example built for the
     --spec 8eab8c3 --shards 4 --real --out build/shards
 ```
 
+The loopback answers a line whole: every screen of the answer and its acknowledgement are
+written before the next line is read, and its `!identity` says so (`"console": "sync"`). So
+`tools/run_stories.py --pacing events` judges a step on what the console said for it and
+waits for nothing, where the default waits 0.8 s a step for a screen that may still be
+coming. It is refused, with the exit code 2, on a device whose `!identity` does not say it
+(the firmware of the board does not). With four loopbacks and the real wallet the three
+suites took 127 s with `--pacing events` and 223 s without (2026-12-12): a step took 0.49 s
+instead of 0.97 s, the same 96 pass, 5 skipped and 0 fail, and the trace of every story the
+same bytes. What is left is the read of the console (`python/specter_harness/serial_board.py`:
+0.5 s a command, 0.3 s to close). `rust/board/tools/test_loopback_line.py` holds what the
+loopback says of its console against what it does
+(`docs/research/experiments/2026-12-12-events-pacing/`).
+
 The loopback takes a card: `--sd=<image>` attaches a raw FAT volume in a file to the device,
 behind the `Storage` seam of the model (`rust/model/src/storage.rs`), and `!status` answers
 `"sd": true` only then; without it there is no card, and a save shows the error the legacy

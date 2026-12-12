@@ -2830,7 +2830,7 @@
    "evidence": [
     "rust/crypto/README.md:208",
     "rust/crypto/README.md:219",
-    "rust/board/README.md:635",
+    "rust/board/README.md:648",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
