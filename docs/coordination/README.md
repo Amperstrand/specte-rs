@@ -65,6 +65,32 @@ For a pull request whose head is `H`:
    gate on `main` before the next merge and say so in the ledger. Post the release on #50
    and the integration evidence table on the pull request.
 
+## The generated chain
+
+Generated files depend on each other in one canonical order (#214):
+
+    spec -> robot -> gate run -> port map -> legacy map -> obligations
+
+1. `tools/compile_spec.py` -> `rust/model/spec.json`
+2. `tools/gen_robot.py` -> `tests/robot/`
+3. `tools/gate.sh all` (run by the coordinator in the gate worktree) -> `build/robot-{spec,rust,legacy}/output.xml`
+4. `tools/gen_port_map.py` -> `port/map.json` (proven only from the gate outputs above)
+5. `tools/legacy_map.py --write` -> `spec/legacy-map.json` (reads `port/map.json`)
+6. `tools/obligations.py [--journal] --write [--accept-additions]` -> `port/obligations.json` and `docs/coordination/OBLIGATIONS.md` (reads `port/map.json`, `spec/legacy-map.json`, and the stand-in journal)
+
+`tools/regen.py` encodes that order in one place and ends with all six checks (`compile_spec`, `gen_robot`, `port_map` plus `gen_port_map` when gate evidence exists, `legacy_map`, `obligations`, `host_session_matrix`):
+
+    .venv/bin/python tools/regen.py --check
+    .venv/bin/python tools/regen.py --write
+    .venv/bin/python tools/regen.py --write --require-port-map
+    .venv/bin/python tools/regen.py --write --journal --accept-additions
+    .venv/bin/python tools/regen.py --dry-run --write
+
+- `--check` (default): runs all checks without modifying files; on failure, prints the failed step(s) and the canonical order once.
+- `--write`: runs the generators in order, then runs all checks. When `build/robot-{spec,rust,legacy}/output.xml` is absent (for example in a worker worktree before gating), `tools/gen_port_map.py` is skipped with a warning and the rest of the chain runs. If stories or states changed, run `tools/gate.sh all` in the gate worktree and re-run `tools/regen.py --write --require-port-map` (which refuses with exit code 2 if gate evidence is absent) to update `port/map.json`, `spec/legacy-map.json`, and the obligations ledger together. Pass `--skip-port-map` to leave `port/map.json` untouched even when `build/` holds prior gate outputs.
+- `--journal`: forwards `--journal` to `tools/obligations.py`, which runs `cargo test -p specte-model --test stories` using `CARGO_TARGET_DIR` if set (otherwise `build/cargo-target`); wrap with `heavy` on a shared build host when other cargo builds are running.
+- `--accept-additions`: forwards `--accept-additions` to `tools/obligations.py --write`. `tools/regen.py` never passes it implicitly; if the tree owes new obligations, `tools/regen.py` stops and propagates the refusal.
+
 ## The manifest of a run
 
 `tools/manifest.py DIR` reads what a run left in `DIR` and writes one JSON file, the
