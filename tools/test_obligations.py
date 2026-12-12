@@ -619,6 +619,29 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         self.refused("two runs of one tier on one day")
 
+    def test_what_a_tier_skips_is_what_its_latest_run_skipped(self) -> None:
+        put(self.root, "e/card-early.log", json.dumps({"target": "serial", "suite": "one", "passed": 0, "failed": 0, "skipped": 1,
+                                                       "stories": {"s.1": {"ok": "skip", "reason": "no card"}}}) + "\n")
+        put(self.root, "e/card-late.log", json.dumps({"target": "serial", "suite": "one", "passed": 1, "failed": 0, "skipped": 0,
+                                                      "stories": {"s.1": {"ok": True}}}) + "\n")
+        n = note(self.root)
+        early = dict(run_of(), tier="C", id="C-early", date="2026-01-01", results=[{"file": "e/card-early.log", "reader": "run_stories"}])
+        late = dict(run_of(), tier="C", id="C-late", date="2026-01-03", results=[{"file": "e/card-late.log", "reader": "run_stories"}])
+        n["runs"] = [late, early]
+        save_note(self.root, n)
+        ledger = ob.build(self.root)
+        self.assertEqual(ledger["stories"]["s.1"]["tiers"]["C"], "pass")
+        self.assertEqual(ledger["stories"]["s.1"]["skipped_for"], {})
+        self.assertEqual(ledger["tiers"]["C"], dict(ob.TIERS["C"], stories={"pass": 1}, run="C-late"))
+        said = {r["id"]: r for r in ledger["runs"]}
+        self.assertEqual(said["C-early"]["skipped"], {"s.1": "no card"})
+        self.assertEqual(said["C-late"]["passed"], ["s.1"])
+        n["runs"] = [early]
+        save_note(self.root, n)
+        ledger = ob.build(self.root)
+        self.assertEqual(ledger["stories"]["s.1"]["tiers"]["C"], "skipped")
+        self.assertEqual(ledger["stories"]["s.1"]["skipped_for"], {"C": "no card"})
+
     def test_an_image_is_of_the_commit_its_record_names(self) -> None:
         put(self.root, "e/image.json", {"commit": "0123abcdffff", "crate": "specte-board", "image": {"bytes": 10, "crc32": "0x1", "sha256": "ab"}})
         n = note(self.root)
@@ -855,16 +878,25 @@ class TheRepository(unittest.TestCase):
         self.assertEqual(self.ledger["counts"]["port_map"]["rows"], len(self.ledger["port_map_rows"]))
 
     def test_no_run_vouches_for_a_story_its_record_does_not_judge(self) -> None:
+        latest: dict[str, dict] = {}
+        for run in self.ledger["runs"]:
+            if run["tier"] not in latest or run["date"] > latest[run["tier"]]["date"]:
+                latest[run["tier"]] = run
         for run in self.ledger["runs"]:
             judged = len(run["passed"]) + len(run["skipped"]) + len(run["failed"]) + len(run["missing"])
             self.assertEqual(judged, sum(1 for sid, r in self.ledger["stories"].items() if r["suite"] in run["suites"]), run["id"])
+            self.assertNotIn("outcome", run)
+            if run is not latest[run["tier"]]:
+                continue
             for k in run["passed"]:
                 self.assertEqual(self.ledger["stories"][k]["tiers"][run["tier"]], "pass", run["id"])
+                self.assertNotIn(run["tier"], self.ledger["stories"][k]["skipped_for"], run["id"])
             for k in run["skipped"]:
                 self.assertEqual(self.ledger["stories"][k]["tiers"][run["tier"]], "skipped", run["id"])
-            self.assertNotIn("outcome", run)
+                self.assertEqual(self.ledger["stories"][k]["skipped_for"].get(run["tier"]), run["skipped"][k], run["id"])
         for k in "BCD":
-            vouched = {s for r in self.ledger["runs"] if r["tier"] == k for s in r["passed"]}
+            vouched = set(latest[k]["passed"]) if k in latest else set()
+            self.assertEqual(self.ledger["tiers"][k]["run"], latest[k]["id"] if k in latest else "none recorded", k)
             self.assertEqual(self.ledger["tiers"][k]["stories"].get("pass", 0), len(vouched), k)
 
     def test_no_generated_file_names_the_checkout(self) -> None:
