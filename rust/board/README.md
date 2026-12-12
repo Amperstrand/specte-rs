@@ -86,6 +86,19 @@ python3 rust/board/tools/loopback_shard.py --loopback <the example built for the
     --spec 8eab8c3 --shards 4 --real --out build/shards
 ```
 
+The loopback answers a line whole: every screen of the answer and its acknowledgement are
+written before the next line is read, and its `!identity` says so (`"console": "sync"`). So
+`tools/run_stories.py --pacing events` judges a step on what the console said for it and
+waits for nothing, where the default waits 0.8 s a step for a screen that may still be
+coming. It is refused, with the exit code 2, on a device whose `!identity` does not say it
+(the firmware of the board does not). With four loopbacks and the real wallet the three
+suites took 127 s with `--pacing events` and 223 s without (2026-12-12): a step took 0.49 s
+instead of 0.97 s, the same 96 pass, 5 skipped and 0 fail, and the trace of every story the
+same bytes. What is left is the read of the console (`python/specter_harness/serial_board.py`:
+0.5 s a command, 0.3 s to close). `rust/board/tools/test_loopback_line.py` holds what the
+loopback says of its console against what it does
+(`docs/research/experiments/2026-12-12-events-pacing/`).
+
 The loopback takes a card: `--sd=<image>` attaches a raw FAT volume in a file to the device,
 behind the `Storage` seam of the model (`rust/model/src/storage.rs`), and `!status` answers
 `"sd": true` only then; without it there is no card, and a save shows the error the legacy
@@ -173,6 +186,13 @@ no way on the board reaches that code. In the image without the wallet, read fro
 symbols: 7,412 bytes of `bitcoin_hashes` (the checksum of the fountain), 4,176 of
 `specte-qr-encode`, 1,344 of `ur`, 1,120 of `minicbor`; the rest is the methods of the
 model and what they make.
+With the order of the digits on the PIN keypad drawn from the entropy of the chip (Refs
+#59), built from `d89c16f` on 2026-12-12: without the wallet 589,064, 80 and 9,808
+(1,508,088 left), with it 1,427,356, 84 and 10,400 (669,796 left). That is 672 and 1,032
+bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84 and
+10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
+nothing gives the model a source: the drawing from bytes is linked, and the order stays
+the clock's.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -221,13 +241,17 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself and,
+  with the `wallet` feature, for the order of the digits on a shuffled PIN keypad.
   What is entropy and what is refused is decided apart from the registers
   (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
-  registers (`firmware/src/entropy.rs`). It is brought up at boot and asked through the
-  wallet's `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives
-  a word of zeroes for the key, is refused and the device stays up to say so. A fill is
-  whole or not at all: one that stops leaves zeros, and the wallet refuses the key.
+  registers (`firmware/src/entropy.rs`). One generator is brought up at boot and shared
+  between the wallet's `Entropy` and the model's `RandomBytes`; a generator that gives no
+  word in 50 ms, reports an error, or gives a word of zeroes for the key, is refused and the
+  device stays up to say so. A fill is whole or not at all: one that stops leaves zeros, the
+  wallet refuses the key, and the keypad falls back to the boot clock (`Upclock`) so the
+  layout still changes without adding a refusal screen. Without the `wallet` feature the
+  firmware has no RNG source and the keypad uses the clock as before.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
@@ -246,7 +270,7 @@ thing it carries is the first screen. The rules are in the module docs of
 `specte_device::session`; in short:
 
 - A command is a JSON object on one line, the same commands the simulator takes
-  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`). A line can be
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`, `slide`). A line can be
   4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
   512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
@@ -285,7 +309,14 @@ thing it carries is the first screen. The rules are in the module docs of
   a push past an end of the page, even less than a row, is forgotten, so that the way back
   starts at once.
   Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
-  event; the slide itself has no line of the console.
+  event. A tool makes the slide with `{"cmd":"slide","rows":N}` (`Session::slide`): a finger
+  that is not on the panel, through the same pointer and slide. It answers the screen and an
+  acknowledgement that says `moved`, the rows the window went down the page, and is refused,
+  with the sequence unchanged, where nothing moves (`no page on this screen`, `a slide wants
+  rows: above zero, or below`, `the page is at that end`). The simulator's console takes the
+  same command, and a drag of the mouse on a page of its window goes the same way. The
+  journey `slide` of `tools/journey.py` reads a review longer than two screens to its last
+  line with it (`docs/research/experiments/2026-12-12-review-slide/`).
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`

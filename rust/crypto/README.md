@@ -227,12 +227,19 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - **What the review does not do yet.** The slide moves by whole rows, with no animation
   (unit 11). It was read from pixels on the host and not yet tried on the board's own
   panel: until it is, the firmware wallet is not for funds that matter. The simulator's
-  window and the loopback show the first screen of a page and have no way to scroll (their
-  tools speak `click`). The warning of the legacy on an index too far from the largest one
+  console and the loopback take the `slide` command (`Session::slide`): the journey `slide`
+  of `tools/journey.py` reads a review of 101 rows to its last line on the loopback
+  (`docs/research/experiments/2026-12-12-review-slide/`). No journey ran it on the
+  simulator yet, and no story uses it. The warning of the legacy on an index too far from the largest one
   a wallet used is not ported (the device keeps no count of the indices). `Confirm` is
   there at every position of a page, as in the legacy.
-- A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy
-  decodes it.
+- A PSBT in Legacy BC-UR (`UR:BYTES/<code>`, `UR:BYTES/<digest>/<code>`) is decoded as the
+  wallets app of the legacy decodes it over USB (`SIGN_BCUR`,
+  src/apps/wallets/manager.py:226-248), the digest skipped as the legacy skips it and never
+  checked; a code its decoder refuses is `Unknown error` (src/hosts/usb.py:173-178).
+- `sign UR:BYTES/<code>`, a code under the command word, is decoded and signed too, where
+  the legacy answers `Invalid PSBT magic!`: the word makes it a PSBT of the raw or the
+  base64 form (`parse_stream`, src/apps/wallets/manager.py:157-158, :209-216).
 - A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of
   its own; the legacy carries the text of embit's error there, or answers `Unknown error`.
   A descriptor the wallet crate cannot parse is refused with `Can't parse descriptor`

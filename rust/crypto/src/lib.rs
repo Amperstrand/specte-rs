@@ -49,6 +49,11 @@ use zeroize::Zeroizing;
 /// The network a wallet is on, as the wallet crate names them.
 pub use specte_wallet::network::Network;
 
+/// The PSBT a request of the host carries, as the legacy reads the request before it looks
+/// at the PSBT: the forms it takes, and the lines it answers when it reads none. What
+/// [`Crypto::review`] reads first.
+pub use sign::psbt_bytes;
+
 /// The line of a refusal, as the legacy's USB host answers an exception of the device
 /// (`error: %s` with what the exception says).
 pub fn refused(what: impl AsRef<str>) -> String {

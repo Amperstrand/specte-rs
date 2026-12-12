@@ -1,0 +1,1436 @@
+{
+  "not_written": [
+    {
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "then": {
+        "message": "bytes value out of range",
+        "class": "ValueError"
+      },
+      "name": "an entropy of 256 bytes, encrypted",
+      "encrypt": true
+    },
+    {
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "then": {
+        "message": "bytes value out of range",
+        "class": "ValueError"
+      },
+      "name": "an entropy of 256 bytes, in the plain form",
+      "encrypt": false
+    },
+    {
+      "object": [
+        {
+          "k": "656e63",
+          "v": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "then": {
+        "message": "bytes value out of range",
+        "class": "ValueError"
+      },
+      "name": "an enc key of 300 bytes, encrypted",
+      "encrypt": true
+    },
+    {
+      "object": [
+        {
+          "k": "656e63",
+          "v": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "then": {
+        "message": "bytes value out of range",
+        "class": "ValueError"
+      },
+      "name": "an enc key of 300 bytes, in the plain form",
+      "encrypt": false
+    }
+  ],
+  "iv": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+  "records": [
+    {
+      "name": "the entropy of twelve words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "the entropy of twelve words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafb95cb7191b217a9c7cf2ac9e8b5ba5c090a2dc0addf569bda7bf3290139e5e65b1dd423ac1a38eabbded18bf05f292bca86d4c3eef9edb9c3ad1b3944a759614",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "the entropy of twenty-four words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf5260327dc2d5f133a0bdaa6bb89c5d7757afb932a3ecc533bacd847d43b3b5df5287b671f4213dc850c99768eb76c73eb8b2e49c5a3b3cd22037b41388aeb1943a3deabcb6d84405754dd2b16151d7b1",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "the entropy of twenty-four words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafe962d6df289547ef1250b6d6fd23bcc86933efe2d11ad29ca65542c6808df6d8ed87fd5f0902482f63db4e49aa964774cef06bb8e9c08885e6f3693498ba902051b0e5a141b147bb3badf6749097a180",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "the entropy of fifteen words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "101112131415161718191a1b1c1d1e1f20212223"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "101112131415161718191a1b1c1d1e1f20212223"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf73bde62af7dd987786c85d90370ecedf44775c2ffe42d76caca05fc26c81ef75fe9eca06a53d0b2e1a52b62a8e9db14925061ec3c4739a8a44962ee860858c2c",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "the entropy of fifteen words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "101112131415161718191a1b1c1d1e1f20212223"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "101112131415161718191a1b1c1d1e1f20212223"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf91805e472c61f7523aeed2c7cd1a01f7e34019e93e2be295cdd50e765f0061f4476fee323ec03ddf1e99e983b6071d04adf69389ee43334c7d17e57ccf43312f",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "101112131415161718191a1b1c1d1e1f20212223"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "the entropy of eighteen words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "2425262728292a2b2c2d2e2f303132333435363738393a3b"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "2425262728292a2b2c2d2e2f303132333435363738393a3b"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf82228cc05c85cc4eff702e5179ac835715b58f294cc7de4b15ff1893cc74f4b5d70825f0a361a877278a92b933b0086bd3c99c7ebe6c76ad6331e75346bd9c9e",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "the entropy of eighteen words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "2425262728292a2b2c2d2e2f303132333435363738393a3b"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "2425262728292a2b2c2d2e2f303132333435363738393a3b"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf8b3ace8588ae83e83861e3c7167d28093a406d2affbeaef2b3bd4c512054dab3e197709eb858f9eedc55fb7dff25756025433a8ad532d2b74335efc07a45702e",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "2425262728292a2b2c2d2e2f303132333435363738393a3b"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "the entropy of twenty-one words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf71d285fc0058c1543df253547f14227c1f85703d300c774a20bd845108d02338e102e5d7f9b7d28761a27635f2285359dafe44d3c0fdb12f4c1bdd3efa45a699",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "the entropy of twenty-one words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafd5335bfaae36c712cf39e206203e8a5a95041bb88d4ef73750c88eba9a0232b7bddb99e3a01124137aeafd0763e2cd3e057e35a387fdceabee452b4b0657e3b9",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "an enc key alone, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e63",
+          "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf93c71b591471400d81c9751487ce2344e71dd7714da6b783fc331431e99eda4843d0fe94edd275c5049010767912f0db3e68b859b722334eb56d78941ef4621d3580afcb27d7aba038f49fad16046021",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "an enc key alone, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e63",
+          "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafd96f12063bc96d549b1cdeb69b16676a5bfd14857b51ced23de96b2498ba9dbb9b70312fb9375fc289a338c06bf3428b809664004687afdb0b4dd03e1942bc88bb42dd429d5df136f63aafa94153d77a",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "an enc key and the entropy of twelve words, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000"
+        },
+        {
+          "k": "656e63",
+          "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            },
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          true
+        ]
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf93c71b591471400d81c9751487ce2344e71dd7714da6b783fc331431e99eda489de7060c19224fce21b8857b624347e5142fbb9f7da4597264fbc6f66d8032de66fe37eb3ca7d4f353a6880a28e62a48a421cb5105afb626db2d38c97134df9d",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "an enc key and the entropy of twelve words, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [
+        {
+          "k": "656e74726f7079",
+          "v": "00000000000000000000000000000000"
+        },
+        {
+          "k": "656e63",
+          "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+        }
+      ],
+      "parsed": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            },
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          false
+        ]
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafd96f12063bc96d549b1cdeb69b16676a5bfd14857b51ced23de96b2498ba9dbb9984e8d343aaf5a4cabd280fde000fc162b6644ce141ca0f4a3420874fc347331535bf4cf89f543275e18a98a08a43cb024cae19107fd700dfa6d2c1f31c2ce8",
+      "other_device": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            },
+            {
+              "k": "656e63",
+              "v": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+            }
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "nothing, encrypted",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": true,
+      "object": [],
+      "parsed": {
+        "ok": [
+          [],
+          true
+        ]
+      },
+      "data": "097364697900edefd2ea748d2a330785089f6c5e854cfc41b7cbab1c4893b05652db75b3ce813a4551cc",
+      "other_device": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      }
+    },
+    {
+      "name": "nothing, in the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encrypt": false,
+      "object": [],
+      "parsed": {
+        "ok": [
+          [],
+          false
+        ]
+      },
+      "data": "0973646979000000000078feb9424da37f571a11b667b09eb19a1f750fea2480036c19b60def05ee383f",
+      "other_device": {
+        "ok": [
+          [],
+          false
+        ]
+      }
+    }
+  ],
+  "pubkeys_refused": [
+    {
+      "name": "65 bytes that are not a point",
+      "then": {
+        "message": "Uncompressed pubkey should start with 0x04",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "64 bytes",
+      "then": {
+        "message": "Serialized pubkey should be 33 or 65 bytes long",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "a private key that is not one",
+      "then": {
+        "message": "Invalid private key",
+        "class": "ValueError"
+      }
+    }
+  ],
+  "fingerprints": [
+    {
+      "sec": "045a5b5731d0481b55d5d582079273064d970e1b2a8cf208dca5a1e71d77b390c386ca43be8bc463ba455a379ca5c366e153890b644992a56b7ae02b60f3150885",
+      "held_is_x_then_y_little_endian": true,
+      "name": "the card of the transcript of 2026-12-10 (a J3R180)",
+      "held": "c390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86",
+      "hexid": "016149f8",
+      "x_then_y_little_endian": "c390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86",
+      "hexid_of_the_65_bytes": "bca4e01f"
+    },
+    {
+      "sec": "0484bf7562262bbd6940085748f3be6afa52ae317155181ece31b66351ccffa4b08cc43d63b2859d469fee15f31c9edb5324266e6fd0407e87382d60fc4511acd8",
+      "held_is_x_then_y_little_endian": true,
+      "name": "a key of 1..32",
+      "held": "b0a4ffcc5163b631ce1e18557131ae52fa6abef34857084069bd2b266275bf84d8ac1145fc602d38877e40d06f6e262453db9e1cf315ee9f469d85b2633dc48c",
+      "hexid": "50966f1c",
+      "x_then_y_little_endian": "b0a4ffcc5163b631ce1e18557131ae52fa6abef34857084069bd2b266275bf84d8ac1145fc602d38877e40d06f6e262453db9e1cf315ee9f469d85b2633dc48c",
+      "hexid_of_the_65_bytes": "96efdd29"
+    },
+    {
+      "sec": "041a7a569e91dbf60581509c7fc946d1003b60c7dee85299538db6353538d59574b4e89d60c7d584d084632d296f125f165b4df8e061a49daeba51d36133d03e1a",
+      "held_is_x_then_y_little_endian": true,
+      "name": "a key of 0x0f, 32 times",
+      "held": "7495d5383535b68d539952e8dec7603b00d146c97f9c508105f6db919e567a1a1a3ed03361d351baae9da461e0f84d5b165f126f292d6384d084d5c7609de8b4",
+      "hexid": "95bf6335",
+      "x_then_y_little_endian": "7495d5383535b68d539952e8dec7603b00d146c97f9c508105f6db919e567a1a1a3ed03361d351baae9da461e0f84d5b165f126f292d6384d084d5c7609de8b4",
+      "hexid_of_the_65_bytes": "31ee17e3"
+    }
+  ],
+  "phrase_refused": [
+    {
+      "name": "two words",
+      "words": "abandon abandon",
+      "then": {
+        "message": "Invalid recovery phrase",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "a word that is not in the list",
+      "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon zzzz",
+      "then": {
+        "message": "Word 'zzzz' is not in the dictionary",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "twelve words, a checksum that does not match",
+      "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon",
+      "then": {
+        "message": "Checksum verification failed",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "thirteen words",
+      "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "then": {
+        "message": "Invalid recovery phrase",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "nothing",
+      "words": "",
+      "then": {
+        "message": "Invalid recovery phrase",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "two words between two of the words",
+      "words": "abandon  abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "then": {
+        "message": "Invalid recovery phrase",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "a word with a capital letter",
+      "words": "Abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "then": {
+        "message": "Word 'Abandon' is not in the dictionary",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "words with ends of line",
+      "words": " abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon  about\n",
+      "then": {
+        "message": "Invalid recovery phrase",
+        "class": "ValueError"
+      }
+    }
+  ],
+  "refused": [
+    {
+      "then": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      },
+      "data": "",
+      "name": "nothing on the card",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      },
+      "data": "0973646979",
+      "name": "five bytes",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      },
+      "data": "087364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "a length that is not nine",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      },
+      "data": "097364697900ffffffffa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "four bytes that are not the id of the device",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafb95cb7191b217a9c7cf2ac9e8b5ba5c090a2dc0addf569bda7bf3290139e5e65b1dd423ac1a38eabbded18bf05f292bca86d4c3eef9edb9c3ad1b3944a759614",
+      "name": "the id of the device over the body of the plain form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "data": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "four zero bytes over the body of the encrypted form",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4ea",
+      "name": "the MAC flipped",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "data": "097364697900edefd2eaa0a1a3a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "a byte of the IV flipped",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "then": {
+        "message": "Looks like stored data is created on a different device.",
+        "class": "KeyStoreError"
+      },
+      "data": "097364697900477dc92da0a1a2a3a4a5a6a7a8a9aaabacadaeaf558d8874b7b95e19299dd8e54a3f4195fc93bae25ce02d060a524c29fa4119c6f16acda7d2c46cf081882d2e55f817980ab8f7213c434b17887541bbf462c4ab",
+      "name": "the same records, written by another device",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+  ],
+  "tagged_hash": [
+    ["scenc", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78"],
+    ["scid", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "edefd2eaf844153c9fb98c8ecd82c99beec21d029f103348cb8d9ddbc1ace4c7"],
+    ["aes", "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78", "9f8d312bb375a4a0116bac5cd882eb2b004a333b28b0863c768ae7fc47c84ed5"],
+    ["hmac", "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78", "df573a72d4ad28bf8c7c8b03b3781de675749c6a8a3d0442715fb691bd8318fd"],
+    ["smartcard/pubkey", "", "4e7e5ed73e0c980696d9317ccfeeca8fdea6cbe798f984cbf1a7b062874ad8c4"],
+    ["", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "afba1a05500731a9386e5f7946dcd4f7d0e054177846e79f46e05cea35cc8144"],
+    ["userkey", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1fc390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86", "f97879903130011d7f1c59aea872585fa68fa6f97976df05dd7d141b1c1d9ad6"]
+  ],
+  "$comment": "What the legacy Specter-DIY (fa39eb7) puts on its smartcard, computed by its own code on its own simulator: legacy_card_data.py, run with bin/micropython_unix -X heapsize=64M. The tests of rust/smartcard read this file and answer the same bytes. Never edit it by hand: run the script again.",
+  "mnemonics": [
+    {
+      "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "entropy": "00000000000000000000000000000000"
+    },
+    {
+      "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "entropy": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "words": "abandon amount liar amount expire adjust cage candy arch gather drum buyer",
+      "entropy": "000102030405060708090a0b0c0d0e0f"
+    },
+    {
+      "words": "abandon amount liar amount expire adjust cage candy arch gather drum bullet absurd math exhibit",
+      "entropy": "000102030405060708090a0b0c0d0e0f10111213"
+    },
+    {
+      "words": "abandon amount liar amount expire adjust cage candy arch gather drum bullet absurd math era live bid rib",
+      "entropy": "000102030405060708090a0b0c0d0e0f1011121314151617"
+    },
+    {
+      "words": "abandon amount liar amount expire adjust cage candy arch gather drum bullet absurd math era live bid rhythm alien crouch saddle",
+      "entropy": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b"
+    },
+    {
+      "words": "abandon amount liar amount expire adjust cage candy arch gather drum bullet absurd math era live bid rhythm alien crouch range attend journey unaware",
+      "entropy": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+  ],
+  "pubkey_layouts": [
+    {
+      "name": "the card of the transcript of 2026-12-10 (a J3R180)",
+      "x_then_y_little_endian": "c390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86",
+      "unix": "c390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86",
+      "board": "c390b3771de7a1a5dc08f28c2a1b0e974d0673920782d5d5551b48d031575b5a850815f3602be07a6ba59249640b8953e166c3a59c375a45ba63c48bbe43ca86",
+      "same": true
+    },
+    {
+      "name": "a key of 1..32",
+      "x_then_y_little_endian": "b0a4ffcc5163b631ce1e18557131ae52fa6abef34857084069bd2b266275bf84d8ac1145fc602d38877e40d06f6e262453db9e1cf315ee9f469d85b2633dc48c",
+      "unix": "b0a4ffcc5163b631ce1e18557131ae52fa6abef34857084069bd2b266275bf84d8ac1145fc602d38877e40d06f6e262453db9e1cf315ee9f469d85b2633dc48c",
+      "board": "b0a4ffcc5163b631ce1e18557131ae52fa6abef34857084069bd2b266275bf84d8ac1145fc602d38877e40d06f6e262453db9e1cf315ee9f469d85b2633dc48c",
+      "same": true
+    },
+    {
+      "name": "a key of 0x0f, 32 times",
+      "x_then_y_little_endian": "7495d5383535b68d539952e8dec7603b00d146c97f9c508105f6db919e567a1a1a3ed03361d351baae9da461e0f84d5b165f126f292d6384d084d5c7609de8b4",
+      "unix": "7495d5383535b68d539952e8dec7603b00d146c97f9c508105f6db919e567a1a1a3ed03361d351baae9da461e0f84d5b165f126f292d6384d084d5c7609de8b4",
+      "board": "7495d5383535b68d539952e8dec7603b00d146c97f9c508105f6db919e567a1a1a3ed03361d351baae9da461e0f84d5b165f126f292d6384d084d5c7609de8b4",
+      "same": true
+    }
+  ],
+  "compact_lengths": [
+    [0, "00"],
+    [1, "01"],
+    [9, "09"],
+    [252, "fc"],
+    [253, "fdfd00"],
+    [254, "fdfe00"],
+    [65535, "fdffff"],
+    [65536, "fe00000100"],
+    [65541, "fe05000100"],
+    [4294967296, "ff0000000001000000"],
+    [4294967301, "ff0500000001000000"],
+    [1099511627776, "ff0000000000010000"],
+    [18446744073709551615, "ffffffffffffffffff"]
+  ],
+  "decrypt": [
+    {
+      "then": {
+        "ok": "000102030405060708090a0b0c0d0e0f"
+      },
+      "ciphertext": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafacc0871ad671cfd1e0039038f8e5182c6d418d044d7fe2738387ea4b41ce84e2",
+      "name": "what encrypt makes of sixteen bytes",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "ok": ""
+      },
+      "ciphertext": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf4e7fa05d38b4b511a03080ef09bee333",
+      "name": "what encrypt makes of nothing",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "ok": ""
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0f",
+      "name": "an IV alone",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "blksize % 16",
+        "class": "ValueError"
+      },
+      "ciphertext": "00000000000000000000000000000000000000000000000000000000000000",
+      "name": "a ciphertext of 15 bytes",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "blksize % 16",
+        "class": "ValueError"
+      },
+      "ciphertext": "000000000000000000000000000000000000000000000000000000000000000000",
+      "name": "a ciphertext of 17 bytes",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "IV",
+        "class": "ValueError"
+      },
+      "ciphertext": "0102",
+      "name": "two bytes",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "IV",
+        "class": "ValueError"
+      },
+      "ciphertext": "",
+      "name": "nothing",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "IV",
+        "class": "ValueError"
+      },
+      "ciphertext": "000000000000000000000000000000",
+      "name": "fifteen bytes",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "message": "blksize % 16",
+        "class": "ValueError"
+      },
+      "ciphertext": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "name": "an IV and a byte too many",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "then": {
+        "ok": ""
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0f",
+      "name": "a key that is not one",
+      "key": "00000000000000000000000000000000"
+    },
+    {
+      "then": {
+        "ok": ""
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0f483c6e93e3dfb06d407718151fead3e3",
+      "name": "a block that decrypts to zeros",
+      "key": "b4ff6d1de6a947f72e95ee7e127fdd9c732f58b54c399f70a0603d0d8bf8af0b"
+    },
+    {
+      "then": {
+        "message": "Invalid padding",
+        "class": "Exception"
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0f215d2ccebbe07ed736bd4df726c111cf",
+      "name": "a block without the 0x80",
+      "key": "b4ff6d1de6a947f72e95ee7e127fdd9c732f58b54c399f70a0603d0d8bf8af0b"
+    },
+    {
+      "then": {
+        "message": "Invalid padding",
+        "class": "Exception"
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0ffeab4392f60fe7b6c94434f580a2cad9",
+      "name": "a byte after the 0x80",
+      "key": "b4ff6d1de6a947f72e95ee7e127fdd9c732f58b54c399f70a0603d0d8bf8af0b"
+    },
+    {
+      "then": {
+        "ok": "616200"
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0fab016bab35a3caf9ba5ba99eee58a9f2",
+      "name": "zeros before the 0x80",
+      "key": "b4ff6d1de6a947f72e95ee7e127fdd9c732f58b54c399f70a0603d0d8bf8af0b"
+    },
+    {
+      "then": {
+        "ok": "618062"
+      },
+      "ciphertext": "000102030405060708090a0b0c0d0e0fa82f244cb7af13dc0de5539c683147cd",
+      "name": "0x80 in the data",
+      "key": "b4ff6d1de6a947f72e95ee7e127fdd9c732f58b54c399f70a0603d0d8bf8af0b"
+    }
+  ],
+  "odd_records": [
+    {
+      "then": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "00000000000000000000000000000000"
+            }
+          ],
+          true
+        ]
+      },
+      "plaintext": "7f0464656164021000000000000000000000000000000000",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf85252827fab3a12961647f4560c899e33c6af7af0e1de5c8e0f2fde3d8106eb74e5cfc3221f68f237ce6d61af7ea06b7c16e985eb922596c91ff9efe7049433d",
+      "words": {
+        "ok": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+      },
+      "name": "a record of a tag the legacy does not know, then the entropy"
+    },
+    {
+      "then": {
+        "ok": [
+          [],
+          true
+        ]
+      },
+      "plaintext": "03026162",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf668022bd3898fd9501884c2d48f4593decf1e31e82d80ebcdb5704908766793fde35caac5d87cc90d1eed73c4f14185f",
+      "words": null,
+      "name": "a record of a tag the legacy does not know, alone"
+    },
+    {
+      "then": {
+        "message": "",
+        "class": "AssertionError"
+      },
+      "plaintext": "0210000000000000000000000000000000",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35ed94a3d7176c3a7c9f2a331b6f5d234dd766aba456198ba581c04be0baa8728cce31289d8bc747503c072f71bc9cf50b8",
+      "words": null,
+      "name": "a cut record"
+    },
+    {
+      "then": {
+        "message": "bytes index out of range",
+        "class": "IndexError"
+      },
+      "plaintext": "02",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafc08a27a3aae46c60fb987c498648f8af0f4e71bb948e0ecdab8ad895ed1b55b8b285cfea078505cb9dc794819debfc52",
+      "words": null,
+      "name": "a tag without its length"
+    },
+    {
+      "then": {
+        "message": "",
+        "class": "AssertionError"
+      },
+      "plaintext": "02ff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf5ae5dc7413b8deb7363214cd3efdff117fe4d173e310457d71f700300c2cc05cc5ce0418d4276a6e3ef00914f97f80c585663a396b34dd5d316e31e4e8ea1d7bf35c62591372b73cf4e55ee83bbdada168f2f038972589c3b7eaee3b9686a6483e8f8e686a09d85f3e68656a5b41c6df19645ac9b677437e1c5781a49e5c67006f24d5084b180b85ac5d805dfece00e8bc8f7a33f13f907daac174636f3516708dacdc0cab39b10bf04c2b0e51d486c69f9a98a308afe5651f6137c3f0692c65195c77ce2d21e34f11d0c73528f8115bb68266db96ce4eff478fdf6e91a7ddc518969f99a67076a0c9cf0c0be10d5565",
+      "words": null,
+      "name": "a length of 255 and 200 bytes"
+    },
+    {
+      "then": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": ""
+            }
+          ],
+          true
+        ]
+      },
+      "plaintext": "0200",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf5209c42d044115942d8d689324001f61b0cdf6eff45e3af7ab09285d0f9cf88db5a5598e8f9525f3ecf791ef012f028b",
+      "words": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      },
+      "name": "an entropy of no byte"
+    },
+    {
+      "then": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          true
+        ]
+      },
+      "plaintext": "02100000000000000000000000000000000002200000000000000000000000000000000000000000000000000000000000000000",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e0b7847e3647b37cd48c7a50382bb2774dff77ec38d6db3447dcdf8a2138e22ed3fd9a4d9330f521cae5e9717963cc38ea55d6bc4b412387973aa304a4dc4fd474fcb2f0119d12818b07746b01dd7113c",
+      "words": {
+        "ok": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art"
+      },
+      "name": "the entropy twice: the last one counts"
+    },
+    {
+      "then": {
+        "message": "bytes index out of range",
+        "class": "IndexError"
+      },
+      "plaintext": "02100000000000000000000000000000000005",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e171064f31c8626ad8c1ff57c32c8381b588dee860cdcb5b45b8db84df824c8aa52895eff12a7016ad9821ab0334274db",
+      "words": null,
+      "name": "the entropy, then a stray byte"
+    },
+    {
+      "then": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "0000000000000000000000000000000000"
+            }
+          ],
+          true
+        ]
+      },
+      "plaintext": "02110000000000000000000000000000000000",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf5e71c42cfe57154611a78398638528814a5d3a182450b944a22c46a779ec9d7b9d79b161cfadab32025c5bcccd572c51e73e8835c7122e752fb02c5bd99d50e8",
+      "words": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      },
+      "name": "an entropy of 17 bytes"
+    },
+    {
+      "then": {
+        "ok": [
+          [
+            {
+              "k": "656e74726f7079",
+              "v": "80808080808080808080808080808080"
+            }
+          ],
+          true
+        ]
+      },
+      "plaintext": "021080808080808080808080808080808080",
+      "data": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf751ce57ddf813d87bd6d6386e16033c68e302b2c1c7f9e0882d1fe30150c479286fec88ad2daae5dbffd55a39d4e82bdbfa950867bfa4e66ed2385ea991387a2",
+      "words": {
+        "ok": "letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+      },
+      "name": "an entropy of 0x80 bytes"
+    }
+  ],
+  "counts": [
+    ["fingerprints", 3],
+    ["odd_records", 10],
+    ["refused", 9],
+    ["pubkeys_refused", 3],
+    ["compact_lengths", 13],
+    ["phrase_refused", 8],
+    ["tagged_hash", 7],
+    ["records", 16],
+    ["mnemonics", 7],
+    ["not_written", 4],
+    ["from_bytes_refused", 7],
+    ["decrypt", 15],
+    ["aead", 28]
+  ],
+  "from_bytes_refused": [
+    {
+      "name": "0 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "1 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "12 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "17 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "33 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "36 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    },
+    {
+      "name": "64 bytes",
+      "then": {
+        "message": "Byte array should be multiple of 4 long (16, 20, ..., 32)",
+        "class": "ValueError"
+      }
+    }
+  ],
+  "aead": [
+    {
+      "name": "the device's key, its magic and id, the entropy of twelve words",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "021000000000000000000000000000000000",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "021000000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb"
+    },
+    {
+      "name": "the device's key, its magic and id, the entropy of twenty-four words",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "02200000000000000000000000000000000000000000000000000000000000000000",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "02200000000000000000000000000000000000000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf5260327dc2d5f133a0bdaa6bb89c5d7757afb932a3ecc533bacd847d43b3b5df5287b671f4213dc850c99768eb76c73eb8b2e49c5a3b3cd22037b41388aeb1943a3deabcb6d84405754dd2b16151d7b1"
+    },
+    {
+      "name": "the device's key, its magic and id, an enc key and the entropy of twelve words",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "0120808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f021000000000000000000000000000000000",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "0120808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f021000000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf93c71b591471400d81c9751487ce2344e71dd7714da6b783fc331431e99eda489de7060c19224fce21b8857b624347e5142fbb9f7da4597264fbc6f66d8032de66fe37eb3ca7d4f353a6880a28e62a48a421cb5105afb626db2d38c97134df9d"
+    },
+    {
+      "name": "the device's key, its magic and id, nothing",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2ea748d2a330785089f6c5e854cfc41b7cbab1c4893b05652db75b3ce813a4551cc"
+    },
+    {
+      "name": "the device's key, its magic and id, one byte",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "00",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "00",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf46399ddac624a801c97c212666b67fde10fd32d5d5fdf974b6be8870aa2036fbb3b436bbcec5431938a4f1896da070e1"
+    },
+    {
+      "name": "the device's key, its magic and id, fifteen bytes: the 0x80 fills the block",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "000000000000000000000000000000",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf7505135133c90e75b172b976dbcbb21ce5824f6fc886489d23c29f1834cbd2d306855f0bd42313e0b00a81314d79439b"
+    },
+    {
+      "name": "the device's key, its magic and id, sixteen bytes: the 0x80 opens a block of its own",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "00000000000000000000000000000000",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "00000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafdf1351be10054fd1ad62e65c1efb3ff154542fa28593b451668bb05d68fa77ae7423c4748df2ed5c249357be439c05659054de03e4eed74a536827849ecd9980"
+    },
+    {
+      "name": "the device's key, its magic and id, a record of a 255-byte value",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "02ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "02ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafba9c7736f8640a725464d79df16443023b77c8ab1f264c9a52844f577b9c6b927a19f53fae125f3f67a4d67a02a771ad094c719345dbe626d324fb6d5f1e8b13283817800bede2ae9ca0770f8666d85cd4caea419d70a051559db836d9d62dd8fe6309525328ea8be919092b382e1941110630a8b8afc8af7587710eb84c14365dbabce6f94d7ce0d476765056056097ababee6adecaeef28ffec888ee295c13f3aa804b9e2297d183db6c1a2e646a1121ed69928aa0fd2da58d2ae71831aee9cd8316d437b0764c01e7741c5fcb68a92dab11dfd8e4ce0dcf297f1784b0a9cd7492f1087ad2af3fea78e6af182a30a887683e1503949d1105676dd899bbb91633f689877faa1aaf8127f1b3a263d161b3d0f03ae8f47d5bf9bfc8410512cb0ade4d7a5450a230458e75f9aa36d630f8"
+    },
+    {
+      "name": "the device's key, its magic and id, 0x80 inside the plaintext",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "02058080008001",
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "plaintext": "02058080008001",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeaf45acc62d2dc098cc793f335b28b2e8e4fa57fc4ac7a593c1016f4749ecaf702042d8afbfa0238209dd7dd5899b8dfdd7"
+    },
+    {
+      "name": "the key of the plain form, the magic and four zero bytes",
+      "adata_back": "736469790000000000",
+      "plaintext_back": "021000000000000000000000000000000000",
+      "key": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "plaintext": "021000000000000000000000000000000000",
+      "adata": "736469790000000000",
+      "ciphertext": "09736469790000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeafb95cb7191b217a9c7cf2ac9e8b5ba5c090a2dc0addf569bda7bf3290139e5e65b1dd423ac1a38eabbded18bf05f292bca86d4c3eef9edb9c3ad1b3944a759614"
+    },
+    {
+      "name": "another key, no associated data",
+      "adata_back": "",
+      "plaintext_back": "021000000000000000000000000000000000",
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "plaintext": "021000000000000000000000000000000000",
+      "adata": "",
+      "ciphertext": "00a0a1a2a3a4a5a6a7a8a9aaabacadaeaf11fcf05f745ec77d0d877010b19fba79d3bbf9b64a106089e65180a0eb5320f59934e0ff7612822a4a473c3bfe94ac797d835f1c9d3d1807e3cebc253dc47d4a"
+    },
+    {
+      "name": "another key, 300 bytes of associated data",
+      "adata_back": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "plaintext_back": "021000000000000000000000000000000000",
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "plaintext": "021000000000000000000000000000000000",
+      "adata": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "ciphertext": "fd2c01000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf11fcf05f745ec77d0d877010b19fba79d3bbf9b64a106089e65180a0eb5320f58785eb89e6055aa68dcc1499138447932f07e381ef518d721a8058f9f43a4fa9"
+    },
+    {
+      "name": "a fourth key, the magic and the id of the device",
+      "adata_back": "7364697900edefd2ea",
+      "plaintext_back": "0120808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f021000000000000000000000000000000000",
+      "key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "plaintext": "0120808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f021000000000000000000000000000000000",
+      "adata": "7364697900edefd2ea",
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafb874f6fe0223165646893c0681d8d366601970becdfc8ce5c77f9b62c098fc152d209515a2a50229a1cc199a5ee5f7adea522b75212fc920e4d89bd010bc9487a89f5fdc5202b99705d32ccbb217773d6a812dd9d9e518a8e01d207b21287522"
+    },
+    {
+      "refused": true,
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4ea",
+      "name": "the last byte of the MAC flipped"
+    },
+    {
+      "refused": true,
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "ciphertext": "087364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "the first byte of the data flipped"
+    },
+    {
+      "refused": true,
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b25e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4eb",
+      "name": "a byte of the ciphertext flipped"
+    },
+    {
+      "refused": true,
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "ciphertext": "097364697900edefd2eaa0a1a2a3a4a5a6a7a8a9aaabacadaeafcd607817b32e3c8f9ab14b780639b35e5c41fe209ed92c713df3221ab2296f6463fe05970ea316f6ad7e71871c5f6accd42f62ddea44b7235cd6efd0a75eb4",
+      "name": "a MAC of 31 bytes"
+    },
+    {
+      "refused": true,
+      "key": "362320fc98ae368f45fb7afc627f7ad76100f3c17593c0e2010cb98230984f78",
+      "then": {
+        "message": "Invalid HMAC",
+        "class": "Exception"
+      },
+      "ciphertext": "",
+      "name": "nothing"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "message": "Invalid length",
+        "class": "Exception"
+      },
+      "ciphertext": "1061626364fa32ca607f924df1fcd8da98b719cdbbe4da52be73a4bad18f2a9a21a6f5b2be",
+      "name": "a length that says more than there is"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "message": "Can't read one byte from the stream",
+        "class": "RuntimeError"
+      },
+      "ciphertext": "301e9bafe987658b2e2a9c86085d5bebfeccc0c1588ff0e130aafe53e4a8a75c",
+      "name": "no data at all, a MAC over nothing"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "ok": ["", ""]
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0f0efa8ef78fb156a7f2a539484f3890ea27dacbbd98fd1d6c17a22e15e60342bf",
+      "name": "no associated data, an IV alone"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "message": "blksize % 16",
+        "class": "ValueError"
+      },
+      "ciphertext": "0000000000000000000000000000000000000cbbb41d20c60ef2799bd5a003a473c2c8672c03306452e64b53cbb10155dbdc",
+      "name": "no associated data, a ciphertext not a multiple of 16"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "ok": ["", ""]
+      },
+      "ciphertext": "007e7061b1c48293732c56aef23f082cac5ef217188e0511fc50d2cf199a1a60d4",
+      "name": "no associated data, nothing encrypted"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "ok": ["", ""]
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0f483c6e93e3dfb06d407718151fead3e34ec60dc3f9eda3e5e123d8bcd52cccb80ded5dc719bcda5e66ee75311052056a",
+      "name": "a block that decrypts to zeros"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "message": "Invalid padding",
+        "class": "Exception"
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0f215d2ccebbe07ed736bd4df726c111cfe4a4e00a4dec48088e81d63e025b8ff2230352fa50a779e8bb729ff584fc2d63",
+      "name": "a block without the 0x80"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "message": "Invalid padding",
+        "class": "Exception"
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0ffeab4392f60fe7b6c94434f580a2cad947bf2761fcd2bd5fa162b4f4d333d22bd2a3b78e3b172025c51475dab0888cd7",
+      "name": "a byte after the 0x80"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "ok": ["", "616200"]
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0fab016bab35a3caf9ba5ba99eee58a9f22b78a659ceaff558767c42f54b846465b7686d66975152dd007a7f57ef82f386",
+      "name": "zeros before the 0x80"
+    },
+    {
+      "refused": true,
+      "key": "1111111111111111111111111111111111111111111111111111111111111111",
+      "then": {
+        "ok": ["", "618062"]
+      },
+      "ciphertext": "00000102030405060708090a0b0c0d0e0fa82f244cb7af13dc0de5539c683147cd064ba5da6a25e260ab3af3011845031ce7d76d887ecfba0fe604775cbb023056",
+      "name": "0x80 in the data"
+    }
+  ]
+}

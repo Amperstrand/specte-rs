@@ -15,7 +15,8 @@
 //! takes one from the words the `mnemonic` command sends, makes one from the entropy of the
 //! host, and signs what the host asks once the confirmation is tapped. `quit` and
 //! `!reset` end the process where the firmware would start the chip over. What it cannot
-//! do is feel a finger: there are no taps here.
+//! do is feel a finger: there are no taps here. A slide is made for a tool by the `slide`
+//! command (`Session::slide`), through the pointer and the slide of the board.
 //!
 //! `!fb` dumps a framebuffer too, the one the renderer would put on a panel for the screen
 //! shown: the format goes through `decode_frame` and `frame_to_image` of the harness and comes
@@ -27,7 +28,11 @@
 //! `!status` answers `"sd": false`, and a save shows the error the legacy shows for a
 //! missing card. A file that is not a volume is a card that cannot be used: every save
 //! fails with the error of the legacy. `!identity` says which of the two stands behind
-//! the seam in `"storage"`.
+//! the seam in `"storage"`, and says of the console that it is synchronous
+//! (`"console": "sync"`): a line is answered whole, every screen it shows and its
+//! acknowledgement, before the next line is read, so nothing it says for a command comes
+//! after the acknowledgement of it. `tools/run_stories.py --pacing events` reads the
+//! screens of a step from that answer and waits for none.
 //!
 //! `--sd-fail=<n>` is for the tests alone, with `--sd=<image>`: the card fails from the
 //! `n`-th block it is asked to write, and for every one after it, like a card that gives
@@ -129,6 +134,7 @@ impl Board for Panel {
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
+            "console": "sync",
         })
     }
 

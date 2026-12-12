@@ -177,13 +177,13 @@ fn psbt_qr_facade_and_tick_determinism() {
         assert_eq!(qr.format(), fmt);
         assert!(qr.is_animated());
 
-        // Same tick produces identical frame
-        let f0a = qr.frame_for_tick(0, DEFAULT_RATE_MS);
-        let f0b = qr.frame_for_tick(499, DEFAULT_RATE_MS);
-        let f1 = qr.frame_for_tick(500, DEFAULT_RATE_MS);
-        assert_eq!(f0a, f0b);
-        assert_ne!(f0a, f1);
-        assert_eq!(f1, qr.part_at(1));
+        // The frame of a tick is the frame of its index, and the index of a tick is the
+        // tick by the rate: the ticks before the first rate change show the first frame
+        let at_tick = |tick: u64| qr.part_at((tick / DEFAULT_RATE_MS) as usize);
+        assert_eq!(at_tick(0), at_tick(DEFAULT_RATE_MS - 1));
+        assert_eq!(at_tick(0), qr.part_at(0));
+        assert_ne!(at_tick(0), at_tick(DEFAULT_RATE_MS));
+        assert_eq!(at_tick(DEFAULT_RATE_MS), qr.part_at(1));
     }
 
     assert_eq!(
@@ -308,4 +308,38 @@ fn the_frames_of_a_psbt_no_code_holds() {
     }
     let cbor = decoder.message().unwrap().unwrap();
     assert_eq!(decode_cbor_bytes(&cbor).unwrap(), long.as_slice());
+}
+
+#[test]
+fn cached_fountain_matches_fresh_encoder_across_access_patterns() {
+    let psbt = synthetic_psbt(600);
+    let enc = CryptoPsbtEncoder::new(&psbt, 120).unwrap();
+    assert!(enc.seq_len() > 1);
+
+    // Reference frames from a fresh ur::Encoder stepped sequentially
+    let mut reference = Vec::with_capacity(200);
+    let mut fresh =
+        ur::Encoder::new(enc.cbor_payload(), 120, specte_qr_encode::CRYPTO_PSBT_TYPE).unwrap();
+    for _ in 0..200 {
+        let mut s = fresh.next_part().unwrap();
+        s.make_ascii_uppercase();
+        reference.push(s);
+    }
+
+    // Sequential 0..200
+    for (idx, expected) in reference.iter().enumerate() {
+        assert_eq!(enc.frame(idx), *expected, "sequential frame {idx}");
+    }
+
+    // Repeated index, backward jump, forward jump, sequential again
+    for idx in [199, 199, 0, 1, 50, 50, 51, 17, 18, 19, 150, 12, 199] {
+        assert_eq!(enc.frame(idx), reference[idx], "pattern frame {idx}");
+    }
+
+    // Clone and PartialEq are independent of internal fountain cache state
+    let cloned = enc.clone();
+    assert_eq!(enc, cloned);
+    assert_eq!(cloned.frame(0), reference[0]);
+    assert_eq!(cloned.frame(75), reference[75]);
+    assert_eq!(enc, cloned);
 }

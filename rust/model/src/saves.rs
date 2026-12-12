@@ -318,7 +318,7 @@ fn not_a_save() -> String {
 /// The line shown for what the wallet answered: the legacy raises where its keystore or its
 /// wallet gives nothing, and shows the error it did not expect (`handle_exception`,
 /// src/specter.py:150-156). The line of the USB host (`error: …`) carries only the message.
-fn raised(answer: String) -> String {
+pub(crate) fn raised(answer: String) -> String {
     let message = answer.strip_prefix("error: ").unwrap_or(&answer).to_string();
     if message.contains(": ") { message } else { format!("Unknown error: {message}") }
 }
@@ -326,7 +326,7 @@ fn raised(answer: String) -> String {
 impl Model {
     /// The fingerprint of the device as the legacy writes it in the name of a file
     /// (`hexlify(self.keystore.fingerprint).decode()`): what the wallet answers the host.
-    fn fingerprint(&self) -> Result<String, String> {
+    pub(crate) fn fingerprint(&self) -> Result<String, String> {
         let network = self.str_var("network");
         self.crypto.answer("fingerprint", "", &network)
     }
