@@ -3999,6 +3999,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -4014,6 +4015,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #1",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -4056,6 +4058,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -4735,6 +4738,7 @@
        "<SETTINGS>",
        "Close"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_contains": "Default"
@@ -4746,6 +4750,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "note": "Receiving address #1",
       "screen": "wallet_address"
      },
@@ -4757,6 +4762,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address"
      },
@@ -4796,6 +4802,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address"
      }
     },
@@ -4824,6 +4831,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address"
      }
     },
@@ -4896,6 +4904,13 @@
      "label": "Default"
     },
     {
+     "expect": {
+      "message": "Native Segwit, single key",
+      "screen": "wallet_address",
+      "title_contains": "Default"
+     }
+    },
+    {
      "action": "click",
      "label": "<SETTINGS>"
     },
@@ -4932,6 +4947,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address",
       "title_contains": "Savings"
      }

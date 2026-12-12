@@ -727,6 +727,7 @@
         {
           "expect": {
             "screen": "wallet_address",
+            "message": "Native Segwit, single key",
             "title_contains": "Default",
             "note": "Receiving address #0",
             "buttons": [
@@ -744,6 +745,7 @@
         {
           "expect": {
             "screen": "wallet_address",
+            "message": "Native Segwit, single key",
             "note": "Receiving address #1"
           },
           "in_place": true
@@ -755,6 +757,7 @@
         {
           "expect": {
             "screen": "wallet_address",
+            "message": "Native Segwit, single key",
             "note": "Receiving address #0"
           },
           "in_place": true
@@ -793,7 +796,8 @@
         },
         {
           "expect": {
-            "screen": "wallet_address"
+            "screen": "wallet_address",
+            "message": "Native Segwit, single key"
           }
         },
         {
@@ -821,7 +825,8 @@
         },
         {
           "expect": {
-            "screen": "wallet_address"
+            "screen": "wallet_address",
+            "message": "Native Segwit, single key"
           }
         },
         {
@@ -892,6 +897,13 @@
           "label": "Default"
         },
         {
+          "expect": {
+            "screen": "wallet_address",
+            "message": "Native Segwit, single key",
+            "title_contains": "Default"
+          }
+        },
+        {
           "action": "click",
           "label": "<SETTINGS>"
         },
@@ -929,6 +941,7 @@
         {
           "expect": {
             "screen": "wallet_address",
+            "message": "Native Segwit, single key",
             "title_contains": "Savings"
           }
         },
