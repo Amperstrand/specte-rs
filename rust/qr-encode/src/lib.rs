@@ -2,7 +2,8 @@
 //! PSBT in base64, in one frame or in parts), Legacy BC-UR and Crypto-psbt. [`PsbtQr`]
 //! makes them as the legacy makes them, and [`PsbtQrDecoder`] reads them a frame at a
 //! time, as the camera host of the legacy does; its documentation says where it is not the
-//! legacy.
+//! legacy. [`decode_legacy_bcur_stream`] is the decoder of the legacy itself, for a code in
+//! Legacy BC-UR a wallet reads over USB.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -18,7 +19,7 @@ use alloc::string::{String, ToString};
 pub use base64_qr::Base64Encoder;
 pub use crypto_psbt::{CRYPTO_PSBT_TYPE, CryptoPsbtEncoder, decode_cbor_bytes};
 pub use decoder::{PsbtQrDecoder, decode_psbt_qr};
-pub use legacy_bcur::{LegacyBcurEncoder, decode_legacy_bcur};
+pub use legacy_bcur::{LegacyBcurEncoder, decode_legacy_bcur, decode_legacy_bcur_stream};
 
 pub const DEFAULT_RATE_MS: u64 = 500;
 
