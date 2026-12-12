@@ -1,0 +1,4993 @@
+{
+  "tool": "story_report.py",
+  "title": "identity, recover, sd-host on loopback",
+  "source": "loopback-sd-host",
+  "executor": "loopback",
+  "status": "PASS",
+  "ran": {
+    "executor": "loopback device crate",
+    "began": "2026-12-12T11:06:33Z",
+    "identity.board": "loopback",
+    "identity.crypto": "specte-wallet",
+    "identity.entropy": "host-urandom",
+    "identity.renderer": "embedded-graphics",
+    "identity.spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "identity.storage": "image",
+    "identity.version": "0.1.0",
+    "identity.wallet": "yes"
+  },
+  "notes": [
+    "Steps are cut from console.log: each `>` line begins a step and collects all `<` answers until the next `>` line.",
+    "Journeys are cut from console.log by witnesses quoted in journey.json; 15 steps fall between journeys because console.log has no `! journey <name>` boundary markers.",
+    "story.mp4 is a slideshow of 3 captured frames (1.20 s, 480x856); not a real-time capture."
+  ],
+  "video": {
+    "file": "story.mp4",
+    "slides": 3,
+    "duration_seconds": 1.2,
+    "width": 480,
+    "height": 856,
+    "bytes": 36122,
+    "sha256": "e2bf5d95f0676209c44a06225e73a38e5931fe75dc714e6387a7760983171049",
+    "timing": "recorded step share clamped to 0.4..4.0 s, else 1.5 s per frame"
+  },
+  "statistics": {
+    "steps_total": 48,
+    "steps_pass": 48,
+    "steps_fail": 0,
+    "steps_skip": 0,
+    "chapters_total": 6,
+    "chapters_pass": 6,
+    "chapters_fail": 0,
+    "chapters_skip": 0,
+    "checks_total": 28,
+    "checks_pass": 28,
+    "checks_fail": 0,
+    "device_frames": 3,
+    "host_screens": 0,
+    "duration_seconds": 1.66
+  },
+  "chapters": [
+    {
+      "name": "identity",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `identity`: PASS (6/6 checks passed)",
+      "seconds": 0.0,
+      "checks": [
+        {
+          "name": "board",
+          "pass": true
+        },
+        {
+          "name": "wallet",
+          "pass": true
+        },
+        {
+          "name": "crypto",
+          "pass": true
+        },
+        {
+          "name": "entropy",
+          "pass": true
+        },
+        {
+          "name": "renderer",
+          "pass": true
+        },
+        {
+          "name": "has_the_real_wallet",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "chapter": "identity",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.0,
+          "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+          "action": "query device identity (!identity)",
+          "sent": "!identity",
+          "log": [
+            "specte-device loopback: a device that is all console; console up",
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+            "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"image\",\"version\":\"0.1.0\",\"wallet\":true}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 1,
+            "template": "pin",
+            "title": "Choose your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "between identity and recover",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 2,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":true,\"seq\":1,\"template\":\"pin\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 3,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 4,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 5,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 6,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 7,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "recover",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `recover`: PASS (6/6 checks passed)",
+      "seconds": 0.75,
+      "checks": [
+        {
+          "name": "fingerprint_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_derived_here",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "core_finalized",
+          "pass": true
+        },
+        {
+          "name": "core_mempool",
+          "pass": true
+        },
+        {
+          "name": "core_mined",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 8,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.15,
+          "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+          "action": "host request: fingerprint",
+          "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 9,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.15,
+          "seconds": 0.15,
+          "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+          "action": "host request: xpub (11 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 10,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.3,
+          "seconds": 0.15,
+          "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+          "action": "host request: sign (448 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAAAAAAD9////AnNZYgIAAAAAFgAUGc3ho7VmPxIf6UkcyRt8AJXRE1+AlpgAAAAAABYAFP8Y1OAdKXsREvillXuKfYdYYgrXAAAAAAABAHECAAAAAQ3dlkIlNmLNqSxDqKQAfOamK2v0+RRJyznXJ5J1ENSvAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFNYrTgZCt+A6Tv6AlFDtuK5vf/DbZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 7,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "01-confirmation.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 11,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.45,
+          "seconds": 0.15,
+          "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAAAAAAD9////AnNZYgIAAAAAFgAUGc3ho7VmPxIf6UkcyRt8AJXRE1+AlpgAAAAAABYAFP8Y1OAdKXsREvillXuKfYdYYgrXAAAAAAABAHECAAAAAQ3dlkIlNmLNqSxDqKQAfOamK2v0+RRJyznXJ5J1ENSvAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFNYrTgZCt+A6Tv6AlFDtuK5vf/DbZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgH8tkTgo4d7F1KGoAJxuM9pqEq6iHqWHoKqQtguOKmUkCIH8CQBeqM5LA5OU5qFS+wgVUquRdJEnkb6Ms2CZOJIIjASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\",\"seq\":8}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 8,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 12,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.6,
+          "seconds": 0.15,
+          "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":114,\"total_us\":115,\"worst_us\":114},\"cancel\":{\"calls\":1,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"is_locked\":{\"calls\":3,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"load_mnemonic\":{\"calls\":1,\"last_us\":1468,\"total_us\":1468,\"worst_us\":1468},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":4,\"worst_us\":1},\"review\":{\"calls\":1,\"last_us\":13117,\"total_us\":13117,\"worst_us\":13117},\"sign\":{\"calls\":1,\"last_us\":13584,\"total_us\":13584,\"worst_us\":13584}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":true,\"seq\":8,\"template\":\"menu\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "between recover and sd-host",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 13,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 14,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 15,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 16,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 17,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 18,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 7,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 19,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query device identity (!identity)",
+          "sent": "!identity",
+          "log": [
+            "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"image\",\"version\":\"0.1.0\",\"wallet\":true}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 20,
+          "chapter": "between recover and sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"load_mnemonic\":{\"calls\":1,\"last_us\":1470,\"total_us\":1470,\"worst_us\":1470},\"phrase\":{\"calls\":5,\"last_us\":0,\"total_us\":2,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":true,\"seq\":7,\"template\":\"menu\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "sd-host",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `sd-host`: PASS (16/16 checks passed)",
+      "seconds": 0.91,
+      "checks": [
+        {
+          "name": "the_device_says_a_card_is_there",
+          "pass": true
+        },
+        {
+          "name": "the_storage_behind_the_seam_is_an_image",
+          "pass": true
+        },
+        {
+          "name": "the_list_is_the_one_the_legacy_makes_of_the_card",
+          "pass": true
+        },
+        {
+          "name": "cancel_on_the_list_writes_nothing",
+          "pass": true
+        },
+        {
+          "name": "the_answer_is_written_at_once_as_the_legacy_names_and_tells_of_it",
+          "pass": true
+        },
+        {
+          "name": "a_file_that_is_there_already_is_asked_about_and_cancel_leaves_it",
+          "pass": true
+        },
+        {
+          "name": "confirm_writes_over_it_and_tells_of_the_write",
+          "pass": true
+        },
+        {
+          "name": "the_file_opens_as_a_request_reviewed_on_the_device",
+          "pass": true
+        },
+        {
+          "name": "the_answer_is_written_next_to_the_request_as_the_legacy_names_and_tells_of_it",
+          "pass": true
+        },
+        {
+          "name": "the_prompt_offers_the_code_of_the_psbt",
+          "pass": true
+        },
+        {
+          "name": "core_finalized",
+          "pass": true
+        },
+        {
+          "name": "core_mempool",
+          "pass": true
+        },
+        {
+          "name": "core_mined",
+          "pass": true
+        },
+        {
+          "name": "the_card_is_the_legacy_s_after_the_same_taps",
+          "pass": true
+        },
+        {
+          "name": "the_volume_is_clean",
+          "pass": true
+        },
+        {
+          "name": "a_card_without_a_file_is_the_error_of_the_legacy",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 21,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.75,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "fingerprint.txt",
+                "value": "/sd/fingerprint.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 8,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 22,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.785,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 9,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 23,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.82,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "host request: fingerprint",
+          "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":9}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 24,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.855,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":10,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "fingerprint.txt",
+                "value": "/sd/fingerprint.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 10,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 25,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.89,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap fingerprint.txt",
+          "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nfingerprint.completed.73c5da0a.txt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":11,\"template\":\"prompt\",\"title\":\"Success!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "\n\nProcessed request is saved to\n\nfingerprint.completed.73c5da0a.txt\n\nShow as QR code?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 11,
+            "template": "prompt",
+            "title": "Success!"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 26,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.925,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":12,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 12,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 27,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.96,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "fingerprint.comple...73c5da0a.txt",
+                "value": "/sd/fingerprint.completed.73c5da0a.txt"
+              },
+              {
+                "text": "fingerprint.txt",
+                "value": "/sd/fingerprint.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 13,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 28,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 0.995,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap fingerprint.txt",
+          "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"File fingerprint.completed.73c5da0a.txt exists. Overwrite?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":14,\"template\":\"prompt\",\"title\":\"Overwrite?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "File fingerprint.completed.73c5da0a.txt exists. Overwrite?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 14,
+            "template": "prompt",
+            "title": "Overwrite?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 29,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.03,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":15,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 15,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 30,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.065,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":16,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "fingerprint.comple...73c5da0a.txt",
+                "value": "/sd/fingerprint.completed.73c5da0a.txt"
+              },
+              {
+                "text": "fingerprint.txt",
+                "value": "/sd/fingerprint.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 16,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 31,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.1,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap fingerprint.txt",
+          "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"File fingerprint.completed.73c5da0a.txt exists. Overwrite?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":17,\"template\":\"prompt\",\"title\":\"Overwrite?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "File fingerprint.completed.73c5da0a.txt exists. Overwrite?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 17,
+            "template": "prompt",
+            "title": "Overwrite?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 32,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.135,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nfingerprint.completed.73c5da0a.txt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":18,\"template\":\"prompt\",\"title\":\"Success!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":18}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "\n\nProcessed request is saved to\n\nfingerprint.completed.73c5da0a.txt\n\nShow as QR code?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 18,
+            "template": "prompt",
+            "title": "Success!"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 33,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.17,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":19,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":19}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 19,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 34,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.205,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":20,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "fingerprint.comple...73c5da0a.txt",
+                "value": "/sd/fingerprint.completed.73c5da0a.txt"
+              },
+              {
+                "text": "fingerprint.txt",
+                "value": "/sd/fingerprint.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 20,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 35,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.24,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap sparrow.psbt",
+          "sent": "{\"cmd\": \"click\", \"text\": \"sparrow.psbt\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":21,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":21}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "TransactionScreen",
+            "seq": 21,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "02-sd-host-review.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "02-sd-host-review.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 36,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.275,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nsparrow.signed.73c5da0a.psbt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":22,\"template\":\"prompt\",\"title\":\"Success!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":22}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 22,
+            "template": "prompt",
+            "title": "Success!"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 37,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.31,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Text\",\"value\":1},{\"text\":\"Crypto-psbt\",\"value\":2},{\"text\":\"Legacy BCUR\",\"value\":3}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":23,\"template\":\"menu\",\"title\":\"What format to use?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":23}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Text",
+                "value": 1
+              },
+              {
+                "text": "Crypto-psbt",
+                "value": 2
+              },
+              {
+                "text": "Legacy BCUR",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 23,
+            "template": "menu",
+            "title": "What format to use?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 38,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.345,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Text",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Text\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":24,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":24}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Scan it with your wallet",
+            "note": "",
+            "popup": false,
+            "screen": "QRAlert",
+            "seq": 24,
+            "template": "qr_alert",
+            "title": "Transaction is signed!"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 39,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.38,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":25,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":25}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 25,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 40,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.415,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 41,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.45,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 42,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.485,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 43,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.52,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 44,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.555,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 45,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.59,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 7,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 46,
+          "chapter": "sd-host",
+          "device": "the device",
+          "offset": 1.625,
+          "seconds": 0.035,
+          "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"OK\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nNo matching files found on the SD card\\nAllowed: .psbt, .txt, .json\",\"note\":\"\",\"popup\":false,\"screen\":\"Alert\",\"seq\":8,\"template\":\"alert\",\"title\":\"Host error\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "OK",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
+            "note": "",
+            "popup": false,
+            "screen": "Alert",
+            "seq": 8,
+            "template": "alert",
+            "title": "Host error"
+          },
+          "frame": "03-sd-host-no-files.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "03-sd-host-no-files.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 47,
+          "chapter": "sd-host",
+          "device": "card (sd-host)",
+          "offset": 1.66,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (sd-host) file: sparrow.signed.73c5da0a.psbt (592 bytes)",
+          "sent": "sha256 e156493823e6a3c26988b1c7a8bf72a014c1606b8bb6ee95ecd632f0568e741e",
+          "log": [
+            "cHNidP8BAHECAAAAAZDAIcuG0xRWJy5eAgU2Qswd9dNS5JkxPdf3Wx2VA/7lAAAAAAD9////AoCWmAAAAAAAFgAUemcHXig58MEqC3PyvMscUC5ViClzWWICAAAAABYAFAYi5ggd+sQn02E5Mz8lDTBMw5nqAAAAAAABAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAQAAAAD9////AoDw+gIAAAAA ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "sd-host/sparrow.signed.73c5da0a.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "after sd-host",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 48,
+          "chapter": "after sd-host",
+          "device": "the device",
+          "offset": 1.66,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap OK",
+          "sent": "{\"cmd\": \"click\", \"text\": \"OK\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 9,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "chapter": "identity",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.0,
+      "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+      "action": "query device identity (!identity)",
+      "sent": "!identity",
+      "log": [
+        "specte-device loopback: a device that is all console; console up",
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+        "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"image\",\"version\":\"0.1.0\",\"wallet\":true}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 1,
+        "template": "pin",
+        "title": "Choose your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 2,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":true,\"seq\":1,\"template\":\"pin\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 3,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 4,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 5,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 6,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 7,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 8,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.15,
+      "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+      "action": "host request: fingerprint",
+      "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 9,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.15,
+      "seconds": 0.15,
+      "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+      "action": "host request: xpub (11 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 10,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.3,
+      "seconds": 0.15,
+      "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+      "action": "host request: sign (448 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAAAAAAD9////AnNZYgIAAAAAFgAUGc3ho7VmPxIf6UkcyRt8AJXRE1+AlpgAAAAAABYAFP8Y1OAdKXsREvillXuKfYdYYgrXAAAAAAABAHECAAAAAQ3dlkIlNmLNqSxDqKQAfOamK2v0+RRJyznXJ5J1ENSvAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFNYrTgZCt+A6Tv6AlFDtuK5vf/DbZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "01-confirmation.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 11,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.45,
+      "seconds": 0.15,
+      "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAAAAAAD9////AnNZYgIAAAAAFgAUGc3ho7VmPxIf6UkcyRt8AJXRE1+AlpgAAAAAABYAFP8Y1OAdKXsREvillXuKfYdYYgrXAAAAAAABAHECAAAAAQ3dlkIlNmLNqSxDqKQAfOamK2v0+RRJyznXJ5J1ENSvAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFNYrTgZCt+A6Tv6AlFDtuK5vf/DbZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgH8tkTgo4d7F1KGoAJxuM9pqEq6iHqWHoKqQtguOKmUkCIH8CQBeqM5LA5OU5qFS+wgVUquRdJEnkb6Ms2CZOJIIjASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\",\"seq\":8}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 8,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 12,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.6,
+      "seconds": 0.15,
+      "timing": "journey.json recorded 0.750 s for recover, shared evenly across 5 steps (0.150 s each)",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":114,\"total_us\":115,\"worst_us\":114},\"cancel\":{\"calls\":1,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"is_locked\":{\"calls\":3,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"load_mnemonic\":{\"calls\":1,\"last_us\":1468,\"total_us\":1468,\"worst_us\":1468},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":4,\"worst_us\":1},\"review\":{\"calls\":1,\"last_us\":13117,\"total_us\":13117,\"worst_us\":13117},\"sign\":{\"calls\":1,\"last_us\":13584,\"total_us\":13584,\"worst_us\":13584}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":true,\"seq\":8,\"template\":\"menu\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 13,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 14,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 15,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 16,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 17,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 18,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 7,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 19,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query device identity (!identity)",
+      "sent": "!identity",
+      "log": [
+        "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"image\",\"version\":\"0.1.0\",\"wallet\":true}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 20,
+      "chapter": "between recover and sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"load_mnemonic\":{\"calls\":1,\"last_us\":1470,\"total_us\":1470,\"worst_us\":1470},\"phrase\":{\"calls\":5,\"last_us\":0,\"total_us\":2,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":true,\"seq\":7,\"template\":\"menu\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 21,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.75,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "fingerprint.txt",
+            "value": "/sd/fingerprint.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 8,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 22,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.785,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 9,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 23,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.82,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "host request: fingerprint",
+      "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":9}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 24,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.855,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":10,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "fingerprint.txt",
+            "value": "/sd/fingerprint.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 10,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 25,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.89,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap fingerprint.txt",
+      "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nfingerprint.completed.73c5da0a.txt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":11,\"template\":\"prompt\",\"title\":\"Success!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "\n\nProcessed request is saved to\n\nfingerprint.completed.73c5da0a.txt\n\nShow as QR code?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 11,
+        "template": "prompt",
+        "title": "Success!"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 26,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.925,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":12,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 12,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 27,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.96,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "fingerprint.comple...73c5da0a.txt",
+            "value": "/sd/fingerprint.completed.73c5da0a.txt"
+          },
+          {
+            "text": "fingerprint.txt",
+            "value": "/sd/fingerprint.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 13,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 28,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 0.995,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap fingerprint.txt",
+      "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"File fingerprint.completed.73c5da0a.txt exists. Overwrite?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":14,\"template\":\"prompt\",\"title\":\"Overwrite?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "File fingerprint.completed.73c5da0a.txt exists. Overwrite?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 14,
+        "template": "prompt",
+        "title": "Overwrite?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 29,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.03,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":15,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 15,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 30,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.065,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":16,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "fingerprint.comple...73c5da0a.txt",
+            "value": "/sd/fingerprint.completed.73c5da0a.txt"
+          },
+          {
+            "text": "fingerprint.txt",
+            "value": "/sd/fingerprint.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 16,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 31,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.1,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap fingerprint.txt",
+      "sent": "{\"cmd\": \"click\", \"text\": \"fingerprint.txt\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"File fingerprint.completed.73c5da0a.txt exists. Overwrite?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":17,\"template\":\"prompt\",\"title\":\"Overwrite?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "File fingerprint.completed.73c5da0a.txt exists. Overwrite?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 17,
+        "template": "prompt",
+        "title": "Overwrite?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 32,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.135,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nfingerprint.completed.73c5da0a.txt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":18,\"template\":\"prompt\",\"title\":\"Success!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":18}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "\n\nProcessed request is saved to\n\nfingerprint.completed.73c5da0a.txt\n\nShow as QR code?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 18,
+        "template": "prompt",
+        "title": "Success!"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 33,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.17,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":19,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":19}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 19,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 34,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.205,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"fingerprint.comple...73c5da0a.txt\",\"value\":\"/sd/fingerprint.completed.73c5da0a.txt\"},{\"text\":\"fingerprint.txt\",\"value\":\"/sd/fingerprint.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":20,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "fingerprint.comple...73c5da0a.txt",
+            "value": "/sd/fingerprint.completed.73c5da0a.txt"
+          },
+          {
+            "text": "fingerprint.txt",
+            "value": "/sd/fingerprint.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 20,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 35,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.24,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap sparrow.psbt",
+      "sent": "{\"cmd\": \"click\", \"text\": \"sparrow.psbt\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":21,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":21}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "TransactionScreen",
+        "seq": 21,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "02-sd-host-review.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "02-sd-host-review.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 36,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.275,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nsparrow.signed.73c5da0a.psbt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":22,\"template\":\"prompt\",\"title\":\"Success!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":22}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 22,
+        "template": "prompt",
+        "title": "Success!"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 37,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.31,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Text\",\"value\":1},{\"text\":\"Crypto-psbt\",\"value\":2},{\"text\":\"Legacy BCUR\",\"value\":3}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":23,\"template\":\"menu\",\"title\":\"What format to use?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":23}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Text",
+            "value": 1
+          },
+          {
+            "text": "Crypto-psbt",
+            "value": 2
+          },
+          {
+            "text": "Legacy BCUR",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 23,
+        "template": "menu",
+        "title": "What format to use?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 38,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.345,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Text",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Text\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":24,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":24}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Scan it with your wallet",
+        "note": "",
+        "popup": false,
+        "screen": "QRAlert",
+        "seq": 24,
+        "template": "qr_alert",
+        "title": "Transaction is signed!"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 39,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.38,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":25,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":25}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 25,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 40,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.415,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 41,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.45,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 42,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.485,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 43,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.52,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 44,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.555,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 45,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.59,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 7,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 46,
+      "chapter": "sd-host",
+      "device": "the device",
+      "offset": 1.625,
+      "seconds": 0.035,
+      "timing": "journey.json recorded 0.910 s for sd-host, shared evenly across 26 steps (0.035 s each)",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"OK\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nNo matching files found on the SD card\\nAllowed: .psbt, .txt, .json\",\"note\":\"\",\"popup\":false,\"screen\":\"Alert\",\"seq\":8,\"template\":\"alert\",\"title\":\"Host error\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "OK",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
+        "note": "",
+        "popup": false,
+        "screen": "Alert",
+        "seq": 8,
+        "template": "alert",
+        "title": "Host error"
+      },
+      "frame": "03-sd-host-no-files.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "03-sd-host-no-files.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 47,
+      "chapter": "sd-host",
+      "device": "card (sd-host)",
+      "offset": 1.66,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (sd-host) file: sparrow.signed.73c5da0a.psbt (592 bytes)",
+      "sent": "sha256 e156493823e6a3c26988b1c7a8bf72a014c1606b8bb6ee95ecd632f0568e741e",
+      "log": [
+        "cHNidP8BAHECAAAAAZDAIcuG0xRWJy5eAgU2Qswd9dNS5JkxPdf3Wx2VA/7lAAAAAAD9////AoCWmAAAAAAAFgAUemcHXig58MEqC3PyvMscUC5ViClzWWICAAAAABYAFAYi5ggd+sQn02E5Mz8lDTBMw5nqAAAAAAABAHECAAAAATyoDLBn1J5DSJ120ipfkku7uFYNaGhQdf9aG8pMxTxCAQAAAAD9////AoDw+gIAAAAA ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "sd-host/sparrow.signed.73c5da0a.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 48,
+      "chapter": "after sd-host",
+      "device": "the device",
+      "offset": 1.66,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap OK",
+      "sent": "{\"cmd\": \"click\", \"text\": \"OK\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 9,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    }
+  ]
+}

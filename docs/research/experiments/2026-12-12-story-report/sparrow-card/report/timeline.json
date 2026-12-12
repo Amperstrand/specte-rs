@@ -1,0 +1,2565 @@
+{
+  "tool": "story_report.py",
+  "title": "Sparrow Desktop + Rust device over SD card",
+  "source": "sparrow-card",
+  "executor": "loopback + Sparrow Desktop + Bitcoin Core",
+  "status": "PASS",
+  "ran": {
+    "executor": "loopback device crate + Sparrow Desktop (Xvfb) + Bitcoin Core regtest",
+    "result.ok": "yes",
+    "steps_completed": "1, 2, 3, 4, 5, 6",
+    "firmware identity": "not recorded in this run (sparrow_card.py does not send !identity)"
+  },
+  "notes": [
+    "Steps span the device console, SD card artifacts, Sparrow Desktop screenshots, and Bitcoin Core verdict in execution order.",
+    "sparrow_card.py does not record per-step timestamps; duration is marked as not in the run directory and video frames are held 1.5 s each.",
+    "story.mp4 is a slideshow of 11 captured frames (16.50 s, 960x856); not a real-time capture."
+  ],
+  "video": {
+    "file": "story.mp4",
+    "slides": 11,
+    "duration_seconds": 16.5,
+    "width": 960,
+    "height": 856,
+    "bytes": 215659,
+    "sha256": "0989863efc0dfce7f4fb8617fb1e25330addc76646b2e3b66c8457fbafd7adaa",
+    "timing": "recorded step share clamped to 0.4..4.0 s, else 1.5 s per frame"
+  },
+  "statistics": {
+    "steps_total": 27,
+    "steps_pass": 27,
+    "steps_fail": 0,
+    "steps_skip": 0,
+    "chapters_total": 6,
+    "chapters_pass": 6,
+    "chapters_fail": 0,
+    "chapters_skip": 0,
+    "checks_total": 3,
+    "checks_pass": 3,
+    "checks_fail": 0,
+    "device_frames": 4,
+    "host_screens": 7,
+    "duration_seconds": null
+  },
+  "chapters": [
+    {
+      "name": "Step 1: Device makes key and exports wallet to SD card",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 1",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 1,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 2,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 3,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 4,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 5,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 6,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 7,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 7,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Master public keys",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Master public keys\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Single key\",\"value\":\"m/84h/{{coin}}h/{{account}}h\"},{\"text\":\"Multisig\",\"value\":\"m/48h/{{coin}}h/{{account}}h/2h\"},{\"text\":\"Show more keys\",\"value\":0},{\"text\":\"Change account number\",\"value\":2},{\"text\":\"Enter custom derivation\",\"value\":1},{\"text\":\"Export all keys for this account\",\"value\":3},{\"text\":\"Export multiple accounts\",\"value\":4},{\"text\":\" Back\",\"value\":255}],\"event\":\"screen\",\"labels\":[\"RECOMMENDED\",\"OTHER KEYS\"],\"message\":\"\",\"note\":\"Current account number: 0\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"Select the key\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Single key",
+                "value": "m/84h/{{coin}}h/{{account}}h"
+              },
+              {
+                "text": "Multisig",
+                "value": "m/48h/{{coin}}h/{{account}}h/2h"
+              },
+              {
+                "text": "Show more keys",
+                "value": 0
+              },
+              {
+                "text": "Change account number",
+                "value": 2
+              },
+              {
+                "text": "Enter custom derivation",
+                "value": 1
+              },
+              {
+                "text": "Export all keys for this account",
+                "value": 3
+              },
+              {
+                "text": "Export multiple accounts",
+                "value": 4
+              },
+              {
+                "text": " Back",
+                "value": 255
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "RECOMMENDED",
+              "OTHER KEYS"
+            ],
+            "message": "",
+            "note": "Current account number: 0",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 8,
+            "template": "menu",
+            "title": "Select the key"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 8,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Single key",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Single key\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\" Save to SD\",\"value\":null},{\"text\":\" Create wallet\",\"value\":null},{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc\",\"note\":\"\",\"popup\":false,\"screen\":\"XPubScreen\",\"seq\":9,\"template\":\"xpub\",\"title\":\"Your master public key\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": " Save to SD",
+                "value": null
+              },
+              {
+                "text": " Create wallet",
+                "value": null
+              },
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+            "note": "",
+            "popup": false,
+            "screen": "XPubScreen",
+            "seq": 9,
+            "template": "xpub",
+            "title": "Your master public key"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 9,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Save to SD",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf0c7 Save to SD\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Extended public key is saved to the file:\\n\\n73c5da0a-84h-1h-0h.txt\",\"note\":\"\",\"popup\":false,\"screen\":\"Alert\",\"seq\":10,\"template\":\"alert\",\"title\":\"Saved!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt",
+            "note": "",
+            "popup": false,
+            "screen": "Alert",
+            "seq": 10,
+            "template": "alert",
+            "title": "Saved!"
+          },
+          "frame": "device/01-step1-export-saved.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py",
+          "frames": [
+            {
+              "file": "device/01-step1-export-saved.png",
+              "placed": "placed by result.json and screen text of sparrow_card.py"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 10,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Single key\",\"value\":\"m/84h/{{coin}}h/{{account}}h\"},{\"text\":\"Multisig\",\"value\":\"m/48h/{{coin}}h/{{account}}h/2h\"},{\"text\":\"Show more keys\",\"value\":0},{\"text\":\"Change account number\",\"value\":2},{\"text\":\"Enter custom derivation\",\"value\":1},{\"text\":\"Export all keys for this account\",\"value\":3},{\"text\":\"Export multiple accounts\",\"value\":4},{\"text\":\" Back\",\"value\":255}],\"event\":\"screen\",\"labels\":[\"RECOMMENDED\",\"OTHER KEYS\"],\"message\":\"\",\"note\":\"Current account number: 0\",\"popup\":false,\"screen\":\"Menu\",\"seq\":11,\"template\":\"menu\",\"title\":\"Select the key\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Single key",
+                "value": "m/84h/{{coin}}h/{{account}}h"
+              },
+              {
+                "text": "Multisig",
+                "value": "m/48h/{{coin}}h/{{account}}h/2h"
+              },
+              {
+                "text": "Show more keys",
+                "value": 0
+              },
+              {
+                "text": "Change account number",
+                "value": 2
+              },
+              {
+                "text": "Enter custom derivation",
+                "value": 1
+              },
+              {
+                "text": "Export all keys for this account",
+                "value": 3
+              },
+              {
+                "text": "Export multiple accounts",
+                "value": 4
+              },
+              {
+                "text": " Back",
+                "value": 255
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "RECOMMENDED",
+              "OTHER KEYS"
+            ],
+            "message": "",
+            "note": "Current account number: 0",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 11,
+            "template": "menu",
+            "title": "Select the key"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 11,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Back",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf053 Back\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":12,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 12,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 12,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 13,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 13,
+          "chapter": "Step 1: Device makes key and exports wallet to SD card",
+          "device": "the SD card",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card holds exported wallet: 73c5da0a-84h-1h-0h.txt",
+          "sent": "sha256 95d26bceba01155b79daa925ac27abe71c6bfe88c4c065ab82539f894fcf9aaf",
+          "log": [
+            "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "card/73c5da0a-84h-1h-0h.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "Step 2: Sparrow Desktop imports wallet from SD card",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 2",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 14,
+          "chapter": "Step 2: Sparrow Desktop imports wallet from SD card",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: import ready",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step2-01-import-ready.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 15,
+          "chapter": "Step 2: Sparrow Desktop imports wallet from SD card",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: addresses",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step2-02-addresses.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 3",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 16,
+          "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: funded",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step3-01-funded.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 17,
+          "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: save psbt base64",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step3-02-save-psbt-base64.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 18,
+          "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+          "device": "the SD card",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card holds unsigned PSBT: sparrow.psbt",
+          "sent": "sha256 c3aded453084c9f53bc4a542e828148dffc90e0ea01b4999db11f8b3e5cf889f",
+          "log": [
+            "cHNidP8BAHECAAAAAe6bmfkjZw+8Uh5Vq2K94RaWmtDn2Zl6MIVYRdSCP0TRAQAAAAD9////AoDw+gIAAAAAFgAU8dwtGIUG2ImLJlaDFEP+cn8+rZjz7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSbwAAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8 ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "card/sparrow.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "Step 4: Device reviews and signs PSBT on SD card",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 4",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 19,
+          "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Open SD card file",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"73c5da0a-84h-1h-0h.txt\",\"value\":\"/sd/73c5da0a-84h-1h-0h.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":14,\"template\":\"menu\",\"title\":\"Select a file\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "sparrow.psbt",
+                "value": "/sd/sparrow.psbt"
+              },
+              {
+                "text": "73c5da0a-84h-1h-0h.txt",
+                "value": "/sd/73c5da0a-84h-1h-0h.txt"
+              },
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              ".PSBT FILES",
+              ".TXT FILES",
+              ".JSON FILES - NO FILES"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 14,
+            "template": "menu",
+            "title": "Select a file"
+          },
+          "frame": "device/02-step4-01-sd-list.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py",
+          "frames": [
+            {
+              "file": "device/02-step4-01-sd-list.png",
+              "placed": "placed by result.json and screen text of sparrow_card.py"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 20,
+          "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap sparrow.psbt",
+          "sent": "{\"cmd\": \"click\", \"text\": \"sparrow.psbt\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":15,\"template\":\"transaction\",\"title\":\"Inputs:\\n1.00000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "TransactionScreen",
+            "seq": 15,
+            "template": "transaction",
+            "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "device/03-step4-02-tx-review.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py",
+          "frames": [
+            {
+              "file": "device/03-step4-02-tx-review.png",
+              "placed": "placed by result.json and screen text of sparrow_card.py"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 21,
+          "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nsparrow.signed.73c5da0a.psbt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":16,\"template\":\"prompt\",\"title\":\"Success!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?",
+            "note": "",
+            "popup": false,
+            "screen": "Prompt",
+            "seq": 16,
+            "template": "prompt",
+            "title": "Success!"
+          },
+          "frame": "device/04-step4-03-signed-saved.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py",
+          "frames": [
+            {
+              "file": "device/04-step4-03-signed-saved.png",
+              "placed": "placed by result.json and screen text of sparrow_card.py"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 22,
+          "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":17,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 17,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 23,
+          "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+          "device": "the SD card",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card holds signed PSBT: sparrow.signed.73c5da0a.psbt",
+          "sent": "sha256 cd13cece231230391d210c95dd7daca09dee195c10dac912d987a62dd123ebae",
+          "log": [
+            "cHNidP8BAHECAAAAAe6bmfkjZw+8Uh5Vq2K94RaWmtDn2Zl6MIVYRdSCP0TRAQAAAAD9////AoDw+gIAAAAAFgAU8dwtGIUG2ImLJlaDFEP+cn8+rZjz7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSbwAAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8 ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "card/sparrow.signed.73c5da0a.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "Step 5: Sparrow Desktop loads signed PSBT and broadcasts",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 5",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 24,
+          "chapter": "Step 5: Sparrow Desktop loads signed PSBT and broadcasts",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: signed loaded",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step5-01-signed-loaded.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 25,
+          "chapter": "Step 5: Sparrow Desktop loads signed PSBT and broadcasts",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: broadcast",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step5-02-broadcast.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "Step 6: Bitcoin Core judges finalized and mined transaction",
+      "kind": "run step",
+      "status": "PASS",
+      "message": null,
+      "doc": "sparrow_card.py step 6",
+      "seconds": null,
+      "checks": [
+        {
+          "name": "finalizepsbt_complete",
+          "pass": true
+        },
+        {
+          "name": "exact_byte_match",
+          "pass": true
+        },
+        {
+          "name": "confirmations >= 1",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 26,
+          "chapter": "Step 6: Bitcoin Core judges finalized and mined transaction",
+          "device": "Bitcoin Core",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Bitcoin Core judges transaction (core/judge.txt)",
+          "sent": "sha256 b5dfdb2470231a017d5bebe9f4bafcc579c3ade3f9f4ea77689fb1b6a7a22816",
+          "log": [
+            "fund_txid=d1443f82d4455885307a99d9e7d09a9616e1bd62ab551e52bc0f6723f9999bee",
+            "spend_txid=fea78792207117e326996ab1fd2db31086ac536e8442823a8c472040543c494d",
+            "blockhash=1016c392a920c4a26425169e0d0679cd6469e5cb21f501f5dd1f365f4eae5606",
+            "mined_block=1016c392a920c4a26425169e0d0679cd6469e5cb21f501f5dd1f365f4eae5606",
+            "confirmations=1",
+            "raw_bytes=222",
+            "finalizepsbt_complete=True",
+            "exact_byte_match=True",
+            "input_0=d1443f82d4455885307a99d9e7d09a9616e1bd62ab551e52bc0f6723f9999bee:1",
+            "witness_lengths=[71, 33]",
+            "output_0=0.5 bcrt1q78wz6xy9qmvgnzex26p3gsl7wflnatvc3v6g0m",
+            "output_1=0.49999859 bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw",
+            "raw_hex=02000000000101ee9b99f923670fbc521e55ab62bde116969ad0e7d9997a30855845d4823f44d10100000000fdffffff0280f0fa0200000000160014f1dc2d188506d8898b2656831443fe727f3ead98f3effa02000000001600142f34aa1cf00a53b055a291a03a7d45f0a6988b520247304402 ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "core/judge.txt"
+          ],
+          "checks": [
+            {
+              "name": "finalizepsbt_complete",
+              "pass": true
+            },
+            {
+              "name": "exact_byte_match",
+              "pass": true
+            },
+            {
+              "name": "confirmations >= 1",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 27,
+          "chapter": "Step 6: Bitcoin Core judges finalized and mined transaction",
+          "device": "Sparrow Desktop",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "Sparrow Desktop: sparrow history",
+          "sent": null,
+          "log": [],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [
+            "sparrow/step6-01-sparrow-history.png"
+          ],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 2,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 3,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 4,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 5,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 6,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":7,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 7,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 7,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Master public keys",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Master public keys\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Single key\",\"value\":\"m/84h/{{coin}}h/{{account}}h\"},{\"text\":\"Multisig\",\"value\":\"m/48h/{{coin}}h/{{account}}h/2h\"},{\"text\":\"Show more keys\",\"value\":0},{\"text\":\"Change account number\",\"value\":2},{\"text\":\"Enter custom derivation\",\"value\":1},{\"text\":\"Export all keys for this account\",\"value\":3},{\"text\":\"Export multiple accounts\",\"value\":4},{\"text\":\" Back\",\"value\":255}],\"event\":\"screen\",\"labels\":[\"RECOMMENDED\",\"OTHER KEYS\"],\"message\":\"\",\"note\":\"Current account number: 0\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"Select the key\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Single key",
+            "value": "m/84h/{{coin}}h/{{account}}h"
+          },
+          {
+            "text": "Multisig",
+            "value": "m/48h/{{coin}}h/{{account}}h/2h"
+          },
+          {
+            "text": "Show more keys",
+            "value": 0
+          },
+          {
+            "text": "Change account number",
+            "value": 2
+          },
+          {
+            "text": "Enter custom derivation",
+            "value": 1
+          },
+          {
+            "text": "Export all keys for this account",
+            "value": 3
+          },
+          {
+            "text": "Export multiple accounts",
+            "value": 4
+          },
+          {
+            "text": " Back",
+            "value": 255
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "RECOMMENDED",
+          "OTHER KEYS"
+        ],
+        "message": "",
+        "note": "Current account number: 0",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 8,
+        "template": "menu",
+        "title": "Select the key"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 8,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Single key",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Single key\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\" Save to SD\",\"value\":null},{\"text\":\" Create wallet\",\"value\":null},{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc\",\"note\":\"\",\"popup\":false,\"screen\":\"XPubScreen\",\"seq\":9,\"template\":\"xpub\",\"title\":\"Your master public key\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": " Save to SD",
+            "value": null
+          },
+          {
+            "text": " Create wallet",
+            "value": null
+          },
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+        "note": "",
+        "popup": false,
+        "screen": "XPubScreen",
+        "seq": 9,
+        "template": "xpub",
+        "title": "Your master public key"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 9,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Save to SD",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf0c7 Save to SD\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Extended public key is saved to the file:\\n\\n73c5da0a-84h-1h-0h.txt\",\"note\":\"\",\"popup\":false,\"screen\":\"Alert\",\"seq\":10,\"template\":\"alert\",\"title\":\"Saved!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt",
+        "note": "",
+        "popup": false,
+        "screen": "Alert",
+        "seq": 10,
+        "template": "alert",
+        "title": "Saved!"
+      },
+      "frame": "device/01-step1-export-saved.png",
+      "placed": "placed by result.json and screen text of sparrow_card.py",
+      "frames": [
+        {
+          "file": "device/01-step1-export-saved.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 10,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Single key\",\"value\":\"m/84h/{{coin}}h/{{account}}h\"},{\"text\":\"Multisig\",\"value\":\"m/48h/{{coin}}h/{{account}}h/2h\"},{\"text\":\"Show more keys\",\"value\":0},{\"text\":\"Change account number\",\"value\":2},{\"text\":\"Enter custom derivation\",\"value\":1},{\"text\":\"Export all keys for this account\",\"value\":3},{\"text\":\"Export multiple accounts\",\"value\":4},{\"text\":\" Back\",\"value\":255}],\"event\":\"screen\",\"labels\":[\"RECOMMENDED\",\"OTHER KEYS\"],\"message\":\"\",\"note\":\"Current account number: 0\",\"popup\":false,\"screen\":\"Menu\",\"seq\":11,\"template\":\"menu\",\"title\":\"Select the key\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Single key",
+            "value": "m/84h/{{coin}}h/{{account}}h"
+          },
+          {
+            "text": "Multisig",
+            "value": "m/48h/{{coin}}h/{{account}}h/2h"
+          },
+          {
+            "text": "Show more keys",
+            "value": 0
+          },
+          {
+            "text": "Change account number",
+            "value": 2
+          },
+          {
+            "text": "Enter custom derivation",
+            "value": 1
+          },
+          {
+            "text": "Export all keys for this account",
+            "value": 3
+          },
+          {
+            "text": "Export multiple accounts",
+            "value": 4
+          },
+          {
+            "text": " Back",
+            "value": 255
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "RECOMMENDED",
+          "OTHER KEYS"
+        ],
+        "message": "",
+        "note": "Current account number: 0",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 11,
+        "template": "menu",
+        "title": "Select the key"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 11,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Back",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf053 Back\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":12,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 12,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 12,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 13,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 13,
+      "chapter": "Step 1: Device makes key and exports wallet to SD card",
+      "device": "the SD card",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card holds exported wallet: 73c5da0a-84h-1h-0h.txt",
+      "sent": "sha256 95d26bceba01155b79daa925ac27abe71c6bfe88c4c065ab82539f894fcf9aaf",
+      "log": [
+        "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "card/73c5da0a-84h-1h-0h.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 14,
+      "chapter": "Step 2: Sparrow Desktop imports wallet from SD card",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: import ready",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step2-01-import-ready.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 15,
+      "chapter": "Step 2: Sparrow Desktop imports wallet from SD card",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: addresses",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step2-02-addresses.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 16,
+      "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: funded",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step3-01-funded.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 17,
+      "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: save psbt base64",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step3-02-save-psbt-base64.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 18,
+      "chapter": "Step 3: Bitcoin Core funds address; Sparrow builds PSBT on SD card",
+      "device": "the SD card",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card holds unsigned PSBT: sparrow.psbt",
+      "sent": "sha256 c3aded453084c9f53bc4a542e828148dffc90e0ea01b4999db11f8b3e5cf889f",
+      "log": [
+        "cHNidP8BAHECAAAAAe6bmfkjZw+8Uh5Vq2K94RaWmtDn2Zl6MIVYRdSCP0TRAQAAAAD9////AoDw+gIAAAAAFgAU8dwtGIUG2ImLJlaDFEP+cn8+rZjz7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSbwAAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8 ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "card/sparrow.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 19,
+      "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Open SD card file",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Open SD card file\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"sparrow.psbt\",\"value\":\"/sd/sparrow.psbt\"},{\"text\":\"73c5da0a-84h-1h-0h.txt\",\"value\":\"/sd/73c5da0a-84h-1h-0h.txt\"},{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\".PSBT FILES\",\".TXT FILES\",\".JSON FILES - NO FILES\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":14,\"template\":\"menu\",\"title\":\"Select a file\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "sparrow.psbt",
+            "value": "/sd/sparrow.psbt"
+          },
+          {
+            "text": "73c5da0a-84h-1h-0h.txt",
+            "value": "/sd/73c5da0a-84h-1h-0h.txt"
+          },
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 14,
+        "template": "menu",
+        "title": "Select a file"
+      },
+      "frame": "device/02-step4-01-sd-list.png",
+      "placed": "placed by result.json and screen text of sparrow_card.py",
+      "frames": [
+        {
+          "file": "device/02-step4-01-sd-list.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 20,
+      "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap sparrow.psbt",
+      "sent": "{\"cmd\": \"click\", \"text\": \"sparrow.psbt\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":15,\"template\":\"transaction\",\"title\":\"Inputs:\\n1.00000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "TransactionScreen",
+        "seq": 15,
+        "template": "transaction",
+        "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "device/03-step4-02-tx-review.png",
+      "placed": "placed by result.json and screen text of sparrow_card.py",
+      "frames": [
+        {
+          "file": "device/03-step4-02-tx-review.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 21,
+      "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\\n\\nProcessed request is saved to\\n\\nsparrow.signed.73c5da0a.psbt\\n\\nShow as QR code?\",\"note\":\"\",\"popup\":false,\"screen\":\"Prompt\",\"seq\":16,\"template\":\"prompt\",\"title\":\"Success!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?",
+        "note": "",
+        "popup": false,
+        "screen": "Prompt",
+        "seq": 16,
+        "template": "prompt",
+        "title": "Success!"
+      },
+      "frame": "device/04-step4-03-signed-saved.png",
+      "placed": "placed by result.json and screen text of sparrow_card.py",
+      "frames": [
+        {
+          "file": "device/04-step4-03-signed-saved.png",
+          "placed": "placed by result.json and screen text of sparrow_card.py"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 22,
+      "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":17,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 17,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 23,
+      "chapter": "Step 4: Device reviews and signs PSBT on SD card",
+      "device": "the SD card",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card holds signed PSBT: sparrow.signed.73c5da0a.psbt",
+      "sent": "sha256 cd13cece231230391d210c95dd7daca09dee195c10dac912d987a62dd123ebae",
+      "log": [
+        "cHNidP8BAHECAAAAAe6bmfkjZw+8Uh5Vq2K94RaWmtDn2Zl6MIVYRdSCP0TRAQAAAAD9////AoDw+gIAAAAAFgAU8dwtGIUG2ImLJlaDFEP+cn8+rZjz7/oCAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSbwAAAE8BBDWHzwMO9LGvgAAAADyMIDfuTBYh2g00jbURY3CaYi0NKDjd5thBnFH2MBxiA7iOD74/ZGM37ZO8 ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "card/sparrow.signed.73c5da0a.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 24,
+      "chapter": "Step 5: Sparrow Desktop loads signed PSBT and broadcasts",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: signed loaded",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step5-01-signed-loaded.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 25,
+      "chapter": "Step 5: Sparrow Desktop loads signed PSBT and broadcasts",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: broadcast",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step5-02-broadcast.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 26,
+      "chapter": "Step 6: Bitcoin Core judges finalized and mined transaction",
+      "device": "Bitcoin Core",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Bitcoin Core judges transaction (core/judge.txt)",
+      "sent": "sha256 b5dfdb2470231a017d5bebe9f4bafcc579c3ade3f9f4ea77689fb1b6a7a22816",
+      "log": [
+        "fund_txid=d1443f82d4455885307a99d9e7d09a9616e1bd62ab551e52bc0f6723f9999bee",
+        "spend_txid=fea78792207117e326996ab1fd2db31086ac536e8442823a8c472040543c494d",
+        "blockhash=1016c392a920c4a26425169e0d0679cd6469e5cb21f501f5dd1f365f4eae5606",
+        "mined_block=1016c392a920c4a26425169e0d0679cd6469e5cb21f501f5dd1f365f4eae5606",
+        "confirmations=1",
+        "raw_bytes=222",
+        "finalizepsbt_complete=True",
+        "exact_byte_match=True",
+        "input_0=d1443f82d4455885307a99d9e7d09a9616e1bd62ab551e52bc0f6723f9999bee:1",
+        "witness_lengths=[71, 33]",
+        "output_0=0.5 bcrt1q78wz6xy9qmvgnzex26p3gsl7wflnatvc3v6g0m",
+        "output_1=0.49999859 bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw",
+        "raw_hex=02000000000101ee9b99f923670fbc521e55ab62bde116969ad0e7d9997a30855845d4823f44d10100000000fdffffff0280f0fa0200000000160014f1dc2d188506d8898b2656831443fe727f3ead98f3effa02000000001600142f34aa1cf00a53b055a291a03a7d45f0a6988b520247304402 ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "core/judge.txt"
+      ],
+      "checks": [
+        {
+          "name": "finalizepsbt_complete",
+          "pass": true
+        },
+        {
+          "name": "exact_byte_match",
+          "pass": true
+        },
+        {
+          "name": "confirmations >= 1",
+          "pass": true
+        }
+      ],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 27,
+      "chapter": "Step 6: Bitcoin Core judges finalized and mined transaction",
+      "device": "Sparrow Desktop",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "Sparrow Desktop: sparrow history",
+      "sent": null,
+      "log": [],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [
+        "sparrow/step6-01-sparrow-history.png"
+      ],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    }
+  ]
+}
