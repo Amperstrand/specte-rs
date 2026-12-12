@@ -771,14 +771,10 @@ fn a_zero_fingerprint_is_filled_where_the_key_is_the_devices() {
     let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
     assert_eq!(signatures(&signed)[0].len(), 1);
     let psbt = psbt::decode_base64(&signed).expect("psbt");
-    assert_eq!(
-        psbt.inputs[0]
-            .bip32_derivation
-            .values()
-            .next()
-            .map(|(fingerprint, _)| fingerprint.to_bytes()),
-        Some([0x73, 0xc5, 0xda, 0x0a])
-    );
+    let expected_key = spend(&crypto, &DEFAULT, 1, 0, 10_000).key;
+    let signature = psbt.inputs[0].partial_sigs[&expected_key];
+    assert!(psbt::verify_signature(&psbt, 0, &expected_key, &der(&signature)).expect("verifiable"));
+    assert!(psbt.inputs[0].bip32_derivation.is_empty());
     // the key of another seed named by zeroes: nothing is filled, and it is of no wallet
     let key = PublicKey::new(bitcoin::secp256k1::PublicKey::from_secret_key(
         &Secp256k1::new(),
@@ -949,4 +945,172 @@ fn what_is_refused() {
         .review(&psbt::encode_base64(&psbt), "regtest")
         .unwrap_err()
         .starts_with("error: "));
+}
+
+/// What the port answers a `sign` with is what the legacy answered: the bytes of the oracle
+/// (the legacy simulator on its wire, `fa39eb7`) for the confirmed transaction and the
+/// twelve of the proof of 2026-12-10 (#182). The request holds a non-witness UTXO and a
+/// derivation on its input; the answer holds neither, and finalizes to the transaction Core
+/// finalized from the oracle's answer.
+#[test]
+fn the_signed_psbt_is_the_bytes_the_legacy_answered() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/research/experiments/2026-12-10-usb-wire-protocol/proof/proof.json");
+    let proof: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("proof.json"))
+            .expect("proof.json parses");
+    assert_eq!(proof["findings"]["the_maps"], "#182");
+    let transcript = proof["transcript"].as_array().expect("transcript");
+    let step = |name: &str| {
+        transcript
+            .iter()
+            .find(|entry| entry["name"] == name)
+            .unwrap_or_else(|| panic!("no step {name}"))
+    };
+    let confirmed = step("sign, confirmed");
+    let twelve = step("sign, twelve transactions")["rows"]
+        .as_array()
+        .expect("rows");
+    assert_eq!(twelve.len(), 12);
+
+    // the finding, as the proof read it with Core (`decodepsbt`): the fields of the first
+    // input of the request, of the oracle's answer, and of the port's answer of the day
+    let maps = |who: &str| -> Vec<&str> {
+        confirmed["maps"][who]
+            .as_array()
+            .expect("maps")
+            .iter()
+            .map(|field| field.as_str().expect("field"))
+            .collect()
+    };
+    assert_eq!(
+        maps("given"),
+        ["bip32_derivs", "non_witness_utxo", "witness_utxo"]
+    );
+    assert_eq!(maps("oracle"), ["partial_signatures", "witness_utxo"]);
+    assert_eq!(
+        maps("port"),
+        [
+            "bip32_derivs",
+            "non_witness_utxo",
+            "partial_signatures",
+            "witness_utxo"
+        ]
+    );
+
+    let mut crypto = wallet();
+    for row in std::iter::once(confirmed).chain(twelve) {
+        let name = row["name"].as_str().expect("row name");
+        let written: String = row["writes"]
+            .as_array()
+            .expect("writes")
+            .iter()
+            .map(|chunk| chunk.as_str().expect("chunk"))
+            .collect();
+        let req = written
+            .strip_prefix("sign ")
+            .map(str::trim)
+            .unwrap_or_else(|| panic!("{name}: not a sign of a PSBT"));
+        let reply = row["oracle"]["exchanges"][0]["reply"]
+            .as_str()
+            .expect("oracle reply");
+        let by_oracle = reply
+            .strip_prefix("ACK\r\n")
+            .and_then(|rest| rest.strip_suffix("\r\n"))
+            .unwrap_or_else(|| panic!("{name}: {reply}"));
+
+        let request = psbt::decode_base64(req).expect("request");
+        assert!(
+            request.inputs[0].non_witness_utxo.is_some(),
+            "{name}: the request holds a non-witness UTXO"
+        );
+        assert!(
+            !request.inputs[0].bip32_derivation.is_empty(),
+            "{name}: the request holds a derivation"
+        );
+
+        crypto.review(req, "regtest").expect("reviewed");
+        let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
+        assert_eq!(
+            signed, by_oracle,
+            "{name}: the answer of the port is not the answer of the oracle"
+        );
+
+        let answer = psbt::decode_base64(&signed).expect("answer");
+        assert_eq!(
+            answer.inputs[0],
+            Input {
+                witness_utxo: request.inputs[0].witness_utxo.clone(),
+                partial_sigs: answer.inputs[0].partial_sigs.clone(),
+                ..Input::default()
+            },
+            "{name}: the input holds the witness UTXO and the signature, and nothing else"
+        );
+        assert!(
+            answer
+                .outputs
+                .iter()
+                .all(|output| *output == bitcoin::psbt::Output::default()),
+            "{name}: no output map"
+        );
+        let (key, signature) = answer.inputs[0]
+            .partial_sigs
+            .first_key_value()
+            .expect("a signature");
+        assert!(
+            psbt::verify_signature(&request, 0, key, &der(signature)).expect("verifiable"),
+            "{name}: the signature signs the request"
+        );
+
+        // the answer of the day was the maps of the request with the signature
+        let mut unstripped = request.clone();
+        unstripped.inputs[0].partial_sigs = answer.inputs[0].partial_sigs.clone();
+        assert_eq!(psbt::encode_base64(&unstripped).len(), 592, "{name}");
+        assert_eq!(signed.len(), 356, "{name}");
+
+        let transaction =
+            psbt::extract(&psbt::finalize(&answer).expect("finalized")).expect("transaction");
+        assert_eq!(
+            psbt::transaction_bytes(&transaction).len(),
+            row["core"][0]["bytes"].as_u64().expect("bytes") as usize,
+            "{name}"
+        );
+        assert_eq!(
+            transaction.compute_txid().to_string(),
+            row["core"][0]["txid"].as_str().expect("txid"),
+            "{name}"
+        );
+    }
+}
+
+/// The `sign` example of the spec is answered with the maps of the legacy as well: the
+/// input holds the witness UTXO and the signature, not the derivation of the request; no
+/// output holds a map; and the answer finalizes.
+#[test]
+fn the_example_psbt_is_answered_with_the_maps_of_the_legacy() {
+    let request = psbt::decode_base64(&example_psbt()).expect("request");
+    assert!(request.inputs[0].witness_utxo.is_some());
+    assert!(!request.inputs[0].bip32_derivation.is_empty());
+    assert!(!request.outputs[0].bip32_derivation.is_empty());
+
+    let mut crypto = wallet();
+    crypto.review(&example_psbt(), "regtest").expect("reviewed");
+    let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
+
+    let answer = psbt::decode_base64(&signed).expect("answer");
+    assert_eq!(
+        answer.inputs[0],
+        Input {
+            witness_utxo: request.inputs[0].witness_utxo.clone(),
+            partial_sigs: answer.inputs[0].partial_sigs.clone(),
+            ..Input::default()
+        }
+    );
+    assert!(
+        answer
+            .outputs
+            .iter()
+            .all(|output| *output == bitcoin::psbt::Output::default())
+    );
+    assert!(psbt::finalize(&answer).is_ok());
 }
