@@ -348,13 +348,18 @@ impl RecordedSmartcard {
 pub const J3R180: &str = include_str!("../../board/tools/fixtures/card-j3r180-50920920.json");
 
 /// The fingerprint the legacy shows for the card of [`J3R180`]: the first four bytes, in hex,
-/// of `SHA-256(SHA-256("smartcard/pubkey") twice, then the public key of the transcript)`
-/// (`hexid`, src/keystore/memorycard.py:356-358; `tagged_hash`, src/helpers.py:33-36),
-/// computed with the `hashlib` the legacy runs on: `bca4e01f`. The recorder writes it into
-/// the transcripts it takes from now on, and
+/// of `tagged_hash("smartcard/pubkey", <key of the card>)` (`hexid`,
+/// src/keystore/memorycard.py:356-358; `tagged_hash`, src/helpers.py:33-36), where the key is
+/// the 64 bytes its `secp256k1.ec_pubkey_parse` keeps of the 65 the card answers
+/// (src/keystore/javacard/applets/securechannel.py:57): x then y, each backwards. The legacy
+/// answers `016149f8` for the key of the transcript, taken through its own
+/// `SecureChannel.get_card_pubkey()` and `hexid`
+/// (docs/research/experiments/2026-12-12-smartcard-data/). Over the 65 bytes as the card
+/// answers them it would be `bca4e01f`: the form this constant had until #137 came here.
+/// The recorder writes the fingerprint into the transcripts it takes from now on, and
 /// `rust/board/tools/test_card_record.py` computes it again from the fixture.
 #[cfg(feature = "std")]
-pub const J3R180_HEXID: &str = "bca4e01f";
+pub const J3R180_HEXID: &str = "016149f8";
 
 /// The bytes a transcript writes in hex.
 #[cfg(feature = "std")]
