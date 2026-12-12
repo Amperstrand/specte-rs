@@ -51,6 +51,16 @@ mnemonic in plaintext), and the image is read back here with the DOS tools of th
 needs the backend of the card, the driver of the slot, which is not built**: a board reports
 no card, and the journey is not run there.
 
+A fourteenth runs where the card is in the slot (`--card`, or alone with `--probe sd-host`): the
+card as a host (#136). A PSBT of Core is put on the image as wallet software leaves one, the
+device starts over with it, and from its main menu `Open SD card file` opens the list of the
+files of the card; a file is run as a request of the host through the review on the device, and
+the answer is written next to the file it came from. What the device shows and writes is held to
+the legacy on the same card, tap for tap: `SDHost` of the legacy runs under CPython with its
+device stood in (`legacy_files.CardHost`), and its list, its names, its prompts and its bytes are
+the expectations. The signature in the file is judged by Core, from the bytes the DOS tools read
+from the image.
+
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
 The exit code is 0 when every journey passed (a journey that fails as known does not count).
@@ -1406,6 +1416,210 @@ def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
     return record
 
 
+# The card as a host (#136): what wallet software leaves on a card. The request in a `.psbt`
+# file, as Specter-DIY asks wallet software to write it (base64, no line break); a request that
+# needs no screen; and a file of a kind the legacy does not list.
+SD_HOST_REQUEST = "sparrow.psbt"
+SD_HOST_PLAIN = "fingerprint.txt"
+SD_HOST_IGNORED = "notes.md"
+
+
+def journey_sd_host(device: Device, core: Core | None, image: Path, words: str, out: Path) -> dict:
+    """The card as a host (#136). A fresh image goes in the slot with what wallet software
+    leaves on a card; the device starts over with it and the test vector is recovered. From the
+    main menu `Open SD card file` lists the files of the card, a file is run as a request of the
+    host and reviewed and confirmed on the device as over USB, and the answer is written next to
+    the file it came from under the name the legacy gives it. A file that is there already is
+    asked about first. Nothing of it takes the device's word for itself:
+
+    - the list is the one `SDHost.select_file` of the legacy makes of the same card, run under
+      CPython (`legacy_files.CardHost`): its title, its sections, its buttons, its names cut as
+      the legacy cuts them;
+    - the names of the answers are `completed_filename` of the legacy, and every prompt is the
+      text `send_data` of the legacy asks for the same answer;
+    - what is on the card at the end is what the legacy has on its own card after the same
+      taps: the same names and the same bytes;
+    - the signature in the file is judged by Core from the bytes the DOS tools read off the
+      image: finalized, taken to the mempool, mined;
+    - a card without a file of the allowed kinds raises in the legacy: the alert of the device
+      says what the error of the legacy says.
+
+    As the journey of the card, it needs the image of the host behind the `Storage` seam of the
+    model: the loopback alone."""
+    record = {"name": "sd-host", "checks": {}}
+    began = time.monotonic()
+    if core is None:
+        record["error"] = "the file the device writes is judged by Bitcoin Core: the journey needs it"
+        return record
+    try:
+        legacy = legacy_files.Legacy()
+    except (FileNotFoundError, ImportError, OSError) as error:
+        record["error"] = f"the legacy cannot say what it does with a card: {error}"
+        return record
+    core.fund(TEST_FINGERPRINT, TEST_XPUB)
+    request = core.psbt()
+    files = {SD_HOST_REQUEST: request.encode(), SD_HOST_PLAIN: b"fingerprint", SD_HOST_IGNORED: b"a file of a kind the legacy does not list"}
+
+    def fresh() -> None:
+        """The image made over with `files`, and the device started over with it, up to its
+        main menu with the test vector."""
+        sdcard.make(image)
+        for name, content in files.items():
+            sdcard.put(image, name, content)
+        device.fresh()
+        tap = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+        screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+        card_drives.unlocked(tap, device.command, words, screen)
+
+    fresh()
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    said = device.control("!identity")
+    status = device.control("!status")
+    texts = lambda shown: [button.get("text") for button in shown.get("buttons") or []]  # noqa: E731
+    on_card = lambda: {entry.name: entry.size for entry in sdcard.list_(image)}  # noqa: E731
+    read = lambda name: sdcard.cat(image, name)  # noqa: E731
+
+    def asks(shown: dict, asked: tuple) -> bool:
+        """Whether a prompt of the device is the one the legacy asks: a title and a message."""
+        return (shown.get("title"), shown.get("message")) == asked
+
+    # the legacy on the same card, and the same taps
+    oracle = legacy_files.CardHost(legacy, files, TEST_FINGERPRINT)
+    wanted = oracle.select_file()
+    if not isinstance(wanted, dict):
+        raise JourneyError(f"the legacy shows no list for a card that holds a PSBT: {wanted}")
+    listing = click("Open SD card file")
+    record["list"] = {"title": listing.get("title"), "labels": listing.get("labels"), "buttons": texts(listing)}
+    back = click("Cancel")
+    record["checks"] = {
+        "the_device_says_a_card_is_there": status.get("sd") is True,
+        "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
+        "the_list_is_the_one_the_legacy_makes_of_the_card": (
+            listing.get("title") == wanted["title"]
+            and listing.get("labels") == [text.upper() for value, text in wanted["buttons"] if value is None]
+            and texts(listing) == [text for value, text in wanted["buttons"] if value is not None] + [wanted["last"][1]]
+        ),
+        "cancel_on_the_list_writes_nothing": (
+            card_drives.main_menu(back) and on_card() == {name: len(content) for name, content in files.items()}
+        ),
+    }
+
+    # a request that needs no screen: the answer is written at once under the name of the
+    # legacy, and asked about where a file of that name is there already
+    answer = device.host("fingerprint").encode()
+    plain = oracle.completed_filename(SD_HOST_PLAIN)
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer)
+    click("Open SD card file")
+    saved = click(SD_HOST_PLAIN)
+    back = click("Cancel")
+    record["checks"]["the_answer_is_written_at_once_as_the_legacy_names_and_tells_of_it"] = (
+        len(prompts) == 1
+        and asks(saved, prompts[0])
+        and read(plain) == answer
+        and card_drives.main_menu(back)
+    )
+    kept = read(plain)
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer, False)
+    click("Open SD card file")
+    asked = click(SD_HOST_PLAIN)
+    back = click("Cancel")
+    record["checks"]["a_file_that_is_there_already_is_asked_about_and_cancel_leaves_it"] = (
+        len(prompts) == 1
+        and asks(asked, prompts[0])
+        and texts(asked) == ["Cancel", "Confirm"]
+        and read(plain) == kept
+        and oracle.card.get(plain) == kept
+        and card_drives.main_menu(back)
+    )
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer, [True, False])
+    click("Open SD card file")
+    asked = click(SD_HOST_PLAIN)
+    written = click("Confirm")
+    back = click("Cancel")
+    record["checks"]["confirm_writes_over_it_and_tells_of_the_write"] = (
+        len(prompts) == 2
+        and asks(asked, prompts[0])
+        and asks(written, prompts[1])
+        and read(plain) == answer
+        and card_drives.main_menu(back)
+    )
+
+    # the PSBT: reviewed and confirmed on the device, and the answer written next to it
+    record["request_the_legacy_makes"] = len(oracle.request_of(SD_HOST_REQUEST))
+    signed = oracle.completed_filename(SD_HOST_REQUEST)
+    click("Open SD card file")
+    review = click(SD_HOST_REQUEST)
+    record["review"] = {
+        "template": review.get("template"),
+        "title": review.get("title"),
+        "popup": review.get("popup"),
+        "picture": (device.picture("sd-host-review") or Path()).name,
+    }
+    saved = click("Confirm")
+    on_the_card = on_card()
+    if signed not in on_the_card:
+        raise JourneyError(f"the card holds no {signed} after the confirmation: {sorted(on_the_card)}")
+    signature = read(signed)
+    oracle.request_of(SD_HOST_REQUEST)
+    prompts = oracle.send(signature, False)
+    record["checks"].update({
+        "the_file_opens_as_a_request_reviewed_on_the_device": (
+            review.get("template") == "transaction"
+            and str(review.get("title") or "").startswith("Inputs:")
+            and review.get("popup") is False
+        ),
+        "the_answer_is_written_next_to_the_request_as_the_legacy_names_and_tells_of_it": (
+            len(prompts) == 1 and asks(saved, prompts[0]) and read(SD_HOST_REQUEST) == request.encode()
+        ),
+    })
+    # the code of what was saved, as the legacy offers it (`_show_qr`, src/hosts/sd.py:165)
+    forms = click("Confirm")
+    code = click("Text")
+    back = click("Close")
+    record["checks"]["the_prompt_offers_the_code_of_the_psbt"] = (
+        forms.get("title") == "What format to use?"
+        and code.get("template") == "qr_alert"
+        and code.get("title") == "Transaction is signed!"
+        and card_drives.main_menu(back)
+    )
+    (out / "sd-host").mkdir(exist_ok=True)
+    (out / "sd-host" / signed).write_bytes(signature)
+    judged = core.judge(signature.decode())
+    record["judged"] = judged
+    record["checks"]["core_finalized"] = judged["complete"]
+    record["checks"]["core_mempool"] = judged.get("mempool", False)
+    record["checks"]["core_mined"] = judged.get("confirmations", 0) >= 1
+
+    # what is on the card is what the legacy has on its own after the same taps, and the volume is clean
+    record["files"] = sorted(on_card())
+    record["checks"]["the_card_is_the_legacy_s_after_the_same_taps"] = on_card() == {
+        name: len(content) for name, content in oracle.card.items()
+    } and all(read(name) == content for name, content in oracle.card.items())
+    record["checks"]["the_volume_is_clean"] = sdcard.fsck(image)[0] == 0
+
+    # a card without a file the legacy lists: its error, on the device
+    files = {SD_HOST_IGNORED: b"a file of a kind the legacy does not list"}
+    bare = legacy_files.CardHost(legacy, files, TEST_FINGERPRINT).select_file()
+    if not isinstance(bare, str):
+        raise JourneyError(f"the legacy shows a list for a card without a file of the allowed kinds: {bare}")
+    fresh()
+    alert = click("Open SD card file")
+    closed = click("OK")
+    record["alert"] = {
+        "title": alert.get("title"),
+        "message": alert.get("message"),
+        "picture": (device.picture("sd-host-no-files") or Path()).name,
+    }
+    record["checks"]["a_card_without_a_file_is_the_error_of_the_legacy"] = (
+        (alert.get("title"), alert.get("message")) == ("Host error", bare) and card_drives.main_menu(closed)
+    )
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1435,6 +1649,8 @@ PROBES = {
     "passphrase": lambda device, core: journey_passphrase(device, TEST_WORDS),
     # the review longer than two screens, slid by the console and read from the framebuffer (#144)
     "slide": lambda device, core: journey_slide(device, core),
+    # the card as a host, with the image of the run in the slot (#136)
+    "sd-host": lambda device, core: journey_sd_host(device, core, device.out / "card.img", TEST_WORDS, device.out),
 }
 KNOWN = {}
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
@@ -1448,7 +1664,7 @@ def run(args, port) -> dict:
     # of the run where `--card` does
     def restart() -> LoopbackPort:
         more = ["--wallet=real"] if args.real else []
-        if args.card:
+        if args.card or args.probe == "sd-host":
             more.append(f"--sd={args.out / 'card.img'}")
         return LoopbackPort("regtest", more=more)
 
@@ -1553,6 +1769,8 @@ def run(args, port) -> dict:
                 record["error"] = f"{type(error).__name__}: {error}"
                 record["where"] = traceback.format_exc().strip().splitlines()[-3]
             done(record)
+            # the card as a host, from the same image made over (#136)
+            probe("sd-host", device, core)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)
@@ -1600,18 +1818,21 @@ def main() -> int:
         parser.error("--real is for --loopback")
     if args.card and not (args.loopback and args.real):
         parser.error("--card is for --loopback with --real: the files are made by the wallet")
+    if args.probe == "sd-host" and not (args.loopback and args.real):
+        parser.error("--probe sd-host is for --loopback with --real: the answer is signed by the wallet")
     try:
         self_check()
     except JourneyError as error:
         print(f"!! {error}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.card:
-        # the card of the run: made here, so that the first device finds one; the journey of
-        # the card makes it fresh again
+    with_card = args.card or args.probe == "sd-host"
+    if with_card:
+        # the card of the run: made here, so that the first device finds one; the journeys of
+        # the card make it fresh again
         sdcard.make(args.out / "card.img")
     more = ["--wallet=real"] if args.real else None
-    if args.card:
+    if with_card:
         more = [*(more or []), f"--sd={args.out / 'card.img'}"]
     port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1

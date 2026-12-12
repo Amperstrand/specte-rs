@@ -21,6 +21,12 @@ itself, run under CPython.
   that put them together are written here, as the legacy writes them.
 - The mnemonic in plaintext: the words.
 
+The host of the card of the legacy, `SDHost` (src/hosts/sd.py), runs under CPython too, with
+the device stood in (`CardHost`): its list of the files of a card, the request it makes of one,
+the name it writes an answer under, its prompts and the bytes it writes, on a card the test
+holds in a dict. The journey of the card as a host (`journey_sd_host` of `journey.py`) holds
+the port to it on the same card, tap for tap.
+
 The tree of the legacy is read where the harness reads its bip39 (`SPECTER_LEGACY_ROOT`,
 `/root/src/specter-diy` by default): `f469-disco/libs/common/embit/src` and `src/`. Where it
 is not there, `Legacy` cannot be made, and a test that needs it is skipped with that said.
@@ -30,6 +36,7 @@ The words are the test mnemonic of the stories, or one a test makes: never a rea
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import os
 import sys
@@ -48,6 +55,8 @@ class Legacy:
     def __init__(self, root: Path = ROOT):
         embit = root / "f469-disco" / "libs" / "common" / "embit" / "src"
         source = root / "src"
+        # where the modules of the firmware are, for what is loaded from there afterwards
+        self.source = source
         if not (embit / "embit" / "bip85.py").is_file() or not (source / "apps" / "xpubs" / "xpubs.py").is_file():
             raise FileNotFoundError(f"the tree of the legacy is not at {root}: its embit and its apps are needed")
         # the tree first, whatever is on the path already (the harness appends the same one)
@@ -212,6 +221,152 @@ class Legacy:
         fingerprint = hexlify(keystore.fingerprint).decode()
         prefix = "[%s%s]" % (fingerprint, derivation[1:])
         return "%s-%s.txt" % (fingerprint, derivation[2:].replace("/", "-")), (prefix + message).encode()
+
+
+class CardHost:
+    """The host of the card of the legacy, `SDHost` (src/hosts/sd.py), under CPython: the code
+    of the firmware as it is, with what it has of the device stood in. The card is a dict of
+    the test's (`files`: a name and its bytes), and the frame of the device another; `open`,
+    `os` and `platform` are the names of the legacy over them. The GUI keeps what it is asked
+    (`menus`, `prompts`) and answers what the test said: `click` is the value of the button the
+    user taps on a menu (`None` backs out), `confirm` the answer to a prompt, or the answers in
+    order.
+
+    The module is loaded with its import lines left out: `Host`, `HostError` and the two
+    functions of `helpers` are stood in after them, so `a2b_base64_stream` is not there and
+    neither is the QR of the panel (`_show_qr` ends on its menu of the forms)."""
+
+    def __init__(self, legacy: "Legacy", files: dict[str, bytes] | None = None, fingerprint: str = ""):
+        self.card = dict(files or {})
+        self.ram: dict[str, bytes] = {}
+        self.menus: list[dict] = []
+        self.prompts: list[dict] = []
+        self.click: str | None = None
+        self.confirm: list[bool] | bool = True
+        card, ram = self.card, self.ram
+
+        class Card:
+            """`os` of the legacy over the card of the test: what `select_file` and
+            `reset_and_mount` ask of it (`ilistdir` gives a name, 0x8000 for a file, an inode,
+            a size)."""
+
+            @staticmethod
+            def ilistdir(path):
+                return [(name, 0x8000, 0, len(data)) for name, data in card.items()]
+
+            @staticmethod
+            def remove(name):
+                (ram if name.startswith("/ram/") else card).pop(name.rsplit("/", 1)[-1], None)
+
+        platform = types.SimpleNamespace(
+            sdcard=types.SimpleNamespace(is_present=True, mount=lambda: None, unmount=lambda: None),
+            file_exists=lambda name: name.rsplit("/", 1)[-1] in card,
+        )
+
+        def opened(path, mode="r", *_args, **_kwargs):
+            """A file of the card or of the frame, as the legacy opens it: a file opened to
+            write is the card's once it is closed."""
+            where = ram if path.startswith("/ram/") else card
+            name = path.rsplit("/", 1)[-1]
+            if "w" not in mode:
+                return io.BytesIO(where.get(name, b""))
+            sink = io.BytesIO()
+            write, close = sink.write, sink.close
+
+            def put(data, count=-1):
+                return write(data if count < 0 else data[:count])
+
+            def shut():
+                if not sink.closed:
+                    where[name] = sink.getvalue()
+                close()
+
+            sink.write, sink.close = put, shut
+            return sink
+
+        host = self
+
+        class Gui:
+            """The GUI of the legacy as a record: a menu and a prompt are kept, and answered."""
+
+            async def menu(self, buttons, title=None, last=None):
+                host.menus.append({"title": title, "buttons": [(value, text) for value, text in buttons], "last": last})
+                return host.click
+
+            async def prompt(self, title, message, *_args, **_kwargs):
+                host.prompts.append({"title": title, "message": message})
+                answers = host.confirm
+                return answers.pop(0) if isinstance(answers, list) else answers
+
+        path = legacy.source / "hosts" / "sd.py"
+        # the module begins with its imports; what follows them is the class, as it stands
+        _, imports, body = path.read_text().partition("from helpers import a2b_base64_stream\n")
+        if not imports or "class SDHost" not in body:
+            raise FileNotFoundError(f"{path} does not begin as it did: its imports are stood in after them")
+        room = {
+            "Host": type("Host", (), {}),
+            "HostError": type("HostError", (Exception,), {"NAME": "Host error"}),
+            "fpath": lambda said: said,
+            "hexlify": hexlify,
+            "os": Card,
+            "platform": platform,
+            "open": opened,
+        }
+        exec(compile(body, str(path), "exec"), room)
+        host_class = room["SDHost"]
+        # the fields `__init__` gives it (its `Host` is stood in): the frame in `/ram`, the card at `/sd`
+        self.host = host_class.__new__(host_class)
+        self.host.path, self.host.sdpath = "/ram", "/sd"
+        self.host.fram, self.host.f = "/ram/data", None
+        self.host.parent = types.SimpleNamespace(fingerprint=bytes.fromhex(fingerprint))
+        self.host.manager = types.SimpleNamespace(gui=Gui())
+
+    def select_file(self) -> dict | str:
+        """The list the legacy makes of the card (`select_file`, src/hosts/sd.py:71-100): its
+        title, its buttons as `(value, text)` (a section has none) and its last one; or, where
+        the legacy raises, the message of the error."""
+        import asyncio
+
+        self.click = None
+        try:
+            asyncio.run(self.host.select_file([".psbt", ".txt", ".json"]))
+        except Exception as error:  # HostError of the legacy: said by its message alone
+            return str(error)
+        return self.menus[-1]
+
+    def completed_filename(self, file: str) -> str:
+        """The name of the root the legacy writes an answer under (`completed_filename`,
+        src/hosts/sd.py:102-111): `file` is a name of the card or its path where the legacy
+        mounts it."""
+        return self.host.completed_filename(file).rsplit("/", 1)[-1]
+
+    def truncate(self, name: str) -> str:
+        """A name of the list as the legacy shows it (`truncate`, src/hosts/sd.py:66-69)."""
+        return self.host.truncate(name)
+
+    def request_of(self, file: str) -> bytes:
+        """The request the legacy makes of a file of the card (`get_data`, src/hosts/sd.py:
+        43-64): the file as the device gets it, `sign ` before a `.psbt` that has it not."""
+        import asyncio
+
+        self.click = f"/sd/{file}"
+        self.confirm = False
+        asyncio.run(self.host.get_data())
+        if "data" not in self.ram:
+            raise AssertionError(f"the legacy did not take {file}: it asked {self.menus[-1] if self.menus else None}")
+        return self.ram["data"]
+
+    def send(self, answer: bytes, confirm: list[bool] | bool = False) -> list[dict]:
+        """The legacy saves an answer to the card (`send_data`, src/hosts/sd.py:114-142), after
+        `request_of` named the file it answers. Said: the prompts it asked, in order, as
+        `(title, message)`. What it writes is in `card`. The answer to the last prompt, whether
+        to show the code, ends the run where it is refused: the QR of the panel is not here."""
+
+        import asyncio
+
+        self.prompts, self.confirm = [], confirm
+        asyncio.run(self.host.send_data(io.BytesIO(answer), None))
+        return [(asked["title"], asked["message"]) for asked in self.prompts]
 
 
 def files_of(words: str = TEST_WORDS, network: str = "regtest") -> dict[str, bytes]:
