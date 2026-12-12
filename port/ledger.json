@@ -993,10 +993,10 @@
         "the hosts of the legacy",
         "the host session of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
+      "closes_when": "Closed on main (2026-12-12, coordinator w16:p4R under D9, #50 7653382828): default A of the #149 digest (7633808269) is adopted — both differences are kept and recorded as accepted while INV.host-off-until-pin stays proven (no host command runs and no key loads before PIN).",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -1007,7 +1007,8 @@
       "about": [
         "INV.host-off-until-pin"
       ],
-      "tier": "C"
+      "tier": "C",
+      "closed_by": "coordinator w16:p4R (2026-12-12, D9 #50 7653382828, adopting default A of #149 digest 7633808269)"
     },
     {
       "id": "bc-ur-refused",
@@ -1140,19 +1141,20 @@
         "the device flow of the legacy",
         "the policy of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
+      "closes_when": "Closed on main (2026-12-12, D13, owner's word at 15:58Z #50 7655116489): the absence of a fee limit in this build is recorded as the decision for now and tracked for a later pass in #289; it blocks no merge.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
           "find": "The device flow sets no fee limit"
         }
       ],
-      "issue": "",
+      "issue": "#289",
       "about": [],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner (2026-12-12T15:58Z, D13 #50 7655116489, tracked in #289)"
     },
     {
       "id": "other-import-forms",
@@ -1257,10 +1259,10 @@
         "the legacy",
         "the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
+      "closes_when": "Closed on main (2026-12-12, D9 and D14, owner's word at 15:58Z #50 7655116489): refusing taproot, Liquid (`addasset`, `dumpassets`), and `set_mnemonic` with `not in this build` is recorded as the scope of this Specter-DIY port build in AGENTS.md.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -1273,7 +1275,8 @@
         "CMD.addasset",
         "CMD.dumpassets"
       ],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner and coordinator w16:p4R (2026-12-12T15:58Z, D9 and D14 #50 7655116489, AGENTS.md)"
     },
     {
       "id": "rename-to-empty",
@@ -2120,11 +2123,6 @@
       "status": "in course",
       "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
       "issue": "#144"
-    },
-    "DIV.hosts-before-pin": {
-      "status": "in course",
-      "who": "the lane session-authz",
-      "issue": "#143"
     },
     "CAP.sd": {
       "status": "in course",

@@ -4,8 +4,9 @@ Each entry is one of the owner's decisions, with the day it was given and where.
 ends when a later one here says so. A rule found elsewhere that contradicts an entry does
 not count: the entry does, and the session that found the rule says so in its report.
 
-All entries below were given on 2026-12-09, in an interview with the owner in the session
-of the lane of #25.
+Entries D1 to D8 below were given on 2026-12-09, in an interview with the owner in the session
+of the lane of #25. Entries D9 to D14 were given on 2026-12-12, during the consolidation window
+(`docs/windows/2026-12-11-ownership.md`, checkpoints nine and ten).
 
 ## D1. What merges without a word
 
@@ -17,6 +18,11 @@ or reports the work: `tools/gate.sh`, `tools/supervisor.py`, `tools/status.py`,
 The owner's reason: the project moves fast, and work is to be merged at regular points, so
 that branches do not drift. Offered a longer list of protected files (the spec and the
 stories, the code that handles keys), the owner chose only these.
+
+Amended on 2026-12-12 by D9 (sessions take sensible decisions rather than blocking on pending
+D1/policy questions, recording the reason on the PR) and D10 (automated approvals and merges
+authorized even when not everything is tested on hardware; the gate still runs on the union
+with `main` and any red or untested boundary is written on the PR).
 
 ## D2. One milestone per agent
 
@@ -51,6 +57,9 @@ while an integration point runs.
 In the evening; 19:00 UTC is the usual slot. What needs a hand at the bench is listed in
 one issue (#39), by the agents, and nothing waits for a hand that is not on that list.
 
+Amended on 2026-12-12 by D10: the panel is assumed to work, physical SD-card testing is skipped
+for now (no SD card is available), and merges do not wait for bench testing.
+
 ## D7. Cost and tooling
 
 Cost is not a constraint. Tooling that lets later agents operate faster and with fewer
@@ -60,3 +69,49 @@ tokens is wanted (#58).
 
 `AGENTS.md` points to the milestones, the direction and the decisions, so that agents
 coordinate and do not work on the same thing twice.
+
+## D9. Make sensible decisions rather than stalling (2026-12-12)
+
+Given 2026-12-12T14:34Z via pane `w16:p51` (#50 `7653382828`): sessions make sensible
+decisions (starting from recommended defaults) and record the decision and reason on the item,
+rather than getting stuck waiting for an owner reply. Tooling improvements are explicitly
+encouraged. Host/bench safety rules still stand.
+
+## D10. Merge to consolidate; skip SD bench testing for now (2026-12-12)
+
+Given 2026-12-12T15:09Z (#50 `7654066281`): the panel is assumed to work, physical SD-card
+testing is skipped for now (no SD card), and automated approvals and merges are authorized even
+when changes have not been fully tested on hardware so that progress consolidates into `main`.
+The merge discipline still holds: one writer of `main`, claim/release on #50, gate on the union
+with `main`, and any red or untested scope written on the PR.
+
+## D11. Embedded-graphics now; Slint later; no visual polish now (2026-12-12)
+
+Given ~13:55Z (#50 `7652789698`) and 14:28Z (#279 `7653345374`): focus on `specte-render`
+(embedded-graphics) now and revisit Slint later; pause visual polish, spacing, typography and
+pixel-comparison work until a later pass.
+
+## D12. Consolidation phase: simulate the hardware, not the application (2026-12-12)
+
+Given 2026-12-12T15:36Z (`w16:p54`, #50 `7654528780`, quoted in
+`docs/windows/2026-12-11-ownership.md`): one authoritative wallet behaviour implementation, one
+primary virtual device running the actual firmware application code (`specte-device::Session`),
+one embedded renderer, one shared acceptance suite. Priorities in order: (1) virtual device
+consolidation (#279, #278, #288), (2) performance (#266), (3) security (#277), (4) feature
+completion (USB, SD, QR #201, keystores, smartcard, recovery), (5) simplification (#280, #228),
+(6) future wallet portability after Specter-DIY is complete.
+
+## D13. Fee limit tracked as an issue; never blocks a merge (2026-12-12)
+
+Given 2026-12-12T15:58Z via pane `w16:p51` (#50 `7655116489`): file an issue for the fee limit
+(#289), document it (`DIV.no-fee-limit`), and merge; revisit details later.
+
+## D14. Finish Specter-DIY first; scope of this build (2026-12-12)
+
+Given 2026-12-12T15:58Z via pane `w16:p51` (#50 `7655116489`): SeedSigner (and Krux) are not a
+priority — finish the Specter-DIY port first (playbook Part 10b and D17 wait; no SeedSigner
+spike in this phase). Under this direction and D9, the scope of the Specter-DIY port is
+explicitly recorded in `AGENTS.md`: taproot, Liquid (`addasset`, `dumpassets`), and
+`set_mnemonic` stay out of this build (`DIV.not-in-this-build`), and playbook parts concerning
+other repositories (Parts 04 to 08 and 11) and `tools/rewrite-harness/` are not worked until
+the Specter-DIY port is complete.
