@@ -389,7 +389,7 @@ fn bip85_saved_alert_switches_between_mnemonic_and_data_including_overwrite() {
         assert_eq!((shown.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("alert.bip85_saved", "Success", expected_message), "{item}");
         assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{item}");
         let vm = snapshot_widgets(&model.spec, &model, &shown);
-        let expected_drawn = expected_message.replace("\n\n", " ");
+        let expected_drawn = expected_message;
         assert!(vm.labels.iter().any(|l| l.text == expected_drawn), "{item}: panel draws message: {:?}", vm.labels);
         assert!(vm.labels.iter().all(|l| !l.text.contains("{{")) && vm.buttons.iter().all(|b| !b.text.contains("{{")), "{item}");
         assert!(held.names().contains(&expected_file.to_string()), "{item}");
@@ -410,7 +410,7 @@ fn bip85_saved_alert_switches_between_mnemonic_and_data_including_overwrite() {
     );
     assert!(!shown.title.contains("{{") && !shown.message.contains("{{"));
     let vm = snapshot_widgets(&model.spec, &model, &shown);
-    let expected_drawn = expected_overwrite.replace("\n\n", " ");
+    let expected_drawn = expected_overwrite;
     assert!(vm.labels.iter().any(|l| l.text == expected_drawn), "panel draws overwrite message: {:?}", vm.labels);
     assert!(vm.labels.iter().all(|l| !l.text.contains("{{")) && vm.buttons.iter().all(|b| !b.text.contains("{{")));
 }

@@ -3444,7 +3444,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        let text = plain(text);
+        let text = plain_lines(text);
         let char_wrap = wrap && !text.chars().any(char::is_whitespace);
         out.labels.push(Lbl { x, y, w, h, text, size, color, center, wrap, char_wrap, opacity: 100 });
     };
@@ -6104,6 +6104,59 @@ mod view_model_tests {
         assert_eq!(
             model.vars.get("recover_text"),
             Some(&Var::Str(String::new()))
+        );
+    }
+
+    #[test]
+    fn message_and_note_labels_keep_their_blank_lines() {
+        let spec = Spec::load();
+        let vars = BTreeMap::from([
+            ("network".into(), Var::Str("regtest".into())),
+            ("file".into(), Var::Str("sparrow.signed.73c5da0a.psbt".into())),
+        ]);
+        let model = Model::new(spec, "prompt.sd_saved", vars);
+        let snap = model.snapshot();
+        let expected_prompt = "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?";
+        assert_eq!(snap.message, expected_prompt);
+        let vm = snapshot_widgets(&model.spec, &model, &snap);
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Success!", expected_prompt]
+        );
+
+        let vars = BTreeMap::from([
+            ("network".into(), Var::Str("regtest".into())),
+            ("first word".into(), Var::Str("abandon".into())),
+        ]);
+        let model = Model::new(Spec::load(), "alert.mnemonic_saved", vars);
+        let snap = model.snapshot();
+        let expected_alert = "You mnemonic is saved in plaintext to\n\nabandon.txt\n\nPlease keep it safe.";
+        assert_eq!(snap.message, expected_alert);
+        let vm = snapshot_widgets(&model.spec, &model, &snap);
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Mnemonic is saved!", expected_alert]
+        );
+
+        let (_, vm) = vm_of("prompt.card_delete");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Are you sure?", "\n\nDelete the key from the card?"]
+        );
+
+        let (_, vm) = vm_of("alert.sd_no_files");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Host error", "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json"]
+        );
+
+        let (_, vm) = vm_of("input.passphrase");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            [
+                "Enter your passphrase:",
+                "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+            ]
         );
     }
 }
