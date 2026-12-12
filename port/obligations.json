@@ -16330,7 +16330,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/board/device/src/session.rs:1446 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
-    "docs/research/experiments/2026-12-12-review-slide/README.md:34"
+    "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "kind": "finding",
    "between": [
@@ -29643,7 +29643,7 @@
    "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
    "evidence": [
     "rust/board/device/src/session.rs:1446 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
-    "docs/research/experiments/2026-12-12-review-slide/README.md:34"
+    "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "issue": "#144",
    "about": [
