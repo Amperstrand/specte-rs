@@ -7,7 +7,9 @@
   .venv/bin/python tools/manifest.py --check MANIFEST [--tree DIR] [--legacy-root DIR] [--image FILE]
                                                             does the manifest say what this tree says?
 
-A gate leaves `build/gate.log`, `build/robot-*/output.xml` and `build/gate-cargo-test.log`.
+A gate leaves `build/gate.log`, `build/robot-*/output.xml`, `build/gate-cargo-test.log`,
+`build/gate-board-host-test.log`, `build/gate-board-check.log` and
+`build/gate-board-check-wallet.log`.
 `rust/board/tools/build_image.py` leaves `image.json`. The journeys leave `journey.json`, the
 table of the host `commands.json`, `hw_worker.py` `board.json`, and a run of the story suites
 (`tools/run_stories.py`) a log whose last line is its summary. Each says part of what another
@@ -78,6 +80,21 @@ HEX = re.compile(r"^[0-9a-f]+$")
 GATE_HEAD = re.compile(r"^gate run mode=(\w+) at=(\S+)")
 ROBOT_STEP = re.compile(r"^== Robot: target=(\w+)")
 ROBOT_SUMMARY = re.compile(r"^(\d+) tests, (\d+) passed, (?:(\d+) skipped, )?(\d+) failed$")
+CARGO_RESULT = re.compile(
+    r"^test result: (?P<verdict>ok|FAILED)\. "
+    r"(?P<passed>\d+) passed; (?P<failed>\d+) failed"
+    r"(?:; (?P<ignored>\d+) ignored(?:; (?P<measured>\d+) measured)?)?"
+)
+CARGO_ERROR = re.compile(r"^error(?:\[E\d+\])?:")
+CARGO_WARNING = re.compile(r"^warning(?:\[[^\]]+\])?:")
+CARGO_LOGS = {
+    "gate-cargo-test.log": ("cargo:cargo-test", "cargo-test"),
+    "gate-board-host-test.log": ("cargo:board-host-test", "board-host-test"),
+}
+FIRMWARE_CHECK_LOGS = {
+    "gate-board-check.log": ("board-check", ()),
+    "gate-board-check-wallet.log": ("board-check-wallet", ("wallet",)),
+}
 LEGACY_LINE = re.compile(r"^legacy ([0-9a-f]{40}): \d+ UX items")
 COVERAGE = {"stories": re.compile(r"^stories: (\d+)"),
             "transitions": re.compile(r"^transitions: \d+/(\d+) fired"),
@@ -178,6 +195,7 @@ class Readings:
         self.facts: dict[str, list[tuple[object, str]]] = {}
         self.kinds: list[str] = []
         self.suites: dict[str, dict] = {}
+        self.checks: dict[str, dict] = {}
         self.executors: dict[str, dict] = {}
         self.gates: list[dict] = []      # every gate.log: its directory, when it began, the targets of its Robot steps
         self.beside: list[dict] = []     # files under the directory that another run left
@@ -196,7 +214,7 @@ class Readings:
     def restore(self, before) -> None:
         """What a reader wrote of a file that turned out unreadable is taken back: a file named
         under `refused` leaves nothing in the run."""
-        self.facts, self.kinds, self.suites, self.executors, self.gates, self.beside = before
+        self.facts, self.kinds, self.suites, self.checks, self.executors, self.gates, self.beside = before
 
     def gate_of(self, path: Path) -> dict | None:
         """The gate log in the nearest directory up from `path`; None where there is none."""
@@ -286,6 +304,7 @@ class Readings:
             "lock": self.one("lock"),
             "suites": [dict(self.settled(entry), **({"note": ROBOT_NOTE} if entry["kind"] == "robot" else {}))
                        for _, entry in sorted(self.suites.items())],
+            "checks": [self.checks[name] for name in sorted(self.checks)],
             "executors": [self.executors[name] for name in sorted(self.executors)],
             "crypto": {"backend": self.one("crypto.backend")},
             "image": {name: self.one(f"image.{name}") for name in ("sha256", "crc32", "bytes")},
@@ -364,9 +383,9 @@ def read_gate_log(run: Readings, path: Path) -> None:
         raise Refused(f"{path.name}: the first line does not say when the gate ran")
     run.kinds.append("gate")
     stamp = moment(head.group(2))
-    gate = {"file": path.relative_to(run.directory).as_posix(), "directory": path.parent,
+    gate = {"file": path.relative_to(run.directory).as_posix(), "path": path, "directory": path.parent,
             "began": when(head.group(2)), "stamp": stamp if stamp is not None and stamp.tzinfo else None,
-            "targets": {}}
+            "targets": {}, "steps": {}, "failed_checks": {}, "fw_step_finished": False}
     run.gates.append(gate)
     run.state("run.began", head.group(2), run.source(path, "1"))
     run.state("run.mode", head.group(1), run.source(path, "1"))
@@ -387,6 +406,7 @@ def read_gate_log(run: Readings, path: Path) -> None:
     if shape:
         run.state("spec.shape", shape, run.source(path, f"lines {', '.join(map(str, numbers))}"))
     target = summary = None
+    in_fw_step = False
 
     def close() -> None:
         """A Robot step ends at the next step of the gate: what its last summary line said is its verdict."""
@@ -397,6 +417,9 @@ def read_gate_log(run: Readings, path: Path) -> None:
         target, summary = None, None
 
     for number, line in enumerate(lines, 1):
+        if in_fw_step and line.startswith("== "):
+            gate["fw_step_finished"] = True
+            in_fw_step = False
         step = ROBOT_STEP.match(line)
         if step:
             close()
@@ -405,9 +428,111 @@ def read_gate_log(run: Readings, path: Path) -> None:
             run.executor(target, run.source(path, str(number)))
         elif line.startswith("== "):
             close()
+            if line.startswith("== Rust model replays the stories"):
+                gate["steps"]["gate-cargo-test.log"] = number
+            elif line.startswith("== rust/board: the host tests"):
+                gate["steps"]["gate-board-host-test.log"] = number
+            elif line.startswith("== rust/board: the firmware checks"):
+                gate["steps"]["gate-board-check.log"] = number
+                gate["steps"]["gate-board-check-wallet.log"] = number
+                in_fw_step = True
+        elif in_fw_step:
+            if line.startswith("GATE FAILED: firmware check (wallet)"):
+                gate["failed_checks"]["gate-board-check-wallet.log"] = (number, line)
+            elif line.startswith("GATE FAILED: firmware check ("):
+                gate["failed_checks"]["gate-board-check.log"] = (number, line)
         elif target and ROBOT_SUMMARY.match(line):
             summary = (line, number)
     close()
+
+
+def gate_owns_aux_log(run: Readings, path: Path) -> tuple[bool, dict | None]:
+    gate = run.gate_of(path)
+    if gate is None:
+        return True, None
+    if path.parent != gate["directory"]:
+        run.beside.append(run.named(path, f"not beside {gate['file']}: the gate writes {path.name} next to gate.log"))
+        return False, gate
+    if path.name not in gate["steps"]:
+        run.beside.append(run.named(path, f"not a step of {gate['file']}: the gate ran no step for {path.name}"))
+        return False, gate
+    try:
+        stale = gate["stamp"] is not None and path.stat().st_mtime < gate["stamp"].timestamp()
+    except OSError:
+        stale = False
+    if stale:
+        run.beside.append(run.named(path, f"older than {gate['file']}: an earlier gate left it"))
+        return False, gate
+    return True, gate
+
+
+def read_cargo_test(run: Readings, path: Path) -> None:
+    owned, gate = gate_owns_aux_log(run, path)
+    if not owned:
+        return
+    lines = path.read_text(errors="replace").splitlines()
+    matches = [found for line in lines if (found := CARGO_RESULT.match(line)) is not None]
+    error_lines = sum(1 for line in lines if CARGO_ERROR.match(line))
+    key, name = CARGO_LOGS[path.name]
+    if not matches and not error_lines:
+        if gate is None:
+            raise Refused(f"{path.name}: no 'test result:' or error lines")
+        run.kinds.append("cargo")
+        run.suite(key, name, "cargo", run.source(path, "no 'test result:' lines"),
+                  {"tests": 0, "passed": 0, "failed": 0, "skipped": 0, "other": 0},
+                  suites=0, ignored=0, complete=False, why="no 'test result:' lines in cargo log")
+        return
+    run.kinds.append("cargo")
+    if not matches:
+        run.suite(key, name, "cargo", run.source(path, f"{error_lines} error lines, no 'test result:' lines"),
+                  {"tests": 0, "passed": 0, "failed": 0, "skipped": 0, "other": 0},
+                  suites=0, ignored=0, errors=error_lines, complete=False,
+                  why="cargo exited with errors before running any test suite")
+        return
+    passed = sum(int(m.group("passed")) for m in matches)
+    failed = sum(int(m.group("failed")) for m in matches)
+    ignored = sum(int(m.group("ignored") or 0) for m in matches)
+    measured = sum(int(m.group("measured") or 0) for m in matches)
+    failed_suites = sum(1 for m in matches if m.group("verdict") != "ok")
+    counts = {"tests": passed + failed + ignored + measured, "passed": passed, "failed": failed,
+              "skipped": ignored, "other": measured}
+    extra = {"suites": len(matches), "ignored": ignored}
+    if failed_suites:
+        extra["failed_suites"] = failed_suites
+    if error_lines:
+        extra["errors"] = error_lines
+    run.suite(key, name, "cargo", run.source(path, f"{len(matches)} 'test result:' lines"), counts, **extra)
+
+
+def read_firmware_check(run: Readings, path: Path) -> None:
+    owned, gate = gate_owns_aux_log(run, path)
+    if not owned:
+        return
+    lines = path.read_text(errors="replace").splitlines()
+    name, features = FIRMWARE_CHECK_LOGS[path.name]
+    errors = sum(1 for line in lines if CARGO_ERROR.match(line))
+    warnings = sum(1 for line in lines if CARGO_WARNING.match(line))
+    sources = [run.source(path, "cargo check output")]
+    failed_in_gate = gate["failed_checks"].get(path.name) if gate is not None else None
+    if failed_in_gate is not None:
+        sources.append(run.source(gate["path"], str(failed_in_gate[0])))
+        status, why = "FAIL", failed_in_gate[1]
+    elif errors > 0:
+        status, why = "FAIL", f"{errors} error line(s) in {path.name}"
+    elif gate is not None and gate["fw_step_finished"]:
+        sources.append(run.source(gate["path"], str(gate["steps"][path.name])))
+        status, why = "PASS", None
+    elif gate is not None:
+        status, why = None, f"{gate['file']} did not finish the firmware checks step"
+    else:
+        status, why = None, "no errors in log; cargo check exit status is not in this file"
+    run.kinds.append("cargo-check")
+    entry = {"name": name, "kind": "cargo-check", "target": "thumbv7em-none-eabihf",
+             "features": list(features), "status": status, "errors": errors, "warnings": warnings,
+             "from": sources}
+    if why is not None:
+        entry["why"] = why
+    run.checks[name] = entry
 
 
 def read_robot(run: Readings, path: Path) -> None:
@@ -637,8 +762,18 @@ def read_suite_log(run: Readings, path: Path) -> None:
         run.executors[str(summary["target"])]["code"] = simulator.get("code")
 
 
-READERS = {"gate.log": read_gate_log, "output.xml": read_robot, "image.json": read_image,
-           "commands.json": read_commands, "board.json": read_worker}
+READERS = {
+    "gate.log": read_gate_log,
+    "output.xml": read_robot,
+    "image.json": read_image,
+    "commands.json": read_commands,
+    "board.json": read_worker,
+    "gate-cargo-test.log": read_cargo_test,
+    "gate-board-host-test.log": read_cargo_test,
+    "gate-board-check.log": read_firmware_check,
+    "gate-board-check-wallet.log": read_firmware_check,
+}
+GATE_READERS = (read_robot, read_cargo_test, read_firmware_check)
 
 
 def files_under(directory: Path) -> list[Path]:
@@ -665,7 +800,7 @@ def read(run: Readings, path: Path, reader) -> None:
     """One record. One that carries the name of a record and not its shape, outside or inside,
     is named under `refused` and reads no further; the rest of the run is read all the same,
     so that a red gate gets its record too."""
-    before = copy.deepcopy((run.facts, run.kinds, run.suites, run.executors, run.gates, run.beside))
+    before = copy.deepcopy((run.facts, run.kinds, run.suites, run.checks, run.executors, run.gates, run.beside))
     try:
         reader(run, path)
     except Refused as error:
@@ -692,7 +827,7 @@ def collect(directory: Path) -> Readings:
         if reader is None:
             continue
         gate = run.gate_of(path)
-        if gate is not None and reader is not read_robot:
+        if gate is not None and reader not in GATE_READERS:
             run.beside.append(run.named(path, f"under the directory of {gate['file']}, and the gate writes no {path.name}"))
             continue
         read(run, path, reader)
