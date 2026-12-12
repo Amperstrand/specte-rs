@@ -1,0 +1,3 @@
+edge.xpub-repeat PASS 124/124 steps  124.9 s
+{"target": "serial", "suite": "spec/stories/research.json", "pacing": "quiet", "stories": {"edge.xpub-repeat": {"ok": true, "steps_total": 124, "seconds": 124.9, "steps_passed": 124}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "board": "loopback"}, "passed": 1, "failed": 0, "skipped": 0, "not_judged": 0}
+exit 0

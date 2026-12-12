@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod page;
+mod qrhost;
 mod saves;
 mod sdhost;
 mod smartcard;
@@ -68,7 +69,7 @@ pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
-use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, QrFormat};
+use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
 
 /// `FRAME_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:27): the
 /// length of a part its encoders are made with, for each of the three forms.
@@ -663,6 +664,11 @@ pub struct Model {
     /// the answer of the request of the card while the user is asked about a file that
     /// is there already: the name it would be written under, and what
     sd_answer: Option<(String, Zeroizing<String>)>,
+    /// the reader of the code the camera is scanning, a frame at a time (see `qrhost`)
+    qr_decoder: PsbtQrDecoder,
+    /// the form of the code a request of the host was read from, from the scan that read
+    /// it until its answer is let go of: the answer goes back as a code in that form
+    qr_code: Option<QrFormat>,
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
@@ -863,6 +869,8 @@ impl Model {
             card_files: vec![],
             sd_file: None,
             sd_answer: None,
+            qr_decoder: PsbtQrDecoder::new(),
+            qr_code: None,
             card_refused: None,
             card_key: None,
             host_args: Zeroizing::new(String::new()),
@@ -1728,6 +1736,7 @@ impl Model {
             }
         }
         let from_card = self.sd_file.is_some();
+        let from_camera = self.qr_code.is_some();
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
@@ -1739,6 +1748,13 @@ impl Model {
         // code of it, is left (`sdhost`)
         if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
             self.card_answer_left();
+        }
+        // the scan of the camera host starts with nothing read, and what it read is let go
+        // of where its screen is left: the scan of the legacy ends with its screen (`scan`,
+        // src/hosts/qr.py:767-796; `qrhost`)
+        if (prev_state == qrhost::SCAN && t.to.as_deref() != Some("$self")) || t.to.as_deref() == Some(qrhost::SCAN) {
+            self.qr_decoder.reset();
+            self.vars.remove("progress");
         }
         self.confirmed = self.confirmation_given(&prev_state, action);
         // the files the keystore of the flash keeps follow the row: the row of a save adds
@@ -1828,6 +1844,15 @@ impl Model {
             // prompts of the device that no command of the host opens
             self.host_closed = true;
         }
+        // The confirmation of the review of a transaction the camera brought signs where it
+        // signs over USB, and the camera host shows the answer as a code, in the form the
+        // request came in: the alert of the code is the last screen of the way (`send_data`,
+        // src/hosts/qr.py:1091-1099; `qrhost`)
+        if from_camera && ((prev_state == "tx.confirm" && target == sdhost::CODE) || (target == "$next" && self.pipeline_stages.is_empty())) {
+            if let Err(line) = self.qr_sign_shown() {
+                return Ok(self.qr_alert(&line));
+            }
+        }
         // The confirmation of the review of a transaction the card brought signs where it
         // signs over USB, and the card host saves the answer at once: the alert that
         // offers the code is the last screen of the way over USB alone (`send_data`
@@ -1898,6 +1923,13 @@ impl Model {
                 }
                 Ok(None) => {}
                 Err(line) => return Ok(self.card_alert(&line)),
+            }
+        }
+        // The request came from the camera, and it is over: an answer that is an error is
+        // the alert of the host, as it is for the card (src/specter.py:385-387; `qrhost`)
+        if from_camera && was_request && !self.in_host_request {
+            if let Err(line) = self.qr_answer_end() {
+                return Ok(self.qr_alert(&line));
             }
         }
         // the entry of the screen that is left starts over where the legacy's does: a masked
@@ -2380,6 +2412,7 @@ impl Model {
         }
         self.answer_signed = None;
         self.release_signed_psbt();
+        self.qr_code = None;
         let under = self.wallet_under.take();
         let back = under.is_some();
         if let Some(under) = under {
@@ -2440,6 +2473,7 @@ impl Model {
         self.release_signed_psbt();
         self.card_key = None;
         self.card_forget();
+        self.qr_forget();
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -2790,8 +2824,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     /// Begin a host request. `Some(snapshot)` is the first popup the user must
     /// answer on the device; `None` means the answer comes from the tables.
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
-        // what a request of the card's left open is not this request's
+        // what a request of the card's or the camera's left open is not this request's
         self.card_forget();
+        self.qr_forget();
         let cmd_id = self.cmd_of(request);
         if self.in_host_request {
             // a request still open is over before this one begins, and the screen under it is back

@@ -993,10 +993,10 @@
         "the hosts of the legacy",
         "the host session of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
+      "closes_when": "Closed on main (2026-12-12, coordinator w16:p4R under D9, #50 7653382828): default A of the #149 digest (7633808269) is adopted — both differences are kept and recorded as accepted while INV.host-off-until-pin stays proven (no host command runs and no key loads before PIN).",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -1007,7 +1007,8 @@
       "about": [
         "INV.host-off-until-pin"
       ],
-      "tier": "C"
+      "tier": "C",
+      "closed_by": "coordinator w16:p4R (2026-12-12, D9 #50 7653382828, adopting default A of #149 digest 7633808269)"
     },
     {
       "id": "bc-ur-refused",
@@ -1083,6 +1084,14 @@
         {
           "file": "rust/qr-encode/src/decoder.rs",
           "find": "A part is `p<m>of<n>` with digits only, and `m` is at least one. The legacy also"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said"
         }
       ],
       "issue": "#201",
@@ -1140,19 +1149,20 @@
         "the device flow of the legacy",
         "the policy of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
+      "closes_when": "Closed on main (2026-12-12, D13, owner's word at 15:58Z #50 7655116489): the absence of a fee limit in this build is recorded as the decision for now and tracked for a later pass in #289; it blocks no merge.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
           "find": "The device flow sets no fee limit"
         }
       ],
-      "issue": "",
+      "issue": "#289",
       "about": [],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner (2026-12-12T15:58Z, D13 #50 7655116489, tracked in #289)"
     },
     {
       "id": "other-import-forms",
@@ -1257,10 +1267,10 @@
         "the legacy",
         "the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
+      "closes_when": "Closed on main (2026-12-12, D9 and D14, owner's word at 15:58Z #50 7655116489): refusing taproot, Liquid (`addasset`, `dumpassets`), and `set_mnemonic` with `not in this build` is recorded as the scope of this Specter-DIY port build in AGENTS.md.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -1273,7 +1283,8 @@
         "CMD.addasset",
         "CMD.dumpassets"
       ],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner and coordinator w16:p4R (2026-12-12T15:58Z, D9 and D14 #50 7655116489, AGENTS.md)"
     },
     {
       "id": "rename-to-empty",
@@ -1634,19 +1645,19 @@
     },
     {
       "id": "psbt-input-read-twice",
-      "what": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
+      "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated reading (`specte_wallet::psbt::spent`, used by `rust/crypto/src/sign.rs`, `rust/wallet/src/signing.rs` and the signer), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on inputs that are not SegWit (a P2SH input only when the redeem script the PSBT carries hashes to the script spent), mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), negative fees, and sums that do not fit, before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
       "between": [
         "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
         "the port: the review and the signature of `rust/crypto/src/sign.rs`"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
+      "closes_when": "Closed under the owner's standing direction of 2026-12-12 14:34Z (#50 7653382828) and decision recorded on #277 (7653611054 adopting all five recommended defaults of 7652763932): one validated PSBT input reading serves both review and signing, verified across all 143 rows in `rust/crypto/tests/psbt_reading.rs` with zero review-accepts-then-sign-refuses mismatches.",
       "evidence": [
         {
           "file": "rust/crypto/tests/psbt_reading.rs",
-          "test": "diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness"
+          "test": "all_143_rows_have_zero_review_sign_mismatches_and_exact_counts"
         },
         {
           "file": "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out",
@@ -1661,7 +1672,97 @@
       "about": [
         "INV.review-read-whole"
       ],
-      "tier": "B, C"
+      "tier": "B, C",
+      "closed_by": "crypto/psbt-one-reading (Refs #277; decision 7653611054 under 14:34Z standing direction)"
+    },
+    {
+      "id": "qr-import-source-not-read",
+      "what": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
+      "between": [
+        "the model of the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "the list of the sources of an import reads a code as words alone: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_changes_nothing_where_no_scan_is_open"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-answer-without-a-code",
+      "what": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
+      "between": [
+        "the model of the port",
+        "the camera host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "an answer that is not a signed transaction is a code on the legacy: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-code-drawn-once",
+      "what": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
+      "between": [
+        "the devices of the port",
+        "the QR code of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+      "evidence": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "find": "The screen to draw, once each time one was shown"
+        },
+        {
+          "file": "rust/board/device/examples/loopback.rs",
+          "find": "if session.take_screen().is_some() {"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-qr-sign/README.md",
+          "find": "No device of the port draws the next part of an animated code on its own."
+        },
+        {
+          "file": "rust/board/tools/test_qr_sign.py",
+          "test": "test_a_panel_nobody_redraws_is_shown_and_ends_the_journey"
+        }
+      ],
+      "issue": "#201",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
@@ -2119,11 +2220,6 @@
       "status": "in course",
       "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
       "issue": "#144"
-    },
-    "DIV.hosts-before-pin": {
-      "status": "in course",
-      "who": "the lane session-authz",
-      "issue": "#143"
     },
     "CAP.sd": {
       "status": "in course",

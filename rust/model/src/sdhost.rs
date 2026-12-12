@@ -139,7 +139,7 @@ fn completed_name(file: &str, fingerprint: &str) -> String {
 /// of the answer, and for a base64 of a PSBT the PSBT itself, which the legacy decodes
 /// to a file of its own first. Nothing where the answer is a base64 that decodes to
 /// nothing: the legacy raises there, after the write.
-fn code_bytes(answer: &str) -> Vec<u8> {
+pub(crate) fn code_bytes(answer: &str) -> Vec<u8> {
     if answer.starts_with("cHNi") || answer.starts_with("cHNl") {
         let bare: String = answer.split_whitespace().collect();
         if let Ok(decoded) = base64::engine::general_purpose::STANDARD.decode(bare.as_bytes()) {

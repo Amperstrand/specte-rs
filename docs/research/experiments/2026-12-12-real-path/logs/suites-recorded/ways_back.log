@@ -1,0 +1,15 @@
+ways_back.bip85_mnemonic_saved PASS 11/11 steps   11.8 s
+ways_back.bip85_wif_saved PASS 11/11 steps   11.8 s
+ways_back.bip85_xprv_saved PASS 11/11 steps   11.8 s
+ways_back.bip85_entropy_saved PASS 12/12 steps   12.8 s
+ways_back.mnemonic_saved PASS 13/13 steps   13.8 s
+ways_back.rename_back PASS 10/10 steps   10.8 s
+ways_back.rename_done PASS 11/11 steps   11.8 s
+ways_back.delete_cancel PASS 10/10 steps   10.8 s
+ways_back.delete_confirm PASS 10/10 steps   10.8 s
+ways_back.bip85_qr PASS 11/11 steps   11.8 s
+ways_back.flash_key_stored PASS 13/13 steps   13.8 s
+ways_back.xpubs_name_input_back PASS 10/10 steps   10.8 s
+ways_back.xpubs_type_menu_back PASS 9/9 steps    9.8 s
+{"target": "serial", "suite": "spec/stories/ways_back_v1.json", "pacing": "quiet", "stories": {"ways_back.bip85_mnemonic_saved": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "ways_back.bip85_wif_saved": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "ways_back.bip85_xprv_saved": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "ways_back.bip85_entropy_saved": {"ok": true, "steps_total": 12, "seconds": 12.8, "steps_passed": 12}, "ways_back.mnemonic_saved": {"ok": true, "steps_total": 13, "seconds": 13.8, "steps_passed": 13}, "ways_back.rename_back": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "ways_back.rename_done": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "ways_back.delete_cancel": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "ways_back.delete_confirm": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "ways_back.bip85_qr": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "ways_back.flash_key_stored": {"ok": true, "steps_total": 13, "seconds": 13.8, "steps_passed": 13}, "ways_back.xpubs_name_input_back": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "ways_back.xpubs_type_menu_back": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "board": "loopback"}, "passed": 13, "failed": 0, "skipped": 0, "not_judged": 0}
+exit 0

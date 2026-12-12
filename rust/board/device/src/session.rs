@@ -11,6 +11,9 @@
 //!   A request of the host, as its USB carrier brings it, is
 //!   `{"cmd":"host","request":"<command and arguments>","confirm":"<label>"}` (see
 //!   `Session::host`, which the line reaches through `command`).
+//!   A frame the scanner read, as the camera host of the legacy brings it, is
+//!   `{"cmd":"qr","frame":"<the text of the code>"}` (see [`Session::scan`]): what the
+//!   device does with a code it is shown, with the answer shown as a code again.
 //! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
 //!   with the acknowledgement alone, and the sequence stays where it was. The answer of a
@@ -419,10 +422,28 @@ impl Session {
             "screen" => Ok(self.model.snapshot()),
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
+            "qr" => return self.scan(&text("frame"), out),
             "slide" => return self.slide(cmd["rows"].as_i64().unwrap_or(0), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
         self.answered(&kind, result, out);
+    }
+
+    /// One frame the scanner read, as the camera host of the legacy brings it
+    /// (`QRHost.update`, src/hosts/qr.py:815-878): the text of a code; the end of line the
+    /// scanner sends with it is let go of. Only the screen of the scan reads one (`qr.scan`);
+    /// the model tells a code in parts from one that is whole, shows how far the parts are,
+    /// and makes a code read whole the request of the host, as over USB and from the card.
+    /// Answered as a command that shows a screen is: the screen the device came to, then
+    /// the acknowledgement. Where the request ends in a signed transaction, the device
+    /// shows its code on `alert.tx_signed`: the answer goes to the camera, not to this
+    /// console, so no `host` event is sent.
+    ///
+    /// A frame that changes nothing is refused, and the sequence stays: no scan is open,
+    /// the frame is empty, or the model reads no code where the scan was opened from.
+    pub fn scan(&mut self, frame: &str, out: &mut Vec<String>) {
+        let result = self.model.scan_frame(frame);
+        self.answered("qr", result, out);
     }
 
     /// A request of the host, as its USB carrier brings it: the command and its arguments.

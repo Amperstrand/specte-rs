@@ -97,7 +97,7 @@ class TheConsoleTool(unittest.TestCase):
     def test_usb_adds_the_address_after_the_wallet_flag(self) -> None:
         self.assertEqual(
             loopback_console.command_for(Path("/x/loopback"), True, usb="127.0.0.1:8789"),
-            ["/x/loopback", "--wallet=real", "--usb=127.0.0.1:8789"],
+            ["/x/loopback", "--wallet=recorded", "--usb=127.0.0.1:8789"],
         )
         self.assertEqual(
             loopback_console.command_for(None, False, usb="127.0.0.1:8790", build=lambda: ["/built"]),

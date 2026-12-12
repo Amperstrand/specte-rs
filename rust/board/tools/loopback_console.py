@@ -10,10 +10,12 @@ it on a local socket, so that the harness reaches it through a pyserial URL:
     tools/run_stories.py --target serial --console socket://127.0.0.1:7100 --spec <legacy commit> \
         --wipe --suite recorded
 
-`--real` gives the device the real wallet behind the model's `Crypto` seam, as `journey.py
---real` does for the journeys: the story suites then run against the wallet, on the host:
+The device has the real wallet behind the model's `Crypto` seam by default (`--real` stays
+accepted and means the same default), so the story suites run against the real wallet on the
+host. `--recorded` puts the recorded answers (`--wallet=recorded`, `VectorCrypto`) behind the
+seam instead, and `!identity` says `"crypto": "recorded"`:
 
-    python3 rust/board/tools/loopback_console.py --real
+    python3 rust/board/tools/loopback_console.py --recorded
     tools/run_stories.py --target serial --console socket://127.0.0.1:7100 --spec <legacy commit> \
         --wipe --suite recorded
 
@@ -55,8 +57,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BOARD = ROOT / "rust" / "board"
-# the flag the example reads for the real wallet (rust/board/device/examples/loopback.rs); the
-# test of this tool holds the three places that name it against each other
+# the flag the example reads for the recorded answers (rust/board/device/src/wallet.rs);
+# the real wallet is the default
+RECORDED_FLAG = "--wallet=recorded"
+# kept for callers and tests that name the explicit real-wallet flag
 WALLET_FLAG = "--wallet=real"
 # the flag of the card (rust/board/device/examples/loopback.rs): the image of a raw FAT volume
 CARD_FLAG = "--sd="
@@ -100,14 +104,15 @@ def build_loopback() -> list[str]:
     return [str(binary)]
 
 
-def command_for(loopback: Path | None, real: bool, build=build_loopback, sd: Path | None = None,
+def command_for(loopback: Path | None, recorded: bool = False, build=build_loopback, sd: Path | None = None,
                  usb: str | None = None) -> list[str]:
     """What is started behind a pty for every connection: the program given, or the example
-    built here; then the wallet flag when the device is to have the real wallet, the card
-    flag with the image of the card, and the address of the wire when it is to have one."""
+    built here; then the recorded-answers flag when `--recorded` was asked for (the real wallet
+    is the default), the card flag with the image of the card, and the address of the wire when
+    it is to have one."""
     command = [str(loopback)] if loopback is not None else list(build())
-    if real:
-        command.append(WALLET_FLAG)
+    if recorded:
+        command.append(RECORDED_FLAG)
     if sd is not None:
         command.append(CARD_FLAG + str(sd))
     if usb is not None:
@@ -279,8 +284,11 @@ def main() -> int:
     ap.add_argument("--loopback", type=Path, help="the loopback program, built already (default: build it)")
     ap.add_argument("--usb", metavar="HOST:PORT",
                     help="the device's wire on this address, as the legacy simulator has it on 127.0.0.1:8789")
-    ap.add_argument("--real", action="store_true",
-                    help="the device has the real wallet behind the model's Crypto seam (--wallet=real)")
+    wallet = ap.add_mutually_exclusive_group()
+    wallet.add_argument("--real", action="store_true",
+                        help="the device has the real wallet behind the model's Crypto seam (the default)")
+    wallet.add_argument("--recorded", action="store_true",
+                        help="the device uses the recorded answers instead of the real wallet (--wallet=recorded)")
     ap.add_argument("--sd", type=Path, help="the card of every device: a raw FAT volume in a file; each "
                     "connection gets a copy of it, so a fresh device has a fresh card")
     ap.add_argument("--sd-keep", type=Path, help="keep the card of each connection under this directory "
@@ -290,7 +298,7 @@ def main() -> int:
                          "and a device that came up without it)")
     args = ap.parse_args()
 
-    command = command_for(args.loopback, args.real, sd=args.sd, usb=args.usb)
+    command = command_for(args.loopback, args.recorded, sd=args.sd, usb=args.usb)
     if args.sd_keep is not None:
         args.sd_keep.mkdir(parents=True, exist_ok=True)
     cards = cards_for(command, args.sd_keep)

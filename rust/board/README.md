@@ -66,13 +66,15 @@ and its answer come back), and draws every screen on the way.
 `cargo host-run -p specte-device --example loopback` is a device that is all console, on the
 host: it reads the lines the harness sends the way the firmware's loop reads them and writes
 what the firmware writes. It is what a host-side driver can be written against before there
-is a board. With `--wallet=real` the loopback has the real wallet behind the model's
-`Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
-and takes one from the words the `mnemonic` command sends. `rust/board/tools/loopback_console.py`
-serves that loopback to the story tool as a console (`tools/run_stories.py --target serial
---console socket://…`), and its `--real` gives it the real wallet: both story suites then run
-against the wallet on the host, with no board, which is where a board run of the suites shows
-its failures first (#136).
+is a board. By default the loopback has the real wallet behind the model's `Crypto` seam
+(`rust/crypto`): it comes up without a key and takes one from the words the `mnemonic`
+command sends (`--wallet=real` stays accepted for the same default; `--wallet=recorded` puts
+the recorded answers behind the seam and `!identity` says `"crypto": "recorded"`).
+`rust/board/tools/loopback_console.py` serves that loopback to the story tool as a console
+(`tools/run_stories.py --target serial --console socket://…`), with the real wallet by
+default (`--real` stays accepted; `--recorded` passes `--wallet=recorded`): both story suites
+then run against the wallet on the host, with no board, which is where a board run of the
+suites shows its failures first (#136).
 
 `rust/board/tools/loopback_shard.py` runs the story suites on several loopbacks at once:
 every shard is its own loopback, its own console port and its own story ids, and what comes
@@ -285,6 +287,14 @@ thing it carries is the first screen. The rules are in the module docs of
   `{"event":"ack","cmd":..,"ok":true,"seq":N}`. A command the model refuses answers with
   the acknowledgement alone, `ok` false and the reason in `error`, and the sequence does
   not move. A line that is not JSON is refused the same way, never dropped.
+- `{"cmd":"qr","frame":"<the text of a code>"}` is one frame the scanner read
+  (`Session::scan`, #294), taken on `qr.scan` alone: a code that is not in parts is the
+  request of the host as it is, one in parts (Text, Legacy BC-UR, Crypto-psbt) is read a
+  frame at a time with the legacy's marks on the screen, and a code read whole opens the
+  review as the `host` command does, as screens and not popups. The answer of a signing
+  request is the code on `alert.tx_signed`, in the form that came in: no `host` event is
+  sent. The firmware has no driver for the scanner yet (the rig of #57 wires the reader);
+  the line is how a code reaches the session until then.
 - `!fb` sends what the display controller scans out, in the format of the legacy firmware's
   trace console: a header with the geometry as the controller's registers have it, the pixels
   run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
@@ -467,8 +477,8 @@ address taken: the console tool then starts its device without its wire and says
 standard output, and the example prints that it cannot listen and ends:
 
 ```
-cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789
-python3 rust/board/tools/loopback_console.py --real --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
+cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --usb=127.0.0.1:8789
+python3 rust/board/tools/loopback_console.py --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
 ```
 
 The device answers a key only once it is unlocked, with a PIN set or entered and a key on it;

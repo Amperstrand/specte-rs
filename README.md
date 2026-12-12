@@ -5,11 +5,12 @@ hardware wallet whose behaviour is indistinguishable from the legacy MicroPython
 to a user: same screens, same texts, same flows, same host protocol. specter-diy is the first project
 to prototype a general method (see `docs/framework.md`): extract an existing firmware's UX into a
 machine-readable spec, then build the replacement against that spec with the same tests on both
-sides. Krux and SeedSigner are the intended next targets.
+sides. Krux and SeedSigner are deferred until the Specter-DIY port is complete
+(`docs/coordination/DECISIONS.md`, D14).
 
 Pixel identity is not a goal. Same text and same UX with a different rendering toolkit is the
-target (`docs/parity.md`). The UI is rendered by Slint first; embedded-graphics can render the
-same view model later.
+target (`docs/parity.md`). Since 2026-12-12 (`docs/coordination/DECISIONS.md`, D11) the primary
+UI renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later pass.
 
 Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
 wireframes are derived from it and would be published under the same license.
@@ -31,8 +32,8 @@ upstream project moves.
   the texts, the flows and the host protocol, as closely as the Rust stack allows. Pixel identity
   is not a goal.
 - **One backend, several faces.** The intent is that a feature flag chooses which wallet a build
-  mirrors (`specter-diy` first; `krux` and `seedsigner` next), so that a build boots into the one
-  it was made for.
+  mirrors (`specter-diy` first and alone until its port is complete; `krux` and `seedsigner`
+  only afterward, D14), so that a build boots into the one it was made for.
 - **Nothing of our own where the ecosystem has it.** Crypto and primitives come from the crates the
   Rust wallet ecosystem uses in production;
   `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md` says who uses what. What is

@@ -28,3 +28,9 @@ specte-card = { path = "../card" }
 # reads and the scripts it pays to.
 bitcoin = { version = "=0.32.102", default-features = false, features = ["std"] }
 specte-wallet = { path = "../../wallet", features = ["std"] }
+# The test of a transaction the camera brings makes the frames of its code with the
+# encoders of the port, and reads the code of the answer back with their decoder.
+specte-qr-encode = { path = "../../qr-encode" }
+# The desktop framebuffer window example (`examples/window.rs`): host-only, never linked
+# into the firmware.
+minifb = "0.28"

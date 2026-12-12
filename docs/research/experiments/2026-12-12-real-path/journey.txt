@@ -1,0 +1,14 @@
+== .venv/bin/python rust/board/tools/journey.py --loopback --real --out <scratch> (the example built at a2d0156)
+- identity: PASS in 0 s
+- recover: PASS in 1.197 s
+- export: PASS in 0.139 s
+- export-more: PASS in 0.398 s (a defect the port had, taken by #40)
+- derivation: PASS in 0.211 s (a defect the port had, taken by #42)
+- passphrase: PASS in 0.12 s (a defect the port had, taken by #51)
+- register: PASS in 1.26 s: bcrt1q8gk5z3dy…
+- session: PASS in 0.067 s (a defect the port had, taken by #40)
+- reset: PASS in 0.039 s
+- generate: PASS in 3.089 s: f9489c7f
+- again: PASS in 0.098 s
+- words24: PASS in 0.234 s
+PASS: journey.json and console.log are in /tmp/opencode/real-path/journey-merged
