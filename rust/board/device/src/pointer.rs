@@ -106,6 +106,11 @@ impl Pointer {
     }
 }
 
+/// How far a finger travels, in pixels, before it counts as a move: what the loop of the
+/// firmware takes (`MOVE_THRESHOLD_PX`, `rust/board/firmware/src/main.rs`), and with it the
+/// fingers that are not on the panel, the slide of a console ([`drag`]).
+pub const MOVE_PX: i32 = 8;
+
 /// A slide of the finger over the screen, counted in rows of the page under it.
 ///
 /// The page follows the finger: a finger going up brings what is below up, one row down the
@@ -120,6 +125,11 @@ pub struct Slide {
     /// Where the finger was at its last event.
     last: i32,
 }
+
+/// The page that is up, as [`Slide::follow`] takes it: its first row on the screen, how many
+/// rows the screen holds, how many rows it has, and the height of a row in pixels
+/// (`PageVm::line_h`).
+pub type PageUp = (usize, usize, usize, i64);
 
 impl Slide {
     /// A slide that knows of no finger.
@@ -158,11 +168,49 @@ impl Slide {
     pub fn way(&self) -> i64 {
         self.way
     }
+
+    /// The page under the finger follows it, the way a device takes a pointer event. `page`
+    /// is the page that is up ([`PageUp`]); `scroll` moves its window by rows down the page
+    /// and says whether it moved. A row of the page for a row of the way ([`Slide::event`]).
+    /// What is not a whole row is kept for what the finger does next, and forgotten when the
+    /// page is at an end the finger pushes towards ([`Slide::stopped`]), so that the way
+    /// back starts at once.
+    pub fn follow(&mut self, event: PointerEvent, page: Option<PageUp>, scroll: impl FnOnce(i64) -> bool) {
+        let (first, shown, total, line_h) = page.unwrap_or((0, 0, 0, 1));
+        let rows = self.event(event, line_h.max(1) as i32);
+        let way = self.way();
+        let at_an_end =
+            total <= shown || (way > 0 && first + shown >= total) || (way < 0 && first == 0);
+        if rows != 0 {
+            if !scroll(rows) {
+                self.stopped();
+            }
+        } else if at_an_end {
+            // a push past an end that is less than a row moves nothing: it is forgotten too,
+            // so that the way back starts at once and not a way and a half later
+            self.stopped();
+        }
+    }
+}
+
+/// The readings of a finger that slides `rows` rows of a page whose rows are `line_h` pixels
+/// tall, for the fingers that are not on the panel: it comes down at (`x`, `y`), goes straight
+/// up (`rows` above zero: what stands below the screen comes up) or down by whole rows, and
+/// leaves. Read one after the other through a [`Pointer`] and a [`Slide`], as the loop of the
+/// firmware reads the touch controller, it is the slide of a finger that went that far.
+pub fn drag(x: i32, y: i32, rows: i64, line_h: i64) -> [Option<Sample>; 3] {
+    let to = |way: i64| (i64::from(y) - way).clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32;
+    [
+        Some(Sample { x, y }),
+        Some(Sample { x, y: to(rows.saturating_mul(line_h.max(1))) }),
+        None,
+    ]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec::Vec;
 
     fn at(x: i32, y: i32) -> Option<Sample> {
         Some(Sample { x, y })
@@ -371,5 +419,59 @@ mod tests {
         assert_eq!(goes(&mut p, &mut s, 240, 380), 0, "20 px up");
         s.stopped();
         assert_eq!(goes(&mut p, &mut s, 240, 410), -1, "30 px down is a row back at once");
+    }
+
+    /// Readings of a finger over a page, through a pointer that takes every move and a slide
+    /// that follows: what the slide asked the page to move by, an entry for each whole row or
+    /// more. `moves` is what the page answers.
+    fn follows(page: PageUp, readings: &[(i32, i32)], moves: bool) -> Vec<i64> {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        let mut said = Vec::new();
+        for &(x, y) in readings {
+            let event = p.sample(Some(Sample { x, y })).expect("a pointer that takes every move");
+            s.follow(event, Some(page), |rows| {
+                said.push(rows);
+                moves
+            });
+        }
+        said
+    }
+
+    #[test]
+    fn the_page_follows_the_finger_a_row_for_a_row() {
+        // a page of 40 rows of 24 px, 24 on the screen; the finger goes 20 px (no row), then
+        // 24 px, then 24 px more
+        assert_eq!(follows((0, 24, 40, 24), &[(240, 400), (240, 380), (240, 356), (240, 332)], true), [1, 1]);
+    }
+
+    #[test]
+    fn what_is_left_of_a_way_is_forgotten_where_the_page_does_not_move() {
+        // a push down at the top of the page moves nothing: the 16 px of it are forgotten, so
+        // 24 px up is a row at once and not after 8 px more
+        assert_eq!(follows((0, 24, 40, 24), &[(240, 400), (240, 440), (240, 416)], false), [-1, 1]);
+        // a push of 12 px past the last row is forgotten the same way: 30 px down is a row back
+        assert_eq!(follows((16, 24, 40, 24), &[(240, 400), (240, 388), (240, 418)], true), [-1]);
+    }
+
+    #[test]
+    fn the_finger_of_a_console_trembles_as_little_as_the_finger_of_the_panel() {
+        // the two constants are one: a change to the firmware's fails here
+        let firmware = include_str!("../../firmware/src/main.rs");
+        assert!(
+            firmware.contains(&alloc::format!("const MOVE_THRESHOLD_PX: i32 = {MOVE_PX};")),
+            "MOVE_PX is the MOVE_THRESHOLD_PX of the firmware"
+        );
+    }
+
+    #[test]
+    fn a_finger_that_is_not_on_the_panel_comes_down_goes_whole_rows_and_leaves() {
+        let [down, gone, up] = drag(240, 400, 3, 24);
+        assert_eq!(down, Some(Sample { x: 240, y: 400 }));
+        assert_eq!(gone, Some(Sample { x: 240, y: 328 }), "three rows of 24 px up");
+        assert_eq!(up, None, "the finger leaves");
+        let [_, gone, _] = drag(240, 400, -2, 24);
+        assert_eq!(gone, Some(Sample { x: 240, y: 448 }), "two rows down: the way back");
+        let [_, gone, _] = drag(240, 400, i64::MAX, 24);
+        assert!(gone.unwrap().y < 400, "a way past any page is still a way up");
     }
 }
