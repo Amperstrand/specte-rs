@@ -246,7 +246,7 @@ thing it carries is the first screen. The rules are in the module docs of
 `specte_device::session`; in short:
 
 - A command is a JSON object on one line, the same commands the simulator takes
-  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`). A line can be
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`, `slide`). A line can be
   4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
   512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
@@ -285,7 +285,14 @@ thing it carries is the first screen. The rules are in the module docs of
   a push past an end of the page, even less than a row, is forgotten, so that the way back
   starts at once.
   Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
-  event; the slide itself has no line of the console.
+  event. A tool makes the slide with `{"cmd":"slide","rows":N}` (`Session::slide`): a finger
+  that is not on the panel, through the same pointer and slide. It answers the screen and an
+  acknowledgement that says `moved`, the rows the window went down the page, and is refused,
+  with the sequence unchanged, where nothing moves (`no page on this screen`, `a slide wants
+  rows: above zero, or below`, `the page is at that end`). The simulator's console takes the
+  same command, and a drag of the mouse on a page of its window goes the same way. The
+  journey `slide` of `tools/journey.py` reads a review longer than two screens to its last
+  line with it (`docs/research/experiments/2026-12-12-review-slide/`).
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`

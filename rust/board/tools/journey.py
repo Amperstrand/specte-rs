@@ -1094,6 +1094,163 @@ def journey_session(device: Device, psbt: str | None) -> dict:
     return record
 
 
+PAGE = (0.05, 0.94)  # the column of the page of a review, left of its thumb, as a share of the width
+AMOUNTS = (0.05, 0.4)  # where a row of a payment says its amount, as a share of the width
+AMOUNT = re.compile(r"(\d?)\.(\d{8})")  # an amount in BTC; the font's narrow zero may be read as none
+PAYMENTS = 24  # the payments of the review of the slide: four rows each, more than two screens
+STEP = 11  # the rows of a slide: half a screen, so that consecutive screens share half of their rows
+
+
+def long_psbt(core: Core, payments: int = PAYMENTS) -> str:
+    """A transaction of the device's coin that pays `payments` addresses of the miner, each
+    0.005 BTC and a satoshi more than the one before (so that every amount is its own), the
+    change to another: a review longer than two screens hold. A coin of its own first: the
+    coin of the journeys before was spent."""
+    core.fund(TEST_FINGERPRINT, TEST_XPUB)
+    coin = core.ask("listunspent", "1", wallet=core.wallet)[0]
+    outputs = [{core.call("getnewaddress", wallet="miner"): round(0.005 + (at + 1) * 1e-8, 8)} for at in range(payments)]
+    options = {"includeWatching": True, "changeAddress": core.call("getnewaddress", wallet="miner")}
+    return core.ask(
+        "walletcreatefundedpsbt",
+        json.dumps([{"txid": coin["txid"], "vout": coin["vout"]}]),
+        json.dumps(outputs),
+        "0",
+        json.dumps(options),
+        wallet=core.wallet,
+    )["psbt"]
+
+
+def tesseract(line: Path, *asked: str) -> str:
+    """What `tesseract` reads in a picture of one line."""
+    return subprocess.run(["tesseract", str(line), "-", *asked], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def read_page(picture: Path) -> dict:
+    """What a picture of the screen says of the page on it, read from its pixels: its rows from
+    the top, each read alone three times larger, and the amounts on it, `(the row, the amount)`:
+    the left of each row read again, four times larger, with the digits and the point as the
+    only characters `tesseract` may say."""
+    from PIL import Image
+
+    image = Image.open(picture)
+    width, height = image.size
+    rows: list[str] = []
+    amounts: list[tuple[int, str]] = []
+    with tempfile.TemporaryDirectory(prefix="specte-row-") as directory:
+        line = Path(directory) / "line.png"
+        for top, bottom in text_lines(picture, PAGE):
+            if top < height * 0.18 or bottom > height * 0.86:
+                continue  # the title above the page, the buttons under it
+            box = (int(width * PAGE[0]), top - 4, int(width * PAGE[1]), bottom + 4)
+            image.crop(box).resize(((box[2] - box[0]) * 3, (box[3] - box[1]) * 3)).save(line)
+            rows.append(tesseract(line, "--psm", "7"))
+            box = (int(width * AMOUNTS[0]), top - 4, int(width * AMOUNTS[1]), bottom + 4)
+            image.crop(box).convert("L").resize(((box[2] - box[0]) * 4, (box[3] - box[1]) * 4), Image.LANCZOS).save(line)
+            found = AMOUNT.fullmatch(tesseract(line, "--psm", "8", "-c", "tessedit_char_whitelist=0123456789."))
+            if found:
+                amounts.append((len(rows) - 1, f"{found.group(1) or '0'}.{found.group(2)}"))
+    return {"rows": rows, "amounts": amounts}
+
+
+def shared(screen: dict, next_: dict, moved: int, shown: int) -> bool:
+    """Whether two consecutive screens say the same of the rows they share: what the first
+    shows from its `moved`-th row on is what the second shows up to its `moved`-th row from
+    the end."""
+    back = [(row - moved, amount) for row, amount in screen["amounts"] if row >= moved]
+    forth = [(row, amount) for row, amount in next_["amounts"] if row < shown - moved]
+    return bool(back) and back == forth
+
+
+def journey_slide(device: Device, core: Core) -> dict:
+    """The slide of a review longer than two screens, by the `slide` command: half a screen at
+    a time, every screen read from the framebuffer, to its last line, the fee (which Core
+    says too). Consecutive screens say the same of the rows they share; a slide asks the host
+    for nothing and confirms nothing; at an end of the page the slide is refused, and on a
+    screen without a page; the way back reads what was read before."""
+    record = {"name": "slide", "checks": {}, "screens": [], "slides": []}
+    began = time.monotonic()
+    checks = record["checks"]
+
+    def slide(rows: int) -> dict:
+        events, ack = device.ask(json.dumps({"cmd": "slide", "rows": rows}))
+        record["slides"].append({"rows": rows, "ack": ack, "host": [event for event in events if event.get("event") == "host"]})
+        return ack
+
+    def take(name: str) -> dict:
+        picture = device.picture(f"slide-{name}")
+        screen = read_page(picture) if picture else {"rows": [], "amounts": []}
+        screen["picture"] = picture.name if picture else None
+        record["screens"].append(screen)
+        return screen
+
+    # on the menu there is no page
+    ack = slide(3)
+    checks["no_page_on_the_menu_is_refused"] = ack.get("ok") is False and ack.get("error") == "no page on this screen"
+    checks["the_menu_is_still_shown"] = device.command(json.dumps({"cmd": "screen"})).get("template") != "transaction"
+
+    psbt = long_psbt(core)
+    fee = round(core.ask("analyzepsbt", psbt)["fee"] * 1e8)
+    events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt}), 120)
+    taps = 0
+    while (device.screen or {}).get("template") != "transaction":
+        host = [event for event in events if event.get("event") == "host"]
+        if host or taps >= 8:
+            raise JourneyError(f"the review was not shown: {host or device.screen}")
+        events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120)
+        taps += 1
+
+    # half a screen at a time, until the page is at its end
+    first = take("00")
+    screens = record["screens"]
+    checks["the_first_screen_holds_22_rows"] = len(first["rows"]) == 22
+    checks["the_first_screen_holds_no_fee_line"] = not any("satoshi" in row.lower() for row in first["rows"])
+    ended = False
+    while not ended and len(screens) < 20:
+        ack = slide(STEP)
+        if ack.get("ok") is False:
+            record["at_the_end"] = ack
+            ended = True
+            break
+        before = screens[-1]
+        screen = take(f"{len(screens):02d}")
+        moved = ack.get("moved")
+        checks[f"slide_{len(screens) - 1:02d}_moves_whole_rows"] = isinstance(moved, int) and 0 < moved <= STEP
+        checks[f"screens_{len(screens) - 2:02d}_and_{len(screens) - 1:02d}_agree_on_their_overlap"] = (
+            isinstance(moved, int) and shared(before, screen, moved, len(screen["rows"]))
+        )
+    last = screens[-1]
+    checks["more_than_two_screens"] = len(screens) > 4
+    checks["the_last_screen_holds_the_fee_line"] = any(
+        "satoshi" in row.lower() and str(fee) in row for row in last["rows"]
+    )
+    read = [amount for screen in screens for _, amount in screen["amounts"]]
+    wanted = [f"{0.005 + (at + 1) * 1e-8:.8f}" for at in range(PAYMENTS)]
+    checks["every_payment_is_read"] = all(amount in read for amount in wanted)
+    # the payments stand on the page in the order of their amounts, wherever the change stands
+    seen: set[str] = set()
+    checks["the_payments_are_read_in_their_order"] = [amount for amount in read if amount in wanted and not (amount in seen or seen.add(amount))] == wanted
+    checks["at_an_end_the_slide_is_refused"] = record.get("at_the_end", {}).get("error") == "the page is at that end"
+    ack = slide(0)
+    checks["a_slide_without_rows_is_refused"] = ack.get("ok") is False and "rows" in str(ack.get("error"))
+    # the way back, over the last slide too, reads what the screen before the last one
+    # but one read (the last slide was shorter than a step)
+    was = screens[-3] if len(screens) >= 3 else {"amounts": None}
+    back = STEP + (record["slides"][-3]["ack"].get("moved") or 0)
+    ack = slide(-back)
+    checks["the_way_back_moves_its_rows"] = ack.get("moved") == -back
+    screen = take("back")
+    checks["the_way_back_reads_what_was_read"] = screen["amounts"] == was["amounts"]
+    checks["a_slide_asks_the_host_for_nothing"] = not any(said["host"] for said in record["slides"])
+    # the request is still open: Cancel answers the host, and nothing was signed
+    events, _ = device.ask(json.dumps({"cmd": "click", "text": "Cancel"}), 120)
+    host = [event for event in events if event.get("event") == "host"]
+    checks["nothing_was_confirmed"] = bool(host) and host[-1].get("result") == "error: User cancelled"
+    record["fee"] = fee
+    record["amounts_read"] = len(set(read))
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
     """A key made on the device, from what the panel shows to a signature Core accepts. What
     the panel shows is read against the key the device says it holds; where nothing the lines
@@ -1276,6 +1433,8 @@ PROBES = {
     "export-more": lambda device, core: journey_export_more(device, TEST_WORDS),
     "derivation": lambda device, core: journey_derivation(device, TEST_WORDS),
     "passphrase": lambda device, core: journey_passphrase(device, TEST_WORDS),
+    # the review longer than two screens, slid by the console and read from the framebuffer (#144)
+    "slide": lambda device, core: journey_slide(device, core),
 }
 KNOWN = {}
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
