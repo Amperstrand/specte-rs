@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
-"""Host-side wallet encoder, camera feeder, and panel reader for QR PSBT signing (#294).
+"""The wallet's side of the camera: what a wallet shows, and what it reads back (#294).
 
-Plays the wallet side of an end-to-end camera signing journey against the device over its
-console, in all three formats of the legacy firmware (`specter-diy`):
+`journey.py --journey qr-sign` drives it. For each of the three forms of the legacy
+(`Base64QREncoder`, `LegacyBCUREncoder`, `CryptoPSBTEncoder`, src/qrencoder.py) a PSBT that
+Bitcoin Core made on regtest is:
 
-- `text`: base64 PSBT (`Base64QREncoder`, `p<m>of<n> <chunk>` parts or one raw base64 code)
-- `bcur`: Legacy BC-UR (`LegacyBCUREncoder`, `UR:BYTES/<m>OF<n>/<hash>/<chunk>` or `UR:BYTES/<data>`)
-- `crypto`: Crypto-psbt fountain (`CryptoPSBTEncoder`, `UR:CRYPTO-PSBT/<seq>-<seq_len>/<data>`)
+- shown as the wallet would show it: the codes are the legacy's own, made by its encoder
+  classes under CPython (`LegacyQr`), and drawn with `qrencode` for the story;
+- read by the device through the `qr` line of its console, one code at a time, as the scanner
+  brings them to the camera host (`Model::scan_frame`);
+- reviewed and confirmed on the panel, the outputs read from its pixels;
+- read back from the panel of `alert.tx_signed` by two decoders (`zbarimg`, `zxing-cpp`) and
+  assembled without a line of the port: the standard library for Text, `bcur.py` of the legacy
+  for Legacy BC-UR, `microur` of the legacy for Crypto-psbt (`FrameAssembler`);
+- judged by Core: finalized, taken to the mempool, mined.
 
-Nothing here uses Rust code from the port to encode wallet frames or to decode the device's
-panel:
+The tree of the legacy is read where the other tools read it (`SPECTER_LEGACY_ROOT`,
+`/root/src/specter-diy` by default) and never written; where it is not there the journey fails
+saying so. The words are the test mnemonic of the stories: never a real key.
 
-- Wallet frames are generated verbatim by the legacy firmware's own encoder classes
-  (`src/qrencoder.py`, `f469-disco/libs/common/bcur.py`, `f469-disco/libs/common/microur/`)
-  run under CPython through a small MicroPython-stream adapter (`MpyStream`) and pure-CPython
-  stream helpers. The legacy tree (`/root/src/specter-diy` or `SPECTER_LEGACY_ROOT`) is only
-  read, never modified.
-- Each framebuffer capture from the device is decoded from pixels by two independent QR
-  decoders (`zbarimg` and `zxing-cpp`, via `qr_evidence.read_zbar` and `qr_evidence.read_zxing`),
-  requiring both to read and agree.
-- Multi-frame answers from `alert.tx_signed` are assembled without port code: Python stdlib
-  (`base64`) for `text`, legacy `bcur.bcur_decode` for `bcur`, and legacy
-  `microur.decoder.URDecoder` + `microur.util.cbor` for `crypto`.
+No device of the port draws the next part of an animated code on its own: the panel is drawn
+where a screen is shown (`Session::shown`), and nothing shows it again on a timer. So the
+journey asks the screen (`{"cmd":"screen"}`) before each dump after the first (`--redraw ask`,
+the default). With `--redraw never` the panel is dumped as it is, and a code in parts is never
+whole: that is the evidence of the gap.
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import types
 from pathlib import Path
 
@@ -61,6 +64,13 @@ BCUR_SINGLE_HASH_RE = re.compile(r"^UR:BYTES/([^/]+)/(.+)$", re.I | re.S)
 BCUR_SINGLE_RE = re.compile(r"^UR:BYTES/([^/]+)$", re.I | re.S)
 CRYPTO_RE = re.compile(r"^UR:CRYPTO-PSBT/(\d+)-(\d+)/(.+)$", re.I | re.S)
 AMOUNT_LINE_RE = re.compile(r"(\d?)\.(\d{8})\s+t?B[IT]C", re.I)
+RATE_MS = 500
+POLL_S = 0.55
+STALE_DUMPS = 3
+REDRAW_SAID = {
+    "ask": "the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own",
+    "never": "the journey asks nothing between the dumps",
+}
 
 DECODER_LINEAGE = {
     "text": "python-stdlib-base64",
@@ -508,6 +518,8 @@ def decode_panel(picture: Path) -> dict:
         "zxing_version": reading["zxing"].get("version"),
         "version": zxing_meta.get("version"),
         "ec_level": zxing_meta.get("ec_level"),
+        "zbar": reading["zbar"],
+        "zxing": reading["zxing"],
         "zbar_error": reading["zbar"].get("error"),
         "zxing_error": reading["zxing"].get("error"),
     }
@@ -533,14 +545,21 @@ def _ocr_similarity(ocr_text: str, expected: str) -> float:
 
 
 def read_review_panel(picture: Path, expected_addresses: list[str] | None = None) -> dict:
-    """Read amounts and address blocks from a `TransactionScreen` framebuffer PNG via tesseract."""
+    """Read amounts and address blocks from a `TransactionScreen` framebuffer PNG via tesseract.
+
+    The amounts are read with a whitelist of digits and are exact. The addresses are read as
+    well as tesseract reads the small type of the panel (it misreads some characters), so each
+    expected address is given its similarity to every block read, and the similarity of the
+    block that comes next: an address is told apart when the first is at least 0.65 and the
+    next is at least 0.25 under it.
+    """
     from PIL import Image
     import journey
 
     page = journey.read_page(picture)
     img = Image.open(picture)
     w, h = img.size
-    unclipped_rows: list[str] = []
+    rows: list[str] = []
     with tempfile.TemporaryDirectory(prefix="specte-review-ocr-") as td:
         line_png = Path(td) / "line.png"
         for top, bottom in journey.text_lines(picture, (0.02, 0.94)):
@@ -548,91 +567,339 @@ def read_review_panel(picture: Path, expected_addresses: list[str] | None = None
                 continue
             box = (int(w * 0.02), max(0, top - 4), int(w * 0.94), min(h, bottom + 4))
             img.crop(box).resize(((box[2] - box[0]) * 3, (box[3] - box[1]) * 3), Image.LANCZOS).save(line_png)
-            unclipped_rows.append(journey.tesseract(line_png, "--psm", "7"))
+            rows.append(journey.tesseract(line_png, "--psm", "7"))
 
     blocks: list[dict] = []
     i = 0
-    while i < len(unclipped_rows):
-        m = AMOUNT_LINE_RE.search(unclipped_rows[i])
-        if m:
-            amount = f"{m.group(1) or '0'}.{m.group(2)}"
-            addr_lines: list[str] = []
-            j = i + 1
-            while j < len(unclipped_rows):
-                row = unclipped_rows[j]
-                if AMOUNT_LINE_RE.search(row) or "fee" in row.lower() or "satoshi" in row.lower():
-                    break
-                addr_lines.append(row)
-                j += 1
-            blocks.append({"amount": amount, "address_ocr": " ".join(addr_lines)})
-            i = j
-        else:
+    while i < len(rows):
+        m = AMOUNT_LINE_RE.search(rows[i])
+        if not m:
             i += 1
+            continue
+        address_rows: list[str] = []
+        j = i + 1
+        while j < len(rows) and not AMOUNT_LINE_RE.search(rows[j]) and "fee" not in rows[j].lower() and "satoshi" not in rows[j].lower():
+            address_rows.append(rows[j])
+            j += 1
+        blocks.append({"amount": f"{m.group(1) or '0'}.{m.group(2)}", "address_ocr": " ".join(address_rows)})
+        i = j
 
-    address_matches: list[dict] = []
-    if expected_addresses:
-        for addr in expected_addresses:
-            best = max(
-                (_ocr_similarity(b["address_ocr"], addr) for b in blocks),
-                default=0.0,
-            )
-            address_matches.append({"address": addr, "similarity": round(best, 3), "matched": best >= 0.65})
+    matches: list[dict] = []
+    for address in expected_addresses or []:
+        ranked = sorted((_ocr_similarity(block["address_ocr"], address) for block in blocks), reverse=True)
+        best = ranked[0] if ranked else 0.0
+        next_best = ranked[1] if len(ranked) > 1 else 0.0
+        matches.append({
+            "address": address,
+            "read": next((b["address_ocr"] for b in blocks if _ocr_similarity(b["address_ocr"], address) == best), ""),
+            "similarity": round(best, 3),
+            "next_best": round(next_best, 3),
+            "matched": best >= 0.65 and best - next_best >= 0.25,
+        })
 
     return {
-        "rows": unclipped_rows,
+        "rows": rows,
         "amounts": [amt for _, amt in page["amounts"]],
         "blocks": blocks,
-        "address_matches": address_matches,
+        "address_matches": matches,
     }
 
 
 def _describe_psbt(core, psbt_b64: str) -> dict:
-    """Extract input/output amounts and recipient addresses from Bitcoin Core's `decodepsbt`."""
+    """What Bitcoin Core says of a PSBT: the transaction, its inputs, its outputs."""
     decoded = core.ask("decodepsbt", psbt_b64)
-    in_amounts = [
-        f"{inp['witness_utxo']['amount']:.8f}"
-        for inp in decoded.get("inputs", [])
-        if "witness_utxo" in inp
+    inputs = [
+        f"{inp['witness_utxo']['amount']:.8f}" for inp in decoded.get("inputs", []) if "witness_utxo" in inp
     ]
-    outputs = []
-    for vout in decoded.get("tx", {}).get("vout", []):
-        outputs.append({
-            "amount": f"{vout['value']:.8f}",
-            "address": vout.get("scriptPubKey", {}).get("address", ""),
-        })
-    return {
-        "input_amounts": in_amounts,
-        "outputs": outputs,
-        "fee": f"{decoded.get('fee', 0):.8f}" if "fee" in decoded else None,
-    }
+    outputs = [
+        {"amount": f"{vout['value']:.8f}", "address": vout.get("scriptPubKey", {}).get("address", "")}
+        for vout in decoded.get("tx", {}).get("vout", [])
+    ]
+    return {"txid": decoded.get("tx", {}).get("txid"), "inputs": inputs, "outputs": outputs, "fee": decoded.get("fee")}
 
 
 def _judge_with_height(core, signed_b64: str) -> dict:
-    """Finalize, test mempool acceptance, broadcast, mine, and record block height + hash."""
+    """What Core says of the signed transaction, with the block that holds it."""
     verdict = core.judge(signed_b64)
     if verdict.get("complete") and verdict.get("txid"):
-        tx_info = core.ask("gettransaction", verdict["txid"], wallet="miner")
-        blockhash = tx_info.get("blockhash")
+        blockhash = core.ask("gettransaction", verdict["txid"], wallet="miner").get("blockhash")
         if blockhash:
-            header = core.ask("getblockheader", blockhash)
             verdict["blockhash"] = blockhash
-            verdict["blockheight"] = header.get("height")
+            verdict["blockheight"] = core.ask("getblockheader", blockhash).get("height")
     return verdict
 
 
 def _sign_over_console(device, psbt_b64: str) -> str:
-    """Sign the same PSBT over the USB console host command without broadcasting."""
-    events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt_b64}), 120.0)
-    taps = 0
-    while not any(event.get("event") == "host" for event in events):
-        if taps >= 8:
-            raise QrSignError("eight taps of Confirm over console, and sign is still waiting")
-        events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120.0)
-        taps += 1
-    signed = [event for event in events if event.get("event") == "host"][-1]["result"]
-    if signed.startswith("error"):
-        raise QrSignError(f"console sign refused: {signed}")
-    return signed
+    """The same PSBT signed over the console (`sign`), confirmed as a user would; broadcast by nobody."""
+    events, ack = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt_b64}), 120.0)
+    if not ack or not ack.get("ok"):
+        raise QrSignError(f"the device refused the sign request: {ack}")
+    for _ in range(8):
+        answers = [event for event in events if event.get("event") == "host"]
+        if answers:
+            if str(answers[-1].get("result", "")).startswith("error"):
+                raise QrSignError(f"the console did not sign: {answers[-1]['result']}")
+            return answers[-1]["result"]
+        device.on_screen("Confirm")
+        events, ack = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120.0)
+        if not ack or not ack.get("ok"):
+            raise QrSignError(f"the confirmation over the console was refused: {ack}")
+    raise QrSignError("eight taps of Confirm over the console, and sign is still waiting")
+
+
+def _part_of(frame: str) -> str:
+    """What part of its code a frame is, as the frame says itself."""
+    for pattern, said in ((PART_TEXT_RE, "p{}of{}"), (BCUR_MULTI_RE, "{}OF{}"), (CRYPTO_RE, "{}-{}")):
+        m = pattern.match(frame)
+        if m:
+            return said.format(m.group(1), m.group(2))
+    return "the whole code"
+
+
+def _shot(picture: Path | None) -> str:
+    return picture.name if picture else ""
+
+
+def _wallet_code(frame: str, out_dir: Path, beside: str, fmt: str, at: int) -> str:
+    """The wallet's code drawn with `qrencode`, named with the number of the picture of the device
+    it goes with; empty when it could not be drawn."""
+    picture = out_dir / f"{beside[:2]}-wallet-{fmt}-code-{at:02d}.png"
+    return picture.name if render_wallet_qr(frame, picture) else ""
+
+
+def _checks_of_the_reads(rows: list[dict]) -> dict[str, bool]:
+    return {
+        "zbarimg_reads_the_code_of_the_answer": bool(rows) and all(row["zbarimg"] == "read" for row in rows),
+        "zxing_cpp_reads_the_code_of_the_answer": bool(rows) and all(row["zxing_cpp"] == "read" for row in rows),
+        "the_two_decoders_agree": bool(rows) and all(row["agreed"] for row in rows),
+    }
+
+
+def _said_of(decoder: dict) -> str:
+    found = decoder.get("found") or []
+    if len(found) == 1:
+        return "read"
+    return decoder.get("error") or ("not one code" if found else "nothing")
+
+
+def _one_form(
+    device,
+    core,
+    legacy: LegacyQr,
+    fmt: str,
+    out_dir: Path,
+    files: Path,
+    form: dict,
+    fingerprint: str,
+    xpub: str,
+    *,
+    redraw: str,
+    frame_interval_s: float,
+    poll_interval_s: float,
+    max_codes: int,
+    max_dumps: int,
+    console: bool,
+    ocr: bool,
+    codes: bool,
+    sleep,
+) -> dict[str, bool]:
+    checks: dict[str, bool] = {}
+    form["funded"] = core.fund(fingerprint, xpub)
+    psbt_b64 = core.psbt()
+    psbt_bytes = base64.b64decode(psbt_b64)
+    asked = _describe_psbt(core, psbt_b64)
+    form["unsigned_psbt_bytes"] = len(psbt_bytes)
+    form["unsigned_psbt_sha256"] = hashlib.sha256(psbt_bytes).hexdigest()
+    form["outputs"] = asked["outputs"]
+    (files / f"{fmt}-unsigned.psbt").write_bytes(psbt_bytes)
+
+    # the scan opens from the main menu
+    scan = device.command(json.dumps({"cmd": "click", "text": "Scan QR code"}))
+    opened = _shot(device.picture(f"qr-{fmt}-scan-open"))
+    form["the_scan_opens"] = {"screen": scan, "picture": opened}
+    checks["the_scan_opens_from_the_menu"] = (
+        scan.get("template") == "progress" and scan.get("title") == "Scanning..."
+    )
+
+    # the wallet shows its codes one at a time; the device reads them through the camera host
+    shown: list[dict] = []
+    shown_text: list[str] = []
+    read: list[dict] = []
+    frames: list[str] = []
+    to_a_host = 0
+    screen = scan
+    review_shot: Path | None = None
+    for at, frame in enumerate(legacy.iter_frames(psbt_bytes, fmt)):
+        if at >= max_codes:
+            raise QrSignError(f"{fmt}: the device still scans after {max_codes} codes")
+        if at and frame_interval_s > 0:
+            sleep(frame_interval_s)
+        frames.append(frame)
+        events, ack = device.ask(json.dumps({"cmd": "qr", "frame": frame}), 120.0)
+        if not ack or not ack.get("ok"):
+            raise QrSignError(f"{fmt}: the device refused code {at + 1}: {ack}")
+        to_a_host += sum(1 for event in events if event.get("event") == "host")
+        told = [event for event in events if event.get("event") == "screen"]
+        if told:
+            screen = told[-1]
+        if screen.get("template") == "progress":
+            picture = _shot(device.picture(f"qr-{fmt}-code-{at + 1:02d}"))
+            read.append({"frame": frame, "screen": screen, "picture": picture})
+        else:
+            picture = _shot(device.picture(f"qr-{fmt}-review"))
+            review_shot = out_dir / picture if picture else None
+            form["the_review"] = {"screen": screen, "picture": picture}
+            break
+        if codes:
+            code = _wallet_code(frame, out_dir, picture, fmt, at + 1)
+            if code:
+                shown.append({"screen": screen, "picture": code})
+                shown_text.append(frame)
+    else:
+        raise QrSignError(f"{fmt}: the {len(frames)} codes of the wallet were read, and the scan is not over")
+
+    if codes and review_shot is not None:
+        code = _wallet_code(frame, out_dir, form["the_review"]["picture"], fmt, len(frames))
+        if code:
+            shown.append({"screen": screen, "picture": code})
+            shown_text.append(frame)
+    (files / f"{fmt}-wallet-frames.txt").write_text("\n".join(frames) + "\n", encoding="utf-8")
+    form["codes"] = len(frames)
+    form["the_wallet_shows"] = shown
+    form["the_device_reads"] = read
+    again = FrameAssembler(fmt, legacy=legacy)
+    for code in frames:
+        again.feed(code)
+    checks["the_codes_shown_are_the_psbt_core_made"] = again.complete and again.result_bytes == psbt_bytes
+    if shown:
+        read_back = [decode_panel(out_dir / code["picture"]) for code in shown]
+        checks["the_two_decoders_read_the_wallet_s_codes"] = all(
+            found["agree"] == "agree" and found["text"] == text
+            for found, text in zip(read_back, shown_text)
+        )
+
+    # the pages before the review, if the device has any
+    prompts: list[dict] = []
+    for step in range(4):
+        if screen.get("template") != "prompt":
+            break
+        prompts.append({"screen": screen, "picture": _shot(device.picture(f"qr-{fmt}-prompt-{step + 1}"))})
+        screen = device.command(json.dumps({"cmd": "click", "text": "Confirm"}))
+    if prompts:
+        form["prompts"] = prompts
+
+    # the review, as the console tells it and as the pixels read
+    buttons = [button.get("text") for button in screen.get("buttons") or []]
+    checks["the_code_opens_the_review_with_cancel_and_confirm"] = (
+        screen.get("template") == "transaction"
+        and screen.get("popup") is False
+        and buttons == ["Cancel", "Confirm"]
+        and str(screen.get("title") or "").startswith("Inputs:")
+        and (not asked["inputs"] or asked["inputs"][0] in str(screen.get("title") or ""))
+    )
+    if ocr and review_shot is not None:
+        seen = read_review_panel(review_shot, [output["address"] for output in asked["outputs"]])
+        form["the_review_read_from_the_pixels"] = seen
+        checks["the_review_shows_the_amounts_of_the_outputs"] = (
+            bool(seen["amounts"]) and sorted(seen["amounts"]) == sorted(output["amount"] for output in asked["outputs"])
+        )
+        checks["the_review_shows_the_addresses_of_the_outputs"] = bool(seen["address_matches"]) and all(
+            match["matched"] for match in seen["address_matches"]
+        )
+
+    # the confirmation: the answer is a code on the panel, and goes to no console
+    device.on_screen("Confirm")
+    events, ack = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120.0)
+    if not ack or not ack.get("ok"):
+        raise QrSignError(f"{fmt}: the confirmation was refused: {ack}")
+    to_a_host += sum(1 for event in events if event.get("event") == "host")
+    told = [event for event in events if event.get("event") == "screen"]
+    if not told:
+        raise QrSignError(f"{fmt}: no screen after the confirmation: {ack}")
+    signed_screen = told[-1]
+    checks["the_signed_transaction_is_shown_as_a_code"] = (
+        signed_screen.get("template") == "qr_alert" and signed_screen.get("title") == "Transaction is signed!"
+    )
+
+    # the wallet reads the panel, a dump after another, until the code is whole
+    assembler = FrameAssembler(fmt, legacy=legacy)
+    wallet_reads: list[dict] = []
+    form["the_wallet_reads"] = wallet_reads
+    opened_at = time.monotonic()
+    previous: str | None = None
+    same = 0
+    unreadable = 0
+    texts: list[str] = []
+    for at in range(max_dumps):
+        if at:
+            sleep(poll_interval_s)
+        if at and redraw == "ask":
+            signed_screen = device.command(json.dumps({"cmd": "screen"}))
+        picture = device.picture(f"qr-{fmt}-signed-{at + 1:02d}")
+        if picture is None:
+            raise QrSignError(f"{fmt}: the framebuffer could not be read at dump {at + 1}")
+        decoded = decode_panel(picture)
+        row = {
+            "screen": signed_screen,
+            "picture": picture.name,
+            "after_ms": round((time.monotonic() - opened_at) * 1000),
+            "zbarimg": _said_of(decoded["zbar"]),
+            "zxing_cpp": _said_of(decoded["zxing"]),
+            "agreed": decoded["agree"] == "agree" and decoded["text"] is not None,
+            "part": _part_of(decoded["text"]) if decoded["text"] else "",
+            "version": decoded["version"],
+            "ec_level": decoded["ec_level"],
+        }
+        wallet_reads.append(row)
+        texts.append(decoded["text"] or "")
+        if decoded["text"] is None:
+            unreadable += 1
+            if unreadable >= STALE_DUMPS and unreadable == at + 1:
+                raise QrSignError(f"{fmt}: the panel shows no code the two decoders read: {row}")
+            continue
+        same = same + 1 if decoded["text"] == previous else 0
+        previous = decoded["text"]
+        if assembler.feed(decoded["text"]):
+            break
+        if same + 1 >= STALE_DUMPS:
+            raise QrSignError(
+                f"{fmt}: the panel shows the same code ({row['part']}) at {STALE_DUMPS} dumps in a row: "
+                "no device of the port draws the next part of an animated code on its own"
+            )
+    else:
+        raise QrSignError(f"{fmt}: the code of the answer is not whole after {max_dumps} dumps")
+
+    checks.update(_checks_of_the_reads(wallet_reads))
+    checks["the_wallet_assembles_the_signed_psbt"] = assembler.complete
+    signed_bytes = assembler.result_bytes
+    signed_b64 = assembler.result_base64
+    form["signed_psbt_bytes"] = len(signed_bytes)
+    form["signed_psbt_sha256"] = hashlib.sha256(signed_bytes).hexdigest()
+    (files / f"{fmt}-signed-from-screen.psbt").write_bytes(signed_bytes)
+    (files / f"{fmt}-screen-frames.txt").write_text("\n".join(texts) + "\n", encoding="utf-8")
+    checks["the_signed_transaction_is_the_one_that_was_sent"] = (
+        core.ask("decodepsbt", signed_b64).get("tx", {}).get("txid") == asked["txid"]
+    )
+
+    closed = device.command(json.dumps({"cmd": "click", "text": "Close"}))
+    checks["close_returns_to_the_main_menu"] = "Scan QR code" in [
+        button.get("text") for button in closed.get("buttons") or []
+    ]
+    checks["the_answer_goes_to_the_camera_not_to_the_console"] = to_a_host == 0
+
+    if console:
+        over_the_console = _sign_over_console(device, psbt_b64)
+        console_bytes = base64.b64decode(over_the_console)
+        (files / f"{fmt}-signed-from-console.psbt").write_bytes(console_bytes)
+        form["signed_over_the_console_sha256"] = hashlib.sha256(console_bytes).hexdigest()
+        checks["the_same_bytes_as_over_the_console"] = console_bytes == signed_bytes
+
+    judged = _judge_with_height(core, signed_b64)
+    form["judged"] = judged
+    checks["core_finalizes_it"] = judged.get("complete") is True
+    checks["core_takes_it_to_its_mempool"] = judged.get("mempool") is True
+    checks["core_mines_it"] = judged.get("confirmations", 0) >= 1 and judged.get("blockheight") is not None
+    return checks
 
 
 def run_form(
@@ -644,255 +911,55 @@ def run_form(
     fingerprint: str,
     xpub: str,
     *,
-    frame_interval_s: float = 0.5,
-    poll_interval_s: float = 0.55,
-    max_in_frames: int = 120,
-    max_out_frames: int = 40,
-    compare_console: bool = False,
-    render_wallet_pictures: bool = True,
-    ocr_review: bool = True,
+    redraw: str = "ask",
+    frame_interval_s: float = RATE_MS / 1000,
+    poll_interval_s: float = POLL_S,
+    max_codes: int = 120,
+    max_dumps: int = 40,
+    console: bool = False,
+    ocr: bool = True,
+    codes: bool = True,
     sleep=time.sleep,
 ) -> dict:
-    """Drive one end-to-end camera signing journey in format `fmt` (`text`, `bcur`, or `crypto`).
-
-    Every device screen capture is paired with its exact `screen` console event dict (`screen` +
-    `screen_picture`) so `story_report.py` places every frame on its exact console step.
-    """
+    """One signature by the camera, in form `fmt`. The record says what was shown, read and
+    judged, and where the journey stopped when it did."""
     began = time.monotonic()
+    if redraw not in REDRAW_SAID:
+        raise QrSignError(f"redraw is one of {sorted(REDRAW_SAID)}, not {redraw!r}")
+    files = out_dir / "qr-sign"
+    files.mkdir(parents=True, exist_ok=True)
+    form: dict = {"format": fmt, "decoder_lineage": DECODER_LINEAGE[fmt], "redraw": REDRAW_SAID[redraw]}
     checks: dict[str, bool] = {}
-    record: dict = {
-        "format": fmt,
-        "decoder_lineage": DECODER_LINEAGE[fmt],
-        "checks": checks,
-    }
-
-    funded = core.fund(fingerprint, xpub)
-    psbt_b64 = core.psbt()
-    psbt_bytes = base64.b64decode(psbt_b64)
-    psbt_info = _describe_psbt(core, psbt_b64)
-    record["funded"] = funded
-    record["unsigned_psbt_bytes"] = len(psbt_bytes)
-    record["unsigned_psbt_sha256"] = hashlib.sha256(psbt_bytes).hexdigest()
-    record["psbt_info"] = psbt_info
-
-    wallet_dir = out_dir / f"wallet-{fmt}"
-    wallet_dir.mkdir(parents=True, exist_ok=True)
-    (wallet_dir / "unsigned.psbt.b64").write_text(psbt_b64 + "\n", encoding="utf-8")
-    (wallet_dir / "unsigned.psbt").write_bytes(psbt_bytes)
-
-    # 1. Open camera scan from main menu.
-    scan_open = device.command(json.dumps({"cmd": "click", "text": "Scan QR code"}))
-    scan_open_pic = device.picture(f"qr-{fmt}-scan-open")
-    record["scan_open"] = {
-        "screen": scan_open,
-        "screen_picture": scan_open_pic.name if scan_open_pic else "",
-    }
-    checks["scan_screen_opened"] = (
-        scan_open.get("template") == "progress"
-        and scan_open.get("title") == "Scanning..."
-    )
-
-    # 2. Wallet generates frames with the legacy encoder and feeds them at ~500 ms cadence.
-    frames_in: list[str] = []
-    wallet_pictures: list[str] = []
-    scan_progress_capture: dict | None = None
-    review_events: list[dict] = []
-    host_events_seen = 0
-    last_screen = scan_open
-
-    for idx, frame in enumerate(legacy.iter_frames(psbt_bytes, fmt, part_len=PART_LEN)):
-        if idx >= max_in_frames:
-            raise QrSignError(f"{fmt}: device still scanning after {max_in_frames} wallet frames")
-        if idx > 0 and frame_interval_s > 0:
-            sleep(frame_interval_s)
-        frames_in.append(frame)
-        (wallet_dir / f"frame-in-{idx + 1:02d}.txt").write_text(frame + "\n", encoding="utf-8")
-        if render_wallet_pictures:
-            pic_path = wallet_dir / f"frame-in-{idx + 1:02d}.png"
-            if render_wallet_qr(frame, pic_path):
-                wallet_pictures.append(str(pic_path.relative_to(out_dir)))
-
-        events, ack = device.ask(json.dumps({"cmd": "qr", "frame": frame}), 120.0)
-        if ack is None or not ack.get("ok"):
-            raise QrSignError(f"{fmt}: qr frame {idx + 1} was refused: {ack}")
-        host_events_seen += sum(1 for ev in events if ev.get("event") == "host")
-        screens = [ev for ev in events if ev.get("event") == "screen"]
-        if screens:
-            last_screen = screens[-1]
-        if last_screen.get("template") == "progress":
-            if scan_progress_capture is None:
-                prog_pic = device.picture(f"qr-{fmt}-scan-progress")
-                scan_progress_capture = {
-                    "frame_index": idx + 1,
-                    "screen": last_screen,
-                    "screen_picture": prog_pic.name if prog_pic else "",
-                }
-        else:
-            review_events = screens
-            break
-
-    (wallet_dir / "frames-in.json").write_text(json.dumps(frames_in, indent=2) + "\n", encoding="utf-8")
-    # Independent check that every fed frame is byte-identical to a fresh legacy encoder run.
-    expected_in = legacy.encode(psbt_bytes, fmt, part_len=PART_LEN, fountain_count=len(frames_in))
-    checks["wallet_frames_exact_legacy_encoder"] = frames_in == expected_in and len(frames_in) > 0
-    record["frames_in_count"] = len(frames_in)
-    record["frames_in"] = frames_in
-    record["wallet_pictures"] = wallet_pictures
-    if scan_progress_capture is not None:
-        record["scan_progress"] = scan_progress_capture
-
-    # 3. Walk any pre-review prompts (if present) and verify TransactionScreen review.
-    prompts_passed: list[dict] = []
-    screen = last_screen
-    for step in range(4):
-        if screen.get("template") != "prompt":
-            break
-        prompt_pic = device.picture(f"qr-{fmt}-prompt-{step + 1}")
-        prompts_passed.append({
-            "screen": screen,
-            "screen_picture": prompt_pic.name if prompt_pic else "",
-        })
-        events, ack = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120.0)
-        if ack is None or not ack.get("ok"):
-            raise QrSignError(f"{fmt}: prompt Confirm refused: {ack}")
-        host_events_seen += sum(1 for ev in events if ev.get("event") == "host")
-        screens = [ev for ev in events if ev.get("event") == "screen"]
-        if screens:
-            screen = screens[-1]
-
-    if prompts_passed:
-        record["prompts"] = prompts_passed
-
-    review_pic = device.picture(f"qr-{fmt}-review")
-    record["review"] = {
-        "screen": screen,
-        "screen_picture": review_pic.name if review_pic else "",
-    }
-    expected_input = psbt_info["input_amounts"][0] if psbt_info["input_amounts"] else ""
-    expected_out_amounts = sorted(o["amount"] for o in psbt_info["outputs"])
-    expected_out_addrs = [o["address"] for o in psbt_info["outputs"] if o["address"]]
-    review_buttons = [b.get("text") for b in (screen.get("buttons") or [])]
-
-    checks["review_screen_is_transaction"] = (
-        screen.get("template") == "transaction"
-        and screen.get("popup") is False
-        and review_buttons == ["Cancel", "Confirm"]
-        and (not expected_input or expected_input in str(screen.get("title", "")))
-    )
-
-    if ocr_review and review_pic is not None:
-        review_ocr = read_review_panel(review_pic, expected_out_addrs)
-        record["review_ocr"] = review_ocr
-        checks["review_amounts_on_panel"] = sorted(review_ocr["amounts"]) == expected_out_amounts
-        checks["review_addresses_on_panel"] = bool(review_ocr["address_matches"]) and all(
-            m["matched"] for m in review_ocr["address_matches"]
+    try:
+        checks = _one_form(
+            device,
+            core,
+            legacy,
+            fmt,
+            out_dir,
+            files,
+            form,
+            fingerprint,
+            xpub,
+            redraw=redraw,
+            frame_interval_s=frame_interval_s,
+            poll_interval_s=poll_interval_s,
+            max_codes=max_codes,
+            max_dumps=max_dumps,
+            console=console,
+            ocr=ocr,
+            codes=codes,
+            sleep=sleep,
         )
-
-    # 4. User taps Confirm -> alert.tx_signed with signed PSBT QR code (no host event).
-    events, ack = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120.0)
-    if ack is None or not ack.get("ok"):
-        raise QrSignError(f"{fmt}: review Confirm refused: {ack}")
-    host_events_seen += sum(1 for ev in events if ev.get("event") == "host")
-    screens = [ev for ev in events if ev.get("event") == "screen"]
-    signed_screen = screens[-1] if screens else {}
-
-    checks["no_host_event_on_camera_path"] = host_events_seen == 0
-    checks["signed_alert_shown"] = (
-        signed_screen.get("template") == "qr_alert"
-        and signed_screen.get("title") == "Transaction is signed!"
-    )
-
-    # 5. Read signed PSBT QR frames from the device framebuffer (!fb), stepping time >= 550 ms.
-    assembler = FrameAssembler(fmt, legacy=legacy)
-    frames_out: list[dict] = []
-    all_zbar_ok = True
-    all_zxing_ok = True
-    all_decoders_agree = True
-
-    cur_screen = signed_screen
-    for out_idx in range(max_out_frames):
-        if out_idx > 0:
-            if poll_interval_s > 0:
-                sleep(poll_interval_s)
-            cur_screen = device.command(json.dumps({"cmd": "screen"}))
-        pic = device.picture(f"qr-{fmt}-signed-{out_idx + 1:02d}")
-        if pic is None:
-            raise QrSignError(f"{fmt}: framebuffer could not be read on signed frame {out_idx + 1}")
-        decoded = decode_panel(pic)
-        frame_rec = {
-            "index": out_idx + 1,
-            "screen": cur_screen,
-            "screen_picture": pic.name,
-            "agree": decoded["agree"],
-            "text": decoded["text"],
-            "zbar_text": decoded["zbar_text"],
-            "zxing_text": decoded["zxing_text"],
-            "zbar_version": decoded["zbar_version"],
-            "zxing_version": decoded["zxing_version"],
-            "version": decoded["version"],
-            "ec_level": decoded["ec_level"],
-        }
-        frames_out.append(frame_rec)
-        all_zbar_ok = all_zbar_ok and (decoded["zbar_text"] is not None)
-        all_zxing_ok = all_zxing_ok and (decoded["zxing_text"] is not None)
-        all_decoders_agree = all_decoders_agree and (decoded["agree"] == "agree" and decoded["text"] is not None)
-        if decoded["text"] is None:
-            raise QrSignError(
-                f"{fmt}: panel frame {out_idx + 1} ({pic.name}) not decoded with agreement: "
-                f"agree={decoded['agree']} zbar={decoded['zbar_text']!r} zxing={decoded['zxing_text']!r}"
-            )
-        if assembler.feed(decoded["text"]):
-            break
-
-    record["frames_out_count"] = len(frames_out)
-    record["frames_out_unique"] = len(assembler.unique_frames)
-    record["frames_out"] = frames_out
-    checks["screen_read_by_zbarimg"] = all_zbar_ok and len(frames_out) > 0
-    checks["screen_read_by_zxing_cpp"] = all_zxing_ok and len(frames_out) > 0
-    checks["both_decoders_agree"] = all_decoders_agree and len(frames_out) > 0
-    checks["signed_psbt_assembled"] = assembler.complete
-    if not assembler.complete:
-        raise QrSignError(f"{fmt}: signed PSBT not assembled after {len(frames_out)} screen frames")
-
-    signed_bytes = assembler.result_bytes
-    signed_b64 = assembler.result_base64
-    (wallet_dir / "signed-from-screen.psbt").write_bytes(signed_bytes)
-    (wallet_dir / "signed-from-screen.psbt.b64").write_text(signed_b64 + "\n", encoding="utf-8")
-    (wallet_dir / "frames-out.json").write_text(
-        json.dumps([f["text"] for f in frames_out], indent=2) + "\n",
-        encoding="utf-8",
-    )
-    record["signed_psbt_bytes"] = len(signed_bytes)
-    record["signed_psbt_sha256"] = hashlib.sha256(signed_bytes).hexdigest()
-
-    # 6. Close alert.tx_signed and return to main menu.
-    closed = device.command(json.dumps({"cmd": "click", "text": "Close"}))
-    record["closed_title"] = closed.get("title")
-    checks["returned_to_main_menu"] = closed.get("template") == "menu" and any(
-        b.get("text") == "Scan QR code" for b in (closed.get("buttons") or [])
-    )
-
-    # 7. Optional byte-for-byte check against `sign` over the console (RFC 6979 deterministic).
-    if compare_console:
-        console_signed_b64 = _sign_over_console(device, psbt_b64)
-        console_signed_bytes = base64.b64decode(console_signed_b64)
-        (wallet_dir / "signed-from-console.psbt").write_bytes(console_signed_bytes)
-        (wallet_dir / "signed-from-console.psbt.b64").write_text(console_signed_b64 + "\n", encoding="utf-8")
-        record["console_signed_bytes"] = len(console_signed_bytes)
-        record["console_signed_sha256"] = hashlib.sha256(console_signed_bytes).hexdigest()
-        checks["byte_for_byte_equal_to_console_sign"] = (
-            signed_bytes == console_signed_bytes and signed_b64 == console_signed_b64
-        )
-
-    # 8. Bitcoin Core finalizes, tests mempool acceptance, broadcasts, and mines the transaction.
-    judged = _judge_with_height(core, signed_b64)
-    record["judged"] = judged
-    checks["core_finalized"] = bool(judged.get("complete"))
-    checks["core_mempool"] = bool(judged.get("mempool"))
-    checks["core_mined"] = int(judged.get("confirmations", 0)) >= 1
-    record["seconds"] = round(time.monotonic() - began, 3)
-    record["ok"] = all(checks.values())
-    return record
+    except Exception as error:  # it goes on record whatever the device did
+        form["error"] = f"{type(error).__name__}: {error}"
+        form["where"] = traceback.format_exc().strip().splitlines()[-1]
+        if form.get("the_wallet_reads"):
+            checks.update(_checks_of_the_reads(form["the_wallet_reads"]))
+    form["checks"] = checks
+    form["seconds"] = round(time.monotonic() - began, 3)
+    form["ok"] = "error" not in form and bool(checks) and all(checks.values())
+    return form
 
 
 def run_journey(
@@ -904,28 +971,29 @@ def run_journey(
     *,
     formats: tuple[str, ...] = FORMATS,
     legacy_root: Path = LEGACY_ROOT,
-    frame_interval_s: float = 0.5,
-    poll_interval_s: float = 0.55,
+    redraw: str = "ask",
 ) -> dict:
-    """Run the `qr-sign` journey across `formats` and return a `journey.py` record."""
+    """The journey `qr-sign`: every form of the legacy, one after the other, each judged by Core.
+    A form that stops ends the journey there; what was read is on record."""
     began = time.monotonic()
     record: dict = {
         "name": "qr-sign",
         "formats": list(formats),
+        "redraw": REDRAW_SAID.get(redraw, redraw),
         "checks": {},
         "forms": {},
     }
     if core is None:
-        record["error"] = "QR signing is judged by Bitcoin Core: the journey needs it (omit --no-core)"
+        record["error"] = "the signature by the camera is judged by Bitcoin Core: the journey needs it"
         return record
     try:
         legacy = LegacyQr(legacy_root)
     except (FileNotFoundError, ImportError, OSError) as error:
-        record["error"] = f"legacy QR encoders are unavailable: {error}"
+        record["error"] = f"the encoders of the legacy are not there to make the wallet's codes: {error}"
         return record
 
     for fmt in formats:
-        form_rec = run_form(
+        form = run_form(
             device,
             core,
             legacy,
@@ -933,14 +1001,17 @@ def run_journey(
             out_dir,
             fingerprint,
             xpub,
-            frame_interval_s=frame_interval_s,
-            poll_interval_s=poll_interval_s,
-            compare_console=(fmt == "text"),
+            redraw=redraw,
+            console=(fmt == "text"),
         )
-        record["forms"][fmt] = form_rec
-        for key, value in form_rec["checks"].items():
-            record["checks"][f"{fmt}_{key}"] = value
+        record["forms"][fmt] = {key: value for key, value in form.items() if key != "checks"}
+        record["checks"].update({f"{fmt}: {name}": ok for name, ok in form["checks"].items()})
+        if form.get("error"):
+            record["error"] = f"{fmt}: {form['error']}"
+            record["where"] = form.get("where", "")
+            break
 
     record["seconds"] = round(time.monotonic() - began, 3)
-    (out_dir / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    files = out_dir / "qr-sign"
+    (files / "qr-sign.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return record

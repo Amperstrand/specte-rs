@@ -164,7 +164,8 @@ class IndependentDecoders(unittest.TestCase):
 
 
 class PanelDualDecodeAndOcr(unittest.TestCase):
-    """Rendering QR frames via `qrencode` and decoding back from PNG with zbarimg + zxing-cpp."""
+    """Rendering QR frames via `qrencode` and decoding back from PNG with zbarimg + zxing-cpp,
+    and the outputs of a review read from the pixels of a screen."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -206,7 +207,10 @@ class PanelDualDecodeAndOcr(unittest.TestCase):
 
 
 class RunFormStateMachine(unittest.TestCase):
-    """Exercise `run_form` end-to-end against a fake device + Core with real QR PNGs."""
+    """`run_form` end to end against a device of no port: the screens of the journey, and a
+    panel drawn where a screen is shown and at no timer, as the devices of the port are."""
+
+    SIGNED_HEX = "CRYPTO_PSBT_HEX"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -217,161 +221,200 @@ class RunFormStateMachine(unittest.TestCase):
         cls.legacy = qr_sign.LegacyQr()
         cls.vectors = parse_legacy_vectors()
 
-    def test_run_form_all_three_formats_with_fake_device(self) -> None:
-        psbt_raw = bytes.fromhex(self.vectors["TEXT_PSBT_HEX"])
-        psbt_b64 = base64.b64encode(psbt_raw).decode("ascii")
-        signed_raw = bytes.fromhex(self.vectors["CRYPTO_PSBT_HEX"])
-        signed_b64 = base64.b64encode(signed_raw).decode("ascii")
-
-        class FakeCore:
-            def __init__(self):
-                self.height = 101
-
-            def fund(self, fp, xpub):
-                return {"wallet": "device1", "address": "bcrt1qtest", "btc": "0.50000000"}
-
-            def psbt(self):
-                return psbt_b64
-
-            def ask(self, *args, wallet=None):
-                cmd = args[0]
-                if cmd == "decodepsbt":
-                    return {
-                        "inputs": [{"witness_utxo": {"amount": 0.5}}],
-                        "tx": {
-                            "vout": [
-                                {"value": 0.39999859, "scriptPubKey": {"address": "bcrt1qout1"}},
-                                {"value": 0.1, "scriptPubKey": {"address": "bcrt1qout2"}},
-                            ]
-                        },
-                        "fee": 0.00000141,
-                    }
-                if cmd == "gettransaction":
-                    return {"blockhash": "00" * 32, "confirmations": 1}
-                if cmd == "getblockheader":
-                    return {"height": self.height}
-                raise AssertionError(f"unexpected ask: {args}")
-
-            def judge(self, signed):
-                assert signed == signed_b64
-                self.height += 1
-                return {"complete": True, "mempool": True, "txid": "aa" * 32, "confirmations": 1}
+    def fake(self, out: Path, fmt: str, redraw_rule: str = "ask"):
+        legacy = self.legacy
+        vectors = self.vectors
+        signed_raw = bytes.fromhex(self.vectors[self.SIGNED_HEX])
+        whole = legacy.encode_full(signed_raw, fmt)
+        state = {"ticks": 0}
 
         class FakeDevice:
-            def __init__(self, out: Path, fmt: str, legacy: qr_sign.LegacyQr):
-                self.out = out
-                self.fmt = fmt
-                self.legacy = legacy
-                self.seq = 1
+            def __init__(self):
+                self.seq = 0
+                self.pictures = 0
                 self.state = "menu"
+                self.screen: dict = {}
                 self.in_asm = qr_sign.FrameAssembler(fmt, legacy=legacy)
-                self.out_frames = (
-                    [legacy.encode_full(signed_raw, fmt)]
-                    if fmt in ("text", "bcur") and legacy.encode_full(signed_raw, fmt)
-                    else legacy.encode(signed_raw, fmt, fountain_count=6)
-                )
-                self.out_tick = 0
-                self.pics = 0
-                self.console_pending = False
+                self.out_frames = [whole] if whole else legacy.encode(signed_raw, fmt, fountain_count=64)
+                self.shown = 0
 
-            def _screen(self, template, title, buttons, popup=False):
+            def _screen(self, template, title, buttons, popup=False, message=""):
                 self.seq += 1
-                return {
+                self.screen = {
                     "event": "screen",
                     "seq": self.seq,
                     "screen": template,
                     "template": template,
                     "title": title,
                     "note": "",
-                    "message": "",
+                    "message": message,
                     "labels": [],
                     "buttons": [{"text": b, "value": None} for b in buttons],
                     "popup": popup,
                 }
+                return self.screen
 
             def ask(self, line: str, timeout: float = 60.0):
                 cmd = json.loads(line)
+                state["ticks"] += 1  # time passes between two lines
                 kind = cmd["cmd"]
+                ack = {"event": "ack", "cmd": kind, "ok": True}
                 if kind == "click":
                     text = cmd["text"]
                     if text == "Scan QR code":
                         self.state = "scan"
-                        sc = self._screen("progress", "Scanning...", ["Cancel"])
-                    elif text == "Confirm" and self.console_pending:
-                        self.console_pending = False
+                        sc = self._screen("progress", "Scanning...", ["Cancel"], popup=True)
+                    elif text == "Confirm" and self.state == "review":
+                        self.state = "signed"
+                        self.shown = state["ticks"]
+                        sc = self._screen("qr_alert", "Transaction is signed!", ["Close"])
+                    elif text == "Confirm" and self.state == "console":
                         self.state = "menu"
                         sc = self._screen("menu", "What do you want to do?", ["Scan QR code"])
-                        return [sc, {"event": "host", "seq": self.seq, "result": signed_b64}], {"event": "ack", "cmd": "click", "ok": True}
-                    elif text == "Confirm":
-                        self.state = "signed"
-                        self.out_tick = 0
-                        sc = self._screen("qr_alert", "Transaction is signed!", ["Close"])
+                        return [sc, {"event": "host", "seq": self.seq, "result": self.console_answer}], ack
                     elif text == "Close":
                         self.state = "menu"
                         sc = self._screen("menu", "What do you want to do?", ["Scan QR code"])
                     else:
-                        raise AssertionError(f"unexpected click {text}")
-                    return [sc], {"event": "ack", "cmd": "click", "ok": True}
+                        raise AssertionError(f"unexpected tap {text}")
+                    return [sc], ack
                 if kind == "qr":
                     done = self.in_asm.feed(cmd["frame"])
-                    if not done:
-                        sc = self._screen("progress", "Scanning...", ["Cancel"])
-                    else:
+                    if done:
                         self.state = "review"
                         sc = self._screen("transaction", 'Inputs:\n0.50000000 tBTC\nfrom "Default"', ["Cancel", "Confirm"])
-                    return [sc], {"event": "ack", "cmd": "qr", "ok": True}
-                if kind == "screen":
-                    if self.state == "signed":
-                        self.out_tick += 1
-                        sc = self._screen("qr_alert", "Transaction is signed!", ["Close"])
                     else:
-                        sc = self._screen("menu", "What do you want to do?", ["Scan QR code"])
-                    return [sc], {"event": "ack", "cmd": "screen", "ok": True}
+                        sc = self._screen("progress", "Scanning...", ["Cancel"], popup=True)
+                    return [sc], ack
+                if kind == "screen":
+                    if redraw_rule == "ask":  # the screen is asked: the panel is drawn again, at the time it is
+                        self.shown = state["ticks"]
+                    return [dict(self.screen)], ack
                 if kind == "host":
-                    self.console_pending = True
+                    self.state = "console"
                     sc = self._screen("transaction", 'Inputs:\n0.50000000 tBTC\nfrom "Default"', ["Cancel", "Confirm"], popup=True)
-                    return [sc], {"event": "ack", "cmd": "host", "ok": True}
-                raise AssertionError(f"unexpected cmd {cmd}")
+                    return [sc], ack
+                raise AssertionError(f"unexpected line {line[:60]}")
 
-            def command(self, line: str, timeout: float = 60.0):
+            def command(self, line: str, timeout: float = 60.0) -> dict:
+                sent = json.loads(line)
+                if sent.get("cmd") == "click":
+                    self.on_screen(sent["text"])
                 events, ack = self.ask(line, timeout)
                 assert ack["ok"]
-                return [e for e in events if e.get("event") == "screen"][-1]
+                return [event for event in events if event.get("event") == "screen"][-1]
+
+            def on_screen(self, text: str) -> None:
+                shown = [button["text"] for button in self.screen.get("buttons") or []]
+                assert not shown or text in shown, (text, self.screen)
 
             def picture(self, name: str) -> Path:
-                self.pics += 1
-                path = self.out / f"{self.pics:02d}-{name}.png"
+                self.pictures += 1
+                path = out / f"{self.pictures:02d}-{name}.png"
                 if self.state == "signed":
-                    frame = self.out_frames[min(self.out_tick, len(self.out_frames) - 1)]
-                    assert qr_sign.render_wallet_qr(frame, path)
+                    frame = self.out_frames[min(self.shown, len(self.out_frames) - 1)]
+                    assert qr_sign.render_wallet_qr(frame, path), name
                 else:
-                    # Simple valid PNG placeholder for non-QR steps in unit test
                     from PIL import Image
-                    Image.new("RGB", (64, 64), (20, 20, 20)).save(path)
+
+                    Image.new("RGB", (480, 800), (0, 0, 0)).save(path)
                 return path
 
+        class FakeCore:
+            height = 101
+
+            def fund(self, fingerprint, xpub, path=None, wallet=None):
+                return {"address": "bcrt1qfake", "amount": 0.5}
+
+            def psbt(self):
+                return base64.b64encode(bytes.fromhex(vectors["TEXT_PSBT_HEX"])).decode("ascii")
+
+            def ask(self, *args, wallet=None):
+                if args[0] == "decodepsbt":
+                    return {"tx": {"txid": "aa" * 32}, "fee": 0.00000141}
+                if args[0] == "gettransaction":
+                    return {"blockhash": "00" * 32, "confirmations": 1}
+                if args[0] == "getblockheader":
+                    return {"height": self.height}
+                raise AssertionError(f"unexpected ask {args[:1]}")
+
+            def judge(self, signed):
+                assert base64.b64decode(signed) == signed_raw
+                self.height += 1
+                return {"complete": True, "mempool": True, "txid": "bb" * 32, "confirmations": 1}
+
+        device = FakeDevice()
+        device.console_answer = base64.b64encode(signed_raw).decode("ascii")
+        return device, FakeCore(), signed_raw
+
+    def test_the_three_forms_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory(prefix="specte-qr-fake-") as td:
             out = Path(td)
-            core = FakeCore()
             for fmt in qr_sign.FORMATS:
-                dev = FakeDevice(out, fmt, self.legacy)
-                rec = qr_sign.run_form(
-                    dev,
+                device, core, signed_raw = self.fake(out, fmt)
+                form = qr_sign.run_form(
+                    device,
                     core,
                     self.legacy,
                     fmt,
                     out,
                     "73c5da0a",
                     "tpubtest",
-                    frame_interval_s=0.0,
-                    poll_interval_s=0.0,
-                    compare_console=(fmt == "text"),
-                    ocr_review=False,
+                    sleep=lambda seconds: None,
+                    ocr=False,
+                    console=(fmt == "text"),
                 )
-                self.assertTrue(rec["ok"], f"{fmt}: {rec['checks']}")
-                self.assertEqual(rec["judged"]["blockheight"], core.height)
+                self.assertTrue(form["ok"], f"{fmt}: {form.get('error')} {form['checks']}")
+                self.assertFalse(any(not ok for ok in form["checks"].values()), fmt)
+                files = out / "qr-sign"
+                self.assertEqual((files / f"{fmt}-signed-from-screen.psbt").read_bytes(), signed_raw, fmt)
+                self.assertEqual(len((files / f"{fmt}-wallet-frames.txt").read_text().splitlines()), form["codes"], fmt)
+                self.assertEqual(len(form["the_wallet_shows"]), form["codes"], fmt)
+                for row in form["the_wallet_shows"]:
+                    self.assertTrue((out / row["picture"]).is_file(), (fmt, row["picture"]))
+                    self.assertEqual(row["picture"][:2], device_picture_of(form, row, out)[:2], fmt)
+                if fmt == "crypto":
+                    parts = [row["part"] for row in form["the_wallet_reads"]]
+                    self.assertEqual(len(parts), 2, parts)
+                    self.assertTrue(all(part.endswith("-2") for part in parts), parts)
+                    self.assertNotEqual(parts[0], parts[1], parts)
                 if fmt == "text":
-                    self.assertTrue(rec["checks"]["byte_for_byte_equal_to_console_sign"])
+                    self.assertEqual(
+                        (files / "text-signed-from-console.psbt").read_bytes(), signed_raw
+                    )
+                    self.assertTrue(form["checks"]["the_same_bytes_as_over_the_console"])
+
+    def test_a_panel_nobody_redraws_is_shown_and_ends_the_journey(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="specte-qr-fake-") as td:
+            out = Path(td)
+            device, core, _ = self.fake(out, "crypto", redraw_rule="never")
+            form = qr_sign.run_form(
+                device, core, self.legacy, "crypto", out, "73c5da0a", "tpubtest", redraw="never", sleep=lambda s: None, ocr=False
+            )
+            self.assertFalse(form["ok"])
+            self.assertIn("the same code", form["error"])
+            rows = form["the_wallet_reads"]
+            self.assertEqual(len(rows), qr_sign.STALE_DUMPS)
+            self.assertEqual(len({row["part"] for row in rows}), 1, rows)
+            self.assertTrue(form["checks"]["zbarimg_reads_the_code_of_the_answer"])
+            self.assertTrue(form["checks"]["the_two_decoders_agree"])
+            self.assertNotIn("core_finalizes_it", form["checks"])
+
+    def test_without_core_or_legacy_the_journey_says_why(self) -> None:
+        here = Path(".")
+        without_core = qr_sign.run_journey(None, None, here, "73c5da0a", "tpubtest", legacy_root=Path("/nonexistent"))
+        self.assertIn("needs it", without_core["error"])
+        without_legacy = qr_sign.run_journey(None, object(), here, "73c5da0a", "tpubtest", legacy_root=Path("/nonexistent"))
+        self.assertIn("not there", without_legacy["error"])
+        self.assertEqual(without_legacy["checks"], {})
+
+
+def device_picture_of(form: dict, row: dict, out: Path) -> str:
+    """The picture of the device the wallet's code goes with: the row told of the same screen."""
+    for read in form["the_device_reads"] + [form["the_review"]]:
+        if read["screen"]["seq"] == row["screen"]["seq"]:
+            return read["picture"]
+    raise AssertionError("no picture of the device for that screen")
 
 
 class JourneyRegistration(unittest.TestCase):
