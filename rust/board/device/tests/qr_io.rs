@@ -357,6 +357,105 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
     assert!(!session.model().has_signed_psbt());
 }
 
+#[test]
+fn refresh_redraws_crypto_psbt_fountain_without_screen_command() {
+    use specte_qr_encode::{PsbtQr, QrFormat};
+
+    let crypto = wallet();
+    let (psbt_b64, in_pub) = seven_payment_psbt(&crypto);
+    let psbt_bytes = STANDARD.decode(&psbt_b64).expect("decode fixture");
+    let encoder = PsbtQr::new(QrFormat::CryptoPsbt, &psbt_bytes, 300).expect("fountain encoder");
+
+    let clock = Stepped::default();
+    let mut board = SteppedBoard(clock.clone());
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    let model = Model::with_crypto(
+        Spec::load(),
+        "menu.main",
+        vars,
+        Box::new(clock),
+        Box::new(crypto),
+    );
+    let mut session = Session::new(model);
+    session.opening();
+    assert!(session.take_screen().is_some());
+    assert!(!session.refresh());
+
+    send(&mut session, &mut board, &json!({"cmd": "click", "text": "Scan QR code"}));
+    let _ = session.take_screen();
+    for idx in 0..64 {
+        let frame = encoder.part_at(idx);
+        let out = send(&mut session, &mut board, &json!({"cmd": "qr", "frame": frame}));
+        let _ = session.take_screen();
+        if out[1].get("complete") == Some(&json!(true)) {
+            break;
+        }
+    }
+    assert_eq!(session.model().state, "tx.confirm");
+    board.step_clock(1_000);
+    assert!(!session.refresh(), "review screen is not animated");
+    assert!(session.take_screen().is_none());
+
+    let confirmed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Confirm"}));
+    assert_eq!(confirmed[0]["template"], "qr_alert");
+    assert!(session.take_screen().is_some());
+    let seq_at_alert = session.seq();
+
+    let mut rendered = vec![render_png(&session)];
+    let mut texts = vec![session.model().signed_psbt_frame().expect("frame 0").text];
+    assert!(!session.refresh(), "unchanged clock does not redraw");
+
+    for expected_part in 2..=4 {
+        board.step_clock(500);
+        assert!(session.refresh(), "clock crossing 500 ms triggers redraw");
+        assert_eq!(session.seq(), seq_at_alert, "refresh emits no screen event");
+        assert!(session.take_screen().is_some(), "panel receives new frame");
+        let f = session.model().signed_psbt_frame().expect("fountain frame");
+        assert_eq!(f.part, expected_part);
+        assert!(f.total > 1);
+        texts.push(f.text);
+        rendered.push(render_png(&session));
+        assert!(!session.refresh(), "second poll at same time does not redraw");
+    }
+
+    for i in 0..rendered.len() {
+        for j in (i + 1)..rendered.len() {
+            assert_ne!(rendered[i], rendered[j], "frames {i} and {j} identical");
+            assert_ne!(texts[i], texts[j], "texts {i} and {j} identical");
+        }
+    }
+
+    let mut decoder = PsbtQrDecoder::new();
+    let mut decoded_b64 = None;
+    for idx in 0..32 {
+        let text = if idx < texts.len() {
+            texts[idx].clone()
+        } else {
+            board.step_clock(500);
+            assert!(session.refresh());
+            let _ = session.take_screen();
+            session.model().signed_psbt_frame().expect("frame").text
+        };
+        if let Some(bytes) = decoder.receive(&text).expect("valid fountain frame") {
+            decoded_b64 = Some(STANDARD.encode(bytes));
+            break;
+        }
+    }
+    let signed_b64 = decoded_b64.expect("fountain decoded");
+    let signed_psbt = psbt::decode_base64(&signed_b64).expect("signed psbt");
+    let sig = signed_psbt.inputs[0].partial_sigs.get(&in_pub).expect("partial sig");
+    assert!(psbt::verify_signature(&signed_psbt, 0, &in_pub, &der(sig)).expect("verify"));
+
+    let closed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Close"}));
+    assert_eq!(closed[0]["template"], "menu");
+    let _ = session.take_screen();
+    board.step_clock(1_000);
+    assert!(!session.refresh(), "menu after Close is not animated");
+}
+
 /// The PSBT of this test for the tools that drive a loopback built from this crate
 /// (`rust/board/tools/test_stepped_clock.py` reads it from `tools/fixtures`): the file is
 /// made here, with the codec of `rust-bitcoin`, where `SPECTE_FIXTURES` names the folder,

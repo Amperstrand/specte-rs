@@ -311,8 +311,13 @@ thing it carries is the first screen. The rules are in the module docs of
   started with `--clock=step`, and sends the screen again (`Session::tick`): the frame of an
   animated code is read on demand, `tick` then `!fb`, and the acknowledgement says which
   part it shows (`part`, `of`). Without `ms`, with `0`, or where the clock of the loopback
-  runs on, the line is refused and the sequence does not move. The simulator takes the same
-  line with `SPECTER_CLOCK=step`, and `screenshot` reads its frame.
+   runs on, the line is refused and the sequence does not move. The simulator takes the same
+   line with `SPECTER_CLOCK=step`, and `screenshot` reads its frame.
+- Where the clock runs on, no line asks for a frame: the loopback, the window and the board
+  draw the next part of an animated code by themselves, every 500 ms as the legacy draws it
+  (`Session::refresh`, asked on each turn of the loop of the device; #303;
+  `rust/board/tools/test_animated_redraw.py`). No event says a frame: `!fb` gives the panel
+  as it is.
 - `!fb` sends what the display controller scans out, in the format of the legacy firmware's
   trace console: a header with the geometry as the controller's registers have it, the pixels
   run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
