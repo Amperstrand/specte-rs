@@ -7,6 +7,7 @@
 //! bytes at most, as the legacy `embit` does, `miniscript::Descriptor::get_satisfaction`
 //! builds the final scripts and `Psbt::extract_tx` extracts the transaction.
 
+use alloc::borrow::ToOwned;
 use alloc::format;
 use alloc::string::ToString;
 use alloc::vec::Vec;
