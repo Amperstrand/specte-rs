@@ -322,7 +322,7 @@ fn a_lock_closes_the_transaction_read_for_the_signature() {
     crypto.lock();
     assert_eq!(
         sign(&mut crypto, Sighash::Provided),
-        Err("error: Nothing to sign".to_string())
+        Err("error: Device is locked".to_string())
     );
     crypto.unlock();
     assert_eq!(

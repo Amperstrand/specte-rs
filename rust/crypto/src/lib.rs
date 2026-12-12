@@ -760,6 +760,9 @@ impl Crypto for RealCrypto {
     }
 
     fn rename_wallet(&mut self, from: &str, to: &str) {
+        if self.locked {
+            return;
+        }
         let to = to.trim();
         if to.is_empty() {
             return;
@@ -771,6 +774,9 @@ impl Crypto for RealCrypto {
     }
 
     fn remove_wallet(&mut self, name: &str) {
+        if self.locked {
+            return;
+        }
         let before = self.wallets.len();
         self.wallets.retain(|wallet| wallet.name != name);
         if self.wallets.len() != before {
@@ -840,6 +846,7 @@ impl Crypto for RealCrypto {
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
+        self.unlocked()?;
         // a transaction read before is not the one read now
         self.pending = None;
         let key = self.key()?;
@@ -851,6 +858,7 @@ impl Crypto for RealCrypto {
     }
 
     fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+        self.unlocked()?;
         let Some(pending) = self.pending.as_ref() else {
             return Err(refused("Nothing to sign"));
         };
@@ -914,6 +922,7 @@ impl Crypto for RealCrypto {
     /// and the four derivations of BIP-85 as the firmware makes them (`crate` `specte-wallet`,
     /// `bip85`). The JSON is that of `json.dump`: `, ` and `: `, and no newline at the end.
     fn saved(&self, what: Saved, _network: &str) -> Result<String, String> {
+        self.unlocked()?;
         // every string of the files goes as `json.dump` writes it
         let quote = specte_model::json_string;
         match what {
@@ -1298,6 +1307,18 @@ mod tests {
             said(crypto.review("", "").map(|review| review.inputs)),
             err("error: Device is locked")
         );
+        assert_eq!(
+            said(crypto.sign(Sighash::Provided, [0; 32])),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(crypto.saved(Saved::WalletDescriptor { wallet: "Default" }, "regtest")),
+            err("error: Device is locked")
+        );
+        crypto.rename_wallet("Default", "Renamed");
+        assert_eq!(crypto.wallets(), ["Default"]);
+        crypto.remove_wallet("Default");
+        assert_eq!(crypto.wallets(), ["Default"]);
         crypto.unlock();
         assert!(!crypto.is_locked());
         assert_eq!(said(crypto.answer("fingerprint", "", "")), fingerprint);
@@ -1311,6 +1332,38 @@ mod tests {
         crypto.lock();
         crypto.load_words(WORDS).expect("loaded");
         assert!(!crypto.is_locked());
+    }
+
+    /// While the device is locked no wallet is renamed or removed and nothing is read or
+    /// signed, a review read before included: the lock answers, and the review is kept.
+    #[test]
+    fn locked_rename_remove_and_sign_fail_closed() {
+        const EXAMPLE_PSBT: &str = "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA";
+        let mut crypto = loaded(Network::Regtest);
+        crypto
+            .add_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)"))
+            .expect("added");
+        let review = crypto.review(EXAMPLE_PSBT, "regtest").expect("reviewed");
+        let digest = review.digest;
+
+        // the lock between a review and its confirmation, by the flag alone: `lock` itself
+        // lets the review go first
+        crypto.locked = true;
+        crypto.rename_wallet("Default", "Hijacked");
+        crypto.remove_wallet("Legacy");
+        assert_eq!(crypto.wallets(), ["Default", "Legacy"]);
+        assert_eq!(
+            crypto.review(EXAMPLE_PSBT, "regtest").err(),
+            Some(refused("Device is locked"))
+        );
+        assert_eq!(crypto.held(), Some(digest));
+        for confirmed in [[0xff; 32], digest] {
+            assert_eq!(
+                crypto.sign(Sighash::Provided, confirmed),
+                Err(refused("Device is locked"))
+            );
+            assert_eq!(crypto.held(), Some(digest));
+        }
     }
 
     /// A new key has the count BIP-39 knows, and needs a source that gives; entropy of
