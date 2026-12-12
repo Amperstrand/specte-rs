@@ -1,0 +1,20 @@
+== an earlier step
+TOTAL                        109      101       0       8      109    109      0      8   205.9
+; failed: qr.xpub_single_key: step 6 {'action': 'click', 'label': 'Single key'}: message '[<masked>/84h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/0h]<masked>']
+; failed: qr.xpub_native_segwit: step 7 {'action': 'click', 'label': 'Single Native Segwit\nm/84h/1h/0h'}: message '[<masked>/84h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/0h]<masked>']
+; failed: qr.xpub_multisig_native: step 7 {'action': 'click', 'label': 'Multisig Native Segwit\nm/48h/1h/0h/2h'}: message '[<masked>/48h/1h/0h/2h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/2h]<masked>']
+; failed: qr.xpub_taproot: step 7 {'action': 'click', 'label': 'Single Taproot\nm/86h/1h/0h'}: message '[<masked>/86h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/86h/1h/0h]<masked>']
+; failed: qr.xpub_nested_segwit: step 7 {'action': 'click', 'label': 'Single Nested Segwit\nm/49h/1h/0h'}: message '[<masked>/49h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/49h/1h/0h]<masked>']
+; failed: qr.xpub_multisig_nested: step 7 {'action': 'click', 'label': 'Multisig Nested Segwit\nm/48h/1h/0h/1h'}: message '[<masked>/48h/1h/0h/1h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/1h]<masked>']
+; failed: qr.xpub_multisig: step 6 {'action': 'click', 'label': 'Multisig'}: message '[<masked>/48h/1h/0h/2h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/2h]<masked>']
+; failed: qr.xpub_custom: step 8 {'action': 'key', 'value': '\uf00c'}: message '[<masked>/84h/1h/5h/7h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/5h/7h]<masked>']
+; differs: qr.xpub_single_key: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_native_segwit: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig_native: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_taproot: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_nested_segwit: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig_nested: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_custom: gate pass on legacy_sim, rust_sim, spec, loopback fail
+109 tests, 101 passed, 8 failed
+GATE FAILED: loopback (exit status 1)
