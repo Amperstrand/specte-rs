@@ -26,6 +26,7 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 
 use base64::Engine as _;
@@ -248,6 +249,16 @@ impl Model {
         (repeat == FILES || is_extension(section.0)).then_some(section)
     }
 
+    /// Whether the entry shown right after the `nth` one repeats the files of the card and
+    /// its section has none to show: the legacy shows the line of that section in place of
+    /// its title, not under it (`buttons += [(None, "%s files - No files" % ext)]`,
+    /// src/hosts/sd.py:91-92).
+    pub(crate) fn card_section_without_files_after(&self, menu: &Menu, nth: usize) -> bool {
+        self.files_section(menu, nth + 1)
+            .map(|(extension, _)| self.card_files_of(extension).next().is_none())
+            .unwrap_or(false)
+    }
+
     /// The files of the list that end with `extension`, in the order of the list.
     fn card_files_of<'a>(&'a self, extension: &'a str) -> impl Iterator<Item = &'a String> + 'a {
         self.card_files.iter().filter(move |name| name.to_lowercase().ends_with(extension))
@@ -263,9 +274,10 @@ impl Model {
     }
 
     /// The entry repeats the files of the card, and its section has none to show: the
-    /// line of the legacy says so (`%s files - No files`, src/hosts/sd.py:91-92). The
-    /// spec gives the line; where the compiled spec lost it (`empty_section`), it is made
-    /// as the legacy makes it, from the title of the section.
+    /// line of the legacy says so (`%s files - No files`, src/hosts/sd.py:91-92), and it
+    /// stands where the title of the section would. The spec gives the line; where the
+    /// compiled spec lost it (`empty_section`), it is made as the legacy makes it, from the
+    /// title of the section.
     pub(crate) fn card_section_empty_line(&self, menu: &Menu, nth: usize, empty_section: Option<&str>) -> Option<String> {
         let (extension, section) = self.files_section(menu, nth)?;
         self.card_files_of(extension).next().is_none().then(|| {

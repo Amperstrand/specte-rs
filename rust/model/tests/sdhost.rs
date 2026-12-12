@@ -325,7 +325,8 @@ fn the_list_is_the_one_the_legacy_makes() {
 }
 
 /// A name is whole under 34 characters and cut from 34 (`truncate`); a section without a
-/// file says so, as the legacy's menu does (`%s files - No files`).
+/// file says so, as the legacy's menu does (`%s files - No files`), and its title is not
+/// shown: the line stands in its place (src/hosts/sd.py:91-92).
 #[test]
 fn names_are_cut_where_the_legacy_cuts_them_and_an_empty_section_says_so() {
     let spec = Spec::load();
@@ -336,7 +337,11 @@ fn names_are_cut_where_the_legacy_cuts_them_and_an_empty_section_says_so() {
     let snap = open(&mut model);
     assert_eq!(whole.chars().count(), 33);
     assert_eq!(cut.chars().count(), 34);
-    assert_eq!(snap.labels, [".PSBT FILES", ".PSBT FILES - NO FILES", ".TXT FILES", ".JSON FILES", ".JSON FILES - NO FILES"]);
+    assert_eq!(
+        snap.labels,
+        [".PSBT FILES - NO FILES", ".TXT FILES", ".JSON FILES - NO FILES"],
+        "a section without a file is its line alone, where the legacy puts it in place of the title"
+    );
     assert_eq!(texts(&snap), [whole, "abcdefghijklmnopqr...wxyz0123.txt", CANCEL]);
 }
 

@@ -1146,7 +1146,11 @@ impl Model {
             let menu = &self.spec.menus[mid];
             for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    // a section of the files of the card that has none is the line that says so,
+                    // and no title (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
+                    if !self.card_section_without_files_after(menu, nth) {
+                        out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    }
                 } else if it.repeat.as_deref() == Some("key files") && self.key_files().is_empty() {
                     // no file saved: the line of the legacy that says so (`load_files`,
                     // src/keystore/flash.py:281)
