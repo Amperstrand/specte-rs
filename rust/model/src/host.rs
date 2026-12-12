@@ -7,28 +7,28 @@ use alloc::vec::Vec;
 
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::{Action, Model, Review, Reviewed, Snapshot, Var, json_string, python_bytes};
+use crate::{json_string, python_bytes, Action, Model, Review, Reviewed, Snapshot, Var};
 
 impl Model {
-/// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
-/// (`parse_stream` of its wallets app, `stream.read(40)`).
-fn names_an_index(request: &str) -> bool {
-    let head = request.as_bytes();
-    let head = &head[..head.len().min(40)];
-    head.windows(6).any(|window| window == b"index=")
-}
-
-/// The popup a host request showed first (later screens of the same request are not reported),
-/// looked for from `from`, where the request began in the trace: a request a story makes again
-/// is its own request, and reports its own popup (#93).
-fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize) -> Snapshot {
-    for s in &model.trace[from.min(model.trace.len())..] {
-        if s.state == first_state && s.popup {
-            return s.clone();
-        }
+    /// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
+    /// (`parse_stream` of its wallets app, `stream.read(40)`).
+    fn names_an_index(request: &str) -> bool {
+        let head = request.as_bytes();
+        let head = &head[..head.len().min(40)];
+        head.windows(6).any(|window| window == b"index=")
     }
-    latest.clone()
-}
+
+    /// The popup a host request showed first (later screens of the same request are not reported),
+    /// looked for from `from`, where the request began in the trace: a request a story makes again
+    /// is its own request, and reports its own popup (#93).
+    fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize) -> Snapshot {
+        for s in &model.trace[from.min(model.trace.len())..] {
+            if s.state == first_state && s.popup {
+                return s.clone();
+            }
+        }
+        latest.clone()
+    }
 
     // ------------------------------------------------------------ host (USB)
     /// Which row of the command table handles this request, as the host of the legacy names
@@ -46,7 +46,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         if prefix == "bip39:" {
             return "backup".into();
         }
-        if prefix != "backup" && prefix != "set_mnemonic" && self.spec.commands.contains_key(&prefix) {
+        if prefix != "backup"
+            && prefix != "set_mnemonic"
+            && self.spec.commands.contains_key(&prefix)
+        {
             return prefix;
         }
         let bytes = request.as_bytes();
@@ -56,7 +59,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             "sign".into()
         } else if (says(b"&") || says(b"tr(") || says(b"wsh(") || says(b"sh(")) && !says(b"?") {
             "addwallet".into()
-        } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
+        } else if request.starts_with("bitcoin:")
+            || request.starts_with("BITCOIN:")
+            || Self::names_an_index(request)
+        {
             "verify_address".into()
         } else {
             "import_mnemonic".into()
@@ -65,22 +71,39 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
 
     /// The screens the command table names for this command, without their notes.
     pub(crate) fn command_screens(&self, cmd_id: &str) -> Vec<String> {
-        self.spec.commands.get(cmd_id).and_then(|c| c["gui"].as_array()).map(|a| {
-            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
-        }).unwrap_or_default()
+        self.spec
+            .commands
+            .get(cmd_id)
+            .and_then(|c| c["gui"].as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|g| {
+                        g.as_str()
+                            .map(|x| x.split(" (").next().unwrap_or("").to_string())
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     /// First screen the command table names for this command, if any.
     fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
-        self.command_screens(cmd_id).iter()
-            .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+        self.command_screens(cmd_id)
+            .iter()
+            .find(|g| {
+                self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")
+            })
+            .cloned()
     }
 
     /// The line of the legacy's host for a request no app knows and that makes no key
     /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
     /// hundred bytes.
     pub(crate) fn no_app_knows(request: &str) -> String {
-        format!("error: Can't find matching app for this request:\n\n {}", python_bytes(request))
+        format!(
+            "error: Can't find matching app for this request:\n\n {}",
+            python_bytes(request)
+        )
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):
@@ -88,15 +111,34 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     fn table_answer(&mut self, cmd_id: &str) -> String {
         match cmd_id {
             "listwallets" => {
-                let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
+                let names: Vec<String> = match self.vars.get("wallets") {
+                    Some(Var::List(l)) => l.clone(),
+                    _ => vec![],
+                };
                 // the names as the legacy writes them: `json.dumps` of Python
-                format!("[{}]", names.iter().map(|n| json_string(n)).collect::<Vec<_>>().join(", "))
+                format!(
+                    "[{}]",
+                    names
+                        .iter()
+                        .map(|n| json_string(n))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
             }
-            "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
+            "getlabel" => {
+                let l = self.str_var("label");
+                if l.is_empty() {
+                    "Specter-DIY".into()
+                } else {
+                    l
+                }
+            }
             other => {
                 let network = self.str_var("network");
                 let args = self.host_args.clone();
-                self.crypto.answer(other, &args, &network).unwrap_or_else(|refused| refused)
+                self.crypto
+                    .answer(other, &args, &network)
+                    .unwrap_or_else(|refused| refused)
             }
         }
     }
@@ -131,7 +173,11 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word, or what follows
         // the prefix the legacy knows it by (`bip39:` of the backup)
-        let said = if cmd_id == "backup" { "bip39:" } else { cmd_id.as_str() };
+        let said = if cmd_id == "backup" {
+            "bip39:"
+        } else {
+            cmd_id.as_str()
+        };
         let word = format!("{said} ");
         self.host_args = Zeroizing::new(match request.strip_prefix(&word) {
             Some(args) => args.to_string(),
@@ -159,7 +205,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             Some("prompt.signmessage") => {
                 // the user signs what the screen shows: the wallet reads the request
                 // before the screen opens
-                match self.crypto.show_message(&self.host_args, &self.str_var("network")) {
+                match self
+                    .crypto
+                    .show_message(&self.host_args, &self.str_var("network"))
+                {
                     Err(refused) => {
                         self.host_result = Some(refused);
                         None
@@ -177,7 +226,13 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                 // word alone is left at its end by `get_prefix` (src/app.py), so there is no
                 // label to read. The USB host answers "error: " and the message of the error
                 // alone (src/hosts/usb.py:169-170), as for the words of a backup
-                if request.splitn(2, ' ').nth(1).unwrap_or("").trim().is_empty() {
+                if request
+                    .splitn(2, ' ')
+                    .nth(1)
+                    .unwrap_or("")
+                    .trim()
+                    .is_empty()
+                {
                     self.host_result = Some(String::from("error: Device label cannot be empty"));
                     None
                 } else {
@@ -306,7 +361,11 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                         self.set("details", Var::Bool(review.custom_sighash));
                         self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
                         self.host_flags = Review::flags(&review);
-                        self.reviewed = Some(Reviewed { digest: review.digest, page: review.page.clone(), page2: review.page2.clone() });
+                        self.reviewed = Some(Reviewed {
+                            digest: review.digest,
+                            page: review.page.clone(),
+                            page2: review.page2.clone(),
+                        });
                         self.review_open = true;
                         self.stack.push(self.state.clone());
                         self.in_host_request = true;
@@ -355,18 +414,26 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     pub fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
         let confirm = confirm.unwrap_or("Confirm").to_string();
         let from = self.trace.len();
-        let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
+        let Some(first) = self.host_begin(request) else {
+            return Ok(self.snapshot());
+        };
         let first_state = self.state.clone();
         let mut snap = first;
         let screens = self.command_screens(self.host_cmd.as_deref().unwrap_or(""));
         for _ in 0..16 {
-            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" || !screens.iter().any(|g| *g == self.state) {
+            if !self.in_host_request
+                || self.host_result.is_some()
+                || self.state == "alert.tx_signed"
+                || !screens.iter().any(|g| *g == self.state)
+            {
                 break;
             }
             self.act(&Action::Click(confirm.clone()))?;
             snap = self.trace.last().unwrap().clone();
         }
-        if first_state == "prompt.setlabel" && self.host_result.as_deref() == Some("error: User cancelled") {
+        if first_state == "prompt.setlabel"
+            && self.host_result.as_deref() == Some("error: User cancelled")
+        {
             let old = self.str_var("current label");
             self.set("label", Var::Str(old));
         }
