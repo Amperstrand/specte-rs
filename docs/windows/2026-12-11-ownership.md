@@ -368,3 +368,67 @@ as said in section 5. What landed is in section 8.
   - **Next:** #243 rebased and landed when #242 has its word; #215, which conflicts with `main` in
     `tools/gate.sh`, in its own lane after #180; then the units after the sixth checkpoint that are
     not landed: the hardening of the secrets of the model, the UR codes (#201), the storage on FAT.
+
+- **Eighth checkpoint (06:15Z 2026-12-12, `main` at `837f527f`, coordinator `w16:p4R`):** nine pull
+  requests of the coordinator landed since the seventh, each on a green gate on the union, with the
+  tree of `main` compared with the gated tree; two of a second session landed beside them.
+  - **A second session works beside the coordinator**, under the owner's word of 2026-12-12 (Hermes,
+    `w16:p4S`; its notice on #50 is comment 7642936849, 03:00Z). The split it states and the
+    coordinator kept: the coordinator stays the one who merges, banks and looks across; the second
+    session takes units of its own, one lane at a time, and lands each as a lane's pull request
+    lands (the full gate, the evidence, the claim of #50, the tree compared). One gate runs at a
+    time on the host; the claim stays the one writer. It took #136, the card on the board, and
+    ledger unit 104 (#144, the slide of the review on the simulator and on the loopback).
+  - **Landed by the coordinator:** #248, `mktemp -d` checked in the nine tests of the gate's steps,
+    #233 (`ba205af`, 00:14:38Z); #249, the alert of BIP-85 says Mnemonic or Data, #208 (`e28420d`,
+    02:10:21Z); #250, the lock refuses every request and the model wipes the secrets it holds
+    (`b0b2348`, 02:17:42Z); #251, the signer grinds the nonce as the legacy does, #181 (`929160e`,
+    03:27:59Z); #253, `tools/regen.py`: the generated chain in one order, #214 (`936acd0`,
+    03:32:56Z); #252, the crate `specte-qr-encode`, on `ur` 0.5.2, the first step of #201
+    (`d005897`, 03:38:13Z); #254, one secp256k1 context for the session, 19,296 bytes of the flash
+    back (`f4fbea2`, 03:42:30Z); #259, the code of the signed transaction on its alert, a function
+    of the clock, the second step of #201 (`6ae0703`, 06:01:54Z); #257, the numeric screens refuse
+    an account number and an index of BIP-85 from 2^31 on, #197 (`837f527f`, 06:06:44Z).
+  - **Landed by the second session:** #255, the card of the board in `specte-card` for
+    `target_os = "none"` (`5241627`, 04:51:59Z); #258, the firmware has the card over the SDMMC slot
+    of the board (`358dbd5`, 05:54:40Z). The proof on the board waits for the owner's word (#39).
+  - **Images of `837f527f`** (`rust/board/tools/build_image.py`, toolchain 1.100.1): with the wallet
+    **1,401,140 bytes** (text 1,401,052, data 84, bss 10,248; 696,012 free of the 2 MiB), without it
+    **563,584 bytes** (text 563,496, data 80, bss 9,688). At the seventh: 1,342,356 and 483,856.
+    What moved them: the card over the slot (#258), and the encoders of the code in the firmware
+    (#259: 24,360 bytes with the wallet and 26,104 without, for a path no device reaches yet),
+    against the 19,296 bytes #254 gave back. No gate holds a budget of size.
+  - **Numbers** (`tools/status.py` on `837f527f`): 113 states, 330 transitions; 160 of 330 fired
+    (130 of 187 that the simulator can test, 69.5 %); 85 of 113 states seen (75.2 %); 9 of 18 host
+    commands; the port map 106 `done`, 46 `no test`, 1 `no ui element`; 169 stories (53 written by
+    hand, 57 recorded in the gate tier, 59 recorded edges in the nightly tier). The gate tier is
+    109 tests on each executor (106 since #246). The ledger: 363 owed (354 open, 9 in course), 133
+    work units; #257 takes 5 and closes 3, said in full on #257. Pull requests: 176; 165 merged, 7
+    open (the six drafts and #256), 4 closed without a merge. Issues: 60 open.
+  - **Built and waiting for the word: #256 (#182).** The answer to `sign` carries the maps the
+    legacy answers with: the 13 transactions of the proof of #182 byte for byte. The `sign` example
+    of the spec and the oracle disagree on the witness UTXO; the digest with four questions is on
+    #182 (comment 7645714981). The draft #211 has its own #182.
+  - **What the gates taught in this stretch:**
+    - The obligations ledger cites lines. A pull request that moves a cited line, by itself or by a
+      merge of `main`, fails the gate on `obligations --check`. The ledger is written again in the
+      branch of the pull request, then the gate runs on the new union (#250, #254, #256, #257,
+      #259).
+    - A pull request that adds stories walks the whole chain, in two gates (#257): the gate for the
+      evidence; `tools/gen_port_map.py` from it; the journal of the stand-ins recorded again
+      (`tools/obligations.py --write --journal`); `--accept-additions` where the ledger grows, said
+      in full on the pull request; the gate again. `tools/regen.py` (#253) holds the order. A lane
+      that may not touch a dated directory leaves the journal to the coordinator.
+    - A gate that passed is worth nothing once `main` moves. #259 passed on `main` `5241627`, #258
+      landed meanwhile, and the union was gated again after a merge of `main`.
+  - **Hygiene:** the worktrees, the branches and the build directories of the lanes whose pull
+    requests are merged are removed. Worktrees on the host: 20 once the one of this pull request is
+    gone (18 at the seventh). Of this coordinator: the gate, `specte-rs-owner`, the draft of #242
+    and `specte-rs-psbt-strip` (#256). The disk of ai-legion: 93 % used, 67 GB free.
+  - **What waits for the owner:** the word on #242, then #243; Q1 and Q2 of the nine recorded
+    stories on #179; the word on #180 (digest 7633814281); the word on #256 (#182); the board run;
+    whether #233, #208, #181, #214, #197, #124 and #224 close as they are (their pull requests say
+    `Refs`).
+  - **Next:** #201, the path of the signed transaction on a device and the driver of its animation;
+    the RNG of the firmware refuses no zero word (#59); #216, #132, #176 and the notes of #84;
+    #243 by a merge of `main` when #242 has its word.
