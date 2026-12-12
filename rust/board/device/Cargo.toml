@@ -28,3 +28,6 @@ specte-card = { path = "../card" }
 # reads and the scripts it pays to.
 bitcoin = { version = "=0.32.102", default-features = false, features = ["std"] }
 specte-wallet = { path = "../../wallet", features = ["std"] }
+# The desktop framebuffer window example (`examples/window.rs`): host-only, never linked
+# into the firmware.
+minifb = "0.28"
