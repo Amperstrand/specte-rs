@@ -40,6 +40,7 @@ use alloc::vec::Vec;
 use serde::Deserialize;
 use serde_json::Value as J;
 use smartcard::Asked;
+use zeroize::{Zeroize, Zeroizing};
 
 /// The spec as this build embeds it. A build with an operating system (the simulator, the
 /// tests) embeds `spec.json` whole. A build without one (the firmware) embeds the part the
@@ -208,6 +209,23 @@ pub enum Var {
     List(Vec<String>),
 }
 
+/// The text of a variable is wiped where it is before the variable is let go of: a
+/// variable may hold a secret for a time (the PIN, a passphrase, the words of a key), and
+/// the block of it would keep it otherwise until the allocator hands it out again.
+impl Drop for Var {
+    fn drop(&mut self) {
+        match self {
+            Var::Str(s) => s.zeroize(),
+            Var::List(items) => {
+                for item in items.iter_mut() {
+                    item.zeroize();
+                }
+            }
+            Var::Null | Var::Bool(_) | Var::Int(_) => {}
+        }
+    }
+}
+
 impl Var {
     pub fn from_json(v: &J) -> Var {
         match v {
@@ -235,6 +253,16 @@ pub enum Val {
     Bool(bool),
     Int(i64),
     Str(String),
+}
+
+/// The text a row was given for an action (`$pin`, `$text`) is wiped with the flag, as the
+/// text of a [`Var`] is.
+impl Drop for Val {
+    fn drop(&mut self) {
+        if let Val::Str(s) = self {
+            s.zeroize();
+        }
+    }
 }
 
 impl Val {
@@ -577,7 +605,7 @@ pub struct Model {
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
     /// the request of the host without its command word, while one is under way
-    host_args: String,
+    host_args: Zeroizing<String>,
     /// what the wallet read in the request under way, as the guard flags name it
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
@@ -703,7 +731,7 @@ impl Model {
             smartcard,
             card_ask: None,
             card_refused: None,
-            host_args: String::new(),
+            host_args: Zeroizing::new(String::new()),
             host_flags: BTreeMap::new(),
             review_open: false,
             reviewed: None,
@@ -1799,8 +1827,7 @@ impl Model {
             if op["value"].as_bool() != Some(true) {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
-                self.forget_words();
-                self.set("new key words", Var::Str(String::new()));
+                self.forget_secrets();
                 continue;
             }
             // where the key comes from is the screen the row is on
@@ -1923,7 +1950,7 @@ impl Model {
         self.reviewed = None;
         self.confirmed = None;
         self.host_flags.clear();
-        self.host_args.clear();
+        self.host_args.zeroize();
         for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
             self.vars.remove(var);
         }
@@ -1959,6 +1986,39 @@ impl Model {
     /// the request is over, whatever closes it.
     fn keep_wallet_screen(&mut self) {
         self.wallet_under = Some(core::array::from_fn(|at| self.vars.get(Self::WALLET_VARS[at]).cloned()));
+    }
+
+    /// The variables that hold a secret for a time: the PIN, a passphrase, the words of a
+    /// key as they are typed, shown or sent, and what a request of the host carried of it.
+    const SECRET_VARS: [&'static str; 13] = [
+        "pin",
+        "pin_tmp",
+        "pin_input",
+        "passphrase",
+        "recover_text",
+        "new key words",
+        "import words",
+        "mnemonic",
+        "mnemonic qr message",
+        "bip85 value",
+        "qr_message",
+        "qr_message_hex",
+        "payload",
+    ];
+
+    /// The secrets the model holds for a time are not kept past a wipe: each variable is
+    /// what it was at the first start (the default of the spec, or not there), let go of
+    /// wiped as [`Var`] is, and what is left of the request of the host is wiped too.
+    fn forget_secrets(&mut self) {
+        for var in Self::SECRET_VARS {
+            match self.spec.default_variables.get(var) {
+                Some(default) => self.set(var, Var::from_json(default)),
+                None => {
+                    self.vars.remove(var);
+                }
+            }
+        }
+        self.host_args.zeroize();
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -2113,7 +2173,7 @@ impl Model {
                 "set" => self.set(key, Var::from_json(&op["value"])),
                 "set_from" => {
                     let from = op["from"].as_str().unwrap_or("");
-                    let v = match from {
+                    let mut v = match from {
                         "pin" | "text" | "label" => fval(&format!("${}", from)),
                         "value" => fval("$value"),
                         "recommended type" => match recommended_type(&self.str_var("derivation")) {
@@ -2138,7 +2198,12 @@ impl Model {
                         "current_label" => Val::Str(self.str_var("current label")),
                         _ => Val::Null,
                     };
-                    let var = match v { Val::Str(s) => Var::Str(s), Val::Int(i) => Var::Int(i), Val::Bool(b) => Var::Bool(b), Val::Null => Var::Null };
+                    let var = match &mut v {
+                        Val::Str(s) => Var::Str(core::mem::take(s)),
+                        Val::Int(i) => Var::Int(*i),
+                        Val::Bool(b) => Var::Bool(*b),
+                        Val::Null => Var::Null,
+                    };
                     if key == "wallet.name" && from == "rename_text" {
                         let old = self.str_var("wallet.name");
                         let new = self.str_var("rename_text");
@@ -2313,11 +2378,11 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         // the prefix the legacy knows it by (`bip39:` of the backup)
         let said = if cmd_id == "backup" { "bip39:" } else { cmd_id.as_str() };
         let word = format!("{said} ");
-        self.host_args = match request.strip_prefix(&word) {
+        self.host_args = Zeroizing::new(match request.strip_prefix(&word) {
             Some(args) => args.to_string(),
             None if request == said => String::new(),
             None => request.to_string(),
-        };
+        });
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
@@ -2500,7 +2565,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             _ => {
                 self.host_result = Some(self.table_answer(&cmd_id));
                 // what was asked is not kept past its answer
-                self.host_args.clear();
+                self.host_args.zeroize();
                 None
             }
         };
@@ -2527,7 +2592,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             String::from("error: Sorry, 1k bytes max.")
         });
         // what was asked is not kept past its answer
-        self.host_args.clear();
+        self.host_args.zeroize();
         true
     }
 
@@ -5267,5 +5332,26 @@ mod view_model_tests {
         );
         assert_eq!(qr::encode(&vec![b'a'; 2_331]).len(), 177);
         assert!(qr::encode(&vec![b'a'; 2_332]).is_empty());
+    }
+
+    /// A wipe leaves none of the secrets the model holds for a time: each variable is what
+    /// it was at the first start.
+    #[test]
+    fn wipe_clears_transient_secret_vars() {
+        let mut model = Model::new(Spec::load(), "prompt.wipe", BTreeMap::new());
+        for var in Model::SECRET_VARS {
+            model.set(var, Var::Str(format!("secret-{var}")));
+        }
+        model.act(&Action::Click("Confirm".into())).expect("wipe");
+        for var in Model::SECRET_VARS {
+            assert_eq!(model.str_var(var), "", "{var} was not cleared on wipe");
+        }
+        assert_eq!(model.vars.get("pin"), Some(&Var::Null));
+        assert_eq!(model.vars.get("pin_tmp"), Some(&Var::Null));
+        assert_eq!(model.vars.get("passphrase"), Some(&Var::Str(String::new())));
+        assert_eq!(
+            model.vars.get("recover_text"),
+            Some(&Var::Str(String::new()))
+        );
     }
 }
