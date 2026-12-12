@@ -179,5 +179,55 @@ class ThePacing(unittest.TestCase):
                 self.assertEqual(run.call_args.args[-1], pacing)
 
 
+class TheCardAndTheFiles(unittest.TestCase):
+    def test_sd_and_stories_reach_the_console_and_the_story_tool(self) -> None:
+        started: list[tuple] = []
+        commands: list[list[str]] = []
+
+        class Run:
+            def __init__(self, command: list[str], log) -> None:
+                commands.append(command)
+                log.write(SUMMARY)
+
+            def wait(self, timeout: float | None = None) -> int:
+                return 0
+
+        console = mock.Mock(**{"poll.return_value": 0})
+
+        def fake_start(loopback, port, real, sd=None):
+            started.append((loopback, port, real, sd))
+            return console, f"socket://127.0.0.1:{port}"
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ls, "start_console", fake_start), \
+                mock.patch.object(ls, "free_port", lambda start: start), \
+                mock.patch.object(ls.subprocess, "Popen", lambda cmd, **kw: Run(cmd, kw["stdout"])):
+            sd = Path(tmp) / "seed.img"
+            story_file = Path(tmp) / "ways_back_v1.json"
+            judged, _, codes = ls.run_suite(Path("/built/loopback"), "ways_back_v1", "fa39eb7", ["wb.001"], 1, True,
+                                            Path(tmp) / "out", 7251, None, "events", sd=sd, stories=story_file)
+        self.assertEqual(codes, [0])
+        self.assertEqual(judged["passed"], 1)
+        self.assertEqual(started, [(Path("/built/loopback"), 7251, True, sd)])
+        self.assertIn("--stories", commands[0])
+        self.assertEqual(commands[0][commands[0].index("--stories") + 1], str(story_file))
+        self.assertNotIn("--suite", commands[0])
+
+    def test_main_accepts_stories_and_sd(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ls, "run_suite", return_value=(
+                    {"stories": {"wb.001": {"ok": True, "seconds": 1.0}}, "passed": 1, "failed": 0,
+                     "skipped": 0, "not_judged": 0, "pacing": ["events"]}, 0.5, [0])) as run:
+            story_file = Path(tmp) / "ways_back_v1.json"
+            story_file.write_text(json.dumps({"stories": [{"id": "wb.001"}]}))
+            sd = Path(tmp) / "seed.img"
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = ls.main(["--loopback", "/built/loopback", "--spec", "fa39eb7", "--stories", str(story_file),
+                              "--sd", str(sd), "--pacing", "events", "--out", tmp])
+        self.assertEqual(rc, 0)
+        self.assertEqual(run.call_args.kwargs["sd"], sd)
+        self.assertEqual(run.call_args.kwargs["stories"], story_file)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

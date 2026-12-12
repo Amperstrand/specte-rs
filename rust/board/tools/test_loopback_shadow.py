@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Unit tests for loopback_shadow.py without starting a loopback.
+
+  .venv/bin/python rust/board/tools/test_loopback_shadow.py
+
+Covers every exit code (0 agree, 1 loopback failure, 2 verdict disagreement, 3 not a run with
+nothing written), both gate sources (Robot output.xml and port/map.json), and the exact
+`; failed:` and `; differs:` output lines.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import loopback_shadow as shadow  # noqa: E402
+import sdcard  # noqa: E402
+
+
+def write_robot_xml(path: Path, tests: dict[str, str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = "".join(
+        f'<test name="{name}"><status status="{status}"/></test>'
+        for name, status in tests.items()
+    )
+    path.write_text(f"<robot><suite>{body}</suite></robot>\n", encoding="utf-8")
+
+
+def write_gate_dir(root: Path, per_exec: dict[str, dict[str, str]]) -> None:
+    for folder, _ in shadow.EXECUTORS:
+        write_robot_xml(root / f"robot-{folder}" / "output.xml", per_exec[folder])
+
+
+class TheVerdicts(unittest.TestCase):
+    def _setup_env(self, tmp: Path) -> tuple[Path, Path, Path, Path]:
+        loopback = tmp / "loopback"
+        loopback.write_text("#!/bin/sh\n", encoding="utf-8")
+        sd = tmp / "seed.img"
+        sdcard.make(sd, 1)
+        stories = tmp / "recorded.json"
+        stories.write_text(json.dumps({"stories": [{"id": "s.001"}, {"id": "s.002"}]}), encoding="utf-8")
+        out = tmp / "out"
+        return loopback, sd, stories, out
+
+    def test_exit_0_when_every_story_passes_and_agrees_with_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {
+                "spec": {"s.001": "PASS", "s.002": "PASS"},
+                "rust": {"s.001": "PASS", "s.002": "PASS"},
+                "legacy": {"s.001": "PASS", "s.002": "PASS"},
+            })
+            judged = {
+                "stories": {"s.001": {"ok": True}, "s.002": {"ok": True}},
+                "passed": 2, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.2, [0])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertTrue((out / "result.json").is_file())
+            result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["exit_code"], 0)
+            self.assertEqual(result["failures"], [])
+            self.assertEqual(result["disagreements"], [])
+            self.assertNotIn("; failed:", buf.getvalue())
+            self.assertNotIn("; differs:", buf.getvalue())
+
+    def test_exit_1_when_a_story_fails_on_loopback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {
+                "spec": {"s.001": "PASS", "s.002": "PASS"},
+                "rust": {"s.001": "PASS", "s.002": "PASS"},
+                "legacy": {"s.001": "PASS", "s.002": "PASS"},
+            })
+            judged = {
+                "stories": {
+                    "s.001": {"ok": True},
+                    "s.002": {"ok": False, "failed_step": 3, "action": "tap", "errors": ["expected 'Settings'"]},
+                },
+                "passed": 1, "failed": 1, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.2, [1])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 1)
+            self.assertIn("; failed: s.002: step 3 tap: expected 'Settings'", buf.getvalue())
+            self.assertIn("; differs: s.002: gate pass on legacy_sim, rust_sim, spec, loopback fail", buf.getvalue())
+
+    def test_exit_2_when_verdicts_disagree_without_loopback_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {
+                "spec": {"s.001": "PASS", "s.002": "FAIL"},
+                "rust": {"s.001": "PASS", "s.002": "PASS"},
+                "legacy": {"s.001": "PASS", "s.002": "PASS"},
+            })
+            judged = {
+                "stories": {"s.001": {"ok": True}, "s.002": {"ok": True}},
+                "passed": 2, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [0])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 2)
+            self.assertIn("; differs: s.002: gate fail on spec, loopback pass", buf.getvalue())
+            self.assertNotIn("; failed:", buf.getvalue())
+
+    def test_exit_2_when_loopback_skips_a_gate_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {
+                "spec": {"s.001": "PASS", "s.002": "PASS"},
+                "rust": {"s.001": "PASS", "s.002": "PASS"},
+                "legacy": {"s.001": "PASS", "s.002": "PASS"},
+            })
+            judged = {
+                "stories": {
+                    "s.001": {"ok": True},
+                    "s.002": {"ok": "skip", "skipped_at": 2, "reason": "needs sd"},
+                },
+                "passed": 1, "failed": 0, "skipped": 1, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [0])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 2)
+            self.assertIn("; differs: s.002: gate pass on legacy_sim, rust_sim, spec, loopback skip", buf.getvalue())
+
+    def test_port_map_fallback_works(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            port_map = tmp / "map.json"
+            port_map.write_text(json.dumps({
+                "evidence": {"gate_run": "2026-12-12T06:50:21+01:00"},
+                "states": {"st.a": {"tests": ["s.001", "s.002"]}},
+            }), encoding="utf-8")
+            judged = {
+                "stories": {"s.001": {"ok": True}, "s.002": {"ok": True}},
+                "passed": 2, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [0])), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--port-map", str(port_map), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["gate_source"]["source"], "port_map")
+
+    def test_exit_3_not_a_run_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {"spec": {}, "rust": {}, "legacy": {}})
+
+            cases = [
+                ("missing loopback", ["--loopback", str(tmp / "no-bin"), "--sd", str(sd), "--gate-dir", str(gate_dir)]),
+                ("missing card", ["--loopback", str(loopback), "--sd", str(tmp / "no.img"), "--gate-dir", str(gate_dir)]),
+                ("missing gate xml", ["--loopback", str(loopback), "--sd", str(sd), "--gate-dir", str(tmp / "empty-gate")]),
+                ("missing port map", ["--loopback", str(loopback), "--sd", str(sd), "--port-map", str(tmp / "no-map.json")]),
+            ]
+            for label, args in cases:
+                with self.subTest(case=label), contextlib.redirect_stderr(io.StringIO()):
+                    rc = shadow.main([*args, "--stories", str(stories), "--out", str(out)])
+                    self.assertEqual(rc, 3)
+                    self.assertFalse(out.exists(), f"{label} must not write anything")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
