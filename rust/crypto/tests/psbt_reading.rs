@@ -1200,7 +1200,7 @@ fn keeps_witness_utxo_on_p2sh_wrapped_segwit_whose_redeem_script_hashes_to_it() 
 fn refuses_before_the_panel_a_request_whose_sums_do_not_fit() {
     let keys = Keys::new();
     const PORT_AMOUNT_OVERFLOW: &str =
-        "error: Invalid PSBT:\n\namount-overflow: an amount of the request does not add up";
+        "error: amount-overflow: an amount of the request does not add up";
     const HUGE: u64 = 10_000_000_000_000_000_000;
     let paid = |first: u64, second: u64| {
         vec![
@@ -1214,11 +1214,14 @@ fn refuses_before_the_panel_a_request_whose_sums_do_not_fit() {
             },
         ]
     };
-    for (name, what_is_paid, final_too) in [
-        ("the inputs", paid(HUGE - 500, HUGE - 500), false),
-        ("the inputs, finalized", paid(HUGE - 500, HUGE - 500), true),
-        ("the outputs", paid(u64::MAX, 1), false),
-        ("both", paid(u64::MAX, u64::MAX), true),
+    // what is spent is raised in the rows that need it: the row of the outputs alone
+    // reaches the check of what is paid
+    for (name, what_is_paid, raised, final_too) in [
+        ("the inputs", paid(HUGE - 500, HUGE - 500), true, false),
+        ("the inputs, finalized", paid(HUGE - 500, HUGE - 500), true, true),
+        ("the outputs", paid(u64::MAX, 1), false, false),
+        ("the outputs, finalized", paid(u64::MAX, 1), false, true),
+        ("both", paid(u64::MAX, u64::MAX), true, true),
     ] {
         let mut built = build_psbt(
             &keys,
@@ -1226,19 +1229,21 @@ fn refuses_before_the_panel_a_request_whose_sums_do_not_fit() {
             Ownership::ForeignWithOurs,
             None,
         );
-        // input 0 is the device's: both utxos it carries are raised together, and the
-        // input names the transaction as it is now
-        let input = &mut built.psbt.inputs[0];
-        input.witness_utxo.as_mut().expect("witness_utxo").value = Amount::from_sat(HUGE);
-        let funding = input.non_witness_utxo.as_mut().expect("non_witness_utxo");
-        funding.output[0].value = Amount::from_sat(HUGE);
-        let named = funding.compute_txid();
-        built.psbt.unsigned_tx.input[0].previous_output.txid = named;
-        built.psbt.inputs[1]
-            .witness_utxo
-            .as_mut()
-            .expect("witness_utxo")
-            .value = Amount::from_sat(HUGE);
+        if raised {
+            // input 0 is the device's: both utxos it carries are raised together, and the
+            // input names the transaction as it is now
+            let input = &mut built.psbt.inputs[0];
+            input.witness_utxo.as_mut().expect("witness_utxo").value = Amount::from_sat(HUGE);
+            let funding = input.non_witness_utxo.as_mut().expect("non_witness_utxo");
+            funding.output[0].value = Amount::from_sat(HUGE);
+            let named = funding.compute_txid();
+            built.psbt.unsigned_tx.input[0].previous_output.txid = named;
+            built.psbt.inputs[1]
+                .witness_utxo
+                .as_mut()
+                .expect("witness_utxo")
+                .value = Amount::from_sat(HUGE);
+        }
         built.psbt.unsigned_tx.output = what_is_paid;
         if final_too {
             for input in &mut built.psbt.inputs {
