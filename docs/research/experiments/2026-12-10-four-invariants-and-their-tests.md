@@ -330,16 +330,6 @@ test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out;
   the recover screen and the session was let go, 3 blocks of 76 bytes let go hold the words
   whole. `rust/model` was another lane's in this window; this is the other part of the row
   that stays.
-  - *Follow-up of 2026-12-12 (branch `sec/lock-and-zeroize`).* This part is closed and
-    tested: `Var` wipes its text where it is when it is let go (`impl Drop for Var` and
-    `impl Drop for Val`, `rust/model/src/lib.rs`), and the wipe lets go of the PIN, the
-    passphrase and the words the model held. `rust/model/tests/no_byte_left.rs` takes the
-    measurement above as its test: no block let go holds the words typed on the recover
-    screen, those of a model let go of, or those of a wipe, nor the PIN of an action; with
-    the wipes disabled, each of its five tests fails. Not in it: the text of an `Action`
-    (the caller's), and the text of a screen the device drew (the session keeps the last
-    screens drawn). The `partial` of the row still names this part: it is the ledger's to
-    narrow.
 - **What the instrument keeps, and looks for.** A whole secret, or its first 256 bytes, in
   one block: a fragment of one in another block is not looked for. The latest 64 blocks a
   thread let go that hold a secret or sit at a place named: a byte left in an older one is
