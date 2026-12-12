@@ -1,0 +1,16 @@
+ed98cdb1cbb6a368aa3ee5324fbbdf7dd3eaf8715f8e72a40e267979cf7462db  ./after/01-confirmation.png
+8c11074add78508375760a187ca3c1baed7836410defa4b92399b5189507471b  ./after/02-sd-host-review.png
+b19f36856c57fb08570af3b561a60411e9056eb1d61660dd133b0331b42666fd  ./after/03-sd-host-no-files.png
+9b78be9fa0696c45f87d9395c4da32ad05b182669fd11ecb661dac20a43de675  ./after-again/01-confirmation.png
+02ffdba266aa05c9e23f73f81df5acc17900b6a15235bf0b0a14784403b5ad86  ./after-again/02-sd-host-review.png
+b19f36856c57fb08570af3b561a60411e9056eb1d61660dd133b0331b42666fd  ./after-again/03-sd-host-no-files.png
+4fcc6c66d53c0cd998f62ff14b89b2e06f1641750f4fb15db2fdae6ab48ca94d  ./after-again/console.log
+2a7ca809d16730ae57f5f2932b2d500f41334d400fa98f812085e3521a6c8e24  ./after-again/journey.json
+a381cd942bfc5ec1df3c26685c0a40426ee04f5a08c2df8b455ca7a93eaf4cc5  ./after-again/sd-host/sparrow.signed.73c5da0a.psbt
+43ec62b0ba61c330a161b645fd54b78a7d6c323c594fa71abcf456d8245b5198  ./after/console.log
+caeaaf1e84db6a58ac55b11362868f0b8e02642c852a75d2982d353ba95ae0f3  ./after/journey.json
+86a84c5ceede817934923ff7ae9253a2d1436481a78e381cfe877ac73e9812d2  ./after/sd-host/sparrow.signed.73c5da0a.psbt
+f260179571637659ff8135cbdc06977ec095e1e36a9df9757da90fc1d3cad7bc  ./before/console.log
+10eaa00a387a8bc70c176f421fbf24e407cef5e03ac5df33436f30e957ddf00f  ./before/journey.json
+ce007d296e3eea6a1b9f69216c5cd8f10cc7385f4f738a1588eb8056e4da565a  ./flash/size.txt
+f244e0a2a31e2240a1475f3f10fbf663bcf3a772402f5dcae10e6f4d70fa619d  ./README.md

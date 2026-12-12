@@ -1,0 +1,11 @@
+specte-board, release (opt-level = "s", lto = true), target thumbv7em-none-eabihf, rustc 1.100.1, built on the host of the lane (not in the image box)
+base   = origin/main 590ce8e, branch = card/sd-host with 590ce8e merged (the unit alone differs)
+
+== base
+   text	   data	    bss	    dec	    hex	filename
+ 565936	     80	   9688	 575704	  8c8d8	/tmp/opencode/sd-host-flash/base/specte-board
+bin (llvm-objcopy -O binary): 566024 bytes
+== branch
+   text	   data	    bss	    dec	    hex	filename
+ 586448	     80	   9736	 596264	  91928	/tmp/opencode/sd-host-flash/branch/specte-board
+bin (llvm-objcopy -O binary): 586536 bytes

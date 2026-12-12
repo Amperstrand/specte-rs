@@ -102,7 +102,7 @@ DEFAULT_VARS = {
     "keystore.name": "internal storage", "keystore.color": "FF9A00",
     "keystore.storage_button": "Flash & SD card storage", "keystore.load_button": "Load key",
     "firmware_note": "Firmware version 1.10.5", "card_inserted": False, "card_data": False,
-    "words": 12, "bip85.item": None, "n": 12, "bytes": 32, "file": "", "new wallet name": "", "about_depth": 1,
+    "words": 12, "bip85.item": None, "n": 12, "bytes": 32, "file": "", "new_wallet_name": "", "about_depth": 1,
     "first word": "abandon", "label": "Specter-DIY",
 }
 
@@ -274,7 +274,20 @@ def menu_items(menu: dict, variables: dict) -> list[dict]:
     items: list[dict] = []
     src = list(menu.get("items", [])) + list(menu.get("then", []))
     for it in src:
+        # a repeated entry is shown where its `when` says, as any other entry
+        if it.get("when") and not eval_expr(it["when"], variables, {}):
+            continue
         if "repeat" in it:
+            if it["repeat"].startswith("saved key files"):
+                # the files the keystore saved on the flash, as load_files of the legacy lists them:
+                # by name, in the order of its sort, or a line that says there is none
+                # (src/keystore/flash.py:277-292)
+                saved = variables.get("key files")
+                files = sorted(saved) if isinstance(saved, list) else []
+                items.extend({"label": name, "value": "file:reckless." + name} for name in files)
+                if not files:
+                    items.append({"section": it["empty_section"]})
+                continue
             if it["repeat"].startswith("wallets where watchonly"):
                 for w in variables.get("wallets", []):
                     if isinstance(w, dict) and w.get("watchonly"):
@@ -283,8 +296,6 @@ def menu_items(menu: dict, variables: dict) -> list[dict]:
                 for w in variables.get("wallets", []):
                     name = w["name"] if isinstance(w, dict) else w
                     items.append({"label": name, "value": "wallet:" + name})
-            continue
-        if it.get("when") and not eval_expr(it["when"], variables, {}):
             continue
         items.append(it)
     return items
@@ -702,11 +713,18 @@ class SpecModel:
             self.trace.append(self.snapshot())
             return self.trace[-1]
         t = self._find_transition(action)
+        if t is None and action["do"] == "click" and str(self._menu_value(action.get("label"))).startswith("file:"):
+            # a file of a list is chosen by a click on its name: the row `select` of the screen takes
+            # it, as the Menu of the legacy returns the file (src/keystore/flash.py:275)
+            t = self._find_transition(dict(action, do="select"))
+            if t is not None:
+                t["_flags"]["$value"] = self._menu_value(action.get("label"))
         if t is None:
             raise SpecError(f"no transition for {action} in state {self.state!r}")
         flags = t.get("_flags", {})
         self._gate(t)
         self._apply_set(t.get("set"), action, flags)
+        self._keep_key_files(t, action)
         self.host_result = self._host_result_from(t.get("host_result"))
         target = t["to"]
         if target == "$next":
@@ -761,10 +779,27 @@ class SpecModel:
                     name = self.vars.get("wallet.name")
                     self.vars["wallets"] = [w for w in self.vars["wallets"] if (w["name"] if isinstance(w, dict) else w) != name]
                 elif isinstance(val, str) and val.startswith("add"):
-                    name = self.vars.get("new wallet name") or "Untitled"
+                    name = self.vars.get("new_wallet_name") or "Untitled"
                     self.vars["wallets"].append(name)
                 continue
             self.vars[key] = self._value_of(val, action, flags)
+
+    def _keep_key_files(self, t: dict, action: dict) -> None:
+        """The files the keystore of the flash keeps, as the legacy keeps them: Done on the screen
+        of the name writes the file of the name typed there (`save_mnemonic`,
+        src/keystore/flash.py:227-239), and a delete removes the file chosen on the list
+        (`delete_mnemonic`, :295-306). The list of the selection reads them (`menu_items`)."""
+        saved = self.vars.get("key files")
+        files = list(saved) if isinstance(saved, list) else []
+        if t["to"] == "alert.key_stored" and self.vars.get("media") != "sd":
+            name = self.vars.get("seed name")
+            if name and name not in files:
+                files.append(name)
+        elif t["to"] == "alert.key_deleted":
+            files = [f for f in files if "file:reckless." + f != self._menu_value(action.get("label"))]
+        else:
+            return
+        self.vars["key files"] = sorted(files)
 
     def _value_of(self, val: Any, action: dict, flags: dict) -> Any:
         if isinstance(val, str):
@@ -923,8 +958,8 @@ class SpecModel:
                 self.vars["label_new"] = request.split(" ", 1)[1]
                 self.vars["label"] = self.vars["label_new"]
             if first_screen == "wallet.confirm":
-                self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
-                self.vars["wallet.name"] = self.vars["new wallet name"]
+                self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+                self.vars["wallet.name"] = self.vars["new_wallet_name"]
                 origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
                 if origin and origin.group(1) != "/44h/1h/0h":
                     first_screen = "prompt.wallet_nokey"  # key not ours: warning first
@@ -959,8 +994,8 @@ class SpecModel:
             self._enter("$pop")
             return snap
         if first_screen == "wallet.confirm":
-            self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
-            self.vars["wallet.name"] = self.vars["new wallet name"]
+            self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+            self.vars["wallet.name"] = self.vars["new_wallet_name"]
             # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
             # other origin path in the descriptor is a key that is not ours
             origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)

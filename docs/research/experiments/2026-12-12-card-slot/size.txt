@@ -1,0 +1,49 @@
+# Nothing ran on a board. Measured on host cross-builds against origin/main 5241627dc0180b01894ab77f098ae1ea7c07fac0.
+
+## Baseline (origin/main 5241627, measured before edits in same CARGO_TARGET_DIR)
+specte-board (--release --features wallet): text=1326012 data=84 bss=8320 dec=1334416
+specte-board (--release, no wallet):        text=485384  data=80 bss=7760 dec=493224
+
+## Head (d1f101c)
+### --release --features wallet
+   text	   data	    bss	    dec	    hex	filename
+1375308	     84	  10192	1385584	 152470	/root/.cargo-target-specte-card-slot/thumbv7em-none-eabihf/release/specte-board
+
+### Sections (--release --features wallet)
+/root/.cargo-target-specte-card-slot/thumbv7em-none-eabihf/release/specte-board  :
+section               size        addr
+.vector_table          436   134217728
+.text               971216   134218168
+.rodata             403656   135189384
+.data                   84   536870912
+.gnu.sgstubs             0   135593152
+.bss                 10192   536871000
+.uninit                  0   536881192
+.debug_abbrev        10253           0
+
+### Linked IRQ handlers (--release --features wallet)
+08000210 T CAN2_TX
+08036dc2 T DefaultHandler
+08000248 T DMA2_STREAM3
+20000018 d <embassy_stm32::_generated::peripherals::USART3 as embassy_stm32::usart::SealedInstance>::buffered_state::BUFFERED_STATE
+080fe8f0 r <embassy_stm32::_generated::peripherals::USART3 as embassy_stm32::usart::SealedInstance>::info::INFO
+080fe8fc r <embassy_stm32::_generated::peripherals::SDIO as embassy_stm32::sdmmc::SealedInstance>::info::INFO
+20002810 b <embassy_stm32::_generated::peripherals::SDIO as embassy_stm32::sdmmc::SealedInstance>::state::STATE
+080002f0 T SDIO
+08036ee8 T TIM8_BRK_TIM12
+0800036c T USART3
+
+### Slot static RAM symbols (.bss)
+200008bc 00000001 b specte_board::slot::DETECT
+200008b8 00000004 b specte_board::slot::DETECT
+200008a0 0000000c b specte_board::slot::CARD_EXECUTOR
+200008ac 0000000c b specte_board::slot::WORKER_SIGNAL
+20002810 00000010 b <embassy_stm32::_generated::peripherals::SDIO as embassy_stm32::sdmmc::SealedInstance>::state::STATE
+20002534 00000044 b specte_board::slot::start::CMD_BLOCK
+20002578 000001a0 b specte_board::slot::card_task::POOL
+20002330 00000204 b specte_board::slot::start::DATA_BLOCK
+200008c0 00000228 b specte_board::slot::MAILBOX
+
+### --release (no wallet)
+   text	   data	    bss	    dec	    hex	filename
+ 534936	     80	   9632	 544648	  84f88	/root/.cargo-target-specte-card-slot/thumbv7em-none-eabihf/release/specte-board

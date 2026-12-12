@@ -268,9 +268,10 @@ fn not_loaded() -> String {
 
 /// An account number from 2^31 on: the app of the xpubs refuses it with its own error,
 /// for one account on its numeric screen (src/apps/xpubs/xpubs.py:93-95) and for a range
-/// before anything is written, after the format was chosen (:172-173). The spec has no row
-/// for the numeric screen (#197), so for one account the model refuses here, at the save,
-/// later than the legacy; nothing is written either way.
+/// before anything is written, after the format was chosen (:172-173). The spec has the
+/// rows where the legacy raises since #197 (`alert.account_too_large`), so the model
+/// refuses there, before a save is reached. This is the bound of the save itself, for a
+/// model that comes to it with such an account anyway: nothing is written either way.
 fn account_too_large() -> String {
     String::from("Application error: Account number too large")
 }
@@ -278,7 +279,8 @@ fn account_too_large() -> String {
 /// An index of BIP-85 from 2^31 on: the app checks nothing, and the embit it uses raises
 /// before a screen shows anything (`ValueError("Path elements must be less than 2^31")`,
 /// f469-disco/libs/common/embit/src/embit/bip85.py:20-21): an error the legacy did not
-/// expect.
+/// expect. The spec has the row where it raises since #197 (`alert.bip85_index`); this is
+/// the bound of the save itself.
 fn index_too_large() -> String {
     String::from("Unknown error: ValueError: Path elements must be less than 2^31")
 }
@@ -316,7 +318,7 @@ fn not_a_save() -> String {
 /// The line shown for what the wallet answered: the legacy raises where its keystore or its
 /// wallet gives nothing, and shows the error it did not expect (`handle_exception`,
 /// src/specter.py:150-156). The line of the USB host (`error: …`) carries only the message.
-fn raised(answer: String) -> String {
+pub(crate) fn raised(answer: String) -> String {
     let message = answer.strip_prefix("error: ").unwrap_or(&answer).to_string();
     if message.contains(": ") { message } else { format!("Unknown error: {message}") }
 }
@@ -324,7 +326,7 @@ fn raised(answer: String) -> String {
 impl Model {
     /// The fingerprint of the device as the legacy writes it in the name of a file
     /// (`hexlify(self.keystore.fingerprint).decode()`): what the wallet answers the host.
-    fn fingerprint(&self) -> Result<String, String> {
+    pub(crate) fn fingerprint(&self) -> Result<String, String> {
         let network = self.str_var("network");
         self.crypto.answer("fingerprint", "", &network)
     }

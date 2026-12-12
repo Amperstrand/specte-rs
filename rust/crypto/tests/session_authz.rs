@@ -687,3 +687,39 @@ fn the_export_asks_for_the_pin_with_the_device_closed() {
     assert_eq!(model.state, "mnemonic.export");
     assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
 }
+
+#[test]
+fn locked_wallet_refuses_wallet_mutations_saved_export_and_sign() {
+    let psbt = SIGN.strip_prefix("sign ").expect("the psbt");
+    let mut wallet = RealCrypto::with_entropy(Network::Regtest, Box::new(OsEntropy));
+    wallet.load_mnemonic(WORDS).expect("the key");
+    wallet
+        .add_wallet(
+            "Another",
+            &format!("wpkh([{FINGERPRINT}/44h/1h/0h]{XPUB}/0/*)"),
+        )
+        .expect("a wallet is added");
+    let review = wallet.review(psbt, "regtest").expect("reviewed");
+    wallet.lock();
+    wallet.rename_wallet("Default", "Renamed");
+    wallet.remove_wallet("Another");
+    assert_eq!(wallet.wallets(), ["Default", "Another"]);
+    assert_eq!(
+        wallet.sign(Sighash::Provided, review.digest),
+        Err(String::from(REFUSAL))
+    );
+    assert_eq!(
+        wallet.sign(Sighash::Provided, [0; 32]),
+        Err(String::from(REFUSAL))
+    );
+    assert_eq!(
+        wallet.saved(Saved::WalletDescriptor { wallet: "Default" }, "regtest"),
+        Err(String::from(REFUSAL))
+    );
+    wallet.unlock();
+    assert_eq!(wallet.wallets(), ["Default", "Another"]);
+    assert_eq!(
+        wallet.sign(Sighash::Provided, review.digest),
+        Err(String::from("error: Nothing to sign"))
+    );
+}

@@ -29,6 +29,7 @@ use alloc::vec::Vec;
 use bitcoin::hex::{Case, DisplayHex};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
 use bitcoin::secp256k1::hashes::{sha512, Hash, HashEngine};
+use bitcoin::secp256k1::{Secp256k1, Signing};
 use bip39::{Language, Mnemonic};
 use zeroize::Zeroizing;
 
@@ -55,26 +56,46 @@ const WIF_MAIN: u8 = 0x80;
 /// keyed with `bip-entropy-from-k` itself, over the 32 bytes of the private key at
 /// `m/83696968h/<app>h/…h`. A step of the path from 2^31 on is a `ValueError`, as it is
 /// there.
-fn derive_entropy(root: &HdKey, app: u32, path: &[u32]) -> Result<Zeroizing<[u8; 64]>, Error> {
+fn derive_entropy_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    app: u32,
+    path: &[u32],
+) -> Result<Zeroizing<[u8; 64]>, Error> {
     if path.iter().any(|step| *step >= HARDENED) {
         return Err(Error::ValueError);
     }
     let mut derivation = vec![BIP85_PURPOSE + HARDENED, app + HARDENED];
     derivation.extend(path.iter().map(|step| step + HARDENED));
-    let derived = root.derive(&derivation)?;
+    let derived = root.derive_private_with(&derivation, secp)?;
     let secret = Zeroizing::new(derived.secret_key()?.secret_bytes());
     let mut engine = HmacEngine::<sha512::Hash>::new(BIP85_MAGIC);
     HashEngine::input(&mut engine, &secret[..]);
     Ok(Zeroizing::new(*Hmac::from_engine(engine).as_byte_array()))
 }
 
+#[cfg(test)]
+fn derive_entropy(root: &HdKey, app: u32, path: &[u32]) -> Result<Zeroizing<[u8; 64]>, Error> {
+    derive_entropy_with(&Secp256k1::signing_only(), root, app, path)
+}
+
 /// A mnemonic of `words` words (12, 18 or 24) at `index` (`derive_mnemonic`, :24-32): the
 /// first third of the entropy in bytes that the words hold in bits.
 pub fn derive_mnemonic(root: &HdKey, words: usize, index: u32) -> Result<String, Error> {
+    derive_mnemonic_with(&Secp256k1::signing_only(), root, words, index)
+}
+
+/// The same, with a context of the caller.
+pub fn derive_mnemonic_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    words: usize,
+    index: u32,
+) -> Result<String, Error> {
     if !matches!(words, 12 | 18 | 24) {
         return Err(Error::ValueError);
     }
-    let entropy = derive_entropy(root, APP_MNEMONIC, &[0, words as u32, index])?;
+    let entropy = derive_entropy_with(secp, root, APP_MNEMONIC, &[0, words as u32, index])?;
     let mnemonic = Mnemonic::from_entropy_in(Language::English, &entropy[..words * 4 / 3])
         .map_err(|_| Error::ValueError)?;
     Ok(mnemonic.to_string())
@@ -83,16 +104,39 @@ pub fn derive_mnemonic(root: &HdKey, words: usize, index: u32) -> Result<String,
 /// A private key at `index` as WIF text (`derive_wif`, :35-37, then `str`, ec.py:153):
 /// the first 32 bytes of the entropy, compressed, with the prefix of main.
 pub fn derive_wif(root: &HdKey, index: u32) -> Result<String, Error> {
-    let entropy = derive_entropy(root, APP_WIF, &[index])?;
-    let secret = bitcoin::secp256k1::SecretKey::from_slice(&entropy[..32])
-        .map_err(|_| Error::ValueError)?;
-    Ok(crate::key::Wif { secret, compressed: true, prefix: WIF_MAIN }.to_string())
+    derive_wif_with(&Secp256k1::signing_only(), root, index)
+}
+
+/// The same, with a context of the caller.
+pub fn derive_wif_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    index: u32,
+) -> Result<String, Error> {
+    let entropy = derive_entropy_with(secp, root, APP_WIF, &[index])?;
+    let secret =
+        bitcoin::secp256k1::SecretKey::from_slice(&entropy[..32]).map_err(|_| Error::ValueError)?;
+    Ok(crate::key::Wif {
+        secret,
+        compressed: true,
+        prefix: WIF_MAIN,
+    }
+    .to_string())
 }
 
 /// A master private key at `index`, base58 (`derive_xprv`, :40-42, then `str`,
 /// bip32.py:94-102).
 pub fn derive_xprv(root: &HdKey, index: u32) -> Result<String, Error> {
-    let entropy = derive_entropy(root, APP_XPRV, &[index])?;
+    derive_xprv_with(&Secp256k1::signing_only(), root, index)
+}
+
+/// The same, with a context of the caller.
+pub fn derive_xprv_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    index: u32,
+) -> Result<String, Error> {
+    let entropy = derive_entropy_with(secp, root, APP_XPRV, &[index])?;
     HdKey::from_raw(xprv_bytes(&entropy))?.to_base58(None)
 }
 
@@ -111,10 +155,20 @@ fn xprv_bytes(entropy: &[u8; 64]) -> [u8; 78] {
 /// `bytes` bytes of entropy at `index`, 16 to 64 (`derive_hex`, :45-53): the first bytes
 /// of it.
 pub fn derive_hex(root: &HdKey, bytes: usize, index: u32) -> Result<Vec<u8>, Error> {
+    derive_hex_with(&Secp256k1::signing_only(), root, bytes, index)
+}
+
+/// The same, with a context of the caller.
+pub fn derive_hex_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    bytes: usize,
+    index: u32,
+) -> Result<Vec<u8>, Error> {
     if !(16..=64).contains(&bytes) {
         return Err(Error::ValueError);
     }
-    let entropy = derive_entropy(root, APP_HEX, &[bytes as u32, index])?;
+    let entropy = derive_entropy_with(secp, root, APP_HEX, &[bytes as u32, index])?;
     Ok(entropy[..bytes].to_vec())
 }
 
@@ -247,6 +301,53 @@ mod tests {
         }
         assert_eq!(derive_wif(&root, HARDENED), Err(Error::ValueError));
         assert_eq!(derive_mnemonic(&root, 12, HARDENED), Err(Error::ValueError));
+    }
+
+    /// One context of the caller serves the four applications: each form with a context
+    /// gives what the form without one gives (which makes a context of its own per call),
+    /// and refuses what it refuses.
+    #[test]
+    fn one_context_gives_what_a_context_per_call_gives() {
+        let secp = Secp256k1::new();
+        for root in [root(), bip_root()] {
+            for index in 0..3u32 {
+                assert_eq!(
+                    derive_mnemonic_with(&secp, &root, 24, index),
+                    derive_mnemonic(&root, 24, index),
+                    "the mnemonic at {index}"
+                );
+                assert_eq!(
+                    derive_wif_with(&secp, &root, index),
+                    derive_wif(&root, index),
+                    "the WIF at {index}"
+                );
+                assert_eq!(
+                    derive_xprv_with(&secp, &root, index),
+                    derive_xprv(&root, index),
+                    "the xprv at {index}"
+                );
+                assert_eq!(
+                    derive_hex_with(&secp, &root, 32, index),
+                    derive_hex(&root, 32, index),
+                    "the entropy at {index}"
+                );
+            }
+            assert_eq!(
+                derive_mnemonic_with(&secp, &root, 15, 0),
+                Err(Error::ValueError),
+                "15 words"
+            );
+            assert_eq!(
+                derive_hex_with(&secp, &root, 65, 0),
+                Err(Error::ValueError),
+                "65 bytes"
+            );
+            assert_eq!(
+                derive_wif_with(&secp, &root, HARDENED),
+                Err(Error::ValueError),
+                "an index from 2^31 on"
+            );
+        }
     }
 
     /// The crate of the ecosystem derives the same: `bip85_extended` 1.1.0 (MIT), on the

@@ -37,6 +37,16 @@ stm32-metapac = { version = "21", default-features = false, features = ["stm32f4
 base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 # The PNG files of the evidence on the host: `specte-render` behind its feature `png`.
 png = { version = "=0.18.1" }
+# The filesystem of the card (`specte-card`), on the host and on the board alike:
+# `rafalh/rust-fatfs` 0.4.0 at one exact commit, as the note of 2026-12-11 names it
+# (`docs/windows/2026-12-11-ownership.md`). The release on crates.io (0.3.6) reads and
+# writes through `core_io` without `std`, which builds on a nightly toolchain alone; this
+# one has its own `no_std` traits, and builds on the stable toolchain of the tree.
+# `alloc`, `lfn` and `unicode` as 0.3.6 behaved: the long file names of the card, and a
+# name that matches without regard to the case of any of its letters. Without `std` (the
+# same code on both), without `chrono` (no clock on a device) and without a log level
+# (its messages are compiled out).
+fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e34286d1dfe76c519ee347e2", default-features = false, features = ["alloc", "lfn", "unicode"] }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
 # `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the

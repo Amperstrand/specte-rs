@@ -219,20 +219,21 @@ fn the_saves_write_the_files_of_the_legacy() {
     let phrase = spec.test_vector("phrase").expect("the phrase of the test mnemonic").to_string();
     let cases = [
         ("crawl.013", "alert.wallet_exported", "Default.json", DESCRIPTOR, "Success!", "Wallet descriptor is written to\n\nDefault.json"),
-        ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
+        ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
         ("crawl.020", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", ONE_KEY, "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
         ("edge.007", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", ONE_KEY, "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
         ("edge.036", "alert.xpub_saved", "specter-diy-73c5da0a-0-all.txt", ACCOUNT, "Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"),
-        ("divergence.bip85_wif_title", "alert.bip85_saved", "bip85-73c5da0a-wif-1.txt", "<wif>", "Success", "is saved as\n\nbip85-73c5da0a-wif-1.txt"),
-        ("divergence.bip85_xprv_title", "alert.bip85_saved", "bip85-73c5da0a-xprv-1.txt", "<xprv>", "Success", "is saved as\n\nbip85-73c5da0a-xprv-1.txt"),
+        ("divergence.bip85_wif_title", "alert.bip85_saved", "bip85-73c5da0a-wif-1.txt", "<wif>", "Success", "Data is saved as\n\nbip85-73c5da0a-wif-1.txt"),
+        ("divergence.bip85_xprv_title", "alert.bip85_saved", "bip85-73c5da0a-xprv-1.txt", "<xprv>", "Success", "Data is saved as\n\nbip85-73c5da0a-xprv-1.txt"),
+        ("ways_back.bip85_entropy_saved", "alert.bip85_saved", "bip85-73c5da0a-hex-32-0.txt", "<32 bytes of entropy>", "Success", "Data is saved as\n\nbip85-73c5da0a-hex-32-0.txt"),
     ];
-    for (id, alert, file, content, title, named) in cases {
+    for (id, alert, file, content, title, message) in cases {
         let (mut model, card) = model_with(&spec, "boot", Told::default());
         assert!(card.names().is_empty(), "{id}: the card starts empty");
         all(&mut model, &steps_of(&spec, id));
         let shown = last_alert(&model);
-        assert_eq!((shown.state.as_str(), shown.title.as_str()), (alert, title), "{id}");
-        assert!(shown.message.ends_with(named), "{id}: the alert names the file: {}", shown.message);
+        assert_eq!((shown.state.as_str(), shown.title.as_str(), shown.message.as_str()), (alert, title, message), "{id}");
+        assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{id}: unresolved template in alert: {} / {}", shown.title, shown.message);
         assert_eq!(card.names(), vec![file.to_string()], "{id}: the file of the legacy, and the only one");
         assert_eq!(card.bytes(file), content, "{id}: what the legacy writes, no newline at the end");
         // the stand-ins the save passed through: the write no filesystem took, and what
@@ -240,7 +241,7 @@ fn the_saves_write_the_files_of_the_legacy() {
         let asked: Vec<&str> = model.fallbacks().iter().map(|line| line.asked).collect();
         assert!(asked.contains(&"storage.write"), "{id}: a write no filesystem took is a line of the journal");
         // the card is asked whether it is there only where a guard reads it
-        assert_eq!(asked.contains(&"storage"), id != "crawl.019" && !id.starts_with("divergence."), "{id}");
+        assert_eq!(asked.contains(&"storage"), id != "crawl.019" && !id.starts_with("divergence.") && id != "ways_back.bip85_entropy_saved", "{id}");
         // the content of every file is asked of the wallet (and says what it answered)
         assert!(asked.contains(&"saved"), "{id}: the content comes from the wallet");
     }
@@ -318,10 +319,10 @@ fn a_card_that_fails_shows_no_success() {
 #[test]
 fn a_file_that_is_there_already_is_asked_about() {
     let spec = Spec::load();
-    for (id, save, file, prompt, back_to, alert) in [
-        ("crawl.013", "Save to SD card", "Default.json", "prompt.overwrite_sd", "wallet.export", "alert.wallet_exported"),
-        ("crawl.019", "Save to SD card", "bip85-73c5da0a-mnemonic-12-1.txt", "prompt.bip85_overwrite_sd", "bip85.menu", "alert.bip85_saved"),
-        ("edge.036", "Specter-DIY (plaintext)", "specter-diy-73c5da0a-0-all.txt", "prompt.xpubs_overwrite_sd", "menu.main", "alert.xpub_saved"),
+    for (id, save, file, prompt, back_to, alert, alert_title, alert_message) in [
+        ("crawl.013", "Save to SD card", "Default.json", "prompt.overwrite_sd", "wallet.export", "alert.wallet_exported", "Success!", "Wallet descriptor is written to\n\nDefault.json"),
+        ("crawl.019", "Save to SD card", "bip85-73c5da0a-mnemonic-12-1.txt", "prompt.bip85_overwrite_sd", "bip85.menu", "alert.bip85_saved", "Success", "Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
+        ("edge.036", "Specter-DIY (plaintext)", "specter-diy-73c5da0a-0-all.txt", "prompt.xpubs_overwrite_sd", "menu.main", "alert.xpub_saved", "Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"),
     ] {
         // Cancel
         let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
@@ -329,6 +330,7 @@ fn a_file_that_is_there_already_is_asked_about() {
         let shown = click(&mut model, save);
         assert_eq!(model.state, prompt, "{id}");
         assert_eq!((shown.title.as_str(), shown.message.as_str()), ("Overwrite?", format!("File {file} already exists on the SD card. Overwrite?").as_str()), "{id}");
+        assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{id}");
         assert_eq!(shown.buttons.iter().map(|button| button.text.clone()).collect::<Vec<_>>(), vec!["Cancel", "Confirm"], "{id}");
         assert!(held.writes().is_empty(), "{id}: nothing is written before the answer");
         click(&mut model, CANCEL);
@@ -339,18 +341,78 @@ fn a_file_that_is_there_already_is_asked_about() {
         let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
         up_to(&mut model, &steps_of(&spec, id), save);
         click(&mut model, save);
-        click(&mut model, CONFIRM);
+        let shown = click(&mut model, CONFIRM);
         assert_eq!(model.state, alert, "{id}: Confirm writes, and the success follows");
+        assert_eq!((shown.title.as_str(), shown.message.as_str()), (alert_title, alert_message), "{id}");
+        assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{id}");
         assert_ne!(held.bytes(file), "old", "{id}: the new file");
     }
     // the one key and the private keys of BIP-85 are replaced without a word, as the
     // legacy does (src/apps/xpubs/xpubs.py:302-304, src/apps/bip85.py:178-180)
-    for (id, file) in [("crawl.020", "73c5da0a-84h-1h-0h.txt"), ("divergence.bip85_wif_title", "bip85-73c5da0a-wif-1.txt")] {
+    for (id, file, title, message) in [
+        ("crawl.020", "73c5da0a-84h-1h-0h.txt", "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
+        ("divergence.bip85_wif_title", "bip85-73c5da0a-wif-1.txt", "Success", "Data is saved as\n\nbip85-73c5da0a-wif-1.txt"),
+    ] {
         let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
         all(&mut model, &steps_of(&spec, id));
-        assert!(last_alert(&model).state.starts_with("alert."), "{id}: no question, the alert at once");
+        let shown = last_alert(&model);
+        assert!(shown.state.starts_with("alert."), "{id}: no question, the alert at once");
+        assert_eq!((shown.title.as_str(), shown.message.as_str()), (title, message), "{id}");
+        assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{id}");
         assert_ne!(held.bytes(file), "old", "{id}: replaced");
     }
+}
+
+#[test]
+fn bip85_saved_alert_switches_between_mnemonic_and_data_including_overwrite() {
+    let spec = Spec::load();
+    let (mut model, held) = model_with(&spec, "boot", Told::default());
+    to_main_menu(&mut model, &spec);
+    click(&mut model, "Deterministic derivation (BIP-85)");
+
+    for (item, entropy_bytes, expected_file, expected_message) in [
+        ("12-word mnemonic", None, "bip85-73c5da0a-mnemonic-12-1.txt", "Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
+        ("WIF key (single private key)", None, "bip85-73c5da0a-wif-1.txt", "Data is saved as\n\nbip85-73c5da0a-wif-1.txt"),
+        ("Master private key (xprv)", None, "bip85-73c5da0a-xprv-1.txt", "Data is saved as\n\nbip85-73c5da0a-xprv-1.txt"),
+        ("Raw entropy (16-64 bytes)", Some("32"), "bip85-73c5da0a-hex-32-1.txt", "Data is saved as\n\nbip85-73c5da0a-hex-32-1.txt"),
+    ] {
+        click(&mut model, item);
+        model.act(&Action::Digits("1".into())).expect("index digit");
+        model.act(&Action::Key(OK.into())).expect("OK");
+        if let Some(bytes) = entropy_bytes {
+            for digit in bytes.chars() {
+                model.act(&Action::Digits(digit.to_string())).expect("bytes digit");
+            }
+            model.act(&Action::Key(OK.into())).expect("OK");
+        }
+        let shown = click(&mut model, "Save to SD card");
+        assert_eq!((shown.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("alert.bip85_saved", "Success", expected_message), "{item}");
+        assert!(!shown.title.contains("{{") && !shown.message.contains("{{"), "{item}");
+        let vm = snapshot_widgets(&model.spec, &model, &shown);
+        let expected_drawn = expected_message;
+        assert!(vm.labels.iter().any(|l| l.text == expected_drawn), "{item}: panel draws message: {:?}", vm.labels);
+        assert!(vm.labels.iter().all(|l| !l.text.contains("{{")) && vm.buttons.iter().all(|b| !b.text.contains("{{")), "{item}");
+        assert!(held.names().contains(&expected_file.to_string()), "{item}");
+        click(&mut model, "Close");
+        assert_eq!(model.state, "bip85.menu", "{item}");
+    }
+
+    click(&mut model, "12-word mnemonic");
+    model.act(&Action::Digits("1".into())).expect("index digit");
+    model.act(&Action::Key(OK.into())).expect("OK");
+    let prompt = click(&mut model, "Save to SD card");
+    assert_eq!(prompt.state, "prompt.bip85_overwrite_sd");
+    let shown = click(&mut model, CONFIRM);
+    let expected_overwrite = "Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt";
+    assert_eq!(
+        (shown.state.as_str(), shown.title.as_str(), shown.message.as_str()),
+        ("alert.bip85_saved", "Success", expected_overwrite)
+    );
+    assert!(!shown.title.contains("{{") && !shown.message.contains("{{"));
+    let vm = snapshot_widgets(&model.spec, &model, &shown);
+    let expected_drawn = expected_overwrite;
+    assert!(vm.labels.iter().any(|l| l.text == expected_drawn), "panel draws overwrite message: {:?}", vm.labels);
+    assert!(vm.labels.iter().all(|l| !l.text.contains("{{")) && vm.buttons.iter().all(|b| !b.text.contains("{{")));
 }
 
 /// The way back after the question of a file that is there shows the screen under it once,
@@ -560,10 +622,11 @@ fn the_ways_of_a_range_with_files_there() {
 }
 
 /// What the legacy refuses, nothing is written for: an account number from 2^31 on and an
-/// index of BIP-85 from 2^31 on. The spec has no row for the two checks the legacy makes
-/// there (they raise in its apps), so the model refuses at the save, with the line of the
-/// legacy. A number is never cut to what fits: an index of 2^32+1 was written as the file
-/// of the index 1 under its own name.
+/// index of BIP-85 from 2^31 on. The spec has the rows where the legacy raises (#197), so
+/// the model refuses there, before a card is asked for anything: a range once the format
+/// is chosen, one account and an index of BIP-85 right after Done on their screens. A
+/// number is never cut to what fits: an entry too large for the model to hold is read as
+/// the largest it holds, and refused. The bound itself is walked in `numeric_bounds.rs`.
 #[test]
 fn what_the_legacy_refuses_writes_nothing() {
     let spec = Spec::load();
@@ -577,7 +640,7 @@ fn what_the_legacy_refuses_writes_nothing() {
     for (from, to, choice) in [("0", "2147483648", "Cold Card (json)"), ("4294967297", "1", "Specter-DIY (plaintext)"), ("2147483648", "2147483647", BACK)] {
         let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), from, to);
         let shown = click(&mut model, choice);
-        assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"), "{from} to {to}, {choice}");
+        assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"), "{from} to {to}, {choice}");
         assert!(held.writes().is_empty(), "{from} to {to}: nothing is written");
         click(&mut model, "OK");
         assert_eq!(model.state, "menu.main");
@@ -594,10 +657,10 @@ fn what_the_legacy_refuses_writes_nothing() {
     click(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
 
-    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises. An
-    // entry too large for the model to hold is read as what it is (the largest it holds),
-    // not as zero: the file of the index 0 was written for it, with a success shown
-    for entry in ["4294967297", "99999999999999999999"] {
+    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises, before
+    // anything is derived or shown. An entry too large for the model to hold is read as
+    // what it is (the largest it holds), not as zero, and refused like the others
+    for entry in ["2147483648", "4294967297", "99999999999999999999"] {
         let (mut model, held) = model_with(&spec, "boot", Told::default());
         to_main_menu(&mut model, &spec);
         click(&mut model, "Deterministic derivation (BIP-85)");
@@ -607,19 +670,21 @@ fn what_the_legacy_refuses_writes_nothing() {
             model.act(&Action::Digits(digit.to_string())).expect("a digit");
         }
         model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
-        assert_eq!(model.state, "bip85.mnemonic", "{entry}");
-        let shown = click(&mut model, "Save to SD card");
-        assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "ValueError: Path elements must be less than 2^31"), "{entry}");
+        let shown = last_alert(&model);
+        assert_eq!(model.state, "alert.bip85_index", "{entry}: the words are not shown");
+        assert_eq!((shown.title.as_str(), shown.message.as_str()), ("Error!", "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n"), "{entry}");
         assert!(held.writes().is_empty(), "{entry}: no file for an index the legacy cannot derive");
+        click(&mut model, "OK");
+        assert_eq!(model.state, "menu.main");
     }
     // an entry too large to hold, as the first account of a range: not the current account
     let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "99999999999999999999", "1");
     let shown = click(&mut model, "Specter-DIY (plaintext)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"));
     assert!(held.writes().is_empty());
 
-    // one account: the app raises on its numeric screen (src/apps/xpubs/xpubs.py:93-95);
-    // the spec has no row there (#197), so the model refuses at the save
+    // one account: the app raises on its numeric screen (src/apps/xpubs/xpubs.py:93-95),
+    // and so does the model (#197): right after Done, before the menu of the keys
     let (mut model, held) = model_with(&spec, "boot", Told::default());
     to_main_menu(&mut model, &spec);
     click(&mut model, "Master public keys");
@@ -629,10 +694,11 @@ fn what_the_legacy_refuses_writes_nothing() {
         model.act(&Action::Digits(digit.to_string())).expect("a digit");
     }
     model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
-    click(&mut model, "Export all keys for this account");
-    let shown = click(&mut model, "Cold Card (json)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    let shown = last_alert(&model);
+    assert_eq!(error(&model, &shown), ("alert.account_too_large", "Application error", "Account number too large"));
     assert!(held.writes().is_empty(), "no file for an account the legacy refuses");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main");
 
     // a count of bytes outside 16 to 64 is refused by the spec on its own screen, where
     // the app raises (src/apps/bip85.py:162-166; the row is recorded, `alert.bip85_bytes`):

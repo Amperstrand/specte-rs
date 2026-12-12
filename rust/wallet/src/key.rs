@@ -10,7 +10,6 @@
 //! methods and never allocates one per call.
 
 use alloc::string::String;
-use alloc::vec;
 
 use bitcoin::bip32::{ChainCode, ChildNumber, Fingerprint, Xpriv, Xpub};
 use bitcoin::key::PublicKey;
@@ -53,20 +52,38 @@ fn thirtytwo(bytes: &[u8]) -> [u8; 32] {
     bytes.try_into().expect("32 bytes")
 }
 
-/// Wipes the secret of an extended private key the crate is done with.
-fn wipe(xpriv: &mut Xpriv) {
-    xpriv.private_key.non_secure_erase();
+/// An extended private key for as long as one calculation needs it. The scalar and the
+/// chain code are wiped where they are when the guard is let go, however the calculation
+/// ended: by its answer or by a refusal on the way.
+struct GuardedXpriv(Xpriv);
+
+impl Drop for GuardedXpriv {
+    fn drop(&mut self) {
+        // the scalar by the erasure of `secp256k1`, the chain code as zeros where it lies
+        self.0.private_key.non_secure_erase();
+        let chain: &mut [u8] = self.0.chain_code.as_mut();
+        chain.zeroize();
+    }
 }
 
-fn xpriv(raw: &[u8; 78]) -> Result<Xpriv, Error> {
-    Ok(Xpriv {
+impl core::ops::Deref for GuardedXpriv {
+    type Target = Xpriv;
+
+    fn deref(&self) -> &Xpriv {
+        &self.0
+    }
+}
+
+/// The private key of 78 raw bytes, held behind its guard.
+fn xpriv(raw: &[u8; 78]) -> Result<GuardedXpriv, Error> {
+    Ok(GuardedXpriv(Xpriv {
         network: bitcoin::NetworkKind::Main,
         depth: raw[4],
         parent_fingerprint: Fingerprint::from(four(&raw[5..9])),
         child_number: ChildNumber::from(u32::from_be_bytes(four(&raw[9..13]))),
         private_key: SecretKey::from_slice(&raw[46..78]).map_err(|_| Error::HDError)?,
         chain_code: ChainCode::from(thirtytwo(&raw[13..45])),
-    })
+    }))
 }
 
 fn xpub(raw: &[u8; 78]) -> Result<Xpub, Error> {
@@ -85,11 +102,12 @@ impl HdKey {
     /// Master key of a BIP-39 seed, with mainnet `xprv` version. The seed is the caller's
     /// to wipe: a device calls [`crate::mnemonic::root_key`], which wipes it.
     pub fn from_seed(seed: &[u8]) -> Result<HdKey, Error> {
-        let mut master =
-            Xpriv::new_master(bitcoin::NetworkKind::Main, seed).map_err(|_| Error::HDError)?;
-        let raw = master.encode();
-        wipe(&mut master);
-        Ok(HdKey { raw })
+        let master = GuardedXpriv(
+            Xpriv::new_master(bitcoin::NetworkKind::Main, seed).map_err(|_| Error::HDError)?,
+        );
+        Ok(HdKey {
+            raw: master.encode(),
+        })
     }
 
     /// Decodes base58 text. A wrong checksum is a `ValueError`. An unknown version, a key
@@ -101,19 +119,20 @@ impl HdKey {
         if bytes.len() < 78 {
             return Err(Error::HDError);
         }
-        let mut raw = [0u8; 78];
+        // the bytes are the key, so the copy here is wiped where it is, whatever the
+        // checks say of it
+        let mut raw = Zeroizing::new([0u8; 78]);
         raw.copy_from_slice(&bytes[..78]);
-        let key = HdKey { raw };
+        let key = HdKey { raw: *raw };
         if key.depth() == 0 && key.parent_fingerprint() != [0, 0, 0, 0] {
             return Err(Error::HDError);
         }
         if key.is_private() {
-            let mut check = xpriv(&raw)?;
-            wipe(&mut check);
+            xpriv(&raw)?;
         } else {
             xpub(&raw)?;
         }
-        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw));
+        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw[..]));
         let tag = encoded.as_bytes()[1..4].to_vec();
         if tag != if key.is_private() { b"prv" } else { b"pub" } {
             return Err(Error::HDError);
@@ -127,17 +146,19 @@ impl HdKey {
     /// An extended key from its 78 bytes, checked as [`Self::parse`] checks them: what a
     /// crate of ours builds a key with that no text carries yet (`crate::bip85`).
     pub fn from_raw(raw: [u8; 78]) -> Result<HdKey, Error> {
-        let key = HdKey { raw };
+        // the bytes are the key, so the copy here is wiped where it is, whatever the
+        // checks say of it
+        let raw = Zeroizing::new(raw);
+        let key = HdKey { raw: *raw };
         if key.depth() == 0 && key.parent_fingerprint() != [0, 0, 0, 0] {
             return Err(Error::HDError);
         }
         if key.is_private() {
-            let mut check = xpriv(&raw)?;
-            wipe(&mut check);
+            xpriv(&raw)?;
         } else {
             xpub(&raw)?;
         }
-        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw));
+        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw[..]));
         if encoded.as_bytes()[1..4] != *if key.is_private() { b"prv" } else { b"pub" } {
             return Err(Error::HDError);
         }
@@ -210,10 +231,8 @@ impl HdKey {
     /// The public key, with a context of the caller.
     pub fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<PublicKey, Error> {
         if self.is_private() {
-            let mut parent = xpriv(&self.raw)?;
-            let public = parent.private_key.public_key(secp);
-            wipe(&mut parent);
-            Ok(PublicKey::new(public))
+            let parent = xpriv(&self.raw)?;
+            Ok(PublicKey::new(parent.private_key.public_key(secp)))
         } else {
             Ok(PublicKey::new(xpub(&self.raw)?.public_key))
         }
@@ -270,13 +289,16 @@ impl HdKey {
         } else {
             ChildNumber::Normal { index }
         };
-        let mut parent = xpriv(&self.raw)?;
-        let derived = parent.derive_priv(secp, &[number]);
-        wipe(&mut parent);
-        let mut child = derived.map_err(|_| Error::HDError)?;
-        let raw = child.encode();
-        wipe(&mut child);
-        Ok(HdKey { raw }.with_version(self.version()))
+        let parent = xpriv(&self.raw)?;
+        let child = GuardedXpriv(
+            parent
+                .derive_priv(secp, &[number])
+                .map_err(|_| Error::HDError)?,
+        );
+        Ok(HdKey {
+            raw: child.encode(),
+        }
+        .with_version(self.version()))
     }
 
     /// The child of a public key, with a context that verifies. `HDError` for a private
@@ -298,11 +320,14 @@ impl HdKey {
 
     /// Derives a path, child by child.
     pub fn derive(&self, path: &[u32]) -> Result<HdKey, Error> {
-        let mut key = self.clone();
-        for &index in path {
-            key = key.child(index)?;
+        if path.is_empty() {
+            return Ok(self.clone());
         }
-        Ok(key)
+        if self.is_private() {
+            self.derive_private_with(path, &Secp256k1::signing_only())
+        } else {
+            self.derive_public_with(path, &Secp256k1::verification_only())
+        }
     }
 
     /// Derives a path, child by child, with a context of the caller.
@@ -311,11 +336,11 @@ impl HdKey {
         path: &[u32],
         secp: &Secp256k1<C>,
     ) -> Result<HdKey, Error> {
-        let mut key = self.clone();
-        for &index in path {
-            key = key.child_with(index, secp)?;
+        if self.is_private() {
+            self.derive_private_with(path, secp)
+        } else {
+            self.derive_public_with(path, secp)
         }
-        Ok(key)
     }
 
     /// Derives a path with a context that only signs: every key of the path is private.
@@ -364,7 +389,7 @@ impl HdKey {
     /// The public key with the same derivation, with a context of the caller.
     pub fn to_public_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<HdKey, Error> {
         let version = crate::slip132::pub_version_for_priv(self.version()).ok_or(Error::HDError)?;
-        let mut parent = xpriv(&self.raw)?;
+        let parent = xpriv(&self.raw)?;
         let public = Xpub {
             network: parent.network,
             depth: parent.depth,
@@ -373,7 +398,6 @@ impl HdKey {
             public_key: parent.private_key.public_key(secp),
             chain_code: parent.chain_code,
         };
-        wipe(&mut parent);
         Ok(HdKey {
             raw: public.encode(),
         }
@@ -429,13 +453,19 @@ impl Wif {
 /// WIF text.
 impl core::fmt::Display for Wif {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let mut bytes = Zeroizing::new(vec![self.prefix]);
+        // the whole of the text in one buffer that never grows: a buffer that grows lets
+        // go of the block that held the secret, as it was
+        let mut bytes = Zeroizing::new([0u8; 34]);
         let secret = Zeroizing::new(self.secret.secret_bytes());
-        bytes.extend_from_slice(&secret[..]);
-        if self.compressed {
-            bytes.push(0x01);
-        }
-        let text = Zeroizing::new(bitcoin::base58::encode_check(&bytes));
+        bytes[0] = self.prefix;
+        bytes[1..33].copy_from_slice(&secret[..]);
+        let of = if self.compressed {
+            bytes[33] = 0x01;
+            &bytes[..]
+        } else {
+            &bytes[..33]
+        };
+        let text = Zeroizing::new(bitcoin::base58::encode_check(of));
         f.write_str(&text)
     }
 }
@@ -536,5 +566,72 @@ mod tests {
                 .all(|&byte| byte == 0));
         }
         assert_eq!(copy.to_base58(None).expect("base58"), text);
+    }
+
+    /// A private key held for a calculation is wiped where it was when the calculation
+    /// lets it go: the scalar by the erasure of `secp256k1`, the chain code as zeros.
+    #[test]
+    fn a_key_held_for_a_calculation_is_wiped_when_it_is_let_go() {
+        let key = HdKey::from_seed(&[0x42; 64]).expect("key");
+        let held = xpriv(&key.raw).expect("the key as `bitcoin` holds it");
+        let scalar = held.private_key.secret_bytes();
+        let chain = held.chain_code;
+        let mut erased = held.private_key;
+        erased.non_secure_erase();
+        assert_ne!(
+            scalar,
+            erased.secret_bytes(),
+            "the scalar is not what an erased one is"
+        );
+        assert_ne!(
+            chain,
+            ChainCode::from([0u8; 32]),
+            "the chain code is not zeros"
+        );
+        assert_eq!(core::mem::size_of::<SecretKey>(), 32);
+
+        let mut slot = core::mem::MaybeUninit::new(held);
+        let at = slot.as_mut_ptr();
+        // SAFETY: the guard is at `at`, it is let go of once here, and its bytes are read
+        // before the slot is.
+        unsafe {
+            let scalar_at = core::ptr::addr_of!((*at).0.private_key) as *const u8;
+            let chain_at = core::ptr::addr_of!((*at).0.chain_code);
+            core::ptr::drop_in_place(at);
+            assert_eq!(
+                core::slice::from_raw_parts(scalar_at, 32),
+                &erased.secret_bytes()[..],
+                "the scalar is left where it was"
+            );
+            assert_eq!(
+                *chain_at,
+                ChainCode::from([0u8; 32]),
+                "the chain code is left where it was"
+            );
+        }
+    }
+
+    /// The text of a WIF key is the base58 of its bytes, with the flag of a compressed key
+    /// or without it, and parses back to the key.
+    #[test]
+    fn the_text_of_a_wif_is_its_bytes_compressed_or_not() {
+        let secret = SecretKey::from_slice(&[0x11; 32]).expect("a scalar");
+        for (compressed, prefix, long) in [(true, 0x80, 34), (false, 0xef, 33)] {
+            let wif = Wif {
+                secret,
+                compressed,
+                prefix,
+            };
+            let text = wif.to_string();
+            let bytes = Zeroizing::new(bitcoin::base58::decode_check(&text).expect("base58check"));
+            assert_eq!(bytes.len(), long, "compressed: {compressed}");
+            assert_eq!(bytes[0], prefix);
+            assert_eq!(&bytes[1..33], &[0x11; 32]);
+            assert_eq!(
+                *bytes.last().expect("bytes"),
+                if compressed { 0x01 } else { 0x11 }
+            );
+            assert_eq!(Wif::parse(&text).expect("the key again"), wif);
+        }
     }
 }

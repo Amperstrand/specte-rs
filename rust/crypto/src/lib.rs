@@ -37,7 +37,7 @@ use alloc::vec::Vec;
 
 use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
-use bitcoin::secp256k1::Secp256k1;
+use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
 use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, ANOTHER_TRANSACTION};
 use specte_wallet::descriptor::{self, Descriptor};
@@ -48,6 +48,11 @@ use zeroize::Zeroizing;
 
 /// The network a wallet is on, as the wallet crate names them.
 pub use specte_wallet::network::Network;
+
+/// The PSBT a request of the host carries, as the legacy reads the request before it looks
+/// at the PSBT: the forms it takes, and the lines it answers when it reads none. What
+/// [`Crypto::review`] reads first.
+pub use sign::psbt_bytes;
 
 /// The line of a refusal, as the legacy's USB host answers an exception of the device
 /// (`error: %s` with what the exception says).
@@ -111,18 +116,23 @@ pub struct Loaded {
 impl Loaded {
     /// The key of a mnemonic, with an empty passphrase as the legacy loads it.
     pub fn load(words: &str) -> Result<Self, String> {
-        Loaded::load_with(words, "")
+        Loaded::load_with(&Secp256k1::signing_only(), words, "")
     }
 
-    /// The key of a mnemonic and a passphrase: the passphrase salts the seed, so another
-    /// one is another key. The passphrase itself is not kept, only the words are.
-    pub fn load_with(words: &str, passphrase: &str) -> Result<Self, String> {
+    /// The key of a mnemonic and a passphrase, with a context of the caller: the
+    /// passphrase salts the seed, so another one is another key. The passphrase itself is
+    /// not kept, only the words are.
+    pub fn load_with<C: Signing>(
+        secp: &Secp256k1<C>,
+        words: &str,
+        passphrase: &str,
+    ) -> Result<Self, String> {
         let seed = Zeroizing::new(
             mnemonic::to_seed(words, passphrase).map_err(|_| refused("Invalid mnemonic"))?,
         );
         let root = HdKey::from_seed(&seed[..]).map_err(|_| refused("Invalid mnemonic"))?;
         let fingerprint = root
-            .my_fingerprint()
+            .my_fingerprint_with(secp)
             .map_err(|_| refused("Invalid mnemonic"))?;
         Ok(Loaded {
             root,
@@ -147,6 +157,15 @@ impl Loaded {
     /// a wallet's descriptor.
     pub fn derive(&self, derivation: &[u32]) -> Result<HdKey, specte_wallet::Error> {
         self.root.derive(derivation)
+    }
+
+    /// The key at a derivation path, with a context of the caller.
+    pub fn derive_with<C: Signing>(
+        &self,
+        secp: &Secp256k1<C>,
+        derivation: &[u32],
+    ) -> Result<HdKey, specte_wallet::Error> {
+        self.root.derive_private_with(derivation, secp)
     }
 
     /// The master blinding key of SLIP-77, a copy of its own: wiping it is the caller's
@@ -178,6 +197,9 @@ struct Wallet {
 pub struct RealCrypto {
     /// The network the device is on: the version of its keys and of its addresses.
     network: Network,
+    /// The secp256k1 context of the wallet, made once and shared by every derivation,
+    /// check, descriptor parse and signature of the session.
+    secp: Secp256k1<All>,
     /// The key, while one is loaded, in a block of its own. `unload` lets that block go,
     /// and the key wipes itself where it was before the block is let go of. A key in place
     /// would answer as well; it would not wipe as well: `None` assigned over it writes the
@@ -201,6 +223,7 @@ impl RealCrypto {
     pub fn new(network: Network) -> Self {
         RealCrypto {
             network,
+            secp: Secp256k1::new(),
             key: None,
             wallets: Vec::new(),
             pending: None,
@@ -250,8 +273,8 @@ impl RealCrypto {
 
     /// The key loaded, as [`Crypto::load_mnemonic`] loads it.
     pub fn load_words(&mut self, words: &str) -> Result<(), String> {
-        let key = Loaded::load(words)?;
-        let wallet = default_wallet(&key, self.network)?;
+        let key = Loaded::load_with(&self.secp, words, "")?;
+        let wallet = default_wallet(&self.secp, &key, self.network)?;
         self.wallets = vec![wallet];
         self.key = Some(Box::new(key));
         self.pending = None;
@@ -273,11 +296,11 @@ impl RealCrypto {
     /// Says whether the key is another one than it was.
     pub fn with_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
         let words = self.key()?.words();
-        let key = Loaded::load_with(&words, passphrase)?;
+        let key = Loaded::load_with(&self.secp, &words, passphrase)?;
         let before = self.key.as_deref().map(Loaded::fingerprint);
         let another = before != Some(key.fingerprint());
         if another {
-            self.wallets = vec![default_wallet(&key, self.network)?];
+            self.wallets = vec![default_wallet(&self.secp, &key, self.network)?];
         }
         self.key = Some(Box::new(key));
         // what was read for the signature was read against the key as it was
@@ -355,8 +378,8 @@ impl RealCrypto {
             path::parse(path).map_err(|_| refused(format!("Invalid path: \"{path}\"")))?;
         self.key()?
             .root
-            .derive(&derivation)
-            .and_then(|key| key.to_public())
+            .derive_private_with(&derivation, &self.secp)
+            .and_then(|key| key.to_public_with(&self.secp))
             .and_then(|key| key.with_version(version(network)).to_base58(None))
             // the derivation of a path that parses does not fail; if it does the legacy
             // answers with the line it has for an exception it does not know
@@ -385,9 +408,7 @@ impl RealCrypto {
         }
         let address = wallet
             .descriptor
-            // with the context of the signature, the one the firmware already instantiates
-            // the derivation for: a context of verification alone is a second copy of it
-            .address_with(&Secp256k1::new(), index, branch)
+            .address_with(&self.secp, index, branch)
             .and_then(|derived| derived.address(network))
             // in range, as `address_with` checks the same two: a derivation that fails
             // past them answers with the class the wallet crate gives it
@@ -423,12 +444,11 @@ impl RealCrypto {
                 .map_err(|_| refused("Unknown error"))?;
             (fingerprint, derivation)
         };
-        let secp = Secp256k1::signing_only();
         for wallet in &self.wallets {
             let placed = fingerprint.and_then(|fingerprint| {
                 wallet
                     .descriptor
-                    .check_derivation_with(&secp, fingerprint, &derivation)
+                    .check_derivation_with(&self.secp, fingerprint, &derivation)
             });
             if let Some((index, branch)) = placed {
                 let shown = self.address_screen(wallet, index, branch, network)?;
@@ -478,8 +498,8 @@ impl RealCrypto {
                 let public = self
                     .key()?
                     .root
-                    .derive(&derivation)
-                    .and_then(|key| key.public_key())
+                    .derive_private_with(&derivation, &self.secp)
+                    .and_then(|key| key.public_key_with(&self.secp))
                     .map_err(|_| refused("Unknown error"))?;
                 match script_type {
                     "wpkh" => p2wpkh(&public),
@@ -563,7 +583,7 @@ impl RealCrypto {
     /// `check_network` read it: it parses, it is not one the device already has, and its
     /// keys are on the network of the device.
     fn checked(&self, descriptor: &str) -> Result<Descriptor, String> {
-        let descriptor = Descriptor::parse_wallet(descriptor)
+        let descriptor = Descriptor::parse_wallet_with(&self.secp, descriptor)
             // the legacy adds the text of embit's error; the wallet crate has only the class
             .map_err(|_| refused("Can't parse descriptor"))?;
         if self
@@ -603,22 +623,18 @@ impl RealCrypto {
             };
             let mine = match origin {
                 Some(Ok(origin)) if origin.fingerprint == key.fingerprint => {
-                    &key.root.derive(&origin.derivation)
+                    key.root.derive_private_with(&origin.derivation, &self.secp)
                 }
                 Some(_) => continue,
-                None => &Ok(key.root.clone()),
-            };
-            let Ok(mine) = mine.as_ref().map(HdKey::to_public) else {
-                continue;
+                None => Ok(key.root.clone()),
             };
             let Ok(mine) = mine
-                .as_ref()
-                .map(|mine| mine.with_version(theirs.version()))
-                .map(|k| k.to_base58(None))
+                .and_then(|mine| mine.to_public_with(&self.secp))
+                .and_then(|mine| mine.with_version(theirs.version()).to_base58(None))
             else {
                 continue;
             };
-            if mine.as_deref() == Ok(extended) {
+            if mine == extended {
                 return Ok(true);
             }
         }
@@ -645,7 +661,7 @@ fn shown_network(network: Network) -> String {
 
 /// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
 /// `m/84h/<coin>/0h`, with the account key in the version of the network.
-fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
+fn default_wallet(secp: &Secp256k1<All>, key: &Loaded, network: Network) -> Result<Wallet, String> {
     let derivation = [
         84 + HARDENED,
         network.bip32_coin_type() + HARDENED,
@@ -653,8 +669,8 @@ fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
     ];
     let xpub = key
         .root
-        .derive(&derivation)
-        .and_then(|key| key.to_public())
+        .derive_private_with(&derivation, secp)
+        .and_then(|key| key.to_public_with(secp))
         .and_then(|key| {
             key.with_version(
                 network
@@ -670,7 +686,8 @@ fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
         xpub
     );
     // the descriptor of the default wallet parses: its text is made here
-    let descriptor = Descriptor::parse_wallet(&text).map_err(|_| refused("Unknown error"))?;
+    let descriptor =
+        Descriptor::parse_wallet_with(secp, &text).map_err(|_| refused("Unknown error"))?;
     Ok(Wallet {
         name: String::from("Default"),
         descriptor,
@@ -687,7 +704,7 @@ impl Crypto for RealCrypto {
     }
 
     fn sign_message(&self, request: &str, _network: &str) -> Result<String, String> {
-        message::sign_message(self.key()?, request)
+        message::sign_message(&self.secp, self.key()?, request)
     }
 
     fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
@@ -760,6 +777,9 @@ impl Crypto for RealCrypto {
     }
 
     fn rename_wallet(&mut self, from: &str, to: &str) {
+        if self.locked {
+            return;
+        }
         let to = to.trim();
         if to.is_empty() {
             return;
@@ -771,6 +791,9 @@ impl Crypto for RealCrypto {
     }
 
     fn remove_wallet(&mut self, name: &str) {
+        if self.locked {
+            return;
+        }
         let before = self.wallets.len();
         self.wallets.retain(|wallet| wallet.name != name);
         if self.wallets.len() != before {
@@ -840,10 +863,17 @@ impl Crypto for RealCrypto {
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
+        self.unlocked()?;
         // a transaction read before is not the one read now
         self.pending = None;
         let key = self.key()?;
-        let (mut review, pending) = sign::review(&self.wallets, key, self.network_of(network), psbt)?;
+        let (mut review, pending) = sign::review(
+            &self.secp,
+            &self.wallets,
+            key,
+            self.network_of(network),
+            psbt,
+        )?;
         // the confirmation of the user names the transaction by this
         review.digest = pending.digest();
         self.pending = Some(pending);
@@ -851,6 +881,7 @@ impl Crypto for RealCrypto {
     }
 
     fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+        self.unlocked()?;
         let Some(pending) = self.pending.as_ref() else {
             return Err(refused("Nothing to sign"));
         };
@@ -860,7 +891,7 @@ impl Crypto for RealCrypto {
             return Err(refused(ANOTHER_TRANSACTION));
         }
         let pending = self.pending.take().expect("read above");
-        sign::sign(self.key()?, pending, sighash)
+        sign::sign(&self.secp, self.key()?, pending, sighash)
     }
 
     fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
@@ -877,10 +908,11 @@ impl Crypto for RealCrypto {
         // BIP has no form for, an index from 2^31 on): the screens of the model keep those
         // out, so anything left is an exception the legacy does not name
         let shown = match what {
-            Bip85::Mnemonic(words) => bip85::derive_mnemonic(root, words, index),
-            Bip85::Wif => bip85::derive_wif(root, index),
-            Bip85::Xprv => bip85::derive_xprv(root, index),
-            Bip85::Hex(bytes) => bip85::derive_hex(root, bytes, index).map(|bytes| bip85::hex_text(&bytes)),
+            Bip85::Mnemonic(words) => bip85::derive_mnemonic_with(&self.secp, root, words, index),
+            Bip85::Wif => bip85::derive_wif_with(&self.secp, root, index),
+            Bip85::Xprv => bip85::derive_xprv_with(&self.secp, root, index),
+            Bip85::Hex(bytes) => bip85::derive_hex_with(&self.secp, root, bytes, index)
+                .map(|bytes| bip85::hex_text(&bytes)),
         };
         shown.map(Some).map_err(|_| refused("Unknown error"))
     }
@@ -899,8 +931,14 @@ impl Crypto for RealCrypto {
         self.unlocked()?;
         let key = self.key()?;
         let network = self.network_of(network);
-        let shown = specte_wallet::xpub::export(&key.root, derivation, network, key.fingerprint)
-            .map_err(|_| refused("Unknown error"))?;
+        let shown = specte_wallet::xpub::export_with(
+            &self.secp,
+            &key.root,
+            derivation,
+            network,
+            key.fingerprint,
+        )
+        .map_err(|_| refused("Unknown error"))?;
         Ok(Some(ShownXpub {
             canonical: shown.canonical,
             slip132: shown.slip132.unwrap_or_default(),
@@ -914,6 +952,7 @@ impl Crypto for RealCrypto {
     /// and the four derivations of BIP-85 as the firmware makes them (`crate` `specte-wallet`,
     /// `bip85`). The JSON is that of `json.dump`: `, ` and `: `, and no newline at the end.
     fn saved(&self, what: Saved, _network: &str) -> Result<String, String> {
+        self.unlocked()?;
         // every string of the files goes as `json.dump` writes it
         let quote = specte_model::json_string;
         match what {
@@ -951,25 +990,53 @@ impl Crypto for RealCrypto {
             Saved::AccountKeys { format, account } => {
                 let key = self.key()?;
                 let made = if format == "specter-diy" {
-                    xpub::account_file_text(&key.root, self.network, account, key.fingerprint())
+                    xpub::account_file_text_with(
+                        &self.secp,
+                        &key.root,
+                        self.network,
+                        account,
+                        key.fingerprint(),
+                    )
                 } else {
-                    xpub::coldcard_file(&key.root, self.network, account, key.fingerprint())
+                    xpub::coldcard_file_with(
+                        &self.secp,
+                        &key.root,
+                        self.network,
+                        account,
+                        key.fingerprint(),
+                    )
                 };
                 made.map_err(|_| refused("Unknown error"))
             }
             Saved::Bip85Mnemonic { words, index } => {
-                bip85::derive_mnemonic(&self.key()?.root, words, index).map_err(|_| refused("Unknown error"))
+                bip85::derive_mnemonic_with(&self.secp, &self.key()?.root, words, index)
+                    .map_err(|_| refused("Unknown error"))
             }
-            Saved::Bip85Wif { index } => bip85::derive_wif(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
-            Saved::Bip85Xprv { index } => bip85::derive_xprv(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
+            Saved::Bip85Wif { index } => {
+                bip85::derive_wif_with(&self.secp, &self.key()?.root, index)
+                    .map_err(|_| refused("Unknown error"))
+            }
+            Saved::Bip85Xprv { index } => {
+                bip85::derive_xprv_with(&self.secp, &self.key()?.root, index)
+                    .map_err(|_| refused("Unknown error"))
+            }
             Saved::Bip85Entropy { bytes, index } => {
-                bip85::derive_hex(&self.key()?.root, bytes, index).map(|raw| bip85::hex_text(&raw)).map_err(|_| refused("Unknown error"))
+                bip85::derive_hex_with(&self.secp, &self.key()?.root, bytes, index)
+                    .map(|raw| bip85::hex_text(&raw))
+                    .map_err(|_| refused("Unknown error"))
             }
             // the text of the screen of the legacy: the origin, then the key in the version
             // of its account type where SLIP-132 has one (`XPubScreen.__init__`)
             Saved::SingleKey { derivation } => {
                 let key = self.key()?;
-                let shown = xpub::export(&key.root, derivation, self.network, key.fingerprint()).map_err(|_| refused("Unknown error"))?;
+                let shown = xpub::export_with(
+                    &self.secp,
+                    &key.root,
+                    derivation,
+                    self.network,
+                    key.fingerprint(),
+                )
+                .map_err(|_| refused("Unknown error"))?;
                 Ok(format!("{}{}", shown.prefix, shown.slip132.as_deref().unwrap_or(&shown.canonical)))
             }
         }
@@ -1298,6 +1365,18 @@ mod tests {
             said(crypto.review("", "").map(|review| review.inputs)),
             err("error: Device is locked")
         );
+        assert_eq!(
+            said(crypto.sign(Sighash::Provided, [0; 32])),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(crypto.saved(Saved::WalletDescriptor { wallet: "Default" }, "regtest")),
+            err("error: Device is locked")
+        );
+        crypto.rename_wallet("Default", "Renamed");
+        assert_eq!(crypto.wallets(), ["Default"]);
+        crypto.remove_wallet("Default");
+        assert_eq!(crypto.wallets(), ["Default"]);
         crypto.unlock();
         assert!(!crypto.is_locked());
         assert_eq!(said(crypto.answer("fingerprint", "", "")), fingerprint);
@@ -1311,6 +1390,38 @@ mod tests {
         crypto.lock();
         crypto.load_words(WORDS).expect("loaded");
         assert!(!crypto.is_locked());
+    }
+
+    /// While the device is locked no wallet is renamed or removed and nothing is read or
+    /// signed, a review read before included: the lock answers, and the review is kept.
+    #[test]
+    fn locked_rename_remove_and_sign_fail_closed() {
+        const EXAMPLE_PSBT: &str = "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA";
+        let mut crypto = loaded(Network::Regtest);
+        crypto
+            .add_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)"))
+            .expect("added");
+        let review = crypto.review(EXAMPLE_PSBT, "regtest").expect("reviewed");
+        let digest = review.digest;
+
+        // the lock between a review and its confirmation, by the flag alone: `lock` itself
+        // lets the review go first
+        crypto.locked = true;
+        crypto.rename_wallet("Default", "Hijacked");
+        crypto.remove_wallet("Legacy");
+        assert_eq!(crypto.wallets(), ["Default", "Legacy"]);
+        assert_eq!(
+            crypto.review(EXAMPLE_PSBT, "regtest").err(),
+            Some(refused("Device is locked"))
+        );
+        assert_eq!(crypto.held(), Some(digest));
+        for confirmed in [[0xff; 32], digest] {
+            assert_eq!(
+                crypto.sign(Sighash::Provided, confirmed),
+                Err(refused("Device is locked"))
+            );
+            assert_eq!(crypto.held(), Some(digest));
+        }
     }
 
     /// A new key has the count BIP-39 knows, and needs a source that gives; entropy of

@@ -1,0 +1,2747 @@
+{
+  "tool": "story_report.py",
+  "title": "identity, recover, slide on loopback",
+  "source": "loopback-slide",
+  "executor": "loopback",
+  "status": "PASS",
+  "ran": {
+    "executor": "loopback device crate",
+    "began": "2026-12-12T11:10:20Z",
+    "identity.board": "loopback",
+    "identity.crypto": "specte-wallet",
+    "identity.entropy": "host-urandom",
+    "identity.renderer": "embedded-graphics",
+    "identity.spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "identity.storage": "absent",
+    "identity.version": "0.1.0",
+    "identity.wallet": "yes"
+  },
+  "notes": [
+    "Steps are cut from console.log: each `>` line begins a step and collects all `<` answers until the next `>` line.",
+    "Journeys are cut from console.log by witnesses quoted in journey.json; 7 steps fall between journeys because console.log has no `! journey <name>` boundary markers.",
+    "Some frames had no screen record beside them in journey.json and were placed by rule because journey.py does not log `! picture <name>` lines in console.log.",
+    "story.mp4 is a slideshow of 11 captured frames (31.23 s, 480x856); not a real-time capture."
+  ],
+  "video": {
+    "file": "story.mp4",
+    "slides": 11,
+    "duration_seconds": 31.23,
+    "width": 480,
+    "height": 856,
+    "bytes": 277607,
+    "sha256": "9531eb2c241625cc87afff14f96f9d87708cb98be5866316750f47280167ad7e",
+    "timing": "recorded step share clamped to 0.4..4.0 s, else 1.5 s per frame"
+  },
+  "statistics": {
+    "steps_total": 27,
+    "steps_pass": 27,
+    "steps_fail": 0,
+    "steps_skip": 0,
+    "steps_no_verdict": 0,
+    "chapters_total": 5,
+    "chapters_pass": 5,
+    "chapters_fail": 0,
+    "chapters_skip": 0,
+    "chapters_no_verdict": 0,
+    "journeys_total": 3,
+    "journeys_pass": 3,
+    "journeys_fail": 0,
+    "journeys_skip": 0,
+    "run_steps_total": 0,
+    "run_steps_pass": 0,
+    "run_steps_fail": 0,
+    "run_steps_skip": 0,
+    "checks_total": 42,
+    "checks_pass": 42,
+    "checks_fail": 0,
+    "device_frames": 11,
+    "host_screens": 0,
+    "duration_seconds": 43.942
+  },
+  "chapters": [
+    {
+      "name": "identity",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `identity`: PASS (6/6 checks passed)",
+      "seconds": 0.0,
+      "checks": [
+        {
+          "name": "board",
+          "pass": true
+        },
+        {
+          "name": "wallet",
+          "pass": true
+        },
+        {
+          "name": "crypto",
+          "pass": true
+        },
+        {
+          "name": "entropy",
+          "pass": true
+        },
+        {
+          "name": "renderer",
+          "pass": true
+        },
+        {
+          "name": "has_the_real_wallet",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "chapter": "identity",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.0,
+          "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+          "action": "query device identity (!identity)",
+          "sent": "!identity",
+          "log": [
+            "specte-device loopback: a device that is all console; console up",
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+            "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"absent\",\"version\":\"0.1.0\",\"wallet\":true}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 1,
+            "template": "pin",
+            "title": "Choose your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "between identity and recover",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 2,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":false,\"seq\":1,\"template\":\"pin\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 3,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 4,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 5,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 6,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 7,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "recover",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `recover`: PASS (6/6 checks passed)",
+      "seconds": 0.777,
+      "checks": [
+        {
+          "name": "fingerprint_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_derived_here",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "core_finalized",
+          "pass": true
+        },
+        {
+          "name": "core_mempool",
+          "pass": true
+        },
+        {
+          "name": "core_mined",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 8,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.155,
+          "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+          "action": "host request: fingerprint",
+          "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 9,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.155,
+          "seconds": 0.155,
+          "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+          "action": "host request: xpub (11 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 10,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.311,
+          "seconds": 0.155,
+          "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+          "action": "host request: sign (448 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 7,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "01-confirmation.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 11,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.466,
+          "seconds": 0.155,
+          "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgYJpTP/Uh+4TMku4wHAuawjGplSZVacP/+5IMAJKa74YCIFMb8wllfJKGAwx3OkamFYWYQpgLiv7kkaJfpmJfkhJrASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\",\"seq\":8}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 8,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 12,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.622,
+          "seconds": 0.155,
+          "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":113,\"total_us\":114,\"worst_us\":113},\"cancel\":{\"calls\":1,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"is_locked\":{\"calls\":3,\"last_us\":0,\"total_us\":1,\"worst_us\":1},\"load_mnemonic\":{\"calls\":1,\"last_us\":1571,\"total_us\":1571,\"worst_us\":1571},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":2,\"worst_us\":1},\"review\":{\"calls\":1,\"last_us\":21344,\"total_us\":21344,\"worst_us\":21344},\"sign\":{\"calls\":1,\"last_us\":16203,\"total_us\":16203,\"worst_us\":16203}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":false,\"seq\":8,\"template\":\"menu\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "slide",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `slide`: PASS (30/30 checks passed)",
+      "seconds": 43.165,
+      "checks": [
+        {
+          "name": "no_page_on_the_menu_is_refused",
+          "pass": true
+        },
+        {
+          "name": "the_menu_is_still_shown",
+          "pass": true
+        },
+        {
+          "name": "the_first_screen_holds_22_rows",
+          "pass": true
+        },
+        {
+          "name": "the_first_screen_holds_no_fee_line",
+          "pass": true
+        },
+        {
+          "name": "slide_01_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_00_and_01_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_02_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_01_and_02_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_03_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_02_and_03_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_04_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_03_and_04_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_05_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_04_and_05_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_06_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_05_and_06_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_07_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_06_and_07_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "slide_08_moves_whole_rows",
+          "pass": true
+        },
+        {
+          "name": "screens_07_and_08_agree_on_their_overlap",
+          "pass": true
+        },
+        {
+          "name": "more_than_two_screens",
+          "pass": true
+        },
+        {
+          "name": "the_last_screen_holds_the_fee_line",
+          "pass": true
+        },
+        {
+          "name": "every_payment_is_read",
+          "pass": true
+        },
+        {
+          "name": "the_payments_are_read_in_their_order",
+          "pass": true
+        },
+        {
+          "name": "at_an_end_the_slide_is_refused",
+          "pass": true
+        },
+        {
+          "name": "a_slide_without_rows_is_refused",
+          "pass": true
+        },
+        {
+          "name": "the_way_back_moves_its_rows",
+          "pass": true
+        },
+        {
+          "name": "the_way_back_reads_what_was_read",
+          "pass": true
+        },
+        {
+          "name": "a_slide_asks_the_host_for_nothing",
+          "pass": true
+        },
+        {
+          "name": "nothing_was_confirmed",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 13,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 0.777,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 3 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 3}",
+          "log": [
+            "{\"cmd\":\"slide\",\"error\":\"no page on this screen\",\"event\":\"ack\",\"ok\":false,\"seq\":8}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": [
+            "expected refusal tested by journey: no page on this screen"
+          ]
+        },
+        {
+          "n": 14,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 3.86,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 9,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 15,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 6.943,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "host request: sign (1432 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAP06AwIAAAABFVC71V9e0GGTU+s6r4ULo3DFaLNFD9ioGTa9e+J7eA4AAAAAAP3///8ZIaEHAAAAAAAWABQN9YDjPUhC90tkeK464GwoA8CM3yKhBwAAAAAAFgAUFewXyYOd+puI/GflUAz6hrKqrzcjoQcAAAAAABYAFHLdKQOjqxsxkPFScKY+zn1CB4pqJKEHAAAAAAAWABTej7B3B4LM6bTz14C2083nR/5OBiWhBwAAAAAAFgAUZdoMMQtuOVxs2t+y0B0MJnwB2gkmoQcAAAAAABYAFAExZxOTx8l5hckef1q39Z4NBP0yJ6EHAAAAAAAWABS5c3f/MfBZnv2hP3R4CcwOWzDlYiihBwAAAAAAFgAUUf3b5Vl+S/vAIG1QQp3H8D0ZAj0poQcAAAAAABYAFD1dpvWLHXSuQZoG1IkOOgih0BYGKqEHAAAAAAAWABQu5GdRqImZzmXpizbTBgaTEk/iQyuhBwAAAAAAFgAUIvoKaJuMem0B1ETtECGrEoAPfCgsoQcAAAAAABYAFDwzCgNfaMiArG50zDjHjNI0Rw/RLaEHAAAAAAAWABT+pNNHfEi6fguaWUxIZYuLOM6uwC6hBwAAAAAAFgAU7+rkXMTudmp3rxt0HTpDnje74r8voQcAAAAAABYAFAfy+IJeXo/bKLhNExCCuUACRGwdMKEHAAAAAAAWABQxHtyguGKy/Xylmk0bVIPC/F4HqTGhBwAAAAAAFgAUcKgfbeiCiphIl3/lTmhxD7kecYYyoQcAAAAAABYAFCpE3FQ8PXeL7kh04Plg9K8sMiMNM6EHAAAAAAAWABQvjMdsX1TKUI8fAp2VryJsvt6NKjShBwAAAAAAFgAU5POY4lHYO6z4k5XINOVdhQ0FnxI1oQcAAAAAABYAFLoSS+uBwLJ0JukIzdKGQZo6jj04/tBDAgAAAAAWABQVEY4AUelOchM12tCO5aUW9i/VbzahBwAAAAAAFgAUWqC8Nv7HDWkamArFg5+L3A7T4MQ3oQcAAAAAABYAFCP98F4CwZ3XySvqdlW+F6vSIzvfOKEHAAAAAAAWABR+lmT0fU/GAeJkx1yqzA9m0pdKBwAAAAAAAQBxAgAAAAGYnvNWshe5gV5uMPccWl43d1pMeVYf7DttjQwYpDS6QAAAAAAA/f///wKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyh5g8QJAEAAAAWABS+L+zcIIDagBDy6D9geFgYegHdfD8AAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":10,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 10,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "02-slide-00.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "02-slide-00.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 16,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 10.027,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":11,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":11}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 11,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "03-slide-01.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "03-slide-01.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 17,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 13.11,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":12,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":12}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 12,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "04-slide-02.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "04-slide-02.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 18,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 16.193,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":13,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":13}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 13,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "05-slide-03.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "05-slide-03.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 19,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 19.276,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":14,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":14}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 14,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "06-slide-04.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "06-slide-04.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 20,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 22.359,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":15,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":15}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 15,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "07-slide-05.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "07-slide-05.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 21,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 25.443,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":16,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":16}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 16,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "08-slide-06.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "08-slide-06.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 22,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 28.526,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":17,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":17}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 17,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "09-slide-07.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "09-slide-07.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 23,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 31.609,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":18,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":2,\"ok\":true,\"seq\":18}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 18,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "10-slide-08.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "10-slide-08.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 24,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 34.692,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 11 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+          "log": [
+            "{\"cmd\":\"slide\",\"error\":\"the page is at that end\",\"event\":\"ack\",\"ok\":false,\"seq\":18}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": [
+            "expected refusal tested by journey: the page is at that end"
+          ]
+        },
+        {
+          "n": 25,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 37.776,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide 0 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": 0}",
+          "log": [
+            "{\"cmd\":\"slide\",\"error\":\"a slide wants rows: above zero, or below\",\"event\":\"ack\",\"ok\":false,\"seq\":18}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": [
+            "expected refusal tested by journey: a slide wants rows: above zero, or below"
+          ]
+        },
+        {
+          "n": 26,
+          "chapter": "slide",
+          "device": "the device",
+          "offset": 40.859,
+          "seconds": 3.083,
+          "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+          "action": "slide -13 rows",
+          "sent": "{\"cmd\": \"slide\", \"rows\": -13}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":19,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":-13,\"ok\":true,\"seq\":19}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 19,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "11-slide-back.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+          "frames": [
+            {
+              "file": "11-slide-back.png",
+              "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "after slide",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 27,
+          "chapter": "after slide",
+          "device": "the device",
+          "offset": 43.942,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Cancel",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":20,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"event\":\"host\",\"result\":\"error: User cancelled\",\"seq\":20}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 20,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": [
+            "host error answer: error: User cancelled"
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "chapter": "identity",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.0,
+      "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+      "action": "query device identity (!identity)",
+      "sent": "!identity",
+      "log": [
+        "specte-device loopback: a device that is all console; console up",
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+        "{\"board\":\"loopback\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"absent\",\"version\":\"0.1.0\",\"wallet\":true}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 1,
+        "template": "pin",
+        "title": "Choose your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 2,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":false,\"seq\":1,\"template\":\"pin\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 3,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 4,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 5,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 6,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 7,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 8,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.155,
+      "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+      "action": "host request: fingerprint",
+      "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 9,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.155,
+      "seconds": 0.155,
+      "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+      "action": "host request: xpub (11 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 10,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.311,
+      "seconds": 0.155,
+      "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+      "action": "host request: sign (448 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "01-confirmation.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 11,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.466,
+      "seconds": 0.155,
+      "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgYJpTP/Uh+4TMku4wHAuawjGplSZVacP/+5IMAJKa74YCIFMb8wllfJKGAwx3OkamFYWYQpgLiv7kkaJfpmJfkhJrASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\",\"seq\":8}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 8,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 12,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.622,
+      "seconds": 0.155,
+      "timing": "journey.json recorded 0.777 s for recover, shared evenly across 5 steps (0.155 s each)",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":113,\"total_us\":114,\"worst_us\":113},\"cancel\":{\"calls\":1,\"last_us\":0,\"total_us\":0,\"worst_us\":0},\"is_locked\":{\"calls\":3,\"last_us\":0,\"total_us\":1,\"worst_us\":1},\"load_mnemonic\":{\"calls\":1,\"last_us\":1571,\"total_us\":1571,\"worst_us\":1571},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":2,\"worst_us\":1},\"review\":{\"calls\":1,\"last_us\":21344,\"total_us\":21344,\"worst_us\":21344},\"sign\":{\"calls\":1,\"last_us\":16203,\"total_us\":16203,\"worst_us\":16203}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":false,\"seq\":8,\"template\":\"menu\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 13,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 0.777,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 3 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 3}",
+      "log": [
+        "{\"cmd\":\"slide\",\"error\":\"no page on this screen\",\"event\":\"ack\",\"ok\":false,\"seq\":8}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": [
+        "expected refusal tested by journey: no page on this screen"
+      ]
+    },
+    {
+      "n": 14,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 3.86,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":9,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 9,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 15,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 6.943,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "host request: sign (1432 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAP06AwIAAAABFVC71V9e0GGTU+s6r4ULo3DFaLNFD9ioGTa9e+J7eA4AAAAAAP3///8ZIaEHAAAAAAAWABQN9YDjPUhC90tkeK464GwoA8CM3yKhBwAAAAAAFgAUFewXyYOd+puI/GflUAz6hrKqrzcjoQcAAAAAABYAFHLdKQOjqxsxkPFScKY+zn1CB4pqJKEHAAAAAAAWABTej7B3B4LM6bTz14C2083nR/5OBiWhBwAAAAAAFgAUZdoMMQtuOVxs2t+y0B0MJnwB2gkmoQcAAAAAABYAFAExZxOTx8l5hckef1q39Z4NBP0yJ6EHAAAAAAAWABS5c3f/MfBZnv2hP3R4CcwOWzDlYiihBwAAAAAAFgAUUf3b5Vl+S/vAIG1QQp3H8D0ZAj0poQcAAAAAABYAFD1dpvWLHXSuQZoG1IkOOgih0BYGKqEHAAAAAAAWABQu5GdRqImZzmXpizbTBgaTEk/iQyuhBwAAAAAAFgAUIvoKaJuMem0B1ETtECGrEoAPfCgsoQcAAAAAABYAFDwzCgNfaMiArG50zDjHjNI0Rw/RLaEHAAAAAAAWABT+pNNHfEi6fguaWUxIZYuLOM6uwC6hBwAAAAAAFgAU7+rkXMTudmp3rxt0HTpDnje74r8voQcAAAAAABYAFAfy+IJeXo/bKLhNExCCuUACRGwdMKEHAAAAAAAWABQxHtyguGKy/Xylmk0bVIPC/F4HqTGhBwAAAAAAFgAUcKgfbeiCiphIl3/lTmhxD7kecYYyoQcAAAAAABYAFCpE3FQ8PXeL7kh04Plg9K8sMiMNM6EHAAAAAAAWABQvjMdsX1TKUI8fAp2VryJsvt6NKjShBwAAAAAAFgAU5POY4lHYO6z4k5XINOVdhQ0FnxI1oQcAAAAAABYAFLoSS+uBwLJ0JukIzdKGQZo6jj04/tBDAgAAAAAWABQVEY4AUelOchM12tCO5aUW9i/VbzahBwAAAAAAFgAUWqC8Nv7HDWkamArFg5+L3A7T4MQ3oQcAAAAAABYAFCP98F4CwZ3XySvqdlW+F6vSIzvfOKEHAAAAAAAWABR+lmT0fU/GAeJkx1yqzA9m0pdKBwAAAAAAAQBxAgAAAAGYnvNWshe5gV5uMPccWl43d1pMeVYf7DttjQwYpDS6QAAAAAAA/f///wKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyh5g8QJAEAAAAWABS+L+zcIIDagBDy6D9geFgYegHdfD8AAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":10,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 10,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "02-slide-00.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "02-slide-00.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 16,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 10.027,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":11,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":11}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 11,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "03-slide-01.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "03-slide-01.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 17,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 13.11,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":12,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":12}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 12,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "04-slide-02.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "04-slide-02.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 18,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 16.193,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":13,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":13}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 13,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "05-slide-03.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "05-slide-03.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 19,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 19.276,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":14,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":14}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 14,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "06-slide-04.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "06-slide-04.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 20,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 22.359,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":15,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":15}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 15,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "07-slide-05.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "07-slide-05.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 21,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 25.443,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":16,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":16}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 16,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "08-slide-06.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "08-slide-06.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 22,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 28.526,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":17,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":11,\"ok\":true,\"seq\":17}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 17,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "09-slide-07.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "09-slide-07.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 23,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 31.609,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":18,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":2,\"ok\":true,\"seq\":18}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 18,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "10-slide-08.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "10-slide-08.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 24,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 34.692,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 11 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 11}",
+      "log": [
+        "{\"cmd\":\"slide\",\"error\":\"the page is at that end\",\"event\":\"ack\",\"ok\":false,\"seq\":18}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": [
+        "expected refusal tested by journey: the page is at that end"
+      ]
+    },
+    {
+      "n": 25,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 37.776,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide 0 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": 0}",
+      "log": [
+        "{\"cmd\":\"slide\",\"error\":\"a slide wants rows: above zero, or below\",\"event\":\"ack\",\"ok\":false,\"seq\":18}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": [
+        "expected refusal tested by journey: a slide wants rows: above zero, or below"
+      ]
+    },
+    {
+      "n": 26,
+      "chapter": "slide",
+      "device": "the device",
+      "offset": 40.859,
+      "seconds": 3.083,
+      "timing": "journey.json recorded 43.165 s for slide, shared evenly across 14 steps (3.083 s each)",
+      "action": "slide -13 rows",
+      "sent": "{\"cmd\": \"slide\", \"rows\": -13}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":19,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"slide\",\"error\":null,\"event\":\"ack\",\"moved\":-13,\"ok\":true,\"seq\":19}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 19,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "11-slide-back.png",
+      "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)",
+      "frames": [
+        {
+          "file": "11-slide-back.png",
+          "placed": "placed by a rule of the report: paired in order with the display-changing steps of the journey (the log has no line for a frame)"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 27,
+      "chapter": "after slide",
+      "device": "the device",
+      "offset": 43.942,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Cancel",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Cancel\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":20,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"event\":\"host\",\"result\":\"error: User cancelled\",\"seq\":20}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 20,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": [
+        "host error answer: error: User cancelled"
+      ]
+    }
+  ]
+}

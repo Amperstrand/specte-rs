@@ -30,7 +30,7 @@ step_of() { awk -v t="  step \"$1" 'index($0, t) == 1 {p = 1} p && (/^  step "/ 
 prologue=$(awk '/^(step \"|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
 [[ -n $prologue && -n $(step_of "Robot: target=spec") ]] || { echo "test_gate_robot_step: the functions or the Robot steps are not in $gate"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/work/.venv/bin" "$tmp/work/tools" "$tmp/work/build" "$tmp/work/rust"
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$tmp/work/tools/netns-exec"   # without the namespace

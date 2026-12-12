@@ -1675,7 +1675,7 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     let (mut model, log) = model_at("wallet.confirm", wallet(&log, Ok(true), one_input(), true));
     model
         .vars
-        .insert("new wallet name".into(), Var::Str("Mine".into()));
+        .insert("new_wallet_name".into(), Var::Str("Mine".into()));
     model.act(&Action::Click("Confirm".into())).expect("added");
     // not a request of the host: there is no request to close
     assert_eq!(
@@ -1690,7 +1690,7 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     assert!(model.host_begin("xpub m/44h/1h/0h").is_none());
     model
         .vars
-        .insert("new wallet name".into(), Var::Str("Mine".into()));
+        .insert("new_wallet_name".into(), Var::Str("Mine".into()));
     model.act(&Action::Click("Confirm".into())).expect("added");
     let calls = log.so_far();
     assert_eq!(

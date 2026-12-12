@@ -25,7 +25,9 @@
 //!   keeps its bytes over a reset of the chip.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
-//! lines, so a console log reads the same whether the harness or a finger acted.
+//! lines, so a console log reads the same whether the harness or a finger acted. A slide on
+//! the page that is up is made for a tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]):
+//! a finger that is not on the panel, through the same pointer and slide.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -34,7 +36,7 @@ use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 
 use crate::frame::{self, Frame};
-use crate::pointer::{Pointer, PointerEvent, Sample, Slide};
+use crate::pointer::{drag, Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
@@ -164,31 +166,58 @@ impl Session {
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
         let event = pointer.sample(reading)?;
-        let per_row = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
-        let rows = slide.event(event, per_row);
-        if rows != 0 {
-            if !self.scroll(rows) {
-                slide.stopped();
-            }
-        } else if self.page_is_at_an_end(slide.way()) {
-            // a push past an end that is less than a row moves nothing: it is forgotten too,
-            // so that the way back starts at once and not a way and a half later
-            slide.stopped();
-        }
+        // read before the model acts: nothing may be borrowed from the screen while it does
+        let page = self.screen.pages.first().map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
+        slide.follow(event, page, |rows| self.scroll(rows));
         if event.tap {
             self.tap(i64::from(event.x), i64::from(event.y), out);
         }
         Some(event)
     }
 
-    /// Whether the page that is up is at the end the finger pushes towards (`way` above
-    /// zero: up, towards its last row; below zero: down, towards its first). A page that
-    /// has no row outside the screen is at both.
-    fn page_is_at_an_end(&self, way: i64) -> bool {
-        let Some(page) = self.screen.pages.first() else { return false };
-        page.rows.len() <= page.shown
-            || (way > 0 && page.first + page.shown >= page.rows.len())
-            || (way < 0 && page.first == 0)
+    /// A slide on the page that is up, as a finger makes it on the panel, for the tools whose
+    /// finger is not on the panel: the finger comes down in the middle of the page, goes
+    /// `rows` rows of it up (`rows` above zero: what stands below the screen comes up) or
+    /// down, and leaves. Every reading goes through [`Session::touch`], the way the loop of
+    /// the firmware takes them, so the page moves as it does for a finger: by whole rows,
+    /// never past its last row. Answered as a command that shows a screen is: the screen
+    /// again, then the acknowledgement, which says how far the window moved (`moved`, in rows
+    /// down the page). A slide that moves nothing is refused, and the sequence stays: the
+    /// screen has no page, no rows were asked, or the page is at that end.
+    pub fn slide(&mut self, rows: i64, out: &mut Vec<String>) {
+        let Some(page) = self.screen.pages.first() else {
+            out.push(ack("slide", self.seq, false, Some("no page on this screen")));
+            return;
+        };
+        if rows == 0 {
+            out.push(ack("slide", self.seq, false, Some("a slide wants rows: above zero, or below")));
+            return;
+        }
+        let (x, y, line_h, first) = (page.x + page.w / 2, page.y + page.h / 2, page.line_h, page.first);
+        // further than the page is long goes as far as its last row
+        let room = page.rows.len() as i64 + 1;
+        let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+        let [down, gone, up] = drag(x as i32, y as i32, rows.clamp(-room, room), line_h);
+        let mut went = false;
+        for reading in [down, gone] {
+            went |= self
+                .touch(&mut pointer, &mut slide, reading, out)
+                .is_some_and(|event| event.phase == Phase::Move);
+        }
+        // the finger leaves only where it moved: a finger that did not is a tap
+        if went {
+            self.touch(&mut pointer, &mut slide, up, out);
+        }
+        let moved = self.screen.pages.first().map_or(0, |page| page.first as i64) - first as i64;
+        if moved == 0 {
+            out.push(ack("slide", self.seq, false, Some("the page is at that end")));
+            return;
+        }
+        self.told(&self.model.snapshot(), out);
+        out.push(
+            json!({ "event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": self.seq, "moved": moved })
+                .to_string(),
+        );
     }
 
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
@@ -390,6 +419,7 @@ impl Session {
             "screen" => Ok(self.model.snapshot()),
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
+            "slide" => return self.slide(cmd["rows"].as_i64().unwrap_or(0), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
         self.answered(&kind, result, out);
@@ -1385,5 +1415,116 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[1]["ok"], true);
         assert_eq!(s.model().state, "pin.setup.confirm");
+    }
+
+    /// A session on the confirmation of a transaction whose review is longer than the
+    /// screen holds, as the test of the simulator's window makes one.
+    fn review(lines: usize) -> Session {
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+        vars.insert("page lines".to_string(), Var::List((0..lines).map(|at| format!("{at}: 0.10000000 tBTC to")).collect()));
+        vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+        let mut s = Session::new(Model::with_clock(Spec::load(), "tx.confirm", vars, Box::new(Ticking(0))));
+        s.opening();
+        assert!(s.take_screen().is_some(), "the first screen");
+        s
+    }
+
+    /// The window of the page that is up: its first row, and the last one it can be at.
+    fn window(s: &Session) -> (usize, usize) {
+        let page = s.screen().pages.first().expect("a page on the screen");
+        (page.first, page.last())
+    }
+
+    /// How many rows of the page the screen holds.
+    fn shown(s: &Session) -> usize {
+        s.screen().pages[0].shown
+    }
+
+    #[test]
+    fn a_slide_command_scrolls_the_page_by_the_rows_it_asks() {
+        let mut s = review(60);
+        assert_eq!(window(&s), (0, 60 - shown(&s)));
+        let (flow, out) = ask(&mut s, r#"{"cmd":"slide","rows":3}"#);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(out[0]["event"], "screen", "the screen again");
+        assert_eq!(out[0]["seq"], 2);
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": 2, "moved": 3})
+        );
+        assert_eq!(window(&s).0, 3);
+        assert!(s.take_screen().is_some(), "the panel is given the screen again");
+        assert!(s.take_screen().is_none(), "once");
+        // a slide back goes up the page
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1}"#);
+        assert_eq!((out[1]["ok"].clone(), out[1]["moved"].clone()), (json!(true), json!(-1)));
+        assert_eq!(window(&s).0, 2);
+    }
+
+    #[test]
+    fn a_slide_stops_at_the_end_of_the_page_and_one_more_is_refused() {
+        let mut s = review(60);
+        let last = window(&s).1;
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":1000}"#);
+        assert_eq!(out[1]["moved"], last as i64, "as far as the last row, and said so");
+        assert_eq!(window(&s).0, last);
+        assert!(s.take_screen().is_some(), "the panel draws the end of the page");
+        let seq = s.seq();
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":1}"#);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!((out[0]["ok"].clone(), out[0]["error"].clone()), (json!(false), json!("the page is at that end")));
+        assert_eq!(s.seq(), seq, "the sequence stayed");
+        assert!(s.take_screen().is_none(), "nothing new to draw");
+        assert_eq!(window(&s).0, last, "the window stayed");
+        // and the same at the top
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1000}"#);
+        assert_eq!(out[1]["moved"], -(last as i64));
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1}"#);
+        assert_eq!(out[0]["ok"], false);
+        assert_eq!(window(&s).0, 0);
+    }
+
+    #[test]
+    fn nothing_scrolls_on_a_screen_without_a_page_and_nothing_is_clicked() {
+        let mut s = session("menu.main");
+        s.opening();
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":3}"#);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(
+            out[0],
+            json!({"event": "ack", "cmd": "slide", "ok": false, "error": "no page on this screen", "seq": 1})
+        );
+        assert_eq!(s.model().state, "menu.main", "the slide pressed nothing");
+        assert_eq!(s.seq(), 1);
+    }
+
+    #[test]
+    fn a_slide_without_rows_is_refused_and_leaves_the_page_where_it_is() {
+        let mut s = review(60);
+        for line in [r#"{"cmd":"slide","rows":0}"#, r#"{"cmd":"slide"}"#] {
+            let (_, out) = ask(&mut s, line);
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0]["ok"], false);
+            assert_eq!(out[0]["error"], "a slide wants rows: above zero, or below");
+        }
+        assert_eq!(window(&s).0, 0, "a finger that goes nowhere taps, and this one did not");
+        assert_eq!(s.model().state, "tx.confirm");
+    }
+
+    #[test]
+    fn a_slide_asks_the_host_for_nothing_and_confirms_nothing() {
+        let mut s = review(60);
+        let last = window(&s).1;
+        for rows in [22, 22, -5] {
+            let (_, out) = ask(&mut s, &format!(r#"{{"cmd":"slide","rows":{rows}}}"#));
+            assert!(out.iter().all(|line| line["event"] != "host"), "{out:?}");
+        }
+        assert!(!s.model().in_host_request());
+        assert!(s.model().host_result.is_none());
+        assert_eq!(s.model().state, "tx.confirm", "still on the review");
+        assert_eq!(window(&s).0, 44usize.min(last) - 5);
     }
 }

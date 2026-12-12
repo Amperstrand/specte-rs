@@ -215,6 +215,32 @@ xpubs.single_key
     Click Button    <BACK>
     Device Should Show    screen=menu    buttons=["Wallets", "Settings"]
 
+xpubs.wallet_confirm
+    [Documentation]    Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet
+    [Tags]    xpubs    smoke
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/xpubs.wallet_confirm.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["<NEXT>"]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=["<BACK>", "<DONE>"]
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", "<BACK>"]
+    Click Button    Single key
+    Device Should Show    screen=xpub    title=Your master public key    buttons=["<SAVE>", "<PLUS>", "Close"]
+    Click Button    <PLUS>
+    Device Should Show    screen=menu    title=Select wallet type to create    buttons=["Native Segwit", "Nested Segwit", "Legacy", "Taproot", "<BACK>"]
+    Click Button    Legacy
+    Device Should Show    screen=input    title=Name your wallet
+    Type Text    My wallet
+    Click Button    <DONE>
+    Device Should Show    screen=wallet_confirm    title=Add wallet "My wallet"?    buttons=["Cancel", "Confirm"]
+
 bip85.derive_mnemonic
     [Documentation]    BIP-85: derive a 12-word mnemonic at index 0, show it, close back to the derivation menu
     [Tags]    bip85    smoke
@@ -507,3 +533,181 @@ pin.wrong_until_wipe
     Device Should Show    screen=pin    title=Confirm your PIN code
     Enter PIN    1234
     Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+storage.flash_key_deleted
+    [Documentation]    Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once
+    [Tags]    storage
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/storage.flash_key_deleted.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["<NEXT>"]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=["<BACK>", "<DONE>"]
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    Flash & SD card storage
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    Save key
+    Device Should Show    screen=menu    title=Where to save?    note=Select media    buttons=["Internal flash", "SD card", "<BACK>"]
+    Click Button    Internal flash
+    Device Should Show    screen=input    title=Enter a name for this seed    note=Naming your seeds allows you to store multiple.\nGive each seed a unique name!
+    Type Text    My key
+    Click Button    <DONE>
+    Device Should Show    screen=alert    title=Success!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    Delete key
+    Device Should Show    screen=menu    title=Select a file    buttons=["My key", "Cancel"]
+    Click Button    My key
+    Device Should Show    screen=alert    title=Success!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
+xpubs.account_too_large
+    [Documentation]    Master public keys: an account from 2^31 on is refused with the alert 'Application error' right after Done; OK returns to the main menu and the account is the one it was
+    [Tags]    xpubs
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/xpubs.account_too_large.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["<NEXT>"]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=["<BACK>", "<DONE>"]
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Change account number", "Export multiple accounts"]
+    Click Button    Change account number
+    Device Should Show    screen=numeric_input    title=Enter account number    note=Current account number\: 0
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Application error    message=Account number too large    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Change account number", "Export multiple accounts"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Settings"]
+
+xpubs.range_too_large
+    [Documentation]    Master public keys: a range whose last account is from 2^31 on is refused on 'Select a format' by either format and by Back, with the alert 'Application error', and nothing is written
+    [Tags]    xpubs
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/xpubs.range_too_large.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key
+    Click Button    Export multiple accounts
+    Device Should Show    screen=numeric_input    title=Enter START account number    note=Current account number\: 0
+    Press Key    \uf00c
+    Device Should Show    screen=numeric_input    title=Enter END account number    note=Current account number\: 0
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=menu    title=Select a format    buttons=["Specter-DIY (plaintext)", "Cold Card (json)", "<BACK>"]
+    Click Button    Cold Card (json)
+    Device Should Show    screen=alert    title=Application error    message=Account number too large    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key
+    Click Button    Export multiple accounts
+    Device Should Show    screen=numeric_input    title=Enter START account number
+    Press Key    \uf00c
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=menu    title=Select a format
+    Click Button    <BACK>
+    Device Should Show    screen=alert    title=Application error    message=Account number too large    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key
+    Click Button    Export multiple accounts
+    Device Should Show    screen=numeric_input    title=Enter START account number
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=numeric_input    title=Enter END account number
+    Press Key    \uf00c
+    Device Should Show    screen=menu    title=Select a format
+    Click Button    Specter-DIY (plaintext)
+    Device Should Show    screen=alert    title=Application error    message=Account number too large    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Settings"]
+
+bip85.index_too_large
+    [Documentation]    BIP-85: an index from 2^31 on is refused for every entry with the alert 'Error!' and nothing is derived or saved; OK returns to the main menu
+    [Tags]    bip85
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/bip85.index_too_large.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Deterministic derivation (BIP-85)", "Settings"]
+    Click Button    Deterministic derivation (BIP-85)
+    Device Should Show    screen=menu    title=What do you want to derive?    buttons=["12-word mnemonic", "18-word mnemonic", "24-word mnemonic", "WIF key (single private key)", "Master private key (xprv)", "Raw entropy (16-64 bytes)", "<BACK>"]
+    Click Button    12-word mnemonic
+    Device Should Show    screen=numeric_input    title=Enter derivation index    note=Default\: 0
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Deterministic derivation (BIP-85)", "Settings"]
+    Click Button    Deterministic derivation (BIP-85)
+    Device Should Show    screen=menu    title=What do you want to derive?
+    Click Button    WIF key (single private key)
+    Device Should Show    screen=numeric_input    title=Enter derivation index
+    Enter Digits    99999999999999999999
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?
+    Click Button    Deterministic derivation (BIP-85)
+    Device Should Show    screen=menu    title=What do you want to derive?
+    Click Button    Master private key (xprv)
+    Device Should Show    screen=numeric_input    title=Enter derivation index
+    Enter Digits    4294967297
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?
+    Click Button    Deterministic derivation (BIP-85)
+    Device Should Show    screen=menu    title=What do you want to derive?
+    Click Button    Raw entropy (16-64 bytes)
+    Device Should Show    screen=numeric_input    title=Enter derivation index
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=numeric_input    title=Number of bytes to generate    note=16 <\= N <\= 64. Default\: 32
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?
+    Click Button    Deterministic derivation (BIP-85)
+    Device Should Show    screen=menu    title=What do you want to derive?
+    Click Button    Raw entropy (16-64 bytes)
+    Device Should Show    screen=numeric_input    title=Enter derivation index
+    Enter Digits    2147483648
+    Press Key    \uf00c
+    Device Should Show    screen=numeric_input    title=Number of bytes to generate
+    Enter Digits    15
+    Press Key    \uf00c
+    Device Should Show    screen=alert    title=Application error    message=Only 16-64 bytes can be generated with BIP-85    buttons=["OK"]
+    Click Button    OK
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Settings"]

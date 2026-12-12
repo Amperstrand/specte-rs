@@ -61,13 +61,16 @@
 //!
 //! ## What the trait carries, and what not yet
 //!
-//! The four calls the screens of the keystore make: whether a card is in, which card (its
-//! fingerprint), what it holds, and what it holds from now. The PIN of the card, the channel
-//! and the random bytes are not calls of the model yet: no screen reaches them without the
-//! keystore being the smartcard's from the boot on, which the port does not do. And the port
-//! neither packs what the legacy puts on the card nor reads it (the device secret and its
-//! AEAD): save and load end on a line that says so. A delete is whole: it is the empty write
-//! of the legacy.
+//! The calls the screens of the keystore make: whether a card is in, which card (its
+//! fingerprint), what it holds, what it holds from now, the key put on it and taken off it
+//! again. The PIN of the card, the channel and the random bytes are not calls of the model
+//! yet: no screen reaches them without the keystore being the smartcard's from the boot on,
+//! which the port does not do.
+//!
+//! The key is packed and read the way of the legacy by a card that can (`CardKeystore` of
+//! `specte-smartcard`, over `tests/fixtures/card-data-legacy.json`); a stand-in that packs
+//! nothing keeps refusing the save on the line that says so, and reads nothing. A delete is
+//! whole for every card: it is the empty write of the legacy.
 
 use alloc::format;
 use alloc::string::String;
@@ -76,6 +79,7 @@ use alloc::vec::Vec;
 #[cfg(feature = "std")]
 use crate::crypto::{Fallback, FallbackKind};
 use crate::{Model, Transition, Var};
+use zeroize::Zeroizing;
 
 /// The applet of the legacy on the card.
 #[cfg(feature = "std")]
@@ -106,6 +110,9 @@ pub enum SmartcardError {
     Unrecorded,
     /// The card failed in another way; the text says how.
     Failed(String),
+    /// `KeyStoreError` with the text: what the keystore of the legacy says about the data
+    /// of the card itself, as the save of the SD card says it of a file.
+    Keystore(String),
 }
 
 impl SmartcardError {
@@ -118,6 +125,7 @@ impl SmartcardError {
             SmartcardError::Refused(_) => "refused",
             SmartcardError::Unrecorded => "not recorded",
             SmartcardError::Failed(_) => "failed",
+            SmartcardError::Keystore(_) => "keystore error",
         }
     }
 
@@ -132,6 +140,7 @@ impl SmartcardError {
             SmartcardError::Refused(code) => format!("Unknown error: the card answered {code}"),
             SmartcardError::Unrecorded => String::from(NOT_RECORDED),
             SmartcardError::Failed(text) => format!("Unknown error: {text}"),
+            SmartcardError::Keystore(text) => format!("Keystore error: {text}"),
         }
     }
 }
@@ -155,6 +164,26 @@ pub trait Smartcard: Send {
     /// What the card holds from now (`SET_SECRET`): the whole of `data` and nothing of what
     /// was there. With no data it is the delete of the legacy (memorycard.py:294-298).
     fn save_secret(&mut self, data: &[u8]) -> Result<(), SmartcardError>;
+    /// The key of the wallet goes on the card (`save_mnemonic`, memorycard.py:257-265):
+    /// the entropy of the words as the records of the legacy, for this device or in the
+    /// plain form. `words` gives the phrase when the card asks for it: a card that cannot
+    /// save says so first, as `check_card` does. A card that packs nothing refuses, and
+    /// nothing is written.
+    fn save_key(
+        &mut self,
+        _words: &mut dyn FnMut() -> Result<String, String>,
+        _encrypted: bool,
+    ) -> Result<(), SmartcardError> {
+        Err(SmartcardError::Failed(String::from(
+            "the port makes no data for this save",
+        )))
+    }
+    /// The key that is on the card, as words (`_get_mnemonic`, memorycard.py:279-287): the
+    /// records of the legacy read back, the entropy made a phrase again. `Ok(None)` is a
+    /// card that reads nothing. A card without a key refuses.
+    fn read_key(&mut self) -> Result<Option<String>, SmartcardError> {
+        Ok(None)
+    }
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]).
     #[cfg(feature = "std")]
     fn fallbacks(&self) -> Vec<Fallback> {
@@ -319,13 +348,18 @@ impl RecordedSmartcard {
 pub const J3R180: &str = include_str!("../../board/tools/fixtures/card-j3r180-50920920.json");
 
 /// The fingerprint the legacy shows for the card of [`J3R180`]: the first four bytes, in hex,
-/// of `SHA-256(SHA-256("smartcard/pubkey") twice, then the public key of the transcript)`
-/// (`hexid`, src/keystore/memorycard.py:356-358; `tagged_hash`, src/helpers.py:33-36),
-/// computed with the `hashlib` the legacy runs on: `bca4e01f`. The recorder writes it into
-/// the transcripts it takes from now on, and
+/// of `tagged_hash("smartcard/pubkey", <key of the card>)` (`hexid`,
+/// src/keystore/memorycard.py:356-358; `tagged_hash`, src/helpers.py:33-36), where the key is
+/// the 64 bytes its `secp256k1.ec_pubkey_parse` keeps of the 65 the card answers
+/// (src/keystore/javacard/applets/securechannel.py:57): x then y, each backwards. The legacy
+/// answers `016149f8` for the key of the transcript, taken through its own
+/// `SecureChannel.get_card_pubkey()` and `hexid`
+/// (docs/research/experiments/2026-12-12-smartcard-data/). Over the 65 bytes as the card
+/// answers them it would be `bca4e01f`: the form this constant had until #137 came here.
+/// The recorder writes the fingerprint into the transcripts it takes from now on, and
 /// `rust/board/tools/test_card_record.py` computes it again from the fixture.
 #[cfg(feature = "std")]
-pub const J3R180_HEXID: &str = "bca4e01f";
+pub const J3R180_HEXID: &str = "016149f8";
 
 /// The bytes a transcript writes in hex.
 #[cfg(feature = "std")]
@@ -393,13 +427,6 @@ fn gated(refused: SmartcardError) -> Asked {
     }
 }
 
-/// The line for the save the port does not make: the data of the legacy on the card is packed
-/// with the device secret and its AEAD (`serialize_data`, memorycard.py:155-172), and the port
-/// has neither. Nothing is written, and no success.
-fn made_nothing() -> String {
-    String::from("Unknown error: the port makes no data for this save")
-}
-
 /// The line for the load the port does not make (`parse_data`, :174-203): as above.
 fn read_nothing() -> String {
     String::from("Unknown error: the port cannot read what the card holds yet")
@@ -435,14 +462,37 @@ impl Model {
         match (t.from.as_str(), to) {
             // the data of the card was asked by the guard that chose between the two prompts
             ("storage.smartcard", "prompt.card_encrypt" | "prompt.card_overwrite") => refused.map_or(Asked::Answered, gated),
-            // the key goes on the card here (save_mnemonic, :267-271)
-            ("prompt.card_encrypt", "alert.card_saved") => Asked::Refused(made_nothing()),
+            // the key goes on the card here (save_mnemonic, :257-271): encrypted, or in the
+            // plain form, as the button of the prompt said
+            ("prompt.card_encrypt", "alert.card_saved") => {
+                let encrypted = t.set.iter().any(|op| {
+                    op["op"].as_str() == Some("set")
+                        && op["key"].as_str() == Some("encrypted")
+                        && op["value"].as_bool() == Some(true)
+                });
+                match self
+                    .smartcard
+                    .save_key(&mut || self.crypto.phrase(), encrypted)
+                {
+                    Ok(()) => Asked::Answered,
+                    Err(refused) => gated(refused),
+                }
+            }
             // load_mnemonic, _get_mnemonic (:279-292)
             ("storage.smartcard", "alert.card_key_loaded") => match refused.map_or_else(|| self.smartcard.secret().map(|data| data.is_empty()), Err) {
                 Err(refused) => gated(refused),
                 // a card that holds nothing: "Key is not saved" (:282)
                 Ok(true) => Asked::Refused(String::from("Keystore error: Key is not saved")),
-                Ok(false) => Asked::Refused(read_nothing()),
+                // the words the card gives are kept for the row that loads them
+                Ok(false) => match self.smartcard.read_key() {
+                    Ok(Some(words)) => {
+                        self.card_key = Some(Zeroizing::new(words));
+                        Asked::Answered
+                    }
+                    Ok(None) => Asked::Refused(read_nothing()),
+                    Err(SmartcardError::Absent) => Asked::Waiting,
+                    Err(other) => Asked::Refused(other.line()),
+                },
             },
             // delete_mnemonic (:294-298): the empty write, asked at the confirm of the prompt
             ("prompt.card_delete", "alert.card_key_deleted") => match refused.map_or_else(|| self.smartcard.save_secret(&[]), Err) {
@@ -480,7 +530,19 @@ mod tests {
         assert_eq!(SmartcardError::NoApplet.line(), "Keystore error: Failed to select the applet");
         assert_eq!(SmartcardError::Refused(String::from("6a82")).line(), "Unknown error: the card answered 6a82");
         assert_eq!(SmartcardError::Failed(String::from("busy")).line(), "Unknown error: busy");
-        assert_eq!(SmartcardError::Unrecorded.line(), "Unknown error: the transcript of the card holds no answer for this call");
+        // an exception that says nothing: the form of the port, and nothing after it
+        assert_eq!(
+            SmartcardError::Failed(String::new()).line(),
+            "Unknown error: "
+        );
+        assert_eq!(
+            SmartcardError::Keystore(String::from("Key is not saved")).line(),
+            "Keystore error: Key is not saved"
+        );
+        assert_eq!(
+            SmartcardError::Unrecorded.line(),
+            "Unknown error: the transcript of the card holds no answer for this call"
+        );
     }
 
     /// A transcript that is not one is refused by name.

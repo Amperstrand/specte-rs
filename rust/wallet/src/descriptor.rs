@@ -304,9 +304,9 @@ fn kind_of(parsed: &ScriptDescriptor<DescriptorPublicKey>) -> Result<Kind, Error
     })
 }
 
-/// The text parsed by `miniscript`, with the legacy error class of a failure. A
-/// descriptor of private keys comes back in its public form (`Descriptor::parse_descriptor`).
-/// The text parsed by `miniscript`, with a context of the caller.
+/// The text parsed by `miniscript`, with the legacy error class of a failure and a
+/// context of the caller. A descriptor of private keys comes back in its public form
+/// (`Descriptor::parse_descriptor`).
 fn parse_miniscript_with<C: Signing>(
     secp: &Secp256k1<C>,
     text: &str,
@@ -520,11 +520,6 @@ impl Key {
         }
     }
 
-    /// The public key of the key.
-    fn public_key(&self) -> Result<PublicKey, Error> {
-        self.public_key_with(&Secp256k1::signing_only())
-    }
-
     /// The public key of the key, with a context of the caller.
     fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<PublicKey, Error> {
         match &self.material {
@@ -534,8 +529,8 @@ impl Key {
         }
     }
 
-    fn is_nums(&self) -> Result<bool, Error> {
-        Ok(compressed(self.public_key()?) == NUMS)
+    fn is_nums_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<bool, Error> {
+        Ok(compressed(self.public_key_with(secp)?) == NUMS)
     }
 
     /// The key as the legacy prints it (`Key.to_string`).
@@ -611,36 +606,9 @@ impl Key {
             .collect()
     }
 
-    /// The key of one address (`Key.derive`): the derived key, with the steps added to
-    /// its origin. A private key is derived with a context that signs, a public one with
-    /// a context that verifies.
-    fn derive(&self, index: u32, branch: u32) -> Result<Key, Error> {
-        if self.steps.is_empty() {
-            return Ok(self.clone());
-        }
-        let steps = self.fill(index, branch)?;
-        let Material::Extended(key) = &self.material else {
-            return Err(Error::ArgumentError);
-        };
-        // The fingerprint of a key without an origin is the one of the key itself.
-        let (child, fingerprint) = if key.is_private() {
-            let fingerprint = key.my_fingerprint()?;
-            (
-                key.derive_private_with(&steps, &Secp256k1::signing_only())?,
-                fingerprint,
-            )
-        } else {
-            let fingerprint = key.public_fingerprint()?;
-            (
-                key.derive_public_with(&steps, &Secp256k1::verification_only())?,
-                fingerprint,
-            )
-        };
-        self.rederived(index, branch, child, fingerprint)
-    }
-
-    /// The key of one address, with a context of the caller (one that signs and verifies
-    /// when the key is private: its fingerprint needs a public key derived).
+    /// The key of one address (`Key.derive`), with a context of the caller: one that
+    /// signs and verifies, as the key may be either. The derived key, with the steps
+    /// added to its origin.
     fn derive_with<C: Signing + Verification>(
         &self,
         index: u32,
@@ -655,25 +623,6 @@ impl Key {
             return Err(Error::ArgumentError);
         };
         let child = key.derive_with(&steps, secp)?;
-        // The fingerprint of a key without an origin is the one of the key itself.
-        let fingerprint = if key.is_private() {
-            key.my_fingerprint_with(secp)?
-        } else {
-            key.public_fingerprint()?
-        };
-        self.rederived(index, branch, child, fingerprint)
-    }
-
-    /// The derived key with its origin: the steps added to the origin of the key, or
-    /// the key itself as the origin.
-    fn rederived(
-        &self,
-        index: u32,
-        branch: u32,
-        child: HdKey,
-        fingerprint: [u8; 4],
-    ) -> Result<Key, Error> {
-        let steps = self.fill(index, branch)?;
         let origin = match &self.origin {
             Some(origin) => {
                 let mut derivation = origin.derivation.clone();
@@ -683,10 +632,17 @@ impl Key {
                     derivation,
                 }
             }
-            None => KeyOrigin {
-                fingerprint,
-                derivation: steps,
-            },
+            None => {
+                let fingerprint = if key.is_private() {
+                    key.my_fingerprint_with(secp)?
+                } else {
+                    key.public_fingerprint()?
+                };
+                KeyOrigin {
+                    fingerprint,
+                    derivation: steps,
+                }
+            }
         };
         Ok(Key {
             material: Material::Extended(child),
@@ -929,6 +885,15 @@ impl Descriptor {
     /// of the descriptor form: `ypub` for `sh(wpkh)`, `zpub` for `wpkh`, `Ypub` for
     /// `sh(wsh(multi))`, `Zpub` for `wsh(multi)`, `xpub` for `pkh` and `sh(multi)`.
     pub fn key_dicts(&self, network: Network) -> Vec<KeyDict> {
+        self.key_dicts_with(&Secp256k1::signing_only(), network)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn key_dicts_with<C: Signing>(
+        &self,
+        secp: &Secp256k1<C>,
+        network: Network,
+    ) -> Vec<KeyDict> {
         let name = match self.kind {
             Kind::Pkh | Kind::ShMulti => "xpub",
             Kind::Wpkh => "zpub",
@@ -958,7 +923,7 @@ impl Descriptor {
                     slip132: with(&pubkey, name),
                     pubkey,
                     is_private,
-                    is_nums: key.is_nums().unwrap_or(false),
+                    is_nums: key.is_nums_with(secp).unwrap_or(false),
                 }
             })
             .collect()
@@ -998,12 +963,7 @@ impl Descriptor {
     /// a branch beyond the set of a key fails on that key (`ArgumentError`), and so does
     /// a hardened index where a key has a wildcard.
     pub fn derive(&self, index: u32, branch: u32) -> Result<Derived, Error> {
-        let keys = self
-            .keys
-            .iter()
-            .map(|key| key.derive(index, branch))
-            .collect::<Result<Vec<Key>, Error>>()?;
-        self.derived(index, branch, keys, &Secp256k1::verification_only())
+        self.derive_with(index, branch, &Secp256k1::new())
     }
 
     /// The output at an index of a branch, with a context of the caller (one that signs
@@ -1131,5 +1091,64 @@ impl Descriptor {
             }
         }
         roots
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One context of the caller serves a wallet: its keys, its outputs and the paths it
+    /// places give what the forms without a context give (which make a context of their
+    /// own per call, and per key).
+    #[test]
+    fn one_context_gives_what_a_context_per_call_gives() {
+        let secp = Secp256k1::new();
+        let root = HdKey::from_seed(&[0x5a; 64]).expect("root");
+        let account = [84 + HARDENED, HARDENED, HARDENED];
+        let fingerprint = root.my_fingerprint_with(&secp).expect("fingerprint");
+        let zpub = root
+            .derive_with(&account, &secp)
+            .expect("account")
+            .to_public_with(&secp)
+            .expect("public")
+            .with_version(slip132::version(Network::Main, "zpub").expect("zpub"));
+        let keys = format!(
+            "([{}/84h/0h/0h]{}/{{0,1}}/*)",
+            fingerprint.to_hex_string(Case::Lower),
+            zpub.to_base58(None).expect("base58")
+        );
+        for text in [format!("wpkh{keys}"), format!("sh(wpkh{keys})")] {
+            let descriptor = Descriptor::parse_with(&secp, &text).expect("descriptor");
+            for network in [Network::Main, Network::Test] {
+                assert_eq!(
+                    descriptor.key_dicts_with(&secp, network),
+                    descriptor.key_dicts(network),
+                    "{text}"
+                );
+            }
+            assert_eq!(
+                descriptor.root_fingerprints_with(&secp),
+                descriptor.root_fingerprints(),
+                "{text}"
+            );
+            for (index, branch) in [(0, 0), (7, 1)] {
+                let mine = descriptor
+                    .derive_with(index, branch, &secp)
+                    .expect("output");
+                let theirs = descriptor.derive(index, branch).expect("output");
+                assert_eq!(
+                    mine.script_pubkey, theirs.script_pubkey,
+                    "{text} at {index}/{branch}"
+                );
+                assert_eq!(mine.text, theirs.text, "{text} at {index}/{branch}");
+                let derivation: Vec<u32> = account.iter().copied().chain([branch, index]).collect();
+                assert_eq!(
+                    descriptor.check_derivation_with(&secp, fingerprint, &derivation),
+                    descriptor.check_derivation(fingerprint, &derivation),
+                    "{text} at {index}/{branch}"
+                );
+            }
+        }
     }
 }

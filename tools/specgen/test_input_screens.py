@@ -89,14 +89,15 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         self.assertEqual(model.vars["wallet.name"], "Default")
 
     def test_the_name_of_a_new_wallet_starts_empty_and_keeps_what_is_typed(self):
-        # The Done of that screen is a row no model takes today: its guard names the variable with
-        # its spaces (#124), so the name is not read past the screen here
+        # The Done of that screen is taken once a name is typed, and reads the name whole: the
+        # variable has no space in its name (#124)
         model = SpecModel(self.spec, start="xpubs.create_wallet")
-        model.vars["new wallet name"] = "Earlier"
+        model.vars["new_wallet_name"] = "Earlier"
         model.act(click("Native Segwit"))
-        self.assertEqual((model.state, model.vars["new wallet name"]), ("wallet.name_input", ""))
+        self.assertEqual((model.state, model.vars["new_wallet_name"]), ("wallet.name_input", ""))
         model.act(text("Savings"))
-        self.assertEqual(model.vars["new wallet name"], "Savings")
+        self.assertEqual(model.vars["new_wallet_name"], "Savings")
+        self.assertEqual(model.act(click("Done"))["title"], 'Add wallet "Savings"?')
 
     def test_the_name_of_a_seed_by_the_row_of_the_medium(self):
         model = SpecModel(self.spec, start="storage.media")

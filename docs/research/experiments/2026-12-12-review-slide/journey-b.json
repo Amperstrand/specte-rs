@@ -1,0 +1,858 @@
+{
+  "began": "2026-12-12T06:54:50Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "absent",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/review-slide/journey-b/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "86993fc01023296177fb395a11ac01692b3f456fda7ddc92a7879b45eb76f47b",
+        "confirmations": 1
+      },
+      "seconds": 1.132,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 706,
+            "total_us": 713,
+            "worst_us": 706
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 2,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 15498,
+            "total_us": 15498,
+            "worst_us": 15498
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 1,
+            "total_us": 17,
+            "worst_us": 8
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 90776,
+            "total_us": 90776,
+            "worst_us": 90776
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 96209,
+            "total_us": 96209,
+            "worst_us": 96209
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "slide",
+      "checks": {
+        "no_page_on_the_menu_is_refused": true,
+        "the_menu_is_still_shown": true,
+        "the_first_screen_holds_22_rows": true,
+        "the_first_screen_holds_no_fee_line": true,
+        "slide_01_moves_whole_rows": true,
+        "screens_00_and_01_agree_on_their_overlap": true,
+        "slide_02_moves_whole_rows": true,
+        "screens_01_and_02_agree_on_their_overlap": true,
+        "slide_03_moves_whole_rows": true,
+        "screens_02_and_03_agree_on_their_overlap": true,
+        "slide_04_moves_whole_rows": true,
+        "screens_03_and_04_agree_on_their_overlap": true,
+        "slide_05_moves_whole_rows": true,
+        "screens_04_and_05_agree_on_their_overlap": true,
+        "slide_06_moves_whole_rows": true,
+        "screens_05_and_06_agree_on_their_overlap": true,
+        "slide_07_moves_whole_rows": true,
+        "screens_06_and_07_agree_on_their_overlap": true,
+        "slide_08_moves_whole_rows": true,
+        "screens_07_and_08_agree_on_their_overlap": true,
+        "more_than_two_screens": true,
+        "the_last_screen_holds_the_fee_line": true,
+        "every_payment_is_read": true,
+        "the_payments_are_read_in_their_order": true,
+        "at_an_end_the_slide_is_refused": true,
+        "a_slide_without_rows_is_refused": true,
+        "the_way_back_moves_its_rows": true,
+        "the_way_back_reads_what_was_read": true,
+        "a_slide_asks_the_host_for_nothing": true,
+        "nothing_was_confirmed": true
+      },
+      "screens": [
+        {
+          "rows": [
+            ")}.00500001 tBIC to",
+            "mcrtig 6ns4zr v5k5Of",
+            "Ppfl jr qpfm20 hnw8ud",
+            "ypthch jh",
+            ").37998846 tBIC to",
+            "\u00bbcrtig rymk9h cjefku",
+            "j495cs 5s53us 35xs0k",
+            ">F3t3k zr",
+            ").00500002 tBIC to",
+            "mcrtig sph8 jj 3t254x",
+            "JzSz0h ma/ jhe r/rseh",
+            "PPkqkd nk",
+            ").00500003 tBIC to",
+            "mcrtigq aedobm /xhm3t",
+            "cm2p09 pf/ct9 dxhc je",
+            "Is4mfa Og",
+            ").900500004 tBIC to",
+            "mcrtig ke904a fIanbu",
+            "MOn9yq ddndut gvq9st",
+            "14kmlt wn",
+            ").00500005 tBIC to",
+            "scrtig hew6ku 2 jnOuf"
+          ],
+          "amounts": [
+            [
+              0,
+              "0.00500001"
+            ],
+            [
+              4,
+              "0.37998846"
+            ],
+            [
+              8,
+              "0.00500002"
+            ],
+            [
+              12,
+              "0.00500003"
+            ],
+            [
+              16,
+              "0.00500004"
+            ],
+            [
+              20,
+              "0.00500005"
+            ]
+          ],
+          "picture": "02-slide-00.png"
+        },
+        {
+          "rows": [
+            "PPkqkd nk",
+            ").00500003 tBIC to",
+            "mcrtigq aedobm /xhm3t",
+            "cm2p09 pf/ct9 dxhc je",
+            "Is4mfa Og",
+            ").900500004 tBIC to",
+            "mcrtig ke904a fIanbu",
+            "MOn9yq ddndut gvq9st",
+            "14kmlt wn",
+            ").00500005 tBIC to",
+            "scrtig hew6ku 2 jnOuf",
+            "ymcskd hfhmkg k5Sff3k",
+            "Jcdfd6 mh",
+            ").00500006 tBIC to",
+            "vcrtig k/hubg 9y5Srf j",
+            "jvr8vd eyesgp qdfta8",
+            "d1dvq9 cp",
+            "}.00500007 tBIC to",
+            "mcrtig 4cyk/u Oted543",
+            "P2rr2h 42eahe ygk9e/",
+            "xqu83 e9",
+            ").00500008 tBIC to"
+          ],
+          "amounts": [
+            [
+              1,
+              "0.00500003"
+            ],
+            [
+              5,
+              "0.00500004"
+            ],
+            [
+              9,
+              "0.00500005"
+            ],
+            [
+              13,
+              "0.00500006"
+            ],
+            [
+              17,
+              "0.00500007"
+            ],
+            [
+              21,
+              "0.00500008"
+            ]
+          ],
+          "picture": "03-slide-01.png"
+        },
+        {
+          "rows": [
+            "ymcskd hfhmkg k5Sff3k",
+            "Jcdfd6 mh",
+            ").00500006 tBIC to",
+            "vcrtig k/hubg 9y5Srf j",
+            "jvr8vd eyesgp qdfta8",
+            "d1dvq9 cp",
+            "}.00500007 tBIC to",
+            "mcrtig 4cyk/u Oted543",
+            "P2rr2h 42eahe ygk9e/",
+            "xqu83 e9",
+            ").00500008 tBIC to",
+            "vcrtiq sfzjrj 4jfstr",
+            "w49sy Byykve It2fdy",
+            "yo53y2 cy",
+            ").00500009 tBIC to",
+            "mcrtig 644hx?/ xk4sly",
+            "3uedcn wfxhsp aqj/745",
+            "jdrrnqg cq",
+            ").00500010 tBIC to",
+            "vmcrtig jutedp s4qq50",
+            "3 jc2za kngfqz hqe/xy",
+            "9e56cl m9"
+          ],
+          "amounts": [
+            [
+              2,
+              "0.00500006"
+            ],
+            [
+              6,
+              "0.00500007"
+            ],
+            [
+              10,
+              "0.00500008"
+            ],
+            [
+              14,
+              "0.00500009"
+            ],
+            [
+              18,
+              "0.00500010"
+            ]
+          ],
+          "picture": "04-slide-02.png"
+        },
+        {
+          "rows": [
+            "vcrtiq sfzjrj 4jfstr",
+            "w49sy Byykve It2fdy",
+            "yo53y2 cy",
+            ").00500009 tBIC to",
+            "mcrtig 644hx?/ xk4sly",
+            "3uedcn wfxhsp aqj/745",
+            "jdrrnqg cq",
+            ").00500010 tBIC to",
+            "vmcrtig jutedp s4qq50",
+            "3 jc2za kngfqz hqe/xy",
+            "9e56cl m9",
+            ".900500011 tBIC to",
+            "mcrtig vt5252 yax260",
+            "<a8ngj r/hzma 6d4d29",
+            "jx9xvm 72",
+            ").00500012 tBIC to",
+            "vcrtig 4rncz8 s2685f",
+            "Juspqh qx9zh6 wunddd",
+            "ycOfkn Lh",
+            ".00500013 tBIC to",
+            "mcrtig teSyvu t9hged",
+            "1t9mdn rnmmgy 3lyysd"
+          ],
+          "amounts": [
+            [
+              3,
+              "0.00500009"
+            ],
+            [
+              7,
+              "0.00500010"
+            ],
+            [
+              11,
+              "0.00500011"
+            ],
+            [
+              15,
+              "0.00500012"
+            ],
+            [
+              19,
+              "0.00500013"
+            ]
+          ],
+          "picture": "05-slide-03.png"
+        },
+        {
+          "rows": [
+            ".900500011 tBIC to",
+            "mcrtig vt5252 yax260",
+            "<a8ngj r/hzma 6d4d29",
+            "jx9xvm 72",
+            ").00500012 tBIC to",
+            "vcrtig 4rncz8 s2685f",
+            "Juspqh qx9zh6 wunddd",
+            "ycOfkn Lh",
+            ".00500013 tBIC to",
+            "mcrtig teSyvu t9hged",
+            "1t9mdn rnmmgy 3lyysd",
+            "3, jg3/7g Sd",
+            ").00500014 tBIC to",
+            "vcrtig qfO4fu ajdekd",
+            "382a0a ahnvvd sfaxqe",
+            "spreal qp",
+            ").00500015 tBIC to",
+            "\u00bbcrtiq pfemaa upOwe2",
+            "3e982v ntSck8 zmz/ j6",
+            "ydf677 48",
+            ".00500016 tBIC to",
+            "mcrtig g6ta9a sesyed"
+          ],
+          "amounts": [
+            [
+              0,
+              "0.00500011"
+            ],
+            [
+              4,
+              "0.00500012"
+            ],
+            [
+              8,
+              "0.00500013"
+            ],
+            [
+              12,
+              "0.00500014"
+            ],
+            [
+              16,
+              "0.00500015"
+            ],
+            [
+              20,
+              "0.00500016"
+            ]
+          ],
+          "picture": "06-slide-04.png"
+        },
+        {
+          "rows": [
+            "3, jg3/7g Sd",
+            ").00500014 tBIC to",
+            "vcrtig qfO4fu ajdekd",
+            "382a0a ahnvvd sfaxqe",
+            "spreal qp",
+            ").00500015 tBIC to",
+            "\u00bbcrtiq pfemaa upOwe2",
+            "3e982v ntSck8 zmz/ j6",
+            "ydf677 48",
+            ".00500016 tBIC to",
+            "mcrtig g6ta9a sesyed",
+            "cnr96c xpxh3p 80z95m",
+            "vtn3uy fd",
+            "}.00500017 tBIC to",
+            "vcrtig hac3ut ptm3st",
+            "17enwa dO033t5 Iz9erd",
+            "mm2z5u uj",
+            ".00500018 tBIC to",
+            "scrtig wlptjx czl9vm",
+            "fovxed /tw6s2 01 jduc",
+            "s//xea ey",
+            "}.00500019 tBIC to"
+          ],
+          "amounts": [
+            [
+              1,
+              "0.00500014"
+            ],
+            [
+              5,
+              "0.00500015"
+            ],
+            [
+              9,
+              "0.00500016"
+            ],
+            [
+              13,
+              "0.00500017"
+            ],
+            [
+              17,
+              "0.00500018"
+            ],
+            [
+              21,
+              "0.00500019"
+            ]
+          ],
+          "picture": "07-slide-05.png"
+        },
+        {
+          "rows": [
+            "cnr96c xpxh3p 80z95m",
+            "vtn3uy fd",
+            "}.00500017 tBIC to",
+            "vcrtig hac3ut ptm3st",
+            "17enwa dO033t5 Iz9erd",
+            "mm2z5u uj",
+            ".00500018 tBIC to",
+            "scrtig wlptjx czl9vm",
+            "fovxed /tw6s2 01 jduc",
+            "s//xea ey",
+            "}.00500019 tBIC to",
+            "mcrtig vytzay 352ard",
+            "32vu06 xmowuf kfleel",
+            "I8qnrx gv",
+            ").00500020 tBIC to",
+            "\u00bbcrtig ha35ze x5qthe",
+            "yzhl105 fpkvcz syqyyr",
+            "atab9k F5",
+            ").00500021 tBIC to",
+            "mcrtig 2x6hft 3aclqd",
+            "I3z9z1 ewse// qta32s",
+            "42qrm 8x"
+          ],
+          "amounts": [
+            [
+              2,
+              "0.00500017"
+            ],
+            [
+              6,
+              "0.00500018"
+            ],
+            [
+              10,
+              "0.00500019"
+            ],
+            [
+              14,
+              "0.00500020"
+            ],
+            [
+              18,
+              "0.00500021"
+            ]
+          ],
+          "picture": "08-slide-06.png"
+        },
+        {
+          "rows": [
+            "mcrtig vytzay 352ard",
+            "32vu06 xmowuf kfleel",
+            "I8qnrx gv",
+            ").00500020 tBIC to",
+            "\u00bbcrtig ha35ze x5qthe",
+            "yzhl105 fpkvcz syqyyr",
+            "atab9k F5",
+            ").00500021 tBIC to",
+            "mcrtig 2x6hft 3aclqd",
+            "I3z9z1 ewse// qta32s",
+            "42qrm 8x",
+            ").900500022 tBIC to",
+            "\u00bbcrtigq z646mk hnvsub",
+            "isdy9/ 48uegu pp/dx2",
+            "<c96uz wn",
+            ").900500023 tBIC to",
+            "vcrtig Smhc8v z4xz3q",
+            ")jcd jO Sy2w83 uwmxc8",
+            "sf93a9 ga",
+            ").00500024 tBIC to",
+            "mcrtiq eug34z gauswu",
+            "/30m4u y298vh 6bymadc"
+          ],
+          "amounts": [
+            [
+              3,
+              "0.00500020"
+            ],
+            [
+              7,
+              "0.00500021"
+            ],
+            [
+              11,
+              "0.00500022"
+            ],
+            [
+              15,
+              "0.00500023"
+            ],
+            [
+              19,
+              "0.00500024"
+            ]
+          ],
+          "picture": "09-slide-07.png"
+        },
+        {
+          "rows": [
+            "I8qnrx gv",
+            ").00500020 tBIC to",
+            "\u00bbcrtig ha35ze x5qthe",
+            "yzhl105 fpkvcz syqyyr",
+            "atab9k F5",
+            ").00500021 tBIC to",
+            "mcrtig 2x6hft 3aclqd",
+            "I3z9z1 ewse// qta32s",
+            "42qrm 8x",
+            ").900500022 tBIC to",
+            "\u00bbcrtigq z646mk hnvsub",
+            "isdy9/ 48uegu pp/dx2",
+            "<c96uz wn",
+            ").900500023 tBIC to",
+            "vcrtig Smhc8v z4xz3q",
+            ")jcd jO Sy2w83 uwmxc8",
+            "sf93a9 ga",
+            ").00500024 tBIC to",
+            "mcrtiq eug34z gauswu",
+            "/30m4u y298vh 6bymadc",
+            "-fxn/7k be",
+            "-ee: 854 satoshi (0.00%)"
+          ],
+          "amounts": [
+            [
+              1,
+              "0.00500020"
+            ],
+            [
+              5,
+              "0.00500021"
+            ],
+            [
+              9,
+              "0.00500022"
+            ],
+            [
+              13,
+              "0.00500023"
+            ],
+            [
+              17,
+              "0.00500024"
+            ]
+          ],
+          "picture": "10-slide-08.png"
+        },
+        {
+          "rows": [
+            "cnr96c xpxh3p 80z95m",
+            "vtn3uy fd",
+            "}.00500017 tBIC to",
+            "vcrtig hac3ut ptm3st",
+            "17enwa dO033t5 Iz9erd",
+            "mm2z5u uj",
+            ".00500018 tBIC to",
+            "scrtig wlptjx czl9vm",
+            "fovxed /tw6s2 01 jduc",
+            "s//xea ey",
+            "}.00500019 tBIC to",
+            "mcrtig vytzay 352ard",
+            "32vu06 xmowuf kfleel",
+            "I8qnrx gv",
+            ").00500020 tBIC to",
+            "\u00bbcrtig ha35ze x5qthe",
+            "yzhl105 fpkvcz syqyyr",
+            "atab9k F5",
+            ").00500021 tBIC to",
+            "mcrtig 2x6hft 3aclqd",
+            "I3z9z1 ewse// qta32s",
+            "42qrm 8x"
+          ],
+          "amounts": [
+            [
+              2,
+              "0.00500017"
+            ],
+            [
+              6,
+              "0.00500018"
+            ],
+            [
+              10,
+              "0.00500019"
+            ],
+            [
+              14,
+              "0.00500020"
+            ],
+            [
+              18,
+              "0.00500021"
+            ]
+          ],
+          "picture": "11-slide-back.png"
+        }
+      ],
+      "slides": [
+        {
+          "rows": 3,
+          "ack": {
+            "cmd": "slide",
+            "error": "no page on this screen",
+            "event": "ack",
+            "ok": false,
+            "seq": 8
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 11
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 12
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 13
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 14
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 15
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 16
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 11,
+            "ok": true,
+            "seq": 17
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": 2,
+            "ok": true,
+            "seq": 18
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": "the page is at that end",
+            "event": "ack",
+            "ok": false,
+            "seq": 18
+          },
+          "host": []
+        },
+        {
+          "rows": 0,
+          "ack": {
+            "cmd": "slide",
+            "error": "a slide wants rows: above zero, or below",
+            "event": "ack",
+            "ok": false,
+            "seq": 18
+          },
+          "host": []
+        },
+        {
+          "rows": -13,
+          "ack": {
+            "cmd": "slide",
+            "error": null,
+            "event": "ack",
+            "moved": -13,
+            "ok": true,
+            "seq": 19
+          },
+          "host": []
+        }
+      ],
+      "at_the_end": {
+        "cmd": "slide",
+        "error": "the page is at that end",
+        "event": "ack",
+        "ok": false,
+        "seq": 18
+      },
+      "fee": 854,
+      "amounts_read": 25,
+      "seconds": 42.127,
+      "ok": true
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "absent",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 8,
+        "total_us": 8,
+        "worst_us": 8
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

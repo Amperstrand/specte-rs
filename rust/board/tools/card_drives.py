@@ -182,3 +182,17 @@ def every_save(click, command, screen, fingerprint: str, first_word: str) -> dic
     alerts[f"{first_word}.txt"] = to_mnemonic_save(click, command)
     back_from_mnemonic(click, screen)
     return alerts
+
+
+def expected_alerts(fingerprint: str, first_word: str) -> dict[str, tuple[str, str]]:
+    return {
+        "Default.json": ("Success!", "Wallet descriptor is written to\n\nDefault.json"),
+        f"{fingerprint}-84h-1h-0h.txt": ("Saved!", f"Extended public key is saved to the file:\n\n{fingerprint}-84h-1h-0h.txt"),
+        f"specter-diy-{fingerprint}-0-all.txt": ("Saved!", f"Public keys are saved to the file:\n\nspecter-diy-{fingerprint}-0-all.txt"),
+        f"ckcc-{fingerprint}-0-all.json": ("Saved!", f"Public keys are saved to the file:\n\nckcc-{fingerprint}-0-all.json"),
+        f"bip85-{fingerprint}-mnemonic-12-1.txt": ("Success", f"Mnemonic is saved as\n\nbip85-{fingerprint}-mnemonic-12-1.txt"),
+        f"bip85-{fingerprint}-wif-1.txt": ("Success", f"Data is saved as\n\nbip85-{fingerprint}-wif-1.txt"),
+        f"bip85-{fingerprint}-xprv-1.txt": ("Success", f"Data is saved as\n\nbip85-{fingerprint}-xprv-1.txt"),
+        f"bip85-{fingerprint}-hex-32-1.txt": ("Success", f"Data is saved as\n\nbip85-{fingerprint}-hex-32-1.txt"),
+        f"{first_word}.txt": ("Mnemonic is saved!", f"You mnemonic is saved in plaintext to\n\n{first_word}.txt\n\nPlease keep it safe."),
+    }

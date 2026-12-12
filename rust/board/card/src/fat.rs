@@ -2,41 +2,59 @@
 //! the model.
 
 use alloc::format;
-use alloc::string::String;
-use alloc::string::ToString;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use fatfs::{FileSystem, FsOptions};
+use fatfs::{FileSystem, FsOptions, IoError as _, Read as _, Write as _};
 use specte_model::{Entry, Storage, StorageError};
-use std::io::{self, ErrorKind, Read, Write};
-use std::sync::{Arc, Mutex};
 
-use crate::blocks::{BlockDevice, Stream};
+use crate::blocks::{BlockDevice, Stream, StreamError};
 
-/// Where the device is while no filesystem is mounted over it.
-pub struct Slot<B> {
-    held: Arc<Mutex<Option<B>>>,
+type FatError = fatfs::Error<StreamError>;
+type FatResult<T> = Result<T, FatError>;
+
+/// Wraps a borrowed block device for one mount so that a write failure on final flush
+/// inside `Stream::drop` (after `FileSystem::unmount`) is never silently lost.
+struct Tracked<'a, B> {
+    device: &'a mut B,
+    write_error: &'a mut Option<String>,
 }
 
-impl<B> Default for Slot<B> {
-    fn default() -> Self {
-        Slot { held: Arc::default() }
-    }
-}
+impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
+    type Error = B::Error;
 
-impl<B> Clone for Slot<B> {
-    fn clone(&self) -> Self {
-        Slot { held: self.held.clone() }
-    }
-}
-
-impl<B> Slot<B> {
-    pub(crate) fn put(&self, device: B) {
-        *self.held.lock().expect("the slot of the device") = Some(device);
+    fn present(&mut self) -> bool {
+        self.device.present()
     }
 
-    fn take(&self) -> Option<B> {
-        self.held.lock().expect("the slot of the device").take()
+    fn acquire(&mut self) -> Result<(), Self::Error> {
+        self.device.acquire()
+    }
+
+    fn release(&mut self) {
+        self.device.release();
+    }
+
+    fn block_size(&self) -> u32 {
+        self.device.block_size()
+    }
+
+    fn blocks(&mut self) -> Result<u64, Self::Error> {
+        self.device.blocks()
+    }
+
+    fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error> {
+        self.device.read(block, into)
+    }
+
+    fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
+        if let Err(error) = self.device.write(block, from) {
+            if self.write_error.is_none() {
+                *self.write_error = Some(format!("{error:?}"));
+            }
+            return Err(error);
+        }
+        Ok(())
     }
 }
 
@@ -45,16 +63,18 @@ impl<B> Slot<B> {
 /// [`Storage`] of a model. The volume is mounted for each call and unmounted after it, as
 /// the legacy mounts the card for a save and unmounts it (`with platform.sdcard as sd:`).
 /// A device that holds no FAT volume is a card that is there and cannot be used, and every
-/// call but `present` answers [`StorageError::Corrupt`].
+/// call but `present` answers [`StorageError::Corrupt`]. A device that says that no card is
+/// in it ([`BlockDevice::present`]) is a card that is not there: `Absent` to everything
+/// else, and nothing is asked of it.
 ///
 /// **What a loss of power can leave** (the promise of [`Storage::write`] is kept, and this
 /// is what is beside it). A file is written under a temporary name, with its whole content,
 /// and put under its name only once that is on the device. The temporary name is the name
 /// with `tmp` for its extension (`Default.tmp` for `Default.json`, [`Fat::temporary`]): it
-/// needs no more entries of the directory than the name itself. The `fatfs` of 0.3.6 refuses to
-/// rename onto a name that is taken (`AlreadyExists`), so the old file is removed first and
-/// the new one renamed after; and its rename marks the old entries deleted before it writes
-/// the new ones. So a loss of power can leave:
+/// needs no more entries of the directory than the name itself. `fatfs` refuses to rename
+/// onto a name that is taken (`AlreadyExists`), so the old file is removed first and the
+/// new one renamed after; and its rename marks the old entries deleted before it writes the
+/// new ones. So a loss of power can leave:
 ///
 /// - the file as it was, and beside it the temporary file (whole, or an empty or short file: the
 ///   write of the temporary file was under way, and its directory entry still says what it
@@ -80,17 +100,19 @@ impl<B> Slot<B> {
 /// A temporary file that a loss of power left is removed before the next write of that
 /// name; nothing else touches it.
 pub struct Fat<B: BlockDevice> {
-    slot: Slot<B>,
+    device: B,
 }
 
-/// An error of the filesystem, as the error of the card. `io_error` says whether the device
-/// failed under the filesystem (`FileSystem::io_error`).
-fn failed(error: io::Error, io_error: bool) -> StorageError {
-    match error.kind() {
-        ErrorKind::NotFound => StorageError::NotFound,
+/// An error of the filesystem, as the error of the card. `io_error` says whether the
+/// volume says that a read or a write failed under the filesystem: its own flag, read
+/// back (`FileSystem::read_status_flags`); and a write that failed unseen, where the
+/// stream puts its last block on the device as it is dropped, is said through it too.
+fn failed(error: FatError, io_error: bool) -> StorageError {
+    match error {
+        fatfs::Error::NotFound => StorageError::NotFound,
+        fatfs::Error::Io(ref err) => StorageError::Failed(err.to_string()),
         _ if io_error => StorageError::Failed(error.to_string()),
-        // the message `fatfs` 0.3.6 gives when no cluster is left (src/table.rs)
-        _ if error.to_string().contains("No space left on device") => StorageError::NoRoom,
+        fatfs::Error::NotEnoughSpace => StorageError::NoRoom,
         _ => StorageError::Failed(error.to_string()),
     }
 }
@@ -99,47 +121,67 @@ impl<B: BlockDevice> Fat<B> {
     /// The card on a device. Nothing is read from it here: a file that is not a volume is
     /// a card that cannot be used, and the first call on it says so.
     pub fn new(device: B) -> Fat<B> {
-        let card = Fat { slot: Slot::default() };
-        card.slot.put(device);
-        card
+        Fat { device }
     }
 
     /// The card's device: what is on it is what the device was asked to write.
     pub fn into_device(self) -> B {
-        self.slot.take().expect("the device is in its slot when nothing is mounted")
+        self.device
     }
 
-    /// Mounts the volume for one call. A device that is not a FAT volume is `Corrupt`, and
-    /// nothing was changed on it. The filesystem does not outlive the call: `fatfs` holds a
-    /// `&'static dyn OemCpConverter`, which is not `Send`, and the card of a model is.
-    fn mounted<T>(&mut self, call: impl FnOnce(&FileSystem<Stream<B>>) -> io::Result<T>) -> Result<T, StorageError> {
-        let Some(device) = self.slot.take() else {
-            return Err(StorageError::Failed(String::from("the device is behind a filesystem that is gone")));
-        };
-        let mounted = FileSystem::new(Stream::to_slot(device, self.slot.clone()), FsOptions::new());
-        let fs = match mounted {
+    /// Mounts the volume for one call. A device with no medium present answers `Absent`.
+    /// A device that is not a FAT volume is `Corrupt`, and nothing was changed on it.
+    /// The filesystem does not outlive the call: the device is borrowed for the mount
+    /// ([`Tracked`]) and taken back when the call ends, so `Fat<B>` is `Send` whenever
+    /// `B` is.
+    fn mounted<T>(
+        &mut self,
+        call: impl FnOnce(&FileSystem<Stream<Tracked<'_, B>>>) -> FatResult<T>,
+    ) -> Result<T, StorageError> {
+        if !self.device.present() {
+            return Err(StorageError::Absent);
+        }
+        if let Err(error) = self.device.acquire() {
+            return Err(if !self.device.present() {
+                StorageError::Absent
+            } else {
+                StorageError::Failed(format!("{error:?}"))
+            });
+        }
+        let result = self.mounted_acquired(call);
+        self.device.release();
+        result
+    }
+
+    fn mounted_acquired<T>(
+        &mut self,
+        call: impl FnOnce(&FileSystem<Stream<Tracked<'_, B>>>) -> FatResult<T>,
+    ) -> Result<T, StorageError> {
+        let mut write_error = None;
+        let stream = Stream::new(Tracked { device: &mut self.device, write_error: &mut write_error });
+        let fs = match FileSystem::new(stream, FsOptions::new()) {
             Ok(fs) => fs,
-            // the stream was dropped, and gave the device back
             Err(_) => return Err(StorageError::Corrupt),
         };
         let out = call(&fs);
-        // whether the device failed under the filesystem: read from the volume, so said
-        // too where that read fails
         let io_error = fs.read_status_flags().map(|flags| flags.io_error()).unwrap_or(true);
-        // the unmount writes the counts of the volume and clears its dirty flag, as the
-        // legacy syncs before it unmounts; then the stream is dropped, and the device
-        // is back in its slot
         let synced = fs.unmount();
         match out {
-            Ok(value) => synced.map_err(|error| failed(error, true)).map(|()| value),
-            Err(error) => Err(failed(error, io_error)),
+            Ok(value) => {
+                synced.map_err(|error| failed(error, true))?;
+                if let Some(error) = write_error {
+                    return Err(StorageError::Failed(error));
+                }
+                Ok(value)
+            }
+            Err(error) => Err(failed(error, io_error || write_error.is_some())),
         }
     }
 
     /// The entries of the root of the card, as `os.ilistdir` gives them to the legacy
     /// (`SDHost.select_file`, src/hosts/sd.py:71-78): a name, file or directory, and the
     /// size of a file. The name of the volume is not an entry.
-    fn entries(fs: &FileSystem<Stream<B>>) -> io::Result<Vec<Entry>> {
+    fn entries<D: BlockDevice>(fs: &FileSystem<Stream<D>>) -> FatResult<Vec<Entry>> {
         let mut entries = Vec::new();
         for found in fs.root_dir().iter() {
             let entry = found?;
@@ -175,7 +217,7 @@ impl<B: BlockDevice> Fat<B> {
 
     /// The save of a file: written under its temporary name, whole, then put under its
     /// name (see what a loss of power can leave).
-    fn save(fs: &FileSystem<Stream<B>>, name: &str, data: &[u8]) -> io::Result<()> {
+    fn save<D: BlockDevice>(fs: &FileSystem<Stream<D>>, name: &str, data: &[u8]) -> FatResult<()> {
         let temp = Self::temporary(name);
         let root = fs.root_dir();
         // no room is said before anything is written: the new file needs a cluster for
@@ -183,7 +225,7 @@ impl<B: BlockDevice> Fat<B> {
         let stats = fs.stats()?;
         let needed = u32::try_from(data.len().div_ceil(stats.cluster_size() as usize)).unwrap_or(u32::MAX);
         if stats.free_clusters() < needed {
-            return Err(io::Error::new(io::ErrorKind::Other, "No space left on device"));
+            return Err(fatfs::Error::NotEnoughSpace);
         }
         // what a loss of power left of an earlier save of this name
         let _ = root.remove(&temp);
@@ -206,13 +248,12 @@ impl<B: BlockDevice> Fat<B> {
     }
 }
 
-/// The error of a directory without a free entry, as the error `fatfs` gives when no
-/// cluster is left (src/table.rs): the card has no room either way, and `failed` reads it so.
-/// A volume whose flag says that a read or a write failed under the filesystem is still read
-/// as that (`io_error` comes first there).
-fn directory_full(error: io::Error) -> io::Error {
-    if error.kind() == ErrorKind::WriteZero {
-        io::Error::new(io::ErrorKind::Other, "No space left on device")
+/// The error of a directory without a free entry, mapped to `NotEnoughSpace` so `failed`
+/// reports `StorageError::NoRoom`. A device write error still wins (`Error::Io` /
+/// `io_error` comes first in `failed`).
+fn directory_full(error: FatError) -> FatError {
+    if matches!(error, fatfs::Error::WriteZero) {
+        fatfs::Error::NotEnoughSpace
     } else {
         error
     }
@@ -221,22 +262,29 @@ fn directory_full(error: io::Error) -> io::Error {
 /// Whether a file of that name is on the card. The lookups of `fatfs` are its own and not
 /// for a caller, so the file is opened: as the legacy's `file_exists` does
 /// (`platform.file_exists`, src/platform.py:274-280), which fails for a directory too.
-fn is_file<B: BlockDevice>(root: &fatfs::Dir<'_, Stream<B>>, name: &str) -> io::Result<bool> {
+fn is_file<D: BlockDevice, TP: fatfs::TimeProvider, OCC: fatfs::OemCpConverter>(
+    root: &fatfs::Dir<'_, Stream<D>, TP, OCC>,
+    name: &str,
+) -> FatResult<bool> {
     match root.open_file(name) {
         Ok(_) => Ok(true),
-        Err(error) if error.kind() == ErrorKind::NotFound || error.to_string().contains("Is a directory") => Ok(false),
+        Err(fatfs::Error::NotFound) => Ok(false),
+        // a directory of that name: the only other answer a name of the card gets here
+        Err(error @ fatfs::Error::InvalidInput) => match root.open_dir(name) {
+            Ok(_) => Ok(false),
+            Err(_) => Err(error),
+        },
         Err(error) => Err(error),
     }
 }
 
 impl<B: BlockDevice + Send> Storage for Fat<B> {
     fn present(&mut self) -> bool {
-        // the device is attached to the device; whether it can be used is for the rest
-        true
+        self.device.present()
     }
 
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
-        self.mounted(Self::entries)
+        self.mounted(|fs| Self::entries(fs))
     }
 
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
@@ -246,8 +294,17 @@ impl<B: BlockDevice + Send> Storage for Fat<B> {
 
     fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError> {
         self.mounted(|fs| {
+            let mut file = fs.root_dir().open_file(name)?;
             let mut bytes = Vec::new();
-            fs.root_dir().open_file(name)?.read_to_end(&mut bytes)?;
+            let mut chunk = [0u8; 512];
+            loop {
+                match file.read(&mut chunk) {
+                    Ok(0) => break,
+                    Ok(n) => bytes.extend_from_slice(&chunk[..n]),
+                    Err(error) if error.is_interrupted() => {}
+                    Err(error) => return Err(error),
+                }
+            }
             Ok(bytes)
         })
     }

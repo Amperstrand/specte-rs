@@ -10,6 +10,8 @@ without a device, and stops it.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import socket
@@ -17,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -118,6 +121,62 @@ class TheUnion(unittest.TestCase):
     def test_no_summary_at_all_is_an_empty_union(self) -> None:
         both = ls.merge([])
         self.assertEqual((both["stories"], both["passed"], both["failed"]), ({}, 0, 0))
+
+
+class ThePacing(unittest.TestCase):
+    """The pacing the shards are asked for, and the one the union says they ran with: the story
+    tool's own word in each shard's summary, not the argument."""
+
+    def suite(self, said: dict[int, str], pacing: str) -> tuple[dict, list[list[str]]]:
+        """Two shards whose runs end at once; the run of shard `n` says it ran with `said[n]`."""
+        commands = []
+
+        class Run:
+            def __init__(self, command: list[str], log, at: int) -> None:
+                commands.append(command)
+                log.write("a step passed\n" + json.dumps({**FIRST, "pacing": said.get(at, "quiet")}) + "\n")
+
+            def wait(self, timeout: float | None = None) -> int:
+                return 0
+
+        def popen(command: list[str], **options) -> Run:
+            return Run(command, options["stdout"], len(commands))
+
+        console = mock.Mock(**{"poll.return_value": 0})
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ls, "start_console", lambda *args: (console, "socket://127.0.0.1:7300")), \
+                mock.patch.object(ls, "free_port", lambda start: start), \
+                mock.patch.object(ls.subprocess, "Popen", popen):
+            judged, _, codes = ls.run_suite(Path("/built/loopback"), "recorded", "fa39eb7", ["a", "b"], 2, False,
+                                            Path(tmp), 7200, None, pacing)
+        return judged, commands, codes
+
+    def test_every_shard_is_asked_for_the_pacing_and_the_union_says_it(self) -> None:
+        judged, commands, codes = self.suite({0: "events", 1: "events"}, "events")
+        self.assertEqual([command[command.index("--pacing") + 1] for command in commands], ["events", "events"])
+        self.assertEqual((judged["pacing"], judged["passed"], codes), (["events"], 2, [0, 0]))
+
+    def test_the_union_names_both_when_a_shard_ran_with_another(self) -> None:
+        judged, _, _ = self.suite({0: "quiet", 1: "events"}, "events")
+        self.assertEqual(judged["pacing"], ["events", "quiet"])
+
+    def test_a_summary_that_does_not_say_ran_the_default(self) -> None:
+        judged, commands, _ = self.suite({}, "quiet")
+        self.assertEqual(([command[command.index("--pacing") + 1] for command in commands], judged["pacing"]),
+                         (["quiet", "quiet"], ["quiet"]))
+
+    def test_the_flag_reaches_the_suites(self) -> None:
+        for flags, pacing in (([], "quiet"), (["--pacing", "events"], "events")):
+            with self.subTest(pacing=pacing), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(ls, "ROOT", Path(tmp)), mock.patch.object(ls, "SUITES", {"recorded": "recorded.json"}), \
+                    mock.patch.object(ls, "run_suite", return_value=(
+                        {"stories": {}, "passed": 0, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": [pacing]}, 0.0, [])) as run:
+                (Path(tmp) / "spec" / "stories").mkdir(parents=True)
+                (Path(tmp) / "spec" / "stories" / "recorded.json").write_text(json.dumps({"stories": []}))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(ls.main(["--loopback", "/built/loopback", "--spec", "fa39eb7", "--suite", "recorded",
+                                              "--out", tmp, *flags]), 0)
+                self.assertEqual(run.call_args.args[-1], pacing)
 
 
 if __name__ == "__main__":

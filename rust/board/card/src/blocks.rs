@@ -1,25 +1,36 @@
 //! A block device, and the stream the filesystem reads it through.
 //!
 //! [`BlockDevice`] is what a card is to this crate: whole blocks, read and written in
-//! place. One stands behind it today: a file on the host, which is the image of a card
-//! ([`FileBlocks`]). The slot of a board would be the other; it has no backend yet (#172).
+//! place. One stands behind it on the host: a file image (`FileBlocks`). The slot of a
+//! board is the other; its SDMMC adapter lives in a follow-up PR behind this trait.
 //! Nothing here knows FAT: the filesystem is `fatfs`, and it reads the device through
 //! [`Stream`], which turns its reads, writes and seeks into calls on the blocks.
 
+use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
-use core::fmt::Debug;
-
-/// The errors and the traits of the standard library, as `fatfs` reads and writes through
-/// them where it has `std`.
-mod io {
-    pub use std::io::{Error, ErrorKind, Read, Seek, SeekFrom, Write};
-    pub type Result<T> = std::io::Result<T>;
-}
+use core::fmt::{self, Debug, Display};
 
 /// A card as a device: whole blocks, read and written in place.
 pub trait BlockDevice {
     /// What a call on the device failed with.
     type Error: Debug;
+    /// Whether a medium is in the device. A device that is always attached (an image file,
+    /// a buffer in memory) leaves this as `true`; a card slot reads its detect line here,
+    /// and when it answers `false`, [`crate::Fat`] answers `false` to `present` and
+    /// [`specte_model::StorageError::Absent`] to every other call without reading or
+    /// writing the device.
+    fn present(&mut self) -> bool {
+        true
+    }
+    /// Prepares the device before a volume mount (e.g. powering and acquiring an SD card
+    /// over SDMMC). A device that needs no setup leaves this as `Ok(())`.
+    fn acquire(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
+    /// Releases the device after a volume unmount (e.g. clearing card state or powering
+    /// down the slot). A device that needs no teardown leaves this as a no-op.
+    fn release(&mut self) {}
     /// How many bytes a block holds.
     fn block_size(&self) -> u32;
     /// How many blocks the device holds.
@@ -28,6 +39,76 @@ pub trait BlockDevice {
     fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error>;
     /// Writes the block `block` from `from`, which is one block long.
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error>;
+}
+
+impl<B: BlockDevice + ?Sized> BlockDevice for &mut B {
+    type Error = B::Error;
+
+    fn present(&mut self) -> bool {
+        (**self).present()
+    }
+
+    fn acquire(&mut self) -> Result<(), Self::Error> {
+        (**self).acquire()
+    }
+
+    fn release(&mut self) {
+        (**self).release()
+    }
+
+    fn block_size(&self) -> u32 {
+        (**self).block_size()
+    }
+
+    fn blocks(&mut self) -> Result<u64, Self::Error> {
+        (**self).blocks()
+    }
+
+    fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error> {
+        (**self).read(block, into)
+    }
+
+    fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
+        (**self).write(block, from)
+    }
+}
+
+/// Errors returned by [`Stream`] to `fatfs`.
+#[derive(Debug)]
+pub enum StreamError {
+    /// The underlying block device returned an error.
+    Device(String),
+    /// A seek moved before the first byte of the device.
+    NegativeSeek,
+    /// Reached end of stream before filling the buffer.
+    UnexpectedEof,
+    /// A write made no progress.
+    WriteZero,
+}
+
+impl Display for StreamError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            StreamError::Device(text) => f.write_str(text),
+            StreamError::NegativeSeek => f.write_str("a seek before the first byte"),
+            StreamError::UnexpectedEof => f.write_str("unexpected end of device"),
+            StreamError::WriteZero => f.write_str("write zero"),
+        }
+    }
+}
+
+impl fatfs::IoError for StreamError {
+    fn is_interrupted(&self) -> bool {
+        false
+    }
+
+    fn new_unexpected_eof_error() -> Self {
+        StreamError::UnexpectedEof
+    }
+
+    fn new_write_zero_error() -> Self {
+        StreamError::WriteZero
+    }
 }
 
 /// The block cache of a stream: one block, and whether the device has it yet.
@@ -47,28 +128,18 @@ pub struct Stream<B: BlockDevice> {
     block_size: u64,
     at: u64,
     held: Option<Held>,
-    /// Where the device goes when the stream is dropped: a filesystem owns the stream for
-    /// as long as it is mounted, and gives the device back when it is not.
-    back: Option<crate::fat::Slot<B>>,
 }
 
 impl<B: BlockDevice> Stream<B> {
     /// The stream over a device, at its first byte. The device is the stream's.
     pub fn new(device: B) -> Self {
         let block_size = u64::from(device.block_size());
-        Stream { device: Some(device), block_size, at: 0, held: None, back: None }
-    }
-
-    /// The stream over a device which returns to `back` when the stream is dropped.
-    pub(crate) fn to_slot(device: B, back: crate::fat::Slot<B>) -> Self {
-        let block_size = u64::from(device.block_size());
-        Stream { device: Some(device), block_size, at: 0, held: None, back: Some(back) }
+        Stream { device: Some(device), block_size, at: 0, held: None }
     }
 
     /// The device, once the block in the cache is on it.
     pub fn into_inner(mut self) -> B {
         let _ = self.store();
-        self.back = None;
         self.device.take().expect("the device is behind the stream")
     }
 
@@ -78,7 +149,7 @@ impl<B: BlockDevice> Stream<B> {
     }
 
     /// Puts the block of the cache on the device if it was changed.
-    fn store(&mut self) -> io::Result<()> {
+    fn store(&mut self) -> Result<(), StreamError> {
         if let Some(held) = self.held.take() {
             if held.dirty {
                 self.device().write(held.block, &held.data).map_err(failed)?;
@@ -88,7 +159,7 @@ impl<B: BlockDevice> Stream<B> {
     }
 
     /// Brings the block `block` into the cache.
-    fn hold(&mut self, block: u64) -> io::Result<()> {
+    fn hold(&mut self, block: u64) -> Result<(), StreamError> {
         if self.held.as_ref().is_none_or(|held| held.block != block) {
             self.store()?;
             let mut data = alloc::vec![0; self.block_size as usize];
@@ -102,50 +173,32 @@ impl<B: BlockDevice> Stream<B> {
     fn here(&self) -> (u64, usize) {
         (self.at / self.block_size, (self.at % self.block_size) as usize)
     }
-}
 
-impl<B: BlockDevice> Drop for Stream<B> {
-    fn drop(&mut self) {
-        let _ = self.store();
-        if let (Some(back), Some(device)) = (self.back.take(), self.device.take()) {
-            back.put(device);
-        }
-    }
-}
-
-impl<B: BlockDevice> io::Read for Stream<B> {
-    fn read(&mut self, into: &mut [u8]) -> io::Result<usize> {
+    fn read_bytes(&mut self, into: &mut [u8]) -> Result<usize, StreamError> {
         let mut done = 0;
         while done < into.len() {
             let (block, offset) = self.here();
             let wanted = (into.len() - done).min(self.block_size as usize - offset);
             if offset == 0 && wanted as u64 == self.block_size {
-                // a whole block: from the device. What the cache holds of it, if it was
-                // changed, is put on the device first: a whole block read after a write
-                // of part of it gives what was written
                 self.store()?;
                 self.device().read(block, &mut into[done..done + wanted]).map_err(failed)?;
             } else {
                 self.hold(block)?;
                 let held = self.held.as_ref().expect("the block was held");
-                let data = held.data[offset..offset + wanted].to_vec();
-                into[done..done + wanted].copy_from_slice(&data);
+                into[done..done + wanted].copy_from_slice(&held.data[offset..offset + wanted]);
             }
             done += wanted;
             self.at += wanted as u64;
         }
         Ok(done)
     }
-}
 
-impl<B: BlockDevice> io::Write for Stream<B> {
-    fn write(&mut self, from: &[u8]) -> io::Result<usize> {
+    fn write_bytes(&mut self, from: &[u8]) -> Result<usize, StreamError> {
         let mut done = 0;
         while done < from.len() {
             let (block, offset) = self.here();
             let wanted = (from.len() - done).min(self.block_size as usize - offset);
             if offset == 0 && wanted as u64 == self.block_size {
-                // a whole block: to the device, and nothing of that block is kept
                 self.store()?;
                 self.held = None;
                 self.device().write(block, &from[done..done + wanted]).map_err(failed)?;
@@ -161,33 +214,105 @@ impl<B: BlockDevice> io::Write for Stream<B> {
         Ok(done)
     }
 
-    fn flush(&mut self) -> io::Result<()> {
-        self.store()
-    }
-}
-
-impl<B: BlockDevice> io::Seek for Stream<B> {
-    fn seek(&mut self, to: io::SeekFrom) -> io::Result<u64> {
+    fn seek_to(&mut self, to: fatfs::SeekFrom) -> Result<u64, StreamError> {
         let at = match to {
-            io::SeekFrom::Start(at) => at as i64,
-            io::SeekFrom::Current(step) => self.at as i64 + step,
-            io::SeekFrom::End(step) => (self.device().blocks().map_err(failed)? * self.block_size) as i64 + step,
+            fatfs::SeekFrom::Start(at) => i64::try_from(at).map_err(|_| StreamError::NegativeSeek)?,
+            fatfs::SeekFrom::Current(step) => i64::try_from(self.at)
+                .ok()
+                .and_then(|cur| cur.checked_add(step))
+                .ok_or(StreamError::NegativeSeek)?,
+            fatfs::SeekFrom::End(step) => {
+                let total = self.device().blocks().map_err(failed)? * self.block_size;
+                i64::try_from(total)
+                    .ok()
+                    .and_then(|end| end.checked_add(step))
+                    .ok_or(StreamError::NegativeSeek)?
+            }
         };
-        self.at = u64::try_from(at)
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "a seek before the first byte"))?;
+        self.at = u64::try_from(at).map_err(|_| StreamError::NegativeSeek)?;
         Ok(self.at)
     }
 }
 
-// `fatfs` reads and writes through the traits of the standard library, and a type that
-// reads, writes and seeks is its `ReadWriteSeek` by its own blanket impl.
+impl<B: BlockDevice> Drop for Stream<B> {
+    fn drop(&mut self) {
+        let _ = self.store();
+    }
+}
+
+impl<B: BlockDevice> fatfs::IoBase for Stream<B> {
+    type Error = StreamError;
+}
+
+impl<B: BlockDevice> fatfs::Read for Stream<B> {
+    fn read(&mut self, into: &mut [u8]) -> Result<usize, Self::Error> {
+        self.read_bytes(into)
+    }
+}
+
+impl<B: BlockDevice> fatfs::Write for Stream<B> {
+    fn write(&mut self, from: &[u8]) -> Result<usize, Self::Error> {
+        self.write_bytes(from)
+    }
+
+    fn flush(&mut self) -> Result<(), Self::Error> {
+        self.store()
+    }
+}
+
+impl<B: BlockDevice> fatfs::Seek for Stream<B> {
+    fn seek(&mut self, to: fatfs::SeekFrom) -> Result<u64, Self::Error> {
+        self.seek_to(to)
+    }
+}
+
+#[cfg(not(target_os = "none"))]
+fn into_std_io(error: StreamError) -> std::io::Error {
+    match error {
+        StreamError::Device(text) => std::io::Error::other(text),
+        StreamError::NegativeSeek => std::io::Error::new(std::io::ErrorKind::InvalidInput, "a seek before the first byte"),
+        StreamError::UnexpectedEof => std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "unexpected end of device"),
+        StreamError::WriteZero => std::io::Error::new(std::io::ErrorKind::WriteZero, "write zero"),
+    }
+}
+
+#[cfg(not(target_os = "none"))]
+impl<B: BlockDevice> std::io::Read for Stream<B> {
+    fn read(&mut self, into: &mut [u8]) -> std::io::Result<usize> {
+        self.read_bytes(into).map_err(into_std_io)
+    }
+}
+
+#[cfg(not(target_os = "none"))]
+impl<B: BlockDevice> std::io::Write for Stream<B> {
+    fn write(&mut self, from: &[u8]) -> std::io::Result<usize> {
+        self.write_bytes(from).map_err(into_std_io)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.store().map_err(into_std_io)
+    }
+}
+
+#[cfg(not(target_os = "none"))]
+impl<B: BlockDevice> std::io::Seek for Stream<B> {
+    fn seek(&mut self, to: std::io::SeekFrom) -> std::io::Result<u64> {
+        let pos = match to {
+            std::io::SeekFrom::Start(at) => fatfs::SeekFrom::Start(at),
+            std::io::SeekFrom::Current(step) => fatfs::SeekFrom::Current(step),
+            std::io::SeekFrom::End(step) => fatfs::SeekFrom::End(step),
+        };
+        self.seek_to(pos).map_err(into_std_io)
+    }
+}
 
 /// What the device failed with, as the error of the stream.
-fn failed<E: Debug>(error: E) -> io::Error {
-    io::Error::new(io::ErrorKind::Other, alloc::format!("{error:?}"))
+fn failed<E: Debug>(error: E) -> StreamError {
+    StreamError::Device(format!("{error:?}"))
 }
 
 /// The card as a file on the host: the image.
+#[cfg(not(target_os = "none"))]
 pub mod host {
     use super::BlockDevice;
     use std::fs::{File, OpenOptions};
@@ -265,4 +390,5 @@ pub mod host {
     }
 }
 
+#[cfg(not(target_os = "none"))]
 pub use host::{FileBlocks, NotAnImage};

@@ -2,6 +2,7 @@
  "$comment": "The stand-ins each user story of spec/stories passes through in the Rust model with the recorded answers (rust/model/src/crypto.rs, VectorCrypto): the fallback journal of IMP-002. A line is an answer the device gave that nothing computed; a story passes through at most the number kept here, a story not named here passes through none, and when a story passes through fewer, its number is lowered here, in the change that made it so. The test prints this table with --nocapture; a tool of the gate never writes this file.",
  "stories": {
   "bip85.derive_mnemonic": 2,
+  "bip85.index_too_large": 5,
   "crawl.001": 3,
   "crawl.002": 1,
   "crawl.003": 2,
@@ -111,6 +112,7 @@
   "settings.change_pin": 1,
   "settings.navigate": 1,
   "settings.network_label": 1,
+  "storage.flash_key_deleted": 1,
   "wallet_type.legacy_custom_derivation": 2,
   "wallet_type.multisig_no_recommendation": 2,
   "wallet_type.nested_segwit_recommended": 2,
@@ -131,6 +133,9 @@
    "ways_back.xpubs_name_input_back": 2,
    "ways_back.xpubs_type_menu_back": 2,
    "wipe.cancel": 1,
-  "xpubs.single_key": 2
+   "xpubs.account_too_large": 1,
+   "xpubs.range_too_large": 1,
+  "xpubs.single_key": 2,
+  "xpubs.wallet_confirm": 2
  }
 }
