@@ -51,6 +51,10 @@ fn summary<'a>(spent: impl Iterator<Item = (Option<&'a str>, u64)>, main: bool) 
     lines.join("\n")
 }
 
+/// How many addresses in a row a wallet of the legacy looks past the last one it used
+/// (`Wallet.GAP_LIMIT`, src/apps/wallets/wallet.py:26): the gap of a branch.
+pub(crate) const GAP_LIMIT: u32 = 20;
+
 /// A transaction read for the signature, bound to the bytes that were read.
 pub struct Pending {
     /// The bytes of the PSBT as they were read.
@@ -61,6 +65,10 @@ pub struct Pending {
     signers: Vec<Descriptor>,
     /// Every input was already signed when it came: the answer is the PSBT as it came.
     done: bool,
+    /// Every input and output the wallets that spend in the transaction placed: the wallet,
+    /// and the index and the branch it was derived at. The gaps of those wallets move over
+    /// them once the user confirmed (`update_gaps` of the legacy, wallet.py:187-205).
+    used: Vec<(usize, u32, u32)>,
 }
 
 impl Pending {
@@ -68,6 +76,19 @@ impl Pending {
     /// confirmation of the user names.
     pub fn digest(&self) -> [u8; 32] {
         sha256::Hash::hash(&self.bytes).to_byte_array()
+    }
+
+    /// Moves the gaps of the wallets that spend in the transaction as the legacy moves them
+    /// once the user confirmed, before anything is signed (`sign_psbtview`,
+    /// manager.py:1010-1016): over every input and output the wallet placed, the gap of a
+    /// branch is the index and the gap limit over it, where that is more than it was.
+    pub(crate) fn moves_gaps(&self, wallets: &mut [Wallet]) {
+        for (at, index_of, branch) in &self.used {
+            let gap = &mut wallets[*at].gaps[*branch as usize];
+            if index_of + GAP_LIMIT > *gap {
+                *gap = index_of + GAP_LIMIT + 1;
+            }
+        }
     }
 }
 
@@ -170,7 +191,7 @@ pub fn review(
     };
     // every input has to say what it spends, and the transaction what it costs
     let amounts = amounts(&psbt)?;
-    screens(
+    let used = screens(
         &psbt,
         secp,
         wallets,
@@ -188,6 +209,7 @@ pub fn review(
                 network,
                 signers: Vec::new(),
                 done: true,
+                used,
             },
         ));
     }
@@ -223,6 +245,7 @@ pub fn review(
             network,
             signers,
             done: false,
+            used,
         },
     ))
 }
@@ -351,7 +374,9 @@ struct Output {
 /// The title and the two pages of the confirmation, as the legacy makes them: who spends
 /// (each input is the first wallet of the device that places it, `Unknown wallet` where
 /// none does; in the order of the first input that spends from each), where the coins go,
-/// the fee, the inputs and the outputs in detail.
+/// the fee, the inputs and the outputs in detail. What is answered is every input and
+/// output the wallets that spend here placed: the gaps of those wallets move over them
+/// once the user confirmed.
 fn screens(
     psbt: &Psbt,
     secp: &Secp256k1<All>,
@@ -360,37 +385,51 @@ fn screens(
     amounts: &Amounts,
     custom: &[(usize, &'static str)],
     review: &mut Review,
-) {
+) -> Vec<(usize, u32, u32)> {
     let (values, fee) = (&amounts.values, amounts.fee);
     let inputs = psbt.inputs.len();
+    // what the outputs of every wallet are held against (`fill_output_metadata` of the
+    // legacy, manager.py:611-615): a copy of the gaps of every wallet. The copy of a wallet
+    // that spends in the transaction is raised over the index of each of its inputs, on the
+    // branch the input names and on no other (manager.py:920-933).
+    let mut allowed: Vec<Vec<u32>> = wallets.iter().map(|wallet| wallet.gaps.clone()).collect();
     // The first wallet that places an input is the one it counts for, so an input is one
     // wallet's or nobody's (`None`). The wallets that placed an input before are asked
     // first, as the legacy does: most transactions spend from one wallet.
     let mut detected: Vec<usize> = Vec::new();
     let mut places_input = |index: usize, script: &ScriptBuf| {
         let input = &psbt.inputs[index];
-        let found = detected.iter().copied().chain(0..wallets.len()).find(|at| {
+        let found = detected.iter().copied().chain(0..wallets.len()).find_map(|at| {
             places(
                 secp,
                 &wallets[*at].descriptor,
                 &input.bip32_derivation,
                 script,
             )
-            .is_some()
+            .map(|derived| (at, derived))
         });
-        if let Some(at) = found {
+        if let Some((at, _)) = found {
             if !detected.contains(&at) {
                 detected.push(at);
             }
         }
         found
     };
-    let spends: Vec<Option<usize>> = (0..inputs)
-        .map(|index| -> Option<usize> {
-            let script = spent_script(psbt, index)?;
-            places_input(index, script)
-        })
-        .collect();
+    // every input and output the wallets that spend here placed: the wallet, and the index
+    // and the branch it was derived at
+    let mut used: Vec<(usize, u32, u32)> = Vec::new();
+    let mut spends: Vec<Option<usize>> = Vec::with_capacity(inputs);
+    for index in 0..inputs {
+        let placed = spent_script(psbt, index)
+            .and_then(|script| places_input(index, script))
+            .map(|(at, (index_of, branch))| {
+                let gap = &mut allowed[at][branch as usize];
+                *gap = (*gap).max(index_of + GAP_LIMIT + 1);
+                used.push((at, index_of, branch));
+                at
+            });
+        spends.push(placed);
+    }
     let mut order: Vec<Option<usize>> = Vec::new();
     let mut spent: Vec<u64> = Vec::new();
     for (who, value) in spends.iter().zip(values) {
@@ -446,8 +485,25 @@ fn screens(
                         };
                     };
                     let wallet = &wallets[at];
+                    // the wallets that placed an input are the ones the gaps are kept for in
+                    // the transaction: what they placed counts for them once the user confirmed
+                    if detected.contains(&at) {
+                        used.push((at, index_of, branch));
+                    }
+                    // the index the output was derived at, held against the gap of its branch
+                    // (manager.py:611-620): at the gap or beyond it, by how much, and what
+                    // the last used index was
+                    let gap = allowed[at][branch as usize];
+                    let beyond = (gap <= index_of).then(|| {
+                        format!(
+                            "Derivation index is by {} larger than last known used index {}!",
+                            index_of - gap + GAP_LIMIT,
+                            gap - GAP_LIMIT
+                        )
+                    });
                     let mut warnings = Vec::new();
                     if order == [Some(at)] && wallet.descriptor.num_branches() == 2 && branch == 1 {
+                        warnings.extend(beyond);
                         (format!("{} change #{index_of}", wallet.name), true, warnings)
                     } else {
                         // what is on the change branch of the wallet is not change while an
@@ -457,9 +513,8 @@ fn screens(
                                 "This output goes to your wallet's change address (branch {branch}, #{index_of}), but the transaction contains unknown inputs. It is being treated as a regular wallet output because it cannot be verified as change. Review the destination."
                             ));
                         }
-                        // a wallet the device cannot sign for cannot have proved the output
-                        // its own (the index it was derived at is not compared with the last
-                        // one the wallet used: this device keeps no count of them)
+                        warnings.extend(beyond);
+                        // a wallet the device cannot sign for is said so
                         if !wallet.signable {
                             warnings.push("Watch-only wallet!".to_string());
                         }
@@ -609,6 +664,7 @@ fn screens(
     }
     review.page = page;
     review.page2 = page2;
+    used
 }
 
 /// Blue Wallet names the keys of its wallets by a fingerprint of zeroes. The legacy
