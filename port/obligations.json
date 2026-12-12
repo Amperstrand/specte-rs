@@ -2715,7 +2715,7 @@
    "evidence": [
     "rust/crypto/README.md:208",
     "rust/crypto/README.md:219",
-    "rust/board/README.md:613",
+    "rust/board/README.md:617",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -4726,8 +4726,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -4847,8 +4847,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -7382,8 +7382,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
@@ -7693,8 +7693,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -7846,8 +7846,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -8210,8 +8210,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -8579,8 +8579,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9319,8 +9319,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9444,8 +9444,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9564,8 +9564,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9678,8 +9678,8 @@
    ],
    "judged_elsewhere": {
     "bip85-73c5da0a-hex-32-0.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9793,8 +9793,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "phrase": [
@@ -16916,8 +16916,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -17030,8 +17030,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -19925,8 +19925,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
@@ -20275,8 +20275,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -20424,8 +20424,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -21467,8 +21467,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -22572,8 +22572,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -23779,8 +23779,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -23897,8 +23897,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -24010,8 +24010,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -24117,8 +24117,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "bip85-73c5da0a-hex-32-0.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -24225,8 +24225,8 @@
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
-     "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:162 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "phrase": [

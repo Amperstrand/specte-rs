@@ -1,0 +1,21 @@
+rust/board/tools/test_sdcard.py on the loopback built at fe03f68 (origin/main f4fbea2 merged):
+SPECTE_LOOPBACK=/root/.cargo-target-specte-card-board/x86_64-unknown-linux-gnu/debug/examples/loopback
+SPECTER_LEGACY_ROOT=/root/src/specter-diy (the oracle at fa39eb7)
+loopback sha256 49a6e0e25f466a6fa48782bce7ebdfc1e7aaa60350bf5c5fb1346cd953656804
+
+test_a_card_that_fails_between_the_question_and_the_write ... ok
+test_a_corrupt_image_shows_an_error_and_no_success ... ok
+test_a_full_root_directory_shows_no_room_and_the_card_stays_clean ... ok
+test_a_range_of_accounts_writes_the_files_of_the_legacy ... ok
+test_an_image_with_no_room_shows_an_error_and_no_success ... ok
+test_every_save_writes_the_file_of_the_legacy ... ok
+test_the_second_save_asks_and_cancel_keeps_the_old_bytes ... ok
+test_without_a_card_the_saves_show_the_error_of_the_legacy ... ok
+test_a_file_that_is_not_a_volume_is_refused ... ok
+test_make_list_put_cat_get_and_fsck ... ok
+test_the_legacy_gives_its_own_files ... ok
+
+Ran 11 tests in 4.646s
+OK
+exit 0
+none skipped: the legacy and the DOS tools were both there

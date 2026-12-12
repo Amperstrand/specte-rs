@@ -93,9 +93,13 @@ shows for a missing card. `loopback_console.py --sd IMAGE --sd-keep DIR` gives e
 copy of the image and keeps the copies; `rust/board/tools/sdcard.py` makes an image and reads
 one back with the DOS tools (`mkfs.vfat`, `mtools`, `fsck.fat`), so that what reads a card is
 never the port. Both story suites run with the real wallet and a card on the host, none
-skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs` 0.3.6
-over a block device (`rust/board/card`), for the host alone for now: the slot of a board has
-no backend (#172).
+skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs`
+(`rafalh/rust-fatfs` 0.4.0, at the commit the workspace names) over a block device
+(`rust/board/card`), built `no_std` for the host and for `target_os = "none"` alike since
+2026-12-12. The firmware does not use it yet: the slot of the board has no backend (#172).
+What links for the board is kept proven by hand:
+`cargo build --release -p specte-board --features card-proof --example card`
+(`docs/research/experiments/2026-12-12-card-for-the-board/`).
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the

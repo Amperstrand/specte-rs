@@ -41,3 +41,16 @@ default = []
 # `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
 # figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
+# Builds `examples/card.rs` alone: the card (`specte-card`) linked for the board, over a
+# block device in memory. Off in every other build, as the firmware does not depend on
+# the card: `cargo test` builds each example for the host, and this one is for the board.
+card-proof = []
+
+[dev-dependencies]
+# For `examples/card.rs` alone (the feature `card-proof`).
+fatfs = { workspace = true }
+specte-card = { path = "../card" }
+
+[[example]]
+name = "card"
+required-features = ["card-proof"]
