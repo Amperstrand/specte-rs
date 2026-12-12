@@ -1,0 +1,87 @@
+# Autonomous time-driven redraws of animated QR codes (2026-12-12, #303)
+
+Evidence for closing `DIV.qr-code-drawn-once` (#303): the shared `specte-device::Session`
+now refreshes an animated QR code on `alert.tx_signed` whenever the model's clock crosses a
+500 ms frame boundary (`DEFAULT_RATE_MS`, matching legacy `RATE = 500 ms`,
+`src/gui/components/qrcode.py:145-153`). All three devices — `loopback`, desktop `window`,
+and `specte-board` firmware — call the single method `Session::refresh(&mut self) -> bool`.
+
+Built and captured on branch `device/animated-redraw` from `origin/main` `370b733` (release
+`loopback` and `window` binaries, `--locked`, real wallet, private Bitcoin Core regtest
+node). The legacy tree is read, never modified (`fa39eb7f9787c59a2a7f47e7970b2f281be606cd`).
+The words are the test mnemonic of the stories; the addresses are regtest.
+
+## Mechanism (`Session::refresh`)
+
+- `rust/board/device/src/session.rs`: `Session::refresh(&mut self) -> bool` checks
+  `animated_part(&self.model)` (`Model::signed_psbt_frame().filter(|f| f.total > 1)`). On
+  any non-animated screen (`state != "alert.tx_signed"` or `total <= 1`) or while the
+  current `(part, total)` matches `self.shown_frame`, it returns `false` without rebuilding
+  widgets or drawing. When the clock crosses into a new frame, it rebuilds `self.screen`
+  and marks `self.fresh = true` without emitting a console event or advancing `seq`.
+- **Loopback** (`rust/board/device/examples/loopback.rs`): replaces blocking `inbox.recv()`
+  with `inbox.recv_timeout(POLL)` (`20 ms`) and calls `session.refresh()` before handling
+  each turn so both idle waits and `!fb` dumps see the current frame.
+- **Desktop window** (`rust/board/device/examples/window.rs`): calls `session.refresh()` on
+  each iteration of its 5 ms main loop, redrawing `panel`, `frame_buf`, and `--dump` PNGs
+  when a new frame arrives.
+- **Firmware** (`rust/board/firmware/src/main.rs`): the main loop already wakes every
+  `TOUCH_POLL = 20 ms` (`Ticker::every(TOUCH_POLL)` at `:590`, `select(console.rx.read(..),
+  ticker.next()).await` at `:603`). Line `:644` calls `session.refresh();` immediately
+  before `if session.take_screen().is_some() { show(&session, &mut pixels, &mut fb, &mut
+  facts); }` (`:646-648`). None of the three devices keeps a timer rule of its own for the
+  500 ms QR cadence.
+
+## `three-dumps/`: three dumps 550 ms apart, no `screen` or `tick` asked (PASS)
+
+This is the capture that stopped on `main` (`docs/research/experiments/2026-12-12-qr-sign/stale-panel/`).
+Captured via `test_animated_redraw.py` (`test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick`)
+on the default wall-clock loopback (`!identity` `"clock": "wall"`), scanning
+`fixtures/seven-payment.psbt.base64` as Crypto-psbt and confirming:
+
+| dump | picture | after `Confirm` | part | version / EC | zbarimg | zxing-cpp | agreed | framebuffer sha256 (prefix) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `wall-dump-01.png` | +76 ms | `1-4` | 16 / M | read | read | true | `ee690dc43aff` |
+| 2 | `wall-dump-02.png` | +680 ms | `2-4` | 16 / M | read | read | true | `5dcb81a0f00b` |
+| 3 | `wall-dump-03.png` | +1282 ms | `3-4` | 16 / M | read | read | true | `c57a6180d529` |
+
+- `distinct_frames: 3`, `distinct_texts: 3`, `screen_commands_sent: 0`, `tick_commands_sent: 0`.
+- Frames are unmodified raw dumps from `!fb`; `console.log` contains zero `{"cmd":"screen"}` or `{"cmd":"tick"}` lines.
+
+## `loopback-qr-sign/`: full `qr-sign` journey in all three forms, `--redraw` removed (PASS)
+
+Commands:
+
+```
+TMPDIR=<scratch> SPECTE_LOOPBACK=<LOOPBACK> PYTHONDONTWRITEBYTECODE=1 \
+  .venv/bin/python rust/board/tools/journey.py --loopback --real --journey qr-sign \
+    --rpc-port 7452 --out docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rust/board/tools/story_report.py \
+  docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign \
+  --title "A signature by the camera, end to end, with autonomous animated QR redraws (loopback, regtest)" --rebot
+```
+
+| form | codes in (legacy) | answer on panel (266 bytes) | dumps, both decoders | Core |
+|---|---|---|---|---|
+| Text | 2 (`p1of2`, `p2of2`) | 1 code, version 14, level M | 1 (+51 ms), agree | finalized, mempool, block 105, `20191adcea02f75a17cfc3a5efac6074f23e44f3eaeb90fc4d7b372b183a299f` |
+| Legacy BC-UR | 3 (`UR:BYTES/1OF3/` ...) | 1 code, version 16, level M | 1 (+53 ms), agree | finalized, mempool, block 107, `ecbf233ef6deb8a98939e97278abadc6a7462a165cfad02352acbd83a74ab5fd` |
+| Crypto-psbt | 3 (`UR:CRYPTO-PSBT/1-3/` ...) | 2 fragments (`1-2`, `2-2`), version 13, level M | 2 (+52 ms, +651 ms), agree | finalized, mempool, block 109, `980b88b862252c3acadb99259eab8996620d514ed0a09e3f60f5b11b7763bf55` |
+
+- Text bytes match `sign` over console byte for byte (`sha256: 1dc457105ba6d85d2c9c270d181f2aaf65014c0d3df57c2ce3921697998bb6f8`).
+- Review OCR amounts exact in all three forms; address similarities: Text 0.886/0.864 (next best 0.159/0.182), Legacy BC-UR 0.864/0.804 (0.109/0.091), Crypto-psbt 0.864/0.818 (0.136/0.136).
+- `qr-sign`: 52/52 checks PASS in 14.931 s; overall 64/64 checks PASS; zero `{"cmd":"screen"}` commands in `console.log`.
+- `story_report.py --rebot`: PASS, 45 steps (45 PASS, 0 FAIL, 0 SKIP), 64/64 checks, 24 device frames, `rebot rc=0` (`report/robot/` omitted as in `2026-12-12-qr-sign/`).
+
+## Firmware sizes (`arm-none-eabi-size`, release, `--locked`)
+
+Built in `rust/board` via `heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf` (without and with `--features wallet`):
+
+| build | before (`370b733`) text / data / bss | after (`device/animated-redraw`) text / data / bss | delta |
+|---|---|---|---|
+| without `wallet` | `632,568` / `80` / `9,896` | `632,632` / `80` / `9,904` | `+64` text, `+0` data, `+8` bss |
+| with `--features wallet` | `1,471,204` / `84` / `10,488` | `1,471,220` / `84` / `10,496` | `+16` text, `+0` data, `+8` bss |
+
+## What was not run
+
+- Physical STM32F469I-DISCO board (hardware is owner-gated, D6/D10). The firmware build and link succeeded cleanly, and the main loop's wakeup and `session.refresh()` call site were verified by source inspection (`rust/board/firmware/src/main.rs:590,603,644-648`).
+- `tools/gate.sh all` (reserved for the coordinator's `tools/land.sh gate`).
