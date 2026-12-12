@@ -36,6 +36,25 @@ def pick_free_display(start: int = 90, limit: int = 120) -> str:
     raise RuntimeError(f"no free X display in :{start}..:{limit - 1}")
 
 
+def cargo_target_dir() -> Path:
+    """Where cargo builds for this crate, asked of cargo itself.
+
+    `CARGO_TARGET_DIR` when it is set, and otherwise what a config says: `build.target-dir`
+    of a config above this tree too (`~/.cargo/config.toml` on a shared host pins it), which
+    a guess of `rust/board/target` does not see: the build then says `Finished` where the
+    binary is not looked for (#298).
+    """
+    done = subprocess.run(
+        ["cargo", "metadata", "--format-version", "1", "--no-deps"],
+        cwd=BOARD,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    return Path(json.loads(done.stdout)["target_directory"])
+
+
 def read_until_event(proc: subprocess.Popen, event_name: str, timeout: float = 10.0) -> list[dict]:
     deadline = time.monotonic() + timeout
     events: list[dict] = []
@@ -80,7 +99,7 @@ class FramebufferWindowTest(unittest.TestCase):
         cls.window_bin = os.environ.get("SPECTE_WINDOW", "")
         cls.loopback_bin = os.environ.get("SPECTE_LOOPBACK", "")
         if not cls.window_bin or not cls.loopback_bin:
-            target_dir = os.environ.get("CARGO_TARGET_DIR", str(BOARD / "target"))
+            target_dir = cargo_target_dir()
             subprocess.run(
                 [
                     "cargo",
