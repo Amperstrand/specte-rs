@@ -19,9 +19,11 @@ The words are the test mnemonic of the stories; the addresses are regtest.
   current `(part, total)` matches `self.shown_frame`, it returns `false` without rebuilding
   widgets or drawing. When the clock crosses into a new frame, it rebuilds `self.screen`
   and marks `self.fresh = true` without emitting a console event or advancing `seq`.
-- **Loopback** (`rust/board/device/examples/loopback.rs`): replaces blocking `inbox.recv()`
-  with `inbox.recv_timeout(POLL)` (`20 ms`) and calls `session.refresh()` before handling
-  each turn so both idle waits and `!fb` dumps see the current frame.
+- **Loopback** (`rust/board/device/examples/loopback.rs`): its wait for a line blocks as before
+  while nothing animates ([`Session::animating`] is false), and ends every `20 ms`
+  (`inbox.recv_timeout(POLL)`) while an animated code is on the panel; each turn calls
+  `session.refresh()` first, so an idle `!fb` or a line in flight both see the current frame.
+  An idle device uses no processor for it (`test_an_idle_loopback_sleeps_until_an_animated_code_is_up`).
 - **Desktop window** (`rust/board/device/examples/window.rs`): calls `session.refresh()` on
   each iteration of its 5 ms main loop, redrawing `panel`, `frame_buf`, and `--dump` PNGs
   when a new frame arrives.
@@ -41,12 +43,14 @@ on the default wall-clock loopback (`!identity` `"clock": "wall"`), scanning
 
 | dump | picture | after `Confirm` | part | version / EC | zbarimg | zxing-cpp | agreed | framebuffer sha256 (prefix) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `wall-dump-01.png` | +76 ms | `1-4` | 16 / M | read | read | true | `ee690dc43aff` |
-| 2 | `wall-dump-02.png` | +680 ms | `2-4` | 16 / M | read | read | true | `5dcb81a0f00b` |
-| 3 | `wall-dump-03.png` | +1282 ms | `3-4` | 16 / M | read | read | true | `c57a6180d529` |
+| 1 | `wall-dump-01.png` | +78 ms | `1-4` | 16 / M | read | read | true | `ee690dc43aff` |
+| 2 | `wall-dump-02.png` | +678 ms | `2-4` | 16 / M | read | read | true | `5dcb81a0f00b` |
+| 3 | `wall-dump-03.png` | +1280 ms | `3-4` | 16 / M | read | read | true | `c57a6180d529` |
 
 - `distinct_frames: 3`, `distinct_texts: 3`, `screen_commands_sent: 0`, `tick_commands_sent: 0`.
 - Frames are unmodified raw dumps from `!fb`; `console.log` contains zero `{"cmd":"screen"}` or `{"cmd":"tick"}` lines.
+- Made twice on this branch (before and after the loopback's wait was made to block again while
+  nothing animates): the same three framebuffers byte for byte, 600 ms apart each time.
 
 ## `loopback-qr-sign/`: full `qr-sign` journey in all three forms, `--redraw` removed (PASS)
 
@@ -55,7 +59,7 @@ Commands:
 ```
 TMPDIR=<scratch> SPECTE_LOOPBACK=<LOOPBACK> PYTHONDONTWRITEBYTECODE=1 \
   .venv/bin/python rust/board/tools/journey.py --loopback --real --journey qr-sign \
-    --rpc-port 7452 --out docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign
+    --rpc-port 7453 --out docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rust/board/tools/story_report.py \
   docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign \
   --title "A signature by the camera, end to end, with autonomous animated QR redraws (loopback, regtest)" --rebot
@@ -63,13 +67,13 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rust/board/tools/story_report.py \
 
 | form | codes in (legacy) | answer on panel (266 bytes) | dumps, both decoders | Core |
 |---|---|---|---|---|
-| Text | 2 (`p1of2`, `p2of2`) | 1 code, version 14, level M | 1 (+51 ms), agree | finalized, mempool, block 105, `20191adcea02f75a17cfc3a5efac6074f23e44f3eaeb90fc4d7b372b183a299f` |
-| Legacy BC-UR | 3 (`UR:BYTES/1OF3/` ...) | 1 code, version 16, level M | 1 (+53 ms), agree | finalized, mempool, block 107, `ecbf233ef6deb8a98939e97278abadc6a7462a165cfad02352acbd83a74ab5fd` |
-| Crypto-psbt | 3 (`UR:CRYPTO-PSBT/1-3/` ...) | 2 fragments (`1-2`, `2-2`), version 13, level M | 2 (+52 ms, +651 ms), agree | finalized, mempool, block 109, `980b88b862252c3acadb99259eab8996620d514ed0a09e3f60f5b11b7763bf55` |
+| Text | 2 (`p1of2`, `p2of2`) | 1 code, version 14, level M | 1 (+49 ms), agree | finalized, mempool, block 105, `4e572e3eb8ec536e4e90abb5ddf47ae6ef16d48660c79975645b027418a35618` |
+| Legacy BC-UR | 3 (`UR:BYTES/1OF3/` ...) | 1 code, version 16, level M | 1 (+50 ms), agree | finalized, mempool, block 107, `1f0de9e07df9bcea12c20c4462c3009be3f188d3800f1a123e1bd224155fe43a` |
+| Crypto-psbt | 3 (`UR:CRYPTO-PSBT/1-3/` ...) | 2 fragments (`1-2`, `2-2`), version 13, level M | 2 (+49 ms, +645 ms), agree | finalized, mempool, block 109, `61aa8742c725ecbf0f709aa4e582e3c766aada96297cc9ec596ea718b9a67d02` |
 
-- Text bytes match `sign` over console byte for byte (`sha256: 1dc457105ba6d85d2c9c270d181f2aaf65014c0d3df57c2ce3921697998bb6f8`).
-- Review OCR amounts exact in all three forms; address similarities: Text 0.886/0.864 (next best 0.159/0.182), Legacy BC-UR 0.864/0.804 (0.109/0.091), Crypto-psbt 0.864/0.818 (0.136/0.136).
-- `qr-sign`: 52/52 checks PASS in 14.931 s; overall 64/64 checks PASS; zero `{"cmd":"screen"}` commands in `console.log`.
+- Text bytes match `sign` over console byte for byte (`sha256: 2924d3a57c3c5b9a49b4e05f9c26457c78b33abc8a4f75632f2dd6832a53e4f0`).
+- Review OCR amounts exact in all three forms; address similarities: Text 0.841/0.818 (next best 0.136/0.136), Legacy BC-UR 0.864/0.841 (0.114/0.091), Crypto-psbt 0.886/0.818 (0.136/0.136).
+- `qr-sign`: 52/52 checks PASS in 15.905 s; overall 64/64 checks PASS; zero `{"cmd":"screen"}` commands in `console.log`.
 - `story_report.py --rebot`: PASS, 45 steps (45 PASS, 0 FAIL, 0 SKIP), 64/64 checks, 24 device frames, `rebot rc=0` (`report/robot/` omitted as in `2026-12-12-qr-sign/`).
 
 ## Firmware sizes (`arm-none-eabi-size`, release, `--locked`)

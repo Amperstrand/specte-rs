@@ -69,15 +69,15 @@
         "btc": "1.00000000"
       },
       "unsigned_psbt_bytes": 335,
-      "unsigned_psbt_sha256": "06562a9422653d3dba5b953897dd92339d97922fd3c4ceef4171811d564c7803",
+      "unsigned_psbt_sha256": "a619fcfda1087157b5256037a5f202563292a8b72f7ffe3f6c762dc52976b8c5",
       "outputs": [
         {
           "amount": "0.10000000",
-          "address": "bcrt1qe4ljkxd0ryd2ymekxet28tguxesdjz352zz8fe"
+          "address": "bcrt1q0c3fgehmydy8gx0xnms5su8kx057404sfu3cgq"
         },
         {
           "amount": "0.39999859",
-          "address": "bcrt1quct30sc8rchv9fnyn5txc75w3m3f2p3ef3an8f"
+          "address": "bcrt1q74fjx685sz7gxf8gzdm0fzryx6axeclk4m9sjs"
         }
       ],
       "the_scan_opens": {
@@ -175,7 +175,7 @@
       ],
       "the_device_reads": [
         {
-          "frame": "p1of2 cHNidP8BAHECAAAAAXzit5c+G0163ZeqZaFObaeRaUpt3/LVNtLTiPCwVy1KAQAAAAD9////AoCWmAAAAAAAFgAUzX8rGa8ZGqJvNjZWo60cNmDZCjRzWWICAAAAABYAFOYXF8MHHi7CpmSdFmx6jo7ilQY5AAAAAAABAHECAAAAAWHr20r7v7yhnCyME6kWdjs0ELY/9yN/vYJQDsSU1RfgAAAAAAD9",
+          "frame": "p1of2 cHNidP8BAHECAAAAAd07TpitdFDmWVJFgPmws/JLyXB7vfgs3qWSyCoKFBy6AQAAAAD9////AoCWmAAAAAAAFgAUfiKUZvsjSHQZ5p7hSHD2M+nqvrBzWWICAAAAABYAFPVTI2j0gLyDJOgTdvSIZDa6bOP2AAAAAAABAHECAAAAAT4F0t2qjVKlQDIsdmtvqA03TefLQ7zbxlb3lY/m4crCAAAAAAD9",
           "screen": {
             "buttons": [
               {
@@ -201,13 +201,13 @@
       "the_review_read_from_the_pixels": {
         "rows": [
           "0.10000000 tBIC to",
-          "bertiq e41 jkx dOryd2",
-          "ymekxe t28teu xesd jz",
-          "352zz8 fe",
+          "bertiq Oc3fge hmydy8",
+          "exOxnm sSsu8k x05/40",
+          "4sfu3c gq",
           "0.39999859 tBIC to",
-          "bertig uct30s c8rchv",
-          "9fnynd txc/5w 3m3f2p",
-          "Sef3an 8f",
+          "bertiq /4f jx6 85sz/¢e",
+          "xf8ezd mOfzry xbaxec",
+          "lk4m9s js",
           "Fee: 141 satoshi (0.002)"
         ],
         "amounts": [
@@ -217,26 +217,26 @@
         "blocks": [
           {
             "amount": "0.10000000",
-            "address_ocr": "bertiq e41 jkx dOryd2 ymekxe t28teu xesd jz 352zz8 fe"
+            "address_ocr": "bertiq Oc3fge hmydy8 exOxnm sSsu8k x05/40 4sfu3c gq"
           },
           {
             "amount": "0.39999859",
-            "address_ocr": "bertig uct30s c8rchv 9fnynd txc/5w 3m3f2p Sef3an 8f"
+            "address_ocr": "bertiq /4f jx6 85sz/¢e xf8ezd mOfzry xbaxec lk4m9s js"
           }
         ],
         "address_matches": [
           {
-            "address": "bcrt1qe4ljkxd0ryd2ymekxet28tguxesdjz352zz8fe",
-            "read": "bertiq e41 jkx dOryd2 ymekxe t28teu xesd jz 352zz8 fe",
-            "similarity": 0.886,
-            "next_best": 0.159,
+            "address": "bcrt1q0c3fgehmydy8gx0xnms5su8kx057404sfu3cgq",
+            "read": "bertiq Oc3fge hmydy8 exOxnm sSsu8k x05/40 4sfu3c gq",
+            "similarity": 0.841,
+            "next_best": 0.136,
             "matched": true
           },
           {
-            "address": "bcrt1quct30sc8rchv9fnyn5txc75w3m3f2p3ef3an8f",
-            "read": "bertig uct30s c8rchv 9fnynd txc/5w 3m3f2p Sef3an 8f",
-            "similarity": 0.864,
-            "next_best": 0.182,
+            "address": "bcrt1q74fjx685sz7gxf8gzdm0fzryx6axeclk4m9sjs",
+            "read": "bertiq /4f jx6 85sz/¢e xf8ezd mOfzry xbaxec lk4m9s js",
+            "similarity": 0.818,
+            "next_best": 0.136,
             "matched": true
           }
         ]
@@ -261,7 +261,7 @@
             "title": "Transaction is signed!"
           },
           "picture": "05-qr-text-signed-01.png",
-          "after_ms": 51,
+          "after_ms": 49,
           "zbarimg": "read",
           "zxing_cpp": "read",
           "agreed": true,
@@ -271,17 +271,17 @@
         }
       ],
       "signed_psbt_bytes": 266,
-      "signed_psbt_sha256": "1dc457105ba6d85d2c9c270d181f2aaf65014c0d3df57c2ce3921697998bb6f8",
-      "signed_over_the_console_sha256": "1dc457105ba6d85d2c9c270d181f2aaf65014c0d3df57c2ce3921697998bb6f8",
+      "signed_psbt_sha256": "2924d3a57c3c5b9a49b4e05f9c26457c78b33abc8a4f75632f2dd6832a53e4f0",
+      "signed_over_the_console_sha256": "2924d3a57c3c5b9a49b4e05f9c26457c78b33abc8a4f75632f2dd6832a53e4f0",
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "20191adcea02f75a17cfc3a5efac6074f23e44f3eaeb90fc4d7b372b183a299f",
+        "txid": "4e572e3eb8ec536e4e90abb5ddf47ae6ef16d48660c79975645b027418a35618",
         "confirmations": 1,
-        "blockhash": "62d28594139590ec565d540898e4a36bb9f8e80aae6a6f00ea2653b0b8a70722",
+        "blockhash": "59ac25c228801ff1914e71918bdbb4662b6c9e50cf15a35e43ccddcb36238410",
         "blockheight": 105
       },
-      "seconds": 4.231,
+      "seconds": 4.635,
       "ok": true
     },
     "bcur": {
@@ -293,15 +293,15 @@
         "btc": "1.50000000"
       },
       "unsigned_psbt_bytes": 335,
-      "unsigned_psbt_sha256": "1f47d0d0c067f9bc09ddaecefdfa685d9987dc64efa7262f3610c5958adb7994",
+      "unsigned_psbt_sha256": "e474d7b85f79651c302eefcfe175167d7774bc7daf68e5403af53a35b32aaf85",
       "outputs": [
         {
           "amount": "0.39999859",
-          "address": "bcrt1qkvuzv0dyrs3vh92q32cu04fel9srhxy29g9xgl"
+          "address": "bcrt1qljvsmwceltp9f0y0ql60gccv2sa9t4xl3x7yh3"
         },
         {
           "amount": "0.10000000",
-          "address": "bcrt1qqrt924kfj7et06ualzr0k2tf0uchh95tgls2p8"
+          "address": "bcrt1qq9ezax795yjl0jkdf8rje9wd0t4mcf5u65apkk"
         }
       ],
       "the_scan_opens": {
@@ -421,7 +421,7 @@
       ],
       "the_device_reads": [
         {
-          "frame": "UR:BYTES/1OF3/R8GGEHW4L4EMPKAWQZM5CQ6LZ07RNQWZPCG5VS0UUHXUDSGQ424SRXW7Z5/TYQ57URNVF607QGQWYPQQQQQQX7KA0MA04AG8933PM3X7APW2VVYQW2UMEVFT75CUPX72MKH4Y6Z2QQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ99N8QNRMFQUYT9E2SY2K8RA2W0EVQAE3Z5QJ6VQQQQQQQQPVQQ5QRT924KFJ7ET06UALZR0K2T",
+          "frame": "UR:BYTES/1OF3/NVLJRZNE4HQ8TP0ZKPQUQJ2NRAGFZPRZU46JU8NKL57KT4T6DT7SX8PMEW/TYQ57URNVF607QGQWYPQQQQQQXSJ6QRV7QJT880E60LG8KGG2YJTY3RHRDGQXEE8CUARM667KUYNGQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ98UNYXMKX06CF2TERC87N6XXRZ58F2AFHUQJ6VQQQQQQQQPVQQ5Q9EZAX795YJL0JKDF8RJE9W",
           "screen": {
             "buttons": [
               {
@@ -444,7 +444,7 @@
           "picture": "07-qr-bcur-code-01.png"
         },
         {
-          "frame": "UR:BYTES/2OF3/R8GGEHW4L4EMPKAWQZM5CQ6LZ07RNQWZPCG5VS0UUHXUDSGQ424SRXW7Z5/F0UCHH95TQQQQQQQQQYQ8ZQSQQQQQZL8ZK7TNUX6D0TWE02N9598XMFU3D99XMHLJ65MD95UG7ZC9WT22QQQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ2ZLAZNM8Y9TYDXZK5DJ6",
+          "frame": "UR:BYTES/2OF3/NVLJRZNE4HQ8TP0ZKPQUQJ2NRAGFZPRZU46JU8NKL57KT4T6DT7SX8PMEW/D0T4MCF5UQQQQQQQQQYQ8ZQSQQQQQRHFMF6V26AZSUEV4Y3VQLXCT8UJTE9C8H00C9N02TYKG9G9PG896QQQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ2RXLWUK39GW4Q39892X9",
           "screen": {
             "buttons": [
               {
@@ -470,13 +470,13 @@
       "the_review_read_from_the_pixels": {
         "rows": [
           "0.39999859 tBIC to",
-          "bertig kvuzv9 dyrs3v",
-          "h92q32 cu04fe 19srhx",
-          "y29e9x gl",
+          "bertigq ljvsmw celtp9",
+          "FOy0ql 60gccy 2sa9t4",
+          "xl3x/y h3",
           "0.10000000 tBIC to",
-          "bertig qrt924 kf j7et",
-          "O6ualz rOk2tf Suchh39",
-          "5tels2 ps8",
+          "bertliq q9ezax /95yjl",
+          "0 jkdf8 rjeSud Ot4mcf",
+          "5u65ap kk",
           "Fee: 141 satoshi (0.002)"
         ],
         "amounts": [
@@ -486,25 +486,25 @@
         "blocks": [
           {
             "amount": "0.39999859",
-            "address_ocr": "bertig kvuzv9 dyrs3v h92q32 cu04fe 19srhx y29e9x gl"
+            "address_ocr": "bertigq ljvsmw celtp9 FOy0ql 60gccy 2sa9t4 xl3x/y h3"
           },
           {
             "amount": "0.10000000",
-            "address_ocr": "bertig qrt924 kf j7et O6ualz rOk2tf Suchh39 5tels2 ps8"
+            "address_ocr": "bertliq q9ezax /95yjl 0 jkdf8 rjeSud Ot4mcf 5u65ap kk"
           }
         ],
         "address_matches": [
           {
-            "address": "bcrt1qkvuzv0dyrs3vh92q32cu04fel9srhxy29g9xgl",
-            "read": "bertig kvuzv9 dyrs3v h92q32 cu04fe 19srhx y29e9x gl",
+            "address": "bcrt1qljvsmwceltp9f0y0ql60gccv2sa9t4xl3x7yh3",
+            "read": "bertigq ljvsmw celtp9 FOy0ql 60gccy 2sa9t4 xl3x/y h3",
             "similarity": 0.864,
-            "next_best": 0.109,
+            "next_best": 0.114,
             "matched": true
           },
           {
-            "address": "bcrt1qqrt924kfj7et06ualzr0k2tf0uchh95tgls2p8",
-            "read": "bertig qrt924 kf j7et O6ualz rOk2tf Suchh39 5tels2 ps8",
-            "similarity": 0.804,
+            "address": "bcrt1qq9ezax795yjl0jkdf8rje9wd0t4mcf5u65apkk",
+            "read": "bertliq q9ezax /95yjl 0 jkdf8 rjeSud Ot4mcf 5u65ap kk",
+            "similarity": 0.841,
             "next_best": 0.091,
             "matched": true
           }
@@ -530,7 +530,7 @@
             "title": "Transaction is signed!"
           },
           "picture": "10-qr-bcur-signed-01.png",
-          "after_ms": 53,
+          "after_ms": 50,
           "zbarimg": "read",
           "zxing_cpp": "read",
           "agreed": true,
@@ -540,16 +540,16 @@
         }
       ],
       "signed_psbt_bytes": 266,
-      "signed_psbt_sha256": "6af63059afd3897bf922a5945542295fd46ca1a01cac0a3e4f0fff3359f72104",
+      "signed_psbt_sha256": "4db730a4b30ca0db7b743a4ed96771c79fab16fcaa57653f4461df5f5efb6cf0",
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "ecbf233ef6deb8a98939e97278abadc6a7462a165cfad02352acbd83a74ab5fd",
+        "txid": "1f0de9e07df9bcea12c20c4462c3009be3f188d3800f1a123e1bd224155fe43a",
         "confirmations": 1,
-        "blockhash": "3763b818cf5d4eb02c8d32986099e955f9965e0fbf74f0cd66a0a593332d9195",
+        "blockhash": "4951a3266f550af6fe4419b0437a822076fe2f48d6527f7a0f191e93d2bac227",
         "blockheight": 107
       },
-      "seconds": 4.878,
+      "seconds": 5.327,
       "ok": true
     },
     "crypto": {
@@ -561,15 +561,15 @@
         "btc": "2.00000000"
       },
       "unsigned_psbt_bytes": 335,
-      "unsigned_psbt_sha256": "4d18342ab59ae42cede5e6859e509d609a2900560dd30142383415c0415897e2",
+      "unsigned_psbt_sha256": "9c3c197b19437db31df49668579fc3495f08d0a81edd7422417739b1801fd3fb",
       "outputs": [
         {
-          "amount": "0.39999859",
-          "address": "bcrt1qj65vru39det52ydlfnctenu827czz7qctqhdjv"
+          "amount": "0.10000000",
+          "address": "bcrt1qjd5yrfgpr2t4y33dwjskyjw83t6wyjuwhcce23"
         },
         {
-          "amount": "0.10000000",
-          "address": "bcrt1q5h7n3sz3q5xrm5400hksfs77xmalvfqpdadndh"
+          "amount": "0.39999859",
+          "address": "bcrt1qq5m8zr2y4tqhtzv74c2l3f4z325hzfn0cn0jgr"
         }
       ],
       "the_scan_opens": {
@@ -689,7 +689,7 @@
       ],
       "the_device_reads": [
         {
-          "frame": "UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYTSHHONBDHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADKKDYCMJPVOCSVDOLWDYTBGAEDPFTRLBYFHJTDMLNZCWFEMFYFDTSFRGAWFHLGESGADAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMTPDSEWZDAJTHGFEBYRSGSWTRFTKLTHGPFCLKSCSLAMTMKAEAEAEAEAECMAEBBONZCETRTGYAHBNFSTDPEKIWEAALPBKYKSP",
+          "frame": "UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYHYKEGEVLHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADVDYALALOISEHAOLYBGJLDTPFJONDEYNYEERNASWYWSKBLFKPFYLRHTSOTTBWURSOAEAEAEAEAEZCZMZMZMAOLAMTMKAEAEAEAEAECMAEBBMUISFPONADCYMSGMFGDPJYOYIDGASTLEWKVOGRMNJKHKIDAOAEAEAEAECMAEBBAHENJSBTFYPKSEKPLDNNPLBZYABKTPKNTK",
           "screen": {
             "buttons": [
               {
@@ -712,7 +712,7 @@
           "picture": "12-qr-crypto-code-01.png"
         },
         {
-          "frame": "UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYTSHHONBDHDJSSRUEENZOYNDKADAEAEAEAEAEADAEJSAOAEAEAEADRYJTRSKIKIKNLSMTEHBAVOJLJYDMGUCSFZESHHUEHDMDZSMKVTGTVWJTTSPTEEDAADAEAEAEAEZCZMZMZMAOSFDPCYCKADAEAEAECMAEBBJSBKADJKLABNFMMHNECTSNZCHTHLSPTEHGBYFRPTLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLVTJEAEJO",
+          "frame": "UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYHYKEGEVLHDJSOLOELEPTJSDSJLAEAEAEAEAEADAEJSAOAEAEAEADOYDPAEJZWTDKQDNTYTTEZELSTAAYGYDKPRFYKTCWGDAXIODISTFTFSWMHYRLASEEADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKADAEAEAECMAEBBIEROSTBEBWHKPFJPOSNLHNCXCL",
           "screen": {
             "buttons": [
               {
@@ -737,41 +737,41 @@
       ],
       "the_review_read_from_the_pixels": {
         "rows": [
-          "0.39999859 tBIC to",
-          "bertigq j65vru 39det5",
-          "2ydlfn ctenu8 2/czz/",
-          "qctghd jv",
           "0.10000000 tBIC to",
-          "bertig 5Sh/n3s z3qbxr",
-          "m5400h ksfs/?/ xmalvf",
-          "qpdadn dh",
+          "bertiq jd5yrf gpr2t4",
+          "ys3du j sky jw8 3t6uyj",
+          "uwhcce 23",
+          "0.39999859 tBIC to",
+          "bertig qbm8zr 2y4tgh",
+          "tzv/4c 213f4z 325hzf",
+          "nOcn0j gr",
           "Fee: 141 satoshi (0.002)"
         ],
         "amounts": [
-          "0.39999859",
-          "0.10000000"
+          "0.10000000",
+          "0.39999859"
         ],
         "blocks": [
           {
-            "amount": "0.39999859",
-            "address_ocr": "bertigq j65vru 39det5 2ydlfn ctenu8 2/czz/ qctghd jv"
+            "amount": "0.10000000",
+            "address_ocr": "bertiq jd5yrf gpr2t4 ys3du j sky jw8 3t6uyj uwhcce 23"
           },
           {
-            "amount": "0.10000000",
-            "address_ocr": "bertig 5Sh/n3s z3qbxr m5400h ksfs/?/ xmalvf qpdadn dh"
+            "amount": "0.39999859",
+            "address_ocr": "bertig qbm8zr 2y4tgh tzv/4c 213f4z 325hzf nOcn0j gr"
           }
         ],
         "address_matches": [
           {
-            "address": "bcrt1qj65vru39det52ydlfnctenu827czz7qctqhdjv",
-            "read": "bertigq j65vru 39det5 2ydlfn ctenu8 2/czz/ qctghd jv",
-            "similarity": 0.864,
+            "address": "bcrt1qjd5yrfgpr2t4y33dwjskyjw83t6wyjuwhcce23",
+            "read": "bertiq jd5yrf gpr2t4 ys3du j sky jw8 3t6uyj uwhcce 23",
+            "similarity": 0.886,
             "next_best": 0.136,
             "matched": true
           },
           {
-            "address": "bcrt1q5h7n3sz3q5xrm5400hksfs77xmalvfqpdadndh",
-            "read": "bertig 5Sh/n3s z3qbxr m5400h ksfs/?/ xmalvf qpdadn dh",
+            "address": "bcrt1qq5m8zr2y4tqhtzv74c2l3f4z325hzfn0cn0jgr",
+            "read": "bertig qbm8zr 2y4tgh tzv/4c 213f4z 325hzf nOcn0j gr",
             "similarity": 0.818,
             "next_best": 0.136,
             "matched": true
@@ -798,7 +798,7 @@
             "title": "Transaction is signed!"
           },
           "picture": "15-qr-crypto-signed-01.png",
-          "after_ms": 52,
+          "after_ms": 49,
           "zbarimg": "read",
           "zxing_cpp": "read",
           "agreed": true,
@@ -825,7 +825,7 @@
             "title": "Transaction is signed!"
           },
           "picture": "16-qr-crypto-signed-02.png",
-          "after_ms": 651,
+          "after_ms": 645,
           "zbarimg": "read",
           "zxing_cpp": "read",
           "agreed": true,
@@ -835,18 +835,18 @@
         }
       ],
       "signed_psbt_bytes": 266,
-      "signed_psbt_sha256": "bb8328c46923613c99d4a2dbdd596157b506df19910277e2930401cc824181c0",
+      "signed_psbt_sha256": "ed6261fd67be230ef000e6a55f11bfd86ee66fcf99a685794113ab3d23aef9ff",
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "980b88b862252c3acadb99259eab8996620d514ed0a09e3f60f5b11b7763bf55",
+        "txid": "61aa8742c725ecbf0f709aa4e582e3c766aada96297cc9ec596ea718b9a67d02",
         "confirmations": 1,
-        "blockhash": "16eabce9bac4ff98220652dba30f4dc99209a431b2e6721cdb2d6dedeadc065c",
+        "blockhash": "57c8425801d3d8bb7b09f8af4989d917a9ba281330780448846f3c90a59f0ff6",
         "blockheight": 109
       },
-      "seconds": 5.82,
+      "seconds": 5.941,
       "ok": true
     }
   },
-  "seconds": 14.931
+  "seconds": 15.905
 }

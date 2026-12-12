@@ -32,6 +32,12 @@
 //!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
 //!   keeps its bytes over a reset of the chip.
 //!
+//! The panel draws a screen when the device's loop takes it ([`Session::take_screen`]): once
+//! each time one was shown, and again each time the clock has moved an animated code on
+//! `alert.tx_signed` to its next frame, every 500 ms as the legacy draws it
+//! (src/gui/components/qrcode.py:145-153). The device asks [`Session::refresh`] on its turns;
+//! no line says a frame, and `!fb` gives the panel as it is.
+//!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted. A slide on
 //! the page that is up is made for a tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]):
@@ -174,6 +180,13 @@ impl Session {
         let snap = self.model.snapshot();
         self.render_screen(&snap);
         true
+    }
+
+    /// Whether the screen on the panel is an animated code, which moves with the clock:
+    /// true from the moment the panel is given such a screen until it is given another. A
+    /// device that waits for its next turn wakes to ask [`Session::refresh`] while it is.
+    pub fn animating(&self) -> bool {
+        self.shown_frame.is_some()
     }
 
     /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
@@ -1935,6 +1948,7 @@ mod tests {
         assert_eq!(s.model().signed_psbt_frame().expect("single frame").total, 1);
         clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
         assert!(!s.refresh(), "single-frame code is not animated");
+        assert!(!s.animating(), "a code of one frame does not move");
         assert!(s.take_screen().is_none());
     }
 
@@ -1970,6 +1984,7 @@ mod tests {
         assert!(s.take_screen().is_some());
         let f0 = s.model().signed_psbt_frame().expect("frame 0");
         assert!(f0.total > 1);
+        assert!(s.animating(), "the panel shows a code that moves with the clock");
         assert_eq!(f0.part, 1);
         let qrs0 = s.screen().qrs.clone();
 
@@ -1986,5 +2001,10 @@ mod tests {
         assert_ne!(s.screen().qrs, qrs0, "panel QR modules changed");
         assert!(!s.refresh(), "same tick does not redraw again");
         assert!(s.take_screen().is_none());
+
+        ask(&mut s, r#"{"cmd":"click","text":"Close"}"#);
+        assert!(!s.animating(), "the menu is not a code that moves");
+        clock.0.fetch_add(1_000_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "and nothing asks for a redraw on it");
     }
 }

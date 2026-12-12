@@ -63,7 +63,14 @@ fn main() {
 
     let mut waiting: Option<mpsc::Sender<String>> = None;
     loop {
-        let next = match inbox.recv_timeout(POLL) {
+        // the wait for a line ends early only while an animated code is on the panel, so that
+        // its next frame is drawn on time; a device with nothing to animate sleeps as before
+        let next = if session.animating() {
+            inbox.recv_timeout(POLL)
+        } else {
+            inbox.recv().map_err(|_| RecvTimeoutError::Disconnected)
+        };
+        let next = match next {
             Ok(next) => Some(next),
             Err(RecvTimeoutError::Timeout) => None,
             Err(RecvTimeoutError::Disconnected) => break,

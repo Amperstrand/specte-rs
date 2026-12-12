@@ -208,6 +208,27 @@ class AutonomousAnimatedRedraw(unittest.TestCase):
             }
             (device.out / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
+    def test_an_idle_loopback_sleeps_until_an_animated_code_is_up(self) -> None:
+        device = self._start_loopback(stepped=False)
+        pid = device.port.child.pid
+
+        def cpu_ms() -> int:
+            with open(f"/proc/{pid}/stat", encoding="utf-8") as stat:
+                fields = stat.read().rsplit(")", 1)[1].split()
+            ticks = os.sysconf("SC_CLK_TCK")
+            return (int(fields[11]) + int(fields[12])) * 1000 // ticks
+
+        before = cpu_ms()
+        time.sleep(1.5)
+        idle = cpu_ms() - before
+        self.assertLess(idle, 50, f"an idle device must sleep, it used {idle} ms of processor")
+
+        scan_crypto_and_confirm(device, self.legacy)
+        first = decode_frame(*framebuffer(device.port)[:2])
+        time.sleep(1.0)
+        second = decode_frame(*framebuffer(device.port)[:2])
+        self.assertNotEqual(first, second, "the panel moved on while nothing was asked")
+
     def test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick(self) -> None:
         if shutil.which("Xvfb") is None:
             self.skipTest("Xvfb not installed")

@@ -641,6 +641,9 @@ async fn main(_spawner: Spawner) {
         }
         facts.tx_errors += console.tx_errors;
         console.tx_errors = 0;
+        // the frame of an animated code is a function of the clock: each turn of the loop asks
+        // whether the one on the panel is past (`Session::refresh`), and the ticker above wakes
+        // the loop every 20 ms, so a frame is never more than that late
         session.refresh();
         // the answer goes out first; then the panel shows what the answer was about
         if session.take_screen().is_some() {
