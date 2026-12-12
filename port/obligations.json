@@ -4392,12 +4392,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4285 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4323 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
-   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4285 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4323 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -10709,7 +10709,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10729,7 +10729,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10749,7 +10749,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10769,7 +10769,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10789,7 +10789,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10809,7 +10809,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10829,7 +10829,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10849,7 +10849,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10869,7 +10869,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10889,7 +10889,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10909,7 +10909,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10949,7 +10949,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -10969,7 +10969,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -11009,7 +11009,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -11029,7 +11029,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -11069,7 +11069,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ],
    "kind": "row"
   },
@@ -16324,7 +16324,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/board/device/src/session.rs:1446 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1515 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "kind": "finding",
@@ -28567,11 +28567,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4285 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4323 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3620"
+    "rust/model/src/lib.rs:3658"
    ]
   },
   {
@@ -28613,7 +28613,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:4163 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4251 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:4221 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1209 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:4201 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4289 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:4259 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1209 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
@@ -29404,7 +29404,7 @@
      "test": "the_way_the_model_keeps_is_bounded"
     }
    ],
-   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:725 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:783 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:743 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1208 (`the_way_the_model_keeps_is_bounded`)",
+   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:794 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:852 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:812 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1277 (`the_way_the_model_keeps_is_bounded`)",
    "sources": [
     "rust/board/device/src/lines.rs:17"
    ]
@@ -29440,9 +29440,9 @@
      "test": "a_button_that_cannot_be_pressed_takes_no_tap"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:992 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1002 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1357 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
+   "proof_where": "rust/board/device/src/session.rs:1061 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1071 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1426 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
    "sources": [
-    "rust/board/device/src/session.rs:27"
+    "rust/board/device/src/session.rs:30"
    ]
   },
   {
@@ -29476,9 +29476,9 @@
      "test": "a_confirm_label_no_screen_offers_is_refused_and_the_request_waits"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1249 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1282 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1316 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1387 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
+   "proof_where": "rust/board/device/src/session.rs:1318 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1351 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1385 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1456 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
    "sources": [
-    "rust/board/device/src/session.rs:430"
+    "rust/board/device/src/session.rs:499"
    ]
   },
   {
@@ -29504,9 +29504,9 @@
      "test": "wipe_forgets_the_line_under_way_too"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:969 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
+   "proof_where": "rust/board/device/src/session.rs:1038 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
    "sources": [
-    "rust/board/device/src/session.rs:22"
+    "rust/board/device/src/session.rs:25"
    ]
   },
   {
@@ -29598,7 +29598,7 @@
    "kind": "finding",
    "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
    "evidence": [
-    "rust/board/device/src/session.rs:1446 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1515 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "issue": "#144",
