@@ -1,9 +1,9 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 365,
-  "open": 356,
-  "in_course": 9,
+  "not_waived": 362,
+  "open": 354,
+  "in_course": 8,
   "waived": 0,
   "by_category": {
    "invariant": {
@@ -61,9 +61,9 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 29,
-    "in_course": 1,
+    "total": 27,
+    "open": 27,
+    "in_course": 0,
     "waived": 0
    }
   },
@@ -2438,20 +2438,6 @@
    "n": 109
   },
   {
-   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
-   "closes": [
-    "DIV.hosts-before-pin"
-   ],
-   "why": "between the hosts of the legacy and the host session of the port",
-   "acceptance": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
-   "verification": "as the entry says",
-   "tier": "C",
-   "executors": [],
-   "claimed": "#143",
-   "kind": "divergence",
-   "n": 110
-  },
-  {
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
    "closes": [
     "DIV.bcur-under-the-word"
@@ -2463,7 +2449,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 111
+   "n": 110
   },
   {
    "title": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
@@ -2477,7 +2463,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 111
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2491,7 +2477,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 112
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2505,21 +2491,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
-  },
-  {
-   "title": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
-   "closes": [
-    "DIV.no-fee-limit"
-   ],
-   "why": "between the device flow of the legacy and the policy of the port",
-   "acceptance": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
-   "verification": "as the entry says",
-   "tier": "",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 115
+   "n": 113
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2533,7 +2505,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 114
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2547,7 +2519,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 115
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2561,7 +2533,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 116
   },
   {
    "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
@@ -2575,7 +2547,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 117
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2589,21 +2561,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
-  },
-  {
-   "title": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
-   "closes": [
-    "DIV.not-in-this-build"
-   ],
-   "why": "between the legacy and the port",
-   "acceptance": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
-   "verification": "as the entry says",
-   "tier": "",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 121
+   "n": 118
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2617,7 +2575,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 119
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2631,7 +2589,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 120
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2645,7 +2603,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 121
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2659,7 +2617,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 122
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2673,7 +2631,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 123
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2687,7 +2645,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 124
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2701,7 +2659,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 125
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2715,7 +2673,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 126
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2729,7 +2687,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 127
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2743,7 +2701,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 128
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2757,7 +2715,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 129
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2771,7 +2729,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 130
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2785,7 +2743,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 131
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2799,7 +2757,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 132
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2813,7 +2771,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 133
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2827,7 +2785,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 134
   }
  ],
  "journeys": [
@@ -16381,35 +16339,6 @@
    "why": "between the board, where a slide of the finger scrolls and the simulator's window and the loopback, whose tools speak `click`"
   },
   {
-   "id": "DIV.hosts-before-pin",
-   "category": "divergence",
-   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
-   "status": "in course",
-   "tier": "C",
-   "executors": [],
-   "acceptance": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/crypto/README.md:209"
-   ],
-   "kind": "decision",
-   "between": [
-    "the hosts of the legacy",
-    "the host session of the port"
-   ],
-   "issue": "#149",
-   "about": [
-    "INV.host-off-until-pin"
-   ],
-   "why": "between the hosts of the legacy and the host session of the port",
-   "in_course": {
-    "who": "the lane session-authz",
-    "issue": "#143"
-   }
-  },
-  {
    "id": "DIV.bcur-under-the-word",
    "category": "divergence",
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
@@ -16505,29 +16434,6 @@
    "issue": "",
    "about": [],
    "why": "between the legacy and the model of the port"
-  },
-  {
-   "id": "DIV.no-fee-limit",
-   "category": "divergence",
-   "title": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
-   "status": "open",
-   "tier": "",
-   "executors": [],
-   "acceptance": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/crypto/README.md:254"
-   ],
-   "kind": "decision",
-   "between": [
-    "the device flow of the legacy",
-    "the policy of the port"
-   ],
-   "issue": "",
-   "about": [],
-   "why": "between the device flow of the legacy and the policy of the port"
   },
   {
    "id": "DIV.other-import-forms",
@@ -16649,33 +16555,6 @@
     "CAP.storage"
    ],
    "why": "between the storage of the legacy and the port"
-  },
-  {
-   "id": "DIV.not-in-this-build",
-   "category": "divergence",
-   "title": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
-   "status": "open",
-   "tier": "",
-   "executors": [],
-   "acceptance": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/crypto/README.md:198"
-   ],
-   "kind": "decision",
-   "between": [
-    "the legacy",
-    "the port"
-   ],
-   "issue": "",
-   "about": [
-    "CMD.set_mnemonic",
-    "CMD.addasset",
-    "CMD.dumpassets"
-   ],
-   "why": "between the legacy and the port"
   },
   {
    "id": "DIV.row-title-unreached",
@@ -29735,10 +29614,10 @@
     "the hosts of the legacy",
     "the host session of the port"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "decision",
-   "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
+   "closes_when": "Closed on main (2026-12-12, coordinator w16:p4R under D9, #50 7653382828): default A of the #149 digest (7633808269) is adopted — both differences are kept and recorded as accepted while INV.host-off-until-pin stays proven (no host command runs and no key loads before PIN).",
    "evidence": [
     "rust/crypto/README.md:209"
    ],
@@ -29746,7 +29625,8 @@
    "about": [
     "INV.host-off-until-pin"
    ],
-   "tier": "C"
+   "tier": "C",
+   "closed_by": "coordinator w16:p4R (2026-12-12, D9 #50 7653382828, adopting default A of #149 digest 7633808269)"
   },
   {
    "id": "bc-ur-refused",
@@ -29855,16 +29735,17 @@
     "the device flow of the legacy",
     "the policy of the port"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "decision",
-   "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
+   "closes_when": "Closed on main (2026-12-12, D13, owner's word at 15:58Z #50 7655116489): the absence of a fee limit in this build is recorded as the decision for now and tracked for a later pass in #289; it blocks no merge.",
    "evidence": [
     "rust/crypto/README.md:254"
    ],
-   "issue": "",
+   "issue": "#289",
    "about": [],
-   "tier": ""
+   "tier": "",
+   "closed_by": "the owner (2026-12-12T15:58Z, D13 #50 7655116489, tracked in #289)"
   },
   {
    "id": "other-import-forms",
@@ -29969,10 +29850,10 @@
     "the legacy",
     "the port"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "decision",
-   "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
+   "closes_when": "Closed on main (2026-12-12, D9 and D14, owner's word at 15:58Z #50 7655116489): refusing taproot, Liquid (`addasset`, `dumpassets`), and `set_mnemonic` with `not in this build` is recorded as the scope of this Specter-DIY port build in AGENTS.md.",
    "evidence": [
     "rust/crypto/README.md:198"
    ],
@@ -29982,7 +29863,8 @@
     "CMD.addasset",
     "CMD.dumpassets"
    ],
-   "tier": ""
+   "tier": "",
+   "closed_by": "the owner and coordinator w16:p4R (2026-12-12T15:58Z, D9 and D14 #50 7655116489, AGENTS.md)"
   },
   {
    "id": "rename-to-empty",

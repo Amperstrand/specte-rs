@@ -520,3 +520,53 @@ as said in section 5. What landed is in section 8.
     `specte-rs-psbt-reading`, `specte-rs-psbt-strip`, `specte-rs-gate-board`) removed. Disk `/`:
     96% used, 40 GB free.
 
+- **Tenth checkpoint (17:05Z 2026-12-12, `main` at `8805fa4`, coordinator `w16:p4R`):** nine pull
+  requests landed since the ninth checkpoint (`0b49b97`): six by coordinator `w16:p4R` (`#285`,
+  `#242`, `#286`, `#243`, `#291`, `#290`) and three by the second session `w16:p4S` (`#283`,
+  `#287`, `#293`), each on a green gate on the union with `origin/main^{tree}` verified against
+  the gated tree.
+  - **Owner's words of 2026-12-12 (15:09Z–15:58Z) recorded verbatim with provenance:**
+    1. **15:09Z, quoted on #50 (`7654066281`):**
+       > the panel works (it is assumed to work). i dont have an sd card, so lets skip that for now. instead lets focus on getting stuff merged. its ok to merge even if things have not been fully tested so that we can speed up the process of consolidating our progress. i approve automeated approvals and merges
+       - Recorded as D10 (`docs/coordination/DECISIONS.md`): physical SD-card bench campaign on #39
+         is skipped for now; automated approvals and merges are authorized to consolidate progress.
+         The merge discipline holds: one writer of `main`, claim/release on #50, gate on the union
+         with `main`, and any red or untested scope written on the PR.
+    2. **15:36Z, consolidation direction, recorded by `w16:p54` on #50 (`7654528780`):**
+       - Strategic direction: **"Simulate the hardware, not the application"** — one authoritative
+         implementation of wallet behaviour, one primary virtual device running the actual firmware
+         application code, one primary embedded renderer, one shared acceptance test suite,
+         multiple hardware targets.
+       - Six priorities in order (recorded as D12): (1) virtual device consolidation (`#279`,
+         `#278`, `#288`), (2) performance (`#266`), (3) security (`#277`), (4) feature completion
+         (USB, SD, QR `#201`/`#200`, keystores, smartcard, recovery), (5) simplification (`#280`,
+         `#228`, retire redundant paths once coverage is accounted for), (6) future wallet
+         portability (modified by the 15:58Z word below: no SeedSigner spike until Specter-DIY is
+         complete).
+    3. **15:58Z, relayed by pane `w16:p51` and quoted on #50 (`7655116489`):**
+       > fee limit: just file an issue for it and document it. then merge. these are details that we can get back to later. seedsigner skin is not at all a priority: we will finish specter-diy port first. and then if there are legacy things that we can depricate or stop focusing on, lets update agents.md so that the direction of the project is clear. then continue working
+       - Recorded as D13 and D14 (`docs/coordination/DECISIONS.md`) and written into `AGENTS.md`
+         (`## The direction of the project`) and `README.md`: fee limit tracked in `#289` and
+         documented (`DIV.no-fee-limit` closed as decision); SeedSigner/Krux deferred until
+         Specter-DIY is complete (no SeedSigner spike); `DIV.not-in-this-build` (taproot, Liquid
+         `addasset`/`dumpassets`, `set_mnemonic`) closed as scope; playbook Parts 04–08/11 and
+         `tools/rewrite-harness/` deferred until the Specter-DIY port is complete.
+  - **Landed since the ninth checkpoint (`0b49b97` -> `8805fa4`):**
+    - `#285` (`869749f`, `w16:p4R`): ninth checkpoint, owner words, nine gate manifests, `STATUS.md`.
+    - `#283` (`aabbd65`, `w16:p4S`, Refs `#274`): message blank lines preserved across render/model/sim.
+    - `#242` (`ca9a813`, `w16:p4R`, `#179`, D1): spec model policy line on wallet screens and stand-in ledger check.
+    - `#286` (`8486248`, `w16:p4R`, Refs `#166`, D1): gate refuses three false greens (`validate_spec`, `specte-sim` build, 0-test Robot).
+    - `#243` (`2e951f9`, `w16:p4R`, `#179`): address screen carries policy line with two proving stories.
+    - `#287` (`8958521`, `w16:p4S`, Refs `#144`): review warns of output derived beyond wallet gap limit.
+    - `#291` (`06c2dc8`, `w16:p4R`, Refs `#228`): `tools/land.sh gate`/`ready`/merge guard, `tools/second_reader.py`, board logs in `tools/manifest.py`.
+    - `#293` (`8940c91`, `w16:p4S`, Refs `#279`): desktop framebuffer window showing `specte-render` with mouse-to-touch seam.
+    - `#290` (`8805fa4`, `w16:p4R`, Refs `#277`): one validated PSBT input reading (`specte_wallet::psbt::spent`) shared by review, policy and signing; second reader caught two real defects (forged P2SH redeem script; `u64` sum overflow in `screens()`), both fixed and re-reviewed `APPROVE`; closes `DIV.psbt-input-read-twice`.
+  - **Ledger decisions closed in this PR under D9, D13, D14:** `DIV.hosts-before-pin` (`#149`,
+    digest `7633808269` default A: keep both differences as accepted), `DIV.no-fee-limit` (`#289`,
+    D13), `DIV.not-in-this-build` (taproot, Liquid, `set_mnemonic`, D14).
+  - **In flight / handed off at close-out:** `qr-io-2` (`#201`, branch `qr/virtual-scanner-io`),
+    `error-alert-213b` (`#213`, branch `infra/error-alert-of-the-spec-model`, D1), `#292`
+    (`board/real-path`, `w16:p4S`, Refs `#288`), `#215` (remaining slice `tools/sim_identity.py`),
+    `#180` (blocked on host oracle submodule `f469-disco` `6388913` vs named `ada1de2`, lands last).
+
+

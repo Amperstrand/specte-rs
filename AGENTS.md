@@ -22,7 +22,43 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
 6. `docs/coordination/DECISIONS.md` and `docs/coordination/MILESTONES.md`: the owner's
    decisions in force, the milestone in course, and how a lane claims an issue. Claim before
    you start: a comment on the issue. Two lanes never work on one issue.
-7. `README.md`, "What this is, and what it is not": the direction of the project.
+7. `## The direction of the project` below, and `README.md`, "What this is, and what it is not":
+   the direction and scope of the project.
+
+## The direction of the project
+
+Recorded from the owner's directions of 2026-12-12 (`docs/coordination/DECISIONS.md`, D9-D14;
+verbatim words with provenance in `docs/windows/2026-12-11-ownership.md`, checkpoints nine and
+ten):
+
+- **Finish the Specter-DIY port first.** SeedSigner and Krux are deferred until the Specter-DIY
+  port (Milestones 1 and 2) is complete (D14; playbook Part 10b and D17 wait). Do not start
+  SeedSigner or Krux spikes or skins in this phase.
+- **Simulate the hardware, not the application** (D12). Converge on one authoritative
+  implementation of wallet behaviour, one primary virtual device running the actual firmware
+  application code over the board loopback (`specte-device::Session`), one embedded renderer,
+  and one shared acceptance suite, with multiple hardware targets later.
+- **Embedded-graphics now; Slint later; no visual polish now** (D11). Build on `specte-render`
+  (embedded-graphics) and the framebuffer desktop window (#279); Slint is deferred, not dropped.
+  Visual polish, spacing, typography and pixel-comparison work are paused until a later pass.
+- **Consolidation priorities, in order** (D12): (1) virtual device consolidation (`specte-device::Session`,
+  framebuffer window, real wallet ops on the normal loopback path), (2) performance (#266),
+  (3) security (#277 one validated PSBT representation, authorization binding, ecosystem crates),
+  (4) end-to-end feature completion (USB, SD, QR #201, keystores, smartcard, recovery),
+  (5) simplification (retire redundant implementations only after unique coverage is accounted for;
+  split oversized modules #280; tighten coordination/tooling #228), (6) future wallet portability
+  after Specter-DIY is finished.
+- **Do not stall on details or missing hardware** (D9, D10, D13). Make sensible decisions and
+  record them rather than blocking; a pull request may merge even if not everything is tested on
+  hardware, with the gate result and any untested boundary written on it; deferred details (such
+  as the fee limit, #289) are filed as issues, documented and revisited later — they do not stop
+  a merge.
+- **Not in this build (deprecated / out of scope for the Specter-DIY port)** (D14): taproot,
+  Liquid (`addasset`, `dumpassets`), and `set_mnemonic` remain refused with `not in this build`
+  (`DIV.not-in-this-build`, closed as scope).
+- **Stopped / deferred until the Specter-DIY port is complete** (D14): playbook parts concerning
+  other repositories (Parts 04 to 08 and 11), `tools/rewrite-harness/`, and physical SD-card
+  campaigns at the bench (no SD card is present; panel assumed working, D10).
 
 ## An implementation unit
 
@@ -52,9 +88,13 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
 
 - A lane commits and pushes to its own branch at each stop. A pull request merges when the
   full gate passes and its evidence is on it (`docs/coordination/DECISIONS.md`, D1); no
-  word is asked for that. The owner's word is still needed for what the rules below keep to
-  the owner: a change to what judges the work, and anything at the bench. An unattended
-  window grants what its note in `docs/windows/` says, for its duration only.
+  word is asked for that. Under D9 and D10 (2026-12-12), sessions take sensible decisions and
+  keep merging forward rather than waiting, and a pull request may merge before everything is
+  tested (for instance without a bench run), with the gate result and any untested scope written
+  on the pull request. The owner's word is still needed for hardware actions at the bench; for
+  D1 judge files, follow the standing rule in `docs/coordination/DECISIONS.md` (D1, D9) and
+  record the reason on the pull request. An unattended window grants what its note in
+  `docs/windows/` says, for its duration only.
 - No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
   `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
   `python/specter_harness/`). Such a change is proposed and tested in a separate
@@ -69,7 +109,7 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   `heavy` inside a heavy job does not queue: it runs in that job's turn, and the journal
   says `nested`.
 - Hardware is owner-gated: no flashing and no device action without the owner's word for
-  that action.
+  that action. Nothing waits for the bench or an SD card (D6, D10; bench requests live on #39).
 - Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
   is typed, pasted, committed or sent to a model provider.
 - `build/` is not committed. A finding keeps its evidence under `docs/research/experiments/`.
