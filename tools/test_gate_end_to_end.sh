@@ -17,6 +17,11 @@
 # own summary, when Robot ended well and printed its summary; else no line in that shape, and
 # status 1. It reads no output: that every test ran exactly once, and that the devices are of the
 # executor the step names, is the real tool's, and tools/test_gate_legacy_step.sh tries it.
+#
+# The step of the loopback since 2026-12-12 is a stand-in too: the tool that makes the card and
+# rust/board/tools/loopback_shadow.py are answered by the interpreter above, as a case tells
+# them to, and the build of the loopback is answered by cargo. tools/test_gate_loopback_step.sh
+# tries the step alone, with more cases.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,13 +32,16 @@ gate=${GATE:-tools/gate.sh}
 . tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 work="$tmp/work"
-mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust/board" "$work/target/debug" "$tmp/bin"
+mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust/board" "$work/target/debug" "$tmp/bin" \
+  "$work/tests/robot/generated" "$work/spec/stories"
 cp "$gate" "$work/tools/gate.sh"
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without the namespace
 cat > "$work/.venv/bin/python" <<'EOF'
 #!/usr/bin/env bash
 # the interpreter of the checkout, answering for every tool the gate calls by its name
 printf '%s\n' "$*" >> "${FAKE_PY_ASKED:-/dev/null}"
+if [[ ${1:-} == *sdcard.py ]]; then exit "${FAKE_CARD_EXIT:-0}"; fi
+if [[ ${1:-} == *loopback_shadow.py ]]; then printf '%s\n' "${FAKE_LOOPBACK_OUT:-}"; exit "${FAKE_LOOPBACK_EXIT:-0}"; fi
 if [[ ${1:-} == *robot_shards.py ]]; then
   # tools/robot_shards.py run: the stand-in the head of this file names
   [[ ${2:-} == run ]] || exit 0
@@ -90,6 +98,7 @@ cat > "$tmp/bin/cargo" <<'EOF'
 # cargo: keeps what it was asked, prints what a case tells it to, ends as told
 printf '%s\n' "$*" >> "${FAKE_CARGO_ASKED:-/dev/null}"
 case " $* " in
+  *" --example loopback "*) printf '%s\n' "$FAKE_CARGO_LOOPBACK"; exit "${FAKE_CARGO_LOOPBACK_EXIT:-0}" ;;
   *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
   *" check "*) printf '%s\n' "${FAKE_CARGO_CHECK:-}"; exit "${FAKE_CARGO_CHECK_EXIT:-0}" ;;
   *" build "*) printf '%s\n' "$FAKE_CARGO_BUILD"; exit "${FAKE_CARGO_BUILD_EXIT:-0}" ;;
@@ -100,6 +109,13 @@ EOF
 chmod +x "$work/.venv/bin/python" "$work/.venv/bin/robot" "$tmp/bin/cargo" "$work/tools/netns-exec"
 printf '#!/bin/sh\necho stand-in for the simulator the build made\n' > "$work/target/debug/specte-sim"
 chmod +x "$work/target/debug/specte-sim"
+printf '#!/bin/sh\necho stand-in for the loopback the build made\n' > "$work/target/debug/loopback"
+chmod +x "$work/target/debug/loopback"
+# two suites and their story files: the step of the loopback takes its stories from the suites
+for suite in recorded wallet_types_v1; do
+  printf '*** Test Cases ***\n' > "$work/tests/robot/generated/$suite.robot"
+  printf '{"stories": []}\n' > "$work/spec/stories/$suite.json"
+done
 
 # what the real ones print at their best, from the run of 2026-12-10T15:01 (build/gate.log)
 SUITES=$'6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed\n38 tests, 38 passed, 0 failed\n4 tests, 4 passed, 0 failed'
@@ -115,6 +131,19 @@ oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktree
 oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
 oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
 oracle: agree' FAKE_ORACLE_EXIT=0
+export FAKE_CARGO_LOOPBACK="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-device\",\"target\":{\"kind\":[\"example\"],\"name\":\"loopback\"},\"executable\":\"$work/target/debug/loopback\",\"fresh\":true}" FAKE_CARGO_LOOPBACK_EXIT=0
+# what the tool of the loopback prints at its best (its run of 2026-12-12, with the counts of the
+# stand-ins): its table, then the line of the whole run
+GOOD_LOOPBACK="file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs
+-----------------------------------------------------------------------------------------------
+TOTAL                          72        72       0       0        72      72      0      0   208.3
+total 208.3 s, exit 0"
+FAILED_LOOPBACK="file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs
+-----------------------------------------------------------------------------------------------
+TOTAL                          72        71       0       1        72      72      0      0   208.3
+; failed: crawl.003: step 3 click: Next is not a button
+total 208.3 s, exit 1"
+export FAKE_LOOPBACK_OUT="$GOOD_LOOPBACK" FAKE_LOOPBACK_EXIT=0
 export FAKE_IDENTITY_OUT='legacy simulator: /root/src/specter-diy, frozen application
 binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e, 2588088 bytes
 firmware: fa39eb7f9787, the commit the frozen application names
@@ -271,5 +300,68 @@ for bad_mode in bogus "" --help; do
   fi
   cases=$((cases + 1))
 done
+# the step of the loopback: in mode all, and in no other mode
+check "mode all runs the loopback, every stand-in answers well" all 0 PASS spec rust_sim legacy_sim
+if awk '/^== Loopback: /{p = 1} /^== port map rows/{p = 0} p' "$work/build/gate.log" | grep -qxF "72 tests, 72 passed, 0 failed" \
+    && grep -qF "loopback_shadow.py --loopback $work/target/debug/loopback" "$tmp/py.asked" \
+    && grep -qF -- "--gate-dir build --stories spec/stories/recorded.json spec/stories/wallet_types_v1.json" "$tmp/py.asked"; then
+  cases=$((cases + 1)); echo "ok   mode all: the loopback replays the stories of the suites beside the verdicts of this run, and the log of the gate counts it"
+else
+  bad=$((bad + 1)); echo "FAIL mode all: the step of the loopback did not run as it must"
+fi
+check "mode quick does not run the loopback" quick 0 PASS spec rust_sim -legacy_sim
+if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
+  bad=$((bad + 1)); echo "FAIL mode quick runs the loopback, where the verdicts of the three executors are not all there"
+else
+  cases=$((cases + 1)); echo "ok   mode quick does not ask the loopback"
+fi
+check "mode legacy does not run the loopback" legacy 0 PASS -spec -rust_sim legacy_sim
+if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
+  bad=$((bad + 1)); echo "FAIL mode legacy runs the loopback, where the verdicts of the three executors are not all there"
+else
+  cases=$((cases + 1)); echo "ok   mode legacy does not ask the loopback"
+fi
+FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" FAKE_LOOPBACK_EXIT=1 check "a story fails on the loopback" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (exit status 1)" "$work/build/gate.log" && grep -qF "; failed: crawl.003: step 3 click: Next is not a button" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names the step that failed and the story that failed in it"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the loopback step and the story"
+fi
+FAKE_LOOPBACK_EXIT=2 check "the verdicts of the loopback differ from those of the executors" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (exit status 2)" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names loopback exit status 2"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback exit status 2"
+fi
+FAKE_LOOPBACK_OUT="not a run: gate output.xml missing under build" FAKE_LOOPBACK_EXIT=3 check "the loopback has no run of the three executors to stand beside" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (exit status 3)" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names loopback exit status 3"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback exit status 3"
+fi
+FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" check "false green refused: the tool of the loopback exits 0 but its row says a story failed" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (72 tests, 71 passed, 1 failed)" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names the counts of the loopback"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the counts of the loopback"
+fi
+FAKE_LOOPBACK_OUT="" check "false green refused: the tool of the loopback exits 0 and prints no table" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (no summary row" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names loopback no summary row"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback no summary row"
+fi
+FAKE_CARGO_LOOPBACK="" FAKE_CARGO_LOOPBACK_EXIT=137 check "false green refused: the build of the loopback is killed (exit 137)" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: cargo build loopback (exit status 137)" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names cargo build loopback exit status 137"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name cargo build loopback exit status 137"
+fi
+FAKE_CARD_EXIT=1 check "false green refused: the card of the loopback is not made" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: loopback (no card image: sdcard.py make)" "$work/build/gate.log"; then
+  cases=$((cases + 1)); echo "ok   the log of the gate names the card that was not made"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the card that was not made"
+fi
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

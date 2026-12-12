@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 371,
-  "open": 363,
+  "not_waived": 370,
+  "open": 362,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 30,
+    "total": 29,
+    "open": 29,
     "in_course": 0,
     "waived": 0
    }
@@ -2871,20 +2871,6 @@
    "claimed": "",
    "kind": "divergence",
    "n": 139
-  },
-  {
-   "title": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
-   "closes": [
-    "DIV.qr-code-drawn-once"
-   ],
-   "why": "between the devices of the port and the QR code of the legacy",
-   "acceptance": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
-   "verification": "as the entry says",
-   "tier": "B",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 140
   }
  ],
  "journeys": [
@@ -2904,7 +2890,7 @@
    "evidence": [
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/board/README.md:692",
+    "rust/board/README.md:697",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -16998,7 +16984,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/board/device/src/session.rs:1558 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1607 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "kind": "finding",
@@ -17657,34 +17643,6 @@
     "CAP.qr-scanner"
    ],
    "why": "between the model of the port and the camera host of the legacy"
-  },
-  {
-   "id": "DIV.qr-code-drawn-once",
-   "category": "divergence",
-   "title": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
-   "status": "open",
-   "tier": "B",
-   "executors": [],
-   "acceptance": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/board/device/src/session.rs:145",
-    "rust/board/device/examples/loopback.rs:73",
-    "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:387 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
-   ],
-   "kind": "finding",
-   "between": [
-    "the devices of the port",
-    "the QR code of the legacy"
-   ],
-   "issue": "#201",
-   "about": [
-    "CAP.qr-scanner"
-   ],
-   "why": "between the devices of the port and the QR code of the legacy"
   }
  ],
  "stories": {
@@ -30559,7 +30517,7 @@
      "test": "the_way_the_model_keeps_is_bounded"
     }
    ],
-   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:837 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:895 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:855 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1320 (`the_way_the_model_keeps_is_bounded`)",
+   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:886 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:944 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:904 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1369 (`the_way_the_model_keeps_is_bounded`)",
    "sources": [
     "rust/board/device/src/lines.rs:17"
    ]
@@ -30595,9 +30553,9 @@
      "test": "a_button_that_cannot_be_pressed_takes_no_tap"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1104 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1114 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1469 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
+   "proof_where": "rust/board/device/src/session.rs:1153 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1163 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1518 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
    "sources": [
-    "rust/board/device/src/session.rs:35"
+    "rust/board/device/src/session.rs:41"
    ]
   },
   {
@@ -30631,9 +30589,9 @@
      "test": "a_confirm_label_no_screen_offers_is_refused_and_the_request_waits"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1361 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1394 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1428 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1499 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
+   "proof_where": "rust/board/device/src/session.rs:1410 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1443 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1477 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1548 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
    "sources": [
-    "rust/board/device/src/session.rs:529"
+    "rust/board/device/src/session.rs:566"
    ]
   },
   {
@@ -30659,7 +30617,7 @@
      "test": "wipe_forgets_the_line_under_way_too"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1081 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
+   "proof_where": "rust/board/device/src/session.rs:1130 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
    "sources": [
     "rust/board/device/src/session.rs:30"
    ]
@@ -30753,7 +30711,7 @@
    "kind": "finding",
    "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
    "evidence": [
-    "rust/board/device/src/session.rs:1558 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1607 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "issue": "#144",
@@ -31431,21 +31389,25 @@
     "the devices of the port",
     "the QR code of the legacy"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "finding",
-   "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+   "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
    "evidence": [
-    "rust/board/device/src/session.rs:145",
-    "rust/board/device/examples/loopback.rs:73",
-    "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:387 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
+    "rust/board/device/src/session.rs:1956 (`refresh_advances_animated_alert_only_when_frame_changes`)",
+    "rust/board/device/src/session.rs:1899 (`refresh_is_false_on_non_animated_screens`)",
+    "rust/board/device/tests/qr_io.rs:361 (`refresh_redraws_crypto_psbt_fountain_without_screen_command`)",
+    "rust/board/tools/test_animated_redraw.py:151 (`test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick`)",
+    "rust/board/tools/test_animated_redraw.py:236 (`test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick`)",
+    "rust/board/tools/test_animated_redraw.py:112 (`test_stepped_clock_fountain_three_ticks_give_three_distinct_frames_without_screen`)",
+    "docs/research/experiments/2026-12-12-animated-redraw/README.md:37"
    ],
    "issue": "#201",
    "about": [
     "CAP.qr-scanner"
    ],
-   "tier": "B"
+   "tier": "B",
+   "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
   }
  ]
 }

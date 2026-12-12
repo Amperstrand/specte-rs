@@ -46,6 +46,14 @@
 # "oracle: agree" (#166). No legacy suite runs on a simulator that was not identified.
 # tools/test_gate_oracle_step.sh tries the step.
 # A mode that is not all, quick or legacy fails before anything runs (#166).
+# The genuine loopback replays what the three executors judged (#266, #278, #279): the device
+# application of rust/board (specte-device::Session, the real wallet) on the host, a card in
+# every device, on the stories of the generated suites, beside the verdicts of the three
+# output.xml of this run (rust/board/tools/loopback_shadow.py). The step is judged by the exit
+# status of the tool and by the TOTAL row of its table: every story it ran passed, none was
+# skipped, and it ran as many stories as the gate judged. It runs in mode all only, where the
+# three outputs exist, and its line is counted as a suite of the run by tools/manifest.py.
+# tools/test_gate_loopback_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mode="${1-all}"
@@ -91,6 +99,41 @@ run_robot() {
     fail "$name ($last)"
   elif [[ ${BASH_REMATCH[1]} -ne $expect_tests ]]; then
     fail "$name ($last; expected $expect_tests tests from dry run)"
+  fi
+}
+# run_loopback NAME TIMEOUT COMMAND... : run the loopback shadow (rust/board/tools/loopback_shadow.py)
+# and require exit status 0. The tool answers 0 when every story it ran passed on the loopback
+# and no verdict of the gate differs, 1 when a story failed there, 2 when a verdict differs, 3
+# when there was no run to compare with: each of the others fails the gate here too. Its table
+# is then judged as the summary line of Robot is: the TOTAL row must say that every story it
+# ran passed, that none was skipped or failed, and that the gate judged as many stories as it
+# ran. The lines that name a story go to the log; the whole output is kept in build/gate-loopback.log.
+run_loopback() {
+  local name="$1" limit="$2" out status row ran passed skipped failed judged skip last
+  local re='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
+  shift 2
+  out=$(timeout "$limit" "$@" 2>&1); status=$?
+  printf '%s\n' "$out" > "${LOG%.log}-loopback.log"
+  printf '%s\n' "$out" | grep -E "^; (failed|differs): |^not a run: |^TOTAL" | tail -24 >> "$LOG"
+  # the TOTAL row of the tool's table, read by the names of its columns
+  row=$(printf '%s\n' "$out" | awk '/^file +stories/ { for (i = 1; i <= NF; i++) col[$i] = i; next }
+    $1 == "TOTAL" && "stories" in col { print $(col["stories"]), $(col["lb_pass"]), $(col["lb_skip"]), $(col["lb_fail"]), $(col["gate_in"]); exit }')
+  read -r ran passed skipped failed judged <<<"${row:-0 0 0 0 0}"
+  skip=""; [[ $skipped -gt 0 ]] && skip=" $skipped skipped,"
+  last="$ran tests, $passed passed,$skip $failed failed"
+  echo "$last" | tee -a "$LOG"
+  if [[ $status -ne 0 ]]; then
+    fail "$name (exit status $status)"
+  elif [[ -z $row ]]; then
+    fail "$name (no summary row: it said last: $(printf '%s\n' "$out" | tail -1))"
+  elif ! [[ $last =~ $re ]]; then
+    fail "$name ($last)"
+  elif [[ $ran -lt 1 ]]; then
+    fail "$name (0 stories ran: $last)"
+  elif [[ $failed -ne 0 || $passed -ne $ran ]]; then
+    fail "$name ($last)"
+  elif [[ $ran -ne $judged ]]; then
+    fail "$name ($ran stories ran, and the gate judged $judged: $last)"
   fi
 }
 
@@ -284,6 +327,48 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
 fi
 
 if [[ "$mode" == all ]]; then
+  step "Loopback: the device application on the host replays what the three executors judged (${GATE_LOOPBACKS:-4} loopbacks at once, the real wallet, a fresh card in each)"
+  # The genuine loopback is the device application itself (specte-device::Session), built for
+  # the host as the tests of rust/board are: the pin of rust/board applies where the directory
+  # is, so RUSTUP_TOOLCHAIN is taken away, and --locked is for the lock of that workspace (#268).
+  # The binary is the one cargo says it built, as the build of specte-sim is (#166). The card is
+  # a fresh image for the run. The stories are those of the generated suites (one suite per story
+  # file) and the verdicts are those of the three output.xml of this run, so the step is in mode
+  # all only, where the three exist. GATE_LOOPBACKS is how many loopbacks run at once.
+  rm -rf build/loopback-shadow
+  lout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo build -q --locked -p specte-device --example loopback \
+    --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics 2>&1); lrc=$?
+  lb=""
+  if [[ $lrc -eq 0 ]]; then
+    lb=$(printf '%s\n' "$lout" | grep -F '"reason":"compiler-artifact"' | grep -F '"name":"loopback"' |
+      sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -1)
+  fi
+  if [[ $lrc -ne 0 ]] || printf '%s\n' "$lout" | grep -qE "^error"; then
+    if printf '%s\n' "$lout" | grep -qE "^error"; then
+      printf '%s\n' "$lout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    else
+      printf '%s\n' "$lout" | grep -vE '^\{|^$' | head -20 | tee -a "$LOG"
+    fi
+    fail "cargo build loopback (exit status $lrc)"
+  elif [[ -z $lb ]]; then
+    fail "cargo build loopback (no executable named in build output)"
+  elif [[ ! -x $lb ]]; then
+    fail "cargo build loopback (executable missing or not runnable: $lb)"
+  else
+    lstories=()
+    for suite in tests/robot/generated/*.robot; do
+      story="spec/stories/${suite##*/}"; story="${story%.robot}.json"
+      if [[ -f $story ]]; then lstories+=("$story"); else fail "loopback (the suite ${suite##*/} names no story file: $story)"; fi
+    done
+    mkdir -p build/loopback-shadow
+    if ! .venv/bin/python rust/board/tools/sdcard.py make build/loopback-shadow/card.img --size 8 >> "$LOG" 2>&1; then
+      fail "loopback (no card image: sdcard.py make)"
+    elif [[ ${#lstories[@]} -gt 0 ]]; then
+      run_loopback "loopback" 900 tools/netns-exec .venv/bin/python rust/board/tools/loopback_shadow.py \
+        --loopback "$lb" --sd build/loopback-shadow/card.img --gate-dir build \
+        --stories "${lstories[@]}" --shards "${GATE_LOOPBACKS:-4}" --pacing events --out build/loopback-shadow
+    fi
+  fi
   # Last, with every executor's output.xml present: the committed port map must be
   # exactly what this gate run proves.
   step "port map rows are what this gate run proves"

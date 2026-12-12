@@ -1,0 +1,1018 @@
+{
+  "began": "2026-12-12T21:52:51Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "clock": "wall",
+        "console": "sync",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "absent",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "docs/research/experiments/2026-12-12-animated-redraw/loopback-qr-sign/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "f6e88c2356d269bb3e5054365705952a5f4a9c8f66a4a3f94bb387d795d2a892",
+        "confirmations": 1
+      },
+      "seconds": 1.208,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 114,
+            "total_us": 115,
+            "worst_us": 114
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 1632,
+            "total_us": 1632,
+            "worst_us": 1632
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 0,
+            "total_us": 5,
+            "worst_us": 4
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 13408,
+            "total_us": 13408,
+            "worst_us": 13408
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 13997,
+            "total_us": 13997,
+            "worst_us": 13997
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "qr-sign",
+      "checks": {
+        "text: the_scan_opens_from_the_menu": true,
+        "text: the_codes_shown_are_the_psbt_core_made": true,
+        "text: the_two_decoders_read_the_wallet_s_codes": true,
+        "text: the_code_opens_the_review_with_cancel_and_confirm": true,
+        "text: the_review_shows_the_amounts_of_the_outputs": true,
+        "text: the_review_shows_the_addresses_of_the_outputs": true,
+        "text: the_signed_transaction_is_shown_as_a_code": true,
+        "text: zbarimg_reads_the_code_of_the_answer": true,
+        "text: zxing_cpp_reads_the_code_of_the_answer": true,
+        "text: the_two_decoders_agree": true,
+        "text: the_wallet_assembles_the_signed_psbt": true,
+        "text: the_signed_transaction_is_the_one_that_was_sent": true,
+        "text: close_returns_to_the_main_menu": true,
+        "text: the_answer_goes_to_the_camera_not_to_the_console": true,
+        "text: the_same_bytes_as_over_the_console": true,
+        "text: core_finalizes_it": true,
+        "text: core_takes_it_to_its_mempool": true,
+        "text: core_mines_it": true,
+        "bcur: the_scan_opens_from_the_menu": true,
+        "bcur: the_codes_shown_are_the_psbt_core_made": true,
+        "bcur: the_two_decoders_read_the_wallet_s_codes": true,
+        "bcur: the_code_opens_the_review_with_cancel_and_confirm": true,
+        "bcur: the_review_shows_the_amounts_of_the_outputs": true,
+        "bcur: the_review_shows_the_addresses_of_the_outputs": true,
+        "bcur: the_signed_transaction_is_shown_as_a_code": true,
+        "bcur: zbarimg_reads_the_code_of_the_answer": true,
+        "bcur: zxing_cpp_reads_the_code_of_the_answer": true,
+        "bcur: the_two_decoders_agree": true,
+        "bcur: the_wallet_assembles_the_signed_psbt": true,
+        "bcur: the_signed_transaction_is_the_one_that_was_sent": true,
+        "bcur: close_returns_to_the_main_menu": true,
+        "bcur: the_answer_goes_to_the_camera_not_to_the_console": true,
+        "bcur: core_finalizes_it": true,
+        "bcur: core_takes_it_to_its_mempool": true,
+        "bcur: core_mines_it": true,
+        "crypto: the_scan_opens_from_the_menu": true,
+        "crypto: the_codes_shown_are_the_psbt_core_made": true,
+        "crypto: the_two_decoders_read_the_wallet_s_codes": true,
+        "crypto: the_code_opens_the_review_with_cancel_and_confirm": true,
+        "crypto: the_review_shows_the_amounts_of_the_outputs": true,
+        "crypto: the_review_shows_the_addresses_of_the_outputs": true,
+        "crypto: the_signed_transaction_is_shown_as_a_code": true,
+        "crypto: zbarimg_reads_the_code_of_the_answer": true,
+        "crypto: zxing_cpp_reads_the_code_of_the_answer": true,
+        "crypto: the_two_decoders_agree": true,
+        "crypto: the_wallet_assembles_the_signed_psbt": true,
+        "crypto: the_signed_transaction_is_the_one_that_was_sent": true,
+        "crypto: close_returns_to_the_main_menu": true,
+        "crypto: the_answer_goes_to_the_camera_not_to_the_console": true,
+        "crypto: core_finalizes_it": true,
+        "crypto: core_takes_it_to_its_mempool": true,
+        "crypto: core_mines_it": true
+      },
+      "formats": [
+        "text",
+        "bcur",
+        "crypto"
+      ],
+      "forms": {
+        "text": {
+          "format": "text",
+          "decoder_lineage": "python-stdlib-base64",
+          "funded": {
+            "wallet": "device2",
+            "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+            "btc": "1.00000000"
+          },
+          "unsigned_psbt_bytes": 335,
+          "unsigned_psbt_sha256": "a619fcfda1087157b5256037a5f202563292a8b72f7ffe3f6c762dc52976b8c5",
+          "outputs": [
+            {
+              "amount": "0.10000000",
+              "address": "bcrt1q0c3fgehmydy8gx0xnms5su8kx057404sfu3cgq"
+            },
+            {
+              "amount": "0.39999859",
+              "address": "bcrt1q74fjx685sz7gxf8gzdm0fzryx6axeclk4m9sjs"
+            }
+          ],
+          "the_scan_opens": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "Point scanner to the QR code",
+              "note": "",
+              "popup": true,
+              "screen": "Progress",
+              "seq": 9,
+              "template": "progress",
+              "title": "Scanning..."
+            },
+            "picture": "02-qr-text-scan-open.png"
+          },
+          "the_review": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                },
+                {
+                  "text": "Confirm",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "",
+              "note": "",
+              "popup": false,
+              "screen": "TransactionScreen",
+              "seq": 11,
+              "template": "transaction",
+              "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+            },
+            "picture": "04-qr-text-review.png"
+          },
+          "codes": 2,
+          "the_wallet_shows": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 10,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "03-wallet-text-code-01.png"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  },
+                  {
+                    "text": "Confirm",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "",
+                "note": "",
+                "popup": false,
+                "screen": "TransactionScreen",
+                "seq": 11,
+                "template": "transaction",
+                "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+              },
+              "picture": "04-wallet-text-code-02.png"
+            }
+          ],
+          "the_device_reads": [
+            {
+              "frame": "p1of2 cHNidP8BAHECAAAAAd07TpitdFDmWVJFgPmws/JLyXB7vfgs3qWSyCoKFBy6AQAAAAD9////AoCWmAAAAAAAFgAUfiKUZvsjSHQZ5p7hSHD2M+nqvrBzWWICAAAAABYAFPVTI2j0gLyDJOgTdvSIZDa6bOP2AAAAAAABAHECAAAAAT4F0t2qjVKlQDIsdmtvqA03TefLQ7zbxlb3lY/m4crCAAAAAAD9",
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 10,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "03-qr-text-code-01.png"
+            }
+          ],
+          "the_review_read_from_the_pixels": {
+            "rows": [
+              "0.10000000 tBIC to",
+              "bertiq Oc3fge hmydy8",
+              "exOxnm sSsu8k x05/40",
+              "4sfu3c gq",
+              "0.39999859 tBIC to",
+              "bertiq /4f jx6 85sz/\u00a2e",
+              "xf8ezd mOfzry xbaxec",
+              "lk4m9s js",
+              "Fee: 141 satoshi (0.002)"
+            ],
+            "amounts": [
+              "0.10000000",
+              "0.39999859"
+            ],
+            "blocks": [
+              {
+                "amount": "0.10000000",
+                "address_ocr": "bertiq Oc3fge hmydy8 exOxnm sSsu8k x05/40 4sfu3c gq"
+              },
+              {
+                "amount": "0.39999859",
+                "address_ocr": "bertiq /4f jx6 85sz/\u00a2e xf8ezd mOfzry xbaxec lk4m9s js"
+              }
+            ],
+            "address_matches": [
+              {
+                "address": "bcrt1q0c3fgehmydy8gx0xnms5su8kx057404sfu3cgq",
+                "read": "bertiq Oc3fge hmydy8 exOxnm sSsu8k x05/40 4sfu3c gq",
+                "similarity": 0.841,
+                "next_best": 0.136,
+                "matched": true
+              },
+              {
+                "address": "bcrt1q74fjx685sz7gxf8gzdm0fzryx6axeclk4m9sjs",
+                "read": "bertiq /4f jx6 85sz/\u00a2e xf8ezd mOfzry xbaxec lk4m9s js",
+                "similarity": 0.818,
+                "next_best": 0.136,
+                "matched": true
+              }
+            ]
+          },
+          "the_wallet_reads": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Close",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "Scan it with your wallet",
+                "note": "",
+                "popup": false,
+                "screen": "QRAlert",
+                "seq": 12,
+                "template": "qr_alert",
+                "title": "Transaction is signed!"
+              },
+              "picture": "05-qr-text-signed-01.png",
+              "after_ms": 49,
+              "zbarimg": "read",
+              "zxing_cpp": "read",
+              "agreed": true,
+              "part": "the whole code",
+              "version": "14",
+              "ec_level": "M"
+            }
+          ],
+          "signed_psbt_bytes": 266,
+          "signed_psbt_sha256": "2924d3a57c3c5b9a49b4e05f9c26457c78b33abc8a4f75632f2dd6832a53e4f0",
+          "signed_over_the_console_sha256": "2924d3a57c3c5b9a49b4e05f9c26457c78b33abc8a4f75632f2dd6832a53e4f0",
+          "judged": {
+            "complete": true,
+            "mempool": true,
+            "txid": "4e572e3eb8ec536e4e90abb5ddf47ae6ef16d48660c79975645b027418a35618",
+            "confirmations": 1,
+            "blockhash": "59ac25c228801ff1914e71918bdbb4662b6c9e50cf15a35e43ccddcb36238410",
+            "blockheight": 105
+          },
+          "seconds": 4.635,
+          "ok": true
+        },
+        "bcur": {
+          "format": "bcur",
+          "decoder_lineage": "legacy-bcur",
+          "funded": {
+            "wallet": "device3",
+            "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+            "btc": "1.50000000"
+          },
+          "unsigned_psbt_bytes": 335,
+          "unsigned_psbt_sha256": "e474d7b85f79651c302eefcfe175167d7774bc7daf68e5403af53a35b32aaf85",
+          "outputs": [
+            {
+              "amount": "0.39999859",
+              "address": "bcrt1qljvsmwceltp9f0y0ql60gccv2sa9t4xl3x7yh3"
+            },
+            {
+              "amount": "0.10000000",
+              "address": "bcrt1qq9ezax795yjl0jkdf8rje9wd0t4mcf5u65apkk"
+            }
+          ],
+          "the_scan_opens": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "Point scanner to the QR code",
+              "note": "",
+              "popup": true,
+              "screen": "Progress",
+              "seq": 16,
+              "template": "progress",
+              "title": "Scanning..."
+            },
+            "picture": "06-qr-bcur-scan-open.png"
+          },
+          "the_review": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                },
+                {
+                  "text": "Confirm",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "",
+              "note": "",
+              "popup": false,
+              "screen": "TransactionScreen",
+              "seq": 19,
+              "template": "transaction",
+              "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+            },
+            "picture": "09-qr-bcur-review.png"
+          },
+          "codes": 3,
+          "the_wallet_shows": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #FF9A00 \uf00d#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 17,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "07-wallet-bcur-code-01.png"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #00F100 \uf00c#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 18,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "08-wallet-bcur-code-02.png"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  },
+                  {
+                    "text": "Confirm",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "",
+                "note": "",
+                "popup": false,
+                "screen": "TransactionScreen",
+                "seq": 19,
+                "template": "transaction",
+                "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+              },
+              "picture": "09-wallet-bcur-code-03.png"
+            }
+          ],
+          "the_device_reads": [
+            {
+              "frame": "UR:BYTES/1OF3/NVLJRZNE4HQ8TP0ZKPQUQJ2NRAGFZPRZU46JU8NKL57KT4T6DT7SX8PMEW/TYQ57URNVF607QGQWYPQQQQQQXSJ6QRV7QJT880E60LG8KGG2YJTY3RHRDGQXEE8CUARM667KUYNGQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ98UNYXMKX06CF2TERC87N6XXRZ58F2AFHUQJ6VQQQQQQQQPVQQ5Q9EZAX795YJL0JKDF8RJE9W",
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #FF9A00 \uf00d#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 17,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "07-qr-bcur-code-01.png"
+            },
+            {
+              "frame": "UR:BYTES/2OF3/NVLJRZNE4HQ8TP0ZKPQUQJ2NRAGFZPRZU46JU8NKL57KT4T6DT7SX8PMEW/D0T4MCF5UQQQQQQQQQYQ8ZQSQQQQQRHFMF6V26AZSUEV4Y3VQLXCT8UJTE9C8H00C9N02TYKG9G9PG896QQQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ2RXLWUK39GW4Q39892X9",
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "#00F100 \uf00c#  #00F100 \uf00c#  #FF9A00 \uf00d# "
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 18,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "08-qr-bcur-code-02.png"
+            }
+          ],
+          "the_review_read_from_the_pixels": {
+            "rows": [
+              "0.39999859 tBIC to",
+              "bertigq ljvsmw celtp9",
+              "FOy0ql 60gccy 2sa9t4",
+              "xl3x/y h3",
+              "0.10000000 tBIC to",
+              "bertliq q9ezax /95yjl",
+              "0 jkdf8 rjeSud Ot4mcf",
+              "5u65ap kk",
+              "Fee: 141 satoshi (0.002)"
+            ],
+            "amounts": [
+              "0.39999859",
+              "0.10000000"
+            ],
+            "blocks": [
+              {
+                "amount": "0.39999859",
+                "address_ocr": "bertigq ljvsmw celtp9 FOy0ql 60gccy 2sa9t4 xl3x/y h3"
+              },
+              {
+                "amount": "0.10000000",
+                "address_ocr": "bertliq q9ezax /95yjl 0 jkdf8 rjeSud Ot4mcf 5u65ap kk"
+              }
+            ],
+            "address_matches": [
+              {
+                "address": "bcrt1qljvsmwceltp9f0y0ql60gccv2sa9t4xl3x7yh3",
+                "read": "bertigq ljvsmw celtp9 FOy0ql 60gccy 2sa9t4 xl3x/y h3",
+                "similarity": 0.864,
+                "next_best": 0.114,
+                "matched": true
+              },
+              {
+                "address": "bcrt1qq9ezax795yjl0jkdf8rje9wd0t4mcf5u65apkk",
+                "read": "bertliq q9ezax /95yjl 0 jkdf8 rjeSud Ot4mcf 5u65ap kk",
+                "similarity": 0.841,
+                "next_best": 0.091,
+                "matched": true
+              }
+            ]
+          },
+          "the_wallet_reads": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Close",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "Scan it with your wallet",
+                "note": "",
+                "popup": false,
+                "screen": "QRAlert",
+                "seq": 20,
+                "template": "qr_alert",
+                "title": "Transaction is signed!"
+              },
+              "picture": "10-qr-bcur-signed-01.png",
+              "after_ms": 50,
+              "zbarimg": "read",
+              "zxing_cpp": "read",
+              "agreed": true,
+              "part": "the whole code",
+              "version": "16",
+              "ec_level": "M"
+            }
+          ],
+          "signed_psbt_bytes": 266,
+          "signed_psbt_sha256": "4db730a4b30ca0db7b743a4ed96771c79fab16fcaa57653f4461df5f5efb6cf0",
+          "judged": {
+            "complete": true,
+            "mempool": true,
+            "txid": "1f0de9e07df9bcea12c20c4462c3009be3f188d3800f1a123e1bd224155fe43a",
+            "confirmations": 1,
+            "blockhash": "4951a3266f550af6fe4419b0437a822076fe2f48d6527f7a0f191e93d2bac227",
+            "blockheight": 107
+          },
+          "seconds": 5.327,
+          "ok": true
+        },
+        "crypto": {
+          "format": "crypto",
+          "decoder_lineage": "legacy-microur",
+          "funded": {
+            "wallet": "device4",
+            "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+            "btc": "2.00000000"
+          },
+          "unsigned_psbt_bytes": 335,
+          "unsigned_psbt_sha256": "9c3c197b19437db31df49668579fc3495f08d0a81edd7422417739b1801fd3fb",
+          "outputs": [
+            {
+              "amount": "0.10000000",
+              "address": "bcrt1qjd5yrfgpr2t4y33dwjskyjw83t6wyjuwhcce23"
+            },
+            {
+              "amount": "0.39999859",
+              "address": "bcrt1qq5m8zr2y4tqhtzv74c2l3f4z325hzfn0cn0jgr"
+            }
+          ],
+          "the_scan_opens": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "Point scanner to the QR code",
+              "note": "",
+              "popup": true,
+              "screen": "Progress",
+              "seq": 22,
+              "template": "progress",
+              "title": "Scanning..."
+            },
+            "picture": "11-qr-crypto-scan-open.png"
+          },
+          "the_review": {
+            "screen": {
+              "buttons": [
+                {
+                  "text": "Cancel",
+                  "value": null
+                },
+                {
+                  "text": "Confirm",
+                  "value": null
+                }
+              ],
+              "event": "screen",
+              "labels": [],
+              "message": "",
+              "note": "",
+              "popup": false,
+              "screen": "TransactionScreen",
+              "seq": 25,
+              "template": "transaction",
+              "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+            },
+            "picture": "14-qr-crypto-review.png"
+          },
+          "codes": 3,
+          "the_wallet_shows": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "33%"
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 23,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "12-wallet-crypto-code-01.png"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "66%"
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 24,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "13-wallet-crypto-code-02.png"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  },
+                  {
+                    "text": "Confirm",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "",
+                "note": "",
+                "popup": false,
+                "screen": "TransactionScreen",
+                "seq": 25,
+                "template": "transaction",
+                "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+              },
+              "picture": "14-wallet-crypto-code-03.png"
+            }
+          ],
+          "the_device_reads": [
+            {
+              "frame": "UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYHYKEGEVLHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADVDYALALOISEHAOLYBGJLDTPFJONDEYNYEERNASWYWSKBLFKPFYLRHTSOTTBWURSOAEAEAEAEAEZCZMZMZMAOLAMTMKAEAEAEAEAECMAEBBMUISFPONADCYMSGMFGDPJYOYIDGASTLEWKVOGRMNJKHKIDAOAEAEAEAECMAEBBAHENJSBTFYPKSEKPLDNNPLBZYABKTPKNTK",
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "33%"
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 23,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "12-qr-crypto-code-01.png"
+            },
+            {
+              "frame": "UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYHYKEGEVLHDJSOLOELEPTJSDSJLAEAEAEAEAEADAEJSAOAEAEAEADOYDPAEJZWTDKQDNTYTTEZELSTAAYGYDKPRFYKTCWGDAXIODISTFTFSWMHYRLASEEADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKADAEAEAECMAEBBIEROSTBEBWHKPFJPOSNLHNCXCL",
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Cancel",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [
+                  "66%"
+                ],
+                "message": "Point scanner to the QR code",
+                "note": "",
+                "popup": true,
+                "screen": "Progress",
+                "seq": 24,
+                "template": "progress",
+                "title": "Scanning..."
+              },
+              "picture": "13-qr-crypto-code-02.png"
+            }
+          ],
+          "the_review_read_from_the_pixels": {
+            "rows": [
+              "0.10000000 tBIC to",
+              "bertiq jd5yrf gpr2t4",
+              "ys3du j sky jw8 3t6uyj",
+              "uwhcce 23",
+              "0.39999859 tBIC to",
+              "bertig qbm8zr 2y4tgh",
+              "tzv/4c 213f4z 325hzf",
+              "nOcn0j gr",
+              "Fee: 141 satoshi (0.002)"
+            ],
+            "amounts": [
+              "0.10000000",
+              "0.39999859"
+            ],
+            "blocks": [
+              {
+                "amount": "0.10000000",
+                "address_ocr": "bertiq jd5yrf gpr2t4 ys3du j sky jw8 3t6uyj uwhcce 23"
+              },
+              {
+                "amount": "0.39999859",
+                "address_ocr": "bertig qbm8zr 2y4tgh tzv/4c 213f4z 325hzf nOcn0j gr"
+              }
+            ],
+            "address_matches": [
+              {
+                "address": "bcrt1qjd5yrfgpr2t4y33dwjskyjw83t6wyjuwhcce23",
+                "read": "bertiq jd5yrf gpr2t4 ys3du j sky jw8 3t6uyj uwhcce 23",
+                "similarity": 0.886,
+                "next_best": 0.136,
+                "matched": true
+              },
+              {
+                "address": "bcrt1qq5m8zr2y4tqhtzv74c2l3f4z325hzfn0cn0jgr",
+                "read": "bertig qbm8zr 2y4tgh tzv/4c 213f4z 325hzf nOcn0j gr",
+                "similarity": 0.818,
+                "next_best": 0.136,
+                "matched": true
+              }
+            ]
+          },
+          "the_wallet_reads": [
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Close",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "Scan it with your wallet",
+                "note": "",
+                "popup": false,
+                "screen": "QRAlert",
+                "seq": 26,
+                "template": "qr_alert",
+                "title": "Transaction is signed!"
+              },
+              "picture": "15-qr-crypto-signed-01.png",
+              "after_ms": 49,
+              "zbarimg": "read",
+              "zxing_cpp": "read",
+              "agreed": true,
+              "part": "1-2",
+              "version": "13",
+              "ec_level": "M"
+            },
+            {
+              "screen": {
+                "buttons": [
+                  {
+                    "text": "Close",
+                    "value": null
+                  }
+                ],
+                "event": "screen",
+                "labels": [],
+                "message": "Scan it with your wallet",
+                "note": "",
+                "popup": false,
+                "screen": "QRAlert",
+                "seq": 26,
+                "template": "qr_alert",
+                "title": "Transaction is signed!"
+              },
+              "picture": "16-qr-crypto-signed-02.png",
+              "after_ms": 645,
+              "zbarimg": "read",
+              "zxing_cpp": "read",
+              "agreed": true,
+              "part": "2-2",
+              "version": "13",
+              "ec_level": "M"
+            }
+          ],
+          "signed_psbt_bytes": 266,
+          "signed_psbt_sha256": "ed6261fd67be230ef000e6a55f11bfd86ee66fcf99a685794113ab3d23aef9ff",
+          "judged": {
+            "complete": true,
+            "mempool": true,
+            "txid": "61aa8742c725ecbf0f709aa4e582e3c766aada96297cc9ec596ea718b9a67d02",
+            "confirmations": 1,
+            "blockhash": "57c8425801d3d8bb7b09f8af4989d917a9ba281330780448846f3c90a59f0ff6",
+            "blockheight": 109
+          },
+          "seconds": 5.941,
+          "ok": true
+        }
+      },
+      "seconds": 15.905,
+      "ok": true
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "clock": "wall",
+    "console": "sync",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "absent",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 4,
+        "total_us": 4,
+        "worst_us": 4
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}
