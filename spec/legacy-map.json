@@ -70,9 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 102,
-   "no test": 48,
-   "unmapped": 2,
+   "done": 106,
+   "no test": 46,
    "no ui element": 1
   }
  },
@@ -252,7 +251,7 @@
      },
      "port_map": {
       "states:alert.bip85_bytes": "done",
-      "states:alert.bip85_index": "unmapped",
+      "states:alert.bip85_index": "done",
       "states:alert.bip85_saved": "done",
       "states:bip85.entropy": "done",
       "states:bip85.menu": "done",
@@ -269,7 +268,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test, 1 unmapped"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -2203,7 +2202,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.account_too_large": "unmapped",
+      "states:alert.account_too_large": "done",
       "states:alert.xpub_saved": "no test",
       "states:alert.xpub_saved_single": "done",
       "states:alert.xpubs_saved_all": "no test",
@@ -2217,16 +2216,16 @@
       "states:xpubs.create_wallet": "done",
       "states:xpubs.menu": "done",
       "states:xpubs.menu_more": "done",
-      "states:xpubs.save_format": "no test",
+      "states:xpubs.save_format": "done",
       "menus:xpubs.create_wallet": "done",
       "menus:xpubs.menu": "done",
       "menus:xpubs.menu_more": "done",
-      "menus:xpubs.save_format": "no test"
+      "menus:xpubs.save_format": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 6 no test, 1 unmapped"
+     "port/map.json: 4 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -3417,7 +3416,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.account_too_large": "unmapped",
+      "states:alert.account_too_large": "done",
       "states:alert.xpub_saved": "no test",
       "states:derivation.input": "done",
       "states:numeric.account": "done",
@@ -3431,7 +3430,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 1 no test, 1 unmapped"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -3480,13 +3479,12 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:xpubs.save_format": "no test",
-      "menus:xpubs.save_format": "no test"
+      "states:xpubs.save_format": "done",
+      "menus:xpubs.save_format": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []

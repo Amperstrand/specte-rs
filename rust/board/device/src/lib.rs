@@ -18,6 +18,7 @@ pub mod identity;
 pub mod lines;
 pub mod pointer;
 pub mod session;
+pub mod slot;
 pub mod tap;
 pub mod timed;
 pub mod wire;
