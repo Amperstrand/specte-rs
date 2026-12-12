@@ -8,6 +8,15 @@
 //! ```
 //! cargo host-run -p specte-device --example loopback -- regtest
 //! ```
+//!
+//! The one argument is the network the device says it is on. The device comes up as a fresh
+//! one, as the firmware's does, with the real wallet behind the model's `Crypto` seam: it comes
+//! up without a key, takes one from the words the `mnemonic` command sends, makes one from the
+//! entropy of the host, and signs what the host asks once the confirmation is tapped.
+//! `--wallet=real` is still accepted and selects that default; `--wallet=recorded` puts the
+//! recorded answers (`specte_model::VectorCrypto`) behind the seam instead, and `!identity`
+//! says `"crypto": "recorded"` then. The arguments are read by `DeviceArgs::parse`
+//! (`loopback/common.rs`), which the `window` example reads the same way.
 
 #[path = "loopback/common.rs"]
 mod common;
@@ -22,13 +31,11 @@ use specte_device::Flow;
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
-    let real = raw_args.iter().any(|arg| arg == "--wallet=real");
     let image = raw_args
         .iter()
         .find_map(|arg| arg.strip_prefix("--sd="))
         .map(str::to_string);
     let mut args = DeviceArgs::parse(&raw_args);
-    args.real = real;
     args.image = image;
     let (mut panel, mut session) = build_device("loopback", &args);
     let mut out = Vec::new();

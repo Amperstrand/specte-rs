@@ -66,13 +66,15 @@ and its answer come back), and draws every screen on the way.
 `cargo host-run -p specte-device --example loopback` is a device that is all console, on the
 host: it reads the lines the harness sends the way the firmware's loop reads them and writes
 what the firmware writes. It is what a host-side driver can be written against before there
-is a board. With `--wallet=real` the loopback has the real wallet behind the model's
-`Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
-and takes one from the words the `mnemonic` command sends. `rust/board/tools/loopback_console.py`
-serves that loopback to the story tool as a console (`tools/run_stories.py --target serial
---console socket://…`), and its `--real` gives it the real wallet: both story suites then run
-against the wallet on the host, with no board, which is where a board run of the suites shows
-its failures first (#136).
+is a board. By default the loopback has the real wallet behind the model's `Crypto` seam
+(`rust/crypto`): it comes up without a key and takes one from the words the `mnemonic`
+command sends (`--wallet=real` stays accepted for the same default; `--wallet=recorded` puts
+the recorded answers behind the seam and `!identity` says `"crypto": "recorded"`).
+`rust/board/tools/loopback_console.py` serves that loopback to the story tool as a console
+(`tools/run_stories.py --target serial --console socket://…`), with the real wallet by
+default (`--real` stays accepted; `--recorded` passes `--wallet=recorded`): both story suites
+then run against the wallet on the host, with no board, which is where a board run of the
+suites shows its failures first (#136).
 
 `rust/board/tools/loopback_shard.py` runs the story suites on several loopbacks at once:
 every shard is its own loopback, its own console port and its own story ids, and what comes
@@ -475,8 +477,8 @@ address taken: the console tool then starts its device without its wire and says
 standard output, and the example prints that it cannot listen and ends:
 
 ```
-cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789
-python3 rust/board/tools/loopback_console.py --real --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
+cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --usb=127.0.0.1:8789
+python3 rust/board/tools/loopback_console.py --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
 ```
 
 The device answers a key only once it is unlocked, with a PIN set or entered and a key on it;

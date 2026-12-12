@@ -1,0 +1,15 @@
+$ loopback regtest 
+{"board":"loopback","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
+{"crypto":{"phrase":{"calls":1,"last_us":5,"total_us":5,"worst_us":5}},"event":"status","screen":"PinScreen","sd":false,"seq":1,"template":"pin"}
+  (exit status of the example: 0)
+$ loopback regtest --wallet=real
+{"board":"loopback","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
+{"crypto":{"phrase":{"calls":1,"last_us":8,"total_us":8,"worst_us":8}},"event":"status","screen":"PinScreen","sd":false,"seq":1,"template":"pin"}
+  (exit status of the example: 0)
+$ loopback regtest --wallet=recorded
+{"board":"loopback","console":"sync","crypto":"recorded","entropy":"not built in","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":false}
+{"crypto":null,"event":"status","screen":"PinScreen","sd":false,"seq":1,"template":"pin"}
+  (exit status of the example: 0)
+$ loopback regtest --wallet=bogus
+--wallet=bogus: expected `real` or `recorded` (the default is real)
+  (exit status of the example: 2)
