@@ -92,13 +92,15 @@ if [[ "$mode" != all && "$mode" != quick && "$mode" != legacy ]]; then
   fail "unknown mode '$mode': all, quick or legacy"
 else
   # Every mode runs Robot, so every mode starts with what the suites hold, read once by Robot
-  # itself: the count every target is held against (#166). --output NONE avoids leaving a
-  # device-less output.xml under build/ that tools/manifest.py would refuse.
+  # itself: the count every target is held against (#166). --output NONE leaves no output.xml
+  # under build/: tools/manifest.py would refuse a dry run's (no device was started). Only the
+  # tests that did not dry-run cleanly go to the log: a line of the log in the shape of a
+  # summary is a run's, never a dry run's.
   step "the Robot suites in a dry run: the count every target is held against"
   expect_tests=""
   dout=$(timeout 120 .venv/bin/robot --dryrun --pythonpath python --output NONE --log NONE --report NONE \
     tests/robot/generated 2>&1); drc=$?
-  printf '%s\n' "$dout" | grep -E "FAIL \||SKIP \||tests?," | tail -12 >> "$LOG"
+  printf '%s\n' "$dout" | grep -E "FAIL \||SKIP \|" | tail -12 >> "$LOG"
   dlast=$(printf '%s\n' "$dout" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
   dre='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
   if [[ $drc -ne 0 ]]; then
