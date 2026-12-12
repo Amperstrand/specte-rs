@@ -70,6 +70,9 @@ is a board. By default the loopback has the real wallet behind the model's `Cryp
 (`rust/crypto`): it comes up without a key and takes one from the words the `mnemonic`
 command sends (`--wallet=real` stays accepted for the same default; `--wallet=recorded` puts
 the recorded answers behind the seam and `!identity` says `"crypto": "recorded"`).
+`--clock=step` makes the clock of the model one that stands still until a `tick` line
+steps it, for a capture of an animated code frame by frame (`!identity` then says
+`"clock": "step"`; `rust/board/tools/test_stepped_clock.py`).
 `rust/board/tools/loopback_console.py` serves that loopback to the story tool as a console
 (`tools/run_stories.py --target serial --console socket://…`), with the real wallet by
 default (`--real` stays accepted; `--recorded` passes `--wallet=recorded`): both story suites
@@ -294,7 +297,22 @@ thing it carries is the first screen. The rules are in the module docs of
   review as the `host` command does, as screens and not popups. The answer of a signing
   request is the code on `alert.tx_signed`, in the form that came in: no `host` event is
   sent. The firmware has no driver for the scanner yet (the rig of #57 wires the reader);
-  the line is how a code reaches the session until then.
+  the line is how a code reaches the session until then. The same line is taken under the
+  name the spec gives the step, `{"cmd":"scan",..}`. Its acknowledgement says what became of
+  the frame: a part read with `part` and `of`, a code read whole with `complete`, and a
+  frame not taken with `ok` false, `refused` and why (`no scan`, `not in this build`,
+  `empty`, `too long`, `too many parts`, `spent`, `conflict`, `unreadable`), the line, and
+  how far the code was. A frame that changes nothing is the acknowledgement alone. One the
+  host refuses, or one beyond what a scan takes (a frame of 4,000 bytes, a code of 256
+  parts, 1,024 frames, 1 mebibyte of frames), ends the scan with the alert of the host, as
+  the way of the legacy ends, and the line of the alert names the kind first (#299, carried
+  onto this host; `rust/model/tests/qr_scan.rs`, `rust/board/device/tests/qr_io.rs`).
+- `{"cmd":"tick","ms":N}` steps the clock of the model by `N` milliseconds on a loopback
+  started with `--clock=step`, and sends the screen again (`Session::tick`): the frame of an
+  animated code is read on demand, `tick` then `!fb`, and the acknowledgement says which
+  part it shows (`part`, `of`). Without `ms`, with `0`, or where the clock of the loopback
+  runs on, the line is refused and the sequence does not move. The simulator takes the same
+  line with `SPECTER_CLOCK=step`, and `screenshot` reads its frame.
 - `!fb` sends what the display controller scans out, in the format of the legacy firmware's
   trace console: a header with the geometry as the controller's registers have it, the pixels
   run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
@@ -302,7 +320,8 @@ thing it carries is the first screen. The rules are in the module docs of
   `python/specter_harness/serial_board.py`.
 - `!identity` says what runs: `board`, `chip`, `version`, `spec` (the commit of the legacy
   firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
-  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (said once, at boot:
+  `crypto` (`specte-wallet` or `recorded`), `clock` (`step` where `--clock=step` made it
+  one a line steps, else `wall`), `renderer`, `entropy` (said once, at boot:
   `stm32-rng`, or why the generator gave no word then), `profile`, and `image`: `bytes` and
   `crc32` of the image as the unit read it, `image_ms` how long that took, and `image_unit`, whether
   with the software model (`specte_device::identity`) on the example of the reference

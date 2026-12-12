@@ -17,6 +17,10 @@
 //! | the request | what was read, to `process_host_request(stream, popup=False)` (src/specter.py:385), as any request of a host |
 //! | the answer | what is neither `True`, `False` nor `None` goes to `send_data` (:387): a signed transaction as a code, in the form the request came in (src/hosts/qr.py:1091-1099) |
 //! | a frame the host refuses | the scan is over and the alert of the host says its line (`update_loop`, src/hosts/core.py:111-124; `host_exception_handler`, src/specter.py:193-202) |
+//! | a frame beyond what a scan takes | the legacy raises for the one bound it has, a frame longer than its buffer (`READ_BUFFER_LEN`, src/hosts/qr.py:840-841), and its way ends as above; the parts of a code, the frames and the bytes of a scan are bounded here, and end the scan the same way |
+//!
+//! A frame not taken says why ([`ScanRefused`]): one that changes nothing is refused alone,
+//! one the host refuses or that is beyond a bound ends the scan.
 //!
 //! The parts of a code are read by `PsbtQrDecoder` (`specte-qr-encode`), made for this
 //! and held to the frames the legacy made: nothing here reads a part. What is here is
@@ -38,6 +42,55 @@ use crate::{python_bytes, sdhost, Model, Snapshot, Var};
 
 /// The screen of the scan (`spec/flows/host.json`, `qr.scan`).
 pub(crate) const SCAN: &str = "qr.scan";
+
+/// The length of one frame. The camera of the legacy reads 4,096 bytes
+/// (`READ_BUFFER_LEN`, src/hosts/qr.py:23); a frame here comes on the console of the
+/// firmware, which reads a line of 4,096 bytes (`LineReader::<4096>`,
+/// `rust/board/device/src/lines.rs`) with the command around it, so a frame is 4,000 at
+/// most: what is longer than the line is dropped by the carrier before the model sees it.
+pub const MAX_FRAME_BYTES: usize = 4000;
+
+/// The parts a code may say it has. The encoders of the legacy make a part of 300
+/// characters (`FRAME_SIZE`, src/gui/components/qrcode.py:27), so 256 parts hold a code
+/// of 76,800 characters: a PSBT of 57 kilobytes in base64.
+pub const MAX_PARTS: usize = 256;
+
+/// The frames one scan takes, and how many bytes of them. A frame that was taken stays in
+/// the fountain of Crypto-psbt until the scan is over (`ur::Decoder` keeps every fragment
+/// it was fed), so the frames and the bytes are what bound it; a code of Text or Legacy
+/// BC-UR keeps no more than it was fed either. The heap of the board is proved with 4
+/// megabytes (`HEAP_PROBE_BYTES`, `rust/board/firmware/src/main.rs`).
+pub const MAX_FRAMES: usize = 1024;
+pub const MAX_BYTES: usize = 1 << 20;
+
+/// Why a frame was not taken as part of the code being scanned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScanRefused {
+    NoScan,
+    NotInThisBuild,
+    Empty,
+    TooLong,
+    TooManyParts,
+    Spent,
+    Conflict,
+    Unreadable,
+}
+
+impl ScanRefused {
+    /// Why the frame was not taken, as a word a tool reads.
+    pub fn kind(self) -> &'static str {
+        match self {
+            ScanRefused::NoScan => "no scan",
+            ScanRefused::NotInThisBuild => "not in this build",
+            ScanRefused::Empty => "empty",
+            ScanRefused::TooLong => "too long",
+            ScanRefused::TooManyParts => "too many parts",
+            ScanRefused::Spent => "spent",
+            ScanRefused::Conflict => "conflict",
+            ScanRefused::Unreadable => "unreadable",
+        }
+    }
+}
 
 /// The menu a code is read as a request of the host from (`mainmenu`, src/specter.py:379).
 const MENU: &str = "menu.main";
@@ -75,6 +128,34 @@ fn part_numbers(word: &str) -> Option<(i64, i64)> {
 /// Whether the numbers of a part are where the legacy keeps them (`parse_prefix`).
 fn stands(m: i64, n: i64) -> bool {
     n >= m && m >= 0 && n >= 0
+}
+
+/// Whether a frame starts as the codes of the UR start (`UR:BYTES/`, `UR:CRYPTO-PSBT/`),
+/// whatever the case, as the legacy's `process_chunk` tells them (:889-897).
+fn is_ur(frame: &str) -> bool {
+    frame.len() >= 3 && frame.as_bytes()[..3].eq_ignore_ascii_case(b"UR:")
+}
+
+/// Whether a frame says where it is in a code of Text: its first word starts as `p<m>of<n>`
+/// starts, the first word and not longer than ten characters (`process_normal`,
+/// src/hosts/qr.py:988-1004).
+fn is_part(frame: &str) -> bool {
+    let Some((head, _)) = frame.split_once(' ') else {
+        return false;
+    };
+    head.len() <= 10 && head.starts_with('p') && head.contains("of")
+}
+
+/// Why the reader took no frame: one it reads on its own (or a plain one-frame code while
+/// parts are held) is of another code or another form; one it reads nowhere was read wrong.
+fn blame(frame: &str, held: usize) -> ScanRefused {
+    if held > 0 && !is_ur(frame) && !is_part(frame) {
+        return ScanRefused::Conflict;
+    }
+    if held > 0 && PsbtQrDecoder::new().receive(frame).is_ok() {
+        return ScanRefused::Conflict;
+    }
+    ScanRefused::Unreadable
 }
 
 /// Whether a frame is a code in parts, as the legacy tells it before anything is read
@@ -187,20 +268,39 @@ impl Model {
     ///
     /// `Err` is a frame that changes nothing: no scan is open, it is empty, or the scan
     /// was opened from where this build reads no code (see the module). A frame the host
-    /// refuses ends the scan with the alert of the host, which says the line of the
-    /// legacy; `Ok` is the screen the device came to.
+    /// refuses, and a frame beyond what a scan takes ([`MAX_FRAME_BYTES`], [`MAX_PARTS`],
+    /// [`MAX_FRAMES`], [`MAX_BYTES`]), ends the scan with the alert of the host, which says
+    /// the line; the line of a bound names its kind first, and
+    /// [`Model::scan_refused`] says it for every frame not taken. `Ok` is the screen the
+    /// device came to.
     pub fn scan_frame(&mut self, frame: &str) -> Result<Snapshot, String> {
+        self.qr_last_refused = None;
         if self.state != SCAN {
+            self.qr_last_refused = Some(ScanRefused::NoScan);
             return Err(String::from("no scan is open: the scanner reads nothing here"));
         }
         // the list of the sources of an import reads a code as words alone: not in this build
         if self.stack.last().map(String::as_str) != Some(MENU) {
+            self.qr_last_refused = Some(ScanRefused::NotInThisBuild);
             return Err(String::from("not in this build: a code is read as a request of the host from the main menu alone"));
         }
         let frame = frame.trim();
         if frame.is_empty() {
+            self.qr_last_refused = Some(ScanRefused::Empty);
             return Err(String::from("the scanner read nothing"));
         }
+        // what is beyond what a scan takes is refused before it is read, and ends the scan
+        // as a frame the host refuses does
+        if frame.len() > MAX_FRAME_BYTES {
+            let said = format!("a frame of {} bytes: {MAX_FRAME_BYTES} at most", frame.len());
+            return Ok(self.scan_over(ScanRefused::TooLong, &said));
+        }
+        if self.qr_frames >= MAX_FRAMES || self.qr_fed + frame.len() > MAX_BYTES {
+            let said = format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes");
+            return Ok(self.scan_over(ScanRefused::Spent, &said));
+        }
+        self.qr_frames += 1;
+        self.qr_fed += frame.len();
         let read = |this: &mut Self, frame: &str| this.scan_read(frame).or_else(|line| Ok(this.qr_alert(&line)));
         // one code that is not in parts is the request as it is (`update`, src/hosts/qr.py:821-855)
         if self.qr_decoder.format().is_none() && !animated(frame) {
@@ -211,22 +311,60 @@ impl Model {
             // the PSBT of the code, as the apps of the legacy read it: in base64
             Ok(Some(bytes)) => read(self, &base64::engine::general_purpose::STANDARD.encode(&bytes)),
             Ok(None) => {
+                // how many parts the code says it has is known once a part of it is kept:
+                // more than a scan takes is let go of there, before the read-out of the
+                // screen makes a mark for each part of the code
+                let (_, total) = self.qr_decoder.progress();
+                if total > MAX_PARTS {
+                    let said = format!("a code of {total} parts: {MAX_PARTS} at most");
+                    return Ok(self.scan_over(ScanRefused::TooManyParts, &said));
+                }
                 self.set("progress", Var::Str(read_out(&self.qr_decoder)));
                 Ok(self.emit())
             }
-            Err(said) => Ok(self.qr_alert(&refused(frame, said, held))),
+            Err(said) => {
+                self.qr_last_refused = Some(blame(frame, held));
+                Ok(self.qr_alert(&refused(frame, said, held)))
+            }
         }
+    }
+
+    /// A frame beyond what a scan takes ends the scan with the alert of the host, as a
+    /// frame the host refuses does. The legacy raises for the one bound it has, a frame
+    /// longer than its buffer (`ValueError("QR length exceeds READ_BUFFER_LEN=…")`,
+    /// src/hosts/qr.py:840-841), and its way ends with the error it did not expect; the
+    /// other bounds are the port's. The line names the kind first.
+    fn scan_over(&mut self, kind: ScanRefused, said: &str) -> Snapshot {
+        self.qr_last_refused = Some(kind);
+        self.qr_alert(&unexpected(&format!("{}: {said}", kind.kind())))
+    }
+
+    /// How far the scan is: the parts of the code read and how many it has. `None` where
+    /// no scan is open.
+    pub fn scan_progress(&self) -> Option<(usize, usize)> {
+        (self.state == SCAN).then(|| self.qr_decoder.progress())
+    }
+
+    /// Why the last `scan_frame` call refused its frame, if it did.
+    pub fn scan_refused(&self) -> Option<&'static str> {
+        self.qr_last_refused.map(ScanRefused::kind)
+    }
+
+    pub(crate) fn qr_reset_scan(&mut self) {
+        self.qr_decoder.reset();
+        self.qr_frames = 0;
+        self.qr_fed = 0;
+        self.vars.remove("progress");
     }
 
     /// The scan is over and a code was read whole: it is the request of the host, opened
     /// over the menu the scan was opened from, as the legacy's is. The form of the code
     /// is kept for the answer. A request that needs no screen is answered at once, and
-    /// the answer goes where the main menu of the legacy sends it. `Err` is the line of
-    /// the legacy for an answer that is an error.
+    /// the answer goes where the main menu of the legacy sends it. `Err` is the line of the
+    /// legacy for an answer that is an error.
     fn scan_read(&mut self, request: &str) -> Result<Snapshot, String> {
         let format = self.qr_decoder.format().unwrap_or(QrFormat::Text);
-        self.qr_decoder.reset();
-        self.vars.remove("progress");
+        self.qr_reset_scan();
         self.stack.pop();
         self.state = String::from(MENU);
         let kept = self.trace.len();
@@ -283,8 +421,7 @@ impl Model {
     /// exception ends the way of the legacy: the alert says the line, and the way back is
     /// gone: its OK returns to the menu the scan was opened from.
     pub(crate) fn qr_alert(&mut self, line: &str) -> Snapshot {
-        self.qr_decoder.reset();
-        self.vars.remove("progress");
+        self.qr_reset_scan();
         self.leave_request();
         self.qr_code = None;
         self.stack.clear();

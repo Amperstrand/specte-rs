@@ -65,6 +65,7 @@ mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
+pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
@@ -565,6 +566,8 @@ pub enum Action {
     Mnemonic(String),
     Key(String),
     Host { request: String, confirm: Option<String> },
+    /// A frame the camera read, while the device is on its scan screen (`qrhost`).
+    Scan(String),
 }
 
 impl Action {
@@ -577,6 +580,7 @@ impl Action {
             Action::Mnemonic(_) => "mnemonic",
             Action::Key(_) => "key",
             Action::Host { .. } => "host",
+            Action::Scan(_) => "scan",
         }
     }
 }
@@ -670,6 +674,12 @@ pub struct Model {
     /// the form of the code a request of the host was read from, from the scan that read
     /// it until its answer is let go of: the answer goes back as a code in that form
     qr_code: Option<QrFormat>,
+    /// why the last frame of a scan was not taken, from that call to the next, for the
+    /// acknowledgement of the line that brought it (`qrhost`)
+    qr_last_refused: Option<ScanRefused>,
+    /// the frames and the bytes the scan took, from its screen to its end (`qrhost`)
+    qr_frames: usize,
+    qr_fed: usize,
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
@@ -872,6 +882,9 @@ impl Model {
             sd_answer: None,
             qr_decoder: PsbtQrDecoder::new(),
             qr_code: None,
+            qr_last_refused: None,
+            qr_frames: 0,
+            qr_fed: 0,
             card_refused: None,
             card_key: None,
             host_args: Zeroizing::new(String::new()),
@@ -1674,6 +1687,11 @@ impl Model {
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
         }
+        // a frame the camera read: the scan makes the code of it, and a code that is whole
+        // is a request of the host (`qrhost`)
+        if let Action::Scan(frame) = action {
+            return self.scan_frame(frame);
+        }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);
             let cur = self.str_var(&buf);
@@ -1754,8 +1772,7 @@ impl Model {
         // of where its screen is left: the scan of the legacy ends with its screen (`scan`,
         // src/hosts/qr.py:767-796; `qrhost`)
         if (prev_state == qrhost::SCAN && t.to.as_deref() != Some("$self")) || t.to.as_deref() == Some(qrhost::SCAN) {
-            self.qr_decoder.reset();
-            self.vars.remove("progress");
+            self.qr_reset_scan();
         }
         self.confirmed = self.confirmation_given(&prev_state, action);
         // the files the keystore of the flash keeps follow the row: the row of a save adds

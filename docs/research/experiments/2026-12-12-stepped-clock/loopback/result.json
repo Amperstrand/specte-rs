@@ -1,0 +1,50 @@
+{
+  "loopback": {
+    "board": "loopback",
+    "clock": "step",
+    "console": "sync",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "absent",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "came_in": {
+    "form": "text",
+    "parts": 8
+  },
+  "code_of_the_signed_transaction": {
+    "form": "text",
+    "parts": 4,
+    "frames_distinct": 4,
+    "read_by": "zbarimg",
+    "said": [
+      "p1of4 cHNidP8BAP1CAgIAAAABoNSguEhGQ0iMRYNidb3PLKG/VCI5qmunK7xaWVHPsEQAAAAAAP3///8RQEtMAAAAAAAWABT8clCiEd7dxw7lonON5fB4FzUc70FLTAAAAAAAFgAU5zuaacY0VIVj9McvdqTiEJRh/1tCS0wAAAAAABYAFPFQwTwGoUqzP0bf8DdXyZpmqsQPQ0tMAAAAAAAWABTCh7QCYctVorHCze+NPZsYOItOOkRLTAAAAA",
+      "p2of4 AAFgAUh7XU0fsw74wEVcbd7mOQUbNXgsNFS0wAAAAAABYAFG9DHdrtyGP7him31e559jPfqOwvRktMAAAAAAAWABRP4wKZxjqk+xuRJcH3SuNorCY4OUdLTAAAAAAAFgAUUyn+uGzvjUyL23JYiRHgjbybu4lIS0wAAAAAABYAFDpXOxAhZsMzM5okdGdgsUTD4vy5SUtMAAAAAAAWABTfk4uPqLjzVcPnKW8Yg9eeaEKFm0pLTAAAAAAA",
+      "p3of4 FgAUOpyQV0zwu84XwBSwZ+Y4HL53AVVLS0wAAAAAABYAFIccdw0ZlvoaQFUoHnVMahhKL7LcTEtMAAAAAAAWABTwvO+5X5RS1nY5/Yy3auVFljdbeU1LTAAAAAAAFgAU27KOOTFiQaLrXTWRty7nrPXfKK1OS0wAAAAAABYAFPa9+LcU8UKc5RAj94QOQw8pw+6wT0tMAAAAAAAWABRkBmZrnSH4P4za7K4AORU0KKhgz2CmLwEAAAAAFg",
+      "p4of4 AUfSIVg+x/ECOnGIzk6NKDb/lqrBMAAAAAAAEBHwDh9QUAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgECXzw0KLNvy24EENspFnUwcGb/rTWG88Wyl3wdardfACIG9CF8sAQDBwjz2oX+Qi2iQt1A6YhhokSA/zdgglvPXiAQAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ],
+    "signed_psbt_sha256": "13c8061597bc6f522b0e31d13a5cdc28185c5d244d07ae506b6467d3fe8722be"
+  },
+  "ticks": [
+    {
+      "ms": 500,
+      "part": 2
+    },
+    {
+      "ms": 500,
+      "part": 3
+    },
+    {
+      "ms": 500,
+      "part": 4
+    },
+    {
+      "ms": 500,
+      "part": 1
+    }
+  ]
+}
