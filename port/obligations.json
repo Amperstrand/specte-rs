@@ -5069,26 +5069,8 @@
    "most": [
     9
    ],
-<<<<<<< HEAD
-   "blind": [
-    [
-     "placeholder",
-     "wallet_address",
-     "Default"
-    ]
-   ],
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "blind": [],
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder"
@@ -5214,16 +5196,6 @@
      "Default"
     ]
    ],
-<<<<<<< HEAD
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "judged": "the story",
    "level": [
     "value"
@@ -5239,7 +5211,6 @@
    ],
    "blind": [],
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder"
@@ -5306,22 +5277,6 @@
      "Savings"
     ]
    ],
-<<<<<<< HEAD
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ],
-    "Savings": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "judged": "the story",
    "level": [
     "value",
@@ -5341,7 +5296,6 @@
    ],
    "blind": [],
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder; `Savings` is a placeholder"
@@ -10532,13 +10486,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:243",
-<<<<<<< HEAD
-    "rust/model/src/crypto.rs:630",
-    "rust/crypto/src/lib.rs:361",
-=======
     "rust/model/src/crypto.rs:650",
-    "rust/crypto/src/lib.rs:356",
->>>>>>> origin/main
+    "rust/crypto/src/lib.rs:361",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -10600,13 +10549,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:250",
-<<<<<<< HEAD
-    "rust/model/src/crypto.rs:630",
-    "rust/crypto/src/lib.rs:361",
-=======
     "rust/model/src/crypto.rs:650",
-    "rust/crypto/src/lib.rs:356",
->>>>>>> origin/main
+    "rust/crypto/src/lib.rs:361",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -10668,13 +10612,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:232",
-<<<<<<< HEAD
-    "rust/model/src/crypto.rs:630",
-    "rust/crypto/src/lib.rs:361",
-=======
     "rust/model/src/crypto.rs:650",
-    "rust/crypto/src/lib.rs:356",
->>>>>>> origin/main
+    "rust/crypto/src/lib.rs:361",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
    "needs_peripheral": null,
@@ -17537,18 +17476,7 @@
    ],
    "blind": [],
    "compares_how": {},
-<<<<<<< HEAD
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -17819,18 +17747,7 @@
    ],
    "blind": [],
    "compares_how": {},
-<<<<<<< HEAD
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -17908,24 +17825,7 @@
    "compares_how": {
     "listwallets": "value"
    },
-<<<<<<< HEAD
-   "judged_elsewhere": {
-    "Default": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ],
-    "Savings": [
-     "rust/crypto/src/lib.rs:1812 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1905 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
-    ]
-   },
-=======
    "judged_elsewhere": {},
->>>>>>> origin/main
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
