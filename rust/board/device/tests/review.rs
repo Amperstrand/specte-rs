@@ -804,7 +804,7 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
 #[test]
 fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let reader = reader();
-    let (tx, ..) = seven_payments(&wallet());
+    let (tx, _, input, ..) = seven_payments(&wallet());
     let mut tool = device(&[]);
     let mut hand = device(&[]);
     assert!(ask(&mut tool, &tx).iter().all(|a| a["event"] != "host"));
@@ -887,7 +887,14 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let said = send(&mut tool, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
     let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
-    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+    let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature of the device over the transaction: {result}"
+    );
+    assert!(answered.inputs[0].non_witness_utxo.is_none());
+    assert!(answered.inputs[0].bip32_derivation.is_empty());
 }
 
 /// The page that is up on the screen of the session.
