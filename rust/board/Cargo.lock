@@ -1261,10 +1261,12 @@ version = "0.1.0"
 dependencies = [
  "cortex-m",
  "cortex-m-rt",
+ "critical-section",
  "embassy-executor",
  "embassy-futures",
  "embassy-stm32",
  "embassy-stm32f469i-disco",
+ "embassy-sync",
  "embassy-time",
  "embedded-graphics",
  "embedded-io-async 0.7.0",
