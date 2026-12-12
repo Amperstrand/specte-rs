@@ -242,7 +242,7 @@ fn the_key_goes_from_the_wallet_to_the_card_as_the_legacy_wrote_it_and_back() {
     tap(&mut model, LOAD);
     assert_eq!(
         shown(&model),
-        screen("dyn.error", "Keystore error", "Key is not saved")
+        screen("error", "Keystore error", "Key is not saved")
     );
 }
 
