@@ -5,7 +5,7 @@
   .venv/bin/python tools/second_reader.py --pr <N> [--repo OWNER/REPO]
 
 Classifies changed files (rust/wallet/, rust/crypto/, rust/board/firmware/,
-rust/board/device/, Cargo.toml, Cargo.lock, D1 files), scans added lines in sensitive Rust paths
+rust/board/device/, rust/qr-encode/, Cargo.toml, Cargo.lock, D1 files), scans added lines in sensitive Rust paths
 for review triggers, checks for new crate dependencies and Cargo.lock changes,
 verifies test presence alongside sensitive production changes, and emits a
 concise Markdown review checklist ready to paste as a PR comment.
@@ -27,6 +27,7 @@ SENSITIVE_PREFIXES = (
     "rust/crypto/",
     "rust/board/firmware/",
     "rust/board/device/",
+    "rust/qr-encode/",
 )
 
 D1_EXACT = frozenset({
