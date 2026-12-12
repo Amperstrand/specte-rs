@@ -4288,6 +4288,7 @@ dependencies = [
  "bitcoin",
  "serde_json",
  "specte-model",
+ "specte-qr-encode",
  "specte-wallet",
  "zeroize",
 ]
@@ -4311,6 +4312,7 @@ dependencies = [
  "base64 0.22.1",
  "bitcoin_hashes 1.2.0",
  "ur",
+ "zeroize",
 ]
 
 [[package]]
