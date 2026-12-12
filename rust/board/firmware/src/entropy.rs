@@ -80,12 +80,6 @@ impl specte_crypto::Entropy for ChipEntropy {
     }
 }
 
-impl specte_model::RandomBytes for ChipEntropy {
-    fn fill(&mut self, bytes: &mut [u8]) -> bool {
-        ChipEntropy::fill(self, bytes)
-    }
-}
-
 /// Static storage for one shared [`ChipEntropy`].
 pub type SharedCell = StaticCell<Mutex<CriticalSectionRawMutex, ChipEntropy>>;
 
