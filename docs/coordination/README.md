@@ -2,8 +2,10 @@
 
 The owner appointed a Hermes session as coordinator on 2026-12-07. This file is the runbook
 of that role, so that any later session, and every lane, knows who decides what. Since
-2026-12-11 (10:39Z) the coordinator is the OpenCode session of Herdr pane `w16:p4N`, on the
-owner's word (`docs/windows/2026-12-11-ownership.md`).
+2026-12-11 (10:39Z) the coordinator is the OpenCode session of the worktree
+`/root/src/worktrees/specte-rs-owner`, on the owner's word (`docs/windows/2026-12-11-ownership.md`):
+the pane of that session was `w16:p4N`, and is `w16:p4R` since the sixth checkpoint of that day
+(18:50Z). The words the owner gave it on 2026-12-12 are in `docs/windows/2026-12-12-coordinator-word.md`.
 
 ## What the coordinator is
 
@@ -268,3 +270,4 @@ The specte-rs handoff directories under `/root/handoffs/` on this host are:
 | `/root/handoffs/specte-rs-next-20261210` | Mission of 2026-12-10 (`MISSION.md`, `STATE.md`, `NOW.md`): Units 1–5 and hard rules |
 | `/root/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
 | `/root/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |
+| `/root/handoffs/specte-rs-uncommitted-2026-12-12` | Bank of two worktrees no lane ran (`specte-rs-rewrite-harness`, `specte-rs-coord`), each with the proof of its archive (`MANIFEST.txt`); on the owner's word, banked and never discarded |
