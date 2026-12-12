@@ -26,6 +26,7 @@ extern crate alloc;
 #[cfg(feature = "wallet")]
 mod entropy;
 mod image;
+mod slot;
 
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
@@ -220,6 +221,8 @@ struct Facts {
     entropy: &'static str,
     /// what the chip's CRC unit said of the image it is part of
     image: specte_device::identity::ImageSaid,
+    /// what the boot found out about the SD card slot
+    card: specte_device::slot::CardSaid,
 }
 
 impl Board for Facts {
@@ -235,9 +238,7 @@ impl Board for Facts {
             "crypto": Stats::status_field(self.wallet),
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
-            // no SD card: the board has no backend of the card yet (#172), as a board
-            // without one reports it
-            "sd": false,
+            "sd": self.card.status_sd(slot::detect_present()),
         })
     }
 
@@ -252,10 +253,14 @@ impl Board for Facts {
             "renderer": "embedded-graphics",
             "entropy": self.entropy,
             "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+            "sd": self.card.is_ready(),
         });
         // the image says of itself what it can: its length, its CRC, whether the unit agreed
         if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
             event.extend(image);
+        }
+        if let (J::Object(event), J::Object(card)) = (&mut event, self.card.identity_json()) {
+            event.extend(card);
         }
         event
     }
@@ -466,10 +471,24 @@ async fn main(_spawner: Spawner) {
         .unwrap_or("stm32-rng");
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
-    // No card: the slot of the board has no backend yet (#172), and `!status` says so. The
-    // model has the absent card, and a save shows the error the legacy shows for a missing
-    // card. The stand-in the model starts with (with_clock, with_crypto) is not for a device:
-    // it would answer a save with a success and nothing written.
+    let mut board_slot = slot::start(slot::Pins {
+        sdio: p.SDIO,
+        dma: p.DMA2_CH3,
+        clk: p.PC12,
+        cmd: p.PD2,
+        d0: p.PC8,
+        d1: p.PC9,
+        d2: p.PC10,
+        d3: p.PC11,
+        detect: p.PG2,
+    });
+    let card_said = board_slot.probe();
+    console.text(card_said.boot_line().as_str()).await;
+    let storage: Box<dyn specte_model::Storage> = if card_said.is_ready() {
+        Box::new(specte_card::Fat::new(board_slot))
+    } else {
+        Box::new(specte_model::AbsentCard::new())
+    };
     #[cfg(not(feature = "wallet"))]
     let recorded: Box<dyn specte_model::Crypto> = Box::new(specte_model::VectorCrypto::new(&spec));
     #[cfg(feature = "wallet")]
@@ -486,7 +505,7 @@ async fn main(_spawner: Spawner) {
             Box::new(|| Instant::now().as_micros()),
             wallet_stats,
         )),
-        Box::new(specte_model::AbsentCard::new()),
+        storage,
     );
     #[cfg(not(feature = "wallet"))]
     let model = Model::with_storage(
@@ -495,7 +514,7 @@ async fn main(_spawner: Spawner) {
         vars,
         Box::new(Upclock),
         recorded,
-        Box::new(specte_model::AbsentCard::new()),
+        storage,
     );
     let mut session = Session::new(model);
     let model_ms = began.elapsed().as_millis();
@@ -536,6 +555,7 @@ async fn main(_spawner: Spawner) {
         wallet: None,
         entropy: entropy_said,
         image,
+        card: card_said,
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
     // shown once: the loop does not need to draw it again

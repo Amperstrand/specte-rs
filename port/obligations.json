@@ -428,7 +428,7 @@
     "STATE.prompt.xpubs_overwrite_sd",
     "STATE.sd.select_file"
    ],
-   "why": "today `!status` says it is not there: storage on a card, files read and written, the QR of a file",
+   "why": "today neither `!status` nor `!identity` says a thing of it: storage on a card, files read and written, the QR of a file",
    "acceptance": "`!status` or `!identity` of the firmware reports it present, and a story or a journey that needs it passes on the board",
    "verification": "D (C for the first half: the loopback says it is there and a story passes)",
    "tier": "D",
@@ -4454,14 +4454,14 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:226 (`!status`: `sd` is false)",
-    "rust/board/firmware/src/main.rs:244 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:229 (`!status`: `sd` is self.card.status_sd(slot::detect_present()))",
+    "rust/board/firmware/src/main.rs:245 (`!identity`: `sd` is self.card.is_ready())"
    ],
    "fields": [
     "sd"
    ],
    "use": "storage on a card, files read and written, the QR of a file",
-   "today": "`!status` says it is not there",
+   "today": "neither `!status` nor `!identity` says a thing of it",
    "in_course": {
     "who": "the Hermes session (the loopback as the virtual board)",
     "issue": "#136"
@@ -4481,8 +4481,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:226 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:244 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:229 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:245 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "qr",
@@ -4506,8 +4506,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:226 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:244 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:229 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:245 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "card",
@@ -4535,8 +4535,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:226 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:244 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:229 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:245 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "storage",
@@ -4559,8 +4559,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:226 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:244 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:229 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:245 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "touch"
