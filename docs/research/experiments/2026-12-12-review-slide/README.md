@@ -24,10 +24,15 @@ Nothing ran on a board: the slide of a real finger on the real panel stays
 | `journey.py --loopback --real --probe slide`, (B) the binary of the branch | PASS, 30 of 30 checks, 42.127 s | `journey-b.json` |
 | the same journey, (A) the binary of `origin/main` (`6ae0703`) | FAIL, 9 of 14 checks, 10.14 s | `journey-a.json` |
 | the same journey, (A′) the branch with the slide neutralised | FAIL, 6 of 14 checks, 9.623 s | `journey-a-mutant.json` |
+| after the merge of `origin/main` at `c4a912e` (tree `f237578`): the journey again, (B) | PASS, 30 of 30 checks, 41.549 s | `journey-b-merged.json` |
 
 The three binaries are debug builds (`dev` profile), not release ones, and none is kept (the
 build directory of the lane is removed at its end). Their sha256: (A) `0ee609850703ff922fea91ceb9f8ff36c32679b51ed4ea607e2721c329ab0749`,
 (B) `21cbafe2b3ac8935fee5929d04615e71529036bc3ddf9c47e802aec780970082`, (A′) `7eba6ca4d60a3f06e270584b45223b13621f642df63c62af1fdc4db642ae7694`.
+The binary of the last line is `532795f741aa3ba03e8ac982ab418fe301c074c3b9a6dda599bff1b82beca287`; on that
+tree the three test commands above were run again: 160, 11 and 25 passed, 0 failed. (A) and
+(A′) were not run again after the merge: `origin/main` `c4a912e` changed no file of the device
+crate.
 
 ## The journey
 
