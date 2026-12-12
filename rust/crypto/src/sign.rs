@@ -89,13 +89,42 @@ fn policy<'a>(
     policy
 }
 
-/// Whether `text` starts with `head`, in upper or in lower case. The legacy knows a code
-/// in BC-UR by the first nine characters of the request (`UR:BYTES/`,
-/// src/apps/wallets/manager.py:171).
-fn starts_with_any_case(text: &str, head: &[u8]) -> bool {
-    text.as_bytes()
-        .get(..head.len())
-        .is_some_and(|start| start.eq_ignore_ascii_case(head))
+/// The PSBT a request carries, read as the legacy reads the request before it looks at
+/// what the PSBT holds. Two forms, and the lines the legacy answers when it reads no PSBT:
+///
+/// - a PSBT in base64 (`cHNi…`), its whitespace not kept, as the port read it before it
+///   read the other form;
+/// - a code in Legacy BC-UR, when the request begins with `UR:BYTES/` as it came: in upper
+///   case, and with nothing stripped of it. That is the form the wallets app of the legacy
+///   takes without a command word (`SIGN_BCUR`, `src/apps/wallets/manager.py`:226-248), which
+///   sees it in the first nine bytes of the request (`:170-174`). What follows them up to
+///   the first `/` of the next seventy bytes is skipped and never checked: it is the digest
+///   of the whole, and the legacy does not look at it (`:229-235`). The rest is decoded by
+///   its decoder, [`specte_qr_encode::decode_legacy_bcur_stream`]. A code it refuses is an
+///   error the legacy does not call its own, and its host answers `Unknown error`
+///   (`src/hosts/usb.py`:173-178);
+/// - any other request has the line of the magic (`Invalid PSBT magic!`,
+///   `src/apps/wallets/manager.py`:209-216). `UR:CRYPTO-PSBT/…` is a form of the camera host
+///   of the legacy and not of its wallets app (`src/hosts/qr.py`:895-912), and `ur:bytes/…`
+///   in lower case is no form of it at all.
+pub fn psbt_bytes(text: &str) -> Result<Vec<u8>, String> {
+    let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
+    let magic = || refused("Invalid PSBT magic!");
+    if let Some(after) = text.as_bytes().strip_prefix(b"UR:BYTES/") {
+        // the request as it came: nothing is stripped of it before this
+        let d = &after[..after.len().min(70)];
+        let code = match d.iter().position(|&b| b == b'/') {
+            Some(pos) => &after[pos + 1..],
+            None => after,
+        };
+        return specte_qr_encode::decode_legacy_bcur_stream(code)
+            .map_err(|_| refused("Unknown error"));
+    }
+    let text = base64::without_whitespace(text);
+    if !text.starts_with("cHNi") {
+        return Err(magic());
+    }
+    base64::decode(&text).ok_or_else(invalid)
 }
 
 /// Reads the PSBT the host sends and makes what the screens before the signature show.
@@ -111,30 +140,8 @@ pub fn review(
     text: &str,
 ) -> Result<(Review, Pending), String> {
     // the legacy reads the prefix of the request before it decodes anything
-    let text = base64::without_whitespace(text);
+    let bytes = psbt_bytes(text)?;
     let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
-    let magic = || refused("Invalid PSBT magic!");
-    let bytes = if starts_with_any_case(&text, b"UR:BYTES/") {
-        // a code in Legacy BC-UR, the form the host of the legacy for USB takes without a
-        // command word (src/apps/wallets/manager.py:226-248). Its decoder failing is not
-        // an error of the legacy's own: the host answers without the text of it
-        // (src/hosts/usb.py:173-178)
-        specte_qr_encode::decode_psbt_qr(&text)
-            .ok()
-            .flatten()
-            .ok_or_else(|| refused("Unknown error"))?
-    } else if starts_with_any_case(&text, b"UR:CRYPTO-PSBT/") {
-        // a code in BC-UR 2.0: a form the legacy does not know, and what is not a PSBT by
-        // its magic has the line of the magic (src/apps/wallets/manager.py:216)
-        specte_qr_encode::decode_psbt_qr(&text)
-            .ok()
-            .flatten()
-            .ok_or_else(magic)?
-    } else if text.starts_with("cHNi") {
-        base64::decode(&text).ok_or_else(invalid)?
-    } else {
-        return Err(magic());
-    };
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
     // what the device filled is what the user reads, and what is signed
     let bytes = if fill_zero_fingerprints(secp, &mut psbt, key) {
