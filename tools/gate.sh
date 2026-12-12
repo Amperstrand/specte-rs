@@ -39,9 +39,10 @@
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
 # exactly once. tools/test_gate_legacy_step.sh tries the step.
+# A mode that is not all, quick or legacy fails before anything runs (#166).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-mode="${1:-all}"
+mode="${1-all}"
 rc=0
 mkdir -p build
 LOG="$PWD/build/gate.log"
@@ -79,6 +80,10 @@ run_robot() {
     fail "$name ($last)"
   fi
 }
+
+if [[ "$mode" != all && "$mode" != quick && "$mode" != legacy ]]; then
+  fail "unknown mode '$mode': all, quick or legacy"
+fi
 
 if [[ "$mode" == all || "$mode" == quick ]]; then
   step "compiled spec is up to date"

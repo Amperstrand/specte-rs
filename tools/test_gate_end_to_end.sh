@@ -87,6 +87,7 @@ EOF
 cat > "$tmp/bin/cargo" <<'EOF'
 #!/usr/bin/env bash
 # cargo: keeps what it was asked, prints what a case tells it to, ends as told
+printf '%s\n' "$*" >> "${FAKE_CARGO_ASKED:-/dev/null}"
 case " $* " in
   *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
   *" check "*) printf '%s\n' "${FAKE_CARGO_CHECK:-}"; exit "${FAKE_CARGO_CHECK_EXIT:-0}" ;;
@@ -113,13 +114,17 @@ binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e,
 firmware: fa39eb7f9787, the commit the frozen application names
 spec names: 8eab8c3db924: drift' FAKE_IDENTITY_EXIT=0
 
-# run_gate MODE : the exit status of the gate; its log in $tmp/work/build/gate.log
+# run_gate [MODE] : the exit status of the gate; its log in $tmp/work/build/gate.log
 run_gate() {
   (
     cd "$work" || exit 2
-    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked"
-    : > "$tmp/py.asked"; : > "$tmp/robot.asked"
-    bash tools/gate.sh "$1" > "$tmp/console" 2>&1
+    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked" FAKE_CARGO_ASKED="$tmp/cargo.asked"
+    : > "$tmp/py.asked"; : > "$tmp/robot.asked"; : > "$tmp/cargo.asked"
+    if [[ $# -eq 0 ]]; then
+      bash tools/gate.sh > "$tmp/console" 2>&1
+    else
+      bash tools/gate.sh "$1" > "$tmp/console" 2>&1
+    fi
   )
 }
 asked() { grep -cF -- "$1" "$tmp/robot.asked"; }   # how many Robot runs were asked for this
@@ -132,7 +137,11 @@ check() {  # check NAME MODE STATUS-WANTED RESULT-WANTED [TARGET | -TARGET]...
   #   TARGET: Robot ran on it; -TARGET: Robot was not asked to
   local name="$1" mode="$2" wanted="$3" result="$4" target got last problems=()
   cases=$((cases + 1))
-  if run_gate "$mode"; then got=0; else got=$?; fi
+  if [[ $mode == "<default>" ]]; then
+    if run_gate; then got=0; else got=$?; fi
+  else
+    if run_gate "$mode"; then got=0; else got=$?; fi
+  fi
   last=$(grep -E '^== gate result:' "$work/build/gate.log" | tail -1)
   [[ $got -eq $wanted ]] || problems+=("the gate ends with status $got, it must end with $wanted")
   [[ $last == "== gate result: $result" ]] || problems+=("the last result line of its log is '${last:-none}', it must be '== gate result: $result'")
@@ -180,5 +189,17 @@ else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name robot spec 0 tests ran"
 fi
 cases=$((cases + 1))
+check "omitted mode defaults to all" "<default>" 0 PASS spec rust_sim legacy_sim
+for bad_mode in bogus "" --help; do
+  label=${bad_mode:-<empty>}
+  check "unknown mode '$label' fails before anything runs" "$bad_mode" 1 FAIL -spec -rust_sim -legacy_sim
+  if grep -qF "GATE FAILED: unknown mode '$bad_mode': all, quick or legacy" "$work/build/gate.log" \
+      && [[ ! -s $tmp/py.asked && ! -s $tmp/robot.asked && ! -s $tmp/cargo.asked ]]; then
+    echo "ok   unknown mode '$label': logged the reason and ran no tool"
+  else
+    bad=$((bad + 1)); echo "FAIL unknown mode '$label': missing log line or a tool ran"
+  fi
+  cases=$((cases + 1))
+done
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]
