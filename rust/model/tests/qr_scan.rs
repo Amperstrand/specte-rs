@@ -423,6 +423,25 @@ fn a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy() {
     d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
     let alert = d.model.scan_frame("x1of4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
     assert_eq!(Device::said(&alert), host("Invalid prefix, should be in pMofN format"));
+
+    // `of` in capitals is no `of` to the legacy (`b"of" not in chunk`, src/hosts/qr.py:1050-1051)
+    let mut d = scanning(Ok(String::new()));
+    d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
+    let alert = d.model.scan_frame("p1OF4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
+    assert_eq!(Device::said(&alert), host("Invalid prefix, should be in pMofN format"));
+
+    // a word of Legacy BC-UR with no `OF` in it, printed as it was read (`char is None or
+    // b"OF" not in chunk.upper()`, src/hosts/qr.py:926-934)
+    let mut d = scanning(Ok(String::new()));
+    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
+    let other = legacy::LONG_BCUR[1].replace("2OF6", "xYzW");
+    let alert = d.model.scan_frame(&other).expect("the frame is taken");
+    assert_eq!(Device::said(&alert), host("Invalid QR code part encoding: b'xYzW'"));
+    let mut d = scanning(Ok(String::new()));
+    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
+    let other = legacy::LONG_BCUR[1].replace("2OF6", "2OF9");
+    let alert = d.model.scan_frame(&other).expect("the frame is taken");
+    assert_eq!(Device::said(&alert), host("Invalid prefix"));
 }
 
 #[test]
@@ -430,8 +449,11 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
     // where the legacy raises no line of its host for a frame and only the decoder
     // refuses it, the scan ends with the alert of an error the legacy did not expect,
     // which says what the decoder said
-    let cases: [(&str, &str, Vec<&str>, &str); 4] = [
+    let word_without_numbers = legacy::LONG_BCUR[1].replace("2OF6", "XOFY");
+    let cases: [(&str, &str, Vec<&str>, &str); 6] = [
         ("a code in UR that is no code, which the app of the legacy fails on later", "", vec!["ur:bytes/not-a-code"], "Unknown error: invalid legacy BC-UR payload"),
+        ("a word of Legacy BC-UR with `OF` and no numbers, where the parse of the legacy fails", legacy::LONG_BCUR[0], vec![&word_without_numbers], "Unknown error: invalid legacy BC-UR payload"),
+        ("numbers that are no numbers in a part of Text, where the parse of the legacy fails", legacy::LONG_TEXT[2], vec!["paxofby cHNidP8BAHECAAAAAUf8zxFNzRJg"], "Unknown error: invalid base64 QR payload"),
         ("a part of Text that is not base64", legacy::LONG_TEXT[2], vec!["p1of4 $$$"], "Unknown error: invalid base64 QR payload"),
         ("a part read again with another text", legacy::LONG_TEXT[2], vec!["p3of4 cHNidP8BAHECAAAAAUf8zxFNzRJg"], "Unknown error: invalid base64 QR payload"),
         ("a frame of another form where parts are held", legacy::LONG_TEXT[2], vec![legacy::CRYPTO[0]], "Unknown error: QR frame format mismatch"),

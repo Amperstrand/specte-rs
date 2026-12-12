@@ -122,14 +122,18 @@ fn refused(frame: &str, said: Error, held: usize) -> String {
     let encoding = |field: &str| host_error(format!("Invalid QR code part encoding: {}", python_bytes(field)));
     let other = || unexpected(&said.to_string());
     let lower = frame.to_ascii_lowercase();
-    if let Some(rest) = lower.strip_prefix("ur:bytes/") {
-        // a part of Legacy BC-UR: the word that says where it is, then the digest
-        // (src/hosts/qr.py:923-966)
-        let word = rest.split('/').next().unwrap_or_default();
-        return match part_numbers(&format!("p{word}")) {
+    if lower.starts_with("ur:bytes/") {
+        // a part of Legacy BC-UR: the word that says where it is, then the digest, printed
+        // as it was read (src/hosts/qr.py:923-966)
+        let word = &frame["UR:BYTES/".len()..];
+        let word = word.split('/').next().unwrap_or_default();
+        return match part_numbers(&format!("p{}", word.to_ascii_lowercase())) {
             // a code in one frame: the legacy writes it as it is and reads on; what it
             // decodes to is for its app to fail on
-            None if held == 0 && !word.contains("of") => other(),
+            None if held == 0 && !word.to_ascii_uppercase().contains("OF") => other(),
+            // a word with `OF` and no numbers in it: the legacy's own parse fails there,
+            // and raises nothing of its host
+            None if held > 0 && word.to_ascii_uppercase().contains("OF") => other(),
             None => encoding(word),
             Some((m, n)) if held == 0 => {
                 if stands(m, n) {
@@ -157,8 +161,12 @@ fn refused(frame: &str, said: Error, held: usize) -> String {
         None if held > 0 => encoding(&head),
         None => other(),
         Some((word, _)) => match part_numbers(word) {
-            None if word.starts_with('p') && word.to_ascii_lowercase().contains("of") => other(),
-            None if held > 0 => host_error("Invalid prefix, should be in pMofN format"),
+            // no `p`, or no `of` in small letters (`parse_prefix`, :1050-1051)
+            None if held > 0 && (!word.starts_with('p') || !word.contains("of")) => {
+                host_error("Invalid prefix, should be in pMofN format")
+            }
+            // numbers that are no numbers: the legacy's own parse fails there, and raises
+            // nothing of its host
             None => other(),
             Some((m, n)) if held == 0 || stands(m, n) && n as usize == held => other(),
             Some(_) => host_error("Invalid prefix"),
