@@ -4,6 +4,8 @@ use alloc::vec::Vec;
 use crate::Error;
 
 pub const CRYPTO_PSBT_TYPE: &str = "crypto-psbt";
+/// `CryptoPSBTEncoder.MAX_PREFIX_LEN` of the legacy (src/qrencoder.py:108).
+pub const MAX_PREFIX_LEN: usize = 22;
 
 fn encode_cbor_bytes(raw: &[u8]) -> Vec<u8> {
     let len = raw.len();

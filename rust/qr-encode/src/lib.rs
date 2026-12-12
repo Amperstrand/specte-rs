@@ -86,7 +86,14 @@ impl PsbtQr {
         let inner = match format {
             QrFormat::Text => EncoderInner::Text(Base64Encoder::new(psbt_bytes, max_part_len)),
             QrFormat::CryptoPsbt => {
-                EncoderInner::CryptoPsbt(CryptoPsbtEncoder::new(psbt_bytes, max_part_len)?)
+                // The length of a part is the one the legacy's QR encoder sets before its
+                // UR encoder takes it (`CryptoPSBTEncoder`, src/qrencoder.py:106-150: the
+                // setter of `QREncoder.part_len` over the bytes of the PSBT, 22 kept for the
+                // head of a part, then `UREncoder(.., part_len)`). Handed over as it is, a
+                // 266-byte PSBT is one part where the legacy shows a fountain of two.
+                let part_len =
+                    balanced_part_len(psbt_bytes.len(), max_part_len, crypto_psbt::MAX_PREFIX_LEN);
+                EncoderInner::CryptoPsbt(CryptoPsbtEncoder::new(psbt_bytes, part_len)?)
             }
             QrFormat::LegacyBcur => {
                 EncoderInner::LegacyBcur(LegacyBcurEncoder::new(psbt_bytes, max_part_len))

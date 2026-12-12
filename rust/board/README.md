@@ -162,6 +162,17 @@ image of `b0b2348`, byte for byte. The static memory is as it was. The context i
 block of the heap, 180 bytes (the size of the context on this target, read from the debug
 information of the image), held from the start of the session; the figures of the heap on
 the board are not measured with it.
+With the code of the signed transaction on its alert (#201: `specte-qr-encode` in the
+model), built from `5241627` on 2026-12-12: without the wallet 510,792, 80 and 7,816
+(1,586,360 left), with it 1,348,916, 84 and 8,376 (748,236 left). That is 26,104 and
+24,360 bytes of the image more than on `main` (484,688, 80 and 7,760, and 1,324,556, 84
+and 8,320), and 56 bytes of the static memory more; the model has four fields more. The
+three encoders are linked, and none runs on the board yet: nothing there hands the model a
+signed transaction to show (`Model::set_signed_psbt` has no caller outside the tests), so
+no way on the board reaches that code. In the image without the wallet, read from its
+symbols: 7,412 bytes of `bitcoin_hashes` (the checksum of the fountain), 4,176 of
+`specte-qr-encode`, 1,344 of `ur`, 1,120 of `minicbor`; the rest is the methods of the
+model and what they make.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
