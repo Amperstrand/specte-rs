@@ -16998,7 +16998,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/board/device/src/session.rs:1558 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1594 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "kind": "finding",
@@ -17670,10 +17670,10 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/board/device/src/session.rs:145",
-    "rust/board/device/examples/loopback.rs:73",
+    "rust/board/device/src/session.rs:150",
+    "rust/board/device/examples/loopback.rs:88",
     "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:387 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
+    "rust/board/tools/test_qr_sign.py:394 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
    ],
    "kind": "finding",
    "between": [
@@ -30559,7 +30559,7 @@
      "test": "the_way_the_model_keeps_is_bounded"
     }
    ],
-   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:837 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:895 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:855 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1320 (`the_way_the_model_keeps_is_bounded`)",
+   "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:873 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:931 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:891 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1356 (`the_way_the_model_keeps_is_bounded`)",
    "sources": [
     "rust/board/device/src/lines.rs:17"
    ]
@@ -30595,7 +30595,7 @@
      "test": "a_button_that_cannot_be_pressed_takes_no_tap"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1104 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1114 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1469 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
+   "proof_where": "rust/board/device/src/session.rs:1140 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:1150 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1505 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
    "sources": [
     "rust/board/device/src/session.rs:35"
    ]
@@ -30631,9 +30631,9 @@
      "test": "a_confirm_label_no_screen_offers_is_refused_and_the_request_waits"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1361 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1394 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1428 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1499 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
+   "proof_where": "rust/board/device/src/session.rs:1397 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1430 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1464 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1535 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
    "sources": [
-    "rust/board/device/src/session.rs:529"
+    "rust/board/device/src/session.rs:553"
    ]
   },
   {
@@ -30659,7 +30659,7 @@
      "test": "wipe_forgets_the_line_under_way_too"
     }
    ],
-   "proof_where": "rust/board/device/src/session.rs:1081 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
+   "proof_where": "rust/board/device/src/session.rs:1117 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
    "sources": [
     "rust/board/device/src/session.rs:30"
    ]
@@ -30753,7 +30753,7 @@
    "kind": "finding",
    "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
    "evidence": [
-    "rust/board/device/src/session.rs:1558 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
+    "rust/board/device/src/session.rs:1594 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`)",
     "docs/research/experiments/2026-12-12-review-slide/README.md:39"
    ],
    "issue": "#144",
@@ -31436,10 +31436,10 @@
    "kind": "finding",
    "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
    "evidence": [
-    "rust/board/device/src/session.rs:145",
-    "rust/board/device/examples/loopback.rs:73",
+    "rust/board/device/src/session.rs:150",
+    "rust/board/device/examples/loopback.rs:88",
     "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:387 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
+    "rust/board/tools/test_qr_sign.py:394 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
    ],
    "issue": "#201",
    "about": [
