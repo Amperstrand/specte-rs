@@ -2,18 +2,16 @@
 //! signing policy, the signer, and the legacy firmware (`Refs #277`).
 //!
 //! Each row builds one synthetic PSBT (test mnemonics only, no real keys or funds),
-//! records:
-//! - what the panel shows (the review text of the port: input amounts and fee),
-//! - whether the port signs or refuses and with which line,
-//! - when signed, which sighash scheme and satoshi amount the signature commits to
-//!   (verified cryptographically with `SighashCache` and `secp256k1`),
-//! - what the legacy firmware (`/root/src/specter-diy` at commit `fa39eb7`, run
-//!   under its `bin/micropython_unix` simulator via `WalletManager.sign_psbt` with
-//!   `PSBTView.view(..., compress=True)`) answered for the exact same PSBT.
+//! verifies the port's unified single-reading behaviour (`specte_wallet::psbt::spent`,
+//! adopted under #277 comment `7652763932`), and compares it against what the legacy
+//! firmware (`/root/src/specter-diy` at commit `fa39eb7`, run under its
+//! `bin/micropython_unix` simulator via `WalletManager.sign_psbt` with
+//! `PSBTView.view(..., compress=True)`) answered for the exact same PSBT.
 //!
-//! Every test whose name begins with `bad_` or `diverges_` documents a defect or
-//! an unresolved divergence on the current tree; it is a table of observed
-//! behaviour, not an approval of that behaviour.
+//! Across all 143 rows: 52 agree with the legacy (39 wrong-`non_witness_utxo` refusals
+//! with the exact legacy line and 13 `witness_utxo`-only SegWit rows kept as a shared
+//! limit), 91 are stricter fail-closed refusals before the panel, and 0 accept on the
+//! panel and refuse at the signature.
 
 use bitcoin::absolute::LockTime;
 use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint};
@@ -61,12 +59,27 @@ const NOTHING_SIGNED: &str = "error: We didn't add any signatures!\n\nMaybe you 
 
 /// Exact refusal line of the legacy when `non_witness_utxo` has the wrong txid
 /// (`embit/psbt.py:296`, wrapped by `src/apps/wallets/manager.py:315`).
-#[allow(dead_code)]
 const LEGACY_WRONG_PREVTX: &str =
     "error: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid";
 
-/// Port refusal line when `amounts()` computes a negative fee (`sign.rs:339`).
+/// Port refusal line when `amounts()` computes a negative fee (`sign.rs:352`).
 const PORT_NEGATIVE_FEE: &str = "error: Invalid PSBT:\n\nit pays more than it spends";
+
+fn inconsistent_value(index: usize) -> String {
+    format!(
+        "error: Invalid PSBT:\n\nwitness_utxo and non_witness_utxo carry another value on input {index}"
+    )
+}
+
+fn inconsistent_script(index: usize) -> String {
+    format!(
+        "error: Invalid PSBT:\n\nwitness_utxo and non_witness_utxo carry another script_pubkey on input {index}"
+    )
+}
+
+fn not_a_witness_input(index: usize) -> String {
+    format!("error: Invalid PSBT:\n\nwitness_utxo on input {index}, which is not a SegWit input")
+}
 
 /// All six standard ECDSA sighash variants tested across every scenario.
 const SIGHASHES: [(&str, Option<EcdsaSighashType>); 6] = [
@@ -850,86 +863,42 @@ fn legacy_oracle(scenario: Scenario, ownership: Ownership) -> LegacyOutcome {
     }
 }
 
-/// Category 1: both utxos, same script, `witness_utxo` 100,000 sat and `non_witness_utxo`
-/// 10,000 sat (the transaction the input names, and its output on chain in this
-/// construction).
-///
-/// DIVERGES (the six sighash types alike): the legacy reads the output of
-/// `non_witness_utxo` (`embit/psbt.py:257-264`, `:315-318`; `manager.py:860`), shows
-/// 10,000 sat and a fee of 1,000 sat, and signs 10,000 sat. The port reads `witness_utxo`
-/// (`sign.rs:699-711`, `signing.rs:822-828`), shows 100,000 sat and a fee of 91,000
-/// sat, and signs 100,000 sat. Which utxo is the one to read is left for the owner
-/// (#277).
+/// Category 1a: both utxos, same script, `witness_utxo` 100,000 sat and `non_witness_utxo`
+/// 10,000 sat. Under #277 default 1, the port refuses before the panel whenever the two
+/// descriptions of an input disagree on value (the legacy reads `non_witness_utxo`).
 #[test]
-fn diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness() {
+fn refuses_both_utxos_witness_larger_before_panel() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
-        let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
+        for (ownership, bad_index) in [
+            (Ownership::Ours, 0usize),
+            (Ownership::ForeignWithOurs, 1usize),
+        ] {
+            let built = build_psbt(&keys, Scenario::BothUtxosWitnessLarger, ownership, sh);
+            assert_eq!(built.chain_fee, 1_000);
+            let legacy = legacy_oracle(Scenario::BothUtxosWitnessLarger, ownership);
+            assert!(matches!(
+                legacy,
+                LegacyOutcome::Signed {
+                    panel_fee: 1_000,
+                    sig0_segwit_amount: 10_000,
+                    ..
+                }
+            ));
 
-        // Ours: port shows 100k / fee 91k (chain fee is 1k!) and signs 100k.
-        let built = build_psbt(&keys, Scenario::BothUtxosWitnessLarger, Ownership::Ours, sh);
-        assert_eq!(built.chain_fee, 1_000);
-        let legacy = legacy_oracle(Scenario::BothUtxosWitnessLarger, Ownership::Ours);
-        assert!(matches!(
-            legacy,
-            LegacyOutcome::Signed {
-                panel_fee: 1_000,
-                sig0_segwit_amount: 10_000,
-                ..
-            }
-        ));
-
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(&review, &[100_000], 91_000, &format!("1a ours {sh_name}"));
-        let signed =
-            psbt::decode_base64(&sign_held(&mut crypto, Sighash::Provided).expect("port signs"))
-                .expect("psbt");
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-            Committed::SegwitV0 {
-                amount: 100_000,
-                sighash: expected_sh_byte
-            },
-            "1a ours {sh_name}: port commits to witness_utxo value (100k)"
-        );
-
-        // ForeignWithOurs: port shows [10k, 100k] / fee 91k (chain fee is 1k!) and signs input 0 (10k).
-        let built = build_psbt(
-            &keys,
-            Scenario::BothUtxosWitnessLarger,
-            Ownership::ForeignWithOurs,
-            sh,
-        );
-        assert_eq!(built.chain_fee, 1_000);
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(
-            &review,
-            &[10_000, 100_000],
-            91_000,
-            &format!("1a foreign {sh_name}"),
-        );
-        let signed = psbt::decode_base64(
-            &sign_held(&mut crypto, Sighash::Provided).expect("port signs input 0"),
-        )
-        .expect("psbt");
-        assert!(signed.inputs[1].partial_sigs.is_empty());
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-            Committed::SegwitV0 {
-                amount: 10_000,
-                sighash: expected_sh_byte
-            },
-            "1a foreign {sh_name}"
-        );
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&built.base64, "regtest")
+                .expect_err("refused before panel");
+            assert_eq!(
+                err,
+                inconsistent_value(bad_index),
+                "1a {ownership:?} {sh_name}"
+            );
+            assert!(crypto.held().is_none(), "1a {ownership:?} {sh_name}");
+        }
     }
 
-    // ForeignOnly: port shows 100k / fee 91k, then refuses at sign with NOTHING_SIGNED.
     let built = build_psbt(
         &keys,
         Scenario::BothUtxosWitnessLarger,
@@ -937,97 +906,46 @@ fn diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_
         None,
     );
     let mut crypto = device_with_wallets();
-    let review = crypto
+    let err = crypto
         .review(&built.base64, "regtest")
-        .expect("port shows panel");
-    assert_panel_amounts_and_fee(&review, &[100_000], 91_000, "1a foreign_only");
-    assert_eq!(
-        sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-        NOTHING_SIGNED
-    );
+        .expect_err("refused before panel");
+    assert_eq!(err, inconsistent_value(0), "1a foreign_only");
+    assert!(crypto.held().is_none(), "1a foreign_only");
 }
 
-/// Category 1 and 4: both utxos, same script, `non_witness_utxo` 100,000 sat (the
-/// output on chain in this construction) and `witness_utxo` 10,000 sat.
-///
-/// DIVERGES (the six sighash types alike): the legacy reads `non_witness_utxo`, shows
-/// 100,000 sat and a fee of 91,000 sat, and signs 100,000 sat. The port reads
-/// `witness_utxo`, shows 10,000 sat and a fee of 1,000 sat, and signs 10,000 sat: the
-/// fee on its panel is not the fee of the transaction on chain. Left for the owner
-/// (#277).
+/// Category 1b / 4: both utxos, same script, `non_witness_utxo` 100,000 sat and
+/// `witness_utxo` 10,000 sat. Under #277 default 1, the port refuses before the panel
+/// instead of reading either utxo (the legacy reads `non_witness_utxo`).
 #[test]
-fn bad_both_utxos_non_witness_larger_port_hides_fee_where_legacy_shows_chain_fee() {
+fn refuses_both_utxos_non_witness_larger_before_panel() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
-        let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
+        for (ownership, bad_index) in [
+            (Ownership::Ours, 0usize),
+            (Ownership::ForeignWithOurs, 1usize),
+        ] {
+            let built = build_psbt(&keys, Scenario::BothUtxosNonWitnessLarger, ownership, sh);
+            assert_eq!(built.chain_fee, 91_000);
+            let legacy = legacy_oracle(Scenario::BothUtxosNonWitnessLarger, ownership);
+            assert!(matches!(
+                legacy,
+                LegacyOutcome::Signed {
+                    panel_fee: 91_000,
+                    ..
+                }
+            ));
 
-        // Ours: chain fee = 91,000 sat; legacy shows 91,000 sat; port shows 1,000 sat and signs 10k.
-        let built = build_psbt(
-            &keys,
-            Scenario::BothUtxosNonWitnessLarger,
-            Ownership::Ours,
-            sh,
-        );
-        assert_eq!(built.chain_fee, 91_000);
-        let legacy = legacy_oracle(Scenario::BothUtxosNonWitnessLarger, Ownership::Ours);
-        assert!(matches!(
-            legacy,
-            LegacyOutcome::Signed {
-                panel_fee: 91_000,
-                sig0_segwit_amount: 100_000,
-                ..
-            }
-        ));
-
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(&review, &[10_000], 1_000, &format!("1b ours {sh_name}"));
-        let signed =
-            psbt::decode_base64(&sign_held(&mut crypto, Sighash::Provided).expect("port signs"))
-                .expect("psbt");
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-            Committed::SegwitV0 {
-                amount: 10_000,
-                sighash: expected_sh_byte
-            },
-            "1b ours {sh_name}"
-        );
-
-        // ForeignWithOurs: chain fee = 91,000 sat; port shows 1,000 sat and produces a valid
-        // on-chain signature for input 0!
-        let built = build_psbt(
-            &keys,
-            Scenario::BothUtxosNonWitnessLarger,
-            Ownership::ForeignWithOurs,
-            sh,
-        );
-        assert_eq!(built.chain_fee, 91_000);
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(
-            &review,
-            &[10_000, 10_000],
-            1_000,
-            &format!("1b foreign {sh_name}"),
-        );
-        let signed = psbt::decode_base64(
-            &sign_held(&mut crypto, Sighash::Provided).expect("port signs input 0"),
-        )
-        .expect("psbt");
-        assert!(signed.inputs[1].partial_sigs.is_empty());
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-            Committed::SegwitV0 {
-                amount: 10_000,
-                sighash: expected_sh_byte
-            },
-            "1b foreign {sh_name}"
-        );
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&built.base64, "regtest")
+                .expect_err("refused before panel");
+            assert_eq!(
+                err,
+                inconsistent_value(bad_index),
+                "1b {ownership:?} {sh_name}"
+            );
+            assert!(crypto.held().is_none(), "1b {ownership:?} {sh_name}");
+        }
     }
 
     let built = build_psbt(
@@ -1037,83 +955,39 @@ fn bad_both_utxos_non_witness_larger_port_hides_fee_where_legacy_shows_chain_fee
         None,
     );
     let mut crypto = device_with_wallets();
-    let review = crypto
+    let err = crypto
         .review(&built.base64, "regtest")
-        .expect("port shows panel");
-    assert_panel_amounts_and_fee(&review, &[10_000], 1_000, "1b foreign_only");
-    assert_eq!(
-        sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-        NOTHING_SIGNED
-    );
+        .expect_err("refused before panel");
+    assert_eq!(err, inconsistent_value(0), "1b foreign_only");
+    assert!(crypto.held().is_none(), "1b foreign_only");
 }
 
-/// Category 1: both utxos, 10,000 sat each, and another `script_pubkey` in
-/// `non_witness_utxo` (an output nobody of the device knows, and the output on chain in
-/// this construction).
-///
-/// The port shows the panel of `witness_utxo` (`Default`, 10,000 sat, fee 1,000 sat) and
-/// then refuses the signature: `checked` refuses two utxos with different scripts
-/// (`psbt.rs:195-197`), and `sign` answers the line the legacy has for a PSBT it signed
-/// nothing of (`sign.rs:283-300`). The legacy shows the same amounts under `Unknown
-/// wallet` and signs, with the script of `non_witness_utxo` (`embit/psbtview.py:651-671`).
-/// With an input of the device and one of another wallet the port signs the input of the
-/// device and leaves the other. Left for the owner (#277).
+/// Category 1c: both utxos, 10,000 sat each, with another `script_pubkey` in
+/// `non_witness_utxo`. Under #277 defaults 1 and 2, the port refuses before the panel for
+/// every ownership and sighash instead of showing the panel and refusing at the signature.
 #[test]
-fn bad_both_utxos_different_script_panel_shows_then_signer_refuses_ours() {
+fn refuses_both_utxos_different_script_before_panel() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
-        let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
+        for (ownership, bad_index) in [
+            (Ownership::Ours, 0usize),
+            (Ownership::ForeignWithOurs, 1usize),
+        ] {
+            let built = build_psbt(&keys, Scenario::BothUtxosDifferentScript, ownership, sh);
+            let legacy = legacy_oracle(Scenario::BothUtxosDifferentScript, ownership);
+            assert!(matches!(legacy, LegacyOutcome::Signed { .. }));
 
-        // Ours: panel shows Default / 10k / fee 1k, then sign() refuses!
-        let built = build_psbt(
-            &keys,
-            Scenario::BothUtxosDifferentScript,
-            Ownership::Ours,
-            sh,
-        );
-        let legacy = legacy_oracle(Scenario::BothUtxosDifferentScript, Ownership::Ours);
-        assert!(matches!(legacy, LegacyOutcome::Signed { .. }));
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(&review, &[10_000], 1_000, &format!("1c ours {sh_name}"));
-        assert_eq!(
-            sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-            NOTHING_SIGNED,
-            "1c ours {sh_name}: the panel showed the input, the signature refused it"
-        );
-
-        // ForeignWithOurs: panel shows [10k, 10k] / fee 1k and signs input 0!
-        let built = build_psbt(
-            &keys,
-            Scenario::BothUtxosDifferentScript,
-            Ownership::ForeignWithOurs,
-            sh,
-        );
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(
-            &review,
-            &[10_000, 10_000],
-            1_000,
-            &format!("1c foreign {sh_name}"),
-        );
-        let signed = psbt::decode_base64(
-            &sign_held(&mut crypto, Sighash::Provided).expect("port signs input 0"),
-        )
-        .expect("psbt");
-        assert!(signed.inputs[1].partial_sigs.is_empty());
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000]),
-            Committed::SegwitV0 {
-                amount: 10_000,
-                sighash: expected_sh_byte
-            },
-            "1c foreign {sh_name}"
-        );
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&built.base64, "regtest")
+                .expect_err("refused before panel");
+            assert_eq!(
+                err,
+                inconsistent_script(bad_index),
+                "1c {ownership:?} {sh_name}"
+            );
+            assert!(crypto.held().is_none(), "1c {ownership:?} {sh_name}");
+        }
     }
 
     let built = build_psbt(
@@ -1123,126 +997,103 @@ fn bad_both_utxos_different_script_panel_shows_then_signer_refuses_ours() {
         None,
     );
     let mut crypto = device_with_wallets();
-    let review = crypto
+    let err = crypto
         .review(&built.base64, "regtest")
-        .expect("port shows panel");
-    assert_panel_amounts_and_fee(&review, &[10_000], 1_000, "1c foreign_only");
-    assert_eq!(
-        sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-        NOTHING_SIGNED
-    );
+        .expect_err("refused before panel");
+    assert_eq!(err, inconsistent_script(0), "1c foreign_only");
+    assert!(crypto.held().is_none(), "1c foreign_only");
 }
 
-/// Category 2 and 4: `witness_utxo` alone on P2PKH and on P2SH (100,000 sat on chain in
-/// this construction), and both utxos on P2PKH.
-///
-/// The port shows the panel (10,000 sat, fee 1,000 sat) and then refuses the signature of
-/// the input of the device: `checked` refuses a `witness_utxo` on an input that is not
-/// P2WPKH or P2WSH (`psbt.rs:224-226`). The legacy shows the same amounts and signs, with
-/// the SegWit v0 sighash (`embit/psbtview.py:651-671`). With an input of the device and
-/// one of another wallet the port signs the input of the device. Left for the owner
-/// (#277).
+/// Category 2 and 4: `witness_utxo` alone on P2PKH and bare P2SH, and both utxos on
+/// P2PKH (whether their values differ or match). Under #277 defaults 1 and 2, the port
+/// refuses every case before the panel rather than showing an input the signer refuses.
 #[test]
-fn bad_witness_utxo_on_non_witness_input_panel_shows_then_signer_refuses_ours_and_signs_foreign() {
+fn refuses_witness_utxo_on_non_witness_input_before_panel() {
     let keys = Keys::new();
     for scenario in [
         Scenario::WitnessUtxoOnP2pkh,
         Scenario::WitnessUtxoOnP2sh,
         Scenario::BothUtxosOnP2pkhNonWitnessLarger,
     ] {
+        let expected_err = |index: usize| match scenario {
+            Scenario::BothUtxosOnP2pkhNonWitnessLarger => inconsistent_value(index),
+            _ => not_a_witness_input(index),
+        };
         for (sh_name, sh) in SIGHASHES {
-            let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
+            for (ownership, bad_index) in [
+                (Ownership::Ours, 0usize),
+                (Ownership::ForeignWithOurs, 1usize),
+            ] {
+                let built = build_psbt(&keys, scenario, ownership, sh);
+                assert_eq!(built.chain_fee, 91_000);
+                let legacy = legacy_oracle(scenario, ownership);
+                assert!(matches!(legacy, LegacyOutcome::Signed { .. }));
 
-            // Ours: panel shows 10k / fee 1k (chain fee 91k), then sign() refuses!
-            let built = build_psbt(&keys, scenario, Ownership::Ours, sh);
-            assert_eq!(built.chain_fee, 91_000);
-            let legacy = legacy_oracle(scenario, Ownership::Ours);
-            assert!(matches!(legacy, LegacyOutcome::Signed { .. }));
-
-            let mut crypto = device_with_wallets();
-            let review = crypto
-                .review(&built.base64, "regtest")
-                .expect("port shows panel");
-            assert_panel_amounts_and_fee(
-                &review,
-                &[10_000],
-                1_000,
-                &format!("{scenario:?} ours {sh_name}"),
-            );
-            assert_eq!(
-                sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-                NOTHING_SIGNED,
-                "{scenario:?} ours {sh_name}: the panel showed the input, the signature refused it"
-            );
-
-            // ForeignWithOurs: panel shows [10k, 10k] / fee 1k (chain fee 91k!) and signs input 0!
-            let built = build_psbt(&keys, scenario, Ownership::ForeignWithOurs, sh);
-            assert_eq!(built.chain_fee, 91_000);
-            let mut crypto = device_with_wallets();
-            let review = crypto
-                .review(&built.base64, "regtest")
-                .expect("port shows panel");
-            assert_panel_amounts_and_fee(
-                &review,
-                &[10_000, 10_000],
-                1_000,
-                &format!("{scenario:?} foreign {sh_name}"),
-            );
-            let signed = psbt::decode_base64(
-                &sign_held(&mut crypto, Sighash::Provided).expect("port signs input 0"),
-            )
-            .expect("psbt");
-            assert!(signed.inputs[1].partial_sigs.is_empty());
-            assert_eq!(
-                verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-                Committed::SegwitV0 {
-                    amount: 10_000,
-                    sighash: expected_sh_byte
-                },
-                "{scenario:?} foreign {sh_name}"
-            );
+                let mut crypto = device_with_wallets();
+                let err = crypto
+                    .review(&built.base64, "regtest")
+                    .expect_err("refused before panel");
+                assert_eq!(
+                    err,
+                    expected_err(bad_index),
+                    "{scenario:?} {ownership:?} {sh_name}"
+                );
+                assert!(crypto.held().is_none(), "{scenario:?} {ownership:?} {sh_name}");
+            }
         }
 
         let built = build_psbt(&keys, scenario, Ownership::ForeignOnly, None);
         let mut crypto = device_with_wallets();
-        let review = crypto
+        let err = crypto
             .review(&built.base64, "regtest")
-            .expect("port shows panel");
-        assert_panel_amounts_and_fee(
-            &review,
-            &[10_000],
-            1_000,
-            &format!("{scenario:?} foreign_only"),
+            .expect_err("refused before panel");
+        assert_eq!(err, expected_err(0), "{scenario:?} foreign_only");
+        assert!(crypto.held().is_none(), "{scenario:?} foreign_only");
+    }
+
+    for (ownership, bad_index) in [
+        (Ownership::Ours, 0usize),
+        (Ownership::ForeignWithOurs, 1usize),
+        (Ownership::ForeignOnly, 0usize),
+    ] {
+        let mut built = build_psbt(
+            &keys,
+            Scenario::BothUtxosOnP2pkhNonWitnessLarger,
+            ownership,
+            None,
         );
+        built.psbt.inputs[bad_index]
+            .witness_utxo
+            .as_mut()
+            .expect("witness_utxo")
+            .value = Amount::from_sat(100_000);
+        let b64 = psbt::encode_base64(&built.psbt);
+        let mut crypto = device_with_wallets();
+        let err = crypto
+            .review(&b64, "regtest")
+            .expect_err("matching both-utxos on P2PKH refused before panel");
         assert_eq!(
-            sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-            NOTHING_SIGNED
+            err,
+            not_a_witness_input(bad_index),
+            "equal both-utxos on P2PKH {ownership:?}"
         );
+        assert!(crypto.held().is_none(), "equal both-utxos on P2PKH {ownership:?}");
     }
 }
 
-/// Category 3: `non_witness_utxo` alone is another transaction than the one the input
-/// names, at the same `vout` (P2PKH and P2WPKH).
-///
-/// Both refuse before the panel, with another line: the legacy
-/// `Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid`
-/// (`embit/psbt.py:296`, `manager.py:311-315`); the port `utxo-mismatch: input i: ...`
-/// (`signing.rs:295-308`, `sign.rs:206-212`), whoever's input it is.
-/// When every input is already final the port does not get there: the review answers the
-/// PSBT as it came before any wallet reads it (`sign.rs:182-193`), after its amounts were
-/// taken from that other transaction. The legacy refuses that one too.
+/// Category 3a / 3b: `non_witness_utxo` alone is another transaction than the one the
+/// input names, at the same `vout` (P2PKH and P2WPKH). Under #277 default 4, the port
+/// refuses before the panel with the exact legacy line, including when every input is
+/// already finalized.
 #[test]
-fn bad_wrong_non_witness_utxo_only_refuses_with_wrong_line_and_misses_finalized() {
+fn refuses_wrong_non_witness_utxo_only_with_legacy_line_including_finalized() {
     let keys = Keys::new();
     for scenario in [
         Scenario::WrongNonWitnessUtxoOnlyP2pkh,
         Scenario::WrongNonWitnessUtxoOnlyP2wpkh,
     ] {
         for (sh_name, sh) in SIGHASHES {
-            for (ownership, bad_index) in [
-                (Ownership::Ours, 0usize),
-                (Ownership::ForeignWithOurs, 1usize),
-            ] {
+            for ownership in [Ownership::Ours, Ownership::ForeignWithOurs] {
                 let built = build_psbt(&keys, scenario, ownership, sh);
                 let legacy = legacy_oracle(scenario, ownership);
                 assert_eq!(
@@ -1256,122 +1107,81 @@ fn bad_wrong_non_witness_utxo_only_refuses_with_wrong_line_and_misses_finalized(
                 let mut crypto = device_with_wallets();
                 let err = crypto
                     .review(&built.base64, "regtest")
-                    .expect_err("refused by the policy of the wallet");
-                assert_eq!(
-                    err,
-                    format!(
-                        "error: utxo-mismatch: input {bad_index}: names a transaction that is not the one its output is spent from"
-                    ),
-                    "{scenario:?} {ownership:?} {sh_name}"
-                );
+                    .expect_err("refused before panel");
+                assert_eq!(err, LEGACY_WRONG_PREVTX, "{scenario:?} {ownership:?} {sh_name}");
+                assert!(crypto.held().is_none(), "{scenario:?} {ownership:?} {sh_name}");
             }
         }
 
-        // ForeignOnly: also refused with utxo-mismatch instead of legacy's line.
         let built = build_psbt(&keys, scenario, Ownership::ForeignOnly, None);
         let mut crypto = device_with_wallets();
         let err = crypto
             .review(&built.base64, "regtest")
-            .expect_err("refused");
-        assert_eq!(
-            err,
-            "error: utxo-mismatch: input 0: names a transaction that is not the one its output is spent from"
-        );
+            .expect_err("refused before panel");
+        assert_eq!(err, LEGACY_WRONG_PREVTX, "{scenario:?} foreign_only");
+        assert!(crypto.held().is_none(), "{scenario:?} foreign_only");
     }
 
-    // The same PSBT with its input already final: the legacy refuses it before the panel
-    // as well (run on the simulator, docs/research/experiments/2026-12-12-psbt-reading/);
-    // the port answers the review before any wallet reads it.
-    let mut built = build_psbt(
+    let mut built_wpkh = build_psbt(
         &keys,
         Scenario::WrongNonWitnessUtxoOnlyP2wpkh,
         Ownership::Ours,
         None,
     );
-    built.psbt.inputs[0].final_script_witness = Some(Witness::from_slice(&[&[0x01][..]]));
-    let b64 = psbt::encode_base64(&built.psbt);
+    built_wpkh.psbt.inputs[0].final_script_witness = Some(Witness::from_slice(&[&[0x01][..]]));
+    let b64 = psbt::encode_base64(&built_wpkh.psbt);
     let mut crypto = device_with_wallets();
-    let review = crypto
+    let err = crypto
         .review(&b64, "regtest")
-        .expect("the review is answered before any wallet reads the PSBT");
-    assert_panel_amounts_and_fee(&review, &[10_000], 1_000, "3b finalized");
+        .expect_err("finalized P2WPKH with wrong non_witness_utxo refused before panel");
+    assert_eq!(err, LEGACY_WRONG_PREVTX, "3b finalized");
+    assert!(crypto.held().is_none(), "3b finalized");
+
+    let mut built_pkh = build_psbt(
+        &keys,
+        Scenario::WrongNonWitnessUtxoOnlyP2pkh,
+        Ownership::Ours,
+        None,
+    );
+    built_pkh.psbt.inputs[0].final_script_sig = Some(ScriptBuf::from_bytes(vec![0x51]));
+    let b64 = psbt::encode_base64(&built_pkh.psbt);
+    let mut crypto = device_with_wallets();
+    let err = crypto
+        .review(&b64, "regtest")
+        .expect_err("finalized P2PKH with wrong non_witness_utxo refused before panel");
+    assert_eq!(err, LEGACY_WRONG_PREVTX, "3a finalized");
+    assert!(crypto.held().is_none(), "3a finalized");
 }
 
-/// Category 3: `witness_utxo` (10,000 sat) and a `non_witness_utxo` that is another
-/// transaction than the one the input names, at the same `vout`.
-///
-/// The legacy refuses before the panel (`embit/psbt.py:296`, `manager.py:311-315`).
-/// The port reads `witness_utxo` in both of its readers (`sign.rs:699-711`,
-/// `signing.rs:822-828`) and shows the panel (10,000 sat, fee 1,000 sat). Then the input
-/// of the device is refused at the signature (`checked`, `psbt.rs:178-186`), with the
-/// line the legacy has for a PSBT it signed nothing of; and with an input of the device
-/// and one of another wallet the input of the device is signed. Left for the owner
-/// (#277).
+/// Category 3c: `witness_utxo` (10,000 sat) paired with a `non_witness_utxo` that is
+/// another transaction than the one the input names. Under #277 default 4, the port
+/// refuses before the panel with the exact legacy line across all ownerships and
+/// sighashes.
 #[test]
-fn bad_wrong_non_witness_utxo_with_witness_utxo_panel_shows_then_signer_refuses_ours_and_signs_foreign(
-) {
+fn refuses_wrong_non_witness_utxo_with_witness_utxo_with_legacy_line() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
-        let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
-
-        // Ours: panel shows 10k / fee 1k, then sign() refuses!
-        let built = build_psbt(
-            &keys,
-            Scenario::WrongNonWitnessUtxoWithWitnessUtxo,
-            Ownership::Ours,
-            sh,
-        );
-        assert_eq!(
-            legacy_oracle(
+        for ownership in [Ownership::Ours, Ownership::ForeignWithOurs] {
+            let built = build_psbt(
+                &keys,
                 Scenario::WrongNonWitnessUtxoWithWitnessUtxo,
-                Ownership::Ours
-            ),
-            LegacyOutcome::RefusedBeforePanel {
-                error: LEGACY_WRONG_PREVTX,
-                cite: "embit/psbt.py:279-299; manager.py:311-315,895",
-            }
-        );
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("the panel is made before any wallet reads the PSBT");
-        assert_panel_amounts_and_fee(&review, &[10_000], 1_000, &format!("3c ours {sh_name}"));
-        assert_eq!(
-            sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-            NOTHING_SIGNED,
-            "3c ours {sh_name}: the panel showed the input, the signature refused it"
-        );
-
-        // ForeignWithOurs: panel shows [10k, 10k] / fee 1k, then sign() signs input 0!
-        let built = build_psbt(
-            &keys,
-            Scenario::WrongNonWitnessUtxoWithWitnessUtxo,
-            Ownership::ForeignWithOurs,
-            sh,
-        );
-        let mut crypto = device_with_wallets();
-        let review = crypto
-            .review(&built.base64, "regtest")
-            .expect("the panel is made before any wallet reads the PSBT");
-        assert_panel_amounts_and_fee(
-            &review,
-            &[10_000, 10_000],
-            1_000,
-            &format!("3c foreign {sh_name}"),
-        );
-        let signed = psbt::decode_base64(
-            &sign_held(&mut crypto, Sighash::Provided).expect("input 0 is signed"),
-        )
-        .expect("psbt");
-        assert!(signed.inputs[1].partial_sigs.is_empty());
-        assert_eq!(
-            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
-            Committed::SegwitV0 {
-                amount: 10_000,
-                sighash: expected_sh_byte
-            },
-            "3c foreign {sh_name}"
-        );
+                ownership,
+                sh,
+            );
+            assert_eq!(
+                legacy_oracle(Scenario::WrongNonWitnessUtxoWithWitnessUtxo, ownership),
+                LegacyOutcome::RefusedBeforePanel {
+                    error: LEGACY_WRONG_PREVTX,
+                    cite: "embit/psbt.py:279-299; manager.py:311-315,895",
+                }
+            );
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&built.base64, "regtest")
+                .expect_err("refused before panel");
+            assert_eq!(err, LEGACY_WRONG_PREVTX, "3c {ownership:?} {sh_name}");
+            assert!(crypto.held().is_none(), "3c {ownership:?} {sh_name}");
+        }
     }
 
     let built = build_psbt(
@@ -1381,30 +1191,25 @@ fn bad_wrong_non_witness_utxo_with_witness_utxo_panel_shows_then_signer_refuses_
         None,
     );
     let mut crypto = device_with_wallets();
-    let review = crypto
+    let err = crypto
         .review(&built.base64, "regtest")
-        .expect("the panel is made before any wallet reads the PSBT");
-    assert_panel_amounts_and_fee(&review, &[10_000], 1_000, "3c foreign_only");
-    assert_eq!(
-        sign_held(&mut crypto, Sighash::Provided).unwrap_err(),
-        NOTHING_SIGNED
-    );
+        .expect_err("refused before panel");
+    assert_eq!(err, LEGACY_WRONG_PREVTX, "3c foreign_only");
+    assert!(crypto.held().is_none(), "3c foreign_only");
 }
 
-/// Category 4: P2WPKH, `witness_utxo` alone, 10,000 sat, where the output on chain pays
+/// Category 4a: P2WPKH, `witness_utxo` alone, 10,000 sat, where the output on chain pays
 /// 100,000 sat in this construction.
 ///
-/// Legacy and port agree (the six sighash types alike): both show 10,000 sat and a fee
-/// of 1,000 sat and sign 10,000 sat (`manager.py:895`: `inp.verify(ignore_missing=True)`).
-/// Nothing in a PSBT carries the value of a SegWit input but `witness_utxo`. Left for the
-/// owner (#277): nothing to refuse is written here.
+/// Under #277 default 3, this behaviour is kept as a documented limit shared with the
+/// legacy firmware: both show 10,000 sat and a fee of 1,000 sat and sign 10,000 sat
+/// (`manager.py:895`: `inp.verify(ignore_missing=True)`).
 #[test]
-fn bad_fee_lied_witness_only_p2wpkh_both_legacy_and_port_show_wrong_fee_and_sign() {
+fn limit_witness_utxo_only_p2wpkh_matches_legacy_and_trusts_host_value() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
         let expected_sh_byte = sh.unwrap_or(EcdsaSighashType::All).to_u32() as u8;
 
-        // Ours
         let built = build_psbt(
             &keys,
             Scenario::FeeLiedWitnessOnlyP2wpkh,
@@ -1438,7 +1243,6 @@ fn bad_fee_lied_witness_only_p2wpkh_both_legacy_and_port_show_wrong_fee_and_sign
             "4a ours {sh_name}"
         );
 
-        // ForeignWithOurs: signed input 0 is valid on chain while panel hid 90,000 sat of fee!
         let built = build_psbt(
             &keys,
             Scenario::FeeLiedWitnessOnlyP2wpkh,
@@ -1487,19 +1291,19 @@ fn bad_fee_lied_witness_only_p2wpkh_both_legacy_and_port_show_wrong_fee_and_sign
     );
 }
 
-/// Category 4: `non_witness_utxo` 100,000 sat (the output on chain in this construction)
-/// and `witness_utxo` 5,000 sat, for an output of 9,000 sat (19,000 sat with the input of
-/// the device).
-///
-/// DIVERGES (the six sighash types alike): the legacy reads `non_witness_utxo`, shows
-/// 100,000 sat and a fee of 91,000 sat, and signs. The port reads `witness_utxo` and
-/// refuses before the panel: `Invalid PSBT:\n\nit pays more than it spends`
-/// (`sign.rs:336-339`). Left for the owner (#277).
+/// Category 4b: `non_witness_utxo` 100,000 sat and `witness_utxo` 5,000 sat for an
+/// output of 9,000 sat (19,000 sat with the device input), plus consistent-UTXO negative
+/// fee cases. Under #277 defaults 1 and 5, disagreeing UTXOs are refused before the panel
+/// for inconsistent values and consistent UTXOs that pay more than they spend are refused
+/// before the panel with `PORT_NEGATIVE_FEE`.
 #[test]
-fn diverges_fee_negative_on_witness_positive_on_non_witness_port_refuses_where_legacy_signs() {
+fn refuses_negative_fee_and_disagreeing_utxos_before_panel() {
     let keys = Keys::new();
     for (sh_name, sh) in SIGHASHES {
-        for ownership in [Ownership::Ours, Ownership::ForeignWithOurs] {
+        for (ownership, bad_index) in [
+            (Ownership::Ours, 0usize),
+            (Ownership::ForeignWithOurs, 1usize),
+        ] {
             let built = build_psbt(
                 &keys,
                 Scenario::FeeNegativeWitnessPositiveChain,
@@ -1519,8 +1323,13 @@ fn diverges_fee_negative_on_witness_positive_on_non_witness_port_refuses_where_l
             let mut crypto = device_with_wallets();
             let err = crypto
                 .review(&built.base64, "regtest")
-                .expect_err("port refuses negative fee computed from witness_utxo");
-            assert_eq!(err, PORT_NEGATIVE_FEE, "4b {ownership:?} {sh_name}");
+                .expect_err("refused before panel");
+            assert_eq!(
+                err,
+                inconsistent_value(bad_index),
+                "4b {ownership:?} {sh_name}"
+            );
+            assert!(crypto.held().is_none(), "4b {ownership:?} {sh_name}");
         }
     }
 
@@ -1531,10 +1340,59 @@ fn diverges_fee_negative_on_witness_positive_on_non_witness_port_refuses_where_l
         None,
     );
     let mut crypto = device_with_wallets();
+    let err = crypto
+        .review(&built.base64, "regtest")
+        .expect_err("refused before panel");
+    assert_eq!(err, inconsistent_value(0), "4b foreign_only");
+    assert!(crypto.held().is_none(), "4b foreign_only");
+
+    let mut witness_only_neg = build_psbt(
+        &keys,
+        Scenario::FeeNegativeWitnessPositiveChain,
+        Ownership::Ours,
+        None,
+    );
+    witness_only_neg.psbt.inputs[0].non_witness_utxo = None;
+    let b64 = psbt::encode_base64(&witness_only_neg.psbt);
+    let mut crypto = device_with_wallets();
     assert_eq!(
-        crypto.review(&built.base64, "regtest").unwrap_err(),
+        crypto
+            .review(&b64, "regtest")
+            .expect_err("negative fee on witness_utxo-only refused"),
         PORT_NEGATIVE_FEE
     );
+    assert!(crypto.held().is_none());
+
+    let mut consistent_both_neg = build_psbt(
+        &keys,
+        Scenario::FeeLiedWitnessOnlyP2wpkh,
+        Ownership::Ours,
+        None,
+    );
+    let spk = consistent_both_neg.psbt.inputs[0]
+        .witness_utxo
+        .as_ref()
+        .expect("witness_utxo")
+        .script_pubkey
+        .clone();
+    let funding_5k = funding_tx(&spk, 5_000, 0x43);
+    consistent_both_neg.psbt.unsigned_tx.input[0]
+        .previous_output
+        .txid = funding_5k.compute_txid();
+    consistent_both_neg.psbt.inputs[0].witness_utxo = Some(TxOut {
+        value: Amount::from_sat(5_000),
+        script_pubkey: spk,
+    });
+    consistent_both_neg.psbt.inputs[0].non_witness_utxo = Some(funding_5k);
+    let b64 = psbt::encode_base64(&consistent_both_neg.psbt);
+    let mut crypto = device_with_wallets();
+    assert_eq!(
+        crypto
+            .review(&b64, "regtest")
+            .expect_err("negative fee on matching both-utxos refused"),
+        PORT_NEGATIVE_FEE
+    );
+    assert!(crypto.held().is_none());
 }
 
 /// What the simulator of the legacy answered, one line per PSBT: the scenario, whose
@@ -1721,4 +1579,88 @@ fn the_psbt_of_every_row_is_the_one_the_legacy_ran_and_the_oracle_is_what_it_ans
         another.len(),
         another.join("\n")
     );
+}
+
+#[test]
+fn all_143_rows_have_zero_review_sign_mismatches_and_exact_counts() {
+    let mut rows = 0usize;
+    let mut agree = 0usize;
+    let mut stricter_refusal = 0usize;
+    let mut other_line_refusal = 0usize;
+    let mut review_sign_mismatch = 0usize;
+    let mut other_diff = 0usize;
+
+    for line in LEGACY_ROWS.lines().filter(|line| !line.is_empty()) {
+        let mut cells = line.split('\t');
+        let scenario = scenario_of(cells.next().expect("scenario"));
+        let ownership = ownership_of(cells.next().expect("ownership"));
+        let sighash_name = cells.next().expect("sighash");
+        let _shown = cells.next().expect("shown");
+        let _values = cells.next().expect("values");
+        let _fee = cells.next().expect("fee");
+        let outcome = cells.next().expect("outcome");
+        let legacy_err = cells.next().expect("error").replace("\\n", "\n");
+        let base64 = cells.next().expect("psbt");
+        assert!(cells.next().is_none());
+
+        let row = format!("{scenario:?} {ownership:?} {sighash_name}");
+        let mut crypto = device_with_wallets();
+        match crypto.review(base64, "regtest") {
+            Err(port_err) => {
+                assert!(crypto.held().is_none(), "{row}: held digest after refusal");
+                let port_stripped = port_err.trim_start_matches("error: ");
+                if outcome == "refused-before-panel" {
+                    if port_stripped == legacy_err {
+                        agree += 1;
+                    } else {
+                        other_line_refusal += 1;
+                    }
+                } else {
+                    stricter_refusal += 1;
+                }
+            }
+            Ok(review) => match sign_held(&mut crypto, Sighash::Provided) {
+                Ok(_signed) => {
+                    if let LegacyOutcome::Signed {
+                        panel_values,
+                        panel_fee,
+                        ..
+                    } = legacy_oracle(scenario, ownership)
+                    {
+                        assert_panel_amounts_and_fee(&review, panel_values, panel_fee, &row);
+                        agree += 1;
+                    } else {
+                        other_diff += 1;
+                    }
+                }
+                Err(sign_err) => {
+                    if ownership == Ownership::ForeignOnly && sign_err == NOTHING_SIGNED {
+                        if let LegacyOutcome::ShownThenRefused {
+                            panel_values,
+                            panel_fee,
+                            error,
+                            ..
+                        } = legacy_oracle(scenario, ownership)
+                        {
+                            assert_panel_amounts_and_fee(&review, panel_values, panel_fee, &row);
+                            assert_eq!(sign_err, error, "{row}");
+                            agree += 1;
+                        } else {
+                            other_diff += 1;
+                        }
+                    } else {
+                        review_sign_mismatch += 1;
+                    }
+                }
+            },
+        }
+        rows += 1;
+    }
+
+    assert_eq!(rows, 143);
+    assert_eq!(agree, 52);
+    assert_eq!(stricter_refusal, 91);
+    assert_eq!(other_line_refusal, 0);
+    assert_eq!(review_sign_mismatch, 0);
+    assert_eq!(other_diff, 0);
 }
