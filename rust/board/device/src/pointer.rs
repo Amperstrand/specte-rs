@@ -210,7 +210,7 @@ pub fn drag(x: i32, y: i32, rows: i64, line_h: i64) -> [Option<Sample>; 3] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alloc::vec::Vec;
+    use std::vec::Vec;
 
     fn at(x: i32, y: i32) -> Option<Sample> {
         Some(Sample { x, y })
@@ -458,7 +458,7 @@ mod tests {
         // the two constants are one: a change to the firmware's fails here
         let firmware = include_str!("../../firmware/src/main.rs");
         assert!(
-            firmware.contains(&alloc::format!("const MOVE_THRESHOLD_PX: i32 = {MOVE_PX};")),
+            firmware.contains(&std::format!("const MOVE_THRESHOLD_PX: i32 = {MOVE_PX};")),
             "MOVE_PX is the MOVE_THRESHOLD_PX of the firmware"
         );
     }

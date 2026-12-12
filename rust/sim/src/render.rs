@@ -31,6 +31,24 @@ pub struct Renderer {
 
 thread_local! {
     static RENDERER: RefCell<Option<Renderer>> = const { RefCell::new(None) };
+    /// where a reading of a pointer on the window goes: `Some` is where the finger is,
+    /// `None` that it left
+    static FINGER: RefCell<Option<Box<dyn FnMut(Option<(f32, f32)>)>>> = const { RefCell::new(None) };
+}
+
+/// Where the readings of a pointer on the window go (`finger-down`, `finger-move`,
+/// `finger-up` of ui/app.slint): through the gesture of the board. Called on the thread the
+/// window is drawn on, from inside the event of the pointer.
+pub fn set_finger(take: impl FnMut(Option<(f32, f32)>) + 'static) {
+    FINGER.with(|f| *f.borrow_mut() = Some(Box::new(take)));
+}
+
+fn finger_is(reading: Option<(f32, f32)>) {
+    FINGER.with(|f| {
+        if let Some(take) = f.borrow_mut().as_mut() {
+            take(reading);
+        }
+    });
 }
 
 fn color(hex: &str) -> slint::Color {
@@ -105,7 +123,23 @@ pub fn init(width: u32, height: u32) {
             }
         }
     });
+    ui.on_finger_down(move |x, y| finger_is(Some((x, y))));
+    ui.on_finger_move(move |x, y| finger_is(Some((x, y))));
+    ui.on_finger_up(move || finger_is(None));
     RENDERER.with(|r| *r.borrow_mut() = Some(Renderer { ui, window }));
+}
+
+/// A pointer comes down on the window at (`x`, `from`), goes straight to (`x`, `to`) and
+/// leaves: the three events of a drag, as a windowing system brings them.
+pub fn drag_on_window(x: f32, from: f32, to: f32) {
+    let window = RENDERER.with(|r| r.borrow().as_ref().map(|r| r.window.clone())).expect("the renderer");
+    // not borrowed from here on: what the drag moves draws through the renderer again
+    use slint::platform::PointerEventButton;
+    use slint::platform::WindowEvent;
+    let (button, at) = (PointerEventButton::Left, slint::LogicalPosition::new(x, from));
+    window.dispatch_event(WindowEvent::PointerPressed { position: at, button });
+    window.dispatch_event(WindowEvent::PointerMoved { position: slint::LogicalPosition::new(x, to) });
+    window.dispatch_event(WindowEvent::PointerReleased { position: slint::LogicalPosition::new(x, to), button });
 }
 
 pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
@@ -299,5 +333,44 @@ mod render_tests {
         let pixels = frame(w, h).expect("frame");
         assert!(near(rgb(&pixels, x, bottom), thumb), "the thumb at the bottom of its way: {:?}", rgb(&pixels, x, bottom));
         assert!(!near(rgb(&pixels, x, top + 10), thumb), "the thumb left the top of its way");
+
+        // a drag of the mouse on the page of the window: the pointer of the window goes
+        // through the gesture of the board, and the page follows it a row for a row. The
+        // renderer of a process is one, so this is checked here and not in a test of its own.
+        let mut app = crate::App {
+            model,
+            seq: 0,
+            gui: std::sync::Mutex::new(None),
+            render: true,
+            width: w,
+            height: h,
+            gesture: crate::Gesture::new(),
+        };
+        while app.model.scroll(-1) {}
+        let held = std::sync::Arc::new(std::sync::Mutex::new(app));
+        let of = held.clone();
+        set_finger(move |reading| crate::finger(&of, reading));
+        let shown = |held: &std::sync::Arc<std::sync::Mutex<crate::App>>| {
+            let a = held.lock().unwrap();
+            specte_model::snapshot_widgets(&a.model.spec, &a.model, &a.model.snapshot()).pages.remove(0)
+        };
+        let (page, rows) = (shown(&held), page.rows.len());
+        let (drag_x, drag_y) = ((page.x + page.w / 2) as f32, (page.y + page.h / 2) as f32);
+        assert_eq!(page.first, 0, "the page at its top");
+        let line = page.line_h as f32;
+        // two rows down the page in one drag, read from the frame: the thumb left the top
+        drag_on_window(drag_x, drag_y, drag_y - 2.0 * line);
+        assert_eq!(shown(&held).first, 2, "two rows for two rows of the way");
+        let pixels = frame(w, h).expect("frame");
+        assert!(!near(rgb(&pixels, x, top + 10), thumb), "the thumb left the top of its way: {:?}", rgb(&pixels, x, top + 10));
+        assert_eq!(rows, shown(&held).rows.len(), "the page is the same page");
+        // a drag up the page: half a row moves nothing, a row brings a row back
+        drag_on_window(drag_x, drag_y, drag_y + line / 2.0);
+        assert_eq!(shown(&held).first, 2, "half a row of the way is no row");
+        drag_on_window(drag_x, drag_y, drag_y + line * 1.5);
+        assert_eq!(shown(&held).first, 1, "the half row before and this one and a half");
+        // far past the top of the page: the page stays at it
+        drag_on_window(drag_x, drag_y, drag_y + 400.0);
+        assert_eq!(shown(&held).first, 0, "never above the first row");
     }
 }

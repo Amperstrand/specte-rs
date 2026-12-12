@@ -797,6 +797,99 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
     assert_eq!(title, format!("Inputs:\n{}\nfrom \"Default\"", coins(input.sat)));
 }
 
+/// The `slide` command of the console is a finger: on a request of the host, the page moves
+/// the same rows as under a finger on the panel, and the panel shows the same pixels; the
+/// command answers the screen and how far the window moved, asks the host for nothing and
+/// confirms nothing; at an end of the page it is refused, and the panel does not change.
+#[test]
+fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
+    let reader = reader();
+    let (tx, ..) = seven_payments(&wallet());
+    let mut tool = device(&[]);
+    let mut hand = device(&[]);
+    assert!(ask(&mut tool, &tx).iter().all(|a| a["event"] != "host"));
+    assert!(ask(&mut hand, &tx).iter().all(|a| a["event"] != "host"));
+    assert_eq!(page_up(&tool).rows.len(), 29, "a review longer than a screen holds");
+    let (mut pointer, mut slide) = (Pointer::new(8), Slide::new());
+    let (x, row) = (240, page_up(&hand).line_h as i32);
+
+    /// The console makes a finger slide `rows` rows on the page.
+    fn by_command(tool: &mut Session, rows: i64) -> Vec<serde_json::Value> {
+        let said = send(tool, &serde_json::json!({ "cmd": "slide", "rows": rows }));
+        assert!(
+            said.iter().all(|a| a["event"] != "host"),
+            "a slide asks the host for nothing: {said:?}"
+        );
+        assert!(tool.model().in_host_request(), "the request is still open");
+        assert_eq!(tool.model().confirmation(), None, "nothing was confirmed");
+        said
+    }
+
+    /// A finger on the panel slides `slides` times two rows down the page.
+    fn by_finger(hand: &mut Session, pointer: &mut Pointer, slide: &mut Slide, x: i32, row: i32, slides: usize) {
+        for _ in 0..slides {
+            let was = page_up(hand).first;
+            finger(hand, pointer, slide, Some((x, 400)));
+            finger(hand, pointer, slide, Some((x, 400 - row * 2)));
+            finger(hand, pointer, slide, None);
+            assert_eq!(page_up(hand).first, was + 2, "a finger: two rows a slide");
+        }
+    }
+    // a row at a time to the end of the page: the tool and the hand show the same panel
+    let last = page_up(&tool).last();
+    for first in 1..=last {
+        let said = by_command(&mut tool, 1);
+        assert_eq!(said.len(), 2, "the screen, then the acknowledgement: {said:?}");
+        assert_eq!((said[0]["event"].clone(), said[0]["seq"].clone(), said[1]["moved"].clone()), (serde_json::json!("screen"), said[1]["seq"].clone(), serde_json::json!(1)));
+        assert!(tool.take_screen().is_some(), "the panel is given the screen again");
+        if first % 2 == 0 {
+            by_finger(&mut hand, &mut pointer, &mut slide, x, row, 1);
+            assert_eq!(page_up(&hand).first, first, "the finger is where the command is");
+            assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels at row {first}");
+        }
+        let up = page_up(&tool);
+        let shown = reader.page(&panel(&tool), &up);
+        assert_eq!(shown.first().map(String::as_str), up.rows.get(first).map(|row| row.text.as_str()));
+        assert_eq!(shown.last().map(String::as_str), up.rows.get(first + up.shown - 1).map(|row| row.text.as_str()));
+    }
+    // the hand is a row behind where the loop left it: a row more brings it to the end too
+    if page_up(&hand).first < last {
+        finger(&mut hand, &mut pointer, &mut slide, Some((x, 400)));
+        finger(&mut hand, &mut pointer, &mut slide, Some((x, 400 - row)));
+        finger(&mut hand, &mut pointer, &mut slide, None);
+        assert_eq!(page_up(&hand).first, last);
+    }
+    let hand_at_end = panel(&hand).pixels;
+    // at the end: the command is refused, the sequence stays, the panel does not change
+    let (seq, before) = (tool.seq(), panel(&tool).pixels);
+    assert_eq!(before, hand_at_end, "the tool and the hand show the same last screen");
+    let said = by_command(&mut tool, 1);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!((said[0]["ok"].clone(), said[0]["error"].clone()), (serde_json::json!(false), serde_json::json!("the page is at that end")));
+    assert_eq!((tool.seq(), panel(&tool).pixels), (seq, before.clone()), "nothing changed");
+    // nor does a finger move the page past its end
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 400)));
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 400 - row * 2)));
+    finger(&mut hand, &mut pointer, &mut slide, None);
+    assert_eq!(page_up(&hand).first, last, "nor does a finger move the page past its end");
+    assert_eq!(panel(&hand).pixels, before, "the same pixels at the end of the page");
+    // the way back: three rows
+    by_command(&mut tool, -3);
+    assert_eq!(page_up(&tool).first, last - 3);
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 300)));
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 300 + row * 3)));
+    finger(&mut hand, &mut pointer, &mut slide, None);
+    assert_eq!(page_up(&hand).first, last - 3, "a finger: three rows back");
+    assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels on the way back");
+    assert_eq!(tool.screen().template, "transaction");
+    assert!(tool.model().in_host_request(), "nothing was confirmed by a slide");
+    // a click works after the slides: Confirm signs, and the host has its signature
+    let said = send(&mut tool, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+    let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
+    let result = signed["result"].as_str().unwrap_or_default();
+    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+}
+
 /// The page that is up on the screen of the session.
 fn page_up(session: &Session) -> PageVm {
     let [up] = session.screen().pages.as_slice() else {
