@@ -1,0 +1,6 @@
+oracle.spec_names: 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/specter-diy: src, manifests and f469-disco changed, frozen current)
+oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
+oracle.binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e (/root/src/specter-diy/bin/micropython_unix, 2588088 bytes, built 2026-12-09 11:57)
+oracle: DIFFERS: /root/src/specter-diy has changes under src, manifests and f469-disco that the commit does not name: f469-disco; the legacy tree is at fa39eb7 and the spec names 8eab8c3; the application the simulator runs names fa39eb7 and the spec names 8eab8c3
+exit=1
