@@ -326,8 +326,16 @@ fn signer(key: &Value) -> Result<psbt::Signer, Error> {
     }
 }
 
-fn sign_psbt(given: &Value) -> Replayed {
+fn sign_psbt(vector: &Value) -> Replayed {
+    let given = &vector["given"];
     let mut psbt = decode_psbt(given)?;
+    // BIP-174 holds signatures made with the nonce of RFC 6979 alone; two of them have a
+    // high R, which the crate grinds away as the legacy does (#181). A BIP-174 vector whose
+    // rule compares the bytes of its signatures is replayed without the grind
+    // (`Signer::without_grinding`); the vectors are not touched, and no other vector goes
+    // without the grind.
+    let unground = vector["source"]["path"] == "bip-0174.mediawiki"
+        && vector["expected"].get("signatures").is_some();
     // `sighash` is the type asked for; absent, every input signs with its own
     let required = number(given, "sighash")?;
     let input = number(given, "input")?
@@ -341,6 +349,11 @@ fn sign_psbt(given: &Value) -> Replayed {
     let mut signatures = Vec::new();
     for key in keys {
         let signer = signer(key)?;
+        let signer = if unground {
+            signer.without_grinding()
+        } else {
+            signer
+        };
         signatures.extend(match input {
             Some(index) => signer.sign_input(&mut psbt, index, required)?,
             None => signer.sign(&mut psbt, required)?,
@@ -416,7 +429,7 @@ pub fn replay(vector: &Value) -> Replayed {
         "descriptor.derive" => derive_descriptor(vector),
         "address.encode" => encode_address(given),
         "psbt.parse" => parse_psbt(given),
-        "psbt.sign" => sign_psbt(given),
+        "psbt.sign" => sign_psbt(vector),
         "psbt.finalize" => finalize_psbt(given),
         "psbt.extract" => extract_psbt(given),
         "sighash.legacy" => legacy_sighash(given),
