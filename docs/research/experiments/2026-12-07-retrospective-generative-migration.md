@@ -658,6 +658,15 @@ variable and tested), and a run's line is read before the next step starts.
 
 Rule: a command that must wait for a test says so in its own text.
 
+### 2.39 A generated map is written after the map it counts (2026-12-11)
+
+#131 wrote the legacy map before the port map it takes its counts from. The gate of that day had no
+step for it, two gates passed, and a review caught it (#131, comment 7567341081). The same request
+lost the outputs of its first gate to its second, and took `main` in before it was squashed: six
+gates for one row. The gate asks for the legacy map since #110; the order of the four generated files
+is named in #214 and written nowhere else yet; the outputs of a gate are still copied by hand. The
+account, with its files, is in `2026-12-11-setlabel-and-getrandom-what-went-wrong.md`.
+
 ## 3. What is repeatable now
 
 ```

@@ -12,8 +12,9 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
    result, coverage, work list, port map. Numbers come from here, never from a note.
 2. `docs/windows/`: notes of the current supervisor window: what the owner decided, what is
    owner-gated, and the wake protocol in the newest file there.
-3. `docs/handoff/hermes.md`: the handover for a session that oversees the loops: state, next
-   task, open decisions.
+3. `docs/coordination/README.md`: the coordination runbook (merge procedure, `tools/land.sh`,
+   starting and ending a lane, handoff index). `docs/handoff/hermes.md` is closed and kept as
+   historical record only.
 4. `docs/research/continuous-improvement.md`: how the production loop and the improvement
    loop work together. `docs/research/experiment-backlog.json`: the improvement backlog, one
    entry per bounded change, each with evidence and a baseline.
@@ -29,6 +30,23 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
 The brief lists the files an implementation agent never touches and the files that are
 generated. A session that is not such a unit keeps to the same list unless the owner says
 otherwise in that session. An improvement session uses `docs/prompts/process-improvement.md`.
+
+## Land early
+
+The owner's direction of 2026-12-11: merge early and clean up later; one direction, not parallel
+developments (`docs/windows/2026-12-11-ownership.md`, section 1).
+
+- One unit is one pull request, landed the day it is made; what cannot land is split into what
+  can, or its pull request says what it waits for.
+- Before a unit: `git fetch`, read the last twenty commits of `main` and the open pull requests,
+  and say on your own pull request how it relates to them.
+- A draft older than a day is landed, split or closed, with the reason on it.
+- Merges are sequential, behind the claim of the integration point (#50):
+  `docs/coordination/README.md`, "The merge procedure".
+- A pull request of documents only takes the same road: the gate, the evidence, the claim, the
+  merge, the release.
+- A lane ends when its unit is merged and the coordinator says nothing more is wanted
+  (`docs/coordination/README.md`, "The end of a lane").
 
 ## Rules that hold for every session
 
@@ -59,15 +77,52 @@ otherwise in that session. An improvement session uses `docs/prompts/process-imp
   is, and what it is not"), an experiment in agentic porting and in auditing by
   reimplementing. It is not a wallet for mainnet, and it is not a fork of the wallets
   it mirrors: their repositories are read, never changed.
-- Prefer a crate in use to code of our own for crypto and primitives: keys, signatures,
-  hashes, seeds, scripts, descriptors, the encodings of the wire and of the QR codes. The
-  crates the Rust wallet ecosystem builds on are listed in
-  `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`. This is advice, not a
-  gate. To write one of these ourselves, open an issue on this repository that says why,
-  and name it in the module. Mocks and stand-ins in tests (the recorded answers, a fake
-  device) are fine and need no issue.
+- Ecosystem-first engineering is a required engineering practice (see `## Ecosystem-first engineering`
+  below). Custom cryptography, primitives and protocol codecs still require an issue on this
+  repository explaining why, named in the module. Test-only mocks and stand-ins (the recorded
+  answers, a fake device) are permitted when explicitly identified and need no issue.
 - Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
   Next, Cleanup.
+
+## Ecosystem-first engineering
+
+Before implementing or substantially rewriting a generic capability, every agent must investigate:
+
+1. Existing implementations within this repository.
+2. Applicable standards.
+3. Established ecosystem libraries (see `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`
+   and upstream references: Foundation Passport Core / `foundation-rs` / KeyOS, BitBox02 firmware,
+   Validating Lightning Signer, Portal, `rust-bitcoin`, Embassy, `embedded-graphics`).
+4. Actual upstream consumers (verify manifests, feature flags, pinned versions and production call
+   sites; do not assume a declared dependency is used in production firmware).
+5. Relevant security and architectural patterns.
+6. Licensing (Specte-rs is MIT-licensed; verify direct and transitive dependency licenses before
+   adopting; do not introduce incompatible distribution obligations without an explicit owner
+   decision).
+7. Maintenance status.
+8. Embedded compatibility (`no_std`, `alloc`, stable toolchain pin, STM32F469 target).
+9. Resource requirements (flash, static RAM, stack, heap, latency).
+10. Independent verification strategy.
+
+This requirement applies to: Bitcoin functionality, cryptography, protocol codecs, QR
+communication, filesystems, hardware drivers, entropy, secret management, UI components, layout,
+state machines, test tooling, build infrastructure, and scheduling and orchestration.
+
+- Prefer established implementations whenever they meet the actual requirements. Keep legacy
+  compatibility behaviour in thin adapters rather than carrying custom generic implementations.
+- Custom generic implementations require a documented justification proportionate to their
+  complexity and risk. For custom cryptography, primitives and protocol codecs, open an issue on
+  this repository stating why and name that issue in the module.
+- Test-only mocks and stand-ins are permitted when explicitly identified.
+- Do not remove application-level security policy or signing authorization merely because a
+  community library provides low-level signing or wallet primitives.
+- For every new dependency added, record in the PR or research note: purpose, version, source,
+  license, actual upstream usage, maintenance, security considerations, transitive dependencies,
+  required features, embedded compatibility, flash and memory impact, and verification evidence.
+- Every work-unit closeout should identify additional opportunities to remove duplication, adopt
+  established libraries, simplify architecture, reuse existing components, or replace repeated
+  manual work with deterministic generation. Record actionable opportunities in the existing
+  obligations ledger or research registry; do not create another backlog.
 
 ## The reasoning effort of a session
 

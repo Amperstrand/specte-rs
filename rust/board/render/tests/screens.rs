@@ -37,7 +37,16 @@ struct Picture {
 
 /// The model in `state`, after `steps` of the harness (`click:Next`, `digits:12`), drawn.
 fn picture(state: &str, steps: &[&str]) -> Picture {
-    let mut model = Model::new(Spec::load(), state, vars());
+    picture_with(state, steps, &[])
+}
+
+/// The same, with variables of the model set first (what a wallet would have put there).
+fn picture_with(state: &str, steps: &[&str], variables: &[(&str, &str)]) -> Picture {
+    let mut vars = vars();
+    for (key, value) in variables {
+        vars.insert((*key).to_string(), Var::Str((*value).to_string()));
+    }
+    let mut model = Model::new(Spec::load(), state, vars);
     for step in steps {
         let (kind, value) = step.split_once(':').unwrap_or((step, ""));
         let action = match kind {
@@ -121,7 +130,17 @@ fn save(name: &str, pixels: &[Rgb888], size: Size) -> PathBuf {
     let path = dir.join(format!("{name}.png"));
     let mut pixels = pixels.to_vec();
     let canvas = Canvas::new(&mut pixels, size).unwrap();
-    std::fs::write(&path, specte_render::png::encode(&canvas)).unwrap();
+    let file = specte_render::png::encode(&canvas).unwrap();
+    // a picture is a small part of its pixels, also the fullest one: the encoder that wrote
+    // these files before stored them as they were, and a page of the review was 1,152,953 bytes
+    assert!(
+        file.len() * 10 < pixels.len() * 3,
+        "{} is {} bytes for {} bytes of pixels",
+        path.display(),
+        file.len(),
+        pixels.len() * 3
+    );
+    std::fs::write(&path, file).unwrap();
     path
 }
 
@@ -339,8 +358,62 @@ fn a_wrapping_label_stays_inside_its_width() {
 }
 
 #[test]
+fn a_message_keeps_its_blank_lines_as_the_legacy_draws_them() {
+    let lit_rows = |p: &Picture, rows: usize| -> Vec<bool> {
+        let label = p
+            .vm
+            .labels
+            .iter()
+            .find(|l| l.wrap)
+            .expect("the message label");
+        let color = parse_color(&label.color);
+        let step = specte_render::line_height(label.size as i32);
+        let top = label.y as i32;
+        (0..rows)
+            .map(|row| {
+                let y0 = top + row as i32 * step;
+                p.count(color, label.x as i32, y0, (label.x + label.w) as i32, y0 + step) > 0
+            })
+            .collect()
+    };
+
+    let saved = picture_with(
+        "prompt.sd_saved",
+        &[],
+        &[("file", "sparrow.signed.73c5da0a.psbt")],
+    );
+    save("prompt-sd-saved", &saved.pixels, Size::new(W, H));
+    assert_eq!(
+        lit_rows(&saved, 8),
+        [false, false, true, false, true, false, true, false],
+        "prompt.sd_saved: two leading blank lines and one between each sentence"
+    );
+
+    let alert = picture_with("alert.mnemonic_saved", &[], &[("first word", "abandon")]);
+    save("alert-mnemonic-saved", &alert.pixels, Size::new(W, H));
+    assert_eq!(
+        lit_rows(&alert, 6),
+        [true, false, true, false, true, false],
+        "alert.mnemonic_saved: one blank line around the file name"
+    );
+
+    let leading = picture("prompt.card_delete", &[]);
+    assert_eq!(
+        lit_rows(&leading, 4),
+        [false, false, true, false],
+        "prompt.card_delete: two leading blank lines before the question"
+    );
+}
+
+#[test]
 fn a_qr_code_and_a_switch() {
-    let qr = picture("wallet.address", &[]);
+    // a screen whose address nothing holds draws no code: the placeholder is not a payload
+    assert!(picture("wallet.address", &[]).vm.qrs.is_empty());
+    let qr = picture_with(
+        "wallet.address",
+        &[],
+        &[("address", "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk")],
+    );
     let code = &qr.vm.qrs[0];
     save("qr-code", &qr.pixels, Size::new(W, H));
     // The card in its colour around the code, and both kinds of modules inside it.
@@ -409,6 +482,63 @@ impl Dimensions for Panel {
     fn bounding_box(&self) -> Rectangle {
         Rectangle::new(Point::zero(), Size::new(W, H))
     }
+}
+
+/// The screens of a code draw their title and their note, as the legacy does (#198): on a
+/// `QRWithSD` the title stands at the top, the note under it, and the code and its message
+/// follow the note by the height of it; the buttons are where the legacy puts them.
+#[test]
+fn a_screen_of_a_code_draws_its_title_and_its_note() {
+    const WIF: &str = "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr";
+    let wif = picture_with("bip85.wif", &[], &[("bip85 value", WIF), ("qr_message", WIF)]);
+    let path = save("code-with-note", &wif.pixels, Size::new(W, H));
+    let white = parse_color("#FFFFFF");
+    assert!(wif.count(white, 20, 20, 460, 51) > 0, "the title is drawn");
+    assert!(wif.count(NOTE, 20, 56, 460, 74) > 0, "the note is drawn");
+    let code = &wif.vm.qrs[0];
+    // the code follows the note: its box is 80 px down, the note is 18 px and 5 px under it
+    assert_eq!((code.y, code.h), (103, 350));
+    assert!(wif.count(parse_color(&code.module), code.mx as i32, code.my as i32, (code.mx + code.ms) as i32, (code.my + code.ms) as i32) > 0);
+    // the message under the code, and the buttons: the save over the close
+    let labels: Vec<(i32, &str)> = wif.vm.labels.iter().map(|l| (l.y as i32, l.text.as_str())).collect();
+    assert_eq!(labels, [(20, "Derived private key"), (56, "index: 0"), (473, WIF)]);
+    let buttons: Vec<(i32, &str)> = wif.vm.buttons.iter().map(|b| (b.y as i32, b.text.as_str())).collect();
+    assert_eq!(buttons, [(610, "Save to SD card"), (700, "Close")]);
+    // a QRAlert without "Toggle transcribe": Close alone, at the bottom, not in the box of the transcribe button
+    let alert = picture_with("wallet.export.qr", &[], &[("wallet.name", "Default"), ("qr_message", "{}")]);
+    save("code-without-note", &alert.pixels, Size::new(W, H));
+    let buttons: Vec<(i32, &str)> = alert.vm.buttons.iter().map(|b| (b.y as i32, b.text.as_str())).collect();
+    assert_eq!(buttons, [(700, "Close")]);
+    assert_eq!((alert.vm.qrs[0].y, alert.vm.qrs[0].x, alert.vm.qrs[0].w), (80, 65, 350));
+    assert!(alert.count(NOTE, 20, 56, 460, 74) == 0, "no note on this one");
+    assert!(path.ends_with("code-with-note.png"));
+}
+
+/// "Toggle transcribe" sets the modules of the code apart, as the legacy does
+/// (src/gui/screens/qralert.py:28-29: the border of the code grows to 3 px): every dark module
+/// is drawn that much smaller on every side, in the same box, and nothing else moves.
+#[test]
+fn toggle_transcribe_sets_the_modules_apart() {
+    const DIGITS: &str = "000000000000000000000000000000000000000000000003";
+    let plain = picture_with("qr.mnemonic", &[], &[("qr_message", DIGITS)]);
+    let spaced = picture_with("qr.mnemonic", &["click:Toggle transcribe"], &[("qr_message", DIGITS)]);
+    save("code-transcribe", &spaced.pixels, Size::new(W, H));
+    let (a, b) = (&plain.vm.qrs[0], &spaced.vm.qrs[0]);
+    assert_eq!((a.spacing, b.spacing), (0, 3));
+    assert_eq!((a.x, a.y, a.w, a.h, a.mx, a.my, a.ms, a.zoom), (b.x, b.y, b.w, b.h, b.mx, b.my, b.ms, b.zoom));
+    assert_eq!(a.modules, b.modules);
+    let dark = |p: &Picture, q: &specte_model::QrVm| {
+        p.count(parse_color(&q.module), q.mx as i32, q.my as i32, (q.mx + q.ms) as i32, (q.my + q.ms) as i32)
+    };
+    let (whole, apart) = (dark(&plain, a), dark(&spaced, b));
+    assert!(apart > 0 && apart < whole / 2, "{apart} dark pixels apart, {whole} whole");
+    // the labels and the buttons are where they were
+    let same = |p: &Picture| {
+        let labels = p.vm.labels.iter().map(|l| (l.x, l.y, l.w, l.h, l.text.clone())).collect::<Vec<_>>();
+        let buttons = p.vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.clone())).collect::<Vec<_>>();
+        (labels, buttons)
+    };
+    assert_eq!(same(&plain), same(&spaced));
 }
 
 #[test]

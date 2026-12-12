@@ -15,6 +15,7 @@
     "xpub.show": {
       "screen": "xpub",
       "title": "Your master public key",
+      "message": "{{xpub.path_part}}{{xpub.key_part}}",
       "buttons": [
         " Save to SD",
         " Create wallet",
@@ -132,6 +133,7 @@
       "screen": "qr_alert",
       "title": "Derived {{n}}-word mnemonic",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Close"
       ],
@@ -141,6 +143,7 @@
       "screen": "qr_with_sd",
       "title": "Derived private key",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -151,6 +154,7 @@
       "screen": "qr_with_sd",
       "title": "Derived master private key",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -161,6 +165,7 @@
       "screen": "qr_with_sd",
       "title": "Derived {{bytes}}-byte entropy",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -176,6 +181,27 @@
       ],
       "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte"
     },
+    "alert.account_too_large": {
+      "screen": "alert",
+      "title": "Application error",
+      "message": "Account number too large",
+      "buttons": [
+        "OK"
+      ],
+      "then": "OK -> the main menu, the navigation stack is gone. Reached after Done on the numeric screen of one account, with an account from 2^31 on (a row `auto` of the menu of the master public keys), and from 'Select a format' by either format or by Back, for a range whose last account is from 2^31 on",
+      "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: raise AppError before self.account takes the number typed), :170-173 (menuitem 4: the range is put in order, then raise AppError after the format was chosen and before the card is opened), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-144 (gui.alert(e.NAME, str(e)), then next_fn: the main menu); recorded 2026-12-12 on the legacy simulator for the account number, for the END account with a format chosen and with Back"
+    },
+    "alert.bip85_index": {
+      "screen": "alert",
+      "title": "Error!",
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n",
+      "buttons": [
+        "OK"
+      ],
+      "then": "OK -> the main menu, the navigation stack is gone (the handler of the exception answers next_fn)",
+      "legacy_quirk": "The index screen of BIP-85 checks nothing (src/apps/bip85.py:92-100) and embit refuses a path element from 2^31 on, before anything is derived: the handler of the exception shows the traceback. Recorded on the legacy simulator on 2026-12-12 for a 12-word mnemonic, a WIF key, the master private key and the raw entropy of the default count of bytes: title 'Error!' with the single button 'OK', then the main menu. The frames name the entry chosen (apps/bip85.py line 108, 146, 150 or 167; embit/bip85.py line 35, 42, 48 or 58) and the paths and line numbers of the build; the head line (src/specter.py:150), the last frame and the line of the error are the same for every entry",
+      "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108, :146, :150, :166-167 (the derivations, each through derive_entropy); f469-disco/libs/common/embit/src/embit/bip85.py:21-22 (derive_entropy: max(path) >= HARDENED_INDEX raises ValueError); src/specter.py:146-154 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error)"
+    },
     "prompt.set_mnemonic": {
       "screen": "prompt",
       "title": "Load new mnemonic?",
@@ -186,10 +212,30 @@
       ],
       "source": "src/specter.py:229 (cross_app_communicate set_mnemonic)"
     },
+    "prompt.xpubs_overwrite_sd": {
+      "screen": "prompt",
+      "title": "Overwrite?",
+      "message": "File {{file}} already exists on the SD card. Overwrite?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    "prompt.bip85_overwrite_sd": {
+      "screen": "prompt",
+      "title": "Overwrite?",
+      "message": "File {{file}} already exists on the SD card. Overwrite?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
     "alert.bip85_saved": {
       "screen": "alert",
       "title": "Success",
-      "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+      "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
       "buttons": [
         "Close"
       ],
@@ -361,6 +407,13 @@
   "transitions": [
     {
       "from": "xpubs.menu",
+      "do": "auto",
+      "when": "account >= 2147483648",
+      "to": "alert.account_too_large",
+      "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: Done on the numeric screen with an account from 2^31 on raises AppError before self.account takes it; the menu of the keys is not shown again). The row of the numeric screen set `account` to the number typed and lands here, so this row is where the legacy raises. It keeps the account it had, which no row can give back (a set gives a literal): the alert puts it to 0, the account of the device recorded 2026-12-12"
+    },
+    {
+      "from": "xpubs.menu",
       "do": "click",
       "arg": " Back",
       "to": "$pop",
@@ -370,11 +423,39 @@
       "from": "xpubs.menu",
       "do": "click",
       "arg": "Single key",
+      "when": "network == \"regtest\" and account == 0",
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
         "derivation": "m/84h/{{coin}}h/{{account}}h",
-        "xpubs.recommended": "$recommended type"
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+        "xpub.slip132": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+        "xpub.origin": "[73c5da0a/84h/1h/0h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/84h/1h/0h]",
+        "xpub.key_part": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:137,280-297 and src/apps/xpubs/screens.py:8-27 (the screen opens with both switches on: the origin before the key in its SLIP-132 form, the same text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest (#199, recorded 2026-12-11): where a wallet holds the key of the device, it answers for them"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Single key",
+      "when": "network != \"regtest\" or account != 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/84h/{{coin}}h/{{account}}h",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "",
+        "xpub.slip132": "",
+        "xpub.origin": "",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "",
+        "xpub.key_part": ""
       },
       "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)"
     },
@@ -382,13 +463,41 @@
       "from": "xpubs.menu",
       "do": "click",
       "arg": "Multisig",
+      "when": "network == \"regtest\" and account == 0",
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
         "derivation": "m/48h/{{coin}}h/{{account}}h/2h",
-        "xpubs.recommended": "$recommended type"
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+        "xpub.slip132": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+        "xpub.origin": "[73c5da0a/48h/1h/0h/2h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/48h/1h/0h/2h]",
+        "xpub.key_part": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
       },
-      "source": "src/apps/xpubs/xpubs.py:137"
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Multisig",
+      "when": "network != \"regtest\" or account != 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/48h/{{coin}}h/{{account}}h/2h",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "",
+        "xpub.slip132": "",
+        "xpub.origin": "",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "",
+        "xpub.key_part": ""
+      },
+      "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True). The tables hold no forms for this account: where a wallet holds the key of the device, the Rust model asks it for them"
     },
     {
       "from": "xpubs.menu",
@@ -444,14 +553,121 @@
     {
       "from": "xpubs.menu_more",
       "do": "click",
+      "arg": "Single Native Segwit\nm/84h/1h/0h",
+      "when": "network == \"regtest\" and account == 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+        "xpub.slip132": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+        "xpub.origin": "[73c5da0a/84h/1h/0h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/84h/1h/0h]",
+        "xpub.key_part": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": "Multisig Native Segwit\nm/48h/1h/0h/2h",
+      "when": "network == \"regtest\" and account == 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+        "xpub.slip132": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+        "xpub.origin": "[73c5da0a/48h/1h/0h/2h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/48h/1h/0h/2h]",
+        "xpub.key_part": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+      },
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": "Single Taproot\nm/86h/1h/0h",
+      "when": "network == \"regtest\" and account == 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+        "xpub.slip132": "",
+        "xpub.origin": "[73c5da0a/86h/1h/0h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/86h/1h/0h]",
+        "xpub.key_part": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX"
+      },
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": "Single Nested Segwit\nm/49h/1h/0h",
+      "when": "network == \"regtest\" and account == 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+        "xpub.slip132": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+        "xpub.origin": "[73c5da0a/49h/1h/0h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/49h/1h/0h]",
+        "xpub.key_part": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"
+      },
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": "Multisig Nested Segwit\nm/48h/1h/0h/1h",
+      "when": "network == \"regtest\" and account == 0",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ",
+        "xpub.slip132": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+        "xpub.origin": "[73c5da0a/48h/1h/0h/1h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/48h/1h/0h/1h]",
+        "xpub.key_part": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm"
+      },
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
       "arg": "{{key}}",
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
         "derivation": "$value",
-        "xpubs.recommended": "$recommended type"
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "",
+        "xpub.slip132": "",
+        "xpub.origin": "",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "",
+        "xpub.key_part": ""
       },
-      "source": "src/apps/xpubs/xpubs.py:137"
+      "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True). The tables hold the forms of the five entries of the test account alone: any other entry, or another account, opens the screen with none here, where a wallet that holds the key of the device answers them (the Rust model asks)"
     },
     {
       "from": "numeric.account",
@@ -498,13 +714,41 @@
       "from": "derivation.input",
       "do": "key",
       "arg": "",
+      "when": "network == \"regtest\" and account_input == \"84h1h5h7h\"",
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
         "derivation": "m/$text",
-        "xpubs.recommended": "$recommended type"
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+        "xpub.slip132": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+        "xpub.origin": "[73c5da0a/84h/1h/5h/7h]",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "[73c5da0a/84h/1h/5h/7h]",
+        "xpub.key_part": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA"
       },
-      "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)"
+      "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone"
+    },
+    {
+      "from": "derivation.input",
+      "do": "key",
+      "arg": "",
+      "when": "network != \"regtest\" or account_input != \"84h1h5h7h\"",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/$text",
+        "xpubs.recommended": "$recommended type",
+        "xpub.canonical": "",
+        "xpub.slip132": "",
+        "xpub.origin": "",
+        "xpub.path_on": true,
+        "xpub.slip_on": true,
+        "xpub.path_part": "",
+        "xpub.key_part": ""
+      },
+      "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards). The tables hold the forms of one typed path alone, the one the story of #199 types (as a story sends it, one `digits` action: `84h1h5h7h`); any other opens the screen with none here, where a wallet that holds the key of the device answers them (the Rust model asks)"
     },
     {
       "from": "derivation.input",
@@ -515,6 +759,90 @@
         "stack": "clear"
       },
       "source": "src/apps/xpubs/xpubs.py:139 (der None -> return False)"
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Use SLIP-132",
+      "when": "xpub.slip_on and xpub.slip132 == \"vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc\"",
+      "to": "$self",
+      "set": {
+        "xpub.slip_on": false,
+        "xpub.key_part": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 off the key is in its canonical form. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`)."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Use SLIP-132",
+      "when": "xpub.slip_on and xpub.slip132 != \"\"",
+      "to": "$self",
+      "set": {
+        "xpub.slip_on": false,
+        "xpub.key_part": ""
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 off the key is in its canonical form. A path with no SLIP-132 form has no switch (screens.py:38-44: taproot), so the click is refused there."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Use SLIP-132",
+      "when": "not xpub.slip_on and xpub.slip132 == \"vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc\"",
+      "to": "$self",
+      "set": {
+        "xpub.slip_on": true,
+        "xpub.key_part": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 on the key is in its SLIP-132 form. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`)."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Use SLIP-132",
+      "when": "not xpub.slip_on and xpub.slip132 != \"\"",
+      "to": "$self",
+      "set": {
+        "xpub.slip_on": true,
+        "xpub.key_part": ""
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 on the key is in its SLIP-132 form."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Show derivation path",
+      "when": "xpub.path_on",
+      "to": "$self",
+      "set": {
+        "xpub.path_on": false,
+        "xpub.path_part": ""
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path off the key stands alone."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Show derivation path",
+      "when": "not xpub.path_on and xpub.origin == \"[73c5da0a/84h/1h/0h]\"",
+      "to": "$self",
+      "set": {
+        "xpub.path_on": true,
+        "xpub.path_part": "[73c5da0a/84h/1h/0h]"
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path on the origin goes before the key. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`)."
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Show derivation path",
+      "when": "not xpub.path_on",
+      "to": "$self",
+      "set": {
+        "xpub.path_on": true,
+        "xpub.path_part": ""
+      },
+      "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path on the origin goes before the key."
     },
     {
       "from": "xpub.show",
@@ -530,12 +858,13 @@
       "when": "sd_absent",
       "to": "error",
       "error": "Error!: Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n",
-      "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:74-77), an error the legacy does not expect: Specter.handle_exception shows its alert 'Error!' with the traceback (src/specter.py:146-154). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with this traceback, OK, the main menu"
+      "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:74-77), an error the legacy does not expect: Specter.handle_exception shows its alert 'Error!' with the traceback (src/specter.py:146-154). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with this traceback, OK, the main menu. No question where the file is there already: sd.open(filename, \"w\") over it without a word (:302-304)"
     },
     {
       "from": "xpub.show",
       "do": "click",
       "arg": " Save to SD",
+      "when": "not sd_absent",
       "to": "alert.xpub_saved_single",
       "push": null,
       "source": "src/apps/xpubs/xpubs.py:300-309"
@@ -545,7 +874,7 @@
       "do": "click",
       "arg": " Create wallet",
       "to": "xpubs.create_wallet",
-      "push": "xpubs.menu",
+      "push": null,
       "source": "src/apps/xpubs/xpubs.py:298 (create_wallet)"
     },
     {
@@ -554,6 +883,30 @@
       "arg": "Close",
       "to": "$pop",
       "source": "src/apps/xpubs/xpubs.py:305"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "xpubs.export == 'range' and (from_account >= 2147483648 or to_account >= 2147483648)",
+      "to": "alert.account_too_large",
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173 (export_multiple_accounts_xpubs: the range is put in order, and the account that is the last one then, from 2^31 on, raises AppError before the card is opened at :180). The larger of the two accounts is refused in whatever order they were typed. The guard names the range: the two accounts are locals of the legacy, and the export of one account reads neither. From the source with this format; recorded 2026-12-12 with 'Cold Card (json)' and with Back"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "xpubs.export == 'range' and (from_account >= 2147483648 or to_account >= 2147483648)",
+      "to": "alert.account_too_large",
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173, before :196-206 (one file per account). Recorded 2026-12-12 (START left empty, END 2147483648): 'Cold Card (json)' -> 'Application error', 'Account number too large', the single button 'OK' -> the main menu"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
+      "when": "xpubs.export == 'range' and (from_account >= 2147483648 or to_account >= 2147483648)",
+      "to": "alert.account_too_large",
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173: Back on 'Select a format' gives no format, and the check of the accounts comes before the format is read. Recorded 2026-12-12 (START 2147483648, END left empty, so the first account is the last one once the range is put in order)"
     },
     {
       "from": "xpubs.save_format",
@@ -579,9 +932,23 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": " Back",
-      "when": "xpubs.export == 'range' and not sd_absent",
+      "when": "xpubs.export == 'range' and not sd_absent and file_exists",
+      "to": "prompt.xpubs_overwrite_sd",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives no format) -> :196-199: the files are those of Cold Card and their names begin with None (:146). The row sets the format of Cold Card, which the rows of the prompt read. Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
+      "when": "xpubs.export == 'range' and not sd_absent and not file_exists",
       "to": "alert.xpubs_saved_all_cc",
-      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above"
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above. The row sets the format of Cold Card, as the row above does: where a later file of the range is on the card already, the model asks the question again before the alert, and the rows of the question read the format (without it they took the one file of Specter-DIY for the alert)"
     },
     {
       "from": "xpubs.save_format",
@@ -605,7 +972,18 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Specter-DIY (plaintext)",
-      "when": "xpubs.export == 'account' and not sd_absent",
+      "when": "xpubs.export == 'account' and not sd_absent and file_exists",
+      "to": "prompt.xpubs_overwrite_sd",
+      "set": {
+        "format": "specter-diy"
+      },
+      "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :398-401 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "xpubs.export == 'account' and not sd_absent and not file_exists",
       "to": "alert.xpub_saved",
       "set": {
         "format": "specter-diy"
@@ -616,7 +994,18 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Cold Card (json)",
-      "when": "xpubs.export == 'account' and not sd_absent",
+      "when": "xpubs.export == 'account' and not sd_absent and file_exists",
+      "to": "prompt.xpubs_overwrite_sd",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :402-403 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "xpubs.export == 'account' and not sd_absent and not file_exists",
       "to": "alert.xpub_saved",
       "set": {
         "format": "ckcc"
@@ -627,7 +1016,18 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Specter-DIY (plaintext)",
-      "when": "xpubs.export == 'range'",
+      "when": "xpubs.export == 'range' and file_exists",
+      "to": "prompt.xpubs_overwrite_sd",
+      "set": {
+        "format": "specter-diy"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (export_multiple_accounts_xpubs: one file for the range, :180-184). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "xpubs.export == 'range' and not file_exists",
       "to": "alert.xpubs_saved_all",
       "set": {
         "format": "specter-diy"
@@ -647,7 +1047,18 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Cold Card (json)",
-      "when": "xpubs.export == 'range' and not sd_absent",
+      "when": "xpubs.export == 'range' and not sd_absent and file_exists",
+      "to": "prompt.xpubs_overwrite_sd",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-199 (one file per account, through save_all_to_sd and its question, :153-157). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "xpubs.export == 'range' and not sd_absent and not file_exists",
       "to": "alert.xpubs_saved_all_cc",
       "set": {
         "format": "ckcc"
@@ -663,6 +1074,60 @@
         "stack": "clear"
       },
       "source": "src/apps/xpubs/xpubs.py:105-110, then :139 (return False ends the app loop, src/specter.py:376)"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "when": "xpubs.export == 'account'",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:156-157 (return: no file, no alert), then :139 (return False ends the app loop). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "when": "xpubs.export == 'range' and format != 'ckcc'",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:183-184 (return: no file, no alert), then :139. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "when": "xpubs.export == 'range' and format == 'ckcc'",
+      "to": "alert.xpubs_saved_all_cc",
+      "source": "src/apps/xpubs/xpubs.py:196-206 -> :156-157: the file of that account is left as it is, and the loop goes on with the next account, its question included, then the alert of :200-206 whatever was left. Where the next file is there already the model asks again before the alert. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "xpubs.export == 'account'",
+      "to": "alert.xpub_saved",
+      "source": "src/apps/xpubs/xpubs.py:158-161 (the file written), :105-110. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "xpubs.export == 'range' and format != 'ckcc'",
+      "to": "alert.xpubs_saved_all",
+      "source": "src/apps/xpubs/xpubs.py:185-195. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.xpubs_overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "xpubs.export == 'range' and format == 'ckcc'",
+      "to": "alert.xpubs_saved_all_cc",
+      "source": "src/apps/xpubs/xpubs.py:199 -> :158-161, then :200-206. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
       "from": "alert.xpubs_saved_all",
@@ -696,10 +1161,10 @@
       "do": "click",
       "arg": "{{type}}",
       "to": "wallet.name_input",
-      "push": "xpubs.menu",
+      "push": null,
       "set": {
         "wallet.type": "$label",
-        "new wallet name": ""
+        "new_wallet_name": ""
       },
       "source": "src/apps/xpubs/xpubs.py:353-377",
       "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion (src/apps/xpubs/xpubs.py:373), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
@@ -710,18 +1175,19 @@
       "arg": "$text",
       "to": "$self",
       "set": {
-        "new wallet name": "$text"
+        "new_wallet_name": "$text"
       },
       "source": "src/gui/screens/input.py:178"
     },
     {
       "from": "wallet.name_input",
-      "do": "key",
+      "do": "click",
       "arg": " Done",
-      "when": "new wallet name != ''",
+      "when": "new_wallet_name != ''",
       "to": "wallet.confirm",
-      "push": "xpubs.menu",
-      "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)"
+      "push": null,
+      "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
+      "note": "the Done of this screen is the click of its caption, as on the other screens of text: on the legacy it is a key of the keyboard with the OK symbol and its caption (`InputScreen.CHARSET`, src/gui/screens/input.py:61), and the screen reads the first character of the key (src/gui/screens/input.py:178). Taken once a name is typed: the legacy refuses the key while nothing is typed (`min_length=1`, src/apps/xpubs/xpubs.py:373-377; `check_text`, src/gui/screens/input.py:194-200). The variable has no space in its name: the guard language of both models cuts a name at a space (#124)."
     },
     {
       "from": "wallet.name_input",
@@ -753,10 +1219,47 @@
       "from": "numeric.bip85_index",
       "do": "key",
       "arg": "",
+      "when": "bip85.item == 0 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+      },
+      "source": "src/apps/bip85.py:100-116 (QRAlert(title, message=mnemonic, note): the code is the mnemonic). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 1 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox"
+      },
+      "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 2 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar"
+      },
+      "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
       "when": "bip85.item <= 2",
       "to": "bip85.mnemonic",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:100-113"
     },
@@ -767,9 +1270,23 @@
       "when": "bip85.item == 5",
       "to": "numeric.bip85_bytes",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": "",
+        "account_input": ""
       },
-      "source": "src/apps/bip85.py:153"
+      "source": "src/apps/bip85.py:153. The entry is emptied here: the next screen is a numeric screen of its own, which the legacy shows empty (a new NumericScreen, recorded 2026-12-12: nothing typed after an index of ten digits). The Rust model empties it when a numeric screen is left; the spec model keeps the digits, and would read the index typed as the count of bytes"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 3 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.wif",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr"
+      },
+      "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD(title, message=res, note): the code is the WIF). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded"
     },
     {
       "from": "numeric.bip85_index",
@@ -778,9 +1295,22 @@
       "when": "bip85.item == 3",
       "to": "bip85.wif",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:144-147,173-174"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 4 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.xprv",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG"
+      },
+      "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD(title, message=res, note): the code is the xprv). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded"
     },
     {
       "from": "numeric.bip85_index",
@@ -789,7 +1319,8 @@
       "when": "bip85.item == 4",
       "to": "bip85.xprv",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:148-151,173-174"
     },
@@ -797,10 +1328,23 @@
       "from": "numeric.bip85_bytes",
       "do": "key",
       "arg": "",
-      "when": "account_input == \"\"",
+      "when": "account_input == \"\" and index == 0",
       "to": "bip85.entropy",
       "set": {
-        "bytes": 32
+        "bytes": 32,
+        "bip85 value": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45"
+      },
+      "source": "src/apps/bip85.py:161-162,166-174 (an empty entry is 32 bytes; QRWithSD(title, message=res, note): the code is the hex). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the bytes"
+    },
+    {
+      "from": "numeric.bip85_bytes",
+      "do": "key",
+      "arg": "",
+      "when": "account_input == \"\" and index != 0",
+      "to": "bip85.entropy",
+      "set": {
+        "bytes": 32,
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06"
     },
@@ -810,7 +1354,8 @@
       "arg": "",
       "to": "bip85.entropy",
       "set": {
-        "bytes": "$account_input or 0"
+        "bytes": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:163,166,173-174"
     },
@@ -820,6 +1365,20 @@
       "when": "bytes < 16 or bytes > 64",
       "to": "alert.bip85_bytes",
       "source": "src/apps/bip85.py:164-165 (raise AppError before anything is shown); recorded 2026-12-06 with one byte"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "auto",
+      "when": "index >= 2147483648",
+      "to": "alert.bip85_index",
+      "source": "src/apps/bip85.py:166-167 (derive_hex -> embit derive_entropy raises ValueError for an index from 2^31 on), after the count of bytes was checked (:163-165), so a count outside 16 to 64 is the alert of the count. Recorded 2026-12-12 with the default count of 32 bytes"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "auto",
+      "when": "index >= 2147483648",
+      "to": "alert.bip85_index",
+      "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108 (derive_mnemonic -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the words is shown). Recorded 2026-12-12 with 2147483648: 'Error!', the single button 'OK', -> the main menu"
     },
     {
       "from": "bip85.mnemonic",
@@ -833,7 +1392,7 @@
       "do": "click",
       "arg": "Show QR code",
       "to": "bip85.qr",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:114"
     },
     {
@@ -847,12 +1406,32 @@
       "from": "bip85.mnemonic",
       "do": "click",
       "arg": "Save to SD card",
+      "when": "file_exists",
+      "to": "prompt.bip85_overwrite_sd",
+      "push": null,
+      "source": "src/apps/bip85.py:118-127 (the card mounted with no check of its own: :122, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :124). The file is the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "click",
+      "arg": "Save to SD card",
+      "when": "not file_exists",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Mnemonic"
+      },
       "source": "src/apps/bip85.py:118-136"
     },
     {
       "from": "bip85.wif",
+      "do": "auto",
+      "when": "index >= 2147483648",
+      "to": "alert.bip85_index",
+      "source": "src/apps/bip85.py:146 (derive_wif -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 99999999999999999999"
+    },
+    {
+      "from": "bip85.wif",
       "do": "click",
       "arg": "Close",
       "to": "$pop",
@@ -864,7 +1443,17 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "bip85.xprv",
+      "do": "auto",
+      "when": "index >= 2147483648",
+      "to": "alert.bip85_index",
+      "source": "src/apps/bip85.py:150 (derive_xprv -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 4294967297"
     },
     {
       "from": "bip85.xprv",
@@ -879,6 +1468,9 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -894,6 +1486,9 @@
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": null,
+      "set": {
+        "bip85.saved_kind": "Data"
+      },
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -907,11 +1502,61 @@
       "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06"
     },
     {
+      "from": "alert.account_too_large",
+      "do": "click",
+      "arg": "OK",
+      "when": "account >= 2147483648",
+      "to": "menu.main",
+      "set": {
+        "account": 0,
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376; recorded 2026-12-12: OK -> the main menu, and 'Change account number' shows 'Current account number: 0'. The account is put back to 0 here: the legacy never took the number typed (src/apps/xpubs/xpubs.py:94-96) where the row of the numeric screen set `account` to it, and the menu of the master public keys would show the alert again on every entry. Where the account was 0 before, as on the device recorded, the legacy and the model agree; where it was another number, the legacy keeps that one and the model has 0"
+    },
+    {
+      "from": "alert.account_too_large",
+      "do": "click",
+      "arg": "OK",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191, :372-376: the alert of a range refused on 'Select a format'. The account of the device is not a number that was too large, and nothing of it is changed. Recorded 2026-12-12"
+    },
+    {
+      "from": "alert.bip85_index",
+      "do": "click",
+      "arg": "OK",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:146-154,174-191 (an unexpected error shows its traceback, then the main loop runs the current menu again), :372-376; recorded 2026-12-12"
+    },
+    {
       "from": "alert.bip85_saved",
       "do": "click",
       "arg": "Close",
       "to": "$pop",
       "source": "src/apps/bip85.py:130 -> return True"
+    },
+    {
+      "from": "prompt.bip85_overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:126-127 (return True: the menu of the app again). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+    },
+    {
+      "from": "prompt.bip85_overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.bip85_saved",
+      "push": null,
+      "set": {
+        "bip85.saved_kind": "Mnemonic"
+      },
+      "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
       "from": "bip85.mnemonic",
@@ -1025,7 +1670,7 @@
       "arg": " Done",
       "when": "not file_exists",
       "to": "alert.key_stored",
-      "push": "storage.flash",
+      "push": null,
       "set": {
         "key_saved": true
       },
@@ -1051,7 +1696,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.key_stored",
-      "push": "storage.flash",
+      "push": null,
       "set": {
         "key_saved": true
       },

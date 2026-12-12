@@ -1,0 +1,14 @@
+== the tables of main (2fc4e42), read from an export of spec/ and python/
+== rows that push a name that may be on top of the stack on the screen they start from (tree)
+   spec/flows/core.json:686   storage.select_file    -> alert.key_deleted    file                             pushes storage.flash
+   spec/flows/keys.json:1108  xpubs.create_wallet    -> wallet.name_input    {{type}}                         pushes xpubs.menu
+   spec/flows/keys.json:1131  wallet.name_input      -> wallet.confirm        Done                           pushes xpubs.menu
+   spec/flows/keys.json:1323  bip85.mnemonic         -> bip85.qr             Show QR code                     pushes bip85.menu
+   spec/flows/keys.json:1539  storage.name           -> alert.key_stored      Done                           pushes storage.flash
+   spec/flows/keys.json:1566  prompt.file_exists     -> alert.key_stored     Confirm                          pushes storage.flash
+   spec/flows/keys.json:845   xpub.show              -> xpubs.create_wallet   Create wallet                  pushes xpubs.menu
+   7 rows
+
+== the tables of the pull request's tree
+== rows that push a name that may be on top of the stack on the screen they start from (tree)
+   0 rows

@@ -129,7 +129,7 @@ def compile_set(assigns: dict | None) -> list[dict]:
             elif val.startswith("remove"):
                 ops.append({"op": "wallet_remove_current", "key": "wallet.name"})
             elif val.startswith("add"):
-                ops.append({"op": "wallet_append", "key": "new wallet name"})
+                ops.append({"op": "wallet_append", "key": "new_wallet_name"})
         elif isinstance(val, str) and val.startswith("$"):
             ops.append({"op": "set_from", "key": key, "from": val[1:]})
         elif isinstance(val, str) and val in ("12 + 6*item for mnemonics", "m/$text"):
@@ -161,7 +161,16 @@ def compile_spec(spec: dict) -> dict:
         items = []
         for it in list(m.get("items", [])) + list(m.get("then", [])):
             if "repeat" in it:
-                items.append({"repeat": "watchonly" if "watchonly" in it["repeat"].split("not")[-1] and "not watchonly" not in it["repeat"] else "wallets"})
+                # a repeated entry is shown where its `when` says, as any other entry (the files on
+                # the SD card of the keystore: with that keystore and a card there)
+                shown = {"when": compile_guard(it.get("when"))}
+                if it["repeat"].startswith("saved key files"):
+                    # the files the keystore saved, not the wallets: the models keep that list of
+                    # their own and show the line of the legacy where there is none (load_files,
+                    # src/keystore/flash.py:277-292)
+                    items.append({"repeat": "key files", "empty_section": it.get("empty_section"), **shown})
+                else:
+                    items.append({"repeat": "watchonly" if "watchonly" in it["repeat"].split("not")[-1] and "not watchonly" not in it["repeat"] else "wallets", **shown})
                 continue
             items.append({
                 "section": it.get("section"), "label": it.get("label"), "value": it.get("value"), "color": it.get("color"),

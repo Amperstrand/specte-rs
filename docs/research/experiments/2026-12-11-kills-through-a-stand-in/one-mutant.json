@@ -1,0 +1,2274 @@
+{
+ "base": {
+  "commit": "unknown",
+  "model_dirty": false,
+  "model_sha256": "ebdbfb91dedaf41b4afce8940864d3c1d79603a10e84128ab6334c350b97e99e"
+ },
+ "bases_of_the_rows": [
+  "ebdbfb91dedaf41b4afce8940864d3c1d79603a10e84128ab6334c350b97e99e"
+ ],
+ "mutants_judged": 1,
+ "gate_stories": 62,
+ "classes": {
+  "killed-gate": 1,
+  "killed-other": 0,
+  "no-story": 0,
+  "timeout": 0,
+  "no-end": 0,
+  "alive": 0,
+  "build-timeout": 0,
+  "unviable": 0
+ },
+ "mutation_score": {
+  "gate_stories": 1.0,
+  "all_stories": 1.0
+ },
+ "per_function": {
+  "wallet_before": {
+   "killed-gate": 1
+  }
+ },
+ "alive_by_band_of_200_lines": {},
+ "seconds": {
+  "build_sum": 0.4,
+  "build_median": 0.4,
+  "run_sum": 1.6,
+  "run_median": 1.61
+ },
+ "counts": {
+  "all": {
+   "killed-gate": 1
+  },
+  "lib.rs": {
+   "killed-gate": 1
+  },
+  "eq_to_ne": {
+   "killed-gate": 1
+  },
+  "lib.rs eq_to_ne": {
+   "killed-gate": 1
+  }
+ },
+ "story_kills": {
+  "crawl.005": 1,
+  "crawl.012": 1,
+  "crawl.030": 1,
+  "crawl.031": 1,
+  "crawl.033": 1,
+  "crawl.034": 1,
+  "crawl.035": 1,
+  "crawl.036": 1,
+  "crawl.037": 1,
+  "crawl.038": 1,
+  "crawl.039": 1,
+  "edge.001": 1,
+  "edge.002": 1,
+  "edge.009": 1,
+  "edge.010": 1,
+  "edge.011": 1,
+  "edge.012": 1,
+  "edge.013": 1,
+  "edge.014": 1,
+  "edge.015": 1,
+  "edge.016": 1,
+  "edge.017": 1,
+  "edge.018": 1,
+  "edge.019": 1,
+  "edge.020": 1,
+  "edge.031": 1,
+  "edge.032": 1,
+  "edge.033": 1,
+  "home.menus_exact": 1,
+  "host.addwallet": 1,
+  "host.addwallet_foreign": 1,
+  "host.sign_cancel": 1,
+  "host.sign_confirm": 1,
+  "host.signmessage": 1,
+  "onboarding.pin_mismatch": 1,
+  "onboarding.recover": 1,
+  "pin.wrong_until_wipe": 1,
+  "wipe.cancel": 1,
+  "wipe.cancel_no_key": 1,
+  "wipe.confirm": 1
+ },
+ "kills_that_name_a_stand_in": [
+  "lib.rs:1281:28:eq_to_ne"
+ ],
+ "kills_through_a_stand_in": [
+  {
+   "id": "lib.rs:1281:28:eq_to_ne",
+   "file": "lib.rs",
+   "line": 1281,
+   "col": 28,
+   "kind": "eq_to_ne",
+   "orig": "==",
+   "repl": "!=",
+   "text": "if t.to.as_deref() == Some(\"mnemonic.new\") {",
+   "function": "wallet_before",
+   "class": "killed-gate",
+   "failing": [
+    "crawl.005",
+    "crawl.012",
+    "crawl.030",
+    "crawl.031",
+    "crawl.033",
+    "crawl.034",
+    "crawl.035",
+    "crawl.036",
+    "crawl.037",
+    "crawl.038",
+    "crawl.039",
+    "edge.001",
+    "edge.002",
+    "edge.009",
+    "edge.010",
+    "edge.011",
+    "edge.012",
+    "edge.013",
+    "edge.014",
+    "edge.015",
+    "edge.016",
+    "edge.017",
+    "edge.018",
+    "edge.019",
+    "edge.020",
+    "edge.031",
+    "edge.032",
+    "edge.033",
+    "home.menus_exact",
+    "host.addwallet",
+    "host.addwallet_foreign",
+    "host.sign_cancel",
+    "host.sign_confirm",
+    "host.signmessage",
+    "onboarding.pin_mismatch",
+    "onboarding.recover",
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
+   ],
+   "steps": [],
+   "standins": [
+    "crawl.005",
+    "crawl.012",
+    "crawl.030",
+    "crawl.031",
+    "crawl.033",
+    "crawl.034",
+    "crawl.035",
+    "crawl.036",
+    "crawl.037",
+    "crawl.038",
+    "crawl.039",
+    "edge.001",
+    "edge.002",
+    "edge.009",
+    "edge.010",
+    "edge.011",
+    "edge.012",
+    "edge.013",
+    "edge.014",
+    "edge.015",
+    "edge.016",
+    "edge.017",
+    "edge.018",
+    "edge.019",
+    "edge.020",
+    "edge.031",
+    "edge.032",
+    "edge.033",
+    "home.menus_exact",
+    "host.addwallet",
+    "host.addwallet_foreign",
+    "host.sign_cancel",
+    "host.sign_confirm",
+    "host.signmessage",
+    "onboarding.pin_mismatch",
+    "onboarding.recover",
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
+   ],
+   "alone": true,
+   "through": {
+    "crawl.005": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.012": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.030": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.031": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.033": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.034": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.035": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.036": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.037": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.038": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "crawl.039": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.001": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.002": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.009": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.010": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.011": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.012": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.013": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.014": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.015": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.016": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.017": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.018": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.019": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.020": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.031": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.032": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "edge.033": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "home.menus_exact": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "host.addwallet": {
+     "went_through": 2,
+     "keeps": 1,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "host.addwallet_foreign": {
+     "went_through": 2,
+     "keeps": 1,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "host.sign_cancel": {
+     "went_through": 2,
+     "keeps": 1,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "host.sign_confirm": {
+     "went_through": 3,
+     "keeps": 2,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "host.signmessage": {
+     "went_through": 3,
+     "keeps": 2,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "onboarding.pin_mismatch": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "onboarding.recover": {
+     "went_through": 3,
+     "keeps": 2,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "pin.wrong_until_wipe": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "wipe.cancel": {
+     "went_through": 2,
+     "keeps": 1,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "wipe.cancel_no_key": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    },
+    "wipe.confirm": {
+     "went_through": 1,
+     "keeps": 0,
+     "added": [
+      [
+       "recorded",
+       "generate",
+       ""
+      ]
+     ],
+     "gone": []
+    }
+   }
+  }
+ ],
+ "kills_through_a_stand_in_by_story": {
+  "crawl.005": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.012": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.030": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.031": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.033": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.034": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.035": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.036": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.037": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.038": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "crawl.039": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.001": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.002": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.009": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.010": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.011": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.012": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.013": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.014": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.015": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.016": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.017": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.018": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.019": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.020": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.031": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.032": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "edge.033": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "home.menus_exact": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "host.addwallet": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "2/1": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "host.addwallet_foreign": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "2/1": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "host.sign_cancel": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "2/1": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "host.sign_confirm": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "3/2": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "host.signmessage": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "3/2": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "onboarding.pin_mismatch": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "onboarding.recover": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "3/2": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "pin.wrong_until_wipe": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "wipe.cancel": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "2/1": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "wipe.cancel_no_key": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  },
+  "wipe.confirm": {
+   "kills": 1,
+   "no_step": 1,
+   "alone": 0,
+   "killed-gate": 1,
+   "killed-other": 0,
+   "passed_through": {
+    "1/0": 1
+   },
+   "added": {
+    "recorded generate": 1
+   },
+   "gone": {}
+  }
+ },
+ "the_journal_of_the_unmutated_model": {
+  "divergence.bip85_bytes_refused": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "divergence.bip85_wif_title": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "divergence.bip85_xprv_title": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "divergence.storage_delete_cancel": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "divergence.settings_usb_error_with_key": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "divergence.wallet_address_after_info": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "onboarding.new_key": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "onboarding.recover": [
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ]
+  ],
+  "onboarding.recover_wrong_pin": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "settings.navigate": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "settings.change_pin": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "wallets.browse_default": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "wallets.rename": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Savings"
+   ]
+  ],
+  "xpubs.single_key": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "bip85.derive_mnemonic": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "host.setlabel": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "host.backup": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "rule",
+    "mnemonic_is_valid",
+    ""
+   ]
+  ],
+  "host.signmessage": [
+   [
+    "placeholder",
+    "show_message",
+    "m/84h/1h/0h/0/0"
+   ],
+   [
+    "shaped",
+    "sign_message",
+    ""
+   ]
+  ],
+  "host.getrandom": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "host.addwallet": [
+   [
+    "rule",
+    "check_wallet",
+    "Legacy"
+   ]
+  ],
+  "host.sign_cancel": [
+   [
+    "recorded",
+    "review",
+    "psbt"
+   ]
+  ],
+  "host.sign_confirm": [
+   [
+    "recorded",
+    "review",
+    "psbt"
+   ],
+   [
+    "recorded",
+    "sign",
+    ""
+   ]
+  ],
+  "host.addwallet_foreign": [
+   [
+    "rule",
+    "check_wallet",
+    "Foreign"
+   ]
+  ],
+  "settings.network_label": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "wipe.cancel": [
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "crawl.001": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.002": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.003": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.004": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.006": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "crawl.007": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.008": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.009": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.011": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.013": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.014": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.015": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "crawl.016": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.017": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.018": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.019": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.020": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "crawl.021": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.022": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.023": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.024": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.025": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.026": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.027": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.028": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.029": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "crawl.032": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.003": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "edge.004": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "edge.005": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "placeholder",
+    "wallet_address",
+    "Default"
+   ]
+  ],
+  "edge.006": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.007": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.008": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.021": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.022": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.023": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.024": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.025": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.026": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.027": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.028": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.029": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.030": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.034": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.035": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.036": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.037": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.039": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.040": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.041": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.042": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.043": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.044": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.045": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.046": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.047": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.048": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "phrase",
+    ""
+   ]
+  ],
+  "edge.049": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.050": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.051": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.052": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.053": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "edge.054": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.055": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.056": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.057": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.058": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.059": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.060": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ]
+  ],
+  "edge.xpub-repeat": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "wallet_type.taproot_recommended": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "wallet_type.nested_segwit_recommended": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "wallet_type.legacy_custom_derivation": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ],
+  "wallet_type.multisig_no_recommendation": [
+   [
+    "recorded",
+    "generate",
+    ""
+   ],
+   [
+    "recorded",
+    "answer",
+    "xpub"
+   ],
+   [
+    "recorded",
+    "answer",
+    "fingerprint"
+   ]
+  ]
+ },
+ "gate_stories_killing_no_mutant": [
+  "bip85.derive_mnemonic",
+  "crawl.001",
+  "crawl.002",
+  "crawl.003",
+  "crawl.004",
+  "crawl.006",
+  "crawl.007",
+  "crawl.008",
+  "crawl.009",
+  "crawl.011",
+  "crawl.013",
+  "crawl.014",
+  "crawl.015",
+  "crawl.016",
+  "crawl.017",
+  "crawl.018",
+  "crawl.019",
+  "crawl.020",
+  "crawl.021",
+  "crawl.022",
+  "crawl.023",
+  "crawl.024",
+  "crawl.025",
+  "crawl.026",
+  "crawl.027",
+  "crawl.028",
+  "crawl.029",
+  "crawl.032",
+  "host.backup",
+  "host.getrandom",
+  "host.setlabel",
+  "onboarding.new_key",
+  "onboarding.recover_wrong_pin",
+  "settings.change_pin",
+  "settings.navigate",
+  "settings.network_label",
+  "wallets.browse_default",
+  "wallets.rename",
+  "xpubs.single_key"
+ ],
+ "stories_the_only_killer": {},
+ "by_class": {
+  "killed-gate": [
+   {
+    "id": "lib.rs:1281:28:eq_to_ne",
+    "file": "lib.rs",
+    "line": 1281,
+    "kind": "eq_to_ne",
+    "text": "if t.to.as_deref() == Some(\"mnemonic.new\") {",
+    "failing": [
+     "crawl.005",
+     "crawl.012",
+     "crawl.030",
+     "crawl.031",
+     "crawl.033",
+     "crawl.034"
+    ],
+    "standins": [
+     "crawl.005",
+     "crawl.012",
+     "crawl.030",
+     "crawl.031",
+     "crawl.033",
+     "crawl.034"
+    ],
+    "first_not_alive": [],
+    "detail": "panicked at model/tests/stories.rs:356:5: 40 story step(s) failed: - onboarding.pin_mismatch passes through 1 stand-ins; tests/fallbacks.json keeps 0 - onboarding.recover passes through 3 stand-ins; t"
+   }
+  ],
+  "killed-other": [],
+  "no-story": [],
+  "timeout": [],
+  "no-end": [],
+  "alive": [],
+  "build-timeout": [],
+  "unviable": []
+ }
+}

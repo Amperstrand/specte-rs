@@ -1,0 +1,6 @@
+legacy 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6
+  app     total 7   ported 0 stubbed 4 specified 1 hardware-only 0 missing 2
+  menu    total 17  ported 0 stubbed 12 specified 2 hardware-only 0 missing 3
+  screen  total 23  ported 6 stubbed 14 specified 2 hardware-only 0 missing 1
+  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 94 done, 53 no test, 1 no ui element
+wrote spec/legacy-map.json

@@ -1,40 +1,49 @@
-//! The entropy of the chip, for a key the device makes itself.
+//! The entropy of the chip, for a key the device makes itself and for the shuffled PIN keypad:
+//! the registers of its generator, behind the decision of `specte_device::entropy`.
 //!
 //! The STM32F469 generates random numbers in hardware (RM0386, "RNG"): an analog source of
 //! noise feeds a generator that needs no seed on this chip, and gives about one 32-bit word
-//! every microsecond. It is the board's source of entropy for the wallet, behind
-//! `specte_crypto::Entropy`: a wallet that gets none from it refuses to make a key, rather
-//! than make one that is not random.
+//! every microsecond. One generator is brought up at boot and shared through
+//! [`SharedChipEntropy`] between the wallet (`specte_crypto::Entropy`, where a refusal stops key
+//! generation) and the model's PIN keypad (`specte_model::RandomBytes`, where a refusal falls
+//! back to the boot clock).
 //!
-//! Everything here waits a bounded time. A generator without a clock, one that reports an
-//! error, or one that gives a word of zeroes, is refused and the device stays up to say so.
-
-use core::cell::RefCell;
+//! What here waits a bounded time, refuses an error and refuses a word of zeroes is decided
+//! apart from the registers, where a test of the host can drive them
+//! (`rust/board/device/src/entropy.rs`). The registers themselves are the board's alone.
 
 use embassy_stm32::peripherals;
-use embassy_time::{Duration, Instant};
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::mutex::Mutex;
+use embassy_time::Instant;
+use specte_device::entropy::{Generator, Refusal, Registers, Status};
+use static_cell::StaticCell;
 use stm32_metapac::RNG;
 
-/// How long to wait for one word of random data: the generator gives about one every
-/// microsecond, so this is fifty thousand of them.
-const WORD_WAIT: Duration = Duration::from_millis(50);
+/// The registers of the generator of the chip.
+struct Chip;
 
-/// The generator of the chip, brought up when it is made. `Err` says why it cannot be used.
-pub struct ChipEntropy(RefCell<Result<(), &'static str>>);
-
-impl ChipEntropy {
-    /// Bring the generator up: its clock on, its errors cleared, the first word discarded
-    /// as the manual says.
-    pub fn new() -> ChipEntropy {
-        ChipEntropy(RefCell::new(Self::start()))
+impl Registers for Chip {
+    fn status(&mut self) -> Status {
+        let status = RNG.sr().read();
+        Status {
+            ready: status.drdy(),
+            seed_error: status.seis(),
+            clock_error: status.ceis(),
+        }
     }
 
-    /// What the generator is: `Ok` when it gave a word, `Err` with why it did not.
-    pub fn state(&self) -> Result<(), &'static str> {
-        *self.0.borrow()
+    fn data(&mut self) -> u32 {
+        RNG.dr().read()
     }
 
-    fn start() -> Result<(), &'static str> {
+    /// The ticks of the clock of the firmware, which goes on as long as the chip does.
+    fn ticks(&mut self) -> u64 {
+        Instant::now().as_ticks()
+    }
+
+    /// Bring the generator up again: its clock on, its errors cleared, enabled.
+    fn restart(&mut self) {
         embassy_stm32::rcc::enable_and_reset::<peripherals::RNG>();
         RNG.cr().modify(|w| w.set_rngen(false));
         RNG.sr().modify(|w| {
@@ -42,76 +51,70 @@ impl ChipEntropy {
             w.set_ceis(false);
         });
         RNG.cr().modify(|w| w.set_rngen(true));
-        // the first word after the generator is enabled is not given out, whatever it is:
-        // only what is given out has to be entropy
-        Self::ready().map(|_| ())
+    }
+}
+
+/// The generator of the chip, brought up when it is made.
+pub struct ChipEntropy(Generator<Chip>);
+
+impl ChipEntropy {
+    /// Bring the generator up.
+    pub fn new() -> ChipEntropy {
+        ChipEntropy(Generator::new(Chip))
     }
 
-    /// One word the generator says is ready, or why none came: an error the generator
-    /// reports, or no word in time.
-    fn ready() -> Result<u32, &'static str> {
-        let deadline = Instant::now() + WORD_WAIT;
-        loop {
-            let status = RNG.sr().read();
-            if status.seis() || status.ceis() {
-                return Err("the generator reports an error");
-            }
-            if status.drdy() {
-                let word = RNG.dr().read();
-                // the status once more, after the data: an error that came between the two
-                // readings is not in the first, and leaves the word one not to use
-                let after = RNG.sr().read();
-                if after.seis() || after.ceis() {
-                    return Err("the generator reports an error");
-                }
-                return Ok(word);
-            }
-            if Instant::now() >= deadline {
-                return Err("the generator gives no word");
-            }
-        }
+    /// What the generator is: `Ok` when it gave a word, `Err` with why it did not.
+    pub fn state(&self) -> Result<(), Refusal> {
+        self.0.state()
     }
 
-    /// One word of random data, or why none came: what [`Self::ready`] says, or a word of
-    /// zeroes. Thirty-two zero bits are not entropy, whatever put them there; the HAL
-    /// refuses them too (embassy-stm32 0.6.0, `src/rng.rs`).
-    fn word() -> Result<u32, &'static str> {
-        match Self::ready()? {
-            0 => Err("the generator gives a word of zeroes"),
-            word => Ok(word),
-        }
+    /// Fill `bytes` from the generator, or leave them zeroed and return `false`.
+    pub fn fill(&self, bytes: &mut [u8]) -> bool {
+        self.0.fill(bytes)
     }
 }
 
 impl specte_crypto::Entropy for ChipEntropy {
     fn fill(&self, bytes: &mut [u8]) -> bool {
-        let Ok(mut up) = self.0.try_borrow_mut() else {
-            // asked while it is asked: one task fills, and this is not it
+        ChipEntropy::fill(self, bytes)
+    }
+}
+
+/// Static storage for one shared [`ChipEntropy`].
+pub type SharedCell = StaticCell<Mutex<CriticalSectionRawMutex, ChipEntropy>>;
+
+/// One generator of the chip shared between the wallet and the model's shuffled keypad.
+///
+/// The mutex holds its critical section only while toggling the lock flag, never while waiting on
+/// the RNG registers. Asked while already held, it leaves `bytes` zeroed and returns `false`,
+/// preserving the whole-or-none invariant (`specte_device::entropy`).
+#[derive(Clone, Copy)]
+pub struct SharedChipEntropy(&'static Mutex<CriticalSectionRawMutex, ChipEntropy>);
+
+impl SharedChipEntropy {
+    /// Place `entropy` into static storage and return a copyable handle to it.
+    pub fn share(cell: &'static SharedCell, entropy: ChipEntropy) -> Self {
+        Self(cell.init(Mutex::new(entropy)))
+    }
+
+    /// Fill `bytes` from the shared generator, or leave them zeroed and return `false`.
+    pub fn fill(&self, bytes: &mut [u8]) -> bool {
+        let Ok(guard) = self.0.try_lock() else {
+            bytes.fill(0);
             return false;
         };
-        if up.is_err() {
-            return false;
-        }
-        // a group of four bytes takes a word, a group short of four the first bytes of one
-        let mut fill = |group: &mut [u8]| -> bool {
-            let word = match Self::word() {
-                Ok(word) => word.to_ne_bytes(),
-                Err(_) => {
-                    // the generator is started over, for the next time it is asked
-                    *up = Self::start();
-                    return false;
-                }
-            };
-            let take = group.len();
-            group.copy_from_slice(&word[..take]);
-            true
-        };
-        let (groups, rest) = bytes.as_chunks_mut::<4>();
-        for group in groups {
-            if !fill(group) {
-                return false;
-            }
-        }
-        rest.is_empty() || fill(rest)
+        guard.fill(bytes)
+    }
+}
+
+impl specte_crypto::Entropy for SharedChipEntropy {
+    fn fill(&self, bytes: &mut [u8]) -> bool {
+        SharedChipEntropy::fill(self, bytes)
+    }
+}
+
+impl specte_model::RandomBytes for SharedChipEntropy {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        SharedChipEntropy::fill(self, bytes)
     }
 }

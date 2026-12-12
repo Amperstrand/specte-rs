@@ -1,0 +1,227 @@
+{
+ "spec": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "setlabel",
+     "error\\: Device label cannot be empty"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.039577",
+    "elapsed": "0.000100"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Specter-DIY"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.039740",
+    "elapsed": "0.000086"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Foo",
+     "Confirm",
+     "screen=prompt",
+     "title=\\n\\nSet device label to\\: Foo\\n",
+     "message=Current device label\\: Specter-DIY",
+     "response=Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.039893",
+    "elapsed": "0.000428"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.040394",
+    "elapsed": "0.000093"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Bar",
+     "Cancel",
+     "response=error\\: User cancelled"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.040550",
+    "elapsed": "0.000342"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:32.040967",
+    "elapsed": "0.000090"
+   }
+  ],
+  "all_tests": {
+   "pass": "69",
+   "fail": "0",
+   "skip": "0"
+  }
+ },
+ "rust": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "setlabel",
+     "error\\: Device label cannot be empty"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.042676",
+    "elapsed": "0.000231"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Specter-DIY"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.043027",
+    "elapsed": "0.041094"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Foo",
+     "Confirm",
+     "screen=prompt",
+     "title=\\n\\nSet device label to\\: Foo\\n",
+     "message=Current device label\\: Specter-DIY",
+     "response=Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.084260",
+    "elapsed": "0.041821"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.126299",
+    "elapsed": "0.040823"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Bar",
+     "Cancel",
+     "response=error\\: User cancelled"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.167273",
+    "elapsed": "0.040842"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:41:52.208271",
+    "elapsed": "0.041800"
+   }
+  ],
+  "all_tests": {
+   "pass": "69",
+   "fail": "0",
+   "skip": "0"
+  }
+ },
+ "legacy": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "setlabel",
+     "error\\: Device label cannot be empty"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.560454",
+    "elapsed": "0.145224"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Specter-DIY"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.705806",
+    "elapsed": "0.061303"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Foo",
+     "Confirm",
+     "screen=prompt",
+     "title=\\n\\nSet device label to\\: Foo\\n",
+     "message=Current device label\\: Specter-DIY",
+     "response=Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.767230",
+    "elapsed": "0.054584"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.821994",
+    "elapsed": "0.062097"
+   },
+   {
+    "keyword": "Host Request And Confirm",
+    "args": [
+     "setlabel Bar",
+     "Cancel",
+     "response=error\\: User cancelled"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.884216",
+    "elapsed": "0.043870"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getlabel",
+     "Foo"
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T22:42:19.928209",
+    "elapsed": "0.050865"
+   }
+  ],
+  "all_tests": {
+   "pass": "69",
+   "fail": "0",
+   "skip": "0"
+  }
+ }
+}

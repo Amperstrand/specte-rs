@@ -1,0 +1,182 @@
+spec: 108 states, 274 transitions, 22 menus, 23 screen templates, 18 host commands, 146 stories
+story divergence.bip85_bytes_refused: ok
+story divergence.bip85_wif_title: ok
+story divergence.bip85_xprv_title: ok
+story divergence.storage_delete_cancel: ok
+story divergence.settings_usb_error_with_key: ok
+story divergence.wallet_address_after_info: ok
+story onboarding.new_key: ok
+story onboarding.pin_mismatch: ok
+story onboarding.recover: ok
+story onboarding.recover_wrong_pin: ok
+story settings.navigate: ok
+story settings.change_pin: ok
+story wallets.browse_default: ok
+story wallets.rename: ok
+story xpubs.single_key: ok
+story bip85.derive_mnemonic: ok
+story host.setlabel: ok
+story host.backup: ok
+story host.signmessage: ok
+story host.getrandom: ok
+story host.addwallet: ok
+story host.sign_cancel: ok
+story host.sign_confirm: ok
+story host.addwallet_foreign: ok
+story settings.network_label: ok
+story wipe.cancel: ok
+story wipe.cancel_no_key: ok
+story home.menus_exact: ok
+story wipe.confirm: ok
+story pin.wrong_until_wipe: ok
+story crawl.001: ok
+story crawl.002: ok
+story crawl.003: ok
+story crawl.004: ok
+story crawl.005: ok
+story crawl.006: ok
+story crawl.007: ok
+story crawl.008: ok
+story crawl.009: ok
+story crawl.011: ok
+story crawl.012: ok
+story crawl.013: ok
+story crawl.014: ok
+story crawl.015: ok
+story crawl.016: ok
+story crawl.017: ok
+story crawl.018: ok
+story crawl.019: ok
+story crawl.020: ok
+story crawl.021: ok
+story crawl.022: ok
+story crawl.023: ok
+story crawl.024: ok
+story crawl.025: ok
+story crawl.026: ok
+story crawl.027: ok
+story crawl.028: ok
+story crawl.029: ok
+story crawl.030: ok
+story crawl.031: ok
+story crawl.032: ok
+story crawl.033: ok
+story crawl.034: ok
+story crawl.035: ok
+story crawl.036: ok
+story crawl.037: ok
+story crawl.038: ok
+story crawl.039: ok
+story edge.001: ok
+story edge.002: ok
+story edge.003: ok
+story edge.004: ok
+story edge.005: ok
+story edge.006: ok
+story edge.007: ok
+story edge.008: ok
+story edge.009: ok
+story edge.010: ok
+story edge.011: ok
+story edge.012: ok
+story edge.013: ok
+story edge.014: ok
+story edge.015: ok
+story edge.016: ok
+story edge.017: ok
+story edge.018: ok
+story edge.019: ok
+story edge.020: ok
+story edge.021: ok
+story edge.022: ok
+story edge.023: ok
+story edge.024: ok
+story edge.025: ok
+story edge.026: ok
+story edge.027: ok
+story edge.028: ok
+story edge.029: ok
+story edge.030: ok
+story edge.031: ok
+story edge.032: ok
+story edge.033: ok
+story edge.034: ok
+story edge.035: ok
+story edge.036: ok
+story edge.037: ok
+story edge.039: ok
+story edge.040: ok
+story edge.041: ok
+story edge.042: ok
+story edge.043: ok
+story edge.044: ok
+story edge.045: ok
+story edge.046: ok
+story edge.047: ok
+story edge.048: ok
+story edge.049: ok
+story edge.050: ok
+story edge.051: ok
+story edge.052: ok
+story edge.053: ok
+story edge.054: ok
+story edge.055: ok
+story edge.056: ok
+story edge.057: ok
+story edge.058: ok
+story edge.059: ok
+story edge.060: ok
+story edge.xpub-repeat: ok
+story wallet_type.taproot_recommended: ok
+story wallet_type.nested_segwit_recommended: ok
+story wallet_type.legacy_custom_derivation: ok
+story wallet_type.multisig_no_recommendation: ok
+story ways_back.bip85_mnemonic_saved: ok
+story ways_back.bip85_wif_saved: ok
+story ways_back.bip85_xprv_saved: ok
+story ways_back.bip85_entropy_saved: ok
+story ways_back.mnemonic_saved: ok
+story ways_back.rename_back: ok
+story ways_back.rename_done: ok
+story ways_back.delete_cancel: ok
+story ways_back.delete_confirm: ok
+story ways_back.bip85_qr: FAIL
+  - step 10: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+  - step 10: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+  - step 10: button 'Master public keys' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+  - step 10: button 'Scan QR code' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+  - step 10: button 'Open SD card file' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+  - step 10: button 'Lock device' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+  - step 10: button 'Settings' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Master private key (xprv)', 'Raw entropy (16-64 bytes)', '\uf053 Back']
+story ways_back.flash_key_stored: FAIL
+  - step 11: button 'Flash & SD card storage' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  - step 11: button 'Enter passphrase' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  - step 11: button 'Show recovery phrase' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  - step 11: button 'Device settings' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  - step 11: button 'About this device' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\uf053 Back']
+  - step 12: button 'Wallets' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - step 12: button 'Master public keys' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - step 12: button 'Scan QR code' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - step 12: button 'Open SD card file' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - step 12: button 'Lock device' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - step 12: button 'Settings' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+story ways_back.flash_key_deleted: FAIL
+  - step 11: button 'My key' missing; device buttons: ['Default', 'Default', 'Cancel']
+  - step 12 (click 'My key'): no transition for {'do': 'click', 'label': 'My key'} in state 'storage.select_file'
+story ways_back.xpubs_name_input_back: FAIL
+  - step 9: title: expected 'What do you want to do?', device shows 'Select the key'
+  - step 9: button 'Wallets' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 9: button 'Master public keys' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 9: button 'Scan QR code' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 9: button 'Open SD card file' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 9: button 'Lock device' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 9: button 'Settings' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+story ways_back.xpubs_type_menu_back: FAIL
+  - step 8: title: expected 'What do you want to do?', device shows 'Select the key'
+  - step 8: button 'Wallets' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 8: button 'Master public keys' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 8: button 'Scan QR code' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 8: button 'Open SD card file' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 8: button 'Lock device' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+  - step 8: button 'Settings' missing; device buttons: ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'Export all keys for this account', 'Export multiple accounts', '\uf053 Back']
+integrity errors: 0, stories failed: 5/146

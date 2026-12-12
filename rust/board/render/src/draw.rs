@@ -168,7 +168,10 @@ fn page<C: TrueColor>(canvas: &mut Canvas<'_, C>, p: &PageVm) {
     );
 }
 
-/// A QR code: its card, then the dark modules, whole pixels each.
+/// A QR code: its card, then the dark modules, whole pixels each. Where the screen sets a
+/// space around the modules ("Toggle transcribe", src/gui/screens/qralert.py:28-29: the
+/// border of the code of the legacy grows to 3 px, and every module stands apart in a grid),
+/// a module is drawn that much smaller on every side, at least one pixel.
 fn code<C: TrueColor>(canvas: &mut Canvas<'_, C>, q: &QrVm) {
     panel(
         canvas,
@@ -178,13 +181,15 @@ fn code<C: TrueColor>(canvas: &mut Canvas<'_, C>, q: &QrVm) {
     );
     let dark: C = parse_color(&q.module).into();
     let zoom = q.zoom.max(0) as i32;
+    let inset = q.spacing.min(i64::from(zoom / 2)) as i32;
+    let drawn = (zoom - 2 * inset).max(1) as u32;
     for row in 0..q.n {
         for column in 0..q.n {
             if q.modules[row * q.n + column] {
-                let x = q.mx as i32 + (column as i32 + q.quiet as i32) * zoom;
-                let y = q.my as i32 + (row as i32 + q.quiet as i32) * zoom;
+                let x = q.mx as i32 + (column as i32 + q.quiet as i32) * zoom + inset;
+                let y = q.my as i32 + (row as i32 + q.quiet as i32) * zoom + inset;
                 canvas.fill(
-                    Rectangle::new(Point::new(x, y), Size::new(zoom as u32, zoom as u32)),
+                    Rectangle::new(Point::new(x, y), Size::new(drawn, drawn)),
                     dark,
                 );
             }

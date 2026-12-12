@@ -6,9 +6,18 @@
 #   tools/gate.sh quick      no legacy simulator (compile check, spec model, Rust model, rust_sim)
 #   tools/gate.sh legacy     legacy simulator only
 #
-# Every Robot target is judged by its LAST summary line ("N tests, N passed, N
-# failed"): a run of several suites prints one summary per suite, and an earlier
-# version of this script accepted the first one, which hid a failing suite.
+# Every Robot target is judged by its exit status (0) and its LAST summary line
+# ("N tests, N passed, 0 failed", with N >= 1, passed == N, 0 failed and 0 skipped):
+# a run of several suites prints one summary per suite, and an earlier version of this
+# script accepted the first one, which hid a failing suite, and accepted 0 tests,
+# timeouts or non-zero exits (#90, #166).
+# validate_spec.py is judged by its own exit status and its own final summary line
+# ("integrity errors: 0, stories failed: 0/M" with M >= 1), not by searching the whole
+# gate log (#166).
+# The build of specte-sim is judged by cargo's exit status, error lines, and the
+# executable path reported in its JSON output; on any build failure or missing binary
+# the step fails and Robot does not run on a stale binary, and on success Robot runs
+# that exact binary via SPECTER_RUST_SIM (#166).
 # The Rust suites are judged by the exit status of cargo and by the lines of the
 # output of that one run, kept in build/gate-cargo-test.log: every test target runs,
 # and the log of the whole gate is not searched. An earlier version looked for
@@ -20,6 +29,12 @@
 # port/obligations.json and docs/coordination/OBLIGATIONS.md are generated from the tree
 # and from port/ledger.json, and the gate asks whether they are what the tree gives
 # (#145). tools/test_gate_obligations_step.sh tries the step.
+# rust/board is a workspace of its own, and the gate ran nothing of it (#192): its host tests,
+# where 23 of the 28 proofs of the four security invariants stand (#145), and the check of the
+# firmware for its target were seen by hand only. The host tests are judged as the Rust suites
+# are, from build/gate-board-host-test.log; the firmware by the exit status of cargo check and
+# by its lines that say error. A check does not link: the size of the image is not judged here
+# (rust/board/tools/build_image.py builds it). tools/test_gate_board_steps.sh tries both steps.
 # build/gate.log is read by tools/status.py.
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
@@ -34,17 +49,28 @@ echo "gate run mode=$mode at=$(date -Is)" > "$LOG"
 
 step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
-# run_robot NAME TIMEOUT COMMAND... : run Robot and require "0 failed" in the final summary.
+# run_robot NAME TIMEOUT COMMAND... : run Robot and require exit 0 and a final summary with
+# at least one test, all passed, 0 failed and 0 skipped (#166).
 # What the command said of its shards and of a run that is not whole goes to the log with the
 # failures; where it printed no summary, the log says what it said last (#186).
 run_robot() {
-  local name="$1" limit="$2" out last
+  local name="$1" limit="$2" out status last re='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
   shift 2
-  out=$(timeout "$limit" "$@" 2>&1)
-  printf '%s\n' "$out" | grep -E "FAIL \||tests,|robot_shards:|shard [0-9]+ of [0-9]+" | tail -12 >> "$LOG"
-  last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed" | tail -1)
+  out=$(timeout "$limit" "$@" 2>&1); status=$?
+  printf '%s\n' "$out" | grep -E "FAIL \||SKIP \||tests?,|robot_shards:|shard [0-9]+ of [0-9]+" | tail -12 >> "$LOG"
+  last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
   echo "${last:-no summary: robot crashed or timed out after ${limit}s; it said last: $(printf '%s\n' "$out" | tail -1)}" | tee -a "$LOG"
-  [[ "$last" == *", 0 failed" ]] || fail "$name"
+  if [[ $status -ne 0 ]]; then
+    fail "$name (exit status $status)"
+  elif [[ -z $last ]]; then
+    fail "$name (no summary line)"
+  elif ! [[ $last =~ $re ]]; then
+    fail "$name ($last)"
+  elif [[ ${BASH_REMATCH[1]} -lt 1 ]]; then
+    fail "$name (0 tests ran: $last)"
+  elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then
+    fail "$name ($last)"
+  fi
 }
 
 if [[ "$mode" == all || "$mode" == quick ]]; then
@@ -67,8 +93,19 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   step "coverage of the spec by the stories (informational)"
   .venv/bin/python tools/coverage.py | tee -a "$LOG"
   step "spec integrity + story replay in the spec model"
-  .venv/bin/python tools/validate_spec.py | tee -a "$LOG" | tail -1
-  grep -q "integrity errors: 0, stories failed: 0/" "$LOG" || fail "validate_spec"
+  vout=$(.venv/bin/python tools/validate_spec.py 2>&1); vrc=$?
+  printf '%s\n' "$vout" >> "$LOG"
+  vlast=$(printf '%s\n' "$vout" | tail -1)
+  printf '%s\n' "$vlast"
+  if [[ $vrc -ne 0 ]]; then
+    fail "validate_spec (exit status $vrc)"
+  elif ! printf '%s\n' "$vlast" | grep -qE '^integrity errors: [0-9]+, stories failed: [0-9]+/[0-9]+$'; then
+    fail "validate_spec (missing summary line)"
+  elif printf '%s\n' "$vlast" | grep -qE '/0$'; then
+    fail "validate_spec (0 stories checked: $vlast)"
+  elif ! printf '%s\n' "$vlast" | grep -qE '^integrity errors: 0, stories failed: 0/[1-9][0-9]*$'; then
+    fail "validate_spec (non-zero counts: $vlast)"
+  fi
   step "Robot: target=spec"
   rm -rf build/robot-spec
   run_robot "robot spec" 900 .venv/bin/robot --pythonpath python --log NONE --report NONE \
@@ -94,15 +131,54 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-cargo-test.log"; then
     fail "cargo test (no test passed)"
   fi
-  step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
-  bout=$(cd rust && cargo build -q -p specte-sim 2>&1)
-  if printf '%s\n' "$bout" | grep -qE "^error"; then
-    printf '%s\n' "$bout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
-    fail "cargo build specte-sim"
+  step "rust/board: the host tests of the board workspace (card, device, render)"
+  # The pin of rust/board (rust-toolchain.toml) applies where the directory is; RUSTUP_TOOLCHAIN
+  # in the environment would stand in for it, so it is taken away. --locked: a pull request that
+  # adds a dependency to a crate the board links and leaves rust/board/Cargo.lock as it was is
+  # red (#268). Judged as the step above is, from the file of that one run.
+  cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo test -q --locked --no-fail-fast --target x86_64-unknown-linux-gnu -p specte-card -p specte-device -p specte-render 2>&1); crc=$?
+  printf '%s\n' "$cout" > "${LOG%.log}-board-host-test.log"
+  printf '%s\n' "$cout" | grep -E "test result|FAILED|  - " | tee -a "$LOG"
+  if [[ $crc -ne 0 ]]; then
+    printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    fail "board host tests (exit status $crc)"
+  elif grep -qE "test result: FAILED|--- FAILED" "${LOG%.log}-board-host-test.log"; then
+    fail "board host tests (a FAILED line)"
+  elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-board-host-test.log"; then
+    fail "board host tests (no test passed)"
   fi
+  step "rust/board: the firmware checks for its target, with and without the wallet"
+  for wallet in "" wallet; do
+    cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf ${wallet:+--features wallet} 2>&1); crc=$?
+    printf '%s\n' "$cout" > "${LOG%.log}-board-check${wallet:+-$wallet}.log"
+    if [[ $crc -ne 0 ]] || printf '%s\n' "$cout" | grep -qE "^error"; then
+      printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+      fail "firmware check${wallet:+ (wallet)} (exit status $crc)"
+    fi
+  done
+  step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
   rm -rf build/robot-rust
-  run_robot "robot rust_sim" 900 tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
-    --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated
+  bout=$(cd rust && cargo build -q -p specte-sim --message-format=json-render-diagnostics 2>&1); brc=$?
+  sim=""
+  if [[ $brc -eq 0 ]]; then
+    sim=$(printf '%s\n' "$bout" | grep -F '"reason":"compiler-artifact"' | grep -F '"name":"specte-sim"' |
+      sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -1)
+  fi
+  if [[ $brc -ne 0 ]] || printf '%s\n' "$bout" | grep -qE "^error"; then
+    if printf '%s\n' "$bout" | grep -qE "^error"; then
+      printf '%s\n' "$bout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    else
+      printf '%s\n' "$bout" | grep -vE '^\{|^$' | head -20 | tee -a "$LOG"
+    fi
+    fail "cargo build specte-sim (exit status $brc)"
+  elif [[ -z $sim ]]; then
+    fail "cargo build specte-sim (no executable named in build output)"
+  elif [[ ! -x $sim ]]; then
+    fail "cargo build specte-sim (executable missing or not runnable: $sim)"
+  else
+    run_robot "robot rust_sim" 900 env SPECTER_RUST_SIM="$sim" tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
+      --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated
+  fi
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then

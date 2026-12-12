@@ -1,0 +1,5 @@
+The nightly tier on ed59d46 (the head of #223), 2026-12-11 10:55:02Z to 10:55:27Z: tests/robot/nightly, 60 tests on each executor.
+
+- spec: 60 tests, 60 passed, 0 failed
+- rust: 60 tests, 60 passed, 0 failed
+- legacy: 60 tests, 60 passed, 0 failed

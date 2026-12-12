@@ -1,0 +1,168 @@
+{
+  "began": "2026-12-12T08:44:00Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "image",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/sd-host-before/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "4e83fe5a2dbae1e1262e15a658245f61feeae60c46be9e159a3675b5f714f8f6",
+        "confirmations": 1
+      },
+      "seconds": 1.028,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 695,
+            "total_us": 704,
+            "worst_us": 695
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 18042,
+            "total_us": 18042,
+            "worst_us": 18042
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 2,
+            "total_us": 13,
+            "worst_us": 4
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 87039,
+            "total_us": 87039,
+            "worst_us": 87039
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 96663,
+            "total_us": 96663,
+            "worst_us": 96663
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": true,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "sd-host",
+      "checks": {},
+      "error": "JourneyError: the screen shows no button 'Cancel': it shows ['OK']",
+      "where": "  File \"/root/src/worktrees/specte-rs-sd-host/rust/board/tools/journey.py\", line 726, in on_screen",
+      "ok": false
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "image",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 4,
+        "total_us": 4,
+        "worst_us": 4
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": true,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": false
+}

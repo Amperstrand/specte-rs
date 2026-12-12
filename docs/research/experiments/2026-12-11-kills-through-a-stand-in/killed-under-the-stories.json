@@ -1,0 +1,1172 @@
+[
+ {
+  "id": "lib.rs:228:27:eq_to_ne",
+  "file": "lib.rs",
+  "line": 228,
+  "col": 27,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "\"==\" => a == b,"
+ },
+ {
+  "id": "lib.rs:230:26:gt_to_le",
+  "file": "lib.rs",
+  "line": 230,
+  "col": 26,
+  "kind": "gt_to_le",
+  "orig": ">",
+  "repl": "<=",
+  "text": "\">\" => a > b,"
+ },
+ {
+  "id": "lib.rs:231:26:lt_to_ge",
+  "file": "lib.rs",
+  "line": 231,
+  "col": 26,
+  "kind": "lt_to_ge",
+  "orig": "<",
+  "repl": ">=",
+  "text": "\"<\" => a < b,"
+ },
+ {
+  "id": "lib.rs:233:27:le_to_lt",
+  "file": "lib.rs",
+  "line": 233,
+  "col": 27,
+  "kind": "le_to_lt",
+  "orig": "<=",
+  "repl": "<",
+  "text": "\"<=\" => a <= b,"
+ },
+ {
+  "id": "lib.rs:237:27:eq_to_ne",
+  "file": "lib.rs",
+  "line": 237,
+  "col": 27,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "\"==\" => a == b,"
+ },
+ {
+  "id": "lib.rs:238:27:ne_to_eq",
+  "file": "lib.rs",
+  "line": 238,
+  "col": 27,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "\"!=\" => a != b,"
+ },
+ {
+  "id": "lib.rs:247:21:eq_to_ne",
+  "file": "lib.rs",
+  "line": 247,
+  "col": 21,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "_ => op == \"!=\","
+ },
+ {
+  "id": "lib.rs:262:18:not_removed",
+  "file": "lib.rs",
+  "line": 262,
+  "col": 18,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "\"not\" => !eval(&arr[1], vars, flags),"
+ },
+ {
+  "id": "lib.rs:275:9:not_removed",
+  "file": "lib.rs",
+  "line": 275,
+  "col": 9,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "!matches!(self, Val::Null | Val::Bool(false) | Val::Int(0)) && self.as_str() != \"\""
+ },
+ {
+  "id": "lib.rs:275:47:false_to_true",
+  "file": "lib.rs",
+  "line": 275,
+  "col": 47,
+  "kind": "false_to_true",
+  "orig": "false",
+  "repl": "true",
+  "text": "!matches!(self, Val::Null | Val::Bool(false) | Val::Int(0)) && self.as_str() != \"\""
+ },
+ {
+  "id": "lib.rs:275:69:and_to_or",
+  "file": "lib.rs",
+  "line": 275,
+  "col": 69,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "!matches!(self, Val::Null | Val::Bool(false) | Val::Int(0)) && self.as_str() != \"\""
+ },
+ {
+  "id": "lib.rs:275:86:ne_to_eq",
+  "file": "lib.rs",
+  "line": 275,
+  "col": 86,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "!matches!(self, Val::Null | Val::Bool(false) | Val::Int(0)) && self.as_str() != \"\""
+ },
+ {
+  "id": "lib.rs:297:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 297,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if name == \"pin\" {"
+ },
+ {
+  "id": "lib.rs:305:89:false_to_true",
+  "file": "lib.rs",
+  "line": 305,
+  "col": 89,
+  "kind": "false_to_true",
+  "orig": "false",
+  "repl": "true",
+  "text": "\"flag\" => flags.get(arr[1].as_str().unwrap_or(\"\")).cloned().unwrap_or(Val::Bool(false)),"
+ },
+ {
+  "id": "lib.rs:329:16:eq_to_ne",
+  "file": "lib.rs",
+  "line": 329,
+  "col": 16,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if purpose == \"49\" {"
+ },
+ {
+  "id": "lib.rs:332:16:eq_to_ne",
+  "file": "lib.rs",
+  "line": 332,
+  "col": 16,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if purpose == \"84\" {"
+ },
+ {
+  "id": "lib.rs:352:14:eq_to_ne",
+  "file": "lib.rs",
+  "line": 352,
+  "col": 14,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if c == 'h' {"
+ },
+ {
+  "id": "lib.rs:356:21:eq_to_ne",
+  "file": "lib.rs",
+  "line": 356,
+  "col": 21,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if c == '/' {"
+ },
+ {
+  "id": "lib.rs:369:53:not_removed",
+  "file": "lib.rs",
+  "line": 369,
+  "col": 53,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();"
+ },
+ {
+  "id": "lib.rs:369:68:and_to_or",
+  "file": "lib.rs",
+  "line": 369,
+  "col": 68,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();"
+ },
+ {
+  "id": "lib.rs:369:71:not_removed",
+  "file": "lib.rs",
+  "line": 369,
+  "col": 71,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();"
+ },
+ {
+  "id": "lib.rs:724:103:true_to_false",
+  "file": "lib.rs",
+  "line": 724,
+  "col": 103,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()"
+ },
+ {
+  "id": "lib.rs:793:29:or_to_and",
+  "file": "lib.rs",
+  "line": 793,
+  "col": 29,
+  "kind": "or_to_and",
+  "orig": "||",
+  "repl": "&&",
+  "text": "popup: st.modal || self.as_popup,"
+ },
+ {
+  "id": "lib.rs:806:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 806,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if target == \"$pop\" {"
+ },
+ {
+  "id": "lib.rs:816:26:eq_to_ne",
+  "file": "lib.rs",
+  "line": 816,
+  "col": 26,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if target == \"$pipeline\" {"
+ },
+ {
+  "id": "lib.rs:819:26:eq_to_ne",
+  "file": "lib.rs",
+  "line": 819,
+  "col": 26,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if target == \"$self\" {"
+ },
+ {
+  "id": "lib.rs:821:26:eq_to_ne",
+  "file": "lib.rs",
+  "line": 821,
+  "col": 26,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if target == \"error\" {"
+ },
+ {
+  "id": "lib.rs:833:24:eq_to_ne",
+  "file": "lib.rs",
+  "line": 833,
+  "col": 24,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "t.from == self.state && t.do_ == Some(\"auto\".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)"
+ },
+ {
+  "id": "lib.rs:833:38:and_to_or",
+  "file": "lib.rs",
+  "line": 833,
+  "col": 38,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "t.from == self.state && t.do_ == Some(\"auto\".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)"
+ },
+ {
+  "id": "lib.rs:833:47:eq_to_ne",
+  "file": "lib.rs",
+  "line": 833,
+  "col": 47,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "t.from == self.state && t.do_ == Some(\"auto\".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)"
+ },
+ {
+  "id": "lib.rs:833:70:and_to_or",
+  "file": "lib.rs",
+  "line": 833,
+  "col": 70,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "t.from == self.state && t.do_ == Some(\"auto\".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)"
+ },
+ {
+  "id": "lib.rs:900:23:eq_to_ne",
+  "file": "lib.rs",
+  "line": 900,
+  "col": 23,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if key == \"\\u{F053}\" {"
+ },
+ {
+  "id": "lib.rs:902:30:and_to_or",
+  "file": "lib.rs",
+  "line": 902,
+  "col": 30,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "} else if derivation && key == \"h\" {"
+ },
+ {
+  "id": "lib.rs:902:37:eq_to_ne",
+  "file": "lib.rs",
+  "line": 902,
+  "col": 37,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if derivation && key == \"h\" {"
+ },
+ {
+  "id": "lib.rs:906:30:and_to_or",
+  "file": "lib.rs",
+  "line": 906,
+  "col": 30,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "} else if derivation && key == \"/\" {"
+ },
+ {
+  "id": "lib.rs:906:37:eq_to_ne",
+  "file": "lib.rs",
+  "line": 906,
+  "col": 37,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if derivation && key == \"/\" {"
+ },
+ {
+  "id": "lib.rs:910:30:and_to_or",
+  "file": "lib.rs",
+  "line": 910,
+  "col": 30,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "} else if derivation && key == \"\\u{F00D}\" {"
+ },
+ {
+  "id": "lib.rs:910:37:eq_to_ne",
+  "file": "lib.rs",
+  "line": 910,
+  "col": 37,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "} else if derivation && key == \"\\u{F00D}\" {"
+ },
+ {
+  "id": "lib.rs:913:20:false_to_true",
+  "file": "lib.rs",
+  "line": 913,
+  "col": 20,
+  "kind": "false_to_true",
+  "orig": "false",
+  "repl": "true",
+  "text": "return false;"
+ },
+ {
+  "id": "lib.rs:969:59:true_to_false",
+  "file": "lib.rs",
+  "line": 969,
+  "col": 59,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "flags.insert(\"host request\".into(), Val::Bool(true));"
+ },
+ {
+  "id": "lib.rs:980:23:ne_to_eq",
+  "file": "lib.rs",
+  "line": 980,
+  "col": 23,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if t.from != self.state || t.do_ != Some(action.kind().into()) {"
+ },
+ {
+  "id": "lib.rs:980:37:or_to_and",
+  "file": "lib.rs",
+  "line": 980,
+  "col": 37,
+  "kind": "or_to_and",
+  "orig": "||",
+  "repl": "&&",
+  "text": "if t.from != self.state || t.do_ != Some(action.kind().into()) {"
+ },
+ {
+  "id": "lib.rs:980:46:ne_to_eq",
+  "file": "lib.rs",
+  "line": 980,
+  "col": 46,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if t.from != self.state || t.do_ != Some(action.kind().into()) {"
+ },
+ {
+  "id": "lib.rs:987:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 987,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if arg == \"title\" {"
+ },
+ {
+  "id": "lib.rs:993:73:ne_to_eq",
+  "file": "lib.rs",
+  "line": 993,
+  "col": 73,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "} else if normalize_label(&alias(&arg, &self.spec)) != want {"
+ },
+ {
+  "id": "lib.rs:1000:46:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1000,
+  "col": 46,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "Some(\"correct\") => if *p != self.str_var(\"pin\") { continue; },"
+ },
+ {
+  "id": "lib.rs:1001:44:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1001,
+  "col": 44,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "Some(\"wrong\") => if *p == self.str_var(\"pin\") || self.str_var(\"pin\").is_empty() { continue; },"
+ },
+ {
+  "id": "lib.rs:1001:67:or_to_and",
+  "file": "lib.rs",
+  "line": 1001,
+  "col": 67,
+  "kind": "or_to_and",
+  "orig": "||",
+  "repl": "&&",
+  "text": "Some(\"wrong\") => if *p == self.str_var(\"pin\") || self.str_var(\"pin\").is_empty() { continue; },"
+ },
+ {
+  "id": "lib.rs:1005:55:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1005,
+  "col": 55,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "Action::Key(k) => if t.arg.as_deref() != Some(k.as_str()) { continue; },"
+ },
+ {
+  "id": "lib.rs:1027:111:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1027,
+  "col": 111,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "self.buttons_of(&self.spec.states[&self.state]).into_iter().find(|b| normalize_label(&plain(&b.text)) == label)"
+ },
+ {
+  "id": "lib.rs:1034:16:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1034,
+  "col": 16,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if arg == \"{{keystore.load_button}}\" {"
+ },
+ {
+  "id": "lib.rs:1035:25:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1035,
+  "col": 25,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "return want == normalize_label(&self.str_var(\"keystore.load_button\"));"
+ },
+ {
+  "id": "lib.rs:1037:16:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1037,
+  "col": 16,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if arg == \"{{keystore.storage_button}}\" {"
+ },
+ {
+  "id": "lib.rs:1038:25:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1038,
+  "col": 25,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "return want == normalize_label(&self.str_var(\"keystore.storage_button\"));"
+ },
+ {
+  "id": "lib.rs:1041:25:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1041,
+  "col": 25,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "return want == normalize_label(&template(arg, &self.vars, &self.spec));"
+ },
+ {
+  "id": "lib.rs:1043:16:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1043,
+  "col": 16,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if arg == \"{{network item}}\" {"
+ },
+ {
+  "id": "lib.rs:1045:72:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1045,
+  "col": 72,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if let Some((net, _)) = names.iter().find(|(_, name)| want == normalize_label(name)) {"
+ },
+ {
+  "id": "lib.rs:1048:24:true_to_false",
+  "file": "lib.rs",
+  "line": 1048,
+  "col": 24,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "return true;"
+ },
+ {
+  "id": "lib.rs:1055:9:true_to_false",
+  "file": "lib.rs",
+  "line": 1055,
+  "col": 9,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "true"
+ },
+ {
+  "id": "lib.rs:1085:18:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1085,
+  "col": 18,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if k == \"Back\" && self.template_of(&self.state) == Some(\"derivation_input\") {"
+ },
+ {
+  "id": "lib.rs:1111:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1111,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.to.as_deref() == Some(\"wallet.address\") || (prev_state == \"wallet.address\" && t.to.as_deref() == Some(\"$self\")) {"
+ },
+ {
+  "id": "lib.rs:1111:54:or_to_and",
+  "file": "lib.rs",
+  "line": 1111,
+  "col": 54,
+  "kind": "or_to_and",
+  "orig": "||",
+  "repl": "&&",
+  "text": "if t.to.as_deref() == Some(\"wallet.address\") || (prev_state == \"wallet.address\" && t.to.as_deref() == Some(\"$self\")) {"
+ },
+ {
+  "id": "lib.rs:1111:69:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1111,
+  "col": 69,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.to.as_deref() == Some(\"wallet.address\") || (prev_state == \"wallet.address\" && t.to.as_deref() == Some(\"$self\")) {"
+ },
+ {
+  "id": "lib.rs:1116:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1116,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.to.as_deref() == Some(\"xpub.show\") {"
+ },
+ {
+  "id": "lib.rs:1123:37:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1123,
+  "col": 37,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "self.stack.push(if push == \"$from\" { prev_state.clone() } else { push.clone() });"
+ },
+ {
+  "id": "lib.rs:1125:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1125,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if target == \"boot\" {"
+ },
+ {
+  "id": "lib.rs:1132:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1132,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if target == \"$next\" {"
+ },
+ {
+  "id": "lib.rs:1205:23:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1205,
+  "col": 23,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if prev_state == \"pin.setup.confirm\" && self.state != \"alert.pin_mismatch\" {"
+ },
+ {
+  "id": "lib.rs:1205:60:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1205,
+  "col": 60,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if prev_state == \"pin.setup.confirm\" && self.state != \"alert.pin_mismatch\" {"
+ },
+ {
+  "id": "lib.rs:1281:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1281,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.to.as_deref() == Some(\"mnemonic.new\") {"
+ },
+ {
+  "id": "lib.rs:1287:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1287,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.from == \"prompt.mnemonic_warning\" && t.push.as_deref() == Some(\"mnemonic.export\") {"
+ },
+ {
+  "id": "lib.rs:1287:69:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1287,
+  "col": 69,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.from == \"prompt.mnemonic_warning\" && t.push.as_deref() == Some(\"mnemonic.export\") {"
+ },
+ {
+  "id": "lib.rs:1302:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1302,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.from == \"prompt.backup\" && t.arg.as_deref() == Some(\"Confirm\") {"
+ },
+ {
+  "id": "lib.rs:1322:54:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1322,
+  "col": 54,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if t.from == \"menu.main\" && t.arg.as_deref() == Some(\"Lock device\") {"
+ },
+ {
+  "id": "lib.rs:1352:61:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1352,
+  "col": 61,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if t.from == \"pin.setup.confirm\" && t.to.as_deref() != Some(\"alert.pin_mismatch\") {"
+ },
+ {
+  "id": "lib.rs:1353:32:false_to_true",
+  "file": "lib.rs",
+  "line": 1353,
+  "col": 32,
+  "kind": "false_to_true",
+  "orig": "false",
+  "repl": "true",
+  "text": "self.host_closed = false;"
+ },
+ {
+  "id": "lib.rs:1399:34:and_to_or",
+  "file": "lib.rs",
+  "line": 1399,
+  "col": 34,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "if !self.in_host_request && self.state != \"mnemonic.new\" {"
+ },
+ {
+  "id": "lib.rs:1399:48:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1399,
+  "col": 48,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if !self.in_host_request && self.state != \"mnemonic.new\" {"
+ },
+ {
+  "id": "lib.rs:1439:18:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1439,
+  "col": 18,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if state != \"tx.confirm\" || !matches!(action, Action::Click(label) if label == \"Confirm\") {"
+ },
+ {
+  "id": "lib.rs:1439:37:not_removed",
+  "file": "lib.rs",
+  "line": 1439,
+  "col": 37,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "if state != \"tx.confirm\" || !matches!(action, Action::Click(label) if label == \"Confirm\") {"
+ },
+ {
+  "id": "lib.rs:1439:85:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1439,
+  "col": 85,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if state != \"tx.confirm\" || !matches!(action, Action::Click(label) if label == \"Confirm\") {"
+ },
+ {
+  "id": "lib.rs:1444:69:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1444,
+  "col": 69,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "(Some(Var::List(page)), Some(Var::List(page2))) => page == &reviewed.page && page2 == &reviewed.page2,"
+ },
+ {
+  "id": "lib.rs:1444:96:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1444,
+  "col": 96,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "(Some(Var::List(page)), Some(Var::List(page2))) => page == &reviewed.page && page2 == &reviewed.page2,"
+ },
+ {
+  "id": "lib.rs:1452:87:gt_to_le",
+  "file": "lib.rs",
+  "line": 1452,
+  "col": 87,
+  "kind": "gt_to_le",
+  "orig": ">",
+  "repl": "<=",
+  "text": "if !page_of(&self.spec, self, &self.snapshot()).is_some_and(|page| page.shown > 0) {"
+ },
+ {
+  "id": "lib.rs:1550:18:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1550,
+  "col": 18,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if state == \"mnemonic.export\" {"
+ },
+ {
+  "id": "lib.rs:1567:43:and_to_or",
+  "file": "lib.rs",
+  "line": 1567,
+  "col": 43,
+  "kind": "and_to_or",
+  "orig": "&&",
+  "repl": "||",
+  "text": "if !(held.is_empty() || (!as_sent && held.split_whitespace().count() < 12)) {"
+ },
+ {
+  "id": "lib.rs:1567:78:lt_to_ge",
+  "file": "lib.rs",
+  "line": 1567,
+  "col": 78,
+  "kind": "lt_to_ge",
+  "orig": "<",
+  "repl": ">=",
+  "text": "if !(held.is_empty() || (!as_sent && held.split_whitespace().count() < 12)) {"
+ },
+ {
+  "id": "lib.rs:1601:45:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1601,
+  "col": 45,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if !(self.review_open && self.state == \"alert.tx_signed\" && self.host_result.is_none()) {"
+ },
+ {
+  "id": "lib.rs:1602:20:true_to_false",
+  "file": "lib.rs",
+  "line": 1602,
+  "col": 20,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "return true;"
+ },
+ {
+  "id": "lib.rs:1686:28:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1686,
+  "col": 28,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if key == \"wallet.name\" && from == \"rename_text\" {"
+ },
+ {
+  "id": "lib.rs:1686:53:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1686,
+  "col": 53,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if key == \"wallet.name\" && from == \"rename_text\" {"
+ },
+ {
+  "id": "lib.rs:1691:39:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1691,
+  "col": 39,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if *w == old { *w = new.clone(); }"
+ },
+ {
+  "id": "lib.rs:1753:20:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1753,
+  "col": 20,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if s.state == first_state && s.popup {"
+ },
+ {
+  "id": "lib.rs:1773:19:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1773,
+  "col": 19,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if prefix == \"bip39:\" {"
+ },
+ {
+  "id": "lib.rs:1776:19:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1776,
+  "col": 19,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if prefix != \"backup\" && prefix != \"set_mnemonic\" && self.spec.commands.contains_key(&prefix) {"
+ },
+ {
+  "id": "lib.rs:1776:41:ne_to_eq",
+  "file": "lib.rs",
+  "line": 1776,
+  "col": 41,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "if prefix != \"backup\" && prefix != \"set_mnemonic\" && self.spec.commands.contains_key(&prefix) {"
+ },
+ {
+  "id": "lib.rs:1803:68:not_removed",
+  "file": "lib.rs",
+  "line": 1803,
+  "col": 68,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": ".find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with(\"prompt.wallet_nokey\")).cloned()"
+ },
+ {
+  "id": "lib.rs:1834:32:true_to_false",
+  "file": "lib.rs",
+  "line": 1834,
+  "col": 32,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "self.in_host_request = true;"
+ },
+ {
+  "id": "lib.rs:1835:25:true_to_false",
+  "file": "lib.rs",
+  "line": 1835,
+  "col": 25,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "self.as_popup = true;"
+ },
+ {
+  "id": "lib.rs:1858:30:eq_to_ne",
+  "file": "lib.rs",
+  "line": 1858,
+  "col": 30,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "let said = if cmd_id == \"backup\" { \"bip39:\" } else { cmd_id.as_str() };"
+ },
+ {
+  "id": "lib.rs:2013:25:eq_to_ne",
+  "file": "lib.rs",
+  "line": 2013,
+  "col": 25,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "_ if cmd_id == \"sign\" => {"
+ },
+ {
+  "id": "lib.rs:2034:44:true_to_false",
+  "file": "lib.rs",
+  "line": 2034,
+  "col": 44,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "self.review_open = true;"
+ },
+ {
+  "id": "lib.rs:2036:48:true_to_false",
+  "file": "lib.rs",
+  "line": 2036,
+  "col": 48,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "self.in_host_request = true;"
+ },
+ {
+  "id": "lib.rs:2037:41:true_to_false",
+  "file": "lib.rs",
+  "line": 2037,
+  "col": 41,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "self.as_popup = true;"
+ },
+ {
+  "id": "lib.rs:2043:25:eq_to_ne",
+  "file": "lib.rs",
+  "line": 2043,
+  "col": 25,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "_ if cmd_id == \"getrandom\" && self.refuses_random_count() => None,"
+ },
+ {
+  "id": "lib.rs:2068:42:lt_to_ge",
+  "file": "lib.rs",
+  "line": 2068,
+  "col": 42,
+  "kind": "lt_to_ge",
+  "orig": "<",
+  "repl": ">=",
+  "text": "self.host_result = Some(if count < 0 {"
+ },
+ {
+  "id": "lib.rs:2075:9:true_to_false",
+  "file": "lib.rs",
+  "line": 2075,
+  "col": 9,
+  "kind": "true_to_false",
+  "orig": "true",
+  "repl": "false",
+  "text": "true"
+ },
+ {
+  "id": "lib.rs:2087:82:eq_to_ne",
+  "file": "lib.rs",
+  "line": 2087,
+  "col": 82,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if !self.in_host_request || self.host_result.is_some() || self.state == \"alert.tx_signed\" || !screens.iter().any(|g| *g == self.state) {"
+ },
+ {
+  "id": "lib.rs:2087:106:not_removed",
+  "file": "lib.rs",
+  "line": 2087,
+  "col": 106,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "if !self.in_host_request || self.host_result.is_some() || self.state == \"alert.tx_signed\" || !screens.iter().any(|g| *g == self.state) {"
+ },
+ {
+  "id": "lib.rs:2087:133:eq_to_ne",
+  "file": "lib.rs",
+  "line": 2087,
+  "col": 133,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if !self.in_host_request || self.host_result.is_some() || self.state == \"alert.tx_signed\" || !screens.iter().any(|g| *g == self.state) {"
+ },
+ {
+  "id": "lib.rs:2093:76:eq_to_ne",
+  "file": "lib.rs",
+  "line": 2093,
+  "col": 76,
+  "kind": "eq_to_ne",
+  "orig": "==",
+  "repl": "!=",
+  "text": "if first_state == \"prompt.setlabel\" && self.host_result.as_deref() == Some(\"error: User cancelled\") {"
+ },
+ {
+  "id": "lib.rs:2444:52:not_removed",
+  "file": "lib.rs",
+  "line": 2444,
+  "col": 52,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();"
+ },
+ {
+  "id": "lib.rs:2484:29:lt_to_ge",
+  "file": "lib.rs",
+  "line": 2484,
+  "col": 29,
+  "kind": "lt_to_ge",
+  "orig": "<",
+  "repl": ">=",
+  "text": "c if (c as u32) < 0x20 || (c as u32) > 0x7e => {"
+ },
+ {
+  "id": "lib.rs:2484:50:gt_to_le",
+  "file": "lib.rs",
+  "line": 2484,
+  "col": 50,
+  "kind": "gt_to_le",
+  "orig": ">",
+  "repl": "<=",
+  "text": "c if (c as u32) < 0x20 || (c as u32) > 0x7e => {"
+ },
+ {
+  "id": "lib.rs:2717:84:ne_to_eq",
+  "file": "lib.rs",
+  "line": 2717,
+  "col": 84,
+  "kind": "ne_to_eq",
+  "orig": "!=",
+  "repl": "==",
+  "text": "for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w[\"repeat\"].as_str() != Some(\"controls\")) {"
+ },
+ {
+  "id": "crypto.rs:519:12:not_removed",
+  "file": "crypto.rs",
+  "line": 519,
+  "col": 12,
+  "kind": "not_removed",
+  "orig": "!",
+  "repl": "",
+  "text": "Ok(!descriptor.contains(\"/84h/1h/0h]\"))"
+ },
+ {
+  "id": "crypto.rs:574:9:false_to_true",
+  "file": "crypto.rs",
+  "line": 574,
+  "col": 9,
+  "kind": "false_to_true",
+  "orig": "false",
+  "repl": "true",
+  "text": "false"
+ }
+]

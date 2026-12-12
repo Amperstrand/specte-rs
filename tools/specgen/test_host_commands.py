@@ -182,6 +182,36 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.act(request)
                 self.assertFalse((self.model.host_result or "").startswith("error:"))
 
+    def test_a_message_request_the_app_refuses_is_refused_before_any_screen(self):
+        refused = (
+            ("signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter", "error: Not my fingerprint"),
+            ("signmessage 00000000/84h/1h/0h/0/0 hello specter", "error: Not my fingerprint"),
+            ("signmessage m/84h/1h/0h/0/0 hello specter", "error: Invalid message encoding!"),
+            ("signmessage 73c5da0a/84h/1h/0h/0/0 hello specter", "error: Invalid message encoding!"),
+        )
+        for request, line in refused:
+            for stop in (False, True):
+                with self.subTest(request=request, stop=stop):
+                    self.model = SpecModel(self.spec, start="menu.main")
+                    out = self.model.act({"do": "host", "request": request, "stop_at_prompt": stop})
+                    self.assertIsNone(out["screen"])
+                    self.assertEqual(self.model.host_result, line)
+                    self.assertEqual(self.model.state, "menu.main")
+                    self.assertFalse(self.model.stack)
+        errors = self.spec["commands"]["signmessage"]["errors"]
+        self.assertEqual(errors["fingerprint"], "error: Not my fingerprint")
+        self.assertEqual(errors["encoding"], "error: Invalid message encoding!")
+        accepted = (
+            "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+            "signmessage m/84h/1h/0h/0/0 base64:aGVsbG8=",
+            "signmessage 73c5da0a/84h/1h/0h/0/0 ascii:hello specter",
+        )
+        for request in accepted:
+            with self.subTest(request):
+                out = self.act(request)
+                self.assertEqual(out["screen"], "Prompt")
+                self.assertFalse((self.model.host_result or "").startswith("error:"))
+
     def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
         request = "x" * 150
         self.act(request)

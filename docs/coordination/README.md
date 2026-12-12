@@ -1,7 +1,9 @@
 # Coordination of the lanes (runbook)
 
 The owner appointed a Hermes session as coordinator on 2026-12-07. This file is the runbook
-of that role, so that any later session, and every lane, knows who decides what.
+of that role, so that any later session, and every lane, knows who decides what. Since
+2026-12-11 (10:39Z) the coordinator is the OpenCode session of Herdr pane `w16:p4N`, on the
+owner's word (`docs/windows/2026-12-11-ownership.md`).
 
 ## What the coordinator is
 
@@ -47,15 +49,47 @@ For a pull request whose head is `H`:
    gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
 3. `tools/gate.sh all` there, with a build directory of its own
-   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-coordinator`): the shared
+   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` for the gate worktree and
+   `/root/.cargo-target-specte-owner` for the checkout of the coordinator since 2026-12-11;
+   `/root/.cargo-target-specte-coordinator` in the window of 2026-12-10): the shared
    `/root/.cargo-target` lets one checkout's stale artifact fail another's gate
    (`docs/handoff/hermes.md`, decision 8).
 4. Read the gate's own result line, not the exit code of the command around it.
 5. Post the evidence as a comment on the pull request.
-6. `gh pr merge N --squash --delete-branch --match-head-commit H`.
+6. Claim the integration point (#50) and squash-merge through `tools/land.sh` (wait at least
+   60 s after the claim before merging):
+   `tools/land.sh claim <claim-body-file>`
+   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file>`
 7. Read back `state`, `mergedAt`, `mergeCommit`; then compare the tree of `origin/main`
    with the tree that was gated. When they differ, `main` moved under the merge: run the
-   gate on `main` before the next merge and say so in the ledger.
+   gate on `main` before the next merge and say so in the ledger. Post the release on #50
+   and the integration evidence table on the pull request.
+
+## The generated chain
+
+Generated files depend on each other in one canonical order (#214):
+
+    spec -> robot -> gate run -> port map -> legacy map -> obligations
+
+1. `tools/compile_spec.py` -> `rust/model/spec.json`
+2. `tools/gen_robot.py` -> `tests/robot/`
+3. `tools/gate.sh all` (run by the coordinator in the gate worktree) -> `build/robot-{spec,rust,legacy}/output.xml`
+4. `tools/gen_port_map.py` -> `port/map.json` (proven only from the gate outputs above)
+5. `tools/legacy_map.py --write` -> `spec/legacy-map.json` (reads `port/map.json`)
+6. `tools/obligations.py [--journal] --write [--accept-additions]` -> `port/obligations.json` and `docs/coordination/OBLIGATIONS.md` (reads `port/map.json`, `spec/legacy-map.json`, and the stand-in journal)
+
+`tools/regen.py` encodes that order in one place and ends with all six checks (`compile_spec`, `gen_robot`, `port_map` plus `gen_port_map` when gate evidence exists, `legacy_map`, `obligations`, `host_session_matrix`):
+
+    .venv/bin/python tools/regen.py --check
+    .venv/bin/python tools/regen.py --write
+    .venv/bin/python tools/regen.py --write --require-port-map
+    .venv/bin/python tools/regen.py --write --journal --accept-additions
+    .venv/bin/python tools/regen.py --dry-run --write
+
+- `--check` (default): runs all checks without modifying files; on failure, prints the failed step(s) and the canonical order once.
+- `--write`: runs the generators in order, then runs all checks. When `build/robot-{spec,rust,legacy}/output.xml` is absent (for example in a worker worktree before gating), `tools/gen_port_map.py` is skipped with a warning and the rest of the chain runs. If stories or states changed, run `tools/gate.sh all` in the gate worktree and re-run `tools/regen.py --write --require-port-map` (which refuses with exit code 2 if gate evidence is absent) to update `port/map.json`, `spec/legacy-map.json`, and the obligations ledger together. Pass `--skip-port-map` to leave `port/map.json` untouched even when `build/` holds prior gate outputs.
+- `--journal`: forwards `--journal` to `tools/obligations.py`, which runs `cargo test -p specte-model --test stories` using `CARGO_TARGET_DIR` if set (otherwise `build/cargo-target`); wrap with `heavy` on a shared build host when other cargo builds are running.
+- `--accept-additions`: forwards `--accept-additions` to `tools/obligations.py --write`. `tools/regen.py` never passes it implicitly; if the tree owes new obligations, `tools/regen.py` stops and propagates the refusal.
 
 ## The manifest of a run
 
@@ -158,6 +192,45 @@ some hours, or at the owner's word; never while the lane is running.
 4. Commit `STATUS.md` by explicit path when it changed; push.
 5. Open, never close, near the end of a window: finish what is in flight first.
 
+## Starting one lane by hand
+
+For a unit that `tools/supervisor.py` does not take (it takes its own work list), the
+coordinator starts one lane, for one unit, as on 2026-12-11:
+
+1. A worktree of the unit's own, with its Python: `git -C /root/rewrite/specte-rs worktree
+   add -b <branch> /root/src/worktrees/specte-rs-<lane> origin/main`; in it, `uv venv .venv
+   --python /usr/bin/python3 -q && uv pip install --python .venv/bin/python -q -r
+   requirements.txt`.
+2. A tab that does not take the focus: `herdr tab create --workspace w16 --cwd <worktree>
+   --label specte-rs-<lane> --no-focus`. The brief of the lane is a file in the scratch of
+   the coordinator: what to read first, where it works, the rules (those of `AGENTS.md`, no
+   hardware, no `tools/gate.sh`, the files it does not change), the unit, and what stays
+   with the coordinator (the gate, the claim, the merge, the release).
+3. One run in that pane: `opencode-bounded run --title "specte-rs <lane>: <unit>" "$(cat
+   <brief>)"`, in a shell where `CARGO_TARGET_DIR` is the lane's own. No retry on a refusal
+   of the provider: the lane reports it and exits.
+4. The lane claims on the issue of the unit, opens a draft pull request at its first stop,
+   keeps its body as its handover, and says on #50, once, that it is ready. Then the merge
+   procedure above.
+
+First use: the lane `specte-rs-kills-standins` (`w16:p4P`), Unit 3 of the mission of
+2026-12-10 (#179), at 12:13Z on 2026-12-11.
+
+## The end of a lane
+
+After each merge the coordinator tells the lane, on #50, that its unit is merged, and
+whether anything more is wanted of it. The lane does not have to guess, and the owner does
+not have to ask.
+
+- **More is wanted:** the next unit, in a comment that a fresh session could start from.
+- **Nothing more is wanted:** the lane removes its own scratch whose content is not on
+  GitHub, keeps what is, and stops with the six headings. Its worktree is removed by the
+  coordinator when a handover calls it ready and its content is on `main`. The pane goes to
+  whoever opened it: the owner's, or the coordinator's when the coordinator started the lane.
+
+Why this section: on 2026-12-11 the research lane `w16:p35` did not know it could stop
+until the coordinator said so, and the owner had to ask twice.
+
 ## What the coordinator does not decide
 
 The device UI stack, the story catalogue, bench time, licences, anything external. It
@@ -175,11 +248,23 @@ or another session moved since), it sends one prompt that names what to check an
 nothing about the repository. It never prompts a coordinator that is working, it sends at
 most three prompts twenty minutes apart, and it ends when the coordinator works again.
 
-    python3 tools/coordinator_watch.py status --pane w16:p41
-    python3 tools/coordinator_watch.py watch --pane w16:p41 --until 2026-12-10T18:55:00Z --log build/coord/coordinator-watch.jsonl
+    python3 tools/coordinator_watch.py status --pane w16:p4N
+    python3 tools/coordinator_watch.py watch --pane w16:p4N --until 2026-12-10T18:55:00Z --log build/coord/coordinator-watch.jsonl
 
 - The watch runs beside the window, started by the coordinator or by a lane, and is armed
   again at each wake for as long as the window runs. `herdr agent list` names the pane.
 - A lane that can still run a command when it stops on the usage limit starts the watch
   before it ends; one that cannot leaves it to the watch that already runs.
 - What comes of the prompt is the coordinator's protocol, never the tool's.
+
+## Handoff directories on this host
+
+`docs/handoff/hermes.md` is closed (2026-12-11, on the owner's word, #228) and kept as
+historical record only; active coordination state lives in `docs/windows/` and this runbook.
+The specte-rs handoff directories under `/root/handoffs/` on this host are:
+
+| Directory | Role |
+|---|---|
+| `/root/handoffs/specte-rs-next-20261210` | Mission of 2026-12-10 (`MISSION.md`, `STATE.md`, `NOW.md`): Units 1–5 and hard rules |
+| `/root/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
+| `/root/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |

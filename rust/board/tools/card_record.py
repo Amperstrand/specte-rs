@@ -21,6 +21,7 @@ Needs pyscard on the host (the bench host), as `vcard.py` does.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -67,13 +68,29 @@ def run(connection, script=SCRIPT) -> dict:
     return got
 
 
+def legacy_hexid(public: bytes) -> str:
+    """The fingerprint the legacy shows for a card: the first four bytes, in hex, of
+    `tagged_hash("smartcard/pubkey", <key of the card>)` (src/keystore/memorycard.py:356-358),
+    where the tag is hashed twice before the key (src/helpers.py:33-36). The key is the 64 bytes
+    the legacy keeps of the 65 the card answers (`secp256k1.ec_pubkey_parse`,
+    src/keystore/javacard/applets/securechannel.py:57): x then y, each backwards.
+    `public` is what the card answered to `GET_PUBKEY`. The model does not hash, so the
+    transcript carries what the legacy computes."""
+    hashtag = hashlib.sha256(b"smartcard/pubkey").digest()
+    held = public[1:33][::-1] + public[33:65][::-1]
+    return hashlib.sha256(hashtag + hashtag + held).digest()[:4].hex()
+
+
 def transcript(got: dict, reader: str, place: str, identity: str) -> dict:
     """The file: the card, the way to it, the exchanges."""
-    return {
-        "card": {"atr": got["atr"], "reader": reader, "place": place, "lease": identity,
-                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
-        "exchanges": got["exchanges"],
-    }
+    card = {"atr": got["atr"], "reader": reader, "place": place, "lease": identity,
+            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    # a card that answered its key (65 bytes from 04, status 9000) has a fingerprint to show
+    for asked in got["exchanges"]:
+        public = bytes.fromhex(asked["response"])
+        if asked["request"] == SCRIPT[1][1].hex().upper() and asked["sw"] == "9000" and len(public) == 65 and public[0] == 4:
+            card["hexid"] = legacy_hexid(public)
+    return {"card": card, "exchanges": got["exchanges"]}
 
 
 def main(argv=None) -> int:

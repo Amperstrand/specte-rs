@@ -7,6 +7,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use bitcoin::hex::{Case, DisplayHex};
+use bitcoin::secp256k1::{Secp256k1, Signing};
 
 use crate::{error::Error, key::HdKey, network::Network, path, slip132};
 
@@ -100,9 +101,28 @@ pub fn export(
     network: Network,
     legacy_fingerprint: [u8; 4],
 ) -> Result<XpubExport, Error> {
+    export_with(
+        &Secp256k1::signing_only(),
+        root,
+        derivation,
+        network,
+        legacy_fingerprint,
+    )
+}
+
+/// The same, with a context of the caller.
+pub fn export_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    derivation: &str,
+    network: Network,
+    legacy_fingerprint: [u8; 4],
+) -> Result<XpubExport, Error> {
     let derivation = derivation.trim_end_matches('/');
     let indexes = path::parse(derivation)?;
-    let xpub = root.derive(&indexes)?.to_public()?;
+    let xpub = root
+        .derive_private_with(&indexes, secp)?
+        .to_public_with(secp)?;
     let account_version = slip132::detect_version(&indexes, "xpub", Some(network))?;
     let plain = network.version("xpub").ok_or(Error::ValueError)?;
     let canonical = xpub.to_base58(Some(plain))?;
@@ -131,12 +151,31 @@ pub fn account_file(
     account: u32,
     legacy_fingerprint: [u8; 4],
 ) -> Result<Vec<String>, Error> {
+    account_file_with(
+        &Secp256k1::signing_only(),
+        root,
+        network,
+        account,
+        legacy_fingerprint,
+    )
+}
+
+/// The same, with a context of the caller.
+pub fn account_file_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<Vec<String>, Error> {
     let plain = network.version("xpub").ok_or(Error::ValueError)?;
     ACCOUNT_TYPES
         .iter()
         .map(|account_type| {
             let derivation = account_path(account_type, network, account);
-            let xpub = root.derive(&path::parse(&derivation)?)?.to_public()?;
+            let xpub = root
+                .derive_private_with(&path::parse(&derivation)?, secp)?
+                .to_public_with(secp)?;
             let shown = derivation.replace("m/", "").replace('\'', "h");
             let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
             Ok(format!(
@@ -145,4 +184,165 @@ pub fn account_file(
             ))
         })
         .collect()
+}
+
+/// The account file in the format of Specter-DIY, as the BIP-85 app of the legacy writes
+/// it (`_dump_account`, src/apps/xpubs/xpubs.py:221-228): what [`account_file`] lists, one
+/// line after the other, each ended by a line feed: the last one too, because
+/// `f.write(...)` writes one after every key.
+pub fn account_file_text(
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    account_file_text_with(
+        &Secp256k1::signing_only(),
+        root,
+        network,
+        account,
+        legacy_fingerprint,
+    )
+}
+
+/// The same, with a context of the caller.
+pub fn account_file_text_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    let mut text = String::new();
+    for line in account_file_with(secp, root, network, account, legacy_fingerprint)? {
+        text.push_str(&line);
+        text.push('\n');
+    }
+    Ok(text)
+}
+
+/// A string as `json.dump` writes it on CPython: in double quotes, the quote and the
+/// backslash escaped, and every other character below the space as Python writes it
+/// (`json.dumps` with `ensure_ascii`), which is all the file needs: its other text is
+/// base58, hex and the names of the account types.
+fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 || c as u32 > 0x7e => {
+                out.push_str(&format!("\\u{:04x}", c as u32))
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The account file in the generic JSON format of Cold Card, as the same app writes it
+/// (`_dump_account`, src/apps/xpubs/xpubs.py:229-255): one object, in the order the
+/// legacy fills it, with the separators `json.dump` uses (`, ` and `: `), and no newline
+/// at the end.
+pub fn coldcard_file(
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    coldcard_file_with(
+        &Secp256k1::signing_only(),
+        root,
+        network,
+        account,
+        legacy_fingerprint,
+    )
+}
+
+/// The same, with a context of the caller.
+pub fn coldcard_file_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    let plain = network.version("xpub").ok_or(Error::ValueError)?;
+    let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
+    let base58 = |key: &HdKey, version: [u8; 4]| key.to_base58(Some(version));
+    let master = root.to_public_with(secp)?;
+    let mut text = format!(
+        "{{\"xpub\": {}, \"xfp\": \"{}\", \"account\": {}, \"chain\": \"{}\"",
+        json_string(&base58(&master, plain)?),
+        fingerprint,
+        account,
+        if network.is_main() { "BTC" } else { "XTN" },
+    );
+    for account_type in &ACCOUNT_TYPES {
+        let derivation = account_path(account_type, network, account);
+        let indexes = path::parse(&derivation)?;
+        let xpub = root
+            .derive_private_with(&indexes, secp)?
+            .to_public_with(secp)?;
+        let slip132 = slip132::detect_version(&indexes, "xpub", Some(network))?;
+        text.push_str(&format!(
+            ", \"{}\": {{\"name\": {}, \"deriv\": {}, \"xpub\": {}, \"_pub\": {}}}",
+            account_type.name,
+            json_string(account_type.script_type),
+            json_string(&derivation),
+            json_string(&base58(&xpub, plain)?),
+            json_string(&base58(&xpub, slip132)?),
+        ));
+    }
+    text.push('}');
+    Ok(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One context of the caller serves every export: each form with a context gives what
+    /// the form without one gives (which makes a context of its own per call), on the two
+    /// networks of the device.
+    #[test]
+    fn one_context_gives_what_a_context_per_call_gives() {
+        let secp = Secp256k1::new();
+        let root = HdKey::from_seed(&[0x5a; 64]).expect("root");
+        let fingerprint = root.my_fingerprint_with(&secp).expect("fingerprint");
+        for network in [Network::Main, Network::Test] {
+            for derivation in [
+                "m/84h/0h/0h",
+                "m/49h/1h/0h",
+                "m/48h/0h/0h/1h",
+                "m/48h/0h/0h/2h",
+                "m",
+            ] {
+                assert_eq!(
+                    export_with(&secp, &root, derivation, network, fingerprint),
+                    export(&root, derivation, network, fingerprint),
+                    "{derivation}"
+                );
+            }
+            assert_eq!(
+                account_file_with(&secp, &root, network, 0, fingerprint),
+                account_file(&root, network, 0, fingerprint),
+                "the account file"
+            );
+            assert_eq!(
+                account_file_text_with(&secp, &root, network, 1, fingerprint),
+                account_file_text(&root, network, 1, fingerprint),
+                "the text of the account file"
+            );
+            assert_eq!(
+                coldcard_file_with(&secp, &root, network, 0, fingerprint),
+                coldcard_file(&root, network, 0, fingerprint),
+                "the file of Coldcard"
+            );
+        }
+    }
 }

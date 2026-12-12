@@ -3,8 +3,9 @@
 //! behind a spent script, and `bitcoin` 0.32 ships no PSBT finalizer at all; those
 //! things are the code written here. Every other step is a call into a crate:
 //! `bitcoin::Psbt` decodes and encodes, `Psbt::sighash_ecdsa` computes the digest,
-//! `secp256k1::sign_ecdsa` signs, `miniscript::Descriptor::get_satisfaction` builds the
-//! final scripts and `Psbt::extract_tx` extracts the transaction.
+//! `secp256k1::Secp256k1::sign_ecdsa_grind_r` signs with the nonce ground to a DER of 70
+//! bytes at most, as the legacy `embit` does, `miniscript::Descriptor::get_satisfaction`
+//! builds the final scripts and `Psbt::extract_tx` extracts the transaction.
 
 use alloc::format;
 use alloc::string::ToString;
@@ -14,7 +15,7 @@ use bitcoin::bip32::ChildNumber;
 use bitcoin::ecdsa::Signature;
 use bitcoin::hashes::Hash;
 use bitcoin::key::PublicKey;
-use bitcoin::psbt::{Input, Psbt, PsbtSighashType};
+use bitcoin::psbt::{Input, Output, Psbt, PsbtSighashType};
 use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing, Verification};
 use bitcoin::sighash::{EcdsaSighashType, SighashCache};
 use bitcoin::{Script, ScriptBuf, Transaction, WPubkeyHash, Witness};
@@ -77,6 +78,52 @@ pub fn decode(bytes: &[u8]) -> Result<Psbt, Error> {
 /// A PSBT as the bytes of BIP-174.
 pub fn encode(psbt: &Psbt) -> Vec<u8> {
     psbt.serialize()
+}
+
+/// Strips a signed PSBT to the maps the legacy answers a `sign` with (#182): the port's
+/// answer then leaves out what the legacy's leaves out.
+///
+/// The legacy signs through a compressed view and answers what `PSBTView.write_to` writes
+/// with `CompressMode.PARTIAL` after `sign_psbtview` (`manager.py:1010-1037`, embit
+/// `psbtview.py:897-943`):
+///
+/// - the global map as it came: the unsigned transaction, xpubs, unknown keys;
+/// - of every input, what checks and finishes the signatures: `witness_utxo`, the partial
+///   signatures, `sighash_type`, `redeem_script`, `witness_script` and the taproot
+///   signatures, and nothing else. No `non_witness_utxo`, whatever the script of the input
+///   is: the view reads one without keeping it (embit `psbt.py:315-317`), so a legacy P2PKH
+///   input is answered with its signature alone. No derivation, no preimage, no taproot
+///   spend data, no proprietary and no unknown key (`InputScope.clear_metadata`,
+///   `psbt.py:206-223`).
+/// - of every output, nothing (`OutputScope.clear_metadata`, `psbt.py:565-575`).
+///
+/// The final scripts and the signatures that were in the request stay, which the legacy's
+/// answers never hold: its view reads an input without them (`psbt.py:336-338`,
+/// `:381-383`, `:392-394`) and answers with the device's signatures alone. A PSBT of legacy
+/// inputs is not final on its own once stripped: the host adds the signatures to its own
+/// PSBT before it finalizes, as the legacy's client does (`hwidevice.py`, `sign_tx`).
+///
+/// Read on the legacy at `fa39eb7`: the answers of `proof.json` (2026-12-10) and, with its
+/// embit, the 515 PSBTs of `vectors/legacy/signing.json`, where no non-witness UTXO (450)
+/// and no derivation (2650) is answered and every witness UTXO, sighash type and script is.
+pub fn strip_for_response(psbt: &mut Psbt) {
+    for input in &mut psbt.inputs {
+        *input = Input {
+            witness_utxo: input.witness_utxo.take(),
+            partial_sigs: core::mem::take(&mut input.partial_sigs),
+            sighash_type: input.sighash_type.take(),
+            redeem_script: input.redeem_script.take(),
+            witness_script: input.witness_script.take(),
+            final_script_sig: input.final_script_sig.take(),
+            final_script_witness: input.final_script_witness.take(),
+            tap_key_sig: input.tap_key_sig.take(),
+            tap_script_sigs: core::mem::take(&mut input.tap_script_sigs),
+            ..Input::default()
+        };
+    }
+    for output in &mut psbt.outputs {
+        *output = Output::default();
+    }
 }
 
 /// A PSBT from the base64 text the host hands over.
@@ -289,6 +336,7 @@ pub struct Signer {
     secret: SecretKey,
     key: PublicKey,
     fingerprint: Option<[u8; 4]>,
+    grind: bool,
 }
 
 impl Drop for Signer {
@@ -311,6 +359,7 @@ impl Signer {
             secret: root.secret_key()?,
             key: root.public_key_with(secp)?,
             fingerprint: Some(root.my_fingerprint_with(secp)?),
+            grind: true,
         })
     }
 
@@ -330,7 +379,15 @@ impl Signer {
             secret: *secret,
             key: PublicKey::new(secret.public_key(secp)),
             fingerprint: None,
+            grind: true,
         })
+    }
+
+    /// Signs without the grind, with the nonce of RFC 6979 alone (`Secp256k1::sign_ecdsa`),
+    /// as `embit` does with `grind=False`.
+    pub fn without_grinding(mut self) -> Self {
+        self.grind = false;
+        self
     }
 
     /// Signs every input; `required` is the sighash type asked for (`None` lets every
@@ -385,7 +442,11 @@ impl Signer {
         let mut signed = Vec::new();
         for (secret, pubkey) in pairs.0.iter() {
             let signature = Signature {
-                signature: secp.sign_ecdsa(&message, secret),
+                signature: if self.grind {
+                    secp.sign_ecdsa_grind_r(&message, secret, 1)
+                } else {
+                    secp.sign_ecdsa(&message, secret)
+                },
                 sighash_type: sighash_type(number)?,
             };
             psbt.inputs[index].partial_sigs.insert(*pubkey, signature);
@@ -725,5 +786,312 @@ mod tests {
         };
         let mut psbt = one_p2pkh_input(&root.secret_key().expect("the key of the root"), None);
         assert_eq!(copy.sign(&mut psbt, None).expect("signed").len(), 1);
+    }
+
+    fn key_source(
+        fingerprint: [u8; 4],
+        path: &[u32],
+    ) -> (bitcoin::bip32::Fingerprint, bitcoin::bip32::DerivationPath) {
+        (
+            bitcoin::bip32::Fingerprint::from(fingerprint),
+            path.iter().map(|&step| ChildNumber::from(step)).collect(),
+        )
+    }
+
+    fn funded_psbt(spent: ScriptBuf, value: u64, with_witness_utxo: bool) -> Psbt {
+        let tx_in = |txid, vout| TxIn {
+            previous_output: OutPoint { txid, vout },
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::ENABLE_RBF_NO_LOCKTIME,
+            witness: Witness::default(),
+        };
+        let tx_out = |sat, script| TxOut {
+            value: Amount::from_sat(sat),
+            script_pubkey: script,
+        };
+        let funding = Transaction {
+            version: Version::TWO,
+            lock_time: LockTime::ZERO,
+            input: vec![tx_in(Txid::all_zeros(), 0)],
+            output: vec![tx_out(value, spent.clone())],
+        };
+        let spend = Transaction {
+            version: Version::TWO,
+            lock_time: LockTime::ZERO,
+            input: vec![tx_in(funding.compute_txid(), 0)],
+            output: vec![tx_out(value - 1_000, spent.clone())],
+        };
+        let mut psbt = Psbt::from_unsigned_tx(spend).expect("psbt");
+        psbt.inputs[0].non_witness_utxo = Some(funding);
+        if with_witness_utxo {
+            psbt.inputs[0].witness_utxo = Some(tx_out(value, spent));
+        }
+        psbt
+    }
+
+    /// The PSBT without its input and output maps: its global map.
+    fn the_global_map(psbt: &Psbt) -> Psbt {
+        let mut global = psbt.clone();
+        global.inputs.clear();
+        global.outputs.clear();
+        global
+    }
+
+    /// The transaction a PSBT finalizes to, in the wire format.
+    fn final_bytes(psbt: &Psbt) -> Vec<u8> {
+        transaction_bytes(&extract(&finalize(psbt).expect("final")).expect("tx"))
+    }
+
+    /// The form of the transaction of the proof: a Segwit input whose request holds a
+    /// non-witness UTXO, a witness UTXO, a derivation, a proprietary and an unknown key, in
+    /// a PSBT with an xpub, an unknown key of the global map and an output map. The answer
+    /// holds the witness UTXO, the signature and the sighash type, the global map that came
+    /// and no output map, and it finalizes to the transaction the request does.
+    #[test]
+    fn strip_for_response_segwit_keeps_the_witness_utxo_and_the_signature() {
+        let root = HdKey::from_seed(&[0x11; 64]).expect("root");
+        let signer = Signer::new(&root).expect("signer");
+        let fp = root.my_fingerprint().expect("fp");
+        let path = [84 + HARDENED, 1 + HARDENED, HARDENED, 0, 0];
+        let child = root.derive(&path).expect("child");
+        let pubkey = child.public_key().expect("pubkey");
+        let spent = network::p2wpkh(&pubkey);
+
+        let mut psbt = funded_psbt(spent.clone(), 100_000, true);
+        let xpub = bitcoin::bip32::Xpub::from_str(
+            &root
+                .to_public()
+                .expect("xpub")
+                .to_base58(None)
+                .expect("b58"),
+        )
+        .expect("decode xpub");
+        psbt.xpub.insert(xpub, key_source(fp, &[]));
+        psbt.unknown.insert(
+            bitcoin::psbt::raw::Key {
+                type_value: 0x07,
+                key: b"g".to_vec(),
+            },
+            b"global".to_vec(),
+        );
+        psbt.inputs[0].sighash_type = Some(PsbtSighashType::from(SIGHASH_ALL));
+        psbt.inputs[0]
+            .bip32_derivation
+            .insert(pubkey.inner, key_source(fp, &path));
+        psbt.inputs[0].proprietary.insert(
+            bitcoin::psbt::raw::ProprietaryKey {
+                prefix: b"test".to_vec(),
+                subtype: 1,
+                key: b"k".to_vec(),
+            },
+            b"v".to_vec(),
+        );
+        psbt.inputs[0].unknown.insert(
+            bitcoin::psbt::raw::Key {
+                type_value: 0xfe,
+                key: b"u".to_vec(),
+            },
+            b"val".to_vec(),
+        );
+        psbt.outputs[0]
+            .bip32_derivation
+            .insert(pubkey.inner, key_source(fp, &path));
+        psbt.outputs[0].redeem_script = Some(spent.clone());
+        psbt.outputs[0].witness_script = Some(spent.clone());
+        psbt.outputs[0].unknown.insert(
+            bitcoin::psbt::raw::Key {
+                type_value: 0xfe,
+                key: b"o".to_vec(),
+            },
+            b"out".to_vec(),
+        );
+
+        assert_eq!(signer.sign(&mut psbt, None).expect("signed").len(), 1);
+        let signed = psbt.clone();
+
+        strip_for_response(&mut psbt);
+
+        assert_eq!(the_global_map(&psbt), the_global_map(&signed));
+        assert_eq!(psbt.outputs[0], Output::default());
+        assert_eq!(
+            psbt.inputs[0],
+            Input {
+                witness_utxo: Some(TxOut {
+                    value: Amount::from_sat(100_000),
+                    script_pubkey: spent,
+                }),
+                partial_sigs: signed.inputs[0].partial_sigs.clone(),
+                sighash_type: Some(PsbtSighashType::from(SIGHASH_ALL)),
+                ..Input::default()
+            }
+        );
+        let roundtripped = decode(&encode(&psbt)).expect("decode");
+        assert_eq!(final_bytes(&roundtripped), final_bytes(&signed));
+    }
+
+    /// A legacy input is answered with its signature alone: the legacy's view keeps no
+    /// non-witness UTXO either. The answer is not final on its own; the host adds the
+    /// signature to its own PSBT, as the legacy's client does (`hwidevice.py`, `sign_tx`),
+    /// and that PSBT finalizes to the transaction the signed request does.
+    #[test]
+    fn strip_for_response_legacy_p2pkh_answers_the_signature_alone() {
+        let root = HdKey::from_seed(&[0x22; 64]).expect("root");
+        let signer = Signer::new(&root).expect("signer");
+        let fp = root.my_fingerprint().expect("fp");
+        let path = [44 + HARDENED, 1 + HARDENED, HARDENED, 0, 0];
+        let pubkey = root
+            .derive(&path)
+            .expect("child")
+            .public_key()
+            .expect("pubkey");
+        let spent = ScriptBuf::new_p2pkh(&PubkeyHash::hash(&pubkey.inner.serialize()));
+
+        let mut request = funded_psbt(spent, 100_000, false);
+        request.inputs[0]
+            .bip32_derivation
+            .insert(pubkey.inner, key_source(fp, &path));
+        request.outputs[0]
+            .bip32_derivation
+            .insert(pubkey.inner, key_source(fp, &path));
+        let mut psbt = request.clone();
+
+        assert_eq!(signer.sign(&mut psbt, None).expect("signed").len(), 1);
+        let signed = psbt.clone();
+
+        strip_for_response(&mut psbt);
+
+        assert_eq!(the_global_map(&psbt), the_global_map(&signed));
+        assert_eq!(psbt.outputs[0], Output::default());
+        assert_eq!(
+            psbt.inputs[0],
+            Input {
+                partial_sigs: signed.inputs[0].partial_sigs.clone(),
+                ..Input::default()
+            }
+        );
+        assert!(
+            finalize(&psbt).is_err(),
+            "no utxo is left to finalize the input with"
+        );
+
+        let answer = decode(&encode(&psbt)).expect("decode");
+        request.inputs[0].partial_sigs = answer.inputs[0].partial_sigs.clone();
+        assert_eq!(final_bytes(&request), final_bytes(&signed));
+    }
+
+    /// A nested Segwit input (P2SH-P2WPKH): the answer keeps the witness UTXO, the redeem
+    /// script and the signature, and finalizes to the transaction the request does.
+    #[test]
+    fn strip_for_response_p2sh_p2wpkh_keeps_the_redeem_script() {
+        let root = HdKey::from_seed(&[0x33; 64]).expect("root");
+        let signer = Signer::new(&root).expect("signer");
+        let fp = root.my_fingerprint().expect("fp");
+        let path = [49 + HARDENED, 1 + HARDENED, HARDENED, 0, 0];
+        let pubkey = root
+            .derive(&path)
+            .expect("child")
+            .public_key()
+            .expect("pubkey");
+        let redeem = network::p2wpkh(&pubkey);
+        let spent = network::p2sh(&redeem);
+
+        let mut psbt = funded_psbt(spent.clone(), 100_000, true);
+        psbt.inputs[0].redeem_script = Some(redeem.clone());
+        psbt.inputs[0]
+            .bip32_derivation
+            .insert(pubkey.inner, key_source(fp, &path));
+
+        assert_eq!(signer.sign(&mut psbt, None).expect("signed").len(), 1);
+        let signed = psbt.clone();
+
+        strip_for_response(&mut psbt);
+
+        assert_eq!(the_global_map(&psbt), the_global_map(&signed));
+        assert_eq!(psbt.outputs[0], Output::default());
+        assert_eq!(
+            psbt.inputs[0],
+            Input {
+                witness_utxo: Some(TxOut {
+                    value: Amount::from_sat(100_000),
+                    script_pubkey: spent,
+                }),
+                partial_sigs: signed.inputs[0].partial_sigs.clone(),
+                redeem_script: Some(redeem),
+                ..Input::default()
+            }
+        );
+        let roundtripped = decode(&encode(&psbt)).expect("decode");
+        assert_eq!(final_bytes(&roundtripped), final_bytes(&signed));
+    }
+
+    /// A multisig input (P2WSH, 2 of 2): the PSBT of the second signer already holds the
+    /// signature of the first, and the answer keeps both, with the witness UTXO and the
+    /// witness script, and finalizes to the transaction the request does.
+    #[test]
+    fn strip_for_response_p2wsh_multisig_keeps_the_witness_script_and_both_signatures() {
+        let root1 = HdKey::from_seed(&[0x44; 64]).expect("root1");
+        let root2 = HdKey::from_seed(&[0x55; 64]).expect("root2");
+        let path = [48 + HARDENED, 1 + HARDENED, HARDENED, 2 + HARDENED, 0, 0];
+        let pk1 = root1.derive(&path).expect("c1").public_key().expect("pk1");
+        let pk2 = root2.derive(&path).expect("c2").public_key().expect("pk2");
+        let fp1 = root1.my_fingerprint().expect("fp1");
+        let fp2 = root2.my_fingerprint().expect("fp2");
+
+        let mut witness_bytes = Vec::new();
+        witness_bytes.push(0x52);
+        witness_bytes.push(33);
+        witness_bytes.extend_from_slice(&pk1.inner.serialize());
+        witness_bytes.push(33);
+        witness_bytes.extend_from_slice(&pk2.inner.serialize());
+        witness_bytes.push(0x52);
+        witness_bytes.push(0xae);
+        let witness_script = ScriptBuf::from_bytes(witness_bytes);
+        let spent = network::p2wsh(&witness_script);
+
+        let mut psbt = funded_psbt(spent.clone(), 100_000, true);
+        psbt.inputs[0].witness_script = Some(witness_script.clone());
+        psbt.inputs[0]
+            .bip32_derivation
+            .insert(pk1.inner, key_source(fp1, &path));
+        psbt.inputs[0]
+            .bip32_derivation
+            .insert(pk2.inner, key_source(fp2, &path));
+
+        assert_eq!(
+            Signer::new(&root1)
+                .expect("s1")
+                .sign(&mut psbt, None)
+                .expect("sign1")
+                .len(),
+            1
+        );
+        assert_eq!(
+            Signer::new(&root2)
+                .expect("s2")
+                .sign(&mut psbt, None)
+                .expect("sign2")
+                .len(),
+            1
+        );
+        let signed = psbt.clone();
+
+        strip_for_response(&mut psbt);
+
+        assert_eq!(the_global_map(&psbt), the_global_map(&signed));
+        assert_eq!(psbt.outputs[0], Output::default());
+        assert_eq!(
+            psbt.inputs[0],
+            Input {
+                witness_utxo: Some(TxOut {
+                    value: Amount::from_sat(100_000),
+                    script_pubkey: spent,
+                }),
+                partial_sigs: signed.inputs[0].partial_sigs.clone(),
+                witness_script: Some(witness_script),
+                ..Input::default()
+            }
+        );
+        let roundtripped = decode(&encode(&psbt)).expect("decode");
+        assert_eq!(final_bytes(&roundtripped), final_bytes(&signed));
     }
 }

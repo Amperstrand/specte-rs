@@ -1,0 +1,54 @@
+generated stories replayed in the Rust model: 277 stories, 2982 steps, 0 refused actions, 53 differing steps' expectations
+  - gen.010 step 8 [click  Settings] title: Python "Legacy", Rust "Default"
+  - gen.010 step 9 [click Export wallet descriptor] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.010 step 10 [click Show QR code] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.011 step 11 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+  - gen.022 step 13 [click Specter-DIY (plaintext)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"]
+  - gen.023 step 7 [click Cold Card (json)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"]
+  - gen.025 step 9 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+  - gen.029 step 8 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
+  - gen.035 step 9 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"]
+  - gen.038 step 8 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"]
+  - gen.040 step 8 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"]
+  - gen.062 step 7 [click  Settings] title: Python "Legacy", Rust "Default"
+  - gen.062 step 8 [click Export wallet descriptor] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.062 step 9 [click Show QR code] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.063 step 10 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+  - gen.074 step 12 [click Specter-DIY (plaintext)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"]
+  - gen.075 step 6 [click Cold Card (json)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"]
+  - gen.077 step 8 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+  - gen.081 step 7 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
+  - gen.087 step 8 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"]
+  - gen.090 step 7 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"]
+  - gen.092 step 7 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"]
+  - gen.121 step 6 [click  Settings] title: Python "Legacy", Rust "Default"
+  - gen.121 step 7 [click Export wallet descriptor] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.121 step 8 [click Show QR code] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.122 step 9 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+  - gen.133 step 11 [click Specter-DIY (plaintext)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"]
+  - gen.134 step 5 [click Cold Card (json)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"]
+  - gen.136 step 7 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+  - gen.140 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
+  - gen.146 step 7 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"]
+  - gen.149 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"]
+  - gen.151 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"]
+  - gen.172 step 6 [click  Settings] title: Python "Legacy", Rust "Default"
+  - gen.172 step 7 [click Export wallet descriptor] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.172 step 8 [click Show QR code] title: Python "Export wallet Legacy", Rust "Export wallet Default"
+  - gen.173 step 9 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+  - gen.184 step 11 [click Specter-DIY (plaintext)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"]
+  - gen.185 step 5 [click Cold Card (json)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"]
+  - gen.187 step 7 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+  - gen.191 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
+  - gen.197 step 7 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"]
+  - gen.200 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"]
+  - gen.202 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"]
+  - gen.225 step 8 [click Save key] button String("\u{f053} Back") missing; Rust buttons ["OK"]
+  - gen.241 step 11 [click  Save to SD] message "Extended public key is saved to the file:\n\n" not found; Rust texts ["Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"]
+  - gen.252 step 10 [click Specter-DIY (plaintext)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"]
+  - gen.253 step 4 [click Cold Card (json)] message "Public keys are saved to the file:\n\n" not found; Rust texts ["Saved!", "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"]
+  - gen.255 step 6 [click Specter-DIY (plaintext)] message "File was successfully saved under:\n\n" not found; Rust texts ["Success!", "File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt"]
+  - gen.259 step 5 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt"]
+  - gen.265 step 6 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-hex-32-0.txt"]
+  - gen.268 step 5 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-0.txt"]
+  - gen.270 step 5 [click Save to SD card] message "{{Mnemonic|Data}} is saved as\n\n" not found; Rust texts ["Success", "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-xprv-0.txt"]

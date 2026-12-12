@@ -1,0 +1,28 @@
+test_the_fifteen_rows_push_nothing (__main__.TheRowsOfTheFlowTables.test_the_fifteen_rows_push_nothing) ... ok
+test_cancel_on_the_warning_of_the_plaintext_save (__main__.TheWayBackFromAnAlertOfASave.test_cancel_on_the_warning_of_the_plaintext_save) ... ok
+test_the_master_private_key (__main__.TheWayBackFromAnAlertOfASave.test_the_master_private_key) ... ok
+test_the_mnemonic (__main__.TheWayBackFromAnAlertOfASave.test_the_mnemonic) ... ok
+test_the_raw_entropy (__main__.TheWayBackFromAnAlertOfASave.test_the_raw_entropy) ... ok
+test_the_recovery_phrase_in_plaintext (__main__.TheWayBackFromAnAlertOfASave.test_the_recovery_phrase_in_plaintext) ... ok
+test_the_wif_key (__main__.TheWayBackFromAnAlertOfASave.test_the_wif_key) ... ok
+test_ok_on_the_alert_of_the_delete_shows_the_storage_menu_once (__main__.TheWayBackFromAnAlertOfTheStorage.test_ok_on_the_alert_of_the_delete_shows_the_storage_menu_once) ... ok
+test_ok_on_the_alert_of_the_save_over_the_prompt_of_the_existing_file (__main__.TheWayBackFromAnAlertOfTheStorage.test_ok_on_the_alert_of_the_save_over_the_prompt_of_the_existing_file) ... ok
+test_ok_on_the_alert_of_the_save_shows_the_storage_menu_once (__main__.TheWayBackFromAnAlertOfTheStorage.test_ok_on_the_alert_of_the_save_shows_the_storage_menu_once) ... ok
+test_twice_in_a_row (__main__.TheWayBackFromAnAlertOfTheStorage.test_twice_in_a_row) ... ok
+test_back_on_the_menu_of_the_types_shows_the_menu_of_the_keys_once (__main__.TheWayBackFromTheCreationOfAWalletFromAKey.test_back_on_the_menu_of_the_types_shows_the_menu_of_the_keys_once) ... ok
+test_back_on_the_name_screen_shows_the_menu_of_the_keys_once (__main__.TheWayBackFromTheCreationOfAWalletFromAKey.test_back_on_the_name_screen_shows_the_menu_of_the_keys_once) ... ok
+test_twice_in_a_row (__main__.TheWayBackFromTheCreationOfAWalletFromAKey.test_twice_in_a_row) ... ok
+test_by_the_button_of_the_menu (__main__.TheWayBackFromTheNameScreenOfAWallet.test_by_the_button_of_the_menu) ... ok
+test_by_the_name_of_the_wallet_on_its_address_screen (__main__.TheWayBackFromTheNameScreenOfAWallet.test_by_the_name_of_the_wallet_on_its_address_screen) ... ok
+test_by_the_prompt_of_the_delete (__main__.TheWayBackFromTheNameScreenOfAWallet.test_by_the_prompt_of_the_delete) ... ok
+test_confirm_on_the_prompt_of_the_delete (__main__.TheWayBackFromTheNameScreenOfAWallet.test_confirm_on_the_prompt_of_the_delete) ... ok
+test_done_with_another_name (__main__.TheWayBackFromTheNameScreenOfAWallet.test_done_with_another_name) ... ok
+test_done_with_nothing_typed (__main__.TheWayBackFromTheNameScreenOfAWallet.test_done_with_nothing_typed) ... ok
+test_twice_in_a_row (__main__.TheWayBackFromTheNameScreenOfAWallet.test_twice_in_a_row) ... ok
+test_close_shows_the_menu_of_derivation_once (__main__.TheWayBackFromTheQrAlertOfBip85.test_close_shows_the_menu_of_derivation_once) ... ok
+test_twice_in_a_row (__main__.TheWayBackFromTheQrAlertOfBip85.test_twice_in_a_row) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.154s
+
+OK

@@ -1,0 +1,323 @@
+[
+ {
+  "id": "qr.wallet_export",
+  "ok": true,
+  "moments": [
+   {
+    "name": "wallet.export",
+    "step": 9,
+    "screen": "qr_alert",
+    "title": "Export wallet Default",
+    "note": "",
+    "message": "Scan this QR code with compatible software wallet",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.wallet_export-wallet.export.png",
+    "zbar": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+    "zxing": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_plaintext",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.plain",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_plaintext-mnemonic.plain.png",
+    "zbar": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+    "zxing": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574"
+   },
+   {
+    "name": "mnemonic.plain.transcribe",
+    "step": 12,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "02-qr.mnemonic_plaintext-mnemonic.plain.transcribe.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_seedqr",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.seedqr",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "000000000000000000000000000000000000000000000003",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_seedqr-mnemonic.seedqr.png",
+    "zbar": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+    "zxing": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033"
+   },
+   {
+    "name": "mnemonic.seedqr.transcribe",
+    "step": 12,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "000000000000000000000000000000000000000000000003",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "02-qr.mnemonic_seedqr-mnemonic.seedqr.transcribe.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_compact",
+  "ok": true,
+  "moments": [
+   {
+    "name": "mnemonic.compact",
+    "step": 10,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "00000000000000000000000000000000",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_compact-mnemonic.compact.png",
+    "zbar": "00000000000000000000000000000000",
+    "zxing": "00000000000000000000000000000000"
+   },
+   {
+    "name": "mnemonic.compact.transcribe",
+    "step": 12,
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "00000000000000000000000000000000",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "02-qr.mnemonic_compact-mnemonic.compact.transcribe.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic12",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic12",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 12-word mnemonic",
+    "note": "index: 0",
+    "message": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic12-bip85.mnemonic12.png",
+    "zbar": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+    "zxing": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic18",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic18",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 18-word mnemonic",
+    "note": "index: 0",
+    "message": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic18-bip85.mnemonic18.png",
+    "zbar": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+    "zxing": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic24",
+    "step": 8,
+    "screen": "qr_alert",
+    "title": "Derived 24-word mnemonic",
+    "note": "index: 0",
+    "message": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic24-bip85.mnemonic24.png",
+    "zbar": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+    "zxing": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_wif",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.wif",
+    "step": 7,
+    "screen": "qr_with_sd",
+    "title": "Derived private key",
+    "note": "index: 0",
+    "message": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_wif-bip85.wif.png",
+    "zbar": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+    "zxing": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_xprv",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.xprv",
+    "step": 7,
+    "screen": "qr_with_sd",
+    "title": "Derived master private key",
+    "note": "index: 0",
+    "message": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_xprv-bip85.xprv.png",
+    "zbar": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+    "zxing": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_entropy32",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.entropy32",
+    "step": 8,
+    "screen": "qr_with_sd",
+    "title": "Derived 32-byte entropy",
+    "note": "index: 0",
+    "message": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_entropy32-bip85.entropy32.png",
+    "zbar": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+    "zxing": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ }
+]

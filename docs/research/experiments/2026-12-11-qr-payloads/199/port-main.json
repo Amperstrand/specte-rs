@@ -1,0 +1,746 @@
+[
+ {
+  "id": "qr.wallet_export",
+  "ok": true,
+  "moments": [
+   {
+    "name": "wallet.export",
+    "step": 9,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Export wallet Default",
+    "note": "",
+    "message": "Scan this QR code with compatible software wallet",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.wallet_export-wallet.export.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_plaintext",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.plain",
+    "step": 10,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_plaintext-mnemonic.plain.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_seedqr",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.seedqr",
+    "step": 10,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_seedqr-mnemonic.seedqr.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.mnemonic_compact",
+  "ok": false,
+  "moments": [
+   {
+    "name": "mnemonic.compact",
+    "step": 10,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ],
+    "picture": "01-qr.mnemonic_compact-mnemonic.compact.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [
+   "JourneyError: {\"cmd\": \"click\", \"text\": \"Toggle transcribe\"} was refused: no transition for \"click\" in state \"qr.mnemonic\""
+  ],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic12",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic12",
+    "step": 8,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Derived 12-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic12-bip85.mnemonic12.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic18",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic18",
+    "step": 8,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Derived 18-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic18-bip85.mnemonic18.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_mnemonic24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.mnemonic24",
+    "step": 8,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_alert",
+    "title": "Derived 24-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Close"
+    ],
+    "picture": "01-qr.bip85_mnemonic24-bip85.mnemonic24.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_wif",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.wif",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_with_sd",
+    "title": "Derived private key",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_wif-bip85.wif.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_xprv",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.xprv",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_with_sd",
+    "title": "Derived master private key",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_xprv-bip85.xprv.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.bip85_entropy32",
+  "ok": true,
+  "moments": [
+   {
+    "name": "bip85.entropy32",
+    "step": 8,
+    "taps": [],
+    "refused": [],
+    "screen": "qr_with_sd",
+    "title": "Derived 32-byte entropy",
+    "note": "index: 0",
+    "message": "",
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ],
+    "picture": "01-qr.bip85_entropy32-bip85.entropy32.png",
+    "zbar": null,
+    "zxing": null
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_single_key",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.single",
+    "step": 6,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_single_key-xpub.single.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+   },
+   {
+    "name": "xpub.single.noslip",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "refused": [
+     "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "02-qr.xpub_single_key-xpub.single.noslip.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+   },
+   {
+    "name": "xpub.single.plain",
+    "step": 6,
+    "taps": [
+     "Show derivation path"
+    ],
+    "refused": [
+     "Show derivation path: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "03-qr.xpub_single_key-xpub.single.plain.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+   },
+   {
+    "name": "xpub.single.nopath",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "refused": [
+     "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "04-qr.xpub_single_key-xpub.single.nopath.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_native_segwit",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.native",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_native_segwit-xpub.native.png",
+    "zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+    "zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_multisig_native",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig_native",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_multisig_native-xpub.multisig_native.png",
+    "zbar": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+    "zxing": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_taproot",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.taproot",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_taproot-xpub.taproot.png",
+    "zbar": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+    "zxing": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_nested_segwit",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.nested",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_nested_segwit-xpub.nested.png",
+    "zbar": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32",
+    "zxing": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_multisig_nested",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig_nested",
+    "step": 7,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_multisig_nested-xpub.multisig_nested.png",
+    "zbar": "747075624446483964677a7665794438794851623856727047384659417577634c4d484d6a653243436362426f31467061477a5956744a6559597863596752715354746135757455467473386e5050487339433262716f78726579356a696136447766396d7077725071375976634a",
+    "zxing": "747075624446483964677a7665794438794851623856727047384659417577634c4d484d6a653243436362426f31467061477a5956744a6559597863596752715354746135757455467473386e5050487339433262716f78726579356a696136447766396d7077725071375976634a"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_multisig",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.multisig",
+    "step": 6,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_multisig-xpub.multisig.png",
+    "zbar": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+    "zxing": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_custom",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.custom",
+    "step": 8,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_custom-xpub.custom.png",
+    "zbar": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d",
+    "zxing": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_account1",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.account1",
+    "step": 10,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_account1-xpub.account1.png",
+    "zbar": "747075624443386d734647654775776e50327877545a42425a53696531424c6752416b4a68677a70465954647047675a4e7a67755851684e44565770376d4a62484a556a51517656326d794c5539646b78363761375641556e7a59377954376e7668486a37466753346f4e69767671",
+    "zxing": "747075624443386d734647654775776e50327877545a42425a53696531424c6752416b4a68677a70465954647047675a4e7a67755851684e44565770376d4a62484a556a51517656326d794c5539646b78363761375641556e7a59377954376e7668486a37466753346f4e69767671"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ },
+ {
+  "id": "qr.xpub_words24",
+  "ok": true,
+  "moments": [
+   {
+    "name": "xpub.single24",
+    "step": 6,
+    "taps": [],
+    "refused": [],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "01-qr.xpub_words24-xpub.single24.png",
+    "zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+   },
+   {
+    "name": "xpub.single24.noslip",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "refused": [
+     "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "02-qr.xpub_words24-xpub.single24.noslip.png",
+    "zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+   },
+   {
+    "name": "xpub.single24.plain",
+    "step": 6,
+    "taps": [
+     "Show derivation path"
+    ],
+    "refused": [
+     "Show derivation path: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "03-qr.xpub_words24-xpub.single24.plain.png",
+    "zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+   },
+   {
+    "name": "xpub.single24.nopath",
+    "step": 6,
+    "taps": [
+     "Use SLIP-132"
+    ],
+    "refused": [
+     "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+    ],
+    "screen": "xpub",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ],
+    "picture": "04-qr.xpub_words24-xpub.single24.nopath.png",
+    "zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+    "zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+   }
+  ],
+  "errors": [],
+  "identity": {
+   "wallet": true,
+   "crypto": "specte-wallet",
+   "renderer": "embedded-graphics",
+   "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf"
+  }
+ }
+]

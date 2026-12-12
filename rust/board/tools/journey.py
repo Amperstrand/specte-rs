@@ -30,14 +30,36 @@ takes the device's word for itself:
   with, and to the code on its panel;
 - a derivation typed on the keypad of "Enter custom derivation" has to give the key of that
   path, as derived here and as the console says it;
+- the code of a master public key says what the legacy's says (#199): the origin before the
+  key, in its SLIP-132 form where the path has one (`xpub_shown`), on every derivation;
 - a phrase of 24 words, and a passphrase, are derived here with BIP-39's own salt;
 - a tool never taps what is not on the screen: a click that names a button the screen does
   not show ends the journey, where the device would take it as another button.
 
 Four journeys began as probes of defects. Each can be run alone after a recovered key
-(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`); in a
+(`--probe session`, `--probe export-more`, `--probe derivation`, `--probe passphrase`), and so
+can the export of the account's key, that judges the form of its code (`--probe export`); in a
 run they are journeys like the others, and one that fails on a defect the port still has is
 said as `KNOWN FAIL` with the checks that fail, and does not count against the exit code.
+
+A thirteenth journey runs with `--card`, on the loopback alone: "what the card holds". A raw
+FAT image is put in the slot of the device, one save of each kind is driven (the descriptor of
+a wallet, one key, every key of an account in both formats, a mnemonic and a WIF of BIP-85, the
+mnemonic in plaintext), and the image is read back here with the DOS tools of the host
+(`sdcard.py`), never with the code of the port, and held against what the legacy writes
+(`legacy_files.py`: the functions of the legacy under CPython). **On a board this journey
+needs the backend of the card, the driver of the slot, which is not built**: a board reports
+no card, and the journey is not run there.
+
+A fourteenth runs where the card is in the slot (`--card`, or alone with `--probe sd-host`): the
+card as a host (#136). A PSBT of Core is put on the image as wallet software leaves one, the
+device starts over with it, and from its main menu `Open SD card file` opens the list of the
+files of the card; a file is run as a request of the host through the review on the device, and
+the answer is written next to the file it came from. What the device shows and writes is held to
+the legacy on the same card, tap for tap: `SDHost` of the legacy runs under CPython with its
+device stood in (`legacy_files.CardHost`), and its list, its names, its prompts and its bytes are
+the expectations. The signature in the file is judged by Core, from the bytes the DOS tools read
+from the image.
 
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
@@ -84,6 +106,9 @@ sys.path.insert(0, str(HERE))
 from console import ANSWER_OF, LoopbackPort, SerialPort, event_of, wait_for_boot  # noqa: E402
 from fb import decode as decode_frame, framebuffer, to_image  # noqa: E402
 from firmware import image_identity  # noqa: E402
+import card_drives  # noqa: E402
+import legacy_files  # noqa: E402
+import sdcard  # noqa: E402
 
 # The public test vector of BIP-84: the words, and what its account is on testnet, m/84h/1h/0h.
 TEST_WORDS = " ".join(["abandon"] * 11 + ["about"])
@@ -187,6 +212,40 @@ def xpub_of(text: str) -> tuple[bytes, int, bytes]:
     if len(text) != 111 or raw[45] not in (2, 3):
         raise JourneyError("not a master public key: " + text[:20])
     return raw[45:78], raw[4], raw[13:45]
+
+
+# The version bytes of the SLIP-132 forms of an account's master public key on testnet, as
+# the legacy's embit picks them from the path (`bip32.detect_version`: `zpub` for 84, `ypub`
+# for 49, `Zpub` and `Ypub` for 48 with 2 and with 1): `vpub`, `upub`, `Vpub` and `Upub`.
+SLIP132_TESTNET = {84: 0x045F1CF6, 49: 0x044A5262, (48, 2): 0x02575483, (48, 1): 0x024289EF}
+
+
+def slip132_version(path: tuple[int, ...]) -> int | None:
+    """The version bytes of the SLIP-132 form of the key of a path on testnet, as the legacy
+    picks them (`detect_version` in embit's `bip32.py`, from the first step of the path, and
+    from the fourth for the two kinds of multisig); `None` where the path has none."""
+    if path[0] in (84, 49):
+        return SLIP132_TESTNET[path[0]]
+    if path[0] == 48 and len(path) >= 4 and path[3] in (1, 2):
+        return SLIP132_TESTNET[(48, path[3])]
+    return None
+
+
+def xpub_shown(fingerprint: str, xpub: str, path: tuple[int, ...]) -> str:
+    """What the legacy shows on the screen of a master public key as the screen opens: the
+    same text as its caption and as its code (`XPubScreen`, src/apps/xpubs/screens.py:19-24,
+    with both switches on). The key is in its SLIP-132 form where the path has one, and the
+    origin goes before it: `[fingerprint/path]`, every step hardened, as `show_xpub` writes it
+    (src/apps/xpubs/xpubs.py:280-296)."""
+    number = 0
+    for char in xpub:
+        number = number * 58 + ALPHABET.index(char)
+    version = slip132_version(path)
+    if version is None:
+        key = xpub
+    else:
+        key = base58(version.to_bytes(4, "big") + number.to_bytes(82, "big")[4:78])
+    return "[%s%s]%s" % (fingerprint, path_text(path)[1:], key)
 
 
 PRIME = 2**256 - 2**32 - 977  # the field of secp256k1
@@ -314,6 +373,16 @@ def self_check() -> None:
     said = (fingerprint_of(WORDS_24), account_of(WORDS_24)[1])
     if said != (FINGERPRINT_24, XPUB_24):
         raise JourneyError(f"the derivation of this file gives {said}, not the reference's for 24 words")
+    # the form of the key the legacy's screen opens with (#199): what its simulator showed for
+    # the words of the vector and for the phrase of 24 words, read from the code on its panel
+    shown = xpub_shown(TEST_FINGERPRINT, TEST_XPUB, ACCOUNT)
+    if shown != "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of the vector is not the legacy's: {shown}")
+    shown = xpub_shown(FINGERPRINT_24, XPUB_24, ACCOUNT)
+    if shown != "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV":
+        raise JourneyError(f"the SLIP-132 form derived here for the key of 24 words is not the legacy's: {shown}")
+    if xpub_shown(TEST_FINGERPRINT, account_of(TEST_WORDS, (86, 1, 0))[1], (86, 1, 0)) != "[73c5da0a/86h/1h/0h]" + account_of(TEST_WORDS, (86, 1, 0))[1]:
+        raise JourneyError("a path without a SLIP-132 form does not show its key as it is")
 
 
 # The words on the panel.
@@ -808,17 +877,18 @@ def export_qr(device: Device, entry: str, name: str) -> tuple[str, Path | None]:
 
 def journey_export(device: Device, words: str) -> dict:
     """The master public key of the account is exported from the panel ("Single key"
-    shows m/84h/1h/0h), as a code. What the code says is derived here from the words, and
-    the device says the same over its console."""
+    shows m/84h/1h/0h), as a code. The code says what the legacy's says (#199): the origin
+    before the key in its SLIP-132 form, as the screen opens with both switches on. That is
+    derived here from the words, and the device says the key itself over its console."""
     record = {"name": "export"}
     began = time.monotonic()
-    _, xpub = account_of(words, ACCOUNT)
+    fingerprint, xpub = account_of(words, ACCOUNT)
     code, picture = export_qr(device, "Single key", "export")
     said = device.host(f"xpub {path_text(ACCOUNT)}")
     record["code"] = code
-    record["picture"] = picture.name
+    record["picture"] = picture.name if picture else None
     record["checks"] = {
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_the_origin_and_the_slip132_form": code == xpub_shown(fingerprint, xpub, ACCOUNT),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -888,11 +958,13 @@ def journey_export_more(device: Device, words: str) -> dict:
     record = {"name": "export-more", "keys": [], "checks": {}}
     began = time.monotonic()
     for entry, path in OTHER_KEYS:
-        _, xpub = account_of(words, path)
+        fingerprint, xpub = account_of(words, path)
         code, picture = export_qr(device, entry, "export" + path_text(path).replace("/", "-"))
         said = device.host(f"xpub {path_text(path)}")
-        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "picture": picture.name})
-        record["checks"][f"{path_text(path)}: the code is the key of that path"] = code == xpub
+        shown = xpub_shown(fingerprint, xpub, path)
+        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "shown": shown, "picture": picture.name})
+        # the code of the legacy: the origin before the key, in its SLIP-132 form where the path has one (#199)
+        record["checks"][f"{path_text(path)}: the code is the key of that path, as the legacy shows it"] = code == shown
         record["checks"][f"{path_text(path)}: the device says the same"] = said == xpub
     record["seconds"] = round(time.monotonic() - began, 3)
     return record
@@ -917,7 +989,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     over its console."""
     record = {"name": "derivation", "checks": {}}
     began = time.monotonic()
-    _, xpub = account_of(words, CUSTOM)
+    fingerprint, xpub = account_of(words, CUSTOM)
     device.command(json.dumps({"cmd": "click", "text": "Master public keys"}))
     screen = device.command(json.dumps({"cmd": "click", "text": "Enter custom derivation"}))
     record["screen"] = screen.get("title")
@@ -935,7 +1007,7 @@ def journey_derivation(device: Device, words: str) -> dict:
     record["derived"] = xpub
     record["checks"] = {
         "the_key_of_the_path_is_shown": record["shown"] == "Your master public key",
-        "the_code_is_derived_here": code == xpub,
+        "the_code_is_derived_here": code == xpub_shown(fingerprint, xpub, CUSTOM),
         "the_device_says_the_same": said == xpub,
     }
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -1032,6 +1104,163 @@ def journey_session(device: Device, psbt: str | None) -> dict:
     return record
 
 
+PAGE = (0.05, 0.94)  # the column of the page of a review, left of its thumb, as a share of the width
+AMOUNTS = (0.05, 0.4)  # where a row of a payment says its amount, as a share of the width
+AMOUNT = re.compile(r"(\d?)\.(\d{8})")  # an amount in BTC; the font's narrow zero may be read as none
+PAYMENTS = 24  # the payments of the review of the slide: four rows each, more than two screens
+STEP = 11  # the rows of a slide: half a screen, so that consecutive screens share half of their rows
+
+
+def long_psbt(core: Core, payments: int = PAYMENTS) -> str:
+    """A transaction of the device's coin that pays `payments` addresses of the miner, each
+    0.005 BTC and a satoshi more than the one before (so that every amount is its own), the
+    change to another: a review longer than two screens hold. A coin of its own first: the
+    coin of the journeys before was spent."""
+    core.fund(TEST_FINGERPRINT, TEST_XPUB)
+    coin = core.ask("listunspent", "1", wallet=core.wallet)[0]
+    outputs = [{core.call("getnewaddress", wallet="miner"): round(0.005 + (at + 1) * 1e-8, 8)} for at in range(payments)]
+    options = {"includeWatching": True, "changeAddress": core.call("getnewaddress", wallet="miner")}
+    return core.ask(
+        "walletcreatefundedpsbt",
+        json.dumps([{"txid": coin["txid"], "vout": coin["vout"]}]),
+        json.dumps(outputs),
+        "0",
+        json.dumps(options),
+        wallet=core.wallet,
+    )["psbt"]
+
+
+def tesseract(line: Path, *asked: str) -> str:
+    """What `tesseract` reads in a picture of one line."""
+    return subprocess.run(["tesseract", str(line), "-", *asked], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def read_page(picture: Path) -> dict:
+    """What a picture of the screen says of the page on it, read from its pixels: its rows from
+    the top, each read alone three times larger, and the amounts on it, `(the row, the amount)`:
+    the left of each row read again, four times larger, with the digits and the point as the
+    only characters `tesseract` may say."""
+    from PIL import Image
+
+    image = Image.open(picture)
+    width, height = image.size
+    rows: list[str] = []
+    amounts: list[tuple[int, str]] = []
+    with tempfile.TemporaryDirectory(prefix="specte-row-") as directory:
+        line = Path(directory) / "line.png"
+        for top, bottom in text_lines(picture, PAGE):
+            if top < height * 0.18 or bottom > height * 0.86:
+                continue  # the title above the page, the buttons under it
+            box = (int(width * PAGE[0]), top - 4, int(width * PAGE[1]), bottom + 4)
+            image.crop(box).resize(((box[2] - box[0]) * 3, (box[3] - box[1]) * 3)).save(line)
+            rows.append(tesseract(line, "--psm", "7"))
+            box = (int(width * AMOUNTS[0]), top - 4, int(width * AMOUNTS[1]), bottom + 4)
+            image.crop(box).convert("L").resize(((box[2] - box[0]) * 4, (box[3] - box[1]) * 4), Image.LANCZOS).save(line)
+            found = AMOUNT.fullmatch(tesseract(line, "--psm", "8", "-c", "tessedit_char_whitelist=0123456789."))
+            if found:
+                amounts.append((len(rows) - 1, f"{found.group(1) or '0'}.{found.group(2)}"))
+    return {"rows": rows, "amounts": amounts}
+
+
+def shared(screen: dict, next_: dict, moved: int, shown: int) -> bool:
+    """Whether two consecutive screens say the same of the rows they share: what the first
+    shows from its `moved`-th row on is what the second shows up to its `moved`-th row from
+    the end."""
+    back = [(row - moved, amount) for row, amount in screen["amounts"] if row >= moved]
+    forth = [(row, amount) for row, amount in next_["amounts"] if row < shown - moved]
+    return bool(back) and back == forth
+
+
+def journey_slide(device: Device, core: Core) -> dict:
+    """The slide of a review longer than two screens, by the `slide` command: half a screen at
+    a time, every screen read from the framebuffer, to its last line, the fee (which Core
+    says too). Consecutive screens say the same of the rows they share; a slide asks the host
+    for nothing and confirms nothing; at an end of the page the slide is refused, and on a
+    screen without a page; the way back reads what was read before."""
+    record = {"name": "slide", "checks": {}, "screens": [], "slides": []}
+    began = time.monotonic()
+    checks = record["checks"]
+
+    def slide(rows: int) -> dict:
+        events, ack = device.ask(json.dumps({"cmd": "slide", "rows": rows}))
+        record["slides"].append({"rows": rows, "ack": ack, "host": [event for event in events if event.get("event") == "host"]})
+        return ack
+
+    def take(name: str) -> dict:
+        picture = device.picture(f"slide-{name}")
+        screen = read_page(picture) if picture else {"rows": [], "amounts": []}
+        screen["picture"] = picture.name if picture else None
+        record["screens"].append(screen)
+        return screen
+
+    # on the menu there is no page
+    ack = slide(3)
+    checks["no_page_on_the_menu_is_refused"] = ack.get("ok") is False and ack.get("error") == "no page on this screen"
+    checks["the_menu_is_still_shown"] = device.command(json.dumps({"cmd": "screen"})).get("template") != "transaction"
+
+    psbt = long_psbt(core)
+    fee = round(core.ask("analyzepsbt", psbt)["fee"] * 1e8)
+    events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt}), 120)
+    taps = 0
+    while (device.screen or {}).get("template") != "transaction":
+        host = [event for event in events if event.get("event") == "host"]
+        if host or taps >= 8:
+            raise JourneyError(f"the review was not shown: {host or device.screen}")
+        events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 120)
+        taps += 1
+
+    # half a screen at a time, until the page is at its end
+    first = take("00")
+    screens = record["screens"]
+    checks["the_first_screen_holds_22_rows"] = len(first["rows"]) == 22
+    checks["the_first_screen_holds_no_fee_line"] = not any("satoshi" in row.lower() for row in first["rows"])
+    ended = False
+    while not ended and len(screens) < 20:
+        ack = slide(STEP)
+        if ack.get("ok") is False:
+            record["at_the_end"] = ack
+            ended = True
+            break
+        before = screens[-1]
+        screen = take(f"{len(screens):02d}")
+        moved = ack.get("moved")
+        checks[f"slide_{len(screens) - 1:02d}_moves_whole_rows"] = isinstance(moved, int) and 0 < moved <= STEP
+        checks[f"screens_{len(screens) - 2:02d}_and_{len(screens) - 1:02d}_agree_on_their_overlap"] = (
+            isinstance(moved, int) and shared(before, screen, moved, len(screen["rows"]))
+        )
+    last = screens[-1]
+    checks["more_than_two_screens"] = len(screens) > 4
+    checks["the_last_screen_holds_the_fee_line"] = any(
+        "satoshi" in row.lower() and str(fee) in row for row in last["rows"]
+    )
+    read = [amount for screen in screens for _, amount in screen["amounts"]]
+    wanted = [f"{0.005 + (at + 1) * 1e-8:.8f}" for at in range(PAYMENTS)]
+    checks["every_payment_is_read"] = all(amount in read for amount in wanted)
+    # the payments stand on the page in the order of their amounts, wherever the change stands
+    seen: set[str] = set()
+    checks["the_payments_are_read_in_their_order"] = [amount for amount in read if amount in wanted and not (amount in seen or seen.add(amount))] == wanted
+    checks["at_an_end_the_slide_is_refused"] = record.get("at_the_end", {}).get("error") == "the page is at that end"
+    ack = slide(0)
+    checks["a_slide_without_rows_is_refused"] = ack.get("ok") is False and "rows" in str(ack.get("error"))
+    # the way back, over the last slide too, reads what the screen before the last one
+    # but one read (the last slide was shorter than a step)
+    was = screens[-3] if len(screens) >= 3 else {"amounts": None}
+    back = STEP + (record["slides"][-3]["ack"].get("moved") or 0)
+    ack = slide(-back)
+    checks["the_way_back_moves_its_rows"] = ack.get("moved") == -back
+    screen = take("back")
+    checks["the_way_back_reads_what_was_read"] = screen["amounts"] == was["amounts"]
+    checks["a_slide_asks_the_host_for_nothing"] = not any(said["host"] for said in record["slides"])
+    # the request is still open: Cancel answers the host, and nothing was signed
+    events, _ = device.ask(json.dumps({"cmd": "click", "text": "Cancel"}), 120)
+    host = [event for event in events if event.get("event") == "host"]
+    checks["nothing_was_confirmed"] = bool(host) and host[-1].get("result") == "error: User cancelled"
+    record["fee"] = fee
+    record["amounts_read"] = len(set(read))
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
     """A key made on the device, from what the panel shows to a signature Core accepts. What
     the panel shows is read against the key the device says it holds; where nothing the lines
@@ -1065,7 +1294,7 @@ def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
         "fingerprint_is_derived_from_the_words": fingerprint == said["fingerprint"],
         "xpub_is_derived_from_the_words": xpub == said["xpub"],
         "the_code_on_the_panel_is_derived_from_the_words": record.get("export", {}).get("checks", {}).get(
-            "the_code_is_derived_here", False
+            "the_code_is_the_origin_and_the_slip132_form", False
         ),
     }
     record["said"] = said
@@ -1130,6 +1359,267 @@ def journey_reset(device: Device) -> dict:
     return record
 
 
+def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
+    """What the card holds. A fresh image goes in the slot and the device starts over with it;
+    one save of each kind is driven; then the card is read back from the host with the DOS
+    tools and held against the files the legacy writes for the same words. Nothing of the
+    reading is the port: a success screen is not taken for a file.
+
+    The journey needs the backend of the card behind the `Storage` seam of the model. On the
+    loopback that is the image of the host (`--sd`); on a board it is the driver of the slot,
+    which is not built, so the journey runs on the loopback alone (`--card`)."""
+    record = {"name": "card", "checks": {}}
+    began = time.monotonic()
+    sdcard.make(image)
+    device.fresh()
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+    card_drives.unlocked(click, device.command, words, screen)
+    said = device.control("!identity")
+    status = device.control("!status")
+    alerts = card_drives.every_save(click, device.command, screen, TEST_FINGERPRINT, words.split()[0])
+    record["alerts"] = {name: [alert.get("title"), alert.get("message")] for name, alert in alerts.items()}
+    try:
+        legacy = legacy_files.Legacy()
+    except (FileNotFoundError, ImportError, OSError) as error:
+        record["error"] = f"the legacy cannot say what it writes: {error}"
+        record["seconds"] = round(time.monotonic() - began, 3)
+        return record
+    wanted = legacy_files.files_of(words)
+    held = {entry.name: entry.size for entry in sdcard.list_(image)}
+    # what the card holds goes with the evidence of the run: the words of the test mnemonic,
+    # as the legacy exports them in plaintext
+    (out / "card").mkdir(exist_ok=True)
+    for name in wanted:
+        (out / "card" / name).write_bytes(sdcard.cat(image, name))
+    record["files"] = sorted(held)
+    expected_alerts = card_drives.expected_alerts(TEST_FINGERPRINT, words.split()[0])
+    record["checks"] = {
+        "the_device_says_a_card_is_there": status.get("sd") is True,
+        "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
+        "the_files_are_the_legacy_s_under_its_names": held == {name: len(content) for name, content in wanted.items()},
+        "the_bytes_are_the_legacy_s": all(sdcard.cat(image, name) == content for name, content in wanted.items()),
+        "every_alert_has_the_title_and_message_of_the_legacy": (
+            set(alerts) == set(expected_alerts)
+            and all(
+                (alert.get("title"), alert.get("message")) == expected_alerts[name]
+                for name, alert in alerts.items()
+            )
+        ),
+        "no_alert_prints_an_unresolved_template": all(
+            "{{" not in (alert.get("title") or "") and "{{" not in (alert.get("message") or "")
+            for alert in alerts.values()
+        ),
+        "the_volume_is_clean": sdcard.fsck(image)[0] == 0,
+    }
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
+# The card as a host (#136): what wallet software leaves on a card. The request in a `.psbt`
+# file, as Specter-DIY asks wallet software to write it (base64, no line break); a request that
+# needs no screen; and a file of a kind the legacy does not list.
+SD_HOST_REQUEST = "sparrow.psbt"
+SD_HOST_PLAIN = "fingerprint.txt"
+SD_HOST_IGNORED = "notes.md"
+
+
+def journey_sd_host(device: Device, core: Core | None, image: Path, words: str, out: Path) -> dict:
+    """The card as a host (#136). A fresh image goes in the slot with what wallet software
+    leaves on a card; the device starts over with it and the test vector is recovered. From the
+    main menu `Open SD card file` lists the files of the card, a file is run as a request of the
+    host and reviewed and confirmed on the device as over USB, and the answer is written next to
+    the file it came from under the name the legacy gives it. A file that is there already is
+    asked about first. Nothing of it takes the device's word for itself:
+
+    - the list is the one `SDHost.select_file` of the legacy makes of the same card, run under
+      CPython (`legacy_files.CardHost`): its title, its sections, its buttons, its names cut as
+      the legacy cuts them;
+    - the names of the answers are `completed_filename` of the legacy, and every prompt is the
+      text `send_data` of the legacy asks for the same answer;
+    - what is on the card at the end is what the legacy has on its own card after the same
+      taps: the same names and the same bytes;
+    - the signature in the file is judged by Core from the bytes the DOS tools read off the
+      image: finalized, taken to the mempool, mined;
+    - a card without a file of the allowed kinds raises in the legacy: the alert of the device
+      says what the error of the legacy says.
+
+    As the journey of the card, it needs the image of the host behind the `Storage` seam of the
+    model: the loopback alone."""
+    record = {"name": "sd-host", "checks": {}}
+    began = time.monotonic()
+    if core is None:
+        record["error"] = "the file the device writes is judged by Bitcoin Core: the journey needs it"
+        return record
+    try:
+        legacy = legacy_files.Legacy()
+    except (FileNotFoundError, ImportError, OSError) as error:
+        record["error"] = f"the legacy cannot say what it does with a card: {error}"
+        return record
+    core.fund(TEST_FINGERPRINT, TEST_XPUB)
+    request = core.psbt()
+    files = {SD_HOST_REQUEST: request.encode(), SD_HOST_PLAIN: b"fingerprint", SD_HOST_IGNORED: b"a file of a kind the legacy does not list"}
+
+    def fresh() -> None:
+        """The image made over with `files`, and the device started over with it, up to its
+        main menu with the test vector."""
+        sdcard.make(image)
+        for name, content in files.items():
+            sdcard.put(image, name, content)
+        device.fresh()
+        tap = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+        screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+        card_drives.unlocked(tap, device.command, words, screen)
+
+    fresh()
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    said = device.control("!identity")
+    status = device.control("!status")
+    texts = lambda shown: [button.get("text") for button in shown.get("buttons") or []]  # noqa: E731
+    on_card = lambda: {entry.name: entry.size for entry in sdcard.list_(image)}  # noqa: E731
+    read = lambda name: sdcard.cat(image, name)  # noqa: E731
+
+    def asks(shown: dict, asked: tuple) -> bool:
+        """Whether a prompt of the device is the one the legacy asks: a title and a message."""
+        return (shown.get("title"), shown.get("message")) == asked
+
+    # the legacy on the same card, and the same taps
+    oracle = legacy_files.CardHost(legacy, files, TEST_FINGERPRINT)
+    wanted = oracle.select_file()
+    if not isinstance(wanted, dict):
+        raise JourneyError(f"the legacy shows no list for a card that holds a PSBT: {wanted}")
+    listing = click("Open SD card file")
+    record["list"] = {"title": listing.get("title"), "labels": listing.get("labels"), "buttons": texts(listing)}
+    back = click("Cancel")
+    record["checks"] = {
+        "the_device_says_a_card_is_there": status.get("sd") is True,
+        "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
+        "the_list_is_the_one_the_legacy_makes_of_the_card": (
+            listing.get("title") == wanted["title"]
+            and listing.get("labels") == [text.upper() for value, text in wanted["buttons"] if value is None]
+            and texts(listing) == [text for value, text in wanted["buttons"] if value is not None] + [wanted["last"][1]]
+        ),
+        "cancel_on_the_list_writes_nothing": (
+            card_drives.main_menu(back) and on_card() == {name: len(content) for name, content in files.items()}
+        ),
+    }
+
+    # a request that needs no screen: the answer is written at once under the name of the
+    # legacy, and asked about where a file of that name is there already
+    answer = device.host("fingerprint").encode()
+    plain = oracle.completed_filename(SD_HOST_PLAIN)
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer)
+    click("Open SD card file")
+    saved = click(SD_HOST_PLAIN)
+    back = click("Cancel")
+    record["checks"]["the_answer_is_written_at_once_as_the_legacy_names_and_tells_of_it"] = (
+        len(prompts) == 1
+        and asks(saved, prompts[0])
+        and read(plain) == answer
+        and card_drives.main_menu(back)
+    )
+    kept = read(plain)
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer, False)
+    click("Open SD card file")
+    asked = click(SD_HOST_PLAIN)
+    back = click("Cancel")
+    record["checks"]["a_file_that_is_there_already_is_asked_about_and_cancel_leaves_it"] = (
+        len(prompts) == 1
+        and asks(asked, prompts[0])
+        and texts(asked) == ["Cancel", "Confirm"]
+        and read(plain) == kept
+        and oracle.card.get(plain) == kept
+        and card_drives.main_menu(back)
+    )
+    oracle.request_of(SD_HOST_PLAIN)
+    prompts = oracle.send(answer, [True, False])
+    click("Open SD card file")
+    asked = click(SD_HOST_PLAIN)
+    written = click("Confirm")
+    back = click("Cancel")
+    record["checks"]["confirm_writes_over_it_and_tells_of_the_write"] = (
+        len(prompts) == 2
+        and asks(asked, prompts[0])
+        and asks(written, prompts[1])
+        and read(plain) == answer
+        and card_drives.main_menu(back)
+    )
+
+    # the PSBT: reviewed and confirmed on the device, and the answer written next to it
+    record["request_the_legacy_makes"] = len(oracle.request_of(SD_HOST_REQUEST))
+    signed = oracle.completed_filename(SD_HOST_REQUEST)
+    click("Open SD card file")
+    review = click(SD_HOST_REQUEST)
+    record["review"] = {
+        "template": review.get("template"),
+        "title": review.get("title"),
+        "popup": review.get("popup"),
+        "picture": (device.picture("sd-host-review") or Path()).name,
+    }
+    saved = click("Confirm")
+    on_the_card = on_card()
+    if signed not in on_the_card:
+        raise JourneyError(f"the card holds no {signed} after the confirmation: {sorted(on_the_card)}")
+    signature = read(signed)
+    oracle.request_of(SD_HOST_REQUEST)
+    prompts = oracle.send(signature, False)
+    record["checks"].update({
+        "the_file_opens_as_a_request_reviewed_on_the_device": (
+            review.get("template") == "transaction"
+            and str(review.get("title") or "").startswith("Inputs:")
+            and review.get("popup") is False
+        ),
+        "the_answer_is_written_next_to_the_request_as_the_legacy_names_and_tells_of_it": (
+            len(prompts) == 1 and asks(saved, prompts[0]) and read(SD_HOST_REQUEST) == request.encode()
+        ),
+    })
+    # the code of what was saved, as the legacy offers it (`_show_qr`, src/hosts/sd.py:165)
+    forms = click("Confirm")
+    code = click("Text")
+    back = click("Close")
+    record["checks"]["the_prompt_offers_the_code_of_the_psbt"] = (
+        forms.get("title") == "What format to use?"
+        and code.get("template") == "qr_alert"
+        and code.get("title") == "Transaction is signed!"
+        and card_drives.main_menu(back)
+    )
+    (out / "sd-host").mkdir(exist_ok=True)
+    (out / "sd-host" / signed).write_bytes(signature)
+    judged = core.judge(signature.decode())
+    record["judged"] = judged
+    record["checks"]["core_finalized"] = judged["complete"]
+    record["checks"]["core_mempool"] = judged.get("mempool", False)
+    record["checks"]["core_mined"] = judged.get("confirmations", 0) >= 1
+
+    # what is on the card is what the legacy has on its own after the same taps, and the volume is clean
+    record["files"] = sorted(on_card())
+    record["checks"]["the_card_is_the_legacy_s_after_the_same_taps"] = on_card() == {
+        name: len(content) for name, content in oracle.card.items()
+    } and all(read(name) == content for name, content in oracle.card.items())
+    record["checks"]["the_volume_is_clean"] = sdcard.fsck(image)[0] == 0
+
+    # a card without a file the legacy lists: its error, on the device
+    files = {SD_HOST_IGNORED: b"a file of a kind the legacy does not list"}
+    bare = legacy_files.CardHost(legacy, files, TEST_FINGERPRINT).select_file()
+    if not isinstance(bare, str):
+        raise JourneyError(f"the legacy shows a list for a card without a file of the allowed kinds: {bare}")
+    fresh()
+    alert = click("Open SD card file")
+    closed = click("OK")
+    record["alert"] = {
+        "title": alert.get("title"),
+        "message": alert.get("message"),
+        "picture": (device.picture("sd-host-no-files") or Path()).name,
+    }
+    record["checks"]["a_card_without_a_file_is_the_error_of_the_legacy"] = (
+        (alert.get("title"), alert.get("message")) == ("Host error", bare) and card_drives.main_menu(closed)
+    )
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1151,10 +1641,16 @@ def a_transaction_of_the_device(core: Core | None) -> str | None:
 
 
 PROBES = {
+    # the export of the account's key alone too: it judges the form of the code on the panel (#199)
+    "export": lambda device, core: journey_export(device, TEST_WORDS),
     "session": lambda device, core: journey_session(device, a_transaction_of_the_device(core)),
     "export-more": lambda device, core: journey_export_more(device, TEST_WORDS),
     "derivation": lambda device, core: journey_derivation(device, TEST_WORDS),
     "passphrase": lambda device, core: journey_passphrase(device, TEST_WORDS),
+    # the review longer than two screens, slid by the console and read from the framebuffer (#144)
+    "slide": lambda device, core: journey_slide(device, core),
+    # the card as a host, with the image of the run in the slot (#136)
+    "sd-host": lambda device, core: journey_sd_host(device, core, device.out / "card.img", TEST_WORDS, device.out),
 }
 KNOWN = {}
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
@@ -1164,8 +1660,15 @@ def run(args, port) -> dict:
     """The journeys on a console that is open, each judged, all of it written to `args.out`.
     A board whose boot report is still to come (`args.booted`) is read as it boots first.
     The console is closed at the end. Said: the report."""
-    restart = (lambda: LoopbackPort("regtest", more=["--wallet=real"] if args.real else None)) if args.loopback else None
-    device = Device(port, args.out, restart)
+    # the device of the loopback: with the real wallet where `--real` says so, and with the card
+    # of the run where `--card` does
+    def restart() -> LoopbackPort:
+        more = ["--wallet=real"] if args.real else []
+        if args.card or args.probe == "sd-host":
+            more.append(f"--sd={args.out / 'card.img'}")
+        return LoopbackPort("regtest", more=more)
+
+    device = Device(port, args.out, restart if args.loopback else None)
     core = None
     report = {
         "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1253,6 +1756,21 @@ def run(args, port) -> dict:
         # of them whether it holds. The journeys that need no reset come first, from the menu
         # the recovered key opens; `register` and `session` end where a reset begins
         done(journey_export(device, TEST_WORDS))
+        # the thirteenth, with `--card` alone: it starts the device over with a fresh image
+        if args.card:
+            if not args.loopback:
+                raise JourneyError("the journey of the card runs on the loopback alone: a board has no backend of the card")
+            # it goes on record whatever the card holds: a journey that cannot read it fails
+            record = {"name": "card", "checks": {}}
+            report["journeys"].append(record)
+            try:
+                record.update(journey_card(device, args.out / "card.img", TEST_WORDS, args.out))
+            except Exception as error:
+                record["error"] = f"{type(error).__name__}: {error}"
+                record["where"] = traceback.format_exc().strip().splitlines()[-3]
+            done(record)
+            # the card as a host, from the same image made over (#136)
+            probe("sd-host", device, core)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)
@@ -1288,6 +1806,8 @@ def main() -> int:
     parser.add_argument("--booted", action="store_true", help="the boot report of the board is still to come")
     parser.add_argument("--image", type=Path, help="the image the board is expected to run")
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
+    parser.add_argument("--card", action="store_true",
+                        help="with --loopback: the journey of the card runs, with an image of a raw FAT volume in the slot")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
     parser.add_argument("--probe", choices=sorted(PROBES), help="run one of the journeys that began as probes after the recovered key, instead of the journeys of a run")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
@@ -1296,13 +1816,24 @@ def main() -> int:
         parser.error("one of --loopback or --port")
     if args.real and not args.loopback:
         parser.error("--real is for --loopback")
+    if args.card and not (args.loopback and args.real):
+        parser.error("--card is for --loopback with --real: the files are made by the wallet")
+    if args.probe == "sd-host" and not (args.loopback and args.real):
+        parser.error("--probe sd-host is for --loopback with --real: the answer is signed by the wallet")
     try:
         self_check()
     except JourneyError as error:
         print(f"!! {error}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
+    with_card = args.card or args.probe == "sd-host"
+    if with_card:
+        # the card of the run: made here, so that the first device finds one; the journeys of
+        # the card make it fresh again
+        sdcard.make(args.out / "card.img")
     more = ["--wallet=real"] if args.real else None
+    if with_card:
+        more = [*(more or []), f"--sd={args.out / 'card.img'}"]
     port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1
 

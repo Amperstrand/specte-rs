@@ -73,6 +73,11 @@ export component DeviceWindow inherits Window {
     callback button-clicked(int);
     callback switch-clicked(int);
     callback key-clicked(int);
+    // a pointer on a page of the screen, in the coordinates of the window: it comes down,
+    // it is there, it left. A slide on the page scrolls it, as on the board.
+    callback finger-down(length, length);
+    callback finger-move(length, length);
+    callback finger-up();
 
     background: bg;
     // network color bar (regtest blue, mainnet orange, ...)
@@ -83,6 +88,7 @@ export component DeviceWindow inherits Window {
         x: l.x; y: l.y; width: l.w; height: l.h;
         Text {
             // the width of the box is the line to wrap at; the height stays implicit
+            x: 0; y: 0;
             width: parent.width;
             text: l.text;
             font-size: l.size;
@@ -126,6 +132,22 @@ export component DeviceWindow inherits Window {
             y: (parent.height - thumb-h) * p.first / (p.rows.length - p.shown);
             height: thumb-h;
             background: p.thumb;
+        }
+        // the page takes a pointer, the thumb with it; what is drawn after (a button, a
+        // switch, a message box) lies over it and takes the pointer itself
+        TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.finger-down(p.x + self.mouse-x, p.y + self.mouse-y);
+                } else if (event.kind == PointerEventKind.move) {
+                    // a pointer that passes over the page without pressing is no finger
+                    if (self.pressed) {
+                        root.finger-move(p.x + self.mouse-x, p.y + self.mouse-y);
+                    }
+                } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                    root.finger-up();
+                }
+            }
         }
     }
     // qr code: a card in the spec box; the modules are rasterised by the adapter and fill

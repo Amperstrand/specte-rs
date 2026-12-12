@@ -1,0 +1,2 @@
+generated stories replayed in the Rust model: 202 stories, 2464 steps, 0 refused actions, 0 differing steps' expectations
+  - 
