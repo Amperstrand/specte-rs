@@ -320,11 +320,14 @@ impl HdKey {
 
     /// Derives a path, child by child.
     pub fn derive(&self, path: &[u32]) -> Result<HdKey, Error> {
-        let mut key = self.clone();
-        for &index in path {
-            key = key.child(index)?;
+        if path.is_empty() {
+            return Ok(self.clone());
         }
-        Ok(key)
+        if self.is_private() {
+            self.derive_private_with(path, &Secp256k1::signing_only())
+        } else {
+            self.derive_public_with(path, &Secp256k1::verification_only())
+        }
     }
 
     /// Derives a path, child by child, with a context of the caller.
@@ -333,11 +336,11 @@ impl HdKey {
         path: &[u32],
         secp: &Secp256k1<C>,
     ) -> Result<HdKey, Error> {
-        let mut key = self.clone();
-        for &index in path {
-            key = key.child_with(index, secp)?;
+        if self.is_private() {
+            self.derive_private_with(path, secp)
+        } else {
+            self.derive_public_with(path, secp)
         }
-        Ok(key)
     }
 
     /// Derives a path with a context that only signs: every key of the path is private.

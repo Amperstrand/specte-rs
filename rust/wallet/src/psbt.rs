@@ -3,8 +3,9 @@
 //! behind a spent script, and `bitcoin` 0.32 ships no PSBT finalizer at all; those
 //! things are the code written here. Every other step is a call into a crate:
 //! `bitcoin::Psbt` decodes and encodes, `Psbt::sighash_ecdsa` computes the digest,
-//! `secp256k1::sign_ecdsa` signs, `miniscript::Descriptor::get_satisfaction` builds the
-//! final scripts and `Psbt::extract_tx` extracts the transaction.
+//! `secp256k1::Secp256k1::sign_ecdsa_grind_r` signs with the nonce ground to a DER of 70
+//! bytes at most, as the legacy `embit` does, `miniscript::Descriptor::get_satisfaction`
+//! builds the final scripts and `Psbt::extract_tx` extracts the transaction.
 
 use alloc::format;
 use alloc::string::ToString;
@@ -289,6 +290,7 @@ pub struct Signer {
     secret: SecretKey,
     key: PublicKey,
     fingerprint: Option<[u8; 4]>,
+    grind: bool,
 }
 
 impl Drop for Signer {
@@ -311,6 +313,7 @@ impl Signer {
             secret: root.secret_key()?,
             key: root.public_key_with(secp)?,
             fingerprint: Some(root.my_fingerprint_with(secp)?),
+            grind: true,
         })
     }
 
@@ -330,7 +333,15 @@ impl Signer {
             secret: *secret,
             key: PublicKey::new(secret.public_key(secp)),
             fingerprint: None,
+            grind: true,
         })
+    }
+
+    /// Signs without the grind, with the nonce of RFC 6979 alone (`Secp256k1::sign_ecdsa`),
+    /// as `embit` does with `grind=False`.
+    pub fn without_grinding(mut self) -> Self {
+        self.grind = false;
+        self
     }
 
     /// Signs every input; `required` is the sighash type asked for (`None` lets every
@@ -385,7 +396,11 @@ impl Signer {
         let mut signed = Vec::new();
         for (secret, pubkey) in pairs.0.iter() {
             let signature = Signature {
-                signature: secp.sign_ecdsa(&message, secret),
+                signature: if self.grind {
+                    secp.sign_ecdsa_grind_r(&message, secret, 1)
+                } else {
+                    secp.sign_ecdsa(&message, secret)
+                },
                 sighash_type: sighash_type(number)?,
             };
             psbt.inputs[index].partial_sigs.insert(*pubkey, signature);
