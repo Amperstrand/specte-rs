@@ -17,17 +17,18 @@ ran fa39eb7). This says four facts, one line each, and holds them together:
 
 Exit 0 when they agree, 1 when they differ, 2 when one could not be read. A simulator whose
 application names no commit names nothing that can be held against the spec: it is one that
-could not be read (#166). --no-ask does not
-start the simulator: it judges what it reads, and says so in its last line. Which of two
-commits that differ is the reference is the owner's decision, not this tool's: it says that
-they differ, and changes nothing.
+could not be read (#166). --no-ask does not start the simulator: it judges what it reads, and
+says so in its last line. Which of two commits that differ is the reference is the owner's
+decision, not this tool's: it says that they differ, and changes nothing.
 
 Reads only, and starts the legacy simulator once (never with --no-ask); the simulator is
 stopped whatever comes of the question. The simulator opens fixed ports, so it is run
 inside a private network namespace (tools/netns-exec).
 
-`tools/gate.sh` is one of the files of D1. This tool is written for a step of the gate
-that waits for the owner's word; until then the gate does not call it.
+`tools/gate.sh` is one of the files of D1. The gate calls this tool in its step "legacy oracle
+is what the spec names" (#180), and since #166 holds the answer to what the step is for: the
+step passes only when the tool ends with status 0, names the file and its digest, names the
+commit of a frozen application that it asked of the simulator, and says "oracle: agree".
 """
 from __future__ import annotations
 
