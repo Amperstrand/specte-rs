@@ -8,7 +8,7 @@ use bitcoin::key::PublicKey;
 use bitcoin::psbt::PsbtSighashType;
 use bitcoin::sighash::EcdsaSighashType;
 use bitcoin::transaction::Version;
-use bitcoin::{OutPoint, ScriptBuf, Sequence, TxIn, Txid, Witness};
+use bitcoin::{OutPoint, ScriptBuf, Sequence, TxIn, TxOut, Txid, Witness};
 use core::str::FromStr;
 
 use crate::{key::HdKey, mnemonic, path::HARDENED, psbt, slip132};
@@ -839,9 +839,11 @@ fn an_input_missing_its_scripts_is_denied() {
     ))
     .expect("psbt");
     let policy = Policy::new(&descriptor, Network::Main);
-    // Without its redeem script the signer would refuse it after the user's word.
+    // Without its redeem script the input is not known to be SegWit, so the one reading
+    // refuses its witness utxo before the policy looks at the scripts: the signer would
+    // have refused it after the user's word.
     let denied = read(&psbt.serialize(), &policy).expect_err("denied");
-    assert_eq!(denied.finding.code, "script-mismatch");
+    assert_eq!(denied.finding.code, "not-a-witness-input");
 
     // With it: the wallet's input, and it signs.
     psbt.inputs[0].redeem_script = derived.redeem_script.clone();

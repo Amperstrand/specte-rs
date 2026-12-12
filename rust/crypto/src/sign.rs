@@ -10,6 +10,11 @@
 //! way the legacy `fill_scope` decides: a derivation of the input follows the descriptor
 //! and the scripts spent are the ones derived there. A wallet the device cannot sign for
 //! is shown with its inputs, and is not signed.
+//!
+//! What an input spends is read once, by [`specte_wallet::psbt::spent`], before the panel:
+//! the amount shown is the amount read, and the policy and the signer read the same output
+//! at the signature. An input that cannot be read is refused before the panel, with the
+//! line of the legacy where the legacy refuses it too (#277).
 
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -20,7 +25,7 @@ use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint};
 use bitcoin::hashes::{sha256, Hash};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1::{All, PublicKey, Secp256k1};
-use bitcoin::{ScriptBuf, Sequence};
+use bitcoin::{ScriptBuf, Sequence, TxOut};
 use specte_model::{Review, Sighash, WARNED};
 use specte_wallet::descriptor::Descriptor;
 use specte_wallet::network::Network;
@@ -189,7 +194,9 @@ pub fn review(
             .join("\n"),
         ..Review::default()
     };
-    // every input has to say what it spends, and the transaction what it costs
+    // every input is read once, here, before anything is shown: what it spends is the
+    // amount of the panel, and the policy and the signer read the same at the signature
+    // or refuse. Before the panels, and for a PSBT whose inputs are final too.
     let amounts = amounts(&psbt)?;
     let used = screens(
         &psbt,
@@ -201,7 +208,8 @@ pub fn review(
         &mut review,
     );
     if signed == inputs {
-        // the legacy asks whether to go on, and answers the PSBT as it came
+        // the legacy asks whether to go on, and answers the PSBT as it came; its inputs
+        // were read like those of any other, and refused the same when they cannot be
         return Ok((
             review,
             Pending {
@@ -334,34 +342,70 @@ fn others_of<'a>(wallet: &'a Wallet, wallets: &'a [Wallet]) -> Vec<&'a Descripto
         .collect()
 }
 
-/// What the transaction spends and what it costs: the value of every input, and the fee
-/// over everything it pays.
-struct Amounts {
-    /// The value of every input, in satoshi, in the order of the transaction.
-    values: Vec<u64>,
+/// What the transaction spends and what it costs.
+struct Amounts<'a> {
+    /// What every input spends, in the order of the transaction: the output the PSBT
+    /// carries for it, read once ([`psbt::spent`]).
+    inputs: Vec<&'a TxOut>,
     /// What the inputs spend less what the outputs pay, in satoshi.
     fee: u64,
 }
 
-/// The values of the inputs and the fee. Every input has to say what it spends, and the
+/// The inputs and the fee, from the one reading of an input ([`psbt::spent`]): the policy
+/// and the signer read it again at the signature, and cannot read another. An input that
+/// is not read is refused here, before the panel, whatever is final in the PSBT; and the
 /// transaction cannot pay more than it spends.
-fn amounts(psbt: &Psbt) -> Result<Amounts, String> {
-    let values = (0..psbt.inputs.len())
-        .map(|index| spent(psbt, index))
-        .collect::<Option<Vec<_>>>()
-        .ok_or_else(|| refused("Invalid PSBT:\n\nan input spends nothing known"))?;
-    let taken: u128 = values.iter().map(|value| u128::from(*value)).sum();
+fn amounts(psbt: &Psbt) -> Result<Amounts<'_>, String> {
+    let inputs = (0..psbt.inputs.len())
+        .map(|index| psbt::spent(psbt, index).map_err(|why| unread(index, why)))
+        .collect::<Result<Vec<_>, String>>()?;
+    let taken: u128 = inputs
+        .iter()
+        .map(|output| u128::from(output.value.to_sat()))
+        .sum();
     let paid: u128 = psbt
         .unsigned_tx
         .output
         .iter()
         .map(|output| u128::from(output.value.to_sat()))
         .sum();
+    // what is spent and what is paid are shown as one number each, and the totals of the
+    // wallets are sums of parts of what is spent: a request whose sums do not fit is
+    // refused here, with the line the policy gives it, before its totals could wrap
+    let fits = |sum: u128| {
+        u64::try_from(sum)
+            .map_err(|_| refused("amount-overflow: an amount of the request does not add up"))
+    };
+    let taken = fits(taken)?;
+    let paid = fits(paid)?;
     let fee = taken
         .checked_sub(paid)
-        .and_then(|fee| u64::try_from(fee).ok())
         .ok_or_else(|| refused("Invalid PSBT:\n\nit pays more than it spends"))?;
-    Ok(Amounts { values, fee })
+    Ok(Amounts { inputs, fee })
+}
+
+/// The line of the legacy's host for an input that cannot be read, answered before the
+/// panel. A `non_witness_utxo` of another transaction is the legacy's own refusal
+/// (`manager.py:315`, the message of embit `psbt.py:296`). Two utxos that disagree, and a
+/// `witness_utxo` on an input that is not SegWit, the legacy shows and signs: the port
+/// refuses them on the owner's word (#277).
+fn unread(index: usize, why: psbt::Unread) -> String {
+    let reason = match why {
+        psbt::Unread::Foreign => String::from("Previous txid doesn't match non_witness_utxo txid"),
+        psbt::Unread::Inconsistent { script: true } => format!(
+            "witness_utxo and non_witness_utxo carry another script_pubkey on input {index}"
+        ),
+        psbt::Unread::Inconsistent { script: false } => format!(
+            "witness_utxo and non_witness_utxo carry another value on input {index}"
+        ),
+        psbt::Unread::NotAWitnessInput => {
+            format!("witness_utxo on input {index}, which is not a SegWit input")
+        }
+        psbt::Unread::Missing | psbt::Unread::NoOutput => {
+            String::from("an input spends nothing known")
+        }
+    };
+    refused(format!("Invalid PSBT:\n\n{reason}"))
 }
 
 /// An output of the transaction as the pages name it.
@@ -387,8 +431,8 @@ fn screens(
     custom: &[(usize, &'static str)],
     review: &mut Review,
 ) -> Vec<(usize, u32, u32)> {
-    let (values, fee) = (&amounts.values, amounts.fee);
-    let inputs = psbt.inputs.len();
+    let (inputs, fee) = (&amounts.inputs, amounts.fee);
+    let count = psbt.inputs.len();
     // what the outputs of every wallet are held against (`fill_output_metadata` of the
     // legacy, manager.py:611-615): a copy of the gaps of every wallet. The copy of a wallet
     // that spends in the transaction is raised over the index of each of its inputs, on the
@@ -417,12 +461,12 @@ fn screens(
         found
     };
     // every input and output the wallets that spend here placed: the wallet, and the index
-    // and the branch it was derived at
+    // and the branch it was derived at. The script an input spends is the one of the output
+    // that was read for its amount.
     let mut used: Vec<(usize, u32, u32)> = Vec::new();
-    let mut spends: Vec<Option<usize>> = Vec::with_capacity(inputs);
-    for index in 0..inputs {
-        let placed = spent_script(psbt, index)
-            .and_then(|script| places_input(index, script))
+    let mut spends: Vec<Option<usize>> = Vec::with_capacity(count);
+    for index in 0..count {
+        let placed = places_input(index, &inputs[index].script_pubkey)
             .map(|(at, (index_of, branch))| {
                 let gap = &mut allowed[at][branch as usize];
                 *gap = (*gap).max(index_of + GAP_LIMIT + 1);
@@ -433,7 +477,7 @@ fn screens(
     }
     let mut order: Vec<Option<usize>> = Vec::new();
     let mut spent: Vec<u64> = Vec::new();
-    for (who, value) in spends.iter().zip(values) {
+    for (who, output) in spends.iter().zip(inputs) {
         let at = match order.iter().position(|bucket| bucket == who) {
             Some(at) => at,
             None => {
@@ -442,7 +486,7 @@ fn screens(
                 order.len() - 1
             }
         };
-        spent[at] += value;
+        spent[at] += output.value.to_sat();
     }
     let unit = if network.is_main() { "BTC" } else { "tBTC" };
     review.summary = summary(
@@ -455,7 +499,7 @@ fn screens(
     // no wallet of the device, so they cannot be told to be one wallet's
     let warning = if order.len() > 1 {
         Some("Mixed inputs from different wallets!")
-    } else if order == [None] && inputs > 1 {
+    } else if order == [None] && count > 1 {
         Some("Multiple unknown inputs may be from different wallets!")
     } else {
         None
@@ -588,10 +632,10 @@ fn screens(
 
     page2.push(format!(
         "{} {}",
-        inputs,
-        if inputs == 1 { "INPUT" } else { "INPUTS" }
+        count,
+        if count == 1 { "INPUT" } else { "INPUTS" }
     ));
-    for index in 0..inputs {
+    for index in 0..count {
         let name = match spends[index] {
             Some(at) if wallets[at].signable => wallets[at].name.to_string(),
             Some(at) => format!("{} (watch-only)", wallets[at].name),
@@ -599,7 +643,7 @@ fn screens(
         };
         page2.push(format!(
             "{index}: {} {unit} from {name}",
-            coins(values[index])
+            coins(inputs[index].value.to_sat())
         ));
         let sequence = psbt.unsigned_tx.input[index].sequence.0;
         let version = psbt.unsigned_tx.version.0;
@@ -750,36 +794,6 @@ fn custom_sighash(psbt: &Psbt) -> Result<Vec<(usize, &'static str)>, String> {
         }
     }
     Ok(custom)
-}
-
-/// What an input spends, from the utxo the PSBT names for it.
-fn spent(psbt: &Psbt, index: usize) -> Option<u64> {
-    let input = &psbt.inputs[index];
-    if let Some(output) = &input.witness_utxo {
-        return Some(output.value.to_sat());
-    }
-    let previous = psbt.unsigned_tx.input[index].previous_output.vout as usize;
-    input
-        .non_witness_utxo
-        .as_ref()?
-        .output
-        .get(previous)
-        .map(|output| output.value.to_sat())
-}
-
-/// The script an input spends, from the utxo the PSBT names for it.
-fn spent_script(psbt: &Psbt, index: usize) -> Option<&ScriptBuf> {
-    let input = &psbt.inputs[index];
-    if let Some(output) = &input.witness_utxo {
-        return Some(&output.script_pubkey);
-    }
-    let previous = psbt.unsigned_tx.input[index].previous_output.vout as usize;
-    input
-        .non_witness_utxo
-        .as_ref()?
-        .output
-        .get(previous)
-        .map(|output| &output.script_pubkey)
 }
 
 /// An amount in coins, with the eight decimals of the legacy.

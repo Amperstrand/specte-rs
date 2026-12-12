@@ -9,10 +9,12 @@
 //! the policy allows foreign inputs), when a derivation names a key of the wallet's seed
 //! that the descriptor does not place, when the script or the key a derivation names is
 //! not the one the wallet derives there, when an input is already finalized, when an
-//! input has no utxo or names a transaction that is not the one it spends from, when
-//! the fee or its rate is over a limit, when an output claims to be change and pays
-//! another script, when an amount does not add up, or when nothing of the wallet is
-//! there to sign. Taproot is outside what the crate signs.
+//! input cannot be read as what it spends (it carries no utxo, or a `non_witness_utxo`
+//! that is not the transaction it names, or two utxos that disagree, or a `witness_utxo`
+//! on an input that is not SegWit: [`psbt::spent`]), when the fee or its rate is over a
+//! limit, when an output claims to be change and pays another script, when an amount
+//! does not add up, or when nothing of the wallet is there to sign. Taproot is outside
+//! what the crate signs.
 //!
 //! An input is the wallet's when one of its derivations names a place of the descriptor. A
 //! descriptor of bare keys, without an origin and without a path, has no such place: none of
@@ -28,7 +30,7 @@ use bitcoin::hashes::{sha256, Hash};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1;
 use bitcoin::secp256k1::{Secp256k1, Signing, Verification};
-use bitcoin::{Amount, Script, ScriptBuf, Sequence, TxOut};
+use bitcoin::{Amount, Script, ScriptBuf, Sequence};
 use core::fmt;
 
 use crate::{
@@ -292,28 +294,14 @@ impl Request {
 
         for (index, input) in psbt.inputs.iter().enumerate() {
             non_witness += 41;
-            let spent = match spent_output(&psbt, index) {
-                Spent::Output(spent) => spent,
-                Spent::Foreign => {
+            // what the input spends is read once, for the review and for the signature
+            let spent = match psbt::spent(&psbt, index) {
+                Ok(spent) => spent,
+                Err(why) => {
+                    // the fee of the request is not known while an input is not read
                     unknown_fee = true;
-                    push(
-                        &mut summary,
-                        Severity::Deny,
-                        "utxo-mismatch",
-                        format!(
-                            "input {index}: names a transaction that is not the one its output is spent from"
-                        ),
-                    );
-                    continue;
-                }
-                Spent::Missing => {
-                    unknown_fee = true;
-                    push(
-                        &mut summary,
-                        Severity::Deny,
-                        "no-utxo",
-                        format!("input {index}: the PSBT does not say what it spends"),
-                    );
+                    let (code, detail) = unread(index, why);
+                    push(&mut summary, Severity::Deny, code, detail);
                     continue;
                 }
             };
@@ -809,36 +797,32 @@ pub struct SignedTransaction {
     pub digest: [u8; 32],
 }
 
-/// What an input spends, as the PSBT names it.
-enum Spent {
-    /// The PSBT says.
-    Output(TxOut),
-    /// The transaction the input names is not the one its output is spent from.
-    Foreign,
-    /// The PSBT does not say.
-    Missing,
-}
-
-fn spent_output(psbt: &Psbt, index: usize) -> Spent {
-    let Some(input) = psbt.inputs.get(index) else {
-        return Spent::Missing;
+/// What the policy says of an input [`psbt::spent`] refuses: the reading is one, and its
+/// reason is the finding.
+fn unread(index: usize, why: psbt::Unread) -> (&'static str, String) {
+    let (code, detail) = match why {
+        psbt::Unread::Foreign => (
+            "utxo-mismatch",
+            format!("input {index}: names a transaction that is not the one its output is spent from"),
+        ),
+        psbt::Unread::Missing | psbt::Unread::NoOutput => (
+            "no-utxo",
+            format!("input {index}: the PSBT does not say what it spends"),
+        ),
+        psbt::Unread::Inconsistent { script: true } => (
+            "utxo-inconsistent",
+            format!("input {index}: its witness_utxo and non_witness_utxo carry another script_pubkey"),
+        ),
+        psbt::Unread::Inconsistent { script: false } => (
+            "utxo-inconsistent",
+            format!("input {index}: its witness_utxo and non_witness_utxo carry another value"),
+        ),
+        psbt::Unread::NotAWitnessInput => (
+            "not-a-witness-input",
+            format!("input {index}: carries a witness_utxo, and spends an output that is not SegWit"),
+        ),
     };
-    if let Some(witness) = &input.witness_utxo {
-        return Spent::Output(witness.clone());
-    }
-    let Some(previous) = psbt.unsigned_tx.input.get(index) else {
-        return Spent::Missing;
-    };
-    let Some(tx) = &input.non_witness_utxo else {
-        return Spent::Missing;
-    };
-    if tx.compute_txid() != previous.previous_output.txid {
-        return Spent::Foreign;
-    }
-    match tx.output.get(previous.previous_output.vout as usize) {
-        Some(output) => Spent::Output(output.clone()),
-        None => Spent::Missing,
-    }
+    (code, detail)
 }
 
 /// The index and branch a derivation names in the descriptor, `None` for one of

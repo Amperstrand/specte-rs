@@ -30,6 +30,8 @@ sys.path.insert(0, str(HERE))
 import loopback_console  # noqa: E402
 
 EXAMPLE = HERE.parents[0] / "device" / "examples" / "loopback.rs"
+# the arguments of the example are read by the module its examples share (#293)
+EXAMPLE_COMMON = HERE.parents[0] / "device" / "examples" / "loopback" / "common.rs"
 WALLET_SRC = HERE.parents[0] / "device" / "src" / "wallet.rs"
 
 
@@ -60,7 +62,12 @@ class TheFlag(unittest.TestCase):
         wallet_source = WALLET_SRC.read_text()
         self.assertIn(f'"{loopback_console.RECORDED_FLAG}"', wallet_source)
         self.assertIn(f'"{loopback_console.WALLET_FLAG}"', wallet_source)
-        self.assertIn("WalletMode::from_args", EXAMPLE.read_text())
+        # the example reads its arguments through the mode alone: nothing in it looks for
+        # one wallet flag by itself any more, which is what made the real wallet an opt-in
+        self.assertIn("WalletMode::from_args", EXAMPLE_COMMON.read_text())
+        for source in (EXAMPLE.read_text(), EXAMPLE_COMMON.read_text()):
+            self.assertNotIn('"--wallet=real"', source)
+            self.assertNotIn('"--wallet=recorded"', source)
 
     def test_journey_s_console_port_names_the_real_flag_the_same_way(self) -> None:
         source = (HERE / "journey.py").read_text()
