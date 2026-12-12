@@ -804,7 +804,7 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
 #[test]
 fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let reader = reader();
-    let (tx, ..) = seven_payments(&wallet());
+    let (tx, _, input, ..) = seven_payments(&wallet());
     let mut tool = device(&[]);
     let mut hand = device(&[]);
     assert!(ask(&mut tool, &tx).iter().all(|a| a["event"] != "host"));
@@ -887,7 +887,14 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let said = send(&mut tool, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
     let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
-    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+    let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature of the device over the transaction: {result}"
+    );
+    assert!(answered.inputs[0].non_witness_utxo.is_none());
+    assert!(answered.inputs[0].bip32_derivation.is_empty());
 }
 
 /// The page that is up on the screen of the session.
@@ -922,7 +929,7 @@ fn finger(
 #[test]
 fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let reader = reader();
-    let (tx, ..) = seven_payments(&wallet());
+    let (tx, _, input, ..) = seven_payments(&wallet());
     let mut session = device(&[]);
     let answers = ask(&mut session, &tx);
     assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
@@ -1009,13 +1016,24 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     assert_eq!(session.screen().template, "transaction");
     assert!(session.model().in_host_request(), "nothing was confirmed");
     assert_eq!(session.model().confirmation(), None);
-    // the tap on Confirm after the slides confirms, and the host has its signature
+    // the tap on Confirm after the slides confirms, and the host has its signature. The
+    // answer has the maps the legacy answers with (`psbt::strip_for_response`): the signature
+    // and the witness utxo, neither the non-witness utxo nor the derivation of the request,
+    // so a shorter text than the request: the signature is read in the PSBT, not guessed
+    // from its length
     let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32)));
     assert!(said.is_empty(), "a finger that comes down says nothing");
     let said = finger(&mut session, &mut pointer, &mut slide, None);
     let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
-    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+    let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature of the device over the transaction: {result}"
+    );
+    assert!(answered.inputs[0].non_witness_utxo.is_none());
+    assert!(answered.inputs[0].bip32_derivation.is_empty());
 }
 
 /// Inputs of two wallets of the device: the title names both, and both pages warn.
@@ -1152,10 +1170,8 @@ fn unknown_inputs_are_warned_about_as_the_legacy_warns() {
 fn the_confirmation_answers_the_host_only_after_confirm() {
     let reader = reader();
     let wallet = wallet();
-    let tx = Tx::new(
-        vec![mine(&wallet, &DEFAULT, 0, 0, 100_000)],
-        vec![pay(90_000, 0x51)],
-    );
+    let input = mine(&wallet, &DEFAULT, 0, 0, 100_000);
+    let tx = Tx::new(vec![input.clone()], vec![pay(90_000, 0x51)]);
     // cancelled after the review was read
     let mut session = device(&[]);
     show(&mut session, &tx, "05-cancelled", &reader);
@@ -1173,7 +1189,14 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     assert_eq!(answered.len(), 1, "{answers:?}");
     let signed = answered[0]["result"].as_str().expect("the PSBT");
     assert!(signed.starts_with("cHNi"), "a PSBT: {signed}");
-    assert!(signed.len() > tx.psbt().len(), "a signature was added: {signed}");
+    // the answer has the maps the legacy answers with (`psbt::strip_for_response`): the
+    // signature is read in the PSBT, not guessed from a length over the request's
+    let answered = psbt::decode_base64(signed).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "a signature was added: {signed}"
+    );
     assert!(!session.model().in_host_request());
 }
 
