@@ -1,0 +1,20 @@
+measured 2026-12-12T23:08Z on ce44cb1c2cab (tools/gate-false-greens-unit), by hand, in the worktree
+
+tools/test_gate_board_steps.sh: exit 0; 18 of 18 cases
+tools/test_gate_cargo_step.sh: exit 0; 8 of 8 cases
+tools/test_gate_check_steps.sh: exit 0; 12 of 12 cases
+tools/test_gate_end_to_end.sh: exit 0; 34 of 34 cases
+tools/test_gate_legacy_map_step.sh: exit 0; 5 of 5 cases
+tools/test_gate_legacy_step.sh: exit 0; 14 of 14 pass
+tools/test_gate_obligations_step.sh: exit 0; 6 of 6 cases
+tools/test_gate_oracle_step.sh: exit 0; 19 of 19 cases
+tools/test_gate_robot_step.sh: exit 0; 48 of 48 cases
+tools/test_gate_sim_build_step.sh: exit 0; 8 of 8 cases
+tools/test_gate_tmp_dir.sh: exit 0; 34 of 34 cases
+tools/test_gate_validate_spec_step.sh: exit 0; 10 of 10 cases
+tools/test_oracle_identity.py: exit 0; Ran 33 tests in 3.792s  OK 
+tools/test_manifest.py: exit 0; Ran 58 tests in 0.398s  OK 
+tools/test_robot_shards.py: exit 0; Ran 19 tests in 5.517s  OK 
+tools/test_timings.py: exit 0; Ran 7 tests in 0.150s  OK 
+tools/test_land.sh: exit 0; 70 of 70 cases
+bash -n tools/gate.sh tools/test_gate_*.sh tools/gate_test_tmp.sh: exit 0
