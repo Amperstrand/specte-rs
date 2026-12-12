@@ -358,4 +358,9 @@ impl CardTransport for VirtualMemoryCard {
         }
         Ok(DEFAULT_ATR.to_vec())
     }
+
+    /// A card that is simulated is always in its seat.
+    fn present(&mut self) -> Result<bool, TransportError> {
+        Ok(true)
+    }
 }

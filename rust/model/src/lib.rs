@@ -57,6 +57,7 @@ mod device_spec;
 mod crypto;
 mod page;
 mod saves;
+mod sdhost;
 mod smartcard;
 mod storage;
 
@@ -631,9 +632,21 @@ pub struct Model {
     /// the file a prompt of the card asks of the user while the prompt is up: the save
     /// and the place of the file among its files (see `saves`)
     card_ask: Option<(Save, usize)>,
+    /// the files of the card the card host lists, from the click on its button to the
+    /// choice of a file (see `sdhost`)
+    card_files: Vec<String>,
+    /// the file of the card a request was opened from, while it runs and until the
+    /// answer the card got is let go of
+    sd_file: Option<String>,
+    /// the answer of the request of the card while the user is asked about a file that
+    /// is there already: the name it would be written under, and what
+    sd_answer: Option<(String, Zeroizing<String>)>,
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
+    /// the words the smartcard gave to the row that reaches the alert of the loaded key,
+    /// kept until the row that loads them into the wallet (see `smartcard_step`)
+    card_key: Option<Zeroizing<String>>,
     /// the request of the host without its command word, while one is under way
     host_args: Zeroizing<String>,
     /// what the wallet read in the request under way, as the guard flags name it
@@ -769,7 +782,11 @@ impl Model {
             storage,
             smartcard,
             card_ask: None,
+            card_files: vec![],
+            sd_file: None,
+            sd_answer: None,
             card_refused: None,
+            card_key: None,
             host_args: Zeroizing::new(String::new()),
             host_flags: BTreeMap::new(),
             review_open: false,
@@ -968,6 +985,7 @@ impl Model {
     pub fn set_card(&mut self, card: Box<dyn Storage>) {
         self.storage = card;
         self.card_ask = None;
+        self.card_files.clear();
     }
 
     /// The smartcard of the device is another one from now on (see [`Smartcard`]): a card
@@ -976,6 +994,7 @@ impl Model {
     pub fn set_smartcard(&mut self, smartcard: Box<dyn Smartcard>) {
         self.smartcard = smartcard;
         self.card_refused = None;
+        self.card_key = None;
     }
 
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
@@ -1078,7 +1097,7 @@ impl Model {
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
             let mut out = vec![];
-            for it in self.menu_items(menu) {
+            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
                 if let Some(rep) = &it.repeat {
                     if rep == "key files" {
                         // the files the keystore saved on the flash, as `load_files` lists them
@@ -1088,6 +1107,13 @@ impl Model {
                                 value: Some(J::from(Self::key_file(&name))),
                             });
                         }
+                        continue;
+                    }
+                    if let Some((extension, _)) = self.files_section(menu, nth) {
+                        // the files of the card the legacy lets the user choose from, as
+                        // its list shows them, one section per extension (`select_file`,
+                        // src/hosts/sd.py:85-99; `sdhost`)
+                        out.extend(self.card_buttons(extension));
                         continue;
                     }
                     let watchonly = rep == "watchonly";
@@ -1122,15 +1148,24 @@ impl Model {
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
-            for it in self.menu_items(&self.spec.menus[mid]) {
+            let menu = &self.spec.menus[mid];
+            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    // a section of the files of the card that has none is the line that says so,
+                    // and no title (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
+                    if !self.card_section_without_files_after(menu, nth) {
+                        out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    }
                 } else if it.repeat.as_deref() == Some("key files") && self.key_files().is_empty() {
                     // no file saved: the line of the legacy that says so (`load_files`,
                     // src/keystore/flash.py:281)
                     if let Some(line) = &it.empty_section {
                         out.push(template(line, &self.vars, &self.spec).to_ascii_uppercase());
                     }
+                } else if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
+                    // no file of one kind on the card: the line of the legacy that says so
+                    // (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
+                    out.push(line.to_ascii_uppercase());
                 }
             }
         }
@@ -1365,6 +1400,13 @@ impl Model {
             if row.from != self.state || !(same_kind || (select && file_chosen.is_some())) {
                 continue;
             }
+            // The card host of the legacy shows its alert only where the card holds no
+            // file it lets the user choose, and its menu where it holds one
+            // (`select_file`, src/hosts/sd.py:80-99): which of the two rows of the main
+            // menu is taken is the card's to say (`sdhost`)
+            if row.from == "menu.main" && row.to.as_deref() == Some(sdhost::NO_FILES) && !self.card_files.is_empty() {
+                continue;
+            }
             match action {
                 Action::Click(_) => {
                     let want = label.as_deref().unwrap_or("");
@@ -1408,6 +1450,11 @@ impl Model {
             if let Some(when) = &row.when {
                 if saves::reads(when, "sd_absent") {
                     flags.insert("sd_absent".into(), Val::Bool(!self.storage.present()));
+                }
+                // whether the card holds a file the card host lets the user choose is
+                // what its list holds, made as its button was clicked (`sdhost`)
+                if saves::reads(when, sdhost::HAS_FILE) {
+                    flags.insert(sdhost::HAS_FILE.into(), Val::Bool(!self.card_files.is_empty()));
                 }
                 // the data on the smartcard is the card's to say, as a file of the SD card is
                 // the SD card's: a card that does not answer refuses the row, and what it said
@@ -1550,6 +1597,43 @@ impl Model {
                 return Ok(self.emit());
             }
         }
+        // The prompt of the card host for a file that is there already: its Cancel leaves
+        // the file and shows nothing more, its Confirm writes over it (`send_data`,
+        // src/hosts/sd.py:123-140; `sdhost`)
+        if self.state == sdhost::OVERWRITE {
+            if let Action::Click(label) = action {
+                let label = label.trim();
+                if label == "Cancel" || label == "Confirm" {
+                    return match self.card_overwrite_answered(label == "Confirm") {
+                        Ok(snap) => Ok(snap),
+                        Err(line) => Ok(self.card_alert(&line)),
+                    };
+                }
+            }
+        }
+        // A file of the list is chosen: the card host runs what it holds as a request of
+        // the host (`get_data`, src/hosts/sd.py:53-60; `sdhost`)
+        if self.state == sdhost::SELECT {
+            if let Action::Click(label) = action {
+                if let Some(path) = self.card_file_chosen(label, &normalize_label(&alias(label, &self.spec))) {
+                    return match self.card_open(&path) {
+                        Ok(snap) => Ok(snap),
+                        Err(line) => Ok(self.card_alert(&line)),
+                    };
+                }
+            }
+        }
+        // The button of the card host: the card is mounted and listed before anything is
+        // shown (`reset_and_mount`, `select_file`; `sdhost`)
+        let host_opens = sdhost::MENUS.contains(&self.state.as_str())
+            && matches!(action, Action::Click(label) if normalize_label(&alias(label, &self.spec)) == normalize_label(sdhost::OPEN));
+        if host_opens {
+            if let Err(failed) = self.card_host_opens() {
+                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { sdhost::unexpected(&failed) };
+                return Ok(self.card_alert(&line));
+            }
+        }
+        let from_card = self.sd_file.is_some();
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
@@ -1557,6 +1641,11 @@ impl Model {
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        // what the card host saved is let go of where the prompt that told of it, or the
+        // code of it, is left (`sdhost`)
+        if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
+            self.card_answer_left();
+        }
         self.confirmed = self.confirmation_given(&prev_state, action);
         // the files the keystore of the flash keeps follow the row: the row of a save adds
         // one, the row of a delete removes the one chosen (`keep_key_files`)
@@ -1645,6 +1734,16 @@ impl Model {
             // prompts of the device that no command of the host opens
             self.host_closed = true;
         }
+        // The confirmation of the review of a transaction the card brought signs where it
+        // signs over USB, and the card host saves the answer at once: the alert that
+        // offers the code is the last screen of the way over USB alone (`send_data`
+        // follows the answer of the app, src/specter.py:387; `sdhost`)
+        if from_card && ((prev_state == "tx.confirm" && target == sdhost::CODE) || (target == "$next" && self.pipeline_stages.is_empty())) {
+            return match self.card_sign_end() {
+                Ok(snap) => Ok(snap),
+                Err(line) => Ok(self.card_alert(&line)),
+            };
+        }
         if target == "$next" {
             let snap = self.next_stage();
             let signed = self.signed();
@@ -1690,6 +1789,21 @@ impl Model {
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
                     if backed_out { "error: User cancelled" } else { "success" }.to_string()
                 }));
+            }
+        }
+        // The request came from a file of the card, and it is over: what the app answered
+        // goes where the main menu of the legacy sends it (src/specter.py:385-387): an
+        // answer to the card, an error to the alert of the host (`sdhost`)
+        if from_card && was_request && !self.in_host_request {
+            match self.card_answer_end() {
+                Ok(Some(shown)) => {
+                    if let Some(last) = self.trace.last_mut() {
+                        *last = shown.clone();
+                    }
+                    snap = shown;
+                }
+                Ok(None) => {}
+                Err(line) => return Ok(self.card_alert(&line)),
             }
         }
         // the entry of the screen that is left starts over where the legacy's does: a masked
@@ -2033,7 +2147,12 @@ impl Model {
             // where the key comes from is the screen the row is on
             match t.from.as_str() {
                 "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
-                "alert.card_key_loaded" => self.crypto.load_kept("card")?,
+                // the words the card gave when its alert was reached, where it gave any;
+                // a card that reads nothing leaves what the wallet kept for the device
+                "alert.card_key_loaded" => match self.card_key.take() {
+                    Some(words) => self.crypto.load_mnemonic(&words)?,
+                    None => self.crypto.load_kept("card")?,
+                },
                 // the words the new-key screen showed, the ones typed on the recover
                 // screen, or the ones the host sent to the import screen: which of them,
                 // the screen the row is on says. The words of an import are forgotten
@@ -2221,6 +2340,8 @@ impl Model {
         }
         self.host_args.zeroize();
         self.release_signed_psbt();
+        self.card_key = None;
+        self.card_forget();
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -2318,6 +2439,14 @@ impl Model {
         if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
             return true;
         }
+        self.sign_reviewed()
+    }
+
+    /// The signature for the transaction the user confirmed at its review, and for no
+    /// other ([`Model::signed`]): taken wherever the request ends on it, before the alert
+    /// of the way over USB for the request of a file of the card (`sdhost`). `false` when
+    /// nothing was signed, and the host has the line of the refusal.
+    pub(crate) fn sign_reviewed(&mut self) -> bool {
         self.review_open = false;
         let Some(confirmed) = self.confirmed.take() else {
             self.host_result = Some(format!("error: {UNCONFIRMED}"));
@@ -2563,6 +2692,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     /// Begin a host request. `Some(snapshot)` is the first popup the user must
     /// answer on the device; `None` means the answer comes from the tables.
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
+        // what a request of the card's left open is not this request's
+        self.card_forget();
         let cmd_id = self.cmd_of(request);
         if self.in_host_request {
             // a request still open is over before this one begins, and the screen under it is back

@@ -1016,17 +1016,76 @@
         "the wallet crate of the port",
         "the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "A PSBT in BC-UR is decoded, reviewed and signed, with a test on a vector of the format (milestone 4, #57).",
+      "closes_when": "Closed on main: #268 decodes a PSBT in Legacy BC-UR over USB as the wallets app of the legacy reads it (`SIGN_BCUR`, src/apps/wallets/manager.py:226-248), and reviews it and signs it as the same PSBT in base64: the request begins with `UR:BYTES/` as it came, what follows up to the first slash of seventy bytes is skipped as the legacy skips it, and a code the decoder of the legacy refuses is `Unknown error`. The decoder is the decoder of the legacy transliterated (rust/qr-encode/src/legacy_bcur.rs), read as the legacy read it on every request of a cross-check. What stays apart is owed apart: DIV.bcur-under-the-word and DIV.qr-reader-not-legacy; on the board's own scanner, CAP.qr-scanner.",
       "evidence": [
         {
-          "file": "rust/crypto/README.md",
-          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "find": "A PSBT in Legacy BC-UR over USB, read as the wallets app of the legacy reads it"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "a_psbt_in_bc_ur_is_reviewed_and_signed_as_the_same_in_base64"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "the_wallet_makes_of_a_request_what_the_wallets_app_of_the_legacy_makes"
         }
       ],
       "issue": "",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B",
+      "closed_by": "#268: the lane qr-decode-opt"
+    },
+    {
+      "id": "bcur-under-the-word",
+      "what": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
+      "between": [
+        "the wallet crate of the port",
+        "the wallets app of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "`sign UR:BYTES/<code>`, a code under the command word, is decoded and signed too"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it"
+        }
+      ],
+      "issue": "#201",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-reader-not-legacy",
+      "what": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
+      "between": [
+        "the reader of codes of the port",
+        "the camera host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The scanner host of #57 reads its frames through `PsbtQrDecoder`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
+      "evidence": [
+        {
+          "file": "rust/qr-encode/src/decoder.rs",
+          "find": "A part is `p<m>of<n>` with digits only, and `m` is at least one. The legacy also"
+        }
+      ],
+      "issue": "#201",
       "about": [
         "CAP.qr-scanner"
       ],
@@ -1513,6 +1572,65 @@
       "issue": "",
       "about": [],
       "tier": ""
+    },
+    {
+      "id": "smartcard-hexid-form",
+      "what": "Until #276 the fingerprint of a smartcard (`hexid`) hashed the 65-byte uncompressed public key as the card answers it (`rust/board/tools/card_record.py`, `J3R180_HEXID` in `rust/model/src/smartcard.rs`: `bca4e01f` for the J3R180 transcript of 2026-12-10). The legacy hashes the 64 bytes kept by `secp256k1.ec_pubkey_parse` (x then y, each little-endian; `src/keystore/javacard/applets/securechannel.py:57`, `src/keystore/memorycard.py:356-358`), which gives `016149f8` for that card.",
+      "between": [
+        "the legacy MemoryCard.hexid (over ec_pubkey_parse's x_le || y_le)",
+        "the card recorder and J3R180_HEXID of the port (over the 65-byte SEC key)"
+      ],
+      "status": "closed",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "Closed on main: #276 (2e6e251) computes `hexid` over `(x_le || y_le)` in `specte_smartcard::data::hexid`, `rust/board/tools/card_record.py::legacy_hexid`, and `J3R180_HEXID` (`016149f8`), cross-checked against the legacy's own `SecureChannel.get_card_pubkey()` and `MemoryCard.hexid` on its simulator (and both libsecp256k1 field layouts 5x52 and 10x26 verified identical).",
+      "evidence": [
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "The fingerprint: the legacy hashes the key as its `ec_pubkey_parse` keeps it"
+        },
+        {
+          "file": "rust/smartcard/tests/card_data.rs",
+          "test": "the_fingerprint_of_the_card_is_the_one_the_legacy_shows"
+        },
+        {
+          "file": "rust/board/tools/test_card_record.py",
+          "test": "test_the_fingerprint_of_that_card_is_the_one_the_port_shows"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "",
+      "closed_by": "#276 (2e6e251): the lane smartcard-data, #137"
+    },
+    {
+      "id": "smartcard-keystore-not-legacy",
+      "what": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
+      "between": [
+        "the MemoryCard keystore of the legacy",
+        "CardKeystore and the rows of the model of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A host of the port boots with `CardKeystore`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
+      "evidence": [
+        {
+          "file": "rust/smartcard/src/keystore.rs",
+          "find": "What is not here is the PIN of the card. The legacy asks for it and unlocks the card"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "What a card holds: the guard of the rows asks whether the card holds bytes"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
@@ -1695,10 +1813,9 @@
       "id": "spend-qr",
       "title": "Spend by QR: scan the PSBT, sign, show the signed PSBT",
       "goal": "With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads.",
-      "today": "The port refuses a PSBT in BC-UR, and the board has no scanner: the journey is not one of the twelve.",
+      "today": "The wallet decodes a PSBT in Legacy BC-UR as the legacy decodes it, and the board has no scanner: the journey is not one of the twelve.",
       "blocked_by": [
         "CAP.qr-scanner",
-        "DIV.bc-ur-refused",
         "INV.review-read-whole"
       ],
       "acceptance": "A journey by QR passes on the board with the rig of #57, and the phone reads the signed PSBT.",
@@ -1706,7 +1823,7 @@
       "evidence": [
         {
           "file": "rust/crypto/README.md",
-          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+          "find": "A PSBT in Legacy BC-UR (`UR:BYTES/<code>`, `UR:BYTES/<digest>/<code>`) is decoded as the"
         }
       ],
       "proven_by": []

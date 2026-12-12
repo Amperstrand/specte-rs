@@ -4288,6 +4288,7 @@ dependencies = [
  "bitcoin",
  "serde_json",
  "specte-model",
+ "specte-qr-encode",
  "specte-wallet",
  "zeroize",
 ]
@@ -4296,6 +4297,7 @@ dependencies = [
 name = "specte-model"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "qrcodegen-no-heap",
  "serde",
  "serde_json",
@@ -4310,6 +4312,7 @@ dependencies = [
  "base64 0.22.1",
  "bitcoin_hashes 1.2.0",
  "ur",
+ "zeroize",
 ]
 
 [[package]]
@@ -4329,10 +4332,13 @@ name = "specte-smartcard"
 version = "0.1.0"
 dependencies = [
  "aes",
+ "bip39 3.0.0",
  "bitcoin_hashes 0.14.101",
  "cbc",
  "secp256k1",
  "serde_json",
+ "specte-crypto",
+ "specte-model",
  "zeroize",
 ]
 
