@@ -4,9 +4,10 @@
 //! tests read. The tests replay the stories and read the whole of it. A build without an
 //! operating system embeds what this file keeps of it: everything but the stories, without
 //! the note that says of a state, a transition or a menu where it comes from in the legacy
-//! (`source`: a reference for the reader, which the model does not read), and without the
-//! indentation. The test mnemonic stays: a firmware built without the wallet answers with the
-//! recorded answers, and they are read from it.
+//! (`source`: a reference for the reader, which the model does not read), without the comments
+//! of the reader (`$comment`, wherever they stand), and without the indentation. The test
+//! mnemonic stays: a firmware built without the wallet answers with the recorded answers, and
+//! they are read from it.
 //!
 //! `build.rs` writes this part for the firmware; the tests here keep the two texts saying the
 //! same thing to the model.
@@ -26,6 +27,7 @@ pub fn device_spec_json(full: &str) -> Result<String, serde_json::Error> {
             _ => panic!("`{name}` of the spec is neither a table nor a list"),
         }
     }
+    comments_off(&mut spec);
     serde_json::to_string(&spec)
 }
 
@@ -36,9 +38,22 @@ fn notes_off(part: &mut J) {
     }
 }
 
+/// The comments of the reader (`$comment`), at any depth: the test mnemonic keeps its beside
+/// the values it records, and a firmware does not carry them.
+fn comments_off(part: &mut J) {
+    if let J::Object(fields) = part {
+        fields.remove("$comment");
+        for value in fields.values_mut() {
+            comments_off(value);
+        }
+    } else if let J::Array(items) = part {
+        items.iter_mut().for_each(comments_off);
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::device_spec_json;
+    use super::{comments_off, device_spec_json};
     use crate::{Spec, SPEC_JSON};
     use serde_json::Value as J;
 
@@ -79,15 +94,51 @@ mod tests {
         assert_eq!(part.symbol_aliases, whole.symbol_aliases);
         assert_eq!(part.theme, whole.theme);
         assert_eq!(part.templates, whole.templates);
-        assert_eq!(part.test_mnemonic, whole.test_mnemonic);
+        let mut recorded = whole.test_mnemonic.clone();
+        for value in recorded.values_mut() {
+            comments_off(value);
+        }
+        assert_eq!(part.test_mnemonic, recorded);
     }
 
-    /// Nothing else is gone and nothing is changed: the stories and the notes of the whole
-    /// spec put back into the part give the whole spec again, as data.
+    /// No comment of the reader is in the text the firmware embeds: the spec keeps two today,
+    /// 1,558 bytes beside the values they explain.
+    #[test]
+    fn the_comments_of_the_reader_are_not_in_the_part() {
+        assert!(SPEC_JSON.contains("$comment"));
+        let (text, _, _) = both();
+        assert!(!text.contains("$comment"));
+    }
+
+    /// The comments of the whole spec put back where they stood, into the part.
+    fn comments_back(part: &mut J, whole: &J) {
+        match (part, whole) {
+            (J::Object(fields), J::Object(others)) => {
+                if let Some(comment) = others.get("$comment") {
+                    fields.insert(String::from("$comment"), comment.clone());
+                }
+                for (name, value) in fields.iter_mut() {
+                    if let Some(other) = others.get(name) {
+                        comments_back(value, other);
+                    }
+                }
+            }
+            (J::Array(items), J::Array(others)) => {
+                for (item, other) in items.iter_mut().zip(others) {
+                    comments_back(item, other);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Nothing else is gone and nothing is changed: the stories, the notes and the comments of
+    /// the whole spec put back into the part give the whole spec again, as data.
     #[test]
     fn the_stories_and_the_notes_back_in_are_the_whole_spec_again() {
         let (_text, mut part, whole) = both();
         part["stories"] = whole["stories"].clone();
+        comments_back(&mut part, &whole);
         for name in ["states", "menus", "transitions"] {
             let (parts, wholes): (Vec<&mut J>, Vec<&J>) = match (&mut part[name], &whole[name]) {
                 (J::Object(a), J::Object(b)) => (a.values_mut().collect(), b.values().collect()),

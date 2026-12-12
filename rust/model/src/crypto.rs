@@ -38,7 +38,8 @@ pub struct ShownAddress {
     pub index: u32,
     /// The branch of the wallet the address is in: 0 is receiving, 1 is change.
     pub branch: u32,
-    /// The address.
+    /// The address. Empty where the wallet knows none (the recorded answers): the screen
+    /// keeps what it showed.
     pub address: String,
     /// One line on the wallet's policy, as the legacy `Wallet.policy` writes it.
     pub policy: String,
@@ -405,11 +406,12 @@ pub trait Crypto: Send {
     /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
     fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
     /// The screen of one of the wallets' addresses: the wallet `wallet` at `index` of
-    /// `branch`, on the network. `Ok(None)` where the wallet knows no addresses (the
-    /// recorded answers): the screen keeps what its tables write. `Err` where the wallet
-    /// refuses the place (a wallet the device does not have, a branch or an index it
-    /// cannot derive): the line is what the legacy answers, and the screen shows no
-    /// address.
+    /// `branch`, on the network. `Ok(None)` where the wallet knows nothing of the place:
+    /// the screen keeps what its tables write. An empty `address` is no address, and the
+    /// screen keeps the one it showed, while the policy is said all the same (the
+    /// recorded answers). `Err` where the wallet refuses the place (a wallet the device
+    /// does not have, a branch or an index it cannot derive): the line is what the legacy
+    /// answers, and the screen shows no address.
     fn wallet_address(
         &self,
         wallet: &str,
@@ -572,6 +574,14 @@ pub struct VectorCrypto {
     /// The words of the test mnemonic of the spec: what the screens show where the wallet
     /// derives none, the mnemonic of BIP-85 among them.
     phrase: String,
+    /// The line of the policy the spec records for the wallet the test mnemonic makes
+    /// (`test_mnemonic["wallet policy"]`): what the screen of an address says of the wallet.
+    policy: String,
+    /// The wallets of the device, by name: none until a key comes, then the default one,
+    /// as the wallet of a key keeps them (`RealCrypto` in `specte-crypto`). The screen of an
+    /// address asks for one of them by its name, and another name is refused, as that
+    /// wallet refuses it.
+    wallets: Vec<String>,
     /// One line per answer it gave. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
     journal: core::cell::RefCell<Vec<Fallback>>,
@@ -608,9 +618,19 @@ impl VectorCrypto {
             screens,
             // a text of the test mnemonic, read as one (the map holds the screens of the keys too)
             phrase: spec.test_vector("phrase").map(str::to_string).unwrap_or_default(),
+            policy: spec.test_mnemonic.get("wallet policy").and_then(|p| p["value"].as_str()).unwrap_or_default().to_string(),
+            wallets: Vec::new(),
             #[cfg(feature = "std")]
             journal: core::cell::RefCell::new(Vec::new()),
         }
+    }
+
+    /// A key came to be the key of the device: its wallet is the default one, and whatever
+    /// wallets were there before are of the key that was (`WalletManager.init` and
+    /// `create_default_wallet`, src/apps/wallets/manager.py:83-99 and :753-766).
+    fn key_came(&mut self) {
+        self.wallets.clear();
+        self.wallets.push(String::from("Default"));
     }
 
     /// Write one line of the journal. This wallet has no key, so every answer it gives is
@@ -675,13 +695,26 @@ impl Crypto for VectorCrypto {
     fn wallet_address(
         &self,
         wallet: &str,
-        _index: u32,
-        _branch: u32,
+        index: u32,
+        branch: u32,
         _network: &str,
     ) -> Result<Option<ShownAddress>, String> {
-        // no key, no wallet: the screen keeps the placeholders of its tables
+        // the address is none and the screen keeps what it showed. The policy is the one
+        // the spec records for the wallet the test mnemonic makes, as the legacy writes it
+        // for a wallet the device makes from its own key. A wallet the device does not
+        // have is refused, as the wallet of a key refuses it: nothing is then said of it,
+        // so no line of an earlier ask of the screen stands in for the wallet's own
         self.record(FallbackKind::Placeholder, "wallet_address", wallet);
-        Ok(None)
+        if !self.wallets.iter().any(|known| known.as_str() == wallet) {
+            return Err(String::from("error: Wallet not found"));
+        }
+        Ok(Some(ShownAddress {
+            wallet: wallet.to_string(),
+            index,
+            branch,
+            address: String::new(),
+            policy: self.policy.clone(),
+        }))
     }
 
     fn show_address(
@@ -711,13 +744,26 @@ impl Crypto for VectorCrypto {
         Ok(!descriptor.contains("/84h/1h/0h]"))
     }
 
-    fn add_wallet(&mut self, _name: &str, _descriptor: &str) -> Result<(), String> {
+    fn add_wallet(&mut self, name: &str, _descriptor: &str) -> Result<(), String> {
+        // the device lists the wallet from now on, by the name the wallet of a key gives it
+        let name = name.trim();
+        self.wallets.push(String::from(if name.is_empty() { "Imported" } else { name }));
         Ok(())
     }
 
-    fn rename_wallet(&mut self, _from: &str, _to: &str) {}
+    fn rename_wallet(&mut self, from: &str, to: &str) {
+        let to = to.trim();
+        if to.is_empty() {
+            return;
+        }
+        if let Some(wallet) = self.wallets.iter_mut().find(|wallet| wallet.as_str() == from) {
+            *wallet = String::from(to);
+        }
+    }
 
-    fn remove_wallet(&mut self, _name: &str) {}
+    fn remove_wallet(&mut self, name: &str) {
+        self.wallets.retain(|wallet| wallet.as_str() != name);
+    }
 
     fn generate(&mut self, _words: usize) -> Result<String, String> {
         // the screen shows the recorded phrase
@@ -732,6 +778,7 @@ impl Crypto for VectorCrypto {
     }
 
     fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
+        self.key_came();
         Ok(())
     }
 
@@ -750,10 +797,13 @@ impl Crypto for VectorCrypto {
     }
 
     fn load_kept(&mut self, _from: &str) -> Result<(), String> {
+        self.key_came();
         Ok(())
     }
 
-    fn unload(&mut self) {}
+    fn unload(&mut self) {
+        self.wallets.clear();
+    }
 
     fn lock(&mut self) {
         // nothing to lock: the recorded answers stand in for a device whose key is

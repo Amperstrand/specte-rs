@@ -492,6 +492,18 @@ class SpecModel:
             for it in menu_items(self.spec["menus"]["menus"][st["menu"]], self.vars):
                 if "section" in it:
                     out.append(template(it["section"], self.vars).upper())
+        # The line on the wallet's policy is a label of its own on the legacy, on the three screens
+        # that carry it: the address of a wallet, the screen that asks to add one and the one with
+        # its details (`add_label(wallet.policy)`, `add_label("Policy: " + policy)`,
+        # src/apps/wallets/screens.py:27,130). The spec model has no wallet, so the line says what
+        # the spec records for the wallet the test mnemonic makes (`test_mnemonic["wallet policy"]`)
+        # where no row says otherwise.
+        policy = self.vars.get("policy") or ((self.spec.get("story_meta") or {}).get("test_mnemonic") or {}).get(
+            "wallet policy", {}).get("value")
+        screen = self.spec.get("screens", {}).get("screens", {}).get(st.get("screen") or "")
+        for widget in (screen.get("widgets", []) if isinstance(screen, dict) else []):
+            if policy and widget.get("type") == "label" and widget.get("role") == "policy":
+                out.append(template(widget["text"], {**self.vars, "policy": policy}))
         return out
 
     def _emit(self) -> dict:

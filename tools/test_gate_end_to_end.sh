@@ -159,5 +159,26 @@ else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name the step that failed"
 fi
 cases=$((cases + 1))
+FAKE_VALIDATE_EXIT=1 check "false green refused: validate_spec exits 1 after good summary" quick 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: validate_spec (exit status 1)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names validate_spec exit status 1"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name validate_spec exit status 1"
+fi
+cases=$((cases + 1))
+FAKE_CARGO_BUILD="" FAKE_CARGO_BUILD_EXIT=137 check "false green refused: specte-sim build killed (exit 137) does not run rust_sim" quick 1 FAIL spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: cargo build specte-sim (exit status 137)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names cargo build specte-sim exit status 137"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name cargo build specte-sim exit status 137"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_OUT="0 tests, 0 passed, 0 failed" check "false green refused: Robot reports 0 tests" quick 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot spec (0 tests ran:" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names robot spec 0 tests ran"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name robot spec 0 tests ran"
+fi
+cases=$((cases + 1))
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

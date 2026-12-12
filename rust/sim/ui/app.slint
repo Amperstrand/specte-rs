@@ -88,6 +88,7 @@ export component DeviceWindow inherits Window {
         x: l.x; y: l.y; width: l.w; height: l.h;
         Text {
             // the width of the box is the line to wrap at; the height stays implicit
+            x: 0; y: 0;
             width: parent.width;
             text: l.text;
             font-size: l.size;
