@@ -1634,19 +1634,19 @@
     },
     {
       "id": "psbt-input-read-twice",
-      "what": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
+      "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated reading (`specte_wallet::psbt::spent`, used by `rust/crypto/src/sign.rs`, `rust/wallet/src/signing.rs` and the signer), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on inputs that are not SegWit (a P2SH input only when the redeem script the PSBT carries hashes to the script spent), mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), negative fees, and sums that do not fit, before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
       "between": [
         "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
         "the port: the review and the signature of `rust/crypto/src/sign.rs`"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
+      "closes_when": "Closed under the owner's standing direction of 2026-12-12 14:34Z (#50 7653382828) and decision recorded on #277 (7653611054 adopting all five recommended defaults of 7652763932): one validated PSBT input reading serves both review and signing, verified across all 143 rows in `rust/crypto/tests/psbt_reading.rs` with zero review-accepts-then-sign-refuses mismatches.",
       "evidence": [
         {
           "file": "rust/crypto/tests/psbt_reading.rs",
-          "test": "diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness"
+          "test": "all_143_rows_have_zero_review_sign_mismatches_and_exact_counts"
         },
         {
           "file": "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out",
@@ -1661,7 +1661,8 @@
       "about": [
         "INV.review-read-whole"
       ],
-      "tier": "B, C"
+      "tier": "B, C",
+      "closed_by": "crypto/psbt-one-reading (Refs #277; decision 7653611054 under 14:34Z standing direction)"
     }
   ],
   "runs": [

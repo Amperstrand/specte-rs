@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 366,
-  "open": 357,
+  "not_waived": 365,
+  "open": 356,
   "in_course": 9,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 31,
-    "open": 30,
+    "total": 30,
+    "open": 29,
     "in_course": 1,
     "waived": 0
    }
@@ -2828,20 +2828,6 @@
    "claimed": "",
    "kind": "divergence",
    "n": 137
-  },
-  {
-   "title": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
-   "closes": [
-    "DIV.psbt-input-read-twice"
-   ],
-   "why": "between the legacy: `WalletManager.sign_psbt` with `PSBTView` and the port: the review and the signature of `rust/crypto/src/sign.rs`",
-   "acceptance": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
-   "verification": "as the entry says",
-   "tier": "B, C",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 138
   }
  ],
  "journeys": [
@@ -17064,33 +17050,6 @@
     "CAP.smartcard"
    ],
    "why": "between the MemoryCard keystore of the legacy and CardKeystore and the rows of the model of the port"
-  },
-  {
-   "id": "DIV.psbt-input-read-twice",
-   "category": "divergence",
-   "title": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
-   "status": "open",
-   "tier": "B, C",
-   "executors": [],
-   "acceptance": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/crypto/tests/psbt_reading.rs:864 (`diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness`)",
-    "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out:1",
-    "docs/research/experiments/2026-12-12-psbt-reading/README.md:120"
-   ],
-   "kind": "finding",
-   "between": [
-    "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
-    "the port: the review and the signature of `rust/crypto/src/sign.rs`"
-   ],
-   "issue": "#277",
-   "about": [
-    "INV.review-read-whole"
-   ],
-   "why": "between the legacy: `WalletManager.sign_psbt` with `PSBTView` and the port: the review and the signature of `rust/crypto/src/sign.rs`"
   }
  ],
  "stories": {
@@ -29153,7 +29112,7 @@
      "test": "an_input_of_no_wallet_is_shown_and_left_alone"
     }
    ],
-   "proof_where": "rust/wallet/src/signing/tests.rs:398 (`request_with_nothing_of_the_wallet_is_denied`); rust/wallet/src/signing/tests.rs:880 (`a_signer_of_another_wallet_signs_nothing_and_says_so`); rust/crypto/tests/recorded.rs:467 (`an_input_of_no_wallet_is_shown_and_left_alone`)",
+   "proof_where": "rust/wallet/src/signing/tests.rs:398 (`request_with_nothing_of_the_wallet_is_denied`); rust/wallet/src/signing/tests.rs:882 (`a_signer_of_another_wallet_signs_nothing_and_says_so`); rust/crypto/tests/recorded.rs:467 (`an_input_of_no_wallet_is_shown_and_left_alone`)",
    "sources": [
     "rust/crypto/README.md:195"
    ]
@@ -30363,17 +30322,17 @@
   },
   {
    "id": "psbt-input-read-twice",
-   "what": "The legacy and the port do not read an input of a PSBT alike. With both utxos and the same script the legacy reads `non_witness_utxo` and the port `witness_utxo`: another amount on the panel, another fee, and a signature over another amount. With `witness_utxo` alone on an input that is not SegWit, with both utxos on P2PKH, and with another script in `non_witness_utxo`, the legacy shows the input and signs it, and the port shows the same amounts and refuses when the signature is asked for. With a `non_witness_utxo` that is another transaction both refuse before the confirmation, with another line. A PSBT alone cannot say which utxo is true.",
+   "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated reading (`specte_wallet::psbt::spent`, used by `rust/crypto/src/sign.rs`, `rust/wallet/src/signing.rs` and the signer), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on inputs that are not SegWit (a P2SH input only when the redeem script the PSBT carries hashes to the script spent), mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), negative fees, and sums that do not fit, before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
    "between": [
     "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
     "the port: the review and the signature of `rust/crypto/src/sign.rs`"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "finding",
-   "closes_when": "The owner says, case by case, which utxo the panel and the signature read, what is refused before the confirmation and with which line; the port does it, with a test per row against the answer of the legacy; and what remains different is accepted here on the owner's word (#277).",
+   "closes_when": "Closed under the owner's standing direction of 2026-12-12 14:34Z (#50 7653382828) and decision recorded on #277 (7653611054 adopting all five recommended defaults of 7652763932): one validated PSBT input reading serves both review and signing, verified across all 143 rows in `rust/crypto/tests/psbt_reading.rs` with zero review-accepts-then-sign-refuses mismatches.",
    "evidence": [
-    "rust/crypto/tests/psbt_reading.rs:864 (`diverges_both_utxos_witness_larger_port_reads_witness_where_legacy_reads_non_witness`)",
+    "rust/crypto/tests/psbt_reading.rs:1763 (`all_143_rows_have_zero_review_sign_mismatches_and_exact_counts`)",
     "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out:1",
     "docs/research/experiments/2026-12-12-psbt-reading/README.md:120"
    ],
@@ -30381,7 +30340,8 @@
    "about": [
     "INV.review-read-whole"
    ],
-   "tier": "B, C"
+   "tier": "B, C",
+   "closed_by": "crypto/psbt-one-reading (Refs #277; decision 7653611054 under 14:34Z standing direction)"
   }
  ]
 }
