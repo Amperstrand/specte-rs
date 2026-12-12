@@ -21,8 +21,8 @@
 
 extern crate alloc;
 
-// the source of entropy is of use to the wallet alone, and the crate it answers to is the
-// wallet's
+// the source of entropy is built with the wallet feature, for the wallet and the shuffled PIN
+// keypad
 #[cfg(feature = "wallet")]
 mod entropy;
 mod image;
@@ -189,7 +189,9 @@ impl Console {
     }
 }
 
-/// The model's clock: the time since boot. It seeds the shuffle of a keypad.
+/// The model's clock: the time since boot. Times animated QR frames, and serves as the fallback
+/// seed of a shuffled keypad when the build has no hardware entropy source or when that source
+/// refuses.
 struct Upclock;
 
 impl Clock for Upclock {
@@ -217,7 +219,8 @@ struct Facts {
     sdram_end: usize,
     /// how long the wallet took, call by call; `None` where the answers are recorded
     wallet: Option<&'static Stats>,
-    /// what feeds the wallet's entropy: `stm32-rng`, or why nothing does
+    /// what feeds the chip's entropy (wallet and shuffled keypad): `stm32-rng`, or why nothing
+    /// does
     entropy: &'static str,
     /// what the chip's CRC unit said of the image it is part of
     image: specte_device::identity::ImageSaid,
@@ -455,12 +458,15 @@ async fn main(_spawner: Spawner) {
     let legacy = spec.legacy_commit.clone();
     // The wallet, where the build has it: the real one behind the model's `Crypto` seam, a
     // key made from the entropy of the chip or from words, and every call of it timed for
-    // `!status` (the figures live apart from the wallet the model holds). Without the feature
-    // the model keeps the recorded answers.
+    // `!status` (the figures live apart from the wallet the model holds). The same hardware
+    // generator is shared with the model's `RandomBytes` seam to shuffle PIN keypads. Without
+    // the feature the model keeps the recorded answers and the clock-seeded shuffle.
     #[cfg(feature = "wallet")]
     static WALLET_STATS: StaticCell<Stats> = StaticCell::new();
     #[cfg(feature = "wallet")]
     let wallet_stats = WALLET_STATS.init(Stats::default());
+    #[cfg(feature = "wallet")]
+    static CHIP_ENTROPY: entropy::SharedCell = StaticCell::new();
     #[cfg(feature = "wallet")]
     let entropy = entropy::ChipEntropy::new();
     #[cfg(feature = "wallet")]
@@ -469,6 +475,8 @@ async fn main(_spawner: Spawner) {
         .err()
         .map(specte_device::entropy::Refusal::say)
         .unwrap_or("stm32-rng");
+    #[cfg(feature = "wallet")]
+    let shared_entropy = entropy::SharedChipEntropy::share(&CHIP_ENTROPY, entropy);
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
     let mut board_slot = slot::start(slot::Pins {
@@ -492,7 +500,7 @@ async fn main(_spawner: Spawner) {
     #[cfg(not(feature = "wallet"))]
     let recorded: Box<dyn specte_model::Crypto> = Box::new(specte_model::VectorCrypto::new(&spec));
     #[cfg(feature = "wallet")]
-    let model = Model::with_storage(
+    let model = Model::with_random_bytes(
         spec,
         "boot",
         vars,
@@ -500,12 +508,13 @@ async fn main(_spawner: Spawner) {
         Box::new(TimedCrypto::new(
             Box::new(specte_crypto::RealCrypto::with_entropy(
                 specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
-                Box::new(entropy),
+                Box::new(shared_entropy),
             )),
             Box::new(|| Instant::now().as_micros()),
             wallet_stats,
         )),
         storage,
+        Box::new(shared_entropy),
     );
     #[cfg(not(feature = "wallet"))]
     let model = Model::with_storage(
