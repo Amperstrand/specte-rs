@@ -172,6 +172,17 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   recorded tests read the key (the loopback only hands the wallet its entropy); the
   device's own flow derives nothing outside a wallet's descriptor. The blinding key is a
   copy that wipes itself (`Zeroizing`), and so is the seed in the mnemonic.
+- **One secp256k1 context for the session.** `RealCrypto` makes its context when it is
+  made, and every call of the session takes that one: the forms with a context of
+  `specte-wallet` (`derive_with`, `parse_wallet_with`, `export_with`,
+  `derive_mnemonic_with`, ...), `Loaded::{load_with, derive_with}`, and the review and
+  the signature (`sign::review`, `sign::sign`). Before, a call built a context of its own
+  and let it go at its return, in three kinds (signing, verification, both), each a copy
+  of the code of the library in the flash. The context holds no key material, so it is
+  not wiped when the key is: it is one block of the heap, for as long as the wallet, and
+  made before any key is.
+  The forms without a context (`Loaded::load`, the wrappers of `specte-wallet`) build
+  one per call; the hosts and the tests use them.
 
 ## Known limits
 
