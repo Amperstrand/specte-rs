@@ -8,7 +8,7 @@ keeps what it printed; a number is in a table here only where a file of this dir
 
 ## The Rust commands of the gate, by hand
 
-On `85ff488` (the branch `model/qr-in`, merged with `origin/main` at `ad63460`), each through
+On `9a2dbf9` (the branch `model/qr-in`, merged with `origin/main` at `ad63460`), each through
 `heavy` with `-j 4` and a target directory of the lane's own
 (`CARGO_TARGET_DIR=/root/.cargo-target-specte-qr-in`). These are the commands of
 `tools/gate.sh` with `-j 4`, and `--locked` on the first; the gate itself was not run (it is
@@ -31,7 +31,8 @@ The tests of this unit, in the tree:
 - `rust/model/tests/qr_scan.rs` (10): the screen of the scan; a code read whole in the three
   forms opening the review `sign` opens, screen for screen; the parts read as they come, with
   the marks of the legacy; the answer as a code in the form that came in, read back by the
-  decoder; the lines of the legacy for what it refuses; nothing changes where no scan is open.
+  decoder; the lines of the legacy for what it refuses, where the parse of the legacy itself
+  fails included; nothing changes where no scan is open.
 - `rust/board/device/tests/scan.rs` (4): the `qr` line of the console, end to end, and that
   no `host` event is sent where over USB the answer is one.
 - `rust/board/device/tests/review.rs`
@@ -44,7 +45,8 @@ The tests of this unit, in the tree:
 
 The frames of the model tests and of the console test are the ones the legacy made
 (`rust/qr-encode/tests/support/legacy_frames.rs`, the atlas of 2026-12-10), and what the wallet
-is asked to read there is the transaction the legacy decoded from them.
+is asked to read there is the transaction the legacy decoded from them. The head of the pull request differs from `9a2dbf9` by the two
+files of the ledger that cite these tests by their lines, and by this directory.
 
 ## Does the firmware still link, and by how much did it grow
 
@@ -62,11 +64,11 @@ said of the executable:
 
 | tree | text | data | bss | file |
 |---|---|---|---|---|
-| `85ff488`, the branch | 1,466,260 | 84 | 10,480 | `size-branch.txt` |
+| `9a2dbf9`, the branch | 1,466,396 | 84 | 10,480 | `size-branch.txt` |
 | `ad63460`, `main` | 1,429,468 | 84 | 10,400 | `size-main.txt` |
 
 Both link (`size-builds.log`: exit status 0 for each). With the camera host the text is
-36,792 bytes larger and the static memory 80 bytes. These are plain builds from two
+36,928 bytes larger and the static memory 80 bytes. These are plain builds from two
 checkouts, not the images of `build_image.py`: two plain builds of one tree were 32 bytes
 apart on this host (`docs/windows/2026-12-12-second-session.md`), so the last two digits of
 the difference are not to be read.
