@@ -89,27 +89,62 @@ fn policy<'a>(
     policy
 }
 
+/// The PSBT a request carries, read as the legacy reads the request before it looks at
+/// what the PSBT holds. Two forms, and the lines the legacy answers when it reads no PSBT:
+///
+/// - a PSBT in base64 (`cHNi…`), its whitespace not kept, as the port read it before it
+///   read the other form;
+/// - a code in Legacy BC-UR, when the request begins with `UR:BYTES/` as it came: in upper
+///   case, and with nothing stripped of it. That is the form the wallets app of the legacy
+///   takes without a command word (`SIGN_BCUR`, `src/apps/wallets/manager.py`:226-248), which
+///   sees it in the first nine bytes of the request (`:170-174`). What follows them up to
+///   the first `/` of the next seventy bytes is skipped and never checked: it is the digest
+///   of the whole, and the legacy does not look at it (`:229-235`). The rest is decoded by
+///   its decoder, [`specte_qr_encode::decode_legacy_bcur_stream`]. A code it refuses is an
+///   error the legacy does not call its own, and its host answers `Unknown error`
+///   (`src/hosts/usb.py`:173-178);
+/// - any other request has the line of the magic (`Invalid PSBT magic!`,
+///   `src/apps/wallets/manager.py`:209-216). `UR:CRYPTO-PSBT/…` is a form of the camera host
+///   of the legacy and not of its wallets app (`src/hosts/qr.py`:895-912), and `ur:bytes/…`
+///   in lower case is no form of it at all.
+pub fn psbt_bytes(text: &str) -> Result<Vec<u8>, String> {
+    let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
+    let magic = || refused("Invalid PSBT magic!");
+    if let Some(after) = text.as_bytes().strip_prefix(b"UR:BYTES/") {
+        // the request as it came: nothing is stripped of it before this
+        let d = &after[..after.len().min(70)];
+        let code = match d.iter().position(|&b| b == b'/') {
+            Some(pos) => &after[pos + 1..],
+            None => after,
+        };
+        return specte_qr_encode::decode_legacy_bcur_stream(code)
+            .map_err(|_| refused("Unknown error"));
+    }
+    let text = base64::without_whitespace(text);
+    if !text.starts_with("cHNi") {
+        return Err(magic());
+    }
+    base64::decode(&text).ok_or_else(invalid)
+}
+
 /// Reads the PSBT the host sends and makes what the screens before the signature show.
 /// A request the wallet cannot read, or a type of sighash Bitcoin does not define, is an
 /// `Err`. A transaction none of whose inputs the device can sign is shown as the legacy
 /// shows it, and the signature fails when it is asked for, with the line the legacy has
 /// when it signed nothing.
 pub fn review(
+    secp: &Secp256k1<All>,
     wallets: &[Wallet],
     key: &Loaded,
     network: Network,
     text: &str,
 ) -> Result<(Review, Pending), String> {
     // the legacy reads the prefix of the request before it decodes anything
-    let text = base64::without_whitespace(text);
-    if !text.starts_with("cHNi") {
-        return Err(refused("Invalid PSBT magic!"));
-    }
+    let bytes = psbt_bytes(text)?;
     let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
-    let bytes = base64::decode(&text).ok_or_else(invalid)?;
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
     // what the device filled is what the user reads, and what is signed
-    let bytes = if fill_zero_fingerprints(&mut psbt, key) {
+    let bytes = if fill_zero_fingerprints(secp, &mut psbt, key) {
         psbt::encode(&psbt)
     } else {
         bytes
@@ -135,10 +170,9 @@ pub fn review(
     };
     // every input has to say what it spends, and the transaction what it costs
     let amounts = amounts(&psbt)?;
-    let secp = Secp256k1::new();
     screens(
         &psbt,
-        &secp,
+        secp,
         wallets,
         network,
         &amounts,
@@ -164,7 +198,7 @@ pub fn review(
         // at the review every standard type goes on: the user is asked, and the choice
         // is the policy at the signature
         let request = Request::parse_with(
-            &secp,
+            secp,
             &bytes,
             &policy(&wallet.descriptor, &others, network, Sighash::Provided),
         )
@@ -193,13 +227,18 @@ pub fn review(
     ))
 }
 
-/// Signs the transaction that was read, under what the user chose: the PSBT as it was
-/// read, with a signature on every input of the wallets of the device the wallet crate
-/// can sign for, base64. Without a single signature it is the line the legacy has when
-/// it signed nothing. It
-/// is the serialization of the `bitcoin` crate, not the one of the legacy (which strips
-/// what it does not need): the signatures are the same.
-pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, String> {
+/// Signs the transaction that was read, under what the user chose: the PSBT with a
+/// signature on every input of the wallets of the device the wallet crate can sign for,
+/// with the maps the legacy answers with ([`psbt::strip_for_response`]: no non-witness
+/// UTXO, no derivation, no output map), base64. Without a single signature it is the line
+/// the legacy has when it signed nothing. A PSBT whose every input was signed already is
+/// answered as it came.
+pub fn sign(
+    secp: &Secp256k1<All>,
+    key: &Loaded,
+    pending: Pending,
+    sighash: Sighash,
+) -> Result<String, String> {
     if pending.done {
         return Ok(base64::encode(&pending.bytes));
     }
@@ -209,8 +248,7 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         signers,
         ..
     } = pending;
-    let secp = Secp256k1::new();
-    let signer = Signer::new_with(&secp, &key.root).map_err(|_| refused("Unknown error"))?;
+    let signer = Signer::new_with(secp, &key.root).map_err(|_| refused("Unknown error"))?;
     let mut current =
         psbt::decode(&bytes).map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
     let mut signatures = 0;
@@ -223,12 +261,9 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         // the review read (the first wallet signs the bytes the host sent, and the
         // next ones what the earlier ones signed, each against its own policy)
         let bytes = psbt::encode(&current);
-        let request = Request::parse_with(
-            &secp,
-            &bytes,
-            &policy(descriptor, &others, network, sighash),
-        )
-        .map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
+        let request =
+            Request::parse_with(secp, &bytes, &policy(descriptor, &others, network, sighash))
+                .map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
         if let Some(finding) = request.summary().denied() {
             // "Only sign ALL" took every input of this wallet: nothing of it is signed
             if finding.code == "nothing-to-sign" {
@@ -253,7 +288,7 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
                     denied.finding.code, denied.finding.detail
                 ))
             })?
-            .sign(&signer, &secp)
+            .sign(&signer, secp)
         else {
             continue;
         };
@@ -263,6 +298,7 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
     if signatures == 0 {
         return Err(refused("We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."));
     }
+    psbt::strip_for_response(&mut current);
     Ok(base64::encode(&psbt::encode(&current)))
 }
 
@@ -580,8 +616,7 @@ fn screens(
 /// replaces it with the fingerprint of the device where the key is the device's at that
 /// derivation (`fill_zero_fingerprint`), in the inputs and in the outputs: whether
 /// anything was filled.
-fn fill_zero_fingerprints(psbt: &mut Psbt, key: &Loaded) -> bool {
-    let secp = Secp256k1::signing_only();
+fn fill_zero_fingerprints(secp: &Secp256k1<All>, psbt: &mut Psbt, key: &Loaded) -> bool {
     let zero = Fingerprint::from([0; 4]);
     let mine = Fingerprint::from(key.fingerprint());
     let mut filled = false;
@@ -600,8 +635,8 @@ fn fill_zero_fingerprints(psbt: &mut Psbt, key: &Loaded) -> bool {
                 continue;
             }
             let derived = key
-                .derive(&steps(derivation))
-                .and_then(|key| key.public_key_with(&secp));
+                .derive_with(secp, &steps(derivation))
+                .and_then(|key| key.public_key_with(secp));
             if derived.is_ok_and(|derived| derived.inner == *pubkey) {
                 *fingerprint = mine;
                 filled = true;

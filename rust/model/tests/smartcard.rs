@@ -72,6 +72,13 @@ struct Told {
     held: Arc<Mutex<Vec<u8>>>,
     /// Every `save_secret` the model asked for, taken or refused.
     writes: Arc<Mutex<Vec<Vec<u8>>>>,
+    /// What `read_key` answers; `None` reads nothing, as a stand-in does.
+    reads: Option<Result<Option<String>, SmartcardError>>,
+    /// What `save_key` does once it has the words: `None` packs nothing, as a stand-in
+    /// does; `Some(said)` packs and answers `said`.
+    packs: Option<Result<(), SmartcardError>>,
+    /// Every `save_key` the model asked for: the words of the wallet and the form.
+    saves: Arc<Mutex<Vec<(String, bool)>>>,
 }
 
 impl Told {
@@ -82,6 +89,34 @@ impl Told {
 
     fn taken(&self, fails: SmartcardError) -> Told {
         Told { fails: Some(fails), ..self.clone() }
+    }
+
+    /// A card that answers `read_key` with `answer`.
+    fn reading(self, answer: Result<Option<String>, SmartcardError>) -> Told {
+        Told {
+            reads: Some(answer),
+            ..self
+        }
+    }
+
+    /// A card that packs the key it is asked to save.
+    fn packing(self) -> Told {
+        Told {
+            packs: Some(Ok(())),
+            ..self
+        }
+    }
+
+    /// A card that is asked for the words of the save and refuses them with `said`.
+    fn refusing_save(self, said: SmartcardError) -> Told {
+        Told {
+            packs: Some(Err(said)),
+            ..self
+        }
+    }
+
+    fn saves(&self) -> Vec<(String, bool)> {
+        self.saves.lock().expect("the saves").clone()
     }
 
     fn held(&self) -> Vec<u8> {
@@ -124,6 +159,28 @@ impl Smartcard for Told {
             }
             None => Err(SmartcardError::Absent),
         }
+    }
+
+    fn save_key(
+        &mut self,
+        words: &mut dyn FnMut() -> Result<String, String>,
+        encrypted: bool,
+    ) -> Result<(), SmartcardError> {
+        let Some(answer) = self.packs.clone() else {
+            return Err(SmartcardError::Failed(String::from(
+                "the port makes no data for this save",
+            )));
+        };
+        let words = words().map_err(SmartcardError::Failed)?;
+        self.saves
+            .lock()
+            .expect("the saves")
+            .push((words, encrypted));
+        answer
+    }
+
+    fn read_key(&mut self) -> Result<Option<String>, SmartcardError> {
+        self.reads.clone().unwrap_or(Ok(None))
     }
 }
 
@@ -329,4 +386,103 @@ fn the_way_to_another_smartcard_still_closes_the_device_without_asking_the_card(
     assert!(writes.lock().expect("the writes").is_empty(), "nothing was written to the card");
     pin(&mut model, PIN);
     assert!(!model.host_closed(), "the PIN opens the device again");
+}
+
+/// A card that packs and reads what the legacy does is asked by the rows: the save takes the
+/// phrase of the wallet in the form the button said and answers the row, so that what the
+/// row sets is set; the load takes the words the card gives into the wallet. A refusal of
+/// either is the line of the legacy for it, and nothing is set.
+#[test]
+fn a_card_that_packs_and_reads_as_the_legacy_does_is_asked_by_the_rows() {
+    // save: the words of the wallet and the form of the button go to the card
+    let card = Told::holding(b"").packing();
+    let mut model = at_the_card(Some(Box::new(card.clone())));
+    tap(&mut model, SAVE);
+    tap(&mut model, "Encrypt");
+    assert_eq!(model.state, "alert.card_saved");
+    assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(true)));
+    assert_eq!(model.vars.get("encrypted"), Some(&Var::Bool(true)));
+    let plain = Told::holding(b"").packing();
+    let mut model = at_the_card(Some(Box::new(plain.clone())));
+    tap(&mut model, SAVE);
+    tap(&mut model, "Keep as plain text");
+    assert_eq!(model.state, "alert.card_saved");
+    assert_eq!(model.vars.get("encrypted"), Some(&Var::Bool(false)));
+    // the recorded wallet of the stories gives the empty phrase; the form is the button's
+    assert_eq!(card.saves(), vec![(String::new(), true)]);
+    assert_eq!(plain.saves(), vec![(String::new(), false)]);
+
+    // a card that refuses the save: its line, and nothing of the row is set
+    for (fails, title, message) in [
+        (
+            SmartcardError::Refused(String::from("0501")),
+            "Unknown error",
+            "the card answered 0501",
+        ),
+        (
+            SmartcardError::Failed(String::from("Invalid padding")),
+            "Unknown error",
+            "Invalid padding",
+        ),
+        (SmartcardError::Failed(String::new()), "Unknown error", ""),
+        (
+            SmartcardError::Keystore(String::from("Key is not saved")),
+            "Keystore error",
+            "Key is not saved",
+        ),
+    ] {
+        let mut model = at_the_card(Some(Box::new(Told::holding(b"").refusing_save(fails))));
+        tap(&mut model, SAVE);
+        assert_eq!(
+            model.state, "prompt.card_encrypt",
+            "the card is asked for the words only at the save"
+        );
+        tap(&mut model, "Encrypt");
+        assert_eq!(shown(&model), screen("dyn.error", title, message));
+        assert_eq!(
+            model.vars.get("key_saved"),
+            Some(&Var::Bool(false)),
+            "nothing of the row was set"
+        );
+    }
+
+    // load: the words of the card are what the wallet is given
+    let words = String::from("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong");
+    let mut model = at_the_card(Some(Box::new(
+        Told::holding(b"a key").reading(Ok(Some(words))),
+    )));
+    tap(&mut model, LOAD);
+    assert_eq!(
+        model.state, "alert.card_key_loaded",
+        "the card gave words: the alert of the legacy is reached"
+    );
+    tap(&mut model, "OK");
+    assert_eq!(
+        model.vars.get("mnemonic_loaded"),
+        Some(&Var::Bool(true)),
+        "and the words were loaded"
+    );
+    // a card that refuses the read: its line, and the alert is never reached
+    let other = String::from("Looks like stored data is created on a different device.");
+    for (said, title, message) in [
+        (
+            Err(SmartcardError::Keystore(other.clone())),
+            "Keystore error",
+            other.as_str(),
+        ),
+        (
+            Err(SmartcardError::Failed(String::from("Invalid padding"))),
+            "Unknown error",
+            "Invalid padding",
+        ),
+        (
+            Ok(None),
+            "Unknown error",
+            "the port cannot read what the card holds yet",
+        ),
+    ] {
+        let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").reading(said))));
+        tap(&mut model, LOAD);
+        assert_eq!(shown(&model), screen("dyn.error", title, message));
+    }
 }

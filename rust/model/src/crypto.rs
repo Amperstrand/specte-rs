@@ -439,9 +439,9 @@ pub trait Crypto: Send {
     /// The user confirmed adding a wallet. An empty descriptor is a wallet made on the
     /// device from its own key.
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String>;
-    /// A wallet of the device was renamed.
+    /// A wallet of the device was renamed. Nothing is done while the device is locked.
     fn rename_wallet(&mut self, from: &str, to: &str);
-    /// A wallet was deleted on the device.
+    /// A wallet was deleted on the device. Nothing is done while the device is locked.
     fn remove_wallet(&mut self, name: &str);
     /// The user asked for a fresh key ("Generate new key") of `words` words: the wallet
     /// makes one and answers with the words to show the user, or with none where the

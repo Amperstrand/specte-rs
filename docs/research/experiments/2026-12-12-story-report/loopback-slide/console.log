@@ -1,0 +1,79 @@
+> !identity
+< specte-device loopback: a device that is all console; console up
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+< {"board":"loopback","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
+> !status
+< {"crypto":{"phrase":{"calls":1,"last_us":1,"total_us":1,"worst_us":1}},"event":"status","screen":"PinScreen","sd":false,"seq":1,"template":"pin"}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":7,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAAZie81ayF7mBXm4w9xxaXjd3Wkx5Vh/sO22NDBikNLpAAQAAAAD9////AoCWmAAAAAAAFgAUKQyTtgyqxdGdhlIbK0V7lKddnAJzWWICAAAAABYAFI4ts4K5/DDTsCGX9zmY+W68SvsqAAAAAAABAHECAAAAATrqMDU1jDSInFCe4Mb2hkTYmk/NHWYAfgYYREE1x13LAAAAAAD9////AvMACycBAAAAFgAUeVrsC5jmr6PkliqCW9xW2l9xgzKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgYJpTP/Uh+4TMku4wHAuawjGplSZVacP/+5IMAJKa74YCIFMb8wllfJKGAwx3OkamFYWYQpgLiv7kkaJfpmJfkhJrASIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==","seq":8}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> !status
+< {"crypto":{"answer":{"calls":2,"last_us":113,"total_us":114,"worst_us":113},"cancel":{"calls":1,"last_us":0,"total_us":0,"worst_us":0},"is_locked":{"calls":3,"last_us":0,"total_us":1,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":1571,"total_us":1571,"worst_us":1571},"phrase":{"calls":6,"last_us":0,"total_us":2,"worst_us":1},"review":{"calls":1,"last_us":21344,"total_us":21344,"worst_us":21344},"sign":{"calls":1,"last_us":16203,"total_us":16203,"worst_us":16203}},"event":"status","screen":"Menu","sd":false,"seq":8,"template":"menu"}
+> {"cmd": "slide", "rows": 3}
+< {"cmd":"slide","error":"no page on this screen","event":"ack","ok":false,"seq":8}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":9,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "sign cHNidP8BAP06AwIAAAABFVC71V9e0GGTU+s6r4ULo3DFaLNFD9ioGTa9e+J7eA4AAAAAAP3///8ZIaEHAAAAAAAWABQN9YDjPUhC90tkeK464GwoA8CM3yKhBwAAAAAAFgAUFewXyYOd+puI/GflUAz6hrKqrzcjoQcAAAAAABYAFHLdKQOjqxsxkPFScKY+zn1CB4pqJKEHAAAAAAAWABTej7B3B4LM6bTz14C2083nR/5OBiWhBwAAAAAAFgAUZdoMMQtuOVxs2t+y0B0MJnwB2gkmoQcAAAAAABYAFAExZxOTx8l5hckef1q39Z4NBP0yJ6EHAAAAAAAWABS5c3f/MfBZnv2hP3R4CcwOWzDlYiihBwAAAAAAFgAUUf3b5Vl+S/vAIG1QQp3H8D0ZAj0poQcAAAAAABYAFD1dpvWLHXSuQZoG1IkOOgih0BYGKqEHAAAAAAAWABQu5GdRqImZzmXpizbTBgaTEk/iQyuhBwAAAAAAFgAUIvoKaJuMem0B1ETtECGrEoAPfCgsoQcAAAAAABYAFDwzCgNfaMiArG50zDjHjNI0Rw/RLaEHAAAAAAAWABT+pNNHfEi6fguaWUxIZYuLOM6uwC6hBwAAAAAAFgAU7+rkXMTudmp3rxt0HTpDnje74r8voQcAAAAAABYAFAfy+IJeXo/bKLhNExCCuUACRGwdMKEHAAAAAAAWABQxHtyguGKy/Xylmk0bVIPC/F4HqTGhBwAAAAAAFgAUcKgfbeiCiphIl3/lTmhxD7kecYYyoQcAAAAAABYAFCpE3FQ8PXeL7kh04Plg9K8sMiMNM6EHAAAAAAAWABQvjMdsX1TKUI8fAp2VryJsvt6NKjShBwAAAAAAFgAU5POY4lHYO6z4k5XINOVdhQ0FnxI1oQcAAAAAABYAFLoSS+uBwLJ0JukIzdKGQZo6jj04/tBDAgAAAAAWABQVEY4AUelOchM12tCO5aUW9i/VbzahBwAAAAAAFgAUWqC8Nv7HDWkamArFg5+L3A7T4MQ3oQcAAAAAABYAFCP98F4CwZ3XySvqdlW+F6vSIzvfOKEHAAAAAAAWABR+lmT0fU/GAeJkx1yqzA9m0pdKBwAAAAAAAQBxAgAAAAGYnvNWshe5gV5uMPccWl43d1pMeVYf7DttjQwYpDS6QAAAAAAA/f///wKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyh5g8QJAEAAAAWABS+L+zcIIDagBDy6D9geFgYegHdfD8AAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":10,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":11,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":11}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":12,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":12}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":13,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":13}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":14,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":14}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":15,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":15}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":16,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":16}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":17,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":11,"ok":true,"seq":17}
+> {"cmd": "slide", "rows": 11}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":18,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":2,"ok":true,"seq":18}
+> {"cmd": "slide", "rows": 11}
+< {"cmd":"slide","error":"the page is at that end","event":"ack","ok":false,"seq":18}
+> {"cmd": "slide", "rows": 0}
+< {"cmd":"slide","error":"a slide wants rows: above zero, or below","event":"ack","ok":false,"seq":18}
+> {"cmd": "slide", "rows": -13}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":19,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"slide","error":null,"event":"ack","moved":-13,"ok":true,"seq":19}
+> {"cmd": "click", "text": "Cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":20,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":20}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":20}

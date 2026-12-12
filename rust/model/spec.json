@@ -160,7 +160,7 @@
   "mnemonic_loaded": false,
   "n": 12,
   "network": "main",
-  "new wallet name": "",
+  "new_wallet_name": "",
   "passphrase": "",
   "pin": null,
   "pin_flow": "setup",
@@ -572,7 +572,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -583,7 +584,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -594,7 +596,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     }
    ],
    "note": null,
@@ -1015,7 +1018,9 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "empty_section": "No files found",
+     "repeat": "key files",
+     "when": true
     },
     {
      "color": null,
@@ -1029,7 +1034,18 @@
      ]
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": [
+      "and",
+      [
+       "var",
+       "SDKeyStore"
+      ],
+      [
+       "var",
+       "sd_present"
+      ]
+     ]
     },
     {
      "color": null,
@@ -1237,7 +1253,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -1251,7 +1268,8 @@
      ]
     },
     {
-     "repeat": "watchonly"
+     "repeat": "watchonly",
+     "when": true
     }
    ],
    "note": null,
@@ -1679,6 +1697,19 @@
    "title": "About this device",
    "with_cancel": false
   },
+  "alert.account_too_large": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Account number too large",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: raise AppError before self.account takes the number typed), :170-173 (menuitem 4: the range is put in order, then raise AppError after the format was chosen and before the card is opened), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-144 (gui.alert(e.NAME, str(e)), then next_fn: the main menu); recorded 2026-12-12 on the legacy simulator for the account number, for the END account with a format chosen and with Back",
+   "title": "Application error",
+   "with_cancel": false
+  },
   "alert.bip85_bytes": {
    "buttons": [
     "OK"
@@ -1692,12 +1723,25 @@
    "title": "Application error",
    "with_cancel": false
   },
+  "alert.bip85_index": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108, :146, :150, :166-167 (the derivations, each through derive_entropy); f469-disco/libs/common/embit/src/embit/bip85.py:21-22 (derive_entropy: max(path) >= HARDENED_INDEX raises ValueError); src/specter.py:146-154 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error)",
+   "title": "Error!",
+   "with_cancel": false
+  },
   "alert.bip85_saved": {
    "buttons": [
     "Close"
    ],
    "menu": null,
-   "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+   "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -2954,7 +2998,7 @@
    "note": null,
    "screen": "wallet_confirm",
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
-   "title": "Add wallet \"{{new wallet name}}\"?",
+   "title": "Add wallet \"{{new_wallet_name}}\"?",
    "with_cancel": false
   },
   "wallet.export": {
@@ -5033,6 +5077,167 @@
    "title": "Master public keys: recommended single-key xpub screen, Close returns to the key menu"
   },
   {
+   "id": "xpubs.wallet_confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       "<BACK>"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Single key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<SAVE>",
+       "<PLUS>",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<PLUS>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Legacy"
+    },
+    {
+     "expect": {
+      "screen": "input",
+      "title": "Name your wallet"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My wallet"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "wallet_confirm",
+      "title": "Add wallet \"My wallet\"?"
+     },
+     "note": "the recorded way goes on: Confirm makes the wallet and is back on the menu of the keys. The story stops on the confirmation, the wallet of the port making no wallet on the device yet (rust/crypto/README.md:178, work unit 114)"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "smoke"
+   ],
+   "title": "Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet"
+  },
+  {
    "id": "bip85.derive_mnemonic",
    "setup": {
     "state": "boot",
@@ -6441,6 +6646,1015 @@
     "test-quality"
    ],
    "title": "Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup"
+  },
+  {
+   "id": "storage.flash_key_deleted",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Internal flash",
+       "SD card",
+       "<BACK>"
+      ],
+      "note": "Select media",
+      "screen": "menu",
+      "title": "Where to save?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Internal flash"
+    },
+    {
+     "expect": {
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+      "screen": "input",
+      "title": "Enter a name for this seed"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Delete key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "My key",
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     }
+    },
+    {
+     "action": "click",
+     "label": "My key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "storage"
+   ],
+   "title": "Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once"
+  },
+  {
+   "id": "xpubs.account_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Change account number",
+       "Export multiple accounts"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Change account number"
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Change account number",
+       "Export multiple accounts"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "xpubs"
+   ],
+   "title": "Master public keys: an account from 2^31 on is refused with the alert 'Application error' right after Done; OK returns to the main menu and the account is the one it was"
+  },
+  {
+   "id": "xpubs.range_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Specter-DIY (plaintext)",
+       "Cold Card (json)",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cold Card (json)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Specter-DIY (plaintext)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "xpubs"
+   ],
+   "title": "Master public keys: a range whose last account is from 2^31 on is refused on 'Select a format' by either format and by Back, with the alert 'Application error', and nothing is written"
+  },
+  {
+   "id": "bip85.index_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Deterministic derivation (BIP-85)",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "12-word mnemonic",
+       "18-word mnemonic",
+       "24-word mnemonic",
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       "Raw entropy (16-64 bytes)",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "12-word mnemonic"
+    },
+    {
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Deterministic derivation (BIP-85)",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "WIF key (single private key)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "99999999999999999999"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master private key (xprv)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "4294967297"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "note": "16 <= N <= 64. Default: 32",
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "15"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Only 16-64 bytes can be generated with BIP-85",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "bip85"
+   ],
+   "title": "BIP-85: an index from 2^31 on is refused for every entry with the alert 'Error!' and nothing is derived or saved; OK returns to the main menu"
   },
   {
    "id": "qr.wallet_export",
@@ -26371,6 +27585,11 @@
      "value": []
     },
     {
+     "key": "key files",
+     "op": "set",
+     "value": []
+    },
+    {
      "from": "attempts_max",
      "key": "attempts_left",
      "op": "set_from"
@@ -28268,6 +29487,11 @@
      "value": []
     },
     {
+     "key": "key files",
+     "op": "set",
+     "value": []
+    },
+    {
      "from": "attempts_max",
      "key": "attempts_left",
      "op": "set_from"
@@ -28388,7 +29612,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],
@@ -28710,6 +29934,30 @@
    "source": "src/apps/backup.py:31",
    "to": "$pop",
    "when": true
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: Done on the numeric screen with an account from 2^31 on raises AppError before self.account takes it; the menu of the keys is not shown again). The row of the numeric screen set `account` to the number typed and lands here, so this row is where the legacy raises. It keeps the account it had, which no row can give back (a set gives a literal): the alert puts it to 0, the account of the device recorded 2026-12-12",
+   "to": "alert.account_too_large",
+   "when": [
+    ">=",
+    [
+     "var",
+     "account"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
   },
   {
    "arg": " Back",
@@ -30264,6 +31512,162 @@
    "when": true
   },
   {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173 (export_multiple_accounts_xpubs: the range is put in order, and the account that is the last one then, from 2^31 on, raises AppError before the card is opened at :180). The larger of the two accounts is refused in whatever order they were typed. The guard names the range: the two accounts are locals of the legacy, and the export of one account reads neither. From the source with this format; recorded 2026-12-12 with 'Cold Card (json)' and with Back",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173, before :196-206 (one file per account). Recorded 2026-12-12 (START left empty, END 2147483648): 'Cold Card (json)' -> 'Application error', 'Account number too large', the single button 'OK' -> the main menu",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173: Back on 'Select a format' gives no format, and the check of the accounts comes before the format is read. Recorded 2026-12-12 (START 2147483648, END left empty, so the first account is the last one once the range is put in order)",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
+  },
+  {
    "arg": " Back",
    "depth": 1,
    "do": "click",
@@ -31172,7 +32576,7 @@
      "op": "set_from"
     },
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set",
      "value": ""
     }
@@ -31193,7 +32597,7 @@
    "set": [
     {
      "from": "text",
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set_from"
     }
    ],
@@ -31204,7 +32608,7 @@
   {
    "arg": " Done",
    "depth": 1,
-   "do": "key",
+   "do": "click",
    "error": null,
    "from": "wallet.name_input",
    "host_result": null,
@@ -31214,8 +32618,15 @@
    "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
    "to": "wallet.confirm",
    "when": [
-    "var",
-    "new"
+    "!=",
+    [
+     "var",
+     "new_wallet_name"
+    ],
+    [
+     "lit",
+     ""
+    ]
    ]
   },
   {
@@ -31514,9 +32925,14 @@
      "key": "bip85 value",
      "op": "set",
      "value": ""
+    },
+    {
+     "key": "account_input",
+     "op": "set",
+     "value": ""
     }
    ],
-   "source": "src/apps/bip85.py:153",
+   "source": "src/apps/bip85.py:153. The entry is emptied here: the next screen is a numeric screen of its own, which the legacy shows empty (a new NumericScreen, recorded 2026-12-12: nothing typed after an index of ten digits). The Rust model empties it when a numeric screen is left; the spec model keeps the digits, and would read the index typed as the count of bytes",
    "to": "numeric.bip85_bytes",
    "when": [
     "==",
@@ -31888,6 +33304,54 @@
    ]
   },
   {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.entropy",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:166-167 (derive_hex -> embit derive_entropy raises ValueError for an index from 2^31 on), after the count of bytes was checked (:163-165), so a count outside 16 to 64 is the alert of the count. Recorded 2026-12-12 with the default count of 32 bytes",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108 (derive_mnemonic -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the words is shown). Recorded 2026-12-12 with 2147483648: 'Error!', the single button 'OK', -> the main menu",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
    "arg": "OK",
    "depth": 1,
    "do": "click",
@@ -31955,7 +33419,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
    "source": "src/apps/bip85.py:118-136",
    "to": "alert.bip85_saved",
    "when": [
@@ -31963,6 +33433,30 @@
     [
      "var",
      "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.wif",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:146 (derive_wif -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 99999999999999999999",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
     ]
    ]
   },
@@ -31989,10 +33483,40 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.xprv",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:150 (derive_xprv -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 4294967297",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
   },
   {
    "arg": "Close",
@@ -32017,7 +33541,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -32045,7 +33575,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -32065,6 +33601,75 @@
     }
    ],
    "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.account_too_large",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "account",
+     "op": "set",
+     "value": 0
+    },
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376; recorded 2026-12-12: OK -> the main menu, and 'Change account number' shows 'Current account number: 0'. The account is put back to 0 here: the legacy never took the number typed (src/apps/xpubs/xpubs.py:94-96) where the row of the numeric screen set `account` to it, and the menu of the master public keys would show the alert again on every entry. Where the account was 0 before, as on the device recorded, the legacy and the model agree; where it was another number, the legacy keeps that one and the model has 0",
+   "to": "menu.main",
+   "when": [
+    ">=",
+    [
+     "var",
+     "account"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.account_too_large",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-144,174-191, :372-376: the alert of a range refused on 'Select a format'. The account of the device is not a number that was too large, and nothing of it is changed. Recorded 2026-12-12",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:146-154,174-191 (an unexpected error shows its traceback, then the main loop runs the current menu again), :372-376; recorded 2026-12-12",
    "to": "menu.main",
    "when": true
   },
@@ -32105,7 +33710,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
    "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "to": "alert.bip85_saved",
    "when": true
@@ -33560,7 +35171,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],

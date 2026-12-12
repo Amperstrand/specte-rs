@@ -268,11 +268,12 @@ class TheCardOfTheLoopback(unittest.TestCase):
         )
         for name, content in wanted.items():
             self.assertEqual(sdcard.cat(image, name), content, name)
-        # every alert is the alert of the legacy, and names its file
-        titles = {"Success!", "Success", "Saved!", "Mnemonic is saved!"}
+        expected_alerts = card_drives.expected_alerts(FINGERPRINT, WORDS.split()[0])
+        self.assertEqual(set(alerts), set(expected_alerts))
         for name, alert in alerts.items():
-            self.assertIn(alert["title"], titles, name)
-            self.assertIn(name, alert["message"], name)
+            self.assertEqual((alert["title"], alert["message"]), expected_alerts[name], name)
+            self.assertNotIn("{{", alert["title"], name)
+            self.assertNotIn("{{", alert["message"], name)
         self.assertEqual(sdcard.fsck(image)[0], 0)
 
     def test_a_range_of_accounts_writes_the_files_of_the_legacy(self):

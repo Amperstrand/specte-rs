@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
- "updated": "2026-12-11",
- "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048",
+ "updated": "2026-12-12",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048; the lane infra/simulation-first of 2026-12-12 (worktree specte-rs-simulation-first, #266) added IMP-049 to IMP-051",
  "status_values": {
   "proposed": "described from evidence, nothing run",
   "measured": "an experiment produced numbers; no change to the product or the process yet",
@@ -1915,6 +1915,118 @@
    "risk": "low: a tool, its tests and documents; no story, no judge and no model changed",
    "estimated_effort": "small",
    "owner_approval_required": true
+  },
+  {
+   "id": "IMP-049",
+   "title": "A step of the story tool waits 0.8 s for a screen on a console that answers a line whole",
+   "kind": "process-improvement",
+   "priority": "P2",
+   "category": "process",
+   "status": "done",
+   "hypothesis": "Most of the time of a story on the loopback is a wait the tool chose (0.8 s a step) for a device that shows a screen while it goes on answering. The loopback answers a line whole, its screens and its acknowledgement, before the next line is read. If it said so in its !identity, a step could be judged on what the console said for it, with nothing waited for, and the verdicts and the traces would be those of the waits.",
+   "evidence": [
+    "2026-12-12 at c4a912e (main, clean): the 101 stories of the three suites on four loopbacks take 223.07 s of wall and 745.8 story-seconds; a story is 0.94 + 0.970 × its steps, and the designed wait is 537 s of the 745.8 (72 %) (docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 3)",
+    "the loopback answers a command in under a millisecond over a pipe (release: 0.1 to 0.8 ms); through BoardConsole every command is 500.4 to 500.6 ms and a close 300.1 ms (docs/research/experiments/2026-12-12-events-pacing/baseline.md, sections 1 and 2)",
+    "2026-12-12, one binary (sha256 50ee4b75…b0b5: main 3fc1f68 with the change): the three suites on four loopbacks 222.8 s with quiet and 127.4 s with events, 745.8 and 383.0 story-seconds; with events a story is 0.57 + 0.485 × its steps; legacy_v1 (29 stories, 26 steps of the host) on one loopback 422.1 s and 214.8 s; ways_back_v1 (13 stories) 147.9 s and 81.5 s",
+    "the same verdicts in both: 96 pass, 5 skipped, 0 fail, 0 not judged over the three suites; legacy_v1 28 and 1; ways_back_v1 8 and 5; and the traces of the 143 stories equal byte for byte, the .serial.json and the .layout.json (docs/research/experiments/2026-12-12-events-pacing/ab-report.json)",
+    "what is left with events is one read of the console a step: 0.485 s, and 0.57 s a story to begin and end (IMP-050)"
+   ],
+   "affected_components": [
+    "tools/run_stories.py (--pacing)",
+    "rust/board/tools/loopback_shard.py (--pacing)",
+    "rust/board/device/examples/loopback.rs (!identity says console sync)",
+    "tools/test_run_stories.py",
+    "rust/board/tools/test_loopback_line.py",
+    "rust/board/tools/test_loopback_shard.py"
+   ],
+   "experiment": "Run the three suites and the two files with steps of the host with --pacing quiet and with --pacing events, on one binary and the same dealing; compare the verdicts field by field and the traces byte for byte.",
+   "baseline_metric": "101 stories on four loopbacks: 223.07 s of wall, 745.8 story-seconds, 0.97 s a step (2026-12-12, c4a912e; docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 3)",
+   "success_criteria": "with --pacing events every story has the verdict and the trace of quiet; the story-seconds are under 55 % of those of quiet; a device whose !identity does not say console sync is refused with the exit code 2 before any story runs",
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "low: a flag of two tools, off by default; no story, no judge and no model changed. The loopback alone says it today; any other device is refused",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-12-events-pacing/README.md",
+    "docs/research/experiments/2026-12-12-events-pacing/baseline.md",
+    "docs/research/experiments/2026-12-12-events-pacing/ab-report.json"
+   ],
+   "related": [
+    "IMP-050",
+    "IMP-051",
+    "IMP-041",
+    "IMP-022",
+    "IMP-010"
+   ],
+   "measured": "2026-12-12: story-seconds 745.8 → 383.0 on the three suites (51 %); 127.4 s of wall against 222.8 s on four loopbacks; recorded on one loopback 316.1 s → 178.1 s; verdicts and traces identical"
+  },
+  {
+   "id": "IMP-050",
+   "title": "The console of the harness reads 4096 bytes and waits 0.5 s for them, and sleeps 0.3 s to close",
+   "kind": "process-improvement",
+   "priority": "P2",
+   "category": "test-quality",
+   "status": "owner-decision",
+   "hypothesis": "BoardConsole (python/specter_harness/serial_board.py) is opened with timeout=0.5 and reads ser.read(4096), so a command is answered when its read times out, not when the device has answered; its close() sleeps 0.3 s in pyserial's handler. With a read timeout of some milliseconds, the bytes of a line kept together over reads, and a close that does not sleep where no server needs it, a command would cost what the device costs: with IMP-049 a step would go from 0.485 s to some milliseconds.",
+   "evidence": [
+    "2026-12-12, through BoardConsole over the console of the loopback: open, boot and wipe 506 ms; every command 500.4 to 500.6 ms; close 300.1 ms; the same with the debug and the release example (docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 2)",
+    "pyserial alone over the same socket: read(4096) with the timeout of BoardConsole 500.6 ms; read_until(b\"\\n\") 0.23 ms; read(1), then what is waiting, 0.04 ms; close() 300.1 ms",
+    "python/specter_harness/serial_board.py: BoardConsole.__init__ (timeout=0.5), _read_console (ser.read(4096)); serial/urlhandler/rfc2217.py, close(): time.sleep(0.3) after the thread is joined",
+    "2026-12-12, with --pacing events and nothing else waited for: a step 0.485 s, a story 0.57 s to begin and end (docs/research/experiments/2026-12-12-events-pacing/README.md)"
+   ],
+   "affected_components": [
+    "python/specter_harness/serial_board.py (BoardConsole)",
+    "tools/test_serial_board.py (to be written: the console over a socket server of the test)"
+   ],
+   "experiment": "In an infrastructure worktree: a read timeout of 0.005 to 0.02 s with the lines assembled over reads and a close without the sleep where the next connection is not the server's to see; the three suites on the loopback with both pacings; then a run on the board by the owner, whose console is a serial server: its bytes may come apart.",
+   "baseline_metric": "a command 500.5 ms and a close 300.1 ms through BoardConsole over the console of the loopback; with --pacing events a step 0.485 s (2026-12-12; docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 2)",
+   "success_criteria": "a command over the console of the loopback is answered in under 50 ms; a line that comes in two reads is one event; a silent console still times out; the verdicts and the traces of the stories are those of before; the same on the board",
+   "dependencies": [
+    "the owner's word: python/specter_harness/ judges the work; the change is made and tested in a separate infrastructure worktree"
+   ],
+   "estimated_effort": "small",
+   "risk": "medium: a read that returns early must not split a line or drop a byte, and the board's console is slower than the loopback's; the default must not change before a run on the board says it holds",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-12-events-pacing/baseline.md",
+    "docs/research/experiments/2026-12-12-events-pacing/README.md"
+   ],
+   "related": [
+    "IMP-049"
+   ],
+   "measured": "2026-12-12: nothing changed; the cost is located (the read timeout of BoardConsole and the sleep of pyserial's close) and its share measured: 0.485 s of a step of 0.485 s once nothing is waited for"
+  },
+  {
+   "id": "IMP-051",
+   "title": "The dev profile compiles the C library of secp256k1 unoptimized: the tests of session_authz take 21.4 s of every gate",
+   "kind": "process-improvement",
+   "priority": "P2",
+   "category": "gate",
+   "status": "ready",
+   "hypothesis": "rust/Cargo.toml sets no opt-level for the dev profile, so the C code of secp256k1-sys runs unoptimized under the tests of specte-crypto. A [profile.dev.package…] with an opt-level (the crypto crates alone, or every dependency) would take some 17 s from every cargo test of the workspace, for a first build that is longer.",
+   "evidence": [
+    "2026-12-12: the binary of session_authz (12 tests) 21.39 s at the default dev profile; 4.05 s and 4.23 s with CARGO_PROFILE_DEV_OPT_LEVEL=3, two runs in a target directory of its own (docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 5)",
+    "cargo test -q --no-fail-fast in rust (what the gate runs): warm 45.8 s, cold 64.4 s, at c4a912e",
+    "rust/Cargo.toml sets a profile for release alone"
+   ],
+   "affected_components": [
+    "rust/Cargo.toml",
+    "rust/crypto/tests/session_authz.rs"
+   ],
+   "experiment": "In a copy of the tree, three variants: [profile.dev.package.\"*\"] opt-level = 3; secp256k1-sys alone; the crypto crates. Measure the warm cargo test of the workspace and the cold build of each against the default; land the smallest that takes the time.",
+   "baseline_metric": "cargo test -q --no-fail-fast in rust: warm 45.8 s; the binary of session_authz 21.39 s (2026-12-12, c4a912e)",
+   "success_criteria": "cargo test -q --no-fail-fast in rust is 15 s faster warm; the cold build of a checkout is not more than 60 s longer; no test changes",
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "low: a profile of the workspace rust. The image of the board is built from the workspace rust/board, with the profile it names (D4): its digest is compared before landing",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-12-events-pacing/baseline.md"
+   ],
+   "related": [
+    "IMP-049"
+   ],
+   "measured": "2026-12-12: session_authz 21.39 s → 4.05 s with the opt-level of the whole dev profile, set by the environment; the variants of the manifest are not measured yet"
   }
  ]
 }

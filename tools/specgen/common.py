@@ -213,7 +213,7 @@ class VarTypes:
                 self.assigned.add(k)
                 self.tags.setdefault(k, set()).update(types_of_set_value(v, mv))
         # values the interpreter sets outside the flow tables
-        for k in ("pin", "account_input", "label", "new wallet name", "wallet.name"):
+        for k in ("pin", "account_input", "label", "new_wallet_name", "wallet.name"):
             self.assigned.add(k)
             self.tags.setdefault(k, set()).add("strv")
         self.assigned |= {"attempts_left", "wallets"}

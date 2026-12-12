@@ -35,6 +35,8 @@ wallets.rename	5	placeholder	wallet_address	Default	-
 wallets.rename	12	placeholder	wallet_address	Savings	-
 xpubs.single_key	2	recorded	generate		-
 xpubs.single_key	6	recorded	xpub_export	m/84h/1h/0h	-
+xpubs.wallet_confirm	4	recorded	generate		-
+xpubs.wallet_confirm	10	recorded	xpub_export	m/84h/1h/0h	-
 bip85.derive_mnemonic	2	recorded	generate		-
 bip85.derive_mnemonic	8	recorded	bip85	mnemonic	-
 host.setlabel	2	recorded	generate		-
@@ -54,6 +56,15 @@ host.sign_confirm	5	recorded	sign		sign
 host.addwallet_foreign	5	rule	check_wallet	Foreign	addwallet
 settings.network_label	12	recorded	generate		-
 wipe.cancel	12	recorded	answer	fingerprint	fingerprint
+storage.flash_key_deleted	4	recorded	generate		-
+xpubs.account_too_large	4	recorded	generate		-
+xpubs.range_too_large	2	recorded	generate		-
+bip85.index_too_large	2	recorded	generate		-
+bip85.index_too_large	10	recorded	bip85	mnemonic	-
+bip85.index_too_large	19	recorded	bip85	wif	-
+bip85.index_too_large	28	recorded	bip85	xprv	-
+bip85.index_too_large	39	recorded	bip85	entropy	-
+bip85.index_too_large	51	recorded	bip85	entropy	-
 qr.wallet_export	6	placeholder	wallet_address	Default	-
 qr.wallet_export	9	recorded	wallet_export	Default	-
 qr.mnemonic_plaintext	7	recorded	phrase		-

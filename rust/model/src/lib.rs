@@ -37,9 +37,11 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 use serde::Deserialize;
 use serde_json::Value as J;
 use smartcard::Asked;
+use zeroize::{Zeroize, Zeroizing};
 
 /// The spec as this build embeds it. A build with an operating system (the simulator, the
 /// tests) embeds `spec.json` whole. A build without one (the firmware) embeds the part the
@@ -55,6 +57,7 @@ mod device_spec;
 mod crypto;
 mod page;
 mod saves;
+mod sdhost;
 mod smartcard;
 mod storage;
 
@@ -65,6 +68,33 @@ pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
+use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, QrFormat};
+
+/// `FRAME_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:27): the
+/// length of a part its encoders are made with, for each of the three forms.
+const QR_FRAME_SIZE: usize = 300;
+/// `MAX_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:22,30): the
+/// longest text one code of it holds.
+const QR_MAX_SINGLE_LEN: usize = 858;
+
+/// One frame of the code of a signed transaction on `alert.tx_signed`: what the code
+/// says and what the screen says of it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QrFrame {
+    /// The text the code is drawn from.
+    pub text: String,
+    /// What the screen says under its title: `Part i of n.` where parts follow each
+    /// other, nothing where one code holds all. The fountain of Crypto-psbt counts on
+    /// and is never whole, so it says nothing either (`is_infinite`,
+    /// src/gui/components/qrcode.py:246-275). The legacy adds " Click to expand and
+    /// control." to both, the control its QR code has and the port has not.
+    pub note: String,
+    /// The part on the screen, from 1. Of the fountain: the number of its sequence, as
+    /// the fragment says it (`UR:CRYPTO-PSBT/<seq>-<seq_len>/`).
+    pub part: usize,
+    /// How many parts there are: `n`, or the length of the sequence of the fountain.
+    pub total: usize,
+}
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct State {
@@ -89,6 +119,10 @@ pub struct State {
 pub struct MenuItem {
     #[serde(default)]
     pub repeat: Option<String>,
+    /// The line the legacy shows where the repeated entry has nothing to repeat over
+    /// (`load_files`, src/keystore/flash.py:281).
+    #[serde(default)]
+    pub empty_section: Option<String>,
     #[serde(default)]
     pub section: Option<String>,
     #[serde(default)]
@@ -204,6 +238,23 @@ pub enum Var {
     List(Vec<String>),
 }
 
+/// The text of a variable is wiped where it is before the variable is let go of: a
+/// variable may hold a secret for a time (the PIN, a passphrase, the words of a key), and
+/// the block of it would keep it otherwise until the allocator hands it out again.
+impl Drop for Var {
+    fn drop(&mut self) {
+        match self {
+            Var::Str(s) => s.zeroize(),
+            Var::List(items) => {
+                for item in items.iter_mut() {
+                    item.zeroize();
+                }
+            }
+            Var::Null | Var::Bool(_) | Var::Int(_) => {}
+        }
+    }
+}
+
 impl Var {
     pub fn from_json(v: &J) -> Var {
         match v {
@@ -231,6 +282,16 @@ pub enum Val {
     Bool(bool),
     Int(i64),
     Str(String),
+}
+
+/// The text a row was given for an action (`$pin`, `$text`) is wiped with the flag, as the
+/// text of a [`Var`] is.
+impl Drop for Val {
+    fn drop(&mut self) {
+        if let Val::Str(s) = self {
+            s.zeroize();
+        }
+    }
 }
 
 impl Val {
@@ -519,10 +580,12 @@ impl Action {
 }
 
 // -------------------------------------------------------------------- clock
-/// The time the model needs. One use: the seed of a shuffled keypad, which must differ on
-/// every showing. With the `std` feature the model reads the system clock (`SystemClock`);
-/// without it there is no clock to read and the caller supplies one in [`Model::with_clock`],
-/// so a device states where the unpredictability of its keypad comes from.
+/// The time the model needs: the timing of an animated signed-transaction QR code
+/// ([`Model::signed_psbt_frame`]), and the fallback seed of a shuffled keypad when the model has
+/// no [`RandomBytes`] source or when that source returns `false`. With the `std` feature the model
+/// reads the system clock (`SystemClock`); without it there is no clock to read and the caller
+/// supplies one in [`Model::with_clock`] (or [`Model::with_crypto`], [`Model::with_storage`],
+/// [`Model::with_random_bytes`]).
 ///
 /// The model asks for a `Send` clock: the simulator shares one model between its threads.
 pub trait Clock: Send {
@@ -539,6 +602,23 @@ impl Clock for SystemClock {
     fn now_ns(&mut self) -> u64 {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
     }
+}
+
+// -------------------------------------------------------------------- random bytes
+/// Random bytes for the order of a shuffled keypad (the PIN pad, `src/gui/screens/input.py:
+/// 227-236`).
+///
+/// A model has one or none (`Model::with_random_bytes`). Where one is given, every showing of a
+/// shuffled keypad asks it for bytes and ignores the clock; where none is given, or where
+/// [`RandomBytes::fill`] returns `false` (or rejects too many out-of-range tail bytes), the order
+/// falls back to the clock ([`Clock`]) so the pad still changes without adding a refusal or a new
+/// screen.
+///
+/// The model asks for a `Send` source: the simulator shares one model between its threads.
+pub trait RandomBytes: Send {
+    /// Fills `bytes` with random bytes and returns `true`, or returns `false` when no bytes could
+    /// be read.
+    fn fill(&mut self, bytes: &mut [u8]) -> bool;
 }
 
 // -------------------------------------------------------------------- model
@@ -558,8 +638,13 @@ pub struct Model {
     /// them every time the screen is shown), empty when the spec order is used
     pad: Vec<String>,
     pad_seq: u64,
-    /// where the seed of a shuffled keypad comes from (see [`Clock`])
-    clock: Box<dyn Clock>,
+    /// fallback seed of a shuffled keypad when no [`RandomBytes`] source fills (see [`Clock`]),
+    /// and what says which part of a code the screen shows: behind a cell, as the screen is drawn
+    /// from the model as it stands ([`Model::signed_psbt_frame`])
+    clock: RefCell<Box<dyn Clock>>,
+    /// optional source of random bytes for a shuffled keypad (see [`RandomBytes`]); `None` keeps
+    /// the clock's order
+    random: Option<Box<dyn RandomBytes>>,
     /// the wallet that answers what needs a key (see [`Crypto`])
     crypto: Box<dyn Crypto>,
     /// the card the files are saved to (see [`Storage`])
@@ -569,11 +654,23 @@ pub struct Model {
     /// the file a prompt of the card asks of the user while the prompt is up: the save
     /// and the place of the file among its files (see `saves`)
     card_ask: Option<(Save, usize)>,
+    /// the files of the card the card host lists, from the click on its button to the
+    /// choice of a file (see `sdhost`)
+    card_files: Vec<String>,
+    /// the file of the card a request was opened from, while it runs and until the
+    /// answer the card got is let go of
+    sd_file: Option<String>,
+    /// the answer of the request of the card while the user is asked about a file that
+    /// is there already: the name it would be written under, and what
+    sd_answer: Option<(String, Zeroizing<String>)>,
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
+    /// the words the smartcard gave to the row that reaches the alert of the loaded key,
+    /// kept until the row that loads them into the wallet (see `smartcard_step`)
+    card_key: Option<Zeroizing<String>>,
     /// the request of the host without its command word, while one is under way
-    host_args: String,
+    host_args: Zeroizing<String>,
     /// what the wallet read in the request under way, as the guard flags name it
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
@@ -606,6 +703,15 @@ pub struct Model {
     /// and disables them when the device is locked (`lock`, :629-635); until then nothing
     /// of the host reaches an app.
     host_closed: bool,
+    /// the transaction that was signed, as the code of `alert.tx_signed` shows it
+    /// ([`Model::set_signed_psbt`])
+    signed_psbt: Option<Zeroizing<Vec<u8>>>,
+    /// the form of that code: the entry taken on `menu.sd_qr_format`, Text until then
+    sd_qr_format: QrFormat,
+    /// the encoder of the code, made as `alert.tx_signed` is entered
+    psbt_qr: Option<PsbtQr>,
+    /// the clock of the model at that moment: the frames of the code are counted from it
+    qr_opened_ns: u64,
 }
 
 impl Model {
@@ -624,14 +730,32 @@ impl Model {
     /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            Box::new(MemoryCard::new()),
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
     }
 
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
     /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
     /// and empty.
     pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            Box::new(MemoryCard::new()),
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
     }
 
     /// The model with the card of the caller too (see [`Storage`]): the card of a host
@@ -644,7 +768,40 @@ impl Model {
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
     ) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, storage, Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
+    }
+
+    /// The model with a source of random bytes for its shuffled keypads too (see
+    /// [`RandomBytes`]). The source is installed before the first screen is entered, so a boot
+    /// onto a PIN screen draws its first layout from it rather than from the clock.
+    pub fn with_random_bytes(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        random: Box<dyn RandomBytes>,
+    ) -> Model {
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            Some(random),
+        )
     }
 
     /// The model with the smartcard of the caller too (see [`Smartcard`]): the card of a
@@ -659,12 +816,15 @@ impl Model {
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
     ) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, storage, smartcard)
+        Model::with_parts(
+            spec, start, variables, clock, crypto, storage, smartcard, None,
+        )
     }
 
     /// The model with every part of it given: the spec, the screen it starts on, the
-    /// variables that differ from the spec's, its clock, its wallet, its card and its
-    /// smartcard.
+    /// variables that differ from the spec's, its clock, its wallet, its card, its
+    /// smartcard and its optional keypad random source.
+    #[allow(clippy::too_many_arguments)]
     fn with_parts(
         spec: Spec,
         start: &str,
@@ -673,6 +833,7 @@ impl Model {
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
+        random: Option<Box<dyn RandomBytes>>,
     ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
@@ -693,13 +854,18 @@ impl Model {
             host_cmd: None,
             pad: vec![],
             pad_seq: 0,
-            clock,
+            clock: RefCell::new(clock),
+            random,
             crypto,
             storage,
             smartcard,
             card_ask: None,
+            card_files: vec![],
+            sd_file: None,
+            sd_answer: None,
             card_refused: None,
-            host_args: String::new(),
+            card_key: None,
+            host_args: Zeroizing::new(String::new()),
             host_flags: BTreeMap::new(),
             review_open: false,
             reviewed: None,
@@ -708,6 +874,10 @@ impl Model {
             wallet_under: None,
             typed_on: BTreeSet::new(),
             host_closed: Model::waits_for_pin(start),
+            signed_psbt: None,
+            sd_qr_format: QrFormat::Text,
+            psbt_qr: None,
+            qr_opened_ns: 0,
         };
         m.enter(start, 1, "", None);
         m
@@ -738,9 +908,147 @@ impl Model {
         self.host_closed
     }
 
-    /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
+    /// The clock the model asks for animated QR timing and as the fallback seed of a shuffled
+    /// keypad (see [`Clock`]).
     pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
-        self.clock = clock;
+        *self.clock.borrow_mut() = clock;
+    }
+
+    /// The time of the clock of the model.
+    fn now_ns(&self) -> u64 {
+        self.clock.borrow_mut().now_ns()
+    }
+
+    /// Hands the model the transaction that was signed, for the code `alert.tx_signed`
+    /// shows of it: what the hosts of the legacy hand `send_data` after they saved it
+    /// (the card, src/hosts/sd.py:114-142; the camera, src/hosts/qr.py:1071). The bytes
+    /// are the transaction itself, as a file of the card holds it or as `_show_qr`
+    /// decodes a base64 of it. The screen shows them in the form chosen on
+    /// `menu.sd_qr_format`, in Text until one is.
+    ///
+    /// The model keeps them from the prompt that offers the code to the alert that shows
+    /// it, and lets go of them wiped where that alert is left or the request ends. Over
+    /// USB the answer is the PSBT itself and no alert stays up, so nothing is handed to
+    /// the model there and no code is made. Nothing handed, the alert is as it was.
+    pub fn set_signed_psbt(&mut self, psbt: impl Into<Vec<u8>>) {
+        let psbt = psbt.into();
+        if psbt.is_empty() {
+            self.release_signed_psbt();
+            return;
+        }
+        self.signed_psbt = Some(Zeroizing::new(psbt));
+        self.psbt_qr = None;
+        if self.state == "alert.tx_signed" {
+            self.arm_signed_psbt_qr();
+        }
+    }
+
+    /// True while the model holds a transaction for the code of `alert.tx_signed`.
+    pub fn has_signed_psbt(&self) -> bool {
+        self.signed_psbt.is_some()
+    }
+
+    /// The frame of the code of the signed transaction that `alert.tx_signed` shows now:
+    /// the code, and which part it is. `None` on any other screen, and on the alert where
+    /// no transaction was handed to it ([`Model::set_signed_psbt`]).
+    ///
+    /// A function of the clock of the model alone: a part follows the one before it every
+    /// [`DEFAULT_RATE_MS`], counted from the moment the alert was entered, as the QR code
+    /// of the legacy animates (`RATE`, `animate`, src/gui/components/qrcode.py:26,145-153).
+    /// The same time gives the same frame, and nothing moves on a timer of the model's
+    /// own: the screen asks whenever it is drawn.
+    pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
+        if self.state != "alert.tx_signed" {
+            return None;
+        }
+        let qr = self.psbt_qr.as_ref()?;
+        let elapsed_ms = self.now_ns().saturating_sub(self.qr_opened_ns) / 1_000_000;
+        let tick = usize::try_from(elapsed_ms / DEFAULT_RATE_MS).unwrap_or(usize::MAX);
+        Some(Self::frame_at(qr, tick))
+    }
+
+    /// The code of the signed transaction as the screen the model came to asks for it:
+    /// made as `alert.tx_signed` is entered, its clock starting there; let go of where the
+    /// model is on none of the three screens of the way to it, the prompt that offers the
+    /// code, the menu of its forms and the alert itself.
+    fn show_signed_psbt(&mut self) {
+        if self.state == "alert.tx_signed" {
+            if self.signed_psbt.is_some() && self.psbt_qr.is_none() {
+                self.arm_signed_psbt_qr();
+            }
+        } else if !matches!(self.state.as_str(), "prompt.sd_saved" | "menu.sd_qr_format") {
+            self.release_signed_psbt();
+        }
+    }
+
+    /// Makes the encoder of the code for the form chosen, with the length of a part the
+    /// legacy makes its encoders with (`FRAME_SIZE`; `specte-qr-encode` balances it for
+    /// each form as the legacy does), and starts its clock.
+    fn arm_signed_psbt_qr(&mut self) {
+        self.psbt_qr = self
+            .signed_psbt
+            .as_deref()
+            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok());
+        self.qr_opened_ns = self.now_ns();
+    }
+
+    /// The transaction held for the code is nobody's any more, and the form is the one
+    /// the next code starts from.
+    fn release_signed_psbt(&mut self) {
+        self.signed_psbt = None;
+        self.psbt_qr = None;
+        self.sd_qr_format = QrFormat::Text;
+    }
+
+    /// The frame of a code at a tick. Whole where one code holds all, as the legacy shows
+    /// what its encoder gives back (`get_full`) and no part follows: in Text and Legacy
+    /// BCUR that is the text of it under `MAX_SIZE`, in Crypto-psbt never (`get_full` is
+    /// empty there, though a single fragment is the same code at every tick). Otherwise
+    /// the part of the tick: the parts of a text or of a BC-UR code follow each other and
+    /// start over (`idx %= frame_num`), the fountain of Crypto-psbt counts on past the
+    /// length of its sequence and is never whole (`is_infinite`).
+    fn frame_at(qr: &PsbtQr, tick: usize) -> QrFrame {
+        if let Some(text) = qr.full(Some(QR_MAX_SINGLE_LEN)) {
+            return QrFrame {
+                text,
+                note: String::new(),
+                part: 1,
+                total: 1,
+            };
+        }
+        let total = qr.seq_len();
+        if total <= 1 {
+            return QrFrame {
+                text: qr.part_at(0),
+                note: String::new(),
+                part: 1,
+                total: 1,
+            };
+        }
+        let fountain = qr.format() == QrFormat::CryptoPsbt;
+        let part = if fountain { tick.saturating_add(1) } else { tick % total + 1 };
+        let note = if fountain {
+            String::new()
+        } else {
+            format!("Part {part} of {total}.")
+        };
+        QrFrame {
+            text: qr.part_at(tick),
+            note,
+            part,
+            total,
+        }
+    }
+
+    /// Whether the payload is a PSBT, as the card host of the legacy tells one from the
+    /// first bytes of the stream (`_show_qr`, src/hosts/sd.py:155-163): a base64 of one
+    /// (`cHNi`, `cHNl`), which it decodes before it looks for the magic, or the magic
+    /// itself.
+    fn payload_is_psbt(&self) -> bool {
+        let payload = self.str_var("payload");
+        ["cHNi", "cHNl", "psbt", "pset"]
+            .iter()
+            .any(|head| payload.starts_with(head))
     }
 
     /// The wallet behind the device (see [`Crypto`]). A wallet swapped in under a model
@@ -756,6 +1064,7 @@ impl Model {
     pub fn set_card(&mut self, card: Box<dyn Storage>) {
         self.storage = card;
         self.card_ask = None;
+        self.card_files.clear();
     }
 
     /// The smartcard of the device is another one from now on (see [`Smartcard`]): a card
@@ -764,6 +1073,7 @@ impl Model {
     pub fn set_smartcard(&mut self, smartcard: Box<dyn Smartcard>) {
         self.smartcard = smartcard;
         self.card_refused = None;
+        self.card_key = None;
     }
 
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
@@ -837,6 +1147,25 @@ impl Model {
         self.vars.insert(key.to_string(), v);
     }
 
+    /// The files the keystore saved on the flash, by the names the legacy lists them under and
+    /// in the order of its sort (`load_files`, src/keystore/flash.py:277-292): the list the
+    /// model keeps (`key files`), empty where none was saved.
+    fn key_files(&self) -> Vec<String> {
+        let mut files = match self.vars.get("key files") {
+            Some(Var::List(files)) => files.clone(),
+            _ => vec![],
+        };
+        files.sort();
+        files
+    }
+
+    /// The file of the directory of the keystore that the button of a saved key `name` stands
+    /// for, as the spec writes the value of the entry (`file:{{path}}`, spec/menus.json): on
+    /// the flash the file is `reckless.<name>` (`fileprefix`, src/keystore/flash.py:208-213).
+    fn key_file(name: &str) -> String {
+        format!("file:reckless.{name}")
+    }
+
     pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
         let flags = BTreeMap::new();
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
@@ -847,8 +1176,25 @@ impl Model {
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
             let mut out = vec![];
-            for it in self.menu_items(menu) {
+            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
                 if let Some(rep) = &it.repeat {
+                    if rep == "key files" {
+                        // the files the keystore saved on the flash, as `load_files` lists them
+                        for name in self.key_files() {
+                            out.push(Button {
+                                text: name.clone(),
+                                value: Some(J::from(Self::key_file(&name))),
+                            });
+                        }
+                        continue;
+                    }
+                    if let Some((extension, _)) = self.files_section(menu, nth) {
+                        // the files of the card the legacy lets the user choose from, as
+                        // its list shows them, one section per extension (`select_file`,
+                        // src/hosts/sd.py:85-99; `sdhost`)
+                        out.extend(self.card_buttons(extension));
+                        continue;
+                    }
                     let watchonly = rep == "watchonly";
                     for w in match self.vars.get("wallets") {
                         Some(Var::List(l)) => l.clone(),
@@ -881,9 +1227,24 @@ impl Model {
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
-            for it in self.menu_items(&self.spec.menus[mid]) {
+            let menu = &self.spec.menus[mid];
+            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    // a section of the files of the card that has none is the line that says so,
+                    // and no title (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
+                    if !self.card_section_without_files_after(menu, nth) {
+                        out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                    }
+                } else if it.repeat.as_deref() == Some("key files") && self.key_files().is_empty() {
+                    // no file saved: the line of the legacy that says so (`load_files`,
+                    // src/keystore/flash.py:281)
+                    if let Some(line) = &it.empty_section {
+                        out.push(template(line, &self.vars, &self.spec).to_ascii_uppercase());
+                    }
+                } else if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
+                    // no file of one kind on the card: the line of the legacy that says so
+                    // (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
+                    out.push(line.to_ascii_uppercase());
                 }
             }
         }
@@ -914,6 +1275,7 @@ impl Model {
     }
 
     fn emit(&mut self) -> Snapshot {
+        self.show_signed_psbt();
         let snap = self.snapshot();
         self.trace.push(snap.clone());
         snap
@@ -1039,8 +1401,12 @@ impl Model {
         true
     }
 
-    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty,
-    /// and a shuffled keypad gets a new order from the generator.
+    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty, and a
+    /// shuffled keypad gets a new order. Where the model has a [`RandomBytes`] source and it
+    /// fills, the digits are drawn from its bytes with unbiased rejection sampling (the clear key
+    /// and the blank keep their cells, and the tenth digit goes behind the clear key, as in
+    /// `src/gui/screens/input.py:227-236`); where there is no source or it refuses, the order
+    /// falls back to [`shuffle_keys`] seeded from [`Clock`] and `pad_seq`.
     fn show_screen(&mut self) {
         let ta = self.text_area(&self.state);
         if ta["mask"].is_string() {
@@ -1052,11 +1418,23 @@ impl Model {
         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
-            let clock = self.clock.now_ns();
             // the digits change cells, the clear key and the blank keep theirs
             let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
-            let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
-            rolled = shuffle_keys(&rolled, clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15));
+            let spec_digits: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
+            let from_random = self
+                .random
+                .as_deref_mut()
+                .and_then(|source| shuffle_keys_from_bytes(&spec_digits, source));
+            let rolled = match from_random {
+                Some(rolled) => rolled,
+                None => {
+                    let clock = self.now_ns();
+                    shuffle_keys(
+                        &spec_digits,
+                        clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15),
+                    )
+                }
+            };
             for (i, &cell) in digits.iter().enumerate() {
                 keys[cell] = rolled[i].clone();
             }
@@ -1103,17 +1481,34 @@ impl Model {
             Action::Click(l) => Some(normalize_label(&alias(l, &self.spec))),
             _ => None,
         };
+        // a file of a list is chosen by a click on its name: the row `select` of the screen takes
+        // it, as the Menu of the legacy returns the file (`select_file`, src/keystore/flash.py:275)
+        let file_chosen = label
+            .as_deref()
+            .and_then(|want| self.menu_value(want))
+            .filter(|v| v.as_str().is_some_and(|file| file.starts_with("file:")));
         let mut value: Option<J> = None;
         for at in 0..self.spec.transitions.len() {
             let row = &self.spec.transitions[at];
-            if row.from != self.state || row.do_ != Some(action.kind().into()) {
+            let select = row.do_.as_deref() == Some("select");
+            let same_kind = row.do_ == Some(action.kind().into());
+            if row.from != self.state || !(same_kind || (select && file_chosen.is_some())) {
+                continue;
+            }
+            // The card host of the legacy shows its alert only where the card holds no
+            // file it lets the user choose, and its menu where it holds one
+            // (`select_file`, src/hosts/sd.py:80-99): which of the two rows of the main
+            // menu is taken is the card's to say (`sdhost`)
+            if row.from == "menu.main" && row.to.as_deref() == Some(sdhost::NO_FILES) && !self.card_files.is_empty() {
                 continue;
             }
             match action {
                 Action::Click(_) => {
                     let want = label.as_deref().unwrap_or("");
                     let arg = row.arg.clone().unwrap_or_default();
-                    if arg == "title" {
+                    if select {
+                        value = file_chosen.clone();
+                    } else if arg == "title" {
                         continue;
                     } else if arg.contains("{{") {
                         if !self.match_templated(&arg, want, &mut flags, &mut value) {
@@ -1151,12 +1546,27 @@ impl Model {
                 if saves::reads(when, "sd_absent") {
                     flags.insert("sd_absent".into(), Val::Bool(!self.storage.present()));
                 }
+                // whether the card holds a file the card host lets the user choose is
+                // what its list holds, made as its button was clicked (`sdhost`)
+                if saves::reads(when, sdhost::HAS_FILE) {
+                    flags.insert(sdhost::HAS_FILE.into(), Val::Bool(!self.card_files.is_empty()));
+                }
                 // the data on the smartcard is the card's to say, as a file of the SD card is
                 // the SD card's: a card that does not answer refuses the row, and what it said
                 // is kept for `act` (`smartcard_step`)
                 if saves::reads(when, "card_data") {
                     let data = smartcard::data_of_the_card(self.smartcard.as_mut(), &mut self.card_refused);
                     flags.insert("card_data".into(), Val::Bool(data));
+                }
+                // whether the payload is a PSBT is read from the payload itself, as the card
+                // host of the legacy reads it from the stream it saved (`_show_qr`,
+                // src/hosts/sd.py:155-163): the prompt that offers the code of a PSBT leads
+                // to the menu of its forms, of anything else to the code in Text
+                if saves::reads(when, "payload is a psbt") {
+                    flags.insert(
+                        "payload is a psbt".into(),
+                        Val::Bool(self.payload_is_psbt()),
+                    );
                 }
             }
             if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
@@ -1282,6 +1692,43 @@ impl Model {
                 return Ok(self.emit());
             }
         }
+        // The prompt of the card host for a file that is there already: its Cancel leaves
+        // the file and shows nothing more, its Confirm writes over it (`send_data`,
+        // src/hosts/sd.py:123-140; `sdhost`)
+        if self.state == sdhost::OVERWRITE {
+            if let Action::Click(label) = action {
+                let label = label.trim();
+                if label == "Cancel" || label == "Confirm" {
+                    return match self.card_overwrite_answered(label == "Confirm") {
+                        Ok(snap) => Ok(snap),
+                        Err(line) => Ok(self.card_alert(&line)),
+                    };
+                }
+            }
+        }
+        // A file of the list is chosen: the card host runs what it holds as a request of
+        // the host (`get_data`, src/hosts/sd.py:53-60; `sdhost`)
+        if self.state == sdhost::SELECT {
+            if let Action::Click(label) = action {
+                if let Some(path) = self.card_file_chosen(label, &normalize_label(&alias(label, &self.spec))) {
+                    return match self.card_open(&path) {
+                        Ok(snap) => Ok(snap),
+                        Err(line) => Ok(self.card_alert(&line)),
+                    };
+                }
+            }
+        }
+        // The button of the card host: the card is mounted and listed before anything is
+        // shown (`reset_and_mount`, `select_file`; `sdhost`)
+        let host_opens = sdhost::MENUS.contains(&self.state.as_str())
+            && matches!(action, Action::Click(label) if normalize_label(&alias(label, &self.spec)) == normalize_label(sdhost::OPEN));
+        if host_opens {
+            if let Err(failed) = self.card_host_opens() {
+                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { sdhost::unexpected(&failed) };
+                return Ok(self.card_alert(&line));
+            }
+        }
+        let from_card = self.sd_file.is_some();
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
@@ -1289,7 +1736,24 @@ impl Model {
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        // what the card host saved is let go of where the prompt that told of it, or the
+        // code of it, is left (`sdhost`)
+        if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
+            self.card_answer_left();
+        }
         self.confirmed = self.confirmation_given(&prev_state, action);
+        // the files the keystore of the flash keeps follow the row: the row of a save adds
+        // one, the row of a delete removes the one chosen (`keep_key_files`)
+        self.keep_key_files(&t, value.as_ref());
+        // the entry taken on the menu of the forms is the form of the code of the signed
+        // transaction (`qrfmt` of `_show_qr`, src/hosts/sd.py:165-169,179-184): the value
+        // of the entry, as the menu of the legacy gives it
+        if prev_state == "menu.sd_qr_format" && t.to.as_deref() == Some("alert.tx_signed") {
+            if let Some(format) = value.as_ref().and_then(format_of) {
+                self.sd_qr_format = format;
+                self.psbt_qr = None;
+            }
+        }
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
@@ -1365,6 +1829,16 @@ impl Model {
             // prompts of the device that no command of the host opens
             self.host_closed = true;
         }
+        // The confirmation of the review of a transaction the card brought signs where it
+        // signs over USB, and the card host saves the answer at once: the alert that
+        // offers the code is the last screen of the way over USB alone (`send_data`
+        // follows the answer of the app, src/specter.py:387; `sdhost`)
+        if from_card && ((prev_state == "tx.confirm" && target == sdhost::CODE) || (target == "$next" && self.pipeline_stages.is_empty())) {
+            return match self.card_sign_end() {
+                Ok(snap) => Ok(snap),
+                Err(line) => Ok(self.card_alert(&line)),
+            };
+        }
         if target == "$next" {
             let snap = self.next_stage();
             let signed = self.signed();
@@ -1410,6 +1884,21 @@ impl Model {
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
                     if backed_out { "error: User cancelled" } else { "success" }.to_string()
                 }));
+            }
+        }
+        // The request came from a file of the card, and it is over: what the app answered
+        // goes where the main menu of the legacy sends it (src/specter.py:385-387): an
+        // answer to the card, an error to the alert of the host (`sdhost`)
+        if from_card && was_request && !self.in_host_request {
+            match self.card_answer_end() {
+                Ok(Some(shown)) => {
+                    if let Some(last) = self.trace.last_mut() {
+                        *last = shown.clone();
+                    }
+                    snap = shown;
+                }
+                Ok(None) => {}
+                Err(line) => return Ok(self.card_alert(&line)),
             }
         }
         // the entry of the screen that is left starts over where the legacy's does: a masked
@@ -1633,6 +2122,32 @@ impl Model {
         self.set("policy", Var::Str(shown.policy.clone()));
     }
 
+    /// The files the keystore of the flash keeps, as the legacy keeps them: the row that ends
+    /// on the alert of a save adds the file of the name typed on the screen of the name
+    /// (`save_mnemonic`, src/keystore/flash.py:227-239), the row of a delete removes the file
+    /// chosen on the list (`delete_mnemonic`, :295-306). The list of the selection reads them
+    /// (`buttons_of`).
+    fn keep_key_files(&mut self, row: &Transition, chosen: Option<&J>) {
+        let mut files = self.key_files();
+        match row.to.as_deref() {
+            Some("alert.key_stored") => {
+                // a key saved to the SD card is a file of the card, not of the flash
+                // (src/keystore/sdcard.py:61-91)
+                let name = self.str_var("seed name");
+                if self.str_var("media") != "sd" && !name.is_empty() && !files.contains(&name) {
+                    files.push(name);
+                }
+            }
+            Some("alert.key_deleted") => match chosen.and_then(J::as_str) {
+                Some(file) => files.retain(|name| Self::key_file(name) != file),
+                None => return,
+            },
+            _ => return,
+        }
+        files.sort();
+        self.set("key files", Var::List(files));
+    }
+
     /// What the wallet must do before a row is applied, or the row is refused: the model
     /// never says a key is loaded, or a wallet added, that the wallet does not have.
     fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
@@ -1721,14 +2236,18 @@ impl Model {
             if op["value"].as_bool() != Some(true) {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
-                self.forget_words();
-                self.set("new key words", Var::Str(String::new()));
+                self.forget_secrets();
                 continue;
             }
             // where the key comes from is the screen the row is on
             match t.from.as_str() {
                 "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
-                "alert.card_key_loaded" => self.crypto.load_kept("card")?,
+                // the words the card gave when its alert was reached, where it gave any;
+                // a card that reads nothing leaves what the wallet kept for the device
+                "alert.card_key_loaded" => match self.card_key.take() {
+                    Some(words) => self.crypto.load_mnemonic(&words)?,
+                    None => self.crypto.load_kept("card")?,
+                },
                 // the words the new-key screen showed, the ones typed on the recover
                 // screen, or the ones the host sent to the import screen: which of them,
                 // the screen the row is on says. The words of an import are forgotten
@@ -1845,7 +2364,7 @@ impl Model {
         self.reviewed = None;
         self.confirmed = None;
         self.host_flags.clear();
-        self.host_args.clear();
+        self.host_args.zeroize();
         for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
             self.vars.remove(var);
         }
@@ -1857,6 +2376,7 @@ impl Model {
             }
         }
         self.answer_signed = None;
+        self.release_signed_psbt();
         let under = self.wallet_under.take();
         let back = under.is_some();
         if let Some(under) = under {
@@ -1881,6 +2401,42 @@ impl Model {
     /// the request is over, whatever closes it.
     fn keep_wallet_screen(&mut self) {
         self.wallet_under = Some(core::array::from_fn(|at| self.vars.get(Self::WALLET_VARS[at]).cloned()));
+    }
+
+    /// The variables that hold a secret for a time: the PIN, a passphrase, the words of a
+    /// key as they are typed, shown or sent, and what a request of the host carried of it.
+    const SECRET_VARS: [&'static str; 13] = [
+        "pin",
+        "pin_tmp",
+        "pin_input",
+        "passphrase",
+        "recover_text",
+        "new key words",
+        "import words",
+        "mnemonic",
+        "mnemonic qr message",
+        "bip85 value",
+        "qr_message",
+        "qr_message_hex",
+        "payload",
+    ];
+
+    /// The secrets the model holds for a time are not kept past a wipe: each variable is
+    /// what it was at the first start (the default of the spec, or not there), let go of
+    /// wiped as [`Var`] is, and what is left of the request of the host is wiped too.
+    fn forget_secrets(&mut self) {
+        for var in Self::SECRET_VARS {
+            match self.spec.default_variables.get(var) {
+                Some(default) => self.set(var, Var::from_json(default)),
+                None => {
+                    self.vars.remove(var);
+                }
+            }
+        }
+        self.host_args.zeroize();
+        self.release_signed_psbt();
+        self.card_key = None;
+        self.card_forget();
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -1978,6 +2534,14 @@ impl Model {
         if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
             return true;
         }
+        self.sign_reviewed()
+    }
+
+    /// The signature for the transaction the user confirmed at its review, and for no
+    /// other ([`Model::signed`]): taken wherever the request ends on it, before the alert
+    /// of the way over USB for the request of a file of the card (`sdhost`). `false` when
+    /// nothing was signed, and the host has the line of the refusal.
+    pub(crate) fn sign_reviewed(&mut self) -> bool {
         self.review_open = false;
         let Some(confirmed) = self.confirmed.take() else {
             self.host_result = Some(format!("error: {UNCONFIRMED}"));
@@ -2035,7 +2599,7 @@ impl Model {
                 "set" => self.set(key, Var::from_json(&op["value"])),
                 "set_from" => {
                     let from = op["from"].as_str().unwrap_or("");
-                    let v = match from {
+                    let mut v = match from {
                         "pin" | "text" | "label" => fval(&format!("${}", from)),
                         "value" => fval("$value"),
                         "recommended type" => match recommended_type(&self.str_var("derivation")) {
@@ -2060,7 +2624,12 @@ impl Model {
                         "current_label" => Val::Str(self.str_var("current label")),
                         _ => Val::Null,
                     };
-                    let var = match v { Val::Str(s) => Var::Str(s), Val::Int(i) => Var::Int(i), Val::Bool(b) => Var::Bool(b), Val::Null => Var::Null };
+                    let var = match &mut v {
+                        Val::Str(s) => Var::Str(core::mem::take(s)),
+                        Val::Int(i) => Var::Int(*i),
+                        Val::Bool(b) => Var::Bool(*b),
+                        Val::Null => Var::Null,
+                    };
                     if key == "wallet.name" && from == "rename_text" {
                         let old = self.str_var("wallet.name");
                         let new = self.str_var("rename_text");
@@ -2218,6 +2787,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     /// Begin a host request. `Some(snapshot)` is the first popup the user must
     /// answer on the device; `None` means the answer comes from the tables.
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
+        // what a request of the card's left open is not this request's
+        self.card_forget();
         let cmd_id = self.cmd_of(request);
         if self.in_host_request {
             // a request still open is over before this one begins, and the screen under it is back
@@ -2235,11 +2806,11 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         // the prefix the legacy knows it by (`bip39:` of the backup)
         let said = if cmd_id == "backup" { "bip39:" } else { cmd_id.as_str() };
         let word = format!("{said} ");
-        self.host_args = match request.strip_prefix(&word) {
+        self.host_args = Zeroizing::new(match request.strip_prefix(&word) {
             Some(args) => args.to_string(),
             None if request == said => String::new(),
             None => request.to_string(),
-        };
+        });
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
@@ -2293,7 +2864,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             }
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
-                self.set("new wallet name", Var::Str(name.clone()));
+                self.set("new_wallet_name", Var::Str(name.clone()));
                 // whether one of the keys is the device's is the wallet's to say; the wallet
                 // of the device is written over only where a popup opens
                 let screen = match self.crypto.check_wallet(&name, &descriptor) {
@@ -2422,7 +2993,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             _ => {
                 self.host_result = Some(self.table_answer(&cmd_id));
                 // what was asked is not kept past its answer
-                self.host_args.clear();
+                self.host_args.zeroize();
                 None
             }
         };
@@ -2449,7 +3020,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             String::from("error: Sorry, 1k bytes max.")
         });
         // what was asked is not kept past its answer
-        self.host_args.clear();
+        self.host_args.zeroize();
         true
     }
 
@@ -2478,6 +3049,18 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             self.enter("$pop", 1, "", None);
         }
         Ok(Self::first_popup(&snap, &first_state, self, from))
+    }
+}
+
+/// The form of the code of a signed PSBT that an entry of `menu.sd_qr_format` names, by
+/// the value the menu gives the entry: 1 Text, 2 Crypto-psbt, 3 Legacy BCUR, as the menu
+/// of the legacy answers `qrfmt` (src/hosts/sd.py:165-169,179-184).
+fn format_of(value: &J) -> Option<QrFormat> {
+    match value.as_i64()? {
+        1 => Some(QrFormat::Text),
+        2 => Some(QrFormat::CryptoPsbt),
+        3 => Some(QrFormat::LegacyBcur),
+        _ => None,
     }
 }
 
@@ -2648,7 +3231,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 }
 
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
-/// (splitmix64), the way the legacy screen shuffles its keypad with the RNG.
+/// (splitmix64), used when a model has no [`RandomBytes`] source or when that source refuses.
 pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
     let mut out: Vec<String> = keys.to_vec();
     let mut x = seed;
@@ -2661,6 +3244,62 @@ pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
         out.swap(i, (z % (i as u64 + 1)) as usize);
     }
     out
+}
+
+/// Maximum rejected bytes tolerated per cell before treating the source as stuck and falling back
+/// to the clock. For `n <= 10` the rejection probability per draw is at most 6/256, so 64
+/// consecutive rejections has probability below 10^-104 for uniform bytes.
+const MAX_REJECTIONS_PER_CELL: usize = 64;
+
+/// `keys` in a new order drawn from `source`, following the legacy PIN keypad
+/// (`src/gui/screens/input.py:227-236`): starts from `keys` in sorted order (`"0"`..=`"9"` for
+/// the ten digits), removes one key per draw until one remains, and puts the last remaining key at
+/// the end (behind the clear key on the PIN pad).
+///
+/// Uses unbiased rejection sampling instead of the legacy's raw `byte % len(buttons)`: for a
+/// remaining count `n`, bytes at or above `256 - (256 % n)` are discarded and redrawn. Raw modulo
+/// over 256 values gives a 26:25 (~4%) bias on ten digits (`256 = 25 * 10 + 6`). Rejection removes
+/// that bias so every permutation is equally likely; for bytes below the cutoff the order matches
+/// the legacy byte for byte, and nothing recorded or signed depends on the layout.
+///
+/// Returns `None` if `keys.len() > 256`, if `source.fill` returns `false`, or if more than
+/// [`MAX_REJECTIONS_PER_CELL`] bytes are rejected for a single cell; the caller then falls back to
+/// [`shuffle_keys`] with the clock.
+pub fn shuffle_keys_from_bytes(
+    keys: &[String],
+    source: &mut dyn RandomBytes,
+) -> Option<Vec<String>> {
+    if keys.len() <= 1 {
+        return Some(keys.to_vec());
+    }
+    if keys.len() > 256 {
+        return None;
+    }
+    let mut pool = keys.to_vec();
+    pool.sort();
+    let mut out = Vec::with_capacity(pool.len());
+    while pool.len() > 1 {
+        let n = pool.len();
+        let limit = 256 - (256 % n);
+        let mut byte = [0u8; 1];
+        let mut chosen = None;
+        for _ in 0..MAX_REJECTIONS_PER_CELL {
+            if !source.fill(&mut byte) {
+                return None;
+            }
+            let v = usize::from(byte[0]);
+            if v < limit {
+                chosen = Some(v % n);
+                break;
+            }
+        }
+        let idx = chosen?;
+        out.push(pool.remove(idx));
+    }
+    if let Some(last) = pool.pop() {
+        out.push(last);
+    }
+    Some(out)
 }
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
@@ -2805,7 +3444,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        let text = plain(text);
+        let text = plain_lines(text);
         let char_wrap = wrap && !text.chars().any(char::is_whitespace);
         out.labels.push(Lbl { x, y, w, h, text, size, color, center, wrap, char_wrap, opacity: 100 });
     };
@@ -2827,6 +3466,32 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_ascii_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
+                continue;
+            }
+            if it.repeat.as_deref() == Some("key files") {
+                // the saved key files, one button each; where there is none, the line of the legacy
+                let files = model.key_files();
+                if files.is_empty() {
+                    if let Some(line) = &it.empty_section {
+                        let text = template(line, &model.vars, spec).to_ascii_uppercase();
+                        push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
+                        y += jint(layout, "section_title_pitch", 45);
+                    }
+                } else {
+                    for name in &files {
+                        out.buttons.push(BtnVm {
+                            x: pad,
+                            y,
+                            w: width,
+                            h: bh,
+                            text: name.clone(),
+                            color: button_color.clone(),
+                            text_color: text_button.clone(),
+                            enabled: true,
+                        });
+                        y += pitch;
+                    }
+                }
                 continue;
             }
             let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };
@@ -2986,7 +3651,19 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
     // (qralert.py:22) and the message under the code (:23), and the page of the legacy
     // starts under the note: the code stands at 71 without a note and at 94 with one
     // (measured on the simulator, #198)
-    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !snap.note.is_empty() {
+    // The frame of the code of a signed transaction on `alert.tx_signed`
+    // (`Model::signed_psbt_frame`): the code of the row is its text, and the note of the
+    // screen is its note, for the clock of the model as it stands. No frame (nothing was
+    // handed to the alert, or the snapshot is of another screen): the note is the state's.
+    let frame = model
+        .signed_psbt_frame()
+        .filter(|_| snap.state == "alert.tx_signed");
+    let note = frame
+        .as_ref()
+        .map(|f| f.note.as_str())
+        .filter(|note| !note.is_empty())
+        .unwrap_or(snap.note.as_str());
+    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !note.is_empty() {
         jint(&theme["fonts"][theme["styles"]["hint"]["font"].as_str().unwrap_or("roboto_mono_16")], "line_height", 18) + 5
     } else {
         0
@@ -3013,7 +3690,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 let height = (rows * jint(font, "line_height", size)).max(h.max(31));
                 out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
             },
-            ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
+            ("label", "note") => if !note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false) },
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
                 let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
@@ -3137,9 +3814,16 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
                 // in the card colour. A row whose payload is bytes the template names in `hex`
                 // (layout.qrs) takes them from there, as lowercase hex; a variable nothing holds
-                // leaves no code (the placeholder is not encoded)
-                let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
-                let hex = template(qr_row["hex"].as_str().unwrap_or(""), &device, spec);
+                // leaves no code (the placeholder is not encoded). On `alert.tx_signed` with a
+                // transaction handed to it the payload is the frame of its code, text
+                let text = frame.as_ref().map(|f| f.text.clone()).unwrap_or_else(|| {
+                    template(qr_row["text"].as_str().unwrap_or(""), &device, spec)
+                });
+                let hex = if frame.is_some() {
+                    String::new()
+                } else {
+                    template(qr_row["hex"].as_str().unwrap_or(""), &device, spec)
+                };
                 let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
                     match unhex(&hex) {
                         Some(bytes) => bytes,
@@ -4234,14 +4918,28 @@ mod view_model_tests {
         assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
         assert_eq!(model.str_var("wallet.name"), "Default");
         // the name of a new wallet: entered by the row that takes the type of the wallet, it starts
-        // empty, and keeps what is typed. (The Done of that screen is a row no model takes today,
-        // its guard being cut at the first space of the name of the variable: #124.)
+        // empty, and keeps what is typed. The Done of that screen is taken once a name is typed and
+        // refused while the entry is empty, as the legacy refuses it (`min_length=1`,
+        // src/apps/xpubs/xpubs.py:376): its guard reads the name of the variable whole, and that
+        // name has no space in it (#124)
         let (mut model, _) = vm_of("xpubs.create_wallet");
-        model.set("new wallet name", Var::Str("Earlier".into()));
+        model.set("new_wallet_name", Var::Str("Earlier".into()));
         model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
-        assert_eq!((model.state.as_str(), model.str_var("new wallet name").as_str()), ("wallet.name_input", ""));
+        assert_eq!((model.state.as_str(), model.str_var("new_wallet_name").as_str()), ("wallet.name_input", ""));
+        let refused = model
+            .act(&Action::Click("\u{F00C} Done".into()))
+            .expect_err("Done with nothing typed");
+        assert!(refused.contains("wallet.name_input"), "{refused}");
+        assert_eq!(model.state, "wallet.name_input");
         model.act(&Action::Text("Savings".into())).expect("typed");
-        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new wallet name").as_str()), ("Savings", "Savings"));
+        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new_wallet_name").as_str()), ("Savings", "Savings"));
+        let shown = model
+            .act(&Action::Click("\u{F00C} Done".into()))
+            .expect("Done with a name typed");
+        assert_eq!(
+            (shown.state.as_str(), shown.title.as_str()),
+            ("wallet.confirm", "Add wallet \"Savings\"?")
+        );
         // the name of a seed: entered by the row that takes the medium, it starts empty; typed, and
         // left with Back, it is empty when it is entered again
         let (mut model, _) = vm_of("storage.media");
@@ -4427,6 +5125,243 @@ mod view_model_tests {
         requires_send(&model);
         let model = Model::with_clock(Spec::load(), "boot", BTreeMap::new(), Box::new(FixedClock(1)));
         requires_send(&model);
+    }
+
+    /// A deterministic byte source for tests: yields bytes from `bytes` in order, records how many
+    /// bytes were requested, and returns `false` once exhausted.
+    struct FixedRandom {
+        bytes: Vec<u8>,
+        pos: usize,
+        asked: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl FixedRandom {
+        fn new(bytes: &[u8]) -> (Self, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+            let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            (
+                Self {
+                    bytes: bytes.to_vec(),
+                    pos: 0,
+                    asked: std::sync::Arc::clone(&asked),
+                },
+                asked,
+            )
+        }
+    }
+
+    impl RandomBytes for FixedRandom {
+        fn fill(&mut self, out: &mut [u8]) -> bool {
+            self.asked
+                .fetch_add(out.len(), std::sync::atomic::Ordering::Relaxed);
+            if self.pos + out.len() > self.bytes.len() {
+                return false;
+            }
+            out.copy_from_slice(&self.bytes[self.pos..self.pos + out.len()]);
+            self.pos += out.len();
+            true
+        }
+    }
+
+    /// A random source that always returns `false`.
+    struct FailingRandom;
+
+    impl RandomBytes for FailingRandom {
+        fn fill(&mut self, _out: &mut [u8]) -> bool {
+            false
+        }
+    }
+
+    /// A random source that always returns `0xff` (rejected on `n = 10`, where `limit = 250`).
+    struct StuckRandom;
+
+    impl RandomBytes for StuckRandom {
+        fn fill(&mut self, out: &mut [u8]) -> bool {
+            out.fill(0xff);
+            true
+        }
+    }
+
+    fn model_with_random(
+        start: &str,
+        vars: BTreeMap<String, Var>,
+        clock: u64,
+        random: Box<dyn RandomBytes>,
+    ) -> Model {
+        let spec = Spec::load();
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_random_bytes(
+            spec,
+            start,
+            vars,
+            Box::new(FixedClock(clock)),
+            crypto,
+            Box::new(MemoryCard::new()),
+            random,
+        )
+    }
+
+    #[test]
+    fn shuffle_keys_from_bytes_matches_hand_computed_order_and_rejects_tail_bytes() {
+        let digits: Vec<String> = ["3", "7", "1", "9", "0", "5", "2", "8", "6", "4"]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+        // Hand-computed from ["0".."9"] (and checked against the legacy simulator on input.py:229-236):
+        //   13 % 10 = 3 -> "3"
+        //   27 %  9 = 0 -> "0"
+        //   41 %  8 = 1 -> "2"
+        //   55 %  7 = 6 -> "9"
+        //   69 %  6 = 3 -> "6"
+        //   83 %  5 = 3 -> "7"
+        //   97 %  4 = 1 -> "4"
+        //  111 %  3 = 0 -> "1"
+        //  125 %  2 = 1 -> "8"
+        //  remaining    -> "5"
+        let (mut in_range, asked) = FixedRandom::new(&[13, 27, 41, 55, 69, 83, 97, 111, 125]);
+        let rolled = shuffle_keys_from_bytes(&digits, &mut in_range).expect("in-range bytes");
+        assert_eq!(rolled, ["3", "0", "2", "9", "6", "7", "4", "1", "8", "5"]);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Tail bytes at or above `256 - (256 % n)` are rejected:
+        //   250 rejected for n = 10 (limit 250) -> takes 13
+        //   252 rejected for n =  9 (limit 252) -> takes 27
+        //   255 rejected for n =  7 (limit 252) -> takes 55
+        let (mut with_tail, asked_tail) =
+            FixedRandom::new(&[250, 13, 252, 27, 41, 255, 55, 69, 83, 97, 111, 125]);
+        let rolled_tail =
+            shuffle_keys_from_bytes(&digits, &mut with_tail).expect("tail bytes rejected");
+        assert_eq!(
+            rolled_tail,
+            ["3", "0", "2", "9", "6", "7", "4", "1", "8", "5"]
+        );
+        assert_eq!(asked_tail.load(std::sync::atomic::Ordering::Relaxed), 12);
+
+        // A stuck source terminates cleanly instead of looping forever.
+        let mut stuck = StuckRandom;
+        assert_eq!(shuffle_keys_from_bytes(&digits, &mut stuck), None);
+    }
+
+    #[test]
+    fn the_keypad_order_comes_from_the_random_source_and_not_the_clock() {
+        fn requires_send<T: Send>(_: &T) {}
+        let seq = [13, 27, 41, 55, 69, 83, 97, 111, 125];
+        let expected = [
+            "3", "0", "2", "9", "6", "7", "4", "1", "8", "\u{F00D}", "5", "",
+        ];
+
+        let (src_a, _) = FixedRandom::new(&seq);
+        let model_a = model_with_random("pin.setup.choose", BTreeMap::new(), 7, Box::new(src_a));
+        requires_send(&model_a);
+
+        let (src_b, _) = FixedRandom::new(&seq);
+        let model_b = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            999_999,
+            Box::new(src_b),
+        );
+
+        assert_eq!(model_a.pad, expected);
+        assert_eq!(model_b.pad, expected);
+        // Clear key and blank stay in cells 9 and 11; the tenth digit sits behind clear at cell 10.
+        assert_eq!(model_a.pad[9], "\u{F00D}");
+        assert_eq!(model_a.pad[10], "5");
+        assert_eq!(model_a.pad[11], "");
+        // Every digit 0..=9 appears once, including the tenth digit behind the clear key.
+        let mut digits: Vec<&str> = model_a
+            .pad
+            .iter()
+            .map(String::as_str)
+            .filter(|k| !k.is_empty() && k.chars().all(|c| c.is_ascii_digit()))
+            .collect();
+        digits.sort();
+        assert_eq!(digits, ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+        // The view model renders the exact same key order.
+        let vm = snapshot_widgets(&model_a.spec, &model_a, &model_a.snapshot());
+        let vm_keys: Vec<&str> = vm.keys.iter().map(|k| k.key.as_str()).collect();
+        assert_eq!(vm_keys, expected);
+    }
+
+    #[test]
+    fn a_failing_random_source_falls_back_to_the_clock_order() {
+        let mut no_source = Model::with_clock(
+            Spec::load(),
+            "pin.setup.choose",
+            BTreeMap::new(),
+            Box::new(FixedClock(7)),
+        );
+        let mut failing = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(FailingRandom),
+        );
+        let (partial_src, _) = FixedRandom::new(&[13, 27, 41, 55]);
+        let partial = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(partial_src),
+        );
+        let stuck = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(StuckRandom),
+        );
+
+        assert_eq!(failing.pad, no_source.pad);
+        assert_eq!(partial.pad, no_source.pad);
+        assert_eq!(stuck.pad, no_source.pad);
+
+        // On a second showing of the PIN keypad, a failing source still matches the clock order.
+        no_source
+            .act(&Action::Pin("1234".into()))
+            .expect("pin row on no_source");
+        failing
+            .act(&Action::Pin("1234".into()))
+            .expect("pin row on failing");
+        assert_eq!(failing.state, "pin.setup.confirm");
+        assert_eq!(failing.pad, no_source.pad);
+    }
+
+    #[test]
+    fn the_random_source_is_asked_again_at_every_showing_of_the_pad() {
+        let bytes = [
+            13, 27, 41, 55, 69, 83, 97, 111, 125, // first showing (boot -> pin.setup.choose)
+            0, 0, 0, 0, 0, 0, 0, 0, 0, // second showing (pin.setup.confirm)
+        ];
+        let (src, asked) = FixedRandom::new(&bytes);
+        let mut vars = BTreeMap::new();
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut model = model_with_random("boot", vars, 42, Box::new(src));
+
+        assert_eq!(model.state, "pin.setup.choose");
+        let first_expected = [
+            "3", "0", "2", "9", "6", "7", "4", "1", "8", "\u{F00D}", "5", "",
+        ];
+        assert_eq!(model.pad, first_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Clearing the entry stays on the same showing and does not re-ask the source.
+        model
+            .act(&Action::Key("\u{F00D}".into()))
+            .expect("clear key");
+        assert_eq!(model.pad, first_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Moving to the confirmation screen shows the pad again and draws fresh bytes.
+        model
+            .act(&Action::Pin("1234".into()))
+            .expect("advance to pin.setup.confirm");
+        assert_eq!(model.state, "pin.setup.confirm");
+        let second_expected = [
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "\u{F00D}", "9", "",
+        ];
+        assert_eq!(model.pad, second_expected);
+        assert_ne!(first_expected, second_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 18);
     }
 
     #[test]
@@ -5149,5 +6084,79 @@ mod view_model_tests {
         );
         assert_eq!(qr::encode(&vec![b'a'; 2_331]).len(), 177);
         assert!(qr::encode(&vec![b'a'; 2_332]).is_empty());
+    }
+
+    /// A wipe leaves none of the secrets the model holds for a time: each variable is what
+    /// it was at the first start.
+    #[test]
+    fn wipe_clears_transient_secret_vars() {
+        let mut model = Model::new(Spec::load(), "prompt.wipe", BTreeMap::new());
+        for var in Model::SECRET_VARS {
+            model.set(var, Var::Str(format!("secret-{var}")));
+        }
+        model.act(&Action::Click("Confirm".into())).expect("wipe");
+        for var in Model::SECRET_VARS {
+            assert_eq!(model.str_var(var), "", "{var} was not cleared on wipe");
+        }
+        assert_eq!(model.vars.get("pin"), Some(&Var::Null));
+        assert_eq!(model.vars.get("pin_tmp"), Some(&Var::Null));
+        assert_eq!(model.vars.get("passphrase"), Some(&Var::Str(String::new())));
+        assert_eq!(
+            model.vars.get("recover_text"),
+            Some(&Var::Str(String::new()))
+        );
+    }
+
+    #[test]
+    fn message_and_note_labels_keep_their_blank_lines() {
+        let spec = Spec::load();
+        let vars = BTreeMap::from([
+            ("network".into(), Var::Str("regtest".into())),
+            ("file".into(), Var::Str("sparrow.signed.73c5da0a.psbt".into())),
+        ]);
+        let model = Model::new(spec, "prompt.sd_saved", vars);
+        let snap = model.snapshot();
+        let expected_prompt = "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?";
+        assert_eq!(snap.message, expected_prompt);
+        let vm = snapshot_widgets(&model.spec, &model, &snap);
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Success!", expected_prompt]
+        );
+
+        let vars = BTreeMap::from([
+            ("network".into(), Var::Str("regtest".into())),
+            ("first word".into(), Var::Str("abandon".into())),
+        ]);
+        let model = Model::new(Spec::load(), "alert.mnemonic_saved", vars);
+        let snap = model.snapshot();
+        let expected_alert = "You mnemonic is saved in plaintext to\n\nabandon.txt\n\nPlease keep it safe.";
+        assert_eq!(snap.message, expected_alert);
+        let vm = snapshot_widgets(&model.spec, &model, &snap);
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Mnemonic is saved!", expected_alert]
+        );
+
+        let (_, vm) = vm_of("prompt.card_delete");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Are you sure?", "\n\nDelete the key from the card?"]
+        );
+
+        let (_, vm) = vm_of("alert.sd_no_files");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Host error", "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json"]
+        );
+
+        let (_, vm) = vm_of("input.passphrase");
+        assert_eq!(
+            vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            [
+                "Enter your passphrase:",
+                "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+            ]
+        );
     }
 }

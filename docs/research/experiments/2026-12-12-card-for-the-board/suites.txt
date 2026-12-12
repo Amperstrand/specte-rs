@@ -1,0 +1,40 @@
+The story suites on the loopback, the real wallet and a card: run_suites.sh of this directory (a copy of 2026-12-10-storage/run_suites.sh with SPEC=fa39eb7...), at ff6bc1d, recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'s
+loopback-head sha256 500ceb691619f035f9fa8512c9f2061371999cfd3d05f43561d11bcdc8b6dc32
+
+recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'sd': True}; recorded/run.log
+edges: 59 stories, 59 pass, 0 skipped, 0 fail; board: {'sd': True}; edges/run.log
+wallet_types: 4 stories, 4 pass, 0 skipped, 0 fail; board: {'sd': True}; wallet_types/run.log
+ways_back: 13 stories, 13 pass, 0 skipped, 0 fail; board: {'sd': True}; ways_back/run.log
+done head (some run ended otherwise than well: 0; a console left on a port: none)
+
+verify_run.py (2026-12-10-storage/verify_run.py, unchanged): what each suite saved on its card, read with the DOS tools
+recorded: 38 passed, 0 skipped, 0 failed of 38; card present: {'sd': True}; cards wrong: 0
+  crawl.013: [('Default.json', 188)] ok
+  crawl.019: [('bip85-8cf7eed9-mnemonic-12-1.txt', 75)] ok
+  crawl.020: [('caf47868-84h-1h-0h.txt', 131)] ok
+edges: 59 passed, 0 skipped, 0 failed of 59; card present: {'sd': True}; cards wrong: 0
+  edge.007: [('a8f5cd18-84h-1h-0h.txt', 131)] ok
+  edge.036: [('specter-diy-9e3ab0cb-0-all.txt', 798)] ok
+wallet_types: 4 passed, 0 skipped, 0 failed of 4; card present: {'sd': True}; cards wrong: 0
+ways_back: 13 passed, 0 skipped, 0 failed of 13; card present: {'sd': True}; cards wrong: 0
+  ways_back.bip85_mnemonic_saved: [('bip85-52719d8b-mnemonic-12-1.txt', 74)] ok
+  ways_back.bip85_wif_saved: [('bip85-3a1c719f-wif-1.txt', 52)] ok
+  ways_back.bip85_xprv_saved: [('bip85-d3c4ba7b-xprv-1.txt', 111)] ok
+  ways_back.bip85_entropy_saved: [('bip85-041b13a1-hex-32-0.txt', 64)] ok
+  ways_back.mnemonic_saved: [('payment.txt', 73)] ok
+
+The note of 2026-12-10 had 110 stories (recorded 38, edges 59, wallet_types 4, ways_back 9: its suite/*.log).
+114 here: ways_back_v1.json has 13 stories since 0ed9aed (2026-12-11), 9 before: + ways_back.bip85_qr, ways_back.flash_key_stored, ways_back.xpubs_name_input_back, ways_back.xpubs_type_menu_back.
+
+=== Again on the merged head de05440 (the lane and origin/main f4fbea2), the same script, the label "merged"
+loopback-merged sha256 49a6e0e25f466a6fa48782bce7ebdfc1e7aaa60350bf5c5fb1346cd953656804
+recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'sd': True}; recorded/run.log
+edges: 59 stories, 59 pass, 0 skipped, 0 fail; board: {'sd': True}; edges/run.log
+wallet_types: 4 stories, 4 pass, 0 skipped, 0 fail; board: {'sd': True}; wallet_types/run.log
+ways_back: 13 stories, 13 pass, 0 skipped, 0 fail; board: {'sd': True}; ways_back/run.log
+done merged (some run ended otherwise than well: 0; a console left on a port: none)
+recorded: 38 passed, 0 skipped, 0 failed of 38; card present: {'sd': True}; cards wrong: 0
+edges: 59 passed, 0 skipped, 0 failed of 59; card present: {'sd': True}; cards wrong: 0
+wallet_types: 4 passed, 0 skipped, 0 failed of 4; card present: {'sd': True}; cards wrong: 0
+ways_back: 13 passed, 0 skipped, 0 failed of 13; card present: {'sd': True}; cards wrong: 0
+the ten checks of the cards, as above: 10 ok, 0 not ok

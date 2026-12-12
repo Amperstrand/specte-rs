@@ -2,7 +2,11 @@
 
 A workspace of its own, nested under `rust/`: these crates are built for
 `thumbv7em-none-eabihf`, the workspace above is built for the host. The parts that
-touch no hardware build for the host as well and are tested there.
+touch no hardware build for the host as well and are tested there. `tools/gate.sh`
+runs those host tests (`specte-card`, `specte-device`, `specte-render`, `--locked`)
+and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf` with and
+without `--features wallet` (#192); a check does not link, so `build_image.py` still
+judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
@@ -86,6 +90,19 @@ python3 rust/board/tools/loopback_shard.py --loopback <the example built for the
     --spec 8eab8c3 --shards 4 --real --out build/shards
 ```
 
+The loopback answers a line whole: every screen of the answer and its acknowledgement are
+written before the next line is read, and its `!identity` says so (`"console": "sync"`). So
+`tools/run_stories.py --pacing events` judges a step on what the console said for it and
+waits for nothing, where the default waits 0.8 s a step for a screen that may still be
+coming. It is refused, with the exit code 2, on a device whose `!identity` does not say it
+(the firmware of the board does not). With four loopbacks and the real wallet the three
+suites took 127 s with `--pacing events` and 223 s without (2026-12-12): a step took 0.49 s
+instead of 0.97 s, the same 96 pass, 5 skipped and 0 fail, and the trace of every story the
+same bytes. What is left is the read of the console (`python/specter_harness/serial_board.py`:
+0.5 s a command, 0.3 s to close). `rust/board/tools/test_loopback_line.py` holds what the
+loopback says of its console against what it does
+(`docs/research/experiments/2026-12-12-events-pacing/`).
+
 The loopback takes a card: `--sd=<image>` attaches a raw FAT volume in a file to the device,
 behind the `Storage` seam of the model (`rust/model/src/storage.rs`), and `!status` answers
 `"sd": true` only then; without it there is no card, and a save shows the error the legacy
@@ -93,9 +110,13 @@ shows for a missing card. `loopback_console.py --sd IMAGE --sd-keep DIR` gives e
 copy of the image and keeps the copies; `rust/board/tools/sdcard.py` makes an image and reads
 one back with the DOS tools (`mkfs.vfat`, `mtools`, `fsck.fat`), so that what reads a card is
 never the port. Both story suites run with the real wallet and a card on the host, none
-skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs` 0.3.6
-over a block device (`rust/board/card`), for the host alone for now: the slot of a board has
-no backend (#172).
+skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs`
+(`rafalh/rust-fatfs` 0.4.0, at the commit the workspace names) over a block device
+(`rust/board/card`), built `no_std` for the host and for `target_os = "none"` alike since
+2026-12-12. The firmware does not use it yet: the slot of the board has no backend (#172).
+What links for the board is kept proven by hand:
+`cargo build --release -p specte-board --features card-proof --example card`
+(`docs/research/experiments/2026-12-12-card-for-the-board/`).
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
@@ -146,6 +167,36 @@ the real wallet at `"s"` is 1,335,404, 84 and 8,320 (761,660 left), 1,064 bytes 
 at each code it makes, free at return. On the board: the time of an encode is not measured
 (on the host at `"s"`: 168 µs for 356 bytes, 970 µs for 2,331), and no scanner has read a
 code of it.
+With one secp256k1 context for the wallet of a session, made by `RealCrypto` and given to
+every call that needs one (`rust/crypto/README.md`, "One secp256k1 context for the
+session"), the real wallet at `"s"` is 1,324,164, 84 and 8,320 (772,988 left), 19,296 bytes
+less than on `b0b2348` (1,343,460, 84 and 8,320: 753,692 left). The three kinds of context
+the wallet built per call (signing, verification, both) were three copies of the code of
+the library in the flash; the image now creates a context in two places, the one of the
+session and the arm of taproot that `miniscript` compiles for a descriptor the device
+refuses. The recorded answers at `"s"` are 484,688, 80 and 7,760 (1,612,464 left): the
+image of `b0b2348`, byte for byte. The static memory is as it was. The context is one
+block of the heap, 180 bytes (the size of the context on this target, read from the debug
+information of the image), held from the start of the session; the figures of the heap on
+the board are not measured with it.
+With the code of the signed transaction on its alert (#201: `specte-qr-encode` in the
+model), built from `5241627` on 2026-12-12: without the wallet 510,792, 80 and 7,816
+(1,586,360 left), with it 1,348,916, 84 and 8,376 (748,236 left). That is 26,104 and
+24,360 bytes of the image more than on `main` (484,688, 80 and 7,760, and 1,324,556, 84
+and 8,320), and 56 bytes of the static memory more; the model has four fields more. The
+three encoders are linked, and none runs on the board yet: nothing there hands the model a
+signed transaction to show (`Model::set_signed_psbt` has no caller outside the tests), so
+no way on the board reaches that code. In the image without the wallet, read from its
+symbols: 7,412 bytes of `bitcoin_hashes` (the checksum of the fountain), 4,176 of
+`specte-qr-encode`, 1,344 of `ur`, 1,120 of `minicbor`; the rest is the methods of the
+model and what they make.
+With the order of the digits on the PIN keypad drawn from the entropy of the chip (Refs
+#59), built from `d89c16f` on 2026-12-12: without the wallet 589,064, 80 and 9,808
+(1,508,088 left), with it 1,427,356, 84 and 10,400 (669,796 left). That is 672 and 1,032
+bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84 and
+10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
+nothing gives the model a source: the drawing from bytes is linked, and the order stays
+the clock's.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -194,13 +245,17 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself and,
+  with the `wallet` feature, for the order of the digits on a shuffled PIN keypad.
   What is entropy and what is refused is decided apart from the registers
   (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
-  registers (`firmware/src/entropy.rs`). It is brought up at boot and asked through the
-  wallet's `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives
-  a word of zeroes for the key, is refused and the device stays up to say so. A fill is
-  whole or not at all: one that stops leaves zeros, and the wallet refuses the key.
+  registers (`firmware/src/entropy.rs`). One generator is brought up at boot and shared
+  between the wallet's `Entropy` and the model's `RandomBytes`; a generator that gives no
+  word in 50 ms, reports an error, or gives a word of zeroes for the key, is refused and the
+  device stays up to say so. A fill is whole or not at all: one that stops leaves zeros, the
+  wallet refuses the key, and the keypad falls back to the boot clock (`Upclock`) so the
+  layout still changes without adding a refusal screen. Without the `wallet` feature the
+  firmware has no RNG source and the keypad uses the clock as before.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
@@ -219,7 +274,7 @@ thing it carries is the first screen. The rules are in the module docs of
 `specte_device::session`; in short:
 
 - A command is a JSON object on one line, the same commands the simulator takes
-  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`). A line can be
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`, `slide`). A line can be
   4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
   512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
@@ -258,7 +313,14 @@ thing it carries is the first screen. The rules are in the module docs of
   a push past an end of the page, even less than a row, is forgotten, so that the way back
   starts at once.
   Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
-  event; the slide itself has no line of the console.
+  event. A tool makes the slide with `{"cmd":"slide","rows":N}` (`Session::slide`): a finger
+  that is not on the panel, through the same pointer and slide. It answers the screen and an
+  acknowledgement that says `moved`, the rows the window went down the page, and is refused,
+  with the sequence unchanged, where nothing moves (`no page on this screen`, `a slide wants
+  rows: above zero, or below`, `the page is at that end`). The simulator's console takes the
+  same command, and a drag of the mouse on a page of its window goes the same way. The
+  journey `slide` of `tools/journey.py` reads a review longer than two screens to its last
+  line with it (`docs/research/experiments/2026-12-12-review-slide/`).
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
