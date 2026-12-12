@@ -1,15 +1,23 @@
+//! The codes a wallet shows for a PSBT, and the codes it shows for one to sign: Text (the
+//! PSBT in base64, in one frame or in parts), Legacy BC-UR and Crypto-psbt. [`PsbtQr`]
+//! makes them as the legacy makes them, and [`PsbtQrDecoder`] reads them a frame at a
+//! time, as the camera host of the legacy does; its documentation says where it is not the
+//! legacy.
+
 #![cfg_attr(not(feature = "std"), no_std)]
 
 extern crate alloc;
 
 mod base64_qr;
 mod crypto_psbt;
+mod decoder;
 mod legacy_bcur;
 
 use alloc::string::{String, ToString};
 
 pub use base64_qr::Base64Encoder;
 pub use crypto_psbt::{CRYPTO_PSBT_TYPE, CryptoPsbtEncoder, decode_cbor_bytes};
+pub use decoder::{PsbtQrDecoder, decode_psbt_qr};
 pub use legacy_bcur::{LegacyBcurEncoder, decode_legacy_bcur};
 
 pub const DEFAULT_RATE_MS: u64 = 500;
@@ -21,6 +29,10 @@ pub enum Error {
     UrEncode,
     InvalidCbor,
     InvalidLegacyBcur,
+    UrDecode,
+    InvalidBase64,
+    FormatMismatch,
+    UnsupportedUrType,
 }
 
 impl core::fmt::Display for Error {
@@ -31,6 +43,10 @@ impl core::fmt::Display for Error {
             Self::UrEncode => write!(f, "UR encoding failed"),
             Self::InvalidCbor => write!(f, "invalid CBOR byte string"),
             Self::InvalidLegacyBcur => write!(f, "invalid legacy BC-UR payload"),
+            Self::UrDecode => write!(f, "UR decoding failed"),
+            Self::InvalidBase64 => write!(f, "invalid base64 QR payload"),
+            Self::FormatMismatch => write!(f, "QR frame format mismatch"),
+            Self::UnsupportedUrType => write!(f, "unsupported UR type"),
         }
     }
 }
@@ -136,10 +152,5 @@ impl PsbtQr {
             EncoderInner::CryptoPsbt(e) => e.frame(index),
             EncoderInner::LegacyBcur(e) => e.part(index),
         }
-    }
-
-    pub fn frame_for_tick(&self, now_ms: u64, rate_ms: u64) -> String {
-        let idx = now_ms.checked_div(rate_ms).unwrap_or(0) as usize;
-        self.part_at(idx)
     }
 }

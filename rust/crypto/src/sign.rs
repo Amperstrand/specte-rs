@@ -89,6 +89,15 @@ fn policy<'a>(
     policy
 }
 
+/// Whether `text` starts with `head`, in upper or in lower case. The legacy knows a code
+/// in BC-UR by the first nine characters of the request (`UR:BYTES/`,
+/// src/apps/wallets/manager.py:171).
+fn starts_with_any_case(text: &str, head: &[u8]) -> bool {
+    text.as_bytes()
+        .get(..head.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(head))
+}
+
 /// Reads the PSBT the host sends and makes what the screens before the signature show.
 /// A request the wallet cannot read, or a type of sighash Bitcoin does not define, is an
 /// `Err`. A transaction none of whose inputs the device can sign is shown as the legacy
@@ -103,11 +112,29 @@ pub fn review(
 ) -> Result<(Review, Pending), String> {
     // the legacy reads the prefix of the request before it decodes anything
     let text = base64::without_whitespace(text);
-    if !text.starts_with("cHNi") {
-        return Err(refused("Invalid PSBT magic!"));
-    }
     let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
-    let bytes = base64::decode(&text).ok_or_else(invalid)?;
+    let magic = || refused("Invalid PSBT magic!");
+    let bytes = if starts_with_any_case(&text, b"UR:BYTES/") {
+        // a code in Legacy BC-UR, the form the host of the legacy for USB takes without a
+        // command word (src/apps/wallets/manager.py:226-248). Its decoder failing is not
+        // an error of the legacy's own: the host answers without the text of it
+        // (src/hosts/usb.py:173-178)
+        specte_qr_encode::decode_psbt_qr(&text)
+            .ok()
+            .flatten()
+            .ok_or_else(|| refused("Unknown error"))?
+    } else if starts_with_any_case(&text, b"UR:CRYPTO-PSBT/") {
+        // a code in BC-UR 2.0: a form the legacy does not know, and what is not a PSBT by
+        // its magic has the line of the magic (src/apps/wallets/manager.py:216)
+        specte_qr_encode::decode_psbt_qr(&text)
+            .ok()
+            .flatten()
+            .ok_or_else(magic)?
+    } else if text.starts_with("cHNi") {
+        base64::decode(&text).ok_or_else(invalid)?
+    } else {
+        return Err(magic());
+    };
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
     // what the device filled is what the user reads, and what is signed
     let bytes = if fill_zero_fingerprints(secp, &mut psbt, key) {
