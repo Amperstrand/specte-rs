@@ -4,17 +4,11 @@
 # and its exit status, and by nothing an earlier step left in the log of the gate? (#166)
 #
 #   tools/test_gate_validate_spec_step.sh
-#   KNOWN=1 tools/test_gate_validate_spec_step.sh
 #
 # The fake interpreter prints what validate_spec printed and ends as validate_spec ended. The
 # functions and the constants of the gate are taken from before its first step, and the lines of
 # the step from the step itself, so this checks the step as it stands and not a copy of it.
 # Bash and the coreutils are all it needs.
-#
-# A case the gate gets wrong today (the exit status of validate_spec is not read: the line is
-# looked for in the whole log of the gate) is said with KNOWN=1 as a false green, never a failure
-# here: the step is the gate's until its change lands, which needs the owner's word
-# (docs/research/experiments/2026-12-10-gate-false-greens.md).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -82,25 +76,15 @@ check() {  # check NAME OUTPUT EXIT STATUS-WANTED (0 = the gate passes) [THE GAT
 EARLIER='== an earlier step'
 check "the stories replay" "$GOOD_RUN" 0 0 "$GOOD_LINE" "story onboarding.new_key: ok"
 check "a story fails to replay" "$BAD_RUN" 1 1 "GATE FAILED: validate_spec"
-check "validate_spec crashes before its summary" "$CRASH_RUN" 1 1 "GATE FAILED: validate_spec"
+check "validate_spec crashes before its summary" "$CRASH_RUN" 1 1 "IndexError: list index out of range" "GATE FAILED: validate_spec (exit status 1)"
+check "validate_spec ends with status 1 after a summary where every story passed" "$GOOD_RUN" 1 1 "GATE FAILED: validate_spec (exit status 1)"
+check "validate_spec is killed (exit 137) with no output" "" 137 1 "GATE FAILED: validate_spec (exit status 137)"
+check "validate_spec exits 0 with non-zero integrity errors" $'spec: 108 states\nintegrity errors: 2, stories failed: 0/130' 0 1 "GATE FAILED: validate_spec (non-zero counts:"
+check "validate_spec exits 0 with non-zero failed stories" "$BAD_RUN" 0 1 "GATE FAILED: validate_spec (non-zero counts:"
+check "validate_spec exits 0 with 0 stories checked" $'spec: 108 states\nintegrity errors: 0, stories failed: 0/0' 0 1 "GATE FAILED: validate_spec (0 stories checked:"
 EARLIER=$'== an earlier step\nintegrity errors: 0, stories failed: 3/130'
 check "an earlier step left the line of a failing run in the log, and this step is good" "$GOOD_RUN" 0 0
-# known NAME OUTPUT EXIT : a run the gate passes on today where it must fail (a false green, #166).
-# Said with KNOWN=1, and never a failure while the step is as it is; the day the gate fails it,
-# the line says that the case must become a check.
-known() {
-  local name="$1" pyout="$2" pyexit="$3"
-  [[ ${KNOWN:-} ]] || return 0
-  cases=$((cases + 1))
-  : > "$devnull"
-  if run_step; then
-    echo "known $name: the gate passes it today (a false green, #166)"
-  else
-    bad=$((bad + 1))
-    echo "FAIL $name: the gate fails it today, so it is no false green any more: make it a check"
-  fi
-}
-EARLIER='== an earlier step'
-known "validate_spec ends with status 1 after a summary where every story passed" "$GOOD_RUN" 1
+EARLIER=$'== an earlier step\nintegrity errors: 0, stories failed: 0/130'
+check "validate_spec exits 0 with no summary line, even when an earlier step left a good summary" "" 0 1 "GATE FAILED: validate_spec (missing summary line)"
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]
