@@ -1325,17 +1325,13 @@ impl Model {
         } else if target == "$self" {
             target = self.state.clone();
         } else if target == "error" {
+            // the alert of an error (`Specter.handle_exception`, src/specter.py:125-154): the name of
+            // the error is its title and its text its message, and the row that enters carries both
+            // in its `error`. The state is the spec's (`error`), with its button and its rows out
             let text = error.unwrap_or("Unknown error");
-            let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
-            // the message is what follows the name of the class, when one is named
-            let text = text.split_once(": ").map(|(_, message)| message).unwrap_or(text).to_string();
-            // the alert of the legacy shows the message after the name of its class
-            // (`gui.alert(e.NAME, "%s" % e)`, src/specter.py:141), and its button is OK
-            // (src/gui/async_gui.py:144)
-            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: Some(text.into()),
-                             modal: false, menu: None, buttons: vec!["OK".into()], with_cancel: false };
-            self.spec.states.insert("dyn.error".into(), st);
-            target = "dyn.error".into();
+            let (title, message) = text.split_once(": ").unwrap_or((text, ""));
+            self.set("error_title", Var::Str(title.to_string()));
+            self.set("error_message", Var::Str(message.to_string()));
         }
         self.state = target;
         // automatic transitions (boot)
@@ -1676,21 +1672,6 @@ impl Model {
         self.confirmed = None;
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
-        }
-        // The alert of an error: its OK returns the device to the menu it has with its key,
-        // as the alert of the legacy returns the coroutine to the loop of the main menu
-        // (`handle_exception` answers `next_fn`: `mainmenu`, src/specter.py:143-154), the
-        // menu of a device without a key otherwise. A request of the host, if one was open,
-        // is over.
-        if self.state == "dyn.error" {
-            if let Action::Click(label) = action {
-                if label.trim() == "OK" {
-                    self.leave_request();
-                    self.stack.clear();
-                    let loaded = matches!(self.vars.get("mnemonic_loaded"), Some(Var::Bool(true)));
-                    return Ok(self.enter(if loaded { "menu.main" } else { "menu.init" }, 1, "", None));
-                }
-            }
         }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);

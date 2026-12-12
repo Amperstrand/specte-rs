@@ -1,0 +1,1094 @@
+{
+ "$comment": "The ways record_errors.py recorded on the legacy simulator on 2026-12-11, one file per run of the card, in the shape of a story of spec/stories: every `expect` is what the simulator sent after the step (`expect_from` of tools/crawl_legacy.py), and on the alert its message. `sd_absent` in the setup is how a model of `main` is told that the device has no card (the rows that read it say so). The last story is the tap the legacy refuses: its button is inactive without a card, and that is the record, not a step. The file is replayed in the spec model and in the Rust model by tools/specgen/test_errors.py and rust/model/tests/errors.rs; it is not a suite of spec/stories, for the Robot suites run every story on every executor, and only the legacy simulator can be without a card.",
+ "legacy": {
+  "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+  "code": "frozen",
+  "binary_sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+  "recorded": "2026-12-11",
+  "simulator": "the unix build of the legacy, SPECTER_LEGACY_CODE=frozen, SPECTER_LEGACY_SD=absent for the ways whose `card` is `absent`"
+ },
+ "ways": [
+  {
+   "id": "errors.xpub_saved_without_a_card",
+   "title": "The master public key of the single key, saved without a card: the alert 'Error!' with the traceback of the legacy, OK, the main menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys",
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key",
+      "note": "Current account number: 0",
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Single key",
+     "expect": {
+      "screen": "xpub",
+      "title": "Your master public key",
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Save to SD",
+     "expect": {
+      "screen": "alert",
+      "title": "Error!",
+      "buttons": [
+       "OK"
+      ],
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.xpubs_saved_without_a_card",
+   "title": "Every public key of the account, saved in plaintext without a card: the alert 'Application error', OK, the main menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys",
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key",
+      "note": "Current account number: 0",
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export all keys for this account",
+     "expect": {
+      "screen": "menu",
+      "title": "Select a format",
+      "buttons": [
+       "Specter-DIY (plaintext)",
+       "Cold Card (json)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Specter-DIY (plaintext)",
+     "expect": {
+      "screen": "alert",
+      "title": "Application error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "Please insert SD card"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.mnemonic_saved_without_a_card",
+   "title": "The recovery phrase saved in plaintext without a card: the alert 'Keystore error', OK, the main menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Show recovery phrase",
+     "expect": {
+      "screen": "prompt",
+      "title": "Warning",
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Confirm",
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       "Show as QR code",
+       "Save to SD card (plaintext)",
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card (plaintext)",
+     "expect": {
+      "screen": "alert",
+      "title": "Keystore error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "SD card is not present"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.mnemonic_saved_without_a_card_in_the_settings",
+   "title": "The recovery phrase saved in plaintext without a card after a network was selected: the alert 'Keystore error', OK, the settings menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Regtest",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Show recovery phrase",
+     "expect": {
+      "screen": "prompt",
+      "title": "Warning",
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Confirm",
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       "Show as QR code",
+       "Save to SD card (plaintext)",
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card (plaintext)",
+     "expect": {
+      "screen": "alert",
+      "title": "Keystore error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "SD card is not present"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.wallet_saved_without_a_card",
+   "title": "The descriptor of the wallet, to be saved without a card: the legacy keeps the button inactive and the tap does nothing",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Wallets",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Default",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Default",
+     "expect": {
+      "screen": "wallet_address",
+      "title_prefix": "Default  #",
+      "note": "Receiving address #0",
+      "buttons": [
+       "",
+       "",
+       " Settings",
+       "Close"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "Default",
+      "note": "What do you want to do?",
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export wallet descriptor",
+     "expect": {
+      "screen": "menu",
+      "title": "Export wallet Default",
+      "buttons": [
+       "Show QR code",
+       "Save to SD card",
+       " Back"
+      ]
+     }
+    }
+   ],
+   "refused": {
+    "label": "Save to SD card",
+    "answer": "device rejected command {'cmd': 'click', 'text': 'Save to SD card'}: button has no action",
+    "buttons": [
+     [
+      "Show QR code",
+      false
+     ],
+     [
+      "Save to SD card",
+      true
+     ],
+     [
+      " Back",
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "id": "errors.sd_file_without_a_card",
+   "title": "A file of the card opened without a card: the alert 'Host error', OK, the main menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Open SD card file",
+     "expect": {
+      "screen": "alert",
+      "title": "Host error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "SD card is not inserted"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.sd_file_without_a_key_without_a_card",
+   "title": "A file of the card opened for an import, without a key and without a card: the alert 'Host error', OK, the init menu",
+   "card": "absent",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest",
+     "sd_absent": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Import recovery phrase",
+     "expect": {
+      "screen": "menu",
+      "title": "What to use for import?",
+      "note": "\n",
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Open SD card file",
+     "expect": {
+      "screen": "alert",
+      "title": "Host error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "SD card is not inserted"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.sd_file_with_no_matching_file",
+   "title": "A file of the card opened with no file that matches: the alert 'Host error', OK, the main menu",
+   "card": "present",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Open SD card file",
+     "expect": {
+      "screen": "alert",
+      "title": "Host error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "errors.sd_file_with_no_matching_file_without_a_key",
+   "title": "A file of the card opened for an import, without a key and with no file that matches: the alert 'Host error', OK, the init menu",
+   "card": "present",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Import recovery phrase",
+     "expect": {
+      "screen": "menu",
+      "title": "What to use for import?",
+      "note": "\n",
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Open SD card file",
+     "expect": {
+      "screen": "alert",
+      "title": "Host error",
+      "buttons": [
+       "OK"
+      ],
+      "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

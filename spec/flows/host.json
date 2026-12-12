@@ -456,6 +456,15 @@
       "from": "import.source",
       "do": "click",
       "arg": "Open SD card file",
+      "when": "sd_absent",
+      "to": "error",
+      "error": "Host error: SD card is not inserted",
+      "source": "src/specter.py:299-303 (Specter.import_mnemonic: the 'Open SD card file' choice runs the SD host) and src/hosts/sd.py:43-47 (SDHost.get_data -> reset_and_mount), :26-32 (HostError raised before the card is mounted when none is present) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted', OK, the init menu"
+    },
+    {
+      "from": "import.source",
+      "do": "click",
+      "arg": "Open SD card file",
       "to": "alert.sd_no_files",
       "set": {
         "stack": "clear"
