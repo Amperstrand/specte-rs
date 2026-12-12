@@ -31,6 +31,7 @@ here, as `test_loopback_line.py` does).
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import shutil
@@ -78,14 +79,19 @@ class AClockALineSteps(unittest.TestCase):
         `SPECTE_STEPPED_OUT` names a folder, the folder is that one and it is kept: the
         pictures of the run are the evidence of an experiment."""
         port = LoopbackPort("regtest", quiet_seconds=QUIET, more=["--clock=step"] if stepped else [])
-        self.addCleanup(port.close)
         kept = os.environ.get("SPECTE_STEPPED_OUT")
         out = Path(kept) if kept else Path(tempfile.mkdtemp(prefix="stepped-clock-"))
         out.mkdir(parents=True, exist_ok=True)
         if not kept:
             self.addCleanup(shutil.rmtree, out, True)
         device = journey.Device(port, out)
-        self.addCleanup(device.log.close)
+
+        def end() -> None:
+            device.log.close()
+            port.close()
+            port.child.stdout.close()  # the pipe the device wrote to: closed here, or it warns
+
+        self.addCleanup(end)
         while device.screen is None:
             raw = port.readline()
             self.assertIsNotNone(raw, "the loopback said nothing of its first screen")
@@ -94,9 +100,10 @@ class AClockALineSteps(unittest.TestCase):
                 device.screen = event
         return device
 
-    def signed_on_the_panel(self, device: journey.Device) -> None:
+    def signed_on_the_panel(self, device: journey.Device) -> int:
         """The key of the test mnemonic recovered, and the PSBT of the fixture signed: a code
-        that came in by the camera leaves as the code on the panel."""
+        that came in by the camera leaves as the code on the panel. Said: how many parts came
+        in."""
         journey.unlock_with(device, journey.TEST_WORDS)
         device.command(json.dumps({"cmd": "click", "text": "Scan QR code"}))
         self.assertEqual(device.screen.get("template"), "progress", device.screen)
@@ -119,6 +126,7 @@ class AClockALineSteps(unittest.TestCase):
             ("qr_alert", "Transaction is signed!"),
             device.screen,
         )
+        return total
 
     def test_the_frame_of_an_animated_code_is_read_on_demand(self) -> None:
         if not FIXTURE.is_file():
@@ -126,7 +134,7 @@ class AClockALineSteps(unittest.TestCase):
         device = self.device(stepped=True)
         identity = device.control("!identity")
         self.assertEqual(identity.get("clock"), "step", identity)
-        self.signed_on_the_panel(device)
+        came_in = self.signed_on_the_panel(device)
 
         frames: list[bytes] = []  # the panel, read after each step
         parts: list[int] = []  # the part of the code it showed then
@@ -177,7 +185,24 @@ class AClockALineSteps(unittest.TestCase):
                          [f"p{part}of{total}" for part in range(1, total + 1)], said)
         # the parts read from the panel are the signed transaction
         payload = "".join(s.split(" ", 1)[1] for s in said).encode("ascii")
-        self.assertTrue(base64.b64decode(payload, validate=True).startswith(b"psbt\xff"), "not a PSBT")
+        signed = base64.b64decode(payload, validate=True)
+        self.assertTrue(signed.startswith(b"psbt\xff"), "not a PSBT")
+        # what was measured, for the evidence of an experiment where the run is kept
+        record = {
+            "loopback": identity,
+            "came_in": {"form": "text", "parts": came_in},
+            "code_of_the_signed_transaction": {
+                "form": "text",
+                "parts": total,
+                "frames_distinct": len(set(one_turn)),
+                "read_by": "zbarimg" if ZBAR else None,
+                "said": said,
+                "signed_psbt_sha256": hashlib.sha256(signed).hexdigest(),
+            },
+            "ticks": [{"ms": 500, "part": part} for part in (2, *range(3, total + 1), 1)],
+        }
+        if os.environ.get("SPECTE_STEPPED_OUT"):
+            (device.out / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
     def test_a_loopback_whose_clock_runs_on_refuses_a_tick(self) -> None:
         device = self.device(stepped=False)
