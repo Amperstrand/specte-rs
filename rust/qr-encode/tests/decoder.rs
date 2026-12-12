@@ -225,6 +225,39 @@ fn the_codes_of_the_atlas_in_parts_are_read_whole_however_their_frames_come() {
 }
 
 #[test]
+fn the_parts_read_are_one_mark_each_where_the_legacy_shows_them() {
+    // a part out of turn, one twice: the mark stands where the part is in the code
+    let mut dec = PsbtQrDecoder::new();
+    assert_eq!(dec.parts_read(), Vec::<bool>::new());
+    assert_eq!(dec.receive(legacy::LONG_TEXT[2]).unwrap(), None);
+    assert_eq!(dec.parts_read(), [false, false, true, false]);
+    assert_eq!(dec.receive(legacy::LONG_TEXT[0]).unwrap(), None);
+    assert_eq!(dec.receive(legacy::LONG_TEXT[0]).unwrap(), None);
+    assert_eq!(dec.parts_read(), [true, false, true, false]);
+
+    dec.reset();
+    assert_eq!(dec.receive(legacy::LONG_BCUR[4]).unwrap(), None);
+    assert_eq!(dec.parts_read(), [false, false, false, false, true, false]);
+
+    // a fountain has no part of its own: how far it is, is a share
+    dec.reset();
+    assert_eq!(dec.receive(legacy::CRYPTO[0]).unwrap(), None);
+    assert_eq!(dec.progress(), (1, 2));
+    assert_eq!(dec.parts_read(), Vec::<bool>::new());
+
+    // a code read whole has every part
+    dec.reset();
+    for frame in legacy::LONG_TEXT {
+        dec.receive(frame).unwrap();
+    }
+    assert!(dec.is_complete());
+    assert_eq!(dec.parts_read(), [true; 4]);
+    dec.reset();
+    assert_eq!(dec.receive(legacy::BCUR).unwrap().map(|_| ()), Some(()));
+    assert_eq!(dec.parts_read(), [true]);
+}
+
+#[test]
 fn a_code_of_every_form_is_read_whole_from_the_parts_the_facade_shows() {
     for size in [35, 266, 600, 4096] {
         let psbt = synthetic_psbt(size);

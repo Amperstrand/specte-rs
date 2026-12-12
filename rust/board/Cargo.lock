@@ -1685,6 +1685,7 @@ dependencies = [
  "specte-card",
  "specte-crypto",
  "specte-model",
+ "specte-qr-encode",
  "specte-render",
  "specte-wallet",
 ]
