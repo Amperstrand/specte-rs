@@ -878,7 +878,8 @@ def build(root: Path = ROOT) -> OrderedDict:
             cannot_see=[list(s) for s in cannot_see], compares=compares, compares_value=[list(s) for s in compared],
             judged=verdict, level=level, seen=seen, least=least, most=most, blind=[list(x) for x in blind], compares_how=how,
             judged_elsewhere=OrderedDict((k, v) for k, v in judged_elsewhere.items() if v), nowhere=nowhere,
-            skipped_for={run["tier"]: run["why"][sid] for run in vouched if run["outcome"][sid] == "skipped"},
+            skipped_for={run["tier"]: run["why"][sid] for run in vouched
+                         if run["outcome"][sid] == "skipped" and tiers[run["tier"]] == "skipped"},
             evidence=[f"spec/stories/{story['file']}:{find_line(story_file, quoted(sid))}"]
             + [f"{run['record']} (tier {run['tier']}, {run['commit']}: {run['executor']})" for run in vouched],
         )
