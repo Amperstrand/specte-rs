@@ -4,24 +4,24 @@
 //! raw (`SDCard.mount`, src/platform.py:76-85). This crate is that card for the port: the
 //! FAT filesystem over a block device ([`BlockDevice`]), behind [`specte_model::Storage`],
 //! so that a model writes the files of the legacy on a host, where the card is a file image
-//! ([`FileBlocks`]), and would write them on a board over the slot's driver, with the same
-//! code between the two.
+//! ([`FileBlocks`]), and on a board, over the driver of its slot, with the same code between
+//! the two.
 //!
 //! **A library of the ecosystem, not a filesystem of our own.** The filesystem is `fatfs`
 //! (`rafalh/rust-fatfs` 0.4.0, pinned to commit `38b3a7950bf0e765e34286d1dfe76c519ee347e2`),
 //! licence **MIT** (`LICENSE.txt`, Copyright 2017 Rafał Harabień), built `no_std` with
-//! `alloc` and `lfn` on both the host and `target_os = "none"` on the stable toolchain of
-//! `rust/board/rust-toolchain.toml`. The published 0.3.6 release required `core_io` (nightly
-//! only) for `no_std`; 0.4.0 uses its own `no_std` I/O traits (`fatfs::Read`, `Write`,
-//! `Seek`, `IoBase`, `IoError`). Features enabled:
+//! `alloc`, `lfn` and `unicode` on both the host and `target_os = "none"`, on the stable
+//! toolchain of `rust/board/rust-toolchain.toml`. The published 0.3.6 release required
+//! `core_io` (nightly only) for `no_std`; 0.4.0 uses its own `no_std` I/O traits
+//! (`fatfs::Read`, `Write`, `Seek`, `IoBase`, `IoError`). Features enabled:
 //!
 //! - `alloc` and `lfn`: the long file names of the card (`Default.json`,
 //!   `bip85-…-mnemonic-12-1.txt`);
+//! - `unicode`: a name matches without regard to the case of any of its letters, as 0.3.6
+//!   matched them (2,648 bytes of flash on the board, the note of 2026-12-12 says);
 //! - not `std`: the same `no_std` filesystem code runs on host and board;
 //! - not `chrono`: no clock and no calendar on a device; timestamps use `fatfs`'s default
 //!   `NullTimeProvider`;
-//! - not `unicode`: FAT name matching on the card is ASCII case-insensitive, keeping Unicode
-//!   case-folding tables out of flash;
 //! - no `log_level_*`: compiles out internal `fatfs` log messages.
 //!
 //! What is ours is glue, and no primitive: [`Stream`] turns a block device into the byte

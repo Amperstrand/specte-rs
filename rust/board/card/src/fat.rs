@@ -63,7 +63,9 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
 /// [`Storage`] of a model. The volume is mounted for each call and unmounted after it, as
 /// the legacy mounts the card for a save and unmounts it (`with platform.sdcard as sd:`).
 /// A device that holds no FAT volume is a card that is there and cannot be used, and every
-/// call but `present` answers [`StorageError::Corrupt`].
+/// call but `present` answers [`StorageError::Corrupt`]. A device that says that no card is
+/// in it ([`BlockDevice::present`]) is a card that is not there: `Absent` to everything
+/// else, and nothing is asked of it.
 ///
 /// **What a loss of power can leave** (the promise of [`Storage::write`] is kept, and this
 /// is what is beside it). A file is written under a temporary name, with its whole content,
@@ -101,8 +103,10 @@ pub struct Fat<B: BlockDevice> {
     device: B,
 }
 
-/// An error of the filesystem, as the error of the card. `io_error` says whether the device
-/// failed under the filesystem (`FileSystem::read_status_flags` or a tracked write error).
+/// An error of the filesystem, as the error of the card. `io_error` says whether the
+/// volume says that a read or a write failed under the filesystem: its own flag, read
+/// back (`FileSystem::read_status_flags`); and a write that failed unseen, where the
+/// stream puts its last block on the device as it is dropped, is said through it too.
 fn failed(error: FatError, io_error: bool) -> StorageError {
     match error {
         fatfs::Error::NotFound => StorageError::NotFound,
@@ -127,8 +131,9 @@ impl<B: BlockDevice> Fat<B> {
 
     /// Mounts the volume for one call. A device with no medium present answers `Absent`.
     /// A device that is not a FAT volume is `Corrupt`, and nothing was changed on it.
-    /// The filesystem does not outlive the call: `fatfs` uses interior mutability (`RefCell`)
-    /// which is not `Send`, whereas `Fat<B>` is `Send` whenever `B: Send`.
+    /// The filesystem does not outlive the call: the device is borrowed for the mount
+    /// ([`Tracked`]) and taken back when the call ends, so `Fat<B>` is `Send` whenever
+    /// `B` is.
     fn mounted<T>(
         &mut self,
         call: impl FnOnce(&FileSystem<Stream<Tracked<'_, B>>>) -> FatResult<T>,
@@ -263,7 +268,12 @@ fn is_file<D: BlockDevice, TP: fatfs::TimeProvider, OCC: fatfs::OemCpConverter>(
 ) -> FatResult<bool> {
     match root.open_file(name) {
         Ok(_) => Ok(true),
-        Err(fatfs::Error::NotFound | fatfs::Error::InvalidInput) => Ok(false),
+        Err(fatfs::Error::NotFound) => Ok(false),
+        // a directory of that name: the only other answer a name of the card gets here
+        Err(error @ fatfs::Error::InvalidInput) => match root.open_dir(name) {
+            Ok(_) => Ok(false),
+            Err(_) => Err(error),
+        },
         Err(error) => Err(error),
     }
 }

@@ -1268,8 +1268,10 @@ dependencies = [
  "embassy-time",
  "embedded-graphics",
  "embedded-io-async 0.7.0",
+ "fatfs",
  "linked_list_allocator",
  "serde_json",
+ "specte-card",
  "specte-crypto",
  "specte-device",
  "specte-model",
@@ -1283,6 +1285,7 @@ name = "specte-card"
 version = "0.1.0"
 dependencies = [
  "fatfs",
+ "serde_json",
  "specte-model",
 ]
 

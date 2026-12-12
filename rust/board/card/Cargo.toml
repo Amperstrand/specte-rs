@@ -13,17 +13,14 @@ publish.workspace = true
 # `specte-model`, without default features: the seam (`Storage`) is what the card answers,
 # and nothing else of the model is needed for it.
 #
-# `fatfs`, pinned to an exact upstream commit of `rafalh/rust-fatfs` (0.4.0, MIT,
-# rust-version 1.71): the published 0.3.6 release depends on `core_io` for `no_std`, which
-# requires a nightly toolchain, whereas 0.4.0 replaces `core_io` with its own `no_std` I/O
-# traits and builds on stable (`rust/board/rust-toolchain.toml`).
-# Features:
-# - `alloc` and `lfn`: long file names (`Default.json`, `bip85-...-mnemonic-12-1.txt`);
-# - not `std`: the same `no_std` path runs on host and board;
-# - not `chrono`: no RTC on the device;
-# - not `unicode`: FAT name matching on the card is ASCII case-insensitive, avoiding
-#   Unicode case-folding tables in flash;
-# - no `log_level_*`: compiles out `fatfs` log format strings (`MAX_LOG_LEVEL = Off`).
+# `fatfs`, as the workspace pins it (`rust/board/Cargo.toml`): the published 0.3.6 needs a
+# nightly toolchain without `std`, the commit it names does not. `lfn` for the long names
+# the legacy gives its files (`Default.json`, `bip85-…-mnemonic-12-1.txt`), and `unicode`
+# as 0.3.6 matched them: without regard to the case of any of their letters.
 [dependencies]
 specte-model = { workspace = true }
-fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e34286d1dfe76c519ee347e2", default-features = false, features = ["alloc", "lfn"] }
+fatfs = { workspace = true }
+
+[dev-dependencies]
+# What the DOS tools list on an image of the card, as `rust/board/tools/sdcard.py` prints it.
+serde_json = { workspace = true }
