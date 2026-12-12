@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import unittest
@@ -67,7 +68,11 @@ class TheRealCard(unittest.TestCase):
         card of the model names it (`J3R180_HEXID` in rust/model/src/smartcard.rs), and this is
         what the legacy computes for the key of that transcript."""
         record = json.loads((Path(__file__).resolve().parent / "fixtures" / "card-j3r180-50920920.json").read_text())
-        self.assertEqual(card_record.legacy_hexid(bytes.fromhex(record["exchanges"][1]["response"])), "bca4e01f")
+        self.assertEqual(card_record.legacy_hexid(bytes.fromhex(record["exchanges"][1]["response"])), "016149f8")
+        # over the 65 bytes as the card answers them, the form the recorder had before #137: not it
+        public = bytes.fromhex(record["exchanges"][1]["response"])
+        hashtag = hashlib.sha256(b"smartcard/pubkey").digest()
+        self.assertEqual(hashlib.sha256(hashtag + hashtag + public).digest()[:4].hex(), "bca4e01f")
         self.assertNotIn("hexid", record["card"])
 
     def test_a_transcript_carries_the_fingerprint_of_the_key_it_recorded(self) -> None:

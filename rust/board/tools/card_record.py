@@ -70,11 +70,15 @@ def run(connection, script=SCRIPT) -> dict:
 
 def legacy_hexid(public: bytes) -> str:
     """The fingerprint the legacy shows for a card: the first four bytes, in hex, of
-    `tagged_hash("smartcard/pubkey", <public key of the card>)` (src/keystore/memorycard.py:356-358),
-    where the tag is hashed twice before the key (src/helpers.py:33-36). The model does not
-    hash, so the transcript carries what the legacy computes."""
+    `tagged_hash("smartcard/pubkey", <key of the card>)` (src/keystore/memorycard.py:356-358),
+    where the tag is hashed twice before the key (src/helpers.py:33-36). The key is the 64 bytes
+    the legacy keeps of the 65 the card answers (`secp256k1.ec_pubkey_parse`,
+    src/keystore/javacard/applets/securechannel.py:57): x then y, each backwards.
+    `public` is what the card answered to `GET_PUBKEY`. The model does not hash, so the
+    transcript carries what the legacy computes."""
     hashtag = hashlib.sha256(b"smartcard/pubkey").digest()
-    return hashlib.sha256(hashtag + hashtag + public).digest()[:4].hex()
+    held = public[1:33][::-1] + public[33:65][::-1]
+    return hashlib.sha256(hashtag + hashtag + held).digest()[:4].hex()
 
 
 def transcript(got: dict, reader: str, place: str, identity: str) -> dict:

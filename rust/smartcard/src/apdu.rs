@@ -88,6 +88,13 @@ impl fmt::Display for TransportError {
 pub trait CardTransport {
     fn transmit(&mut self, apdu: &[u8]) -> Result<ApduResponse, TransportError>;
     fn reset(&mut self) -> Result<Vec<u8>, TransportError>;
+    /// Whether there is a card to talk to: `isCardInserted()` of the reader of the legacy
+    /// (src/keystore/javacard/applets/applet.py:28). A transport that cannot feel the seat
+    /// answers `Ok(true)`: to it a card is in, and one that is not answers
+    /// [`TransportError::CardAbsent`] at its first command.
+    fn present(&mut self) -> Result<bool, TransportError> {
+        Ok(true)
+    }
 }
 
 pub fn build_apdu(header: [u8; 4], payload: Option<&[u8]>) -> Result<Vec<u8>, u16> {

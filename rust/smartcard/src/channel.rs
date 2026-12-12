@@ -116,12 +116,17 @@ pub fn derive_keys(master_secret: &[u8; 32]) -> SessionKeys {
     }
 }
 
-pub fn hmac_sha256_trunc14(key: &[u8; 32], parts: &[&[u8]]) -> [u8; MAC_SIZE] {
+/// HMAC-SHA256 of the parts, whole.
+pub fn hmac_sha256(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
     let mut engine = HmacEngine::<sha256::Hash>::new(key);
     for part in parts {
         engine.input(part);
     }
-    let full = Hmac::<sha256::Hash>::from_engine(engine).to_byte_array();
+    Hmac::<sha256::Hash>::from_engine(engine).to_byte_array()
+}
+
+pub fn hmac_sha256_trunc14(key: &[u8; 32], parts: &[&[u8]]) -> [u8; MAC_SIZE] {
+    let full = hmac_sha256(key, parts);
     let mut out = [0u8; MAC_SIZE];
     out.copy_from_slice(&full[..MAC_SIZE]);
     out

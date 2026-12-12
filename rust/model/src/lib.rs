@@ -644,6 +644,9 @@ pub struct Model {
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
+    /// the words the smartcard gave to the row that reaches the alert of the loaded key,
+    /// kept until the row that loads them into the wallet (see `smartcard_step`)
+    card_key: Option<Zeroizing<String>>,
     /// the request of the host without its command word, while one is under way
     host_args: Zeroizing<String>,
     /// what the wallet read in the request under way, as the guard flags name it
@@ -783,6 +786,7 @@ impl Model {
             sd_file: None,
             sd_answer: None,
             card_refused: None,
+            card_key: None,
             host_args: Zeroizing::new(String::new()),
             host_flags: BTreeMap::new(),
             review_open: false,
@@ -990,6 +994,7 @@ impl Model {
     pub fn set_smartcard(&mut self, smartcard: Box<dyn Smartcard>) {
         self.smartcard = smartcard;
         self.card_refused = None;
+        self.card_key = None;
     }
 
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
@@ -2142,7 +2147,12 @@ impl Model {
             // where the key comes from is the screen the row is on
             match t.from.as_str() {
                 "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
-                "alert.card_key_loaded" => self.crypto.load_kept("card")?,
+                // the words the card gave when its alert was reached, where it gave any;
+                // a card that reads nothing leaves what the wallet kept for the device
+                "alert.card_key_loaded" => match self.card_key.take() {
+                    Some(words) => self.crypto.load_mnemonic(&words)?,
+                    None => self.crypto.load_kept("card")?,
+                },
                 // the words the new-key screen showed, the ones typed on the recover
                 // screen, or the ones the host sent to the import screen: which of them,
                 // the screen the row is on says. The words of an import are forgotten
@@ -2330,6 +2340,7 @@ impl Model {
         }
         self.host_args.zeroize();
         self.release_signed_psbt();
+        self.card_key = None;
         self.card_forget();
     }
 
