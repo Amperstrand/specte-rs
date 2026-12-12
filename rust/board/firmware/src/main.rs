@@ -21,11 +21,12 @@
 
 extern crate alloc;
 
-// the source of entropy is of use to the wallet alone, and the crate it answers to is the
-// wallet's
+// the source of entropy is built with the wallet feature, for the wallet and the shuffled PIN
+// keypad
 #[cfg(feature = "wallet")]
 mod entropy;
 mod image;
+mod slot;
 
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
@@ -188,7 +189,9 @@ impl Console {
     }
 }
 
-/// The model's clock: the time since boot. It seeds the shuffle of a keypad.
+/// The model's clock: the time since boot. Times animated QR frames, and serves as the fallback
+/// seed of a shuffled keypad when the build has no hardware entropy source or when that source
+/// refuses.
 struct Upclock;
 
 impl Clock for Upclock {
@@ -216,10 +219,13 @@ struct Facts {
     sdram_end: usize,
     /// how long the wallet took, call by call; `None` where the answers are recorded
     wallet: Option<&'static Stats>,
-    /// what feeds the wallet's entropy: `stm32-rng`, or why nothing does
+    /// what feeds the chip's entropy (wallet and shuffled keypad): `stm32-rng`, or why nothing
+    /// does
     entropy: &'static str,
     /// what the chip's CRC unit said of the image it is part of
-    image: image::Digest,
+    image: specte_device::identity::ImageSaid,
+    /// what the boot found out about the SD card slot
+    card: specte_device::slot::CardSaid,
 }
 
 impl Board for Facts {
@@ -235,8 +241,7 @@ impl Board for Facts {
             "crypto": Stats::status_field(self.wallet),
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
-            // no SD card and nothing that could use one, as a board without one reports it
-            "sd": false,
+            "sd": self.card.status_sd(slot::detect_present()),
         })
     }
 
@@ -251,10 +256,14 @@ impl Board for Facts {
             "renderer": "embedded-graphics",
             "entropy": self.entropy,
             "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+            "sd": self.card.is_ready(),
         });
         // the image says of itself what it can: its length, its CRC, whether the unit agreed
         if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
             event.extend(image);
+        }
+        if let (J::Object(event), J::Object(card)) = (&mut event, self.card.identity_json()) {
+            event.extend(card);
         }
         event
     }
@@ -284,23 +293,15 @@ impl Board for Facts {
                 geometry.pixel_format
             ));
         }
-        let bytes = geometry.pitch as usize * geometry.lines as usize;
-        // where the framebuffer ends, if that is a place at all: an address from the register
-        // must not wrap around and pass as inside
-        let outside = match (geometry.base as usize).checked_add(bytes) {
-            Some(last) => (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end,
-            None => true,
-        };
-        if outside {
-            return Err(format!(
-                "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
-                geometry.base
-            ));
-        }
-        // SAFETY: the whole range was just shown to lie inside the SDRAM, which was brought
-        // up and tested before anything was drawn, and the controller reads it constantly.
-        let pixels = unsafe { core::slice::from_raw_parts(geometry.base as *const u8, bytes) };
-        Ok(Frame { geometry, pixels })
+        // whether the range lies inside the SDRAM is decided by `specte_device::frame::read`,
+        // which a test of the host drives, and which asks for the slice only once the range
+        // was shown to lie inside
+        specte_device::frame::read(&geometry, SDRAM_BASE..self.sdram_end, &|base, bytes| {
+            // SAFETY: the whole range was just shown to lie inside the SDRAM, which was
+            // brought up and tested before anything was drawn, and the controller reads it
+            // constantly.
+            unsafe { core::slice::from_raw_parts(base as *const u8, bytes) }
+        })
     }
 
     fn now_ms(&mut self) -> u64 {
@@ -457,20 +458,49 @@ async fn main(_spawner: Spawner) {
     let legacy = spec.legacy_commit.clone();
     // The wallet, where the build has it: the real one behind the model's `Crypto` seam, a
     // key made from the entropy of the chip or from words, and every call of it timed for
-    // `!status` (the figures live apart from the wallet the model holds). Without the feature
-    // the model keeps the recorded answers.
+    // `!status` (the figures live apart from the wallet the model holds). The same hardware
+    // generator is shared with the model's `RandomBytes` seam to shuffle PIN keypads. Without
+    // the feature the model keeps the recorded answers and the clock-seeded shuffle.
     #[cfg(feature = "wallet")]
     static WALLET_STATS: StaticCell<Stats> = StaticCell::new();
     #[cfg(feature = "wallet")]
     let wallet_stats = WALLET_STATS.init(Stats::default());
     #[cfg(feature = "wallet")]
+    static CHIP_ENTROPY: entropy::SharedCell = StaticCell::new();
+    #[cfg(feature = "wallet")]
     let entropy = entropy::ChipEntropy::new();
     #[cfg(feature = "wallet")]
-    let entropy_said = entropy.state().err().unwrap_or("stm32-rng");
+    let entropy_said = entropy
+        .state()
+        .err()
+        .map(specte_device::entropy::Refusal::say)
+        .unwrap_or("stm32-rng");
+    #[cfg(feature = "wallet")]
+    let shared_entropy = entropy::SharedChipEntropy::share(&CHIP_ENTROPY, entropy);
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
+    let mut board_slot = slot::start(slot::Pins {
+        sdio: p.SDIO,
+        dma: p.DMA2_CH3,
+        clk: p.PC12,
+        cmd: p.PD2,
+        d0: p.PC8,
+        d1: p.PC9,
+        d2: p.PC10,
+        d3: p.PC11,
+        detect: p.PG2,
+    });
+    let card_said = board_slot.probe();
+    console.text(card_said.boot_line().as_str()).await;
+    let storage: Box<dyn specte_model::Storage> = if card_said.is_ready() {
+        Box::new(specte_card::Fat::new(board_slot))
+    } else {
+        Box::new(specte_model::AbsentCard::new())
+    };
+    #[cfg(not(feature = "wallet"))]
+    let recorded: Box<dyn specte_model::Crypto> = Box::new(specte_model::VectorCrypto::new(&spec));
     #[cfg(feature = "wallet")]
-    let mut session = Session::new(Model::with_crypto(
+    let model = Model::with_random_bytes(
         spec,
         "boot",
         vars,
@@ -478,14 +508,24 @@ async fn main(_spawner: Spawner) {
         Box::new(TimedCrypto::new(
             Box::new(specte_crypto::RealCrypto::with_entropy(
                 specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
-                Box::new(entropy),
+                Box::new(shared_entropy),
             )),
             Box::new(|| Instant::now().as_micros()),
             wallet_stats,
         )),
-    ));
+        storage,
+        Box::new(shared_entropy),
+    );
     #[cfg(not(feature = "wallet"))]
-    let mut session = Session::new(Model::with_clock(spec, "boot", vars, Box::new(Upclock)));
+    let model = Model::with_storage(
+        spec,
+        "boot",
+        vars,
+        Box::new(Upclock),
+        recorded,
+        storage,
+    );
+    let mut session = Session::new(model);
     let model_ms = began.elapsed().as_millis();
     let used = ALLOCATOR.lock().used();
     console
@@ -501,9 +541,9 @@ async fn main(_spawner: Spawner) {
     // What the chip says of the image it runs, for `!identity`: a host that computes the same
     // CRC over an image file knows that the board runs that file, and need not flash it.
     let image = image::digest(&mut Crc::new(p.CRC));
-    let mut said = LineBuf::<192>::new();
-    let _ = write!(said, "{}", image.json());
-    console.line(format_args!("image: {}", said.as_str())).await;
+    // built whole in the device crate, and sent as it is: `Console::line` keeps 160
+    // bytes, and the line of a unit that disagrees is longer
+    console.text(image.boot_line().as_str()).await;
 
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
@@ -524,6 +564,7 @@ async fn main(_spawner: Spawner) {
         wallet: None,
         entropy: entropy_said,
         image,
+        card: card_said,
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
     // shown once: the loop does not need to draw it again
@@ -552,6 +593,13 @@ async fn main(_spawner: Spawner) {
     let mut flow = Flow::Open;
     loop {
         // a line from the harness, or the next look at the touch controller: whichever comes first
+        //
+        // The scanner of the camera host has no driver in this build: the rig of #57 wires
+        // its reader. Where it is read, a frame it read is handed to the session here,
+        // between a line of the console and a look at the touch controller:
+        // `session.scan(frame, &mut out)`, then `console.lines(&out).await`, as the lines
+        // command go out below. Until then a code reaches the session through the console
+        // alone, `{"cmd":"qr","frame":".."}` (`Session::scan`).
         match select(console.rx.read(&mut chunk), ticker.next()).await {
             Either::First(Ok(n)) => {
                 reader.feed(&chunk[..n], |line| {
@@ -599,7 +647,9 @@ async fn main(_spawner: Spawner) {
         }
         if flow != Flow::Open {
             console.flush().await;
-            cortex_m::peripheral::SCB::sys_reset();
+            // the session is let go of before the chip starts over: SDRAM keeps its bytes
+            // over a reset, and the key of a session left alive would stay in it
+            specte_device::session::reset(session, cortex_m::peripheral::SCB::sys_reset);
         }
     }
 }

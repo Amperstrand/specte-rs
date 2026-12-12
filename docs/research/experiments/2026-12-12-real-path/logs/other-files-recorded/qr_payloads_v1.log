@@ -1,0 +1,21 @@
+qr.wallet_export PASS 11/11 steps   11.8 s
+qr.mnemonic_plaintext PASS 16/16 steps   14.8 s
+qr.mnemonic_seedqr PASS 16/16 steps   14.8 s
+qr.mnemonic_compact PASS 16/16 steps   14.8 s
+qr.bip85_mnemonic12 PASS 10/10 steps   10.8 s
+qr.bip85_mnemonic18 PASS 10/10 steps   10.8 s
+qr.bip85_mnemonic24 PASS 10/10 steps   10.8 s
+qr.bip85_wif PASS 9/9 steps    9.8 s
+qr.bip85_xprv PASS 9/9 steps    9.8 s
+qr.bip85_entropy32 PASS 10/10 steps   10.8 s
+qr.xpub_single_key PASS 9/9 steps    9.8 s
+qr.xpub_native_segwit PASS 10/10 steps   10.8 s
+qr.xpub_multisig_native PASS 10/10 steps   10.8 s
+qr.xpub_taproot PASS 10/10 steps   10.8 s
+qr.xpub_nested_segwit PASS 10/10 steps   10.8 s
+qr.xpub_multisig_nested PASS 10/10 steps   10.8 s
+qr.xpub_multisig PASS 9/9 steps    9.8 s
+qr.xpub_custom PASS 11/11 steps   11.8 s
+qr.xpub_account1 PASS 13/13 steps   13.8 s
+{"target": "serial", "suite": "spec/stories/qr_payloads_v1.json", "pacing": "quiet", "stories": {"qr.wallet_export": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "qr.mnemonic_plaintext": {"ok": true, "steps_total": 16, "seconds": 14.8, "steps_passed": 16}, "qr.mnemonic_seedqr": {"ok": true, "steps_total": 16, "seconds": 14.8, "steps_passed": 16}, "qr.mnemonic_compact": {"ok": true, "steps_total": 16, "seconds": 14.8, "steps_passed": 16}, "qr.bip85_mnemonic12": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.bip85_mnemonic18": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.bip85_mnemonic24": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.bip85_wif": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "qr.bip85_xprv": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "qr.bip85_entropy32": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_single_key": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "qr.xpub_native_segwit": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_multisig_native": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_taproot": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_nested_segwit": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_multisig_nested": {"ok": true, "steps_total": 10, "seconds": 10.8, "steps_passed": 10}, "qr.xpub_multisig": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "qr.xpub_custom": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "qr.xpub_account1": {"ok": true, "steps_total": 13, "seconds": 13.8, "steps_passed": 13}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "board": "loopback"}, "passed": 19, "failed": 0, "skipped": 0, "not_judged": 0}
+exit 0

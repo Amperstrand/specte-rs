@@ -146,9 +146,10 @@
         "prompt.signmessage"
       ],
       "errors": {
-        "fingerprint": "error: Application error: Not my fingerprint",
-        "encoding": "error: Application error: Invalid message encoding!"
+        "fingerprint": "error: Not my fingerprint",
+        "encoding": "error: Invalid message encoding!"
       },
+      "note": "the app reads the path and message after the prefix: a path that does not begin with `m` must begin with the device's fingerprint (src/apps/signmessage/signmessage.py:46-49), checked before the message, and a message that begins with neither `ascii:` nor `base64:` is refused before any screen (src/apps/signmessage/signmessage.py:54-59); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py)",
       "source": "src/apps/signmessage/signmessage.py:23"
     },
     {
@@ -412,7 +413,7 @@
       "to": "$pop",
       "host_result": "success",
       "set": {
-        "wallets": "add new wallet name"
+        "wallets": "add new_wallet_name"
       },
       "source": "src/apps/wallets/manager.py:259"
     },
@@ -450,6 +451,15 @@
       "to": "error",
       "error": "Host error: No matching files found on the SD card",
       "source": "src/hosts/sd.py:80"
+    },
+    {
+      "from": "import.source",
+      "do": "click",
+      "arg": "Open SD card file",
+      "when": "sd_absent",
+      "to": "error",
+      "error": "Host error: SD card is not inserted",
+      "source": "src/specter.py:299-303 (Specter.import_mnemonic: the 'Open SD card file' choice runs the SD host) and src/hosts/sd.py:43-47 (SDHost.get_data -> reset_and_mount), :26-32 (HostError raised before the card is mounted when none is present) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted', OK, the init menu"
     },
     {
       "from": "import.source",

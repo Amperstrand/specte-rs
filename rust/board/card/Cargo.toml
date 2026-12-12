@@ -1,0 +1,26 @@
+[package]
+name = "specte-card"
+description = "The card behind the model's Storage seam: the FAT filesystem of the card over a block device, the same code on the host (an image file) and on a board"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# The card runs on both the host (over a file image) and the board (`target_os = "none"`,
+# over a block device), with the same `no_std` + `alloc` FAT implementation on both.
+#
+# `specte-model`, without default features: the seam (`Storage`) is what the card answers,
+# and nothing else of the model is needed for it.
+#
+# `fatfs`, as the workspace pins it (`rust/board/Cargo.toml`): the published 0.3.6 needs a
+# nightly toolchain without `std`, the commit it names does not. `lfn` for the long names
+# the legacy gives its files (`Default.json`, `bip85-…-mnemonic-12-1.txt`), and `unicode`
+# as 0.3.6 matched them: without regard to the case of any of their letters.
+[dependencies]
+specte-model = { workspace = true }
+fatfs = { workspace = true }
+
+[dev-dependencies]
+# What the DOS tools list on an image of the card, as `rust/board/tools/sdcard.py` prints it.
+serde_json = { workspace = true }

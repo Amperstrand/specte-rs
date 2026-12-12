@@ -12,14 +12,18 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod entropy;
 pub mod frame;
 pub mod identity;
 pub mod lines;
 pub mod pointer;
 pub mod session;
+pub mod slot;
 pub mod tap;
 pub mod timed;
+pub mod wallet;
 pub mod wire;
 
 pub use frame::{Frame, Geometry};
 pub use session::{Board, Flow, Session};
+pub use wallet::WalletMode;

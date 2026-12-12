@@ -1,0 +1,31 @@
+=== Test 1: TheWalletIdentity (new test) against main loopback binary (2e951f9) ===
+test_no_flag_runs_the_real_wallet (__main__.TheWalletIdentity.test_no_flag_runs_the_real_wallet) ... FAIL
+test_real_flag_stays_accepted_and_runs_the_real_wallet (__main__.TheWalletIdentity.test_real_flag_stays_accepted_and_runs_the_real_wallet) ... FAIL
+test_recorded_flag_runs_the_recorded_answers (__main__.TheWalletIdentity.test_recorded_flag_runs_the_recorded_answers) ... ok
+
+======================================================================
+FAIL: test_no_flag_runs_the_real_wallet (__main__.TheWalletIdentity.test_no_flag_runs_the_real_wallet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-real-path/rust/board/tools/test_loopback_console.py", line 219, in test_no_flag_runs_the_real_wallet
+    self.assertIs(identity["wallet"], True)
+AssertionError: False is not True
+
+======================================================================
+FAIL: test_real_flag_stays_accepted_and_runs_the_real_wallet (__main__.TheWalletIdentity.test_real_flag_stays_accepted_and_runs_the_real_wallet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-real-path/rust/board/tools/test_loopback_console.py", line 226, in test_real_flag_stays_accepted_and_runs_the_real_wallet
+    self.assertIs(identity["wallet"], True)
+AssertionError: False is not True
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.298s
+
+FAILED (failures=2)
+exit 1
+
+=== Test 2: main loopback_console.py (2e951f9) + main loopback binary, no flag ===
+url: socket://127.0.0.1:45215
+main identity (no flag): {"board": "loopback", "console": "sync", "crypto": "recorded", "entropy": "not built in", "event": "identity", "renderer": "embedded-graphics", "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "storage": "absent", "version": "0.1.0", "wallet": false}
+main status   (no flag): {"crypto": null, "event": "status", "screen": "PinScreen", "sd": false, "seq": 1, "template": "pin"}

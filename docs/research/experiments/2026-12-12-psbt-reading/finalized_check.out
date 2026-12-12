@@ -1,0 +1,9 @@
+FINAL wrong_non_witness_utxo_only_p2pkh          ours               shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_only_p2wpkh         ours               shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_with_witness_utxo   ours               shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_only_p2pkh          foreign_with_ours  shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_only_p2wpkh         foreign_with_ours  shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_with_witness_utxo   foreign_with_ours  shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_only_p2pkh          foreign_only       shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_only_p2wpkh         foreign_only       shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid
+FINAL wrong_non_witness_utxo_with_witness_utxo   foreign_only       shown=False error=WalletError: Invalid PSBT:\n\nPrevious txid doesn't match non_witness_utxo txid

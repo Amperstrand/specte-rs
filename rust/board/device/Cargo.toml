@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 # Both without default features: no `std`, so they link into the firmware.
+base64 = { workspace = true }
 serde_json = { workspace = true }
 specte-model = { workspace = true }
 
@@ -20,7 +21,16 @@ specte-render = { path = "../render", features = ["png"] }
 # The loopback example runs with the real wallet behind the model's `Crypto` seam as
 # well: without default features, as the firmware links it.
 specte-crypto = { path = "../../crypto", default-features = false }
+# And with a card: the FAT image of the host behind the model's `Storage` seam, when the
+# example is given `--sd=<image>`. The host alone: it is `std`.
+specte-card = { path = "../card" }
 # The test of the review builds its transactions as a host does, with the types the wallet
 # reads and the scripts it pays to.
 bitcoin = { version = "=0.32.102", default-features = false, features = ["std"] }
 specte-wallet = { path = "../../wallet", features = ["std"] }
+# The test of a transaction the camera brings makes the frames of its code with the
+# encoders of the port, and reads the code of the answer back with their decoder.
+specte-qr-encode = { path = "../../qr-encode" }
+# The desktop framebuffer window example (`examples/window.rs`): host-only, never linked
+# into the firmware.
+minifb = "0.28"

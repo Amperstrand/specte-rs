@@ -162,12 +162,12 @@ divergence.wallet_address_after_info
     Click Button    Wallets
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Default", " Back"]
     Click Button    Default
-    Device Should Show    screen=wallet_address    note=Receiving address \#0    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
+    Device Should Show    screen=wallet_address    note=Receiving address \#0    message=Native Segwit, single key    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
     Click Button    \uf054
-    Device Should Show    screen=wallet_address    note=Receiving address \#1    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
+    Device Should Show    screen=wallet_address    note=Receiving address \#1    message=Native Segwit, single key    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
     Click Button    \uf013 Settings
     Device Should Show    screen=menu    title=Default    note=What do you want to do?    buttons=["Show detailed information", "Export wallet descriptor", " Change the name", " Delete wallet", " Back"]
     Click Button    Show detailed information
     Device Should Show    screen=wallet_info    title=Default    buttons=[" Back"]
     Click Button    \uf053 Back
-    Device Should Show    screen=wallet_address    note=Receiving address \#0    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
+    Device Should Show    screen=wallet_address    note=Receiving address \#0    message=Native Segwit, single key    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]

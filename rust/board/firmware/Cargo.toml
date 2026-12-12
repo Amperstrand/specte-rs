@@ -16,15 +16,18 @@ bench = false
 [dependencies]
 cortex-m = { workspace = true }
 cortex-m-rt = { workspace = true }
-embassy-executor = { workspace = true }
+critical-section = { version = "1", default-features = false }
+embassy-executor = { workspace = true, features = ["executor-interrupt"] }
 embassy-stm32 = { workspace = true }
 embassy-stm32f469i-disco = { workspace = true }
+embassy-sync = { version = "0.8", default-features = false }
 embassy-time = { workspace = true }
 embedded-graphics = { workspace = true }
 embassy-futures = { workspace = true }
 embedded-io-async = { workspace = true }
 linked_list_allocator = { workspace = true }
 serde_json = { workspace = true }
+specte-card = { path = "../card" }
 specte-crypto = { path = "../../crypto", default-features = false, optional = true }
 specte-device = { path = "../device" }
 specte-model = { workspace = true }
@@ -41,3 +44,14 @@ default = []
 # `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
 # figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
+# Builds `examples/card.rs` alone: the card (`specte-card`) linked for the board, over a
+# block device in memory.
+card-proof = []
+
+[dev-dependencies]
+# For `examples/card.rs` alone (the feature `card-proof`).
+fatfs = { workspace = true }
+
+[[example]]
+name = "card"
+required-features = ["card-proof"]

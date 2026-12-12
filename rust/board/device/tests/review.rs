@@ -21,6 +21,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use bitcoin::absolute::LockTime;
 use bitcoin::bip32::{ChildNumber, Fingerprint};
@@ -37,6 +39,7 @@ use specte_device::pointer::{Pointer, Sample, Slide};
 use specte_device::tap::{hit, Tap};
 use specte_device::{Flow, Session};
 use specte_model::{char_px, Clock, Crypto, Model, PageVm, ScreenWidgets, Spec, Var};
+use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
 use specte_render::{draw, draw_text, font_for, line_height, parse_color, Align, Canvas, TextStyle, VAlign, Wrap};
 use specte_wallet::network::p2wpkh;
 use specte_wallet::path::HARDENED;
@@ -76,6 +79,15 @@ impl Clock for Ticking {
     fn now_ns(&mut self) -> u64 {
         self.0 += 1;
         self.0
+    }
+}
+
+/// A clock the test sets: it moves only when the test moves it.
+struct Set(Arc<AtomicU64>);
+
+impl Clock for Set {
+    fn now_ns(&mut self) -> u64 {
+        self.0.load(Ordering::SeqCst)
     }
 }
 
@@ -266,6 +278,11 @@ fn coins(sat: u64) -> String {
 /// The device with the key of the test mnemonic, at its main menu, and the wallets `extra`
 /// next to the default one.
 fn device(extra: &[(&str, String)]) -> Session {
+    device_with(extra, Box::new(Ticking(0)))
+}
+
+/// The device as [`device`] makes it, with the clock of the caller behind it.
+fn device_with(extra: &[(&str, String)], clock: Box<dyn Clock>) -> Session {
     let mut crypto = wallet();
     for (name, descriptor) in extra {
         crypto
@@ -278,7 +295,7 @@ fn device(extra: &[(&str, String)]) -> Session {
         Spec::load(),
         "menu.main",
         vars,
-        Box::new(Ticking(0)),
+        clock,
         Box::new(crypto),
     ))
 }
@@ -368,7 +385,11 @@ fn save(picture: &Picture, name: &str) -> PathBuf {
     let mut pixels = picture.pixels.clone();
     let canvas = Canvas::new(&mut pixels, Size::new(WIDTH as u32, HEIGHT as u32))
         .expect("the panel's size");
-    std::fs::write(&path, specte_render::png::encode(&canvas)).expect("the picture written");
+    std::fs::write(
+        &path,
+        specte_render::png::encode(&canvas).expect("the picture written"),
+    )
+    .expect("the picture written");
     path
 }
 
@@ -793,6 +814,106 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
     assert_eq!(title, format!("Inputs:\n{}\nfrom \"Default\"", coins(input.sat)));
 }
 
+/// The `slide` command of the console is a finger: on a request of the host, the page moves
+/// the same rows as under a finger on the panel, and the panel shows the same pixels; the
+/// command answers the screen and how far the window moved, asks the host for nothing and
+/// confirms nothing; at an end of the page it is refused, and the panel does not change.
+#[test]
+fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
+    let reader = reader();
+    let (tx, _, input, ..) = seven_payments(&wallet());
+    let mut tool = device(&[]);
+    let mut hand = device(&[]);
+    assert!(ask(&mut tool, &tx).iter().all(|a| a["event"] != "host"));
+    assert!(ask(&mut hand, &tx).iter().all(|a| a["event"] != "host"));
+    assert_eq!(page_up(&tool).rows.len(), 29, "a review longer than a screen holds");
+    let (mut pointer, mut slide) = (Pointer::new(8), Slide::new());
+    let (x, row) = (240, page_up(&hand).line_h as i32);
+
+    /// The console makes a finger slide `rows` rows on the page.
+    fn by_command(tool: &mut Session, rows: i64) -> Vec<serde_json::Value> {
+        let said = send(tool, &serde_json::json!({ "cmd": "slide", "rows": rows }));
+        assert!(
+            said.iter().all(|a| a["event"] != "host"),
+            "a slide asks the host for nothing: {said:?}"
+        );
+        assert!(tool.model().in_host_request(), "the request is still open");
+        assert_eq!(tool.model().confirmation(), None, "nothing was confirmed");
+        said
+    }
+
+    /// A finger on the panel slides `slides` times two rows down the page.
+    fn by_finger(hand: &mut Session, pointer: &mut Pointer, slide: &mut Slide, x: i32, row: i32, slides: usize) {
+        for _ in 0..slides {
+            let was = page_up(hand).first;
+            finger(hand, pointer, slide, Some((x, 400)));
+            finger(hand, pointer, slide, Some((x, 400 - row * 2)));
+            finger(hand, pointer, slide, None);
+            assert_eq!(page_up(hand).first, was + 2, "a finger: two rows a slide");
+        }
+    }
+    // a row at a time to the end of the page: the tool and the hand show the same panel
+    let last = page_up(&tool).last();
+    for first in 1..=last {
+        let said = by_command(&mut tool, 1);
+        assert_eq!(said.len(), 2, "the screen, then the acknowledgement: {said:?}");
+        assert_eq!((said[0]["event"].clone(), said[0]["seq"].clone(), said[1]["moved"].clone()), (serde_json::json!("screen"), said[1]["seq"].clone(), serde_json::json!(1)));
+        assert!(tool.take_screen().is_some(), "the panel is given the screen again");
+        if first % 2 == 0 {
+            by_finger(&mut hand, &mut pointer, &mut slide, x, row, 1);
+            assert_eq!(page_up(&hand).first, first, "the finger is where the command is");
+            assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels at row {first}");
+        }
+        let up = page_up(&tool);
+        let shown = reader.page(&panel(&tool), &up);
+        assert_eq!(shown.first().map(String::as_str), up.rows.get(first).map(|row| row.text.as_str()));
+        assert_eq!(shown.last().map(String::as_str), up.rows.get(first + up.shown - 1).map(|row| row.text.as_str()));
+    }
+    // the hand is a row behind where the loop left it: a row more brings it to the end too
+    if page_up(&hand).first < last {
+        finger(&mut hand, &mut pointer, &mut slide, Some((x, 400)));
+        finger(&mut hand, &mut pointer, &mut slide, Some((x, 400 - row)));
+        finger(&mut hand, &mut pointer, &mut slide, None);
+        assert_eq!(page_up(&hand).first, last);
+    }
+    let hand_at_end = panel(&hand).pixels;
+    // at the end: the command is refused, the sequence stays, the panel does not change
+    let (seq, before) = (tool.seq(), panel(&tool).pixels);
+    assert_eq!(before, hand_at_end, "the tool and the hand show the same last screen");
+    let said = by_command(&mut tool, 1);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!((said[0]["ok"].clone(), said[0]["error"].clone()), (serde_json::json!(false), serde_json::json!("the page is at that end")));
+    assert_eq!((tool.seq(), panel(&tool).pixels), (seq, before.clone()), "nothing changed");
+    // nor does a finger move the page past its end
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 400)));
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 400 - row * 2)));
+    finger(&mut hand, &mut pointer, &mut slide, None);
+    assert_eq!(page_up(&hand).first, last, "nor does a finger move the page past its end");
+    assert_eq!(panel(&hand).pixels, before, "the same pixels at the end of the page");
+    // the way back: three rows
+    by_command(&mut tool, -3);
+    assert_eq!(page_up(&tool).first, last - 3);
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 300)));
+    finger(&mut hand, &mut pointer, &mut slide, Some((x, 300 + row * 3)));
+    finger(&mut hand, &mut pointer, &mut slide, None);
+    assert_eq!(page_up(&hand).first, last - 3, "a finger: three rows back");
+    assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels on the way back");
+    assert_eq!(tool.screen().template, "transaction");
+    assert!(tool.model().in_host_request(), "nothing was confirmed by a slide");
+    // a click works after the slides: Confirm signs, and the host has its signature
+    let said = send(&mut tool, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+    let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
+    let result = signed["result"].as_str().unwrap_or_default();
+    let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature of the device over the transaction: {result}"
+    );
+    assert!(answered.inputs[0].non_witness_utxo.is_none());
+    assert!(answered.inputs[0].bip32_derivation.is_empty());
+}
+
 /// The page that is up on the screen of the session.
 fn page_up(session: &Session) -> PageVm {
     let [up] = session.screen().pages.as_slice() else {
@@ -825,7 +946,7 @@ fn finger(
 #[test]
 fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let reader = reader();
-    let (tx, ..) = seven_payments(&wallet());
+    let (tx, _, input, ..) = seven_payments(&wallet());
     let mut session = device(&[]);
     let answers = ask(&mut session, &tx);
     assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
@@ -912,13 +1033,24 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     assert_eq!(session.screen().template, "transaction");
     assert!(session.model().in_host_request(), "nothing was confirmed");
     assert_eq!(session.model().confirmation(), None);
-    // the tap on Confirm after the slides confirms, and the host has its signature
+    // the tap on Confirm after the slides confirms, and the host has its signature. The
+    // answer has the maps the legacy answers with (`psbt::strip_for_response`): the signature
+    // and the witness utxo, neither the non-witness utxo nor the derivation of the request,
+    // so a shorter text than the request: the signature is read in the PSBT, not guessed
+    // from its length
     let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32)));
     assert!(said.is_empty(), "a finger that comes down says nothing");
     let said = finger(&mut session, &mut pointer, &mut slide, None);
     let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
-    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+    let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature of the device over the transaction: {result}"
+    );
+    assert!(answered.inputs[0].non_witness_utxo.is_none());
+    assert!(answered.inputs[0].bip32_derivation.is_empty());
 }
 
 /// Inputs of two wallets of the device: the title names both, and both pages warn.
@@ -1055,10 +1187,8 @@ fn unknown_inputs_are_warned_about_as_the_legacy_warns() {
 fn the_confirmation_answers_the_host_only_after_confirm() {
     let reader = reader();
     let wallet = wallet();
-    let tx = Tx::new(
-        vec![mine(&wallet, &DEFAULT, 0, 0, 100_000)],
-        vec![pay(90_000, 0x51)],
-    );
+    let input = mine(&wallet, &DEFAULT, 0, 0, 100_000);
+    let tx = Tx::new(vec![input.clone()], vec![pay(90_000, 0x51)]);
     // cancelled after the review was read
     let mut session = device(&[]);
     show(&mut session, &tx, "05-cancelled", &reader);
@@ -1076,8 +1206,121 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     assert_eq!(answered.len(), 1, "{answers:?}");
     let signed = answered[0]["result"].as_str().expect("the PSBT");
     assert!(signed.starts_with("cHNi"), "a PSBT: {signed}");
-    assert!(signed.len() > tx.psbt().len(), "a signature was added: {signed}");
+    // the answer has the maps the legacy answers with (`psbt::strip_for_response`): the
+    // signature is read in the PSBT, not guessed from a length over the request's
+    let answered = psbt::decode_base64(signed).expect("the answer is a PSBT");
+    let signature = answered.inputs[0].partial_sigs[&input.key];
+    assert!(
+        psbt::verify_signature(&answered, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "a signature was added: {signed}"
+    );
     assert!(!session.model().in_host_request());
+}
+
+/// A transaction the camera brought is reviewed and signed as one over USB (#294; the `qr`
+/// line of the console, `Session::scan`): its code is read in the three forms, in the frames
+/// the encoders of the port make; the way to the confirmation is the way of `sign` over USB,
+/// screen for screen; and the code of the answer is the transaction the wallet signed, with
+/// a signature that verifies over what was read from the code.
+#[test]
+fn a_transaction_read_from_a_code_is_reviewed_and_signed_as_one_read_over_usb() {
+    /// The screens on the way, as the console hears of them: what they say, without the
+    /// number of the line and without whether each came as a popup (a request of USB is a
+    /// popup, the camera's is not).
+    fn said(answers: &[serde_json::Value]) -> Vec<serde_json::Value> {
+        answers
+            .iter()
+            .filter(|line| line["event"] == "screen")
+            .map(|line| {
+                serde_json::json!({
+                    "screen": line["screen"],
+                    "template": line["template"],
+                    "title": line["title"],
+                    "note": line["note"],
+                    "message": line["message"],
+                    "labels": line["labels"],
+                    "buttons": line["buttons"],
+                })
+            })
+            .collect()
+    }
+    /// The prompts the legacy asks before the confirmation, answered on the way (`ask`).
+    fn through_the_prompts(session: &mut Session) -> Vec<serde_json::Value> {
+        let mut answers = Vec::new();
+        for _ in 0..3 {
+            if session.screen().template != "prompt" {
+                break;
+            }
+            answers.extend(send(session, &serde_json::json!({ "cmd": "click", "text": "Confirm" })));
+        }
+        assert_eq!(session.screen().template, "transaction", "at the confirmation: {answers:?}");
+        answers
+    }
+
+    let wallet = wallet();
+    let input = mine(&wallet, &DEFAULT, 0, 0, 100_000);
+    let change = mine(&wallet, &DEFAULT, 1, 0, 60_000);
+    let mut tx = Tx::new(vec![input.clone()], vec![pay(30_000, 0x61), to(&change)]);
+    tx.belongs = vec![(1, change.clone())];
+    let read = psbt::decode_base64(&tx.psbt()).expect("the PSBT a host sends");
+
+    // over USB: the way to the confirmation
+    let mut usb = device(&[]);
+    let over_usb = said(&ask(&mut usb, &tx));
+    assert!(!over_usb.is_empty(), "over USB the request shows its screens");
+
+    for form in [QrFormat::Text, QrFormat::LegacyBcur, QrFormat::CryptoPsbt] {
+        let now = Arc::new(AtomicU64::new(0));
+        let mut session = device_with(&[], Box::new(Set(now.clone())));
+        send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Scan QR code" }));
+        assert_eq!(session.model().state, "qr.scan", "{form:?}");
+
+        // the frames of the code as the encoder of the form makes them (`FRAME_SIZE`,
+        // src/gui/components/qrcode.py:27), one at a time, until the code is read whole
+        let qr = PsbtQr::new(form, &read.serialize(), 300).expect("a code of the PSBT");
+        let mut heard = Vec::new();
+        let mut at = 0;
+        while session.model().state == "qr.scan" {
+            assert!(at < 400, "{form:?}: the code is never whole");
+            heard.extend(send(&mut session, &serde_json::json!({ "cmd": "qr", "frame": qr.part_at(at) })));
+            at += 1;
+        }
+        heard.extend(through_the_prompts(&mut session));
+
+        // the review is the one `sign` opens over USB: the screens of the scan are not
+        // among them
+        let reviewed: Vec<serde_json::Value> = said(&heard).into_iter().filter(|screen| screen["template"] != "progress").collect();
+        assert_eq!(reviewed, over_usb, "{form:?}");
+
+        // confirmed: the alert of the code, and nothing said to a host over the console
+        let answered = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+        heard.extend(answered.iter().cloned());
+        assert_eq!(session.model().state, "alert.tx_signed", "{form:?}: {answered:?}");
+        assert!(session.model().has_signed_psbt(), "{form:?}: no code is held");
+        assert!(heard.iter().all(|line| line["event"] != "host"), "{form:?}: the camera's answer is the code alone");
+
+        // the code of the answer, a tick of its clock at a time, read back by the decoder
+        let opened = now.load(Ordering::SeqCst);
+        let mut decoder = PsbtQrDecoder::new();
+        let mut tick = 0_u64;
+        let (signed, shown_in) = loop {
+            now.store(opened + tick * DEFAULT_RATE_MS * 1_000_000, Ordering::SeqCst);
+            let frame = session.model().signed_psbt_frame().expect("the alert shows a code").text;
+            if let Some(bytes) = decoder.receive(&frame).expect("a frame of the code of the answer") {
+                break (Psbt::deserialize(&bytes).expect("the code says a PSBT"), decoder.format().expect("the form of the code"));
+            }
+            tick += 1;
+            assert!(tick < 200, "{form:?}: the code of the answer is never whole");
+        };
+        assert_eq!(shown_in, form, "{form:?}: the answer is a code in the form that came in");
+        // what was signed is what was read, and the signature verifies over it
+        assert_eq!(signed.unsigned_tx, read.unsigned_tx, "{form:?}");
+        let signature = signed.inputs[0].partial_sigs[&input.key].clone();
+        assert!(
+            psbt::verify_signature(&signed, 0, &input.key, &der(&signature)).expect("verifiable"),
+            "{form:?}: the signature does not verify over the transaction read from the code"
+        );
+    }
 }
 
 /// The confirmation is bound to the transaction that was reviewed. The review of one

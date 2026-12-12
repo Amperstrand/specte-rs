@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-10T23:04:14+01:00",
-  "stories": 141,
-  "proven_stories": 81,
+  "gate_run": "2026-12-12T20:16:56+01:00",
+  "stories": 169,
+  "proven_stories": 109,
   "rows_by_status": {
-   "done": 97,
-   "no test": 50,
+   "done": 106,
+   "no test": 47,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -48,16 +48,44 @@
    "source": "src/specter.py:475 (Specter.show_about)",
    "rendered": true
   },
+  "alert.account_too_large": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [
+    "xpubs.account_too_large",
+    "xpubs.range_too_large"
+   ],
+   "exercised_by": [
+    "xpubs.account_too_large",
+    "xpubs.range_too_large"
+   ],
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: raise AppError before self.account takes the number typed), :170-173 (menuitem 4: the range is put in order, then raise AppError after the format was chosen and before the card is opened), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-144 (gui.alert(e.NAME, str(e)), then next_fn: the main menu); recorded 2026-12-12 on the legacy simulator for the account number, for the END account with a format chosen and with Back",
+   "rendered": true
+  },
   "alert.bip85_bytes": {
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused"
    ],
    "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte",
+   "rendered": true
+  },
+  "alert.bip85_index": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [
+    "bip85.index_too_large"
+   ],
+   "exercised_by": [
+    "bip85.index_too_large"
+   ],
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108, :146, :150, :166-167 (the derivations, each through derive_entropy); f469-disco/libs/common/embit/src/embit/bip85.py:21-22 (derive_entropy: max(path) >= HARDENED_INDEX raises ValueError); src/specter.py:146-154 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error)",
    "rendered": true
   },
   "alert.bip85_saved": {
@@ -139,8 +167,12 @@
   "alert.key_deleted": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "storage.flash_key_deleted"
+   ],
+   "exercised_by": [
+    "storage.flash_key_deleted"
+   ],
    "source": "src/keystore/flash.py:352",
    "rendered": true
   },
@@ -163,8 +195,14 @@
   "alert.key_stored": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
+   ],
+   "exercised_by": [
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
+   ],
    "source": "src/keystore/flash.py:341",
    "rendered": true
   },
@@ -333,11 +371,15 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
+    "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
+    "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
@@ -348,19 +390,28 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
     "divergence.bip85_xprv_title",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -374,8 +425,15 @@
     "edge.043",
     "edge.044",
     "edge.045",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
@@ -387,18 +445,28 @@
    "ui": "screen:bip85_mnemonic",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
-    "ways_back.bip85_mnemonic_saved"
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
     "edge.021",
-    "ways_back.bip85_mnemonic_saved"
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr"
    ],
    "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
    "rendered": true
@@ -407,10 +475,18 @@
    "rust": "rust/model",
    "ui": "screen:qr_alert",
    "tests": [
-    "crawl.018"
+    "crawl.018",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "ways_back.bip85_qr"
    ],
    "exercised_by": [
-    "crawl.018"
+    "crawl.018",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "ways_back.bip85_qr"
    ],
    "source": "src/apps/bip85.py:115",
    "rendered": true
@@ -419,11 +495,15 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_wif_title",
+    "qr.bip85_wif",
     "ways_back.bip85_wif_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_wif_title",
+    "qr.bip85_wif",
     "ways_back.bip85_wif_saved"
    ],
    "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
@@ -433,11 +513,15 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_xprv_title",
+    "qr.bip85_xprv",
     "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_xprv_title",
+    "qr.bip85_xprv",
     "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
@@ -456,6 +540,7 @@
    "ui": null,
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -514,9 +599,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -525,20 +630,28 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -657,9 +770,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -668,17 +801,24 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:174 (Specter.setup)"
   },
@@ -687,13 +827,23 @@
    "ui": "screen:derivation_input",
    "tests": [
     "crawl.027",
+    "qr.xpub_custom",
     "wallet_type.legacy_custom_derivation"
    ],
    "exercised_by": [
     "crawl.027",
+    "qr.xpub_custom",
     "wallet_type.legacy_custom_derivation"
    ],
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
+   "rendered": true
+  },
+  "error": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/specter.py:125-154 (Specter.handle_exception): an error the legacy expects (BaseError) shows gui.alert(e.NAME, \"%s\" % e) and any other one gui.error(msg), which is Alert(\"Error!\", msg, button_text=\"OK\") (src/gui/async_gui.py:143-147, :159-161). A row enters it with its `error`: the name of the error, \": \", its text, and the model sets `error_title` and `error_message` from them. Recorded 2026-12-11 on the simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert): 'Keystore error' / 'SD card is not present', 'Application error' / 'Please insert SD card', 'Host error' / 'SD card is not inserted', 'Error!' / the traceback",
    "rendered": true
   },
   "host.settings.qr": {
@@ -774,6 +924,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -831,9 +982,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -842,20 +1013,28 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -973,9 +1152,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -984,17 +1183,24 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
    "rendered": true
@@ -1004,6 +1210,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1050,9 +1257,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1061,19 +1288,27 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1163,9 +1398,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1174,16 +1429,23 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "rendered": true
@@ -1191,8 +1453,16 @@
   "menu.mnemonic_qr_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
+   "exercised_by": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
    "source": "src/keystore/ram.py:379",
    "rendered": true
   },
@@ -1208,10 +1478,16 @@
    "rust": "rust/model",
    "ui": "screen:mnemonic_export",
    "tests": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "ways_back.mnemonic_saved"
    ],
    "exercised_by": [
     "edge.048",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "ways_back.mnemonic_saved"
    ],
    "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)",
@@ -1230,6 +1506,7 @@
    "ui": "screen:mnemonic_new",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1271,6 +1548,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1279,17 +1557,25 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1374,6 +1660,7 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1382,14 +1669,21 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
    "rendered": true
@@ -1407,6 +1701,25 @@
     "host.signmessage",
     "onboarding.recover",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -1421,6 +1734,25 @@
     "host.signmessage",
     "onboarding.recover",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -1442,6 +1774,8 @@
     "crawl.002",
     "crawl.016",
     "crawl.017",
+    "qr.xpub_account1",
+    "xpubs.account_too_large",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1449,6 +1783,8 @@
     "crawl.016",
     "crawl.017",
     "edge.039",
+    "qr.xpub_account1",
+    "xpubs.account_too_large",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:93",
@@ -1459,12 +1795,14 @@
    "ui": "screen:numeric_input",
    "tests": [
     "crawl.002",
-    "crawl.011"
+    "crawl.011",
+    "xpubs.range_too_large"
    ],
    "exercised_by": [
     "crawl.002",
     "crawl.011",
-    "edge.037"
+    "edge.037",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:118",
    "rendered": true
@@ -1474,12 +1812,14 @@
    "ui": "screen:numeric_input",
    "tests": [
     "crawl.002",
-    "crawl.011"
+    "crawl.011",
+    "xpubs.range_too_large"
    ],
    "exercised_by": [
     "crawl.002",
     "crawl.011",
-    "edge.037"
+    "edge.037",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:112",
    "rendered": true
@@ -1488,11 +1828,15 @@
    "rust": "rust/model",
    "ui": "screen:numeric_input",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
+    "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
+    "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "source": "src/apps/bip85.py:153",
@@ -1503,19 +1847,28 @@
    "ui": "screen:numeric_input",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
     "divergence.bip85_xprv_title",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -1528,8 +1881,15 @@
     "edge.042",
     "edge.043",
     "edge.044",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
@@ -1558,6 +1918,9 @@
     "crawl.032",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.change_pin",
     "ways_back.mnemonic_saved"
    ],
@@ -1567,6 +1930,9 @@
     "edge.048",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.change_pin",
     "ways_back.mnemonic_saved"
    ],
@@ -1578,6 +1944,7 @@
    "ui": "screen:pin",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1636,9 +2003,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1647,20 +2034,28 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1779,9 +2174,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1790,17 +2205,24 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
    "rendered": true
@@ -1810,6 +2232,7 @@
    "ui": "screen:pin",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1868,9 +2291,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -1879,20 +2322,28 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -2011,9 +2462,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2022,17 +2493,24 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/keystore/ram.py:336",
    "rendered": true
@@ -2063,6 +2541,14 @@
     "host.backup"
    ],
    "source": "src/apps/backup.py:26",
+   "rendered": true
+  },
+  "prompt.bip85_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "rendered": true
   },
   "prompt.card_delete": {
@@ -2105,6 +2591,14 @@
    "source": "src/keystore/flash.py:230",
    "rendered": true
   },
+  "prompt.mnemonic_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "rendered": true
+  },
   "prompt.mnemonic_sd_warning": {
    "rust": "rust/model",
    "ui": "screen:prompt",
@@ -2122,11 +2616,17 @@
    "ui": "screen:prompt",
    "tests": [
     "crawl.029",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "ways_back.mnemonic_saved"
    ],
    "exercised_by": [
     "crawl.029",
     "edge.048",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "ways_back.mnemonic_saved"
    ],
    "source": "src/keystore/ram.py:368 (RAMKeyStore.show_mnemonic)",
@@ -2264,11 +2764,27 @@
    "source": "src/specter.py:600",
    "rendered": true
   },
+  "prompt.xpubs_overwrite_sd": {
+   "rust": "rust/model",
+   "ui": "screen:prompt",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "rendered": true
+  },
   "qr.mnemonic": {
    "rust": "rust/model",
    "ui": "screen:qr_alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
+   "exercised_by": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
    "source": "src/keystore/ram.py:396",
    "rendered": true
   },
@@ -2311,8 +2827,13 @@
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
     "home.menus_exact",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
@@ -2345,8 +2866,13 @@
     "edge.059",
     "edge.060",
     "home.menus_exact",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
@@ -2474,13 +3000,17 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.007",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "exercised_by": [
     "crawl.007",
     "divergence.storage_delete_cancel",
     "edge.059",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu)",
    "rendered": true
@@ -2489,10 +3019,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "exercised_by": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)",
    "rendered": true
@@ -2501,10 +3035,14 @@
    "rust": "rust/model",
    "ui": "screen:input",
    "tests": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "exercised_by": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:308 (get_input)",
    "rendered": true
@@ -2514,13 +3052,15 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.038",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted"
    ],
    "exercised_by": [
     "crawl.038",
     "divergence.storage_delete_cancel",
     "edge.001",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted"
    ],
    "source": "src/keystore/flash.py:270 (FlashKeyStore.select_file)",
    "rendered": true
@@ -2558,6 +3098,7 @@
     "crawl.014",
     "crawl.015",
     "divergence.wallet_address_after_info",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2576,6 +3117,7 @@
     "edge.003",
     "edge.004",
     "edge.005",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2590,10 +3132,12 @@
    "rust": "rust/model",
    "ui": "screen:wallet_confirm",
    "tests": [
-    "host.addwallet"
+    "host.addwallet",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
-    "host.addwallet"
+    "host.addwallet",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
    "rendered": true
@@ -2604,11 +3148,13 @@
    "tests": [
     "crawl.001",
     "crawl.013",
+    "qr.wallet_export",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
     "crawl.013",
+    "qr.wallet_export",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -2618,10 +3164,12 @@
    "rust": "rust/model",
    "ui": "screen:qr_alert",
    "tests": [
-    "crawl.001"
+    "crawl.001",
+    "qr.wallet_export"
    ],
    "exercised_by": [
-    "crawl.001"
+    "crawl.001",
+    "qr.wallet_export"
    ],
    "source": "src/apps/wallets/wallet.py:86",
    "rendered": true
@@ -2653,6 +3201,7 @@
     "crawl.014",
     "crawl.015",
     "divergence.wallet_address_after_info",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2668,6 +3217,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "edge.004",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2682,10 +3232,14 @@
    "rust": "rust/model",
    "ui": "screen:input",
    "tests": [
-    "crawl.006"
+    "crawl.006",
+    "ways_back.xpubs_name_input_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
-    "crawl.006"
+    "crawl.006",
+    "ways_back.xpubs_name_input_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:373",
    "rendered": true
@@ -2720,6 +3274,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "host.addwallet",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2740,6 +3295,7 @@
     "edge.005",
     "edge.006",
     "host.addwallet",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -2756,11 +3312,23 @@
    "tests": [
     "crawl.006",
     "crawl.020",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
@@ -2775,11 +3343,23 @@
     "edge.052",
     "edge.053",
     "edge.xpub-repeat",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
    "rendered": true
@@ -2792,14 +3372,20 @@
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
-    "wallet_type.taproot_recommended"
+    "wallet_type.taproot_recommended",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
-    "wallet_type.taproot_recommended"
+    "wallet_type.taproot_recommended",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
    "rendered": true
@@ -2816,11 +3402,25 @@
     "crawl.020",
     "crawl.026",
     "crawl.027",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.002",
@@ -2846,11 +3446,25 @@
     "edge.054",
     "edge.055",
     "edge.xpub-repeat",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
    "rendered": true
@@ -2861,6 +3475,12 @@
    "tests": [
     "crawl.016",
     "crawl.026",
+    "qr.xpub_account1",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_taproot",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended"
    ],
@@ -2873,6 +3493,12 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "qr.xpub_account1",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_taproot",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended"
    ],
@@ -2882,11 +3508,14 @@
   "xpubs.save_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "xpubs.range_too_large"
+   ],
    "exercised_by": [
     "edge.036",
     "edge.037",
-    "edge.055"
+    "edge.055",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
    "rendered": true
@@ -3074,19 +3703,28 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
     "divergence.bip85_xprv_title",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -3100,8 +3738,15 @@
     "edge.043",
     "edge.044",
     "edge.045",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved"
    ],
@@ -3113,6 +3758,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3170,9 +3816,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3181,20 +3847,28 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3312,9 +3986,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3323,17 +4017,24 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
    "rendered": true
@@ -3343,6 +4044,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3389,9 +4091,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3400,19 +4122,27 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3502,9 +4232,29 @@
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
+    "qr.bip85_entropy32",
+    "qr.bip85_mnemonic12",
+    "qr.bip85_mnemonic18",
+    "qr.bip85_mnemonic24",
+    "qr.bip85_wif",
+    "qr.bip85_xprv",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
+    "qr.wallet_export",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -3513,16 +4263,23 @@
     "wallets.rename",
     "ways_back.bip85_entropy_saved",
     "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_qr",
     "ways_back.bip85_wif_saved",
     "ways_back.bip85_xprv_saved",
     "ways_back.delete_cancel",
     "ways_back.delete_confirm",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "ways_back.rename_back",
     "ways_back.rename_done",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "rendered": true
@@ -3547,8 +4304,16 @@
   "mnemonic.qr_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
+   "exercised_by": [
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr"
+   ],
    "source": "src/keystore/ram.py:379 (RAMKeyStore.show_mnemonic)",
    "rendered": true
   },
@@ -3585,8 +4350,13 @@
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
     "home.menus_exact",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
@@ -3619,8 +4389,13 @@
     "edge.059",
     "edge.060",
     "home.menus_exact",
+    "qr.mnemonic_compact",
+    "qr.mnemonic_plaintext",
+    "qr.mnemonic_seedqr",
     "settings.navigate",
     "settings.network_label",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored",
     "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
@@ -3748,13 +4523,17 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.007",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "exercised_by": [
     "crawl.007",
     "divergence.storage_delete_cancel",
     "edge.059",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
    "rendered": true
@@ -3763,10 +4542,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "exercised_by": [
-    "crawl.007"
+    "crawl.007",
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
    ],
    "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
    "rendered": true
@@ -3776,13 +4559,15 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.038",
-    "divergence.storage_delete_cancel"
+    "divergence.storage_delete_cancel",
+    "storage.flash_key_deleted"
    ],
    "exercised_by": [
     "crawl.038",
     "divergence.storage_delete_cancel",
     "edge.001",
-    "edge.060"
+    "edge.060",
+    "storage.flash_key_deleted"
    ],
    "source": "src/keystore/flash.py:270 / sdcard.py:131 (select_file)",
    "rendered": true
@@ -3801,11 +4586,13 @@
    "tests": [
     "crawl.001",
     "crawl.013",
+    "qr.wallet_export",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
     "crawl.013",
+    "qr.wallet_export",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -3821,6 +4608,7 @@
     "crawl.014",
     "crawl.015",
     "divergence.wallet_address_after_info",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3836,6 +4624,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "edge.004",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3858,6 +4647,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "host.addwallet",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3878,6 +4668,7 @@
     "edge.005",
     "edge.006",
     "host.addwallet",
+    "qr.wallet_export",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3896,14 +4687,20 @@
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
-    "wallet_type.taproot_recommended"
+    "wallet_type.taproot_recommended",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
-    "wallet_type.taproot_recommended"
+    "wallet_type.taproot_recommended",
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
    "rendered": true
@@ -3920,11 +4717,25 @@
     "crawl.020",
     "crawl.026",
     "crawl.027",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.002",
@@ -3950,11 +4761,25 @@
     "edge.054",
     "edge.055",
     "edge.xpub-repeat",
+    "qr.xpub_account1",
+    "qr.xpub_custom",
+    "qr.xpub_multisig",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_single_key",
+    "qr.xpub_taproot",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
-    "xpubs.single_key"
+    "ways_back.xpubs_name_input_back",
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
    "rendered": true
@@ -3965,6 +4790,12 @@
    "tests": [
     "crawl.016",
     "crawl.026",
+    "qr.xpub_account1",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_taproot",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended"
    ],
@@ -3977,6 +4808,12 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "qr.xpub_account1",
+    "qr.xpub_multisig_native",
+    "qr.xpub_multisig_nested",
+    "qr.xpub_native_segwit",
+    "qr.xpub_nested_segwit",
+    "qr.xpub_taproot",
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended"
    ],
@@ -3986,11 +4823,14 @@
   "xpubs.save_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "xpubs.range_too_large"
+   ],
    "exercised_by": [
     "edge.036",
     "edge.037",
-    "edge.055"
+    "edge.055",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
    "rendered": true

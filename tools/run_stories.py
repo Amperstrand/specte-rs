@@ -24,6 +24,22 @@ what the story expects, with the semantics of the Robot keywords. On a board a
 load can take 14 s, and a step that changes no screen emits nothing to wait
 for. So a step waits long only when the expected screen is not the one shown.
 
+That waiting is for a device that shows a screen while it goes on answering.
+`--pacing events` is for a console that is synchronous, one whose !identity says
+`"console": "sync"`: a line is answered whole, every screen of it and its
+acknowledgement, before the next line is read. By the time a step's command is
+acknowledged every screen the device showed for it is in the console's trace, so
+the step is judged on what was said for it and nothing is waited for: the same
+screens judged the same way as with the default (`quiet`). On the loopback of
+rust/board, which says it, a step took 0.49 s instead of 0.97 s (2026-12-12); what
+is left is the read of the console itself (python/specter_harness/serial_board.py).
+It is for --target serial alone, and a device that does not say it is synchronous
+is refused with the exit code 2 before any story runs:
+
+  .venv/bin/python tools/run_stories.py --target serial --suite recorded \
+      --console socket://<what loopback_console.py prints> --spec <legacy commit> --wipe \
+      --pacing events
+
 On the serial target the board's identity is read first and compared with the
 image given as --image (the same definition as tools/bundle_identity.py), or,
 for a port of the legacy firmware, with the legacy commit it compiled its spec
@@ -75,6 +91,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import queue
 import re
 import sys
 import time
@@ -95,6 +112,9 @@ SUITES = {
 }
 FIRST_WAIT = 3.0
 LOAD_WAIT = 45.0
+QUIET, EVENTS = "quiet", "events"
+SYNC_CONSOLE = "sync"
+SETTLE_WAIT = 5.0
 MASKS = [
     r"(Firmware version )\S+",
     r"Switch network \([^)]*\)",
@@ -139,13 +159,15 @@ def load_stories(suite: str, ids: list[str], path: Path | None = None) -> list[d
     return stories
 
 
-def observe(d, first: float, quiet: float = 0.8) -> list[dict]:
+def observe(d, first: float, quiet: float = 0.8, wait=None) -> list[dict]:
     """The screens shown after an action, in order: the last of them is the screen shown now.
-    When the action changed no screen, the one shown is asked for again."""
+    When the action changed no screen, the one shown is asked for again. `wait` is the wait of
+    the channel, or the lookup of a console that is synchronous (`wait_said`)."""
+    wait = wait or d.gui.wait_screen
     marker = d._marker_after_action()
     seen = []
     for _ in range(8):
-        ev = d.gui.wait_screen(None, timeout=first if not seen else quiet, after_seq=marker)
+        ev = wait(None, timeout=first if not seen else quiet, after_seq=marker)
         if ev is None:
             break
         seen.append(ev)
@@ -154,6 +176,40 @@ def observe(d, first: float, quiet: float = 0.8) -> list[dict]:
     if not seen:
         seen.append(d.current_screen(timeout=15))
     return seen
+
+
+def wait_said(d):
+    """The wait of a console that is synchronous (`--pacing events`): the next screen after a
+    sequence number, looked up in what the console said. Nothing is waited for: by the time the
+    command of a step is acknowledged, every screen the device showed for it is in the trace."""
+
+    def wait_screen(predicate=None, timeout=None, after_seq=None) -> dict | None:
+        with d.gui.lock:
+            return next((ev for ev in d.gui.trace
+                         if ev.get("event") == "screen" and (after_seq is None or ev.get("seq", 0) > after_seq)
+                         and (predicate is None or predicate(ev))), None)
+
+    return wait_screen
+
+
+def settled(d, timeout: float) -> None:
+    """The end of a request of the host on a console that is not waited on: its acknowledgement.
+
+    The request is answered by its event (BoardUSB.query), one line before the
+    acknowledgement. Where the step after it is not waited for, that line stays in the queue
+    and would end the next request at once. A request the device refused carries it already
+    (`last_ack`)."""
+    if isinstance(getattr(d.usb, "last_ack", None), dict):
+        return
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            ev = d.gui.events.get(timeout=max(0.0, deadline - time.monotonic()))
+        except queue.Empty:
+            break
+        if ev.get("event") == "ack" and ev.get("cmd") == "host":
+            return
+    raise TimeoutError(f"the console did not acknowledge the request of the host within {timeout:.0f} s")
 
 
 LOOK, HOST, ACTION = "look", "host", "action"
@@ -285,7 +341,7 @@ def judge_host(screens: list[dict], expect: dict, resp: bytes | str | None, befo
 SD_STEP = re.compile(r"Save to SD|\(plaintext\)")
 
 
-def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
+def run_story(d, story: dict, absent: list[str] | None = None, pacing: str = QUIET) -> dict:
     """One story from a fresh device. A step that needs something the board reports as absent
     (absent: names of !status flags) ends the story as skipped at that step.
 
@@ -294,9 +350,13 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
     other step is judged on the screen its action leaves. A step that fails waits up to LOAD_WAIT
     more for a later screen when an action was made for it, or comes just before it (a look after
     an action may wait for the screen that action is still loading).
+
+    With `pacing` events the screens are read from what a synchronous console said for the step
+    (wait_said) and none is waited for; the waits of the default are the same looks, in time.
     """
     import crawl_legacy as C
 
+    wait = wait_said(d) if pacing == EVENTS else d.gui.wait_screen
     res: dict = {"ok": None, "steps_total": len(story["steps"]), "seconds": None}
     t0 = time.monotonic()
     try:
@@ -331,9 +391,11 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                     if getattr(d.usb, "label", None) is not None:
                         d.usb.label = step.get("confirm", "Confirm")
                     resp = d.host_query(step["request"])
+                    if pacing == EVENTS:
+                        settled(d, SETTLE_WAIT)
                 else:
                     C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
-                screens = observe(d, LOAD_WAIT if pending else FIRST_WAIT)
+                screens = observe(d, LOAD_WAIT if pending else FIRST_WAIT, wait=wait)
                 cur = shown = screens[-1]
                 if kind == HOST:
                     shown, errs = judge_host(screens, expect, resp, before, step.get("confirm"))
@@ -341,7 +403,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                     errs = failures(cur, expect, resp)
             # a screen that did not satisfy may be one on the way to the one that does
             while errs and before is not None and cur.get("seq", 0) > before.get("seq", 0):
-                ev = d.gui.wait_screen(None, timeout=LOAD_WAIT, after_seq=cur["seq"])
+                ev = wait(None, timeout=LOAD_WAIT, after_seq=cur["seq"])
                 if ev is None:
                     break
                 d.trace.add_screen(ev)
@@ -416,6 +478,10 @@ def main() -> int:
     ap.add_argument("--wipe", action="store_true",
                     help="with --target serial: erase the device's data and reboot the board before every story "
                          "(the only thing here that writes to a board)")
+    ap.add_argument("--pacing", choices=(QUIET, EVENTS), default=QUIET,
+                    help="how a step waits for its screens: quiet (the default) waits 0.8 s for the screen to settle; "
+                         "events judges each step on what the console said for it and waits for nothing, on a console "
+                         "whose !identity says it is synchronous (the loopback of rust/board)")
     ap.add_argument("--against", type=Path,
                     help="traces directory of a run on another target; every story's trace is compared with its file there")
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "stories")
@@ -430,6 +496,10 @@ def main() -> int:
         for why in refused:
             print(f"  - {why}", file=sys.stderr)
         return 2
+    if args.pacing == EVENTS and args.target != "serial":
+        print("--pacing events is refused, nothing ran, the exit code is 2: it is for --target serial, on a console "
+              "whose !identity says it is synchronous", file=sys.stderr)
+        return 2
     if args.console:
         os.environ["SPECTER_BOARD_CONSOLE"] = args.console
     if args.stories is not None and not args.stories.is_file():
@@ -441,7 +511,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     from specter_harness.device import diff_traces, normalize_trace
 
-    summary: dict = {"target": args.target, "suite": suite_name, "stories": {}}
+    summary: dict = {"target": args.target, "suite": suite_name, "pacing": args.pacing, "stories": {}}
     absent = None
     if args.target == "serial":
         from specter_harness.device import DeviceSession
@@ -457,6 +527,13 @@ def main() -> int:
         if sd is False:
             print("board: no SD card; a story stops as skipped at its first step that needs one", flush=True)
         summary["identity"] = {k: ident.get(k) for k in ("firmware", "head_end", "tail_end", "device", "git", "spec", "board")}
+        if args.pacing == EVENTS and ident.get("console") != SYNC_CONSOLE:
+            summary["verdict"] = "the console is not said to be synchronous: nothing ran"
+            print(f"console: --pacing events needs a device whose !identity says console {SYNC_CONSOLE!r}; the device "
+                  f"says {ident.get('console')!r} (board {ident.get('board')!r}): nothing ran, the exit code is 2",
+                  flush=True)
+            print(json.dumps(summary, ensure_ascii=False), flush=True)
+            return 2
         if args.image is not None:
             import bundle_identity
 
@@ -503,7 +580,7 @@ def main() -> int:
                 if card == "absent":
                     absent = ["sd"]
                     print("simulator: no SD card; a story stops as skipped at its first step that needs one", flush=True)
-            r = run_story(d, story, absent)
+            r = run_story(d, story, absent, args.pacing)
             path = out / "traces" / f"{sid}.{args.target}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"target": args.target, "id": sid,

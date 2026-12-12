@@ -33,7 +33,10 @@ A stand-in an answer went through is judged where the story expected something o
 step the journal names: by value (a `response` expectation), by its signatures
 (`response_psbt_sigs_like`), by a shape (`response_regex`), or not at all; what the story does
 not compare is judged elsewhere when a test of the tree or a check of a journey of the board
-judges an example of the kind, and nowhere otherwise.
+judges an example of the kind, and nowhere otherwise. What went to the card (`storage`,
+`storage.write`, `saved`: the card of the tests says what it is and takes the write; the
+content of a file is the wallet's answer) is compared by no story, and is judged by what reads
+the card (#196).
 
 The count only goes down. `--write` refuses a ledger that owes more than the committed one
 unless `--accept-additions` is given, and says what was added and what was closed; `--check`
@@ -193,7 +196,9 @@ HW_WORDS = {"sd": "sd", "qrcode": "qr-scanner", "qr": "qr-scanner", "scan": "qr-
 OWN_ANSWER = {"answer": "commands.{what}", "sign": "commands.sign", "review": "commands.sign",
               "sign_message": "commands.signmessage", "show_message": "commands.signmessage",
               "wallet_address": "states.wallet_address", "check_wallet": "commands.addwallet",
-              "mnemonic_is_valid": "commands.backup", "phrase": "states.mnemonic_export"}
+              "mnemonic_is_valid": "commands.backup", "phrase": "states.mnemonic_export",
+              "seed_qr": "states.qr.mnemonic", "bip85": "states.bip85.{what}", "wallet_export": "states.wallet.export.qr",
+              "xpub_export": "states.xpub.show"}
 DRAWN_ROLES = {"title", "note", "message", "progress"}  # rust/model/src/lib.rs, the `("label", role)` arm
 
 
@@ -233,8 +238,15 @@ def line_from(path: Path, needle: str, start: int, end: int) -> int:
 
 
 def test_line(path: Path, test: str) -> int:
-    """The line of `fn <test>` in a Rust file, where a `#[test]` stands above it."""
+    """The line of `fn <test>` in a Rust file, where a `#[test]` stands above it; of the method `<test>` of a
+    class of a file of Python's unittest (`def <test>(self`, #196: the tests that read a card with
+    the DOS tools are of that kind)."""
     lines = path.read_text(encoding="utf-8").splitlines()
+    if path.suffix == ".py":
+        for i, line in enumerate(lines):
+            if re.match(r"    def %s\(self" % re.escape(test), line):
+                return i + 1
+        raise Refused(f"{path}: no test method `{test}`")
     for i, line in enumerate(lines):
         if re.search(r"\bfn %s\(" % re.escape(test), line):
             if "#[test]" in "\n".join(lines[max(0, i - 6):i]):
@@ -487,10 +499,29 @@ SHOWN = {"title": 3, "message": 3, "title_prefix": 1, "title_contains": 1}  # wh
 HOW = {3: "value", 2: "signatures", 1: "shape", 0: "nothing"}
 LEVEL = {"value": 3, "signatures": 2, "shape": 1, "nothing": 0}
 SAID = {"value": "by value", "signatures": "by its signatures", "shape": "by a shape only", "nothing": "not at all"}
-ANSWERED_BY = ("answer", "sign", "sign_message", "wallet_address", "phrase")  # a stand-in that is the answer the host is given
-SHOWN_BY = ("review", "show_message")                                          # a stand-in that is the text of a screen
-BOTH = ("mnemonic_is_valid", "check_wallet")                                   # answered to the host, and shown
+ANSWERED_BY = ("answer", "sign", "sign_message", "phrase")  # a stand-in that is the answer the host is given
+SHOWN_BY = ("review", "show_message", "seed_qr", "bip85", "xpub_export")       # a stand-in that is the text of a screen
+BOTH = ("mnemonic_is_valid", "check_wallet", "wallet_address")                 # answered to the host, and shown
+NOT_COMPARED = ("wallet_export",)   # the code of a screen, which no expectation of a story reads: the message of the export is a
+#                                    # fixed sentence and the code is the JSON; `elsewhere` of port/ledger.json says what judges it
 FIXED_ANSWERS = ("error: User cancelled",)   # the answer of a flow the user left: nothing of the computation
+
+# The card behind the seam of the model (#136; #196). Three calls of the journal are neither an
+# answer the host is given nor the text of a screen: they are what went to the card. No step of
+# a story judges them (a story judges screens and answers, never bytes): what judges them is
+# what reads the card, a test of the tree or a check of a journey, named per call in
+# port/ledger.json (`elsewhere`) as for a value a story does not compare. Which are stand-ins:
+#   storage        the card says what it is, the card of the memory or no card: a stand-in.
+#   storage.write  a write the card of the memory took: a stand-in. A write a filesystem took
+#                  is genuine, and is never a line of the journal, for only the card of the
+#                  memory says its writes (rust/model/src/storage.rs).
+#   saved          the content of a file, as the wallet answered it: recorded where the answers
+#                  are recorded. The journal gives it the kind of that answer: `recorded` for
+#                  the mnemonic of BIP-85, which is the phrase of the test vector, `shaped`
+#                  (read as a placeholder) for every other file.
+# `genuine` as the kind of a story (a pass at a tier with the real wallet) speaks of the wallet,
+# never of the card: no run on record says whether it had one.
+CARD_BY = ("storage", "storage.write", "saved")
 
 
 def step_ranks(expect: dict) -> tuple[int, int]:
@@ -506,8 +537,16 @@ def step_ranks(expect: dict) -> tuple[int, int]:
 def stand_rank(call: str, step: dict) -> int:
     """How a step judges a stand-in, by what the stand-in is: the text of a screen by what the step expects of the
     panel; the answer the host is given by what it expects of the answer, at a step that asks the host nothing;
-    both by the stronger."""
+    both by the stronger; a line of the card (`storage`, `storage.write`, `saved`) by nothing, whatever the step
+    expects: no expectation of a story holds a byte of the card."""
+    if call in CARD_BY:
+        return 0
     answered, shown = step_ranks(step.get("expect") or {})
+    if call == "wallet_address":
+        # what it draws on the screen is the address and the line of the policy, nothing else: the title
+        # carries the name of the wallet, which the rows wrote. So a step looks at it by an expectation on
+        # a text of the screen (`message`), never by the title or the note.
+        shown = 3 if "message" in (step.get("expect") or {}) else 0
     if call in SHOWN_BY:
         return shown
     if call in BOTH:
@@ -645,10 +684,17 @@ def build(root: Path = ROOT) -> OrderedDict:
         if here != word:
             raise Refused(f"{notes['journal']}: step {at} of {sid} asks `{here}`, and the journal says `{word}` was asked there: "
                           "record the journal of this tree again (--journal)")
-    unread = sorted({st[1] for stands in journal.values() for st in stands} - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH})
+    unread = sorted({st[1] for stands in journal.values() for st in stands}
+                    - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH, *CARD_BY, *NOT_COMPARED})
     if unread:
         raise Refused("the journal has a stand-in this tool does not read: " + ", ".join(unread)
-                      + ": say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it")
+                      + ": say in ANSWERED_BY, SHOWN_BY, BOTH, CARD_BY or NOT_COMPARED of tools/obligations.py what can judge it")
+    # the kinds of the journal are those of a stand-in: a line that says itself genuine (a write a
+    # filesystem took is genuine, and only the card of the memory says its writes) is not one
+    unknown = sorted({st[0] for stands in journal.values() for st in stands} - set(JOURNAL_KINDS))
+    if unknown:
+        raise Refused("the journal has a kind this tool does not read: " + ", ".join(unknown)
+                      + ": the kinds are " + ", ".join(JOURNAL_KINDS) + "; record the journal of this tree again (--journal)")
     fired, seen = replay_stories(spec)
     fired_keys = set().union(*fired.values()) if fired else set()
     seen_states = set().union(*seen.values()) if seen else set()
@@ -794,8 +840,19 @@ def build(root: Path = ROOT) -> OrderedDict:
         compares = list(how)
         if any(isinstance(i, int) and i >= len(story["steps"]) for ss in steps.get(sid, {}).values() for i in ss):
             raise Refused(f"{sid}: the journal names a step the story has not: record the journal of this tree again")
-        at = [[(i, HOW[stand_rank(s[1], story["steps"][i])] if isinstance(i, int) else "nothing")
-               for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
+
+        def judged(i: int, call: str) -> tuple[int, str]:
+            """The step that judges what step `i` asked, and how. A step expects what its own action left
+            on the screen, and so does the step after it where that one expects and does nothing else:
+            the two are one look, written as the stories that were recorded are (the click, then what
+            the screen shows). Of the two looks the stronger says how, and names the step."""
+            here = (i, stand_rank(call, story["steps"][i]))
+            after = story["steps"][i + 1] if i + 1 < len(story["steps"]) else {}
+            there = (i + 1, stand_rank(call, after)) if not after.get("action") else here
+            step, rank = there if there[1] > here[1] else here
+            return step, HOW[rank]
+
+        at = [[((i, "nothing") if not isinstance(i, int) else judged(i, s[1])) for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
         level = [HOW[min(LEVEL[lv] for _, lv in a)] for a in at]
         seen = [HOW[max(LEVEL[lv] for _, lv in a)] for a in at]
         least = [min(a, key=lambda p: LEVEL[p[1]])[0] for a in at]
@@ -821,7 +878,8 @@ def build(root: Path = ROOT) -> OrderedDict:
             cannot_see=[list(s) for s in cannot_see], compares=compares, compares_value=[list(s) for s in compared],
             judged=verdict, level=level, seen=seen, least=least, most=most, blind=[list(x) for x in blind], compares_how=how,
             judged_elsewhere=OrderedDict((k, v) for k, v in judged_elsewhere.items() if v), nowhere=nowhere,
-            skipped_for={run["tier"]: run["why"][sid] for run in vouched if run["outcome"][sid] == "skipped"},
+            skipped_for={run["tier"]: run["why"][sid] for run in vouched
+                         if run["outcome"][sid] == "skipped" and tiers[run["tier"]] == "skipped"},
             evidence=[f"spec/stories/{story['file']}:{find_line(story_file, quoted(sid))}"]
             + [f"{run['record']} (tier {run['tier']}, {run['commit']}: {run['executor']})" for run in vouched],
         )
@@ -1514,6 +1572,17 @@ def render(ledger: OrderedDict) -> str:
                       "of the board tools that a record of a journey run in the tree says is true (`journey NAME on COMMIT`: the records are "
                       "named in the tiers, above). That judges the value, not what this story shows of it. **Nowhere** is a value "
                       "nothing judges; an empty cell is a story that compares all it went through."]
+                # said only where a story rests on a line of the card: the page of a tree without
+                # them (main before #136) is what it was, word for word
+                if any(call in CARD_BY for e in es for _kind, call, _what in e["stands"]):
+                    L += ["", "A stand-in that went to the card is compared by no step, whatever the step expects: no expectation of a story "
+                          "holds a byte of it. `storage` (the card says what it is: the card of the memory, or no card) and `storage.write` "
+                          "(a write the card of the memory took) are stand-ins; a write a filesystem took is genuine, and is never a line of "
+                          "the journal. `saved`, the content of a file as the wallet answered it, is recorded where the answers are recorded. "
+                          "What judges them is a test of the tree that reads a card, or a check of a journey, named per story in "
+                          "`judged elsewhere` (#196). `genuine` in the table of the stories says that the real wallet computed its "
+                          "answers at a tier: it says nothing of the card. No run on record says whether it had one, and on the "
+                          "simulator with the real wallet the write is the card of the memory's still."]
             if cat == "host-command":
                 L += ["", "`answer in the gate` is what the model of the gate answers: the recorded example of the spec, or `success` "
                       "by the rule of the table (rust/model/src/crypto.rs). `with the real wallet` is its refusal of a command not in "

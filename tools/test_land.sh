@@ -1,0 +1,446 @@
+#!/usr/bin/env bash
+# Offline unit tests for tools/land.sh using a fake gh, fake heavy, and a temporary local git repo.
+# Never touches real GitHub or the real repository worktree.
+set -uo pipefail
+
+REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+LAND="$REPO_ROOT/tools/land.sh"
+if [ -x "$REPO_ROOT/.venv/bin/python" ]; then
+  PY="$REPO_ROOT/.venv/bin/python"
+elif [ -x "/root/src/worktrees/specte-rs-owner/.venv/bin/python" ]; then
+  PY="/root/src/worktrees/specte-rs-owner/.venv/bin/python"
+else
+  PY="python3"
+fi
+
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/test-land.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+
+cases=0
+bad=0
+
+pass_case() { cases=$((cases + 1)); echo "ok   $1"; }
+fail_case() { cases=$((cases + 1)); bad=$((bad + 1)); echo "FAIL $1: $2"; }
+
+assert_eq() {
+  local name="$1" got="$2" want="$3"
+  if [ "$got" = "$want" ]; then
+    pass_case "$name"
+  else
+    fail_case "$name" "got '$got', want '$want'"
+  fi
+}
+
+assert_contains() {
+  local name="$1" haystack="$2" needle="$3"
+  if printf '%s\n' "$haystack" | grep -qF -- "$needle"; then
+    pass_case "$name"
+  else
+    fail_case "$name" "missing '$needle' in output: $(printf '%s' "$haystack" | tr '\n' ' ' | cut -c1-220)"
+  fi
+}
+
+assert_not_contains() {
+  local name="$1" haystack="$2" needle="$3"
+  if printf '%s\n' "$haystack" | grep -qF -- "$needle"; then
+    fail_case "$name" "unexpected '$needle' in output"
+  else
+    pass_case "$name"
+  fi
+}
+
+git_local() {
+  git -C "$1" -c user.name=tester -c user.email=t@example.invalid -c commit.gpgsign=false "${@:2}"
+}
+
+# Build a bare "origin" remote + local clone + gate worktree clone
+BARE="$TMP/origin.git"
+WORK="$TMP/work"
+GATE_WT="$TMP/gate-wt"
+mkdir -p "$BARE" "$TMP/bin" "$TMP/state" "$TMP/out"
+git init -q --bare -b main "$BARE"
+git clone -q "$BARE" "$WORK"
+git_local "$WORK" config user.name tester
+git_local "$WORK" config user.email t@example.invalid
+git_local "$WORK" config commit.gpgsign false
+
+mkdir -p "$WORK/tools"
+cat > "$WORK/.gitignore" <<'EOF'
+build/
+EOF
+cat > "$WORK/hello.txt" <<'EOF'
+base line
+EOF
+cp "$REPO_ROOT/tools/manifest.py" "$WORK/tools/manifest.py"
+cat > "$WORK/tools/regen.py" <<'EOF'
+#!/usr/bin/env python3
+import os, sys
+if os.environ.get("STUB_REGEN_FAIL") == "1":
+    print("regen: FAILED", file=sys.stderr)
+    sys.exit(1)
+print("regen: OK (stub)")
+sys.exit(0)
+EOF
+cat > "$WORK/tools/gate.sh" <<'EOF'
+#!/usr/bin/env bash
+set -uo pipefail
+mkdir -p build/robot-spec
+if [ -n "${STUB_GATE_RECORD:-}" ]; then
+  printf 'CARGO_TARGET_DIR=%s\nARGS=%s\n' "${CARGO_TARGET_DIR:-<unset>}" "$*" > "$STUB_GATE_RECORD"
+fi
+cat > build/robot-spec/output.xml <<'XML'
+<robot generator="Robot 7.5.1"><suite name="Generated" id="s1"><status status="PASS" start="2026-12-12T16:00:02.000000" elapsed="1.0"></status><test id="t1" name="s1"><kw name="Start Device"><msg level="INFO">Starting device target=spec network=regtest</msg></kw><status status="PASS" start="2026-12-12T16:00:02.000000" elapsed="0.1"></status></test><test id="t2" name="s2"><kw name="Start Device"><msg level="INFO">Starting device target=spec network=regtest</msg></kw><status status="PASS" start="2026-12-12T16:00:02.000000" elapsed="0.1"></status></test></suite></robot>
+XML
+cat > build/gate-cargo-test.log <<'LOG'
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+LOG
+cat > build/gate-board-host-test.log <<'LOG'
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 210 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+LOG
+printf '\n' > build/gate-board-check.log
+printf '\n' > build/gate-board-check-wallet.log
+
+RESULT="${STUB_GATE_RESULT:-PASS}"
+cat > build/gate.log <<LOG
+gate run mode=$1 at=2026-12-12T16:00:00+00:00
+
+== compiled spec is up to date
+stories: 10
+transitions: 10/10 fired
+states: 5/5 seen
+
+== Rust model replays the stories
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+== rust/board: the host tests of the board workspace (card, device, render)
+test result: ok. 224 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+== rust/board: the firmware checks for its target, with and without the wallet
+
+== Robot: target=spec
+2 tests, 2 passed, 0 failed
+
+== gate result: $RESULT
+LOG
+[ "$RESULT" = "PASS" ]
+EOF
+chmod +x "$WORK/tools/regen.py" "$WORK/tools/gate.sh"
+git_local "$WORK" add -A
+git_local "$WORK" commit -q -m "initial main"
+git_local "$WORK" push -q -u origin main
+MAIN_BASE=$(git_local "$WORK" rev-parse HEAD)
+
+# Create feature branch for PR #42 (clean merge)
+git_local "$WORK" checkout -q -b feat/clean "$MAIN_BASE"
+echo "feature 42" > "$WORK/feature42.txt"
+git_local "$WORK" add feature42.txt
+git_local "$WORK" commit -q -m "add feature 42"
+git_local "$WORK" push -q -u origin feat/clean
+PR42_HEAD=$(git_local "$WORK" rev-parse HEAD)
+
+# Create conflicting branch for PR #43
+git_local "$WORK" checkout -q -b feat/conflict "$MAIN_BASE"
+echo "conflict branch line" > "$WORK/hello.txt"
+git_local "$WORK" add hello.txt
+git_local "$WORK" commit -q -m "edit hello on conflict branch"
+git_local "$WORK" push -q -u origin feat/conflict
+PR43_HEAD=$(git_local "$WORK" rev-parse HEAD)
+
+# Advance main so PR #43 conflicts with origin/main while PR #42 merges cleanly
+git_local "$WORK" checkout -q main
+echo "main advanced line" > "$WORK/hello.txt"
+git_local "$WORK" add hello.txt
+git_local "$WORK" commit -q -m "advance main hello.txt"
+git_local "$WORK" push -q origin main
+MAIN_HEAD=$(git_local "$WORK" rev-parse HEAD)
+
+# Compute expected union tree for PR #42 on current main inside BARE so object exists in origin.git
+git clone -q "$BARE" "$GATE_WT"
+git_local "$GATE_WT" config user.name tester
+git_local "$GATE_WT" config user.email t@example.invalid
+git_local "$GATE_WT" config commit.gpgsign false
+PR42_UNION_TREE=$(git -C "$BARE" merge-tree --write-tree "$MAIN_HEAD" "$PR42_HEAD")
+
+# Fake heavy wrapper (records call without host flock)
+FAKE_HEAVY="$TMP/bin/heavy"
+cat > "$FAKE_HEAVY" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${FAKE_HEAVY_LOG:-/dev/null}"
+exec "$@"
+EOF
+chmod +x "$FAKE_HEAVY"
+
+# Fake gh CLI driven by files in $TMP/state
+FAKE_GH="$TMP/bin/gh"
+cat > "$FAKE_GH" <<'EOF'
+#!/usr/bin/env bash
+set -u
+STATE="${FAKE_GH_STATE:?}"
+printf '%s\n' "$*" >> "$STATE/gh.log"
+case "${1:-}" in
+  api)
+    cat "$STATE/last_word.txt"
+    exit 0
+    ;;
+  issue)
+    if [ "${2:-}" = "comment" ]; then
+      if [ "${FAKE_GH_COMMENT_FAIL:-0}" = "1" ]; then
+        exit 1
+      fi
+      echo "https://github.com/test/repo/issues/50#issuecomment-99887766"
+      exit 0
+    fi
+    ;;
+  pr)
+    case "${2:-}" in
+      view)
+        PR="${3:-}"
+        shift 3
+        if printf '%s\n' "$*" | grep -q -- '--jq'; then
+          cat "$STATE/pr-${PR}.ref"
+        else
+          cat "$STATE/pr-${PR}.json"
+        fi
+        exit 0
+        ;;
+      merge)
+        PR="${3:-}"
+        echo "merged-call:$PR" >> "$STATE/merges.log"
+        if [ -f "$STATE/on-merge-${PR}.sh" ]; then
+          bash "$STATE/on-merge-${PR}.sh"
+        fi
+        exit "${FAKE_GH_MERGE_EXIT:-0}"
+        ;;
+      list)
+        cat "$STATE/pr-list.json"
+        exit 0
+        ;;
+    esac
+    ;;
+esac
+echo "fake-gh: unexpected args: $*" >&2
+exit 99
+EOF
+chmod +x "$FAKE_GH"
+
+echo "feat/clean" > "$TMP/state/pr-42.ref"
+cat > "$TMP/state/pr-42.json" <<JSON
+{"number":42,"headRefName":"feat/clean","headRefOid":"$PR42_HEAD","baseRefName":"main","title":"Clean feature 42"}
+JSON
+echo "feat/conflict" > "$TMP/state/pr-43.ref"
+cat > "$TMP/state/pr-43.json" <<JSON
+{"number":43,"headRefName":"feat/conflict","headRefOid":"$PR43_HEAD","baseRefName":"main","title":"Conflicting feature 43"}
+JSON
+
+export GH_BIN="$FAKE_GH"
+export HEAVY_BIN="$FAKE_HEAVY"
+export PYTHON_BIN="$PY"
+export SPECTE_REPO="test/repo"
+export SPECTE_REPO_ROOT="$WORK"
+export FAKE_GH_STATE="$TMP/state"
+
+BODY="$TMP/body.txt"
+echo "Claim of the integration point (test)" > "$BODY"
+MERGE_BODY="$TMP/merge-body.txt"
+echo "Squash merge body" > "$MERGE_BODY"
+
+# --- 1. claim tests ---
+out=$(bash "$LAND" claim "$TMP/missing.txt" 2>&1); rc=$?
+assert_eq "claim: missing body exits 2" "$rc" "2"
+
+printf '2026-12-12T10:00:00Z\t11111\tClaim of the integration point (other)\n' > "$TMP/state/last_word.txt"
+out=$(bash "$LAND" claim "$BODY" 2>&1); rc=$?
+assert_eq "claim: held point refused exit 3" "$rc" "3"
+assert_contains "claim: held message" "$out" "REFUSED: the point is held"
+
+printf '2026-12-12T10:05:00Z\t11112\t**Released** the integration point\n' > "$TMP/state/last_word.txt"
+CID_FILE="$TMP/claim.id"
+out=$(SPECTE_CLAIM_ID_FILE="$CID_FILE" bash "$LAND" claim "$BODY" 2>&1); rc=$?
+assert_eq "claim: free point succeeds" "$rc" "0"
+assert_contains "claim: prints comment id" "$out" "comment 99887766"
+assert_eq "claim: writes SPECTE_CLAIM_ID_FILE" "$(cat "$CID_FILE")" "99887766"
+
+out=$(FAKE_GH_COMMENT_FAIL=1 bash "$LAND" claim "$BODY" 2>&1); rc=$?
+assert_eq "claim: comment post failure exits 4" "$rc" "4"
+
+# --- 2. merge tests ---
+# Claim guard: wrong id
+printf '2026-12-12T10:10:00Z\t99887766\tClaim of the integration point\n' > "$TMP/state/last_word.txt"
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 12345 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: wrong claim id refused exit 3" "$rc" "3"
+assert_eq "merge: wrong claim does not call gh pr merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# Claim guard: released
+printf '2026-12-12T10:15:00Z\t99887766\t**Released** (after 99887766)\n' > "$TMP/state/last_word.txt"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: released point refused exit 3" "$rc" "3"
+
+# Restore valid claim
+printf '2026-12-12T10:10:00Z\t99887766\tClaim of the integration point\n' > "$TMP/state/last_word.txt"
+
+# Backward-compatible merge (no flags)
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: backward-compatible invocation succeeds" "$rc" "0"
+assert_contains "merge: prints merged line" "$out" "merged #42"
+assert_eq "merge: called gh pr merge once" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+
+# Head mismatch guard
+out=$(bash "$LAND" merge 99887766 "42=$MAIN_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: head mismatch refused exit 4" "$rc" "4"
+
+# Gate log guard: PASS accepted
+PASS_LOG="$TMP/pass-gate.log"
+printf 'gate run mode=all at=2026-12-12T16:00:00+00:00\n== gate result: PASS\n' > "$PASS_LOG"
+FAIL_LOG="$TMP/fail-gate.log"
+printf 'gate run mode=all at=2026-12-12T16:00:00+00:00\nGATE FAILED: test\n== gate result: FAIL\n' > "$FAIL_LOG"
+UNFIN_LOG="$TMP/unfin-gate.log"
+printf 'gate run mode=all at=2026-12-12T16:00:00+00:00\n== Robot: target=spec\n' > "$UNFIN_LOG"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_LOG" 2>&1); rc=$?
+assert_eq "merge: PASS gate log accepted" "$rc" "0"
+assert_eq "merge: PASS gate log calls gh pr merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$FAIL_LOG" 2>&1); rc=$?
+assert_eq "merge: FAIL gate log refused exit 6" "$rc" "6"
+assert_contains "merge: FAIL gate log message" "$out" "does not end with '== gate result: PASS'"
+assert_eq "merge: FAIL gate log does not merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+: > "$TMP/state/merges.log"
+out=$(SPECTE_GATE_LOG="$TMP/nonexistent.log" bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: missing gate log refused exit 6" "$rc" "6"
+assert_eq "merge: missing gate log does not merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$UNFIN_LOG" 2>&1); rc=$?
+assert_eq "merge: unfinished gate log refused exit 6" "$rc" "6"
+assert_eq "merge: unfinished gate log does not merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# --allow-red-reason override
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$FAIL_LOG" --allow-red-reason "owner word 15:09Z (#50 7654066281)" 2>&1); rc=$?
+assert_eq "merge: --allow-red-reason allows red gate log" "$rc" "0"
+assert_contains "merge: prints prominent notice" "$out" "NOTICE: ALLOWING MERGE PAST NON-PASS GATE LOG"
+assert_contains "merge: prints red override reason" "$out" "owner word 15:09Z"
+assert_eq "merge: red override calls gh pr merge" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+
+# Post-merge tree verification: MISMATCH when origin/main still at old tree
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --expected-tree "$PR42_UNION_TREE" 2>&1); rc=$?
+assert_eq "merge: tree check MISMATCH still exits 0 after merge" "$rc" "0"
+assert_contains "merge: reports MISMATCH when origin/main differs" "$out" "tree check: MISMATCH"
+
+# Post-merge tree verification: MATCH when fake merge updates bare origin/main to union tree
+cat > "$TMP/state/on-merge-42.sh" <<SCRIPT
+#!/usr/bin/env bash
+set -euo pipefail
+SQUASH=\$(git -C "$BARE" -c user.name=tester -c user.email=t@example.invalid -c commit.gpgsign=false commit-tree "$PR42_UNION_TREE" -p "$MAIN_HEAD" -m "squash PR #42")
+git -C "$BARE" update-ref refs/heads/main "\$SQUASH"
+SCRIPT
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_LOG" --expected-tree "$PR42_UNION_TREE" 2>&1); rc=$?
+assert_eq "merge: tree check MATCH succeeds" "$rc" "0"
+assert_contains "merge: reports MATCH when origin/main^{tree} matches" "$out" "tree check: MATCH"
+
+# Env-var forms: SPECTE_GATE_LOG + SPECTE_ALLOW_RED_REASON + SPECTE_EXPECTED_TREE
+out=$(SPECTE_GATE_LOG="$FAIL_LOG" SPECTE_ALLOW_RED_REASON="env red reason" SPECTE_EXPECTED_TREE="$PR42_UNION_TREE" \
+  bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: env overrides allow red + verify tree" "$rc" "0"
+assert_contains "merge: env red reason printed" "$out" "env red reason"
+assert_contains "merge: env expected tree MATCH" "$out" "tree check: MATCH"
+
+rm -f "$TMP/state/on-merge-42.sh"
+# Reset bare origin/main back to MAIN_HEAD for remaining tests
+git -C "$BARE" update-ref refs/heads/main "$MAIN_HEAD"
+git_local "$WORK" fetch -q origin
+
+# --- 3. ready tests ---
+cat > "$TMP/state/pr-list.json" <<JSON
+[
+  {"number": 215, "isDraft": true, "headRefName": "feat/conflict", "headRefOid": "$PR43_HEAD", "baseRefName": "main", "mergeable": "UNKNOWN", "files": [{"path": "tools/gate.sh"}, {"path": "rust/crypto/src/lib.rs"}], "title": "Draft touching D1 and crypto"},
+  {"number": 42, "isDraft": false, "headRefName": "feat/clean", "headRefOid": "$PR42_HEAD", "baseRefName": "main", "mergeable": "UNKNOWN", "files": [{"path": "rust/wallet/src/key.rs"}, {"path": "rust/wallet/tests/t.rs"}], "title": "Ready wallet PR"},
+  {"number": 50, "isDraft": false, "headRefName": "feat/clean", "headRefOid": "$PR42_HEAD", "baseRefName": "main", "mergeable": "UNKNOWN", "files": [{"path": "docs/README.md"}], "title": "Ready docs PR"}
+]
+JSON
+out=$(bash "$LAND" ready 2>&1); rc=$?
+assert_eq "ready: exits 0" "$rc" "0"
+assert_contains "ready: marks PR #42 MERGEABLE and SECOND-READER" "$out" "| #42 | ready | \`${PR42_HEAD:0:12}\` | \`main\` | MERGEABLE | 2 | SECOND-READER |"
+assert_contains "ready: marks PR #50 MERGEABLE and no flags" "$out" "| #50 | ready | \`${PR42_HEAD:0:12}\` | \`main\` | MERGEABLE | 1 | - |"
+assert_contains "ready: marks draft PR #215 CONFLICT and D1, SECOND-READER" "$out" "| #215 | draft | \`${PR43_HEAD:0:12}\` | \`main\` | CONFLICT | 2 | D1, SECOND-READER |"
+
+line_42=$(printf '%s\n' "$out" | grep -n "| #42 |" | cut -d: -f1)
+line_50=$(printf '%s\n' "$out" | grep -n "| #50 |" | cut -d: -f1)
+line_215=$(printf '%s\n' "$out" | grep -n "| #215 |" | cut -d: -f1)
+if [ "$line_42" -lt "$line_50" ] && [ "$line_50" -lt "$line_215" ]; then
+  pass_case "ready: orders non-draft ascending before draft"
+else
+  fail_case "ready: orders non-draft ascending before draft" "lines: #42=$line_42 #50=$line_50 #215=$line_215"
+fi
+
+echo "[]" > "$TMP/state/pr-list.json"
+out=$(bash "$LAND" ready --no-fetch 2>&1); rc=$?
+assert_eq "ready: empty PR list exits 0" "$rc" "0"
+assert_contains "ready: empty PR list message" "$out" "no open pull requests"
+
+# --- 4. gate tests ---
+out=$(SPECTE_GATE_WORKTREE="" bash "$LAND" gate 42 2>&1); rc=$?
+assert_eq "gate: unset worktree refused exit 2" "$rc" "2"
+
+# Dirty worktree refused
+echo "dirty" > "$GATE_WT/dirty.tmp"
+out=$(bash "$LAND" gate 42 --worktree "$GATE_WT" 2>&1); rc=$?
+assert_eq "gate: dirty worktree refused exit 2" "$rc" "2"
+assert_contains "gate: dirty message" "$out" "is dirty"
+rm -f "$GATE_WT/dirty.tmp"
+
+# --dry-run does not modify HEAD or write output files
+BEFORE_HEAD=$(git_local "$GATE_WT" rev-parse HEAD)
+out=$(bash "$LAND" gate 42 --worktree "$GATE_WT" --target-dir "$TMP/cargo-t" --out-dir "$TMP/dry-out" --dry-run 2>&1); rc=$?
+assert_eq "gate --dry-run: exits 0" "$rc" "0"
+assert_contains "gate --dry-run: prints plan" "$out" "== land.sh gate --dry-run (PR #42) =="
+assert_contains "gate --dry-run: shows head sha" "$out" "head_sha:     $PR42_HEAD"
+assert_eq "gate --dry-run: worktree HEAD unchanged" "$(git_local "$GATE_WT" rev-parse HEAD)" "$BEFORE_HEAD"
+assert_eq "gate --dry-run: does not create union file" "$( [ -e "$TMP/dry-out/gate-42.union" ] && echo yes || echo no )" "no"
+
+# Full stubbed PASS run
+HEAVY_LOG="$TMP/heavy.log"
+GATE_REC="$TMP/gate-env.rec"
+out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_GATE_RECORD="$GATE_REC" STUB_GATE_RESULT=PASS \
+  bash "$LAND" gate 42 --worktree "$GATE_WT" --target-dir "$TMP/cargo-t" --out-dir "$TMP/out" 2>&1); rc=$?
+assert_eq "gate stubbed PASS: exits 0" "$rc" "0"
+assert_contains "gate stubbed PASS: prints PASS result" "$out" "result:      PASS"
+assert_contains "gate stubbed PASS: prints union tree" "$out" "union_tree:  $PR42_UNION_TREE"
+assert_contains "gate stubbed PASS: prints test counts" "$out" "board-host-test=224/224"
+assert_contains "gate stubbed PASS: prints cargo counts" "$out" "cargo-test=12/12"
+assert_contains "gate stubbed PASS: prints robot counts" "$out" "spec=2/2"
+assert_contains "gate stubbed PASS: prints firmware checks" "$out" "board-check=PASS board-check-wallet=PASS"
+assert_eq "gate stubbed PASS: wrote union file" "$( [ -s "$TMP/out/gate-42.union" ] && echo yes || echo no )" "yes"
+assert_contains "gate stubbed PASS: union file records tree" "$(cat "$TMP/out/gate-42.union")" "union_tree=$PR42_UNION_TREE"
+assert_eq "gate stubbed PASS: wrote manifest json" "$( [ -s "$TMP/out/manifest-42.json" ] && echo yes || echo no )" "yes"
+assert_contains "gate stubbed PASS: passed CARGO_TARGET_DIR" "$(cat "$GATE_REC")" "CARGO_TARGET_DIR=$TMP/cargo-t"
+assert_contains "gate stubbed PASS: ran gate via heavy" "$(cat "$HEAVY_LOG")" "bash tools/gate.sh all"
+
+# Full stubbed FAIL run (still records union + manifest, exits 1)
+out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_GATE_RESULT=FAIL \
+  bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-fail" 2>&1); rc=$?
+assert_eq "gate stubbed FAIL: exits 1" "$rc" "1"
+assert_contains "gate stubbed FAIL: prints FAIL result" "$out" "result:      FAIL"
+assert_eq "gate stubbed FAIL: still writes manifest" "$( [ -s "$TMP/out-fail/manifest-42.json" ] && echo yes || echo no )" "yes"
+
+# Stubbed regen --check failure fails gate overall even if gate.sh passes
+out=$(SPECTE_GATE_WORKTREE="$GATE_WT" FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_FAIL=1 STUB_GATE_RESULT=PASS \
+  bash "$LAND" gate 42 --out-dir "$TMP/out-regen-fail" 2>&1); rc=$?
+assert_eq "gate regen fail: exits 1" "$rc" "1"
+assert_contains "gate regen fail: prints regen FAIL" "$out" "regen:       FAIL"
+assert_contains "gate regen fail: overall result FAIL" "$out" "result:      FAIL"
+
+# Merge conflict in gate aborts cleanly and exits 4
+out=$(bash "$LAND" gate 43 --worktree "$GATE_WT" --out-dir "$TMP/out-conflict" 2>&1); rc=$?
+assert_eq "gate conflict: exits 4" "$rc" "4"
+assert_contains "gate conflict: prints conflict message" "$out" "REFUSED: merge conflict"
+assert_eq "gate conflict: leaves worktree clean" "$(git_local "$GATE_WT" status --porcelain)" ""
+
+echo "$((cases - bad)) of $cases cases"
+[ "$bad" -eq 0 ]

@@ -137,12 +137,53 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/entropy.rs",
+          "file": "rust/board/device/src/entropy.rs",
           "find": "Everything here waits a bounded time."
         }
       ],
-      "proof": "none",
-      "partial": "the wallet refuses a new key without a source (`a_new_key_needs_a_source_and_a_count_of_bip39`, rust/crypto/src/lib.rs) and the session a source that gives nothing (rust/board/device/src/timed.rs: `no(wallet.generate(24), \"no entropy\")`). The generator of the chip itself (rust/board/firmware/src/entropy.rs: hardware registers) has no test; a zero word was taken as entropy until #108 (#59)"
+      "proof": [
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_generator_without_a_clock_is_refused_in_bounded_time"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "an_error_is_refused_before_its_word"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "an_error_that_comes_after_the_word_refuses_it"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_word_of_zeroes_is_not_entropy"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "after_a_fill_that_stopped_the_next_takes_fresh_words_alone"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_generator_that_gives_no_word"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_generator_that_reports_an_error"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_word_of_zeroes"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "after_a_fill_that_stopped_the_next_key_comes_from_fresh_words_alone"
+        }
+      ],
+      "partial": "the registers of the generator are the board's alone (`rust/board/firmware/src/entropy.rs` gives `Registers`): the tests drive registers a script writes, and the wait of `WORD_WAIT` ticks is kept by the clock of the chip on the board"
     },
     {
       "id": "INV.no-byte-left",
@@ -159,8 +200,37 @@
           "find": "wipes the key, and `lock` refuses everything for it until `unlock`"
         }
       ],
-      "proof": "none",
-      "partial": "the key and its copies are `Zeroizing` (rust/crypto/src/lib.rs); `unload_forgets_everything` and `nothing_is_kept` check what is answered afterwards, not what stays in memory"
+      "proof": [
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_unload_leaves_no_byte_of_the_key_in_the_memory_it_used"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "a_wallet_let_go_of_with_its_key_leaves_no_byte_of_it"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_lock_lets_go_no_byte_of_the_key"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_entropy_a_key_is_made_of_is_let_go_wiped"
+        },
+        {
+          "file": "rust/board/device/tests/no_byte_left.rs",
+          "test": "the_wipe_lets_the_key_go_wiped"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "a_block_let_go_as_it_was_is_seen_with_what_it_held"
+        },
+        {
+          "file": "rust/board/device/tests/no_byte_left.rs",
+          "test": "the_chip_resets_only_after_the_session_is_let_go_of"
+        }
+      ],
+      "partial": "the lock keeps the key in memory, by design (the keystore of the legacy is a flag too); what stays on the stack (the seed and the root key, in the frames of BIP-39) and the copies of the words the model keeps in plain `String`s (`rust/model`) are measured in `docs/research/experiments/2026-12-10-four-invariants-and-their-tests.md`, not tested"
     },
     {
       "id": "INV.framebuffer-inside-sdram",
@@ -172,12 +242,33 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/main.rs",
+          "file": "rust/board/device/src/frame.rs",
           "find": "an address from the register"
         }
       ],
-      "proof": "none",
-      "partial": "the session answers an error when the read fails (`fb_that_cannot_be_read_is_an_error_not_an_acknowledgement`, rust/board/device/src/session.rs); the arithmetic that decides whether the range lies inside is in the firmware (rust/board/firmware/src/main.rs) and has no test"
+      "proof": [
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_framebuffer_outside_the_sdram_is_an_error_whatever_side"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "nothing_of_a_framebuffer_outside_the_sdram_is_read"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_framebuffer_inside_the_sdram_is_read_whole_and_only_it"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "the_framebuffer_of_the_board_is_inside_the_sdram_whole"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_geometry_of_numbers_too_big_is_refused_not_wrapped"
+        }
+      ],
+      "partial": "the registers of the display controller are the board's (a pitch of 1920 bytes, 800 lines, the framebuffer at the start of the SDRAM): the tests drive the geometry, and the slice the firmware makes of it is read on the board only"
     },
     {
       "id": "INV.identity-refused-when-the-unit-disagrees",
@@ -189,12 +280,37 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/image.rs",
-          "find": "pub unit_agrees: bool"
+          "file": "rust/board/device/src/identity.rs",
+          "find": "pub fn verdict("
         }
       ],
-      "proof": "none",
-      "partial": "the unit is checked against the model first (rust/board/firmware/src/image.rs: `digest`), but a unit that disagrees still sees its figure published beside `image_unit: FAIL` (#59, row 1)"
+      "proof": [
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_disagrees_with_the_model_is_no_identity"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "only_the_crc_of_the_example_as_the_unit_reads_it_passes"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_agrees_with_the_model_says_its_image"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_boot_line_of_the_image_fits_whole_whatever_the_unit_said"
+        }
+      ],
+      "partial": "the CRC unit is the board's: a unit that disagrees is what the tests give `verdict`, and the line the board publishes is read at its next run"
     },
     {
       "id": "INV.locked-answers-nothing",
@@ -856,8 +972,12 @@
       "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
       "evidence": [
         {
-          "file": "rust/crypto/README.md",
-          "find": "window and the loopback show the first screen of a page and have no way to scroll"
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_slide_command_scrolls_the_page_by_the_rows_it_asks"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-review-slide/README.md",
+          "find": "the journey `slide` reads a review of 101 rows"
         }
       ],
       "issue": "#144",
@@ -873,10 +993,10 @@
         "the hosts of the legacy",
         "the host session of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
+      "closes_when": "Closed on main (2026-12-12, coordinator w16:p4R under D9, #50 7653382828): default A of the #149 digest (7633808269) is adopted — both differences are kept and recorded as accepted while INV.host-off-until-pin stays proven (no host command runs and no key loads before PIN).",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -887,7 +1007,8 @@
       "about": [
         "INV.host-off-until-pin"
       ],
-      "tier": "C"
+      "tier": "C",
+      "closed_by": "coordinator w16:p4R (2026-12-12, D9 #50 7653382828, adopting default A of #149 digest 7633808269)"
     },
     {
       "id": "bc-ur-refused",
@@ -896,17 +1017,84 @@
         "the wallet crate of the port",
         "the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "A PSBT in BC-UR is decoded, reviewed and signed, with a test on a vector of the format (milestone 4, #57).",
+      "closes_when": "Closed on main: #268 decodes a PSBT in Legacy BC-UR over USB as the wallets app of the legacy reads it (`SIGN_BCUR`, src/apps/wallets/manager.py:226-248), and reviews it and signs it as the same PSBT in base64: the request begins with `UR:BYTES/` as it came, what follows up to the first slash of seventy bytes is skipped as the legacy skips it, and a code the decoder of the legacy refuses is `Unknown error`. The decoder is the decoder of the legacy transliterated (rust/qr-encode/src/legacy_bcur.rs), read as the legacy read it on every request of a cross-check. What stays apart is owed apart: DIV.bcur-under-the-word and DIV.qr-reader-not-legacy; on the board's own scanner, CAP.qr-scanner.",
       "evidence": [
         {
-          "file": "rust/crypto/README.md",
-          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "find": "A PSBT in Legacy BC-UR over USB, read as the wallets app of the legacy reads it"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "a_psbt_in_bc_ur_is_reviewed_and_signed_as_the_same_in_base64"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "the_wallet_makes_of_a_request_what_the_wallets_app_of_the_legacy_makes"
         }
       ],
       "issue": "",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B",
+      "closed_by": "#268: the lane qr-decode-opt"
+    },
+    {
+      "id": "bcur-under-the-word",
+      "what": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
+      "between": [
+        "the wallet crate of the port",
+        "the wallets app of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "`sign UR:BYTES/<code>`, a code under the command word, is decoded and signed too"
+        },
+        {
+          "file": "rust/crypto/tests/bcur_sign.rs",
+          "test": "a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it"
+        }
+      ],
+      "issue": "#201",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-reader-not-legacy",
+      "what": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
+      "between": [
+        "the reader of codes of the port",
+        "the camera host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The scanner host of #57 reads its frames through `PsbtQrDecoder`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
+      "evidence": [
+        {
+          "file": "rust/qr-encode/src/decoder.rs",
+          "find": "A part is `p<m>of<n>` with digits only, and `m` is at least one. The legacy also"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said"
+        }
+      ],
+      "issue": "#201",
       "about": [
         "CAP.qr-scanner"
       ],
@@ -961,19 +1149,20 @@
         "the device flow of the legacy",
         "the policy of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
+      "closes_when": "Closed on main (2026-12-12, D13, owner's word at 15:58Z #50 7655116489): the absence of a fee limit in this build is recorded as the decision for now and tracked for a later pass in #289; it blocks no merge.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
           "find": "The device flow sets no fee limit"
         }
       ],
-      "issue": "",
+      "issue": "#289",
       "about": [],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner (2026-12-12T15:58Z, D13 #50 7655116489, tracked in #289)"
     },
     {
       "id": "other-import-forms",
@@ -1078,10 +1267,10 @@
         "the legacy",
         "the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
+      "closes_when": "Closed on main (2026-12-12, D9 and D14, owner's word at 15:58Z #50 7655116489): refusing taproot, Liquid (`addasset`, `dumpassets`), and `set_mnemonic` with `not in this build` is recorded as the scope of this Specter-DIY port build in AGENTS.md.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
@@ -1094,7 +1283,8 @@
         "CMD.addasset",
         "CMD.dumpassets"
       ],
-      "tier": ""
+      "tier": "",
+      "closed_by": "the owner and coordinator w16:p4R (2026-12-12T15:58Z, D9 and D14 #50 7655116489, AGENTS.md)"
     },
     {
       "id": "rename-to-empty",
@@ -1393,6 +1583,186 @@
       "issue": "",
       "about": [],
       "tier": ""
+    },
+    {
+      "id": "smartcard-hexid-form",
+      "what": "Until #276 the fingerprint of a smartcard (`hexid`) hashed the 65-byte uncompressed public key as the card answers it (`rust/board/tools/card_record.py`, `J3R180_HEXID` in `rust/model/src/smartcard.rs`: `bca4e01f` for the J3R180 transcript of 2026-12-10). The legacy hashes the 64 bytes kept by `secp256k1.ec_pubkey_parse` (x then y, each little-endian; `src/keystore/javacard/applets/securechannel.py:57`, `src/keystore/memorycard.py:356-358`), which gives `016149f8` for that card.",
+      "between": [
+        "the legacy MemoryCard.hexid (over ec_pubkey_parse's x_le || y_le)",
+        "the card recorder and J3R180_HEXID of the port (over the 65-byte SEC key)"
+      ],
+      "status": "closed",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "Closed on main: #276 (2e6e251) computes `hexid` over `(x_le || y_le)` in `specte_smartcard::data::hexid`, `rust/board/tools/card_record.py::legacy_hexid`, and `J3R180_HEXID` (`016149f8`), cross-checked against the legacy's own `SecureChannel.get_card_pubkey()` and `MemoryCard.hexid` on its simulator (and both libsecp256k1 field layouts 5x52 and 10x26 verified identical).",
+      "evidence": [
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "The fingerprint: the legacy hashes the key as its `ec_pubkey_parse` keeps it"
+        },
+        {
+          "file": "rust/smartcard/tests/card_data.rs",
+          "test": "the_fingerprint_of_the_card_is_the_one_the_legacy_shows"
+        },
+        {
+          "file": "rust/board/tools/test_card_record.py",
+          "test": "test_the_fingerprint_of_that_card_is_the_one_the_port_shows"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "",
+      "closed_by": "#276 (2e6e251): the lane smartcard-data, #137"
+    },
+    {
+      "id": "smartcard-keystore-not-legacy",
+      "what": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
+      "between": [
+        "the MemoryCard keystore of the legacy",
+        "CardKeystore and the rows of the model of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A host of the port boots with `CardKeystore`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
+      "evidence": [
+        {
+          "file": "rust/smartcard/src/keystore.rs",
+          "find": "What is not here is the PIN of the card. The legacy asks for it and unlocks the card"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "What a card holds: the guard of the rows asks whether the card holds bytes"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "psbt-input-read-twice",
+      "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated reading (`specte_wallet::psbt::spent`, used by `rust/crypto/src/sign.rs`, `rust/wallet/src/signing.rs` and the signer), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on inputs that are not SegWit (a P2SH input only when the redeem script the PSBT carries hashes to the script spent), mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), negative fees, and sums that do not fit, before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
+      "between": [
+        "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
+        "the port: the review and the signature of `rust/crypto/src/sign.rs`"
+      ],
+      "status": "closed",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "Closed under the owner's standing direction of 2026-12-12 14:34Z (#50 7653382828) and decision recorded on #277 (7653611054 adopting all five recommended defaults of 7652763932): one validated PSBT input reading serves both review and signing, verified across all 143 rows in `rust/crypto/tests/psbt_reading.rs` with zero review-accepts-then-sign-refuses mismatches.",
+      "evidence": [
+        {
+          "file": "rust/crypto/tests/psbt_reading.rs",
+          "test": "all_143_rows_have_zero_review_sign_mismatches_and_exact_counts"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out",
+          "find": "OK   both_utxos_witness_larger                  ours               shown=True vals=[10000] labels=['Default'] fee=1000"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-psbt-reading/README.md",
+          "find": "## Left for the owner"
+        }
+      ],
+      "issue": "#277",
+      "about": [
+        "INV.review-read-whole"
+      ],
+      "tier": "B, C",
+      "closed_by": "crypto/psbt-one-reading (Refs #277; decision 7653611054 under 14:34Z standing direction)"
+    },
+    {
+      "id": "qr-import-source-not-read",
+      "what": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
+      "between": [
+        "the model of the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "the list of the sources of an import reads a code as words alone: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "a_frame_changes_nothing_where_no_scan_is_open"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-answer-without-a-code",
+      "what": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
+      "between": [
+        "the model of the port",
+        "the camera host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/qrhost.rs",
+          "find": "an answer that is not a signed transaction is a code on the legacy: not in this build"
+        },
+        {
+          "file": "rust/model/tests/qr_scan.rs",
+          "test": "the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in"
+        }
+      ],
+      "issue": "#294",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "qr-code-drawn-once",
+      "what": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
+      "between": [
+        "the devices of the port",
+        "the QR code of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+      "evidence": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "find": "The screen to draw, once each time one was shown"
+        },
+        {
+          "file": "rust/board/device/examples/loopback.rs",
+          "find": "if session.take_screen().is_some() {"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-qr-sign/README.md",
+          "find": "No device of the port draws the next part of an animated code on its own."
+        },
+        {
+          "file": "rust/board/tools/test_qr_sign.py",
+          "test": "test_a_panel_nobody_redraws_is_shown_and_ends_the_journey"
+        }
+      ],
+      "issue": "#201",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
@@ -1510,6 +1880,48 @@
       ],
       "image": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/image.json",
       "record": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md"
+    },
+    {
+      "id": "C-2026-12-12-loopback-shadow-e003f7a",
+      "tier": "C",
+      "wallet": "real",
+      "commit": "e003f7a",
+      "date": "2026-12-12",
+      "on_main": "`origin/main` at `e003f7a`; the branch that carries the record changes no crate, no harness, no spec and no story",
+      "executor": "the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record",
+      "suites": [
+        "recorded",
+        "recorded_edges",
+        "wallet_types_v1",
+        "ways_back_v1",
+        "legacy_v1",
+        "divergences_v1",
+        "qr_payloads_v1",
+        "research"
+      ],
+      "says": [
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "| **TOTAL** | **169** | **169** | **0** | **0** | **109** | **109** | **0** | **0** | **345.7** | **344.6** |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 1 (`run1.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 347.2 s (sum of file runs 345.7 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 2 (`run2.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 345.8 s (sum of file runs 344.6 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Verdicts across Run 1 and Run 2 are identical for all 169 stories."
+        }
+      ],
+      "stories": {
+        "passed": "all",
+        "skipped": {}
+      },
+      "record": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md"
     }
   ],
   "journeys": [
@@ -1575,10 +1987,9 @@
       "id": "spend-qr",
       "title": "Spend by QR: scan the PSBT, sign, show the signed PSBT",
       "goal": "With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads.",
-      "today": "The port refuses a PSBT in BC-UR, and the board has no scanner: the journey is not one of the twelve.",
+      "today": "The wallet decodes a PSBT in Legacy BC-UR as the legacy decodes it, and the board has no scanner: the journey is not one of the twelve.",
       "blocked_by": [
         "CAP.qr-scanner",
-        "DIV.bc-ur-refused",
         "INV.review-read-whole"
       ],
       "acceptance": "A journey by QR passes on the board with the rig of #57, and the phone reads the signed PSBT.",
@@ -1586,7 +1997,7 @@
       "evidence": [
         {
           "file": "rust/crypto/README.md",
-          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+          "find": "A PSBT in Legacy BC-UR (`UR:BYTES/<code>`, `UR:BYTES/<digest>/<code>`) is decoded as the"
         }
       ],
       "proven_by": []
@@ -1595,7 +2006,7 @@
       "id": "backup-to-card",
       "title": "Keep a copy: save the key to a card, and load it back",
       "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
-      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
+      "today": "The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = \"none\"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`).",
       "blocked_by": [
         "CAP.sd",
         "CAP.smartcard"
@@ -1604,8 +2015,20 @@
       "verification": "C over a file image (the loopback), then D with a card the owner names.",
       "evidence": [
         {
-          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
-          "find": "The five skips are the card"
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- All 5 SD-card stories previously skipped at tier C"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "Storage here is a raw FAT image file on the host"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-card-for-the-board/README.md",
+          "find": "Nothing ran on a board: that is the owner's word alone."
+        },
+        {
+          "file": "rust/board/firmware/src/main.rs",
+          "find": "\"sd\": self.card.status_sd(slot::detect_present())"
         },
         {
           "file": "docs/research/experiments/2026-12-10-virtual-board.md",
@@ -1640,7 +2063,7 @@
     }
   ],
   "elsewhere": {
-    "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`.",
+    "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`. The lines of the card (`storage`, `storage.write`, `saved`; #196) cite the tests of #136, a branch that is not on main yet: the ledger reads an entry when a journal holds its call, and not before, so the ledger of a tree without them is what it was.",
     "wallet_address": [
       {
         "file": "rust/crypto/src/lib.rs",
@@ -1768,6 +2191,82 @@
         "file": "rust/model/tests/crypto.rs",
         "test": "a_wallet_without_the_phrase_refuses_the_way_to_the_export"
       }
+    ],
+    "seed_qr": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_three_moments_of_a_phrase_of_24_words_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/wallet/src/mnemonic.rs",
+        "test": "the_code_of_the_phrase_in_its_three_forms"
+      }
+    ],
+    "bip85": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/wallet/src/bip85.rs",
+        "test": "the_answers_of_the_firmware_for_the_test_mnemonic"
+      },
+      {
+        "file": "rust/wallet/src/bip85.rs",
+        "test": "the_key_the_xprv_and_the_entropy_are_the_firmware_s"
+      }
+    ],
+    "wallet_export": [
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say"
+      },
+      {
+        "file": "rust/crypto/tests/qr_payloads.rs",
+        "test": "the_wallet_answers_the_payloads"
+      }
+    ],
+    "storage": [
+      {
+        "file": "rust/model/tests/storage.rs",
+        "test": "without_a_card_the_legacy_refuses_as_it_does"
+      },
+      {
+        "file": "rust/model/tests/storage.rs",
+        "test": "the_card_is_asked_only_where_a_guard_reads_it"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_without_a_card_the_saves_show_the_error_of_the_legacy"
+      }
+    ],
+    "storage.write": [
+      {
+        "file": "rust/board/card/tests/card.rs",
+        "test": "the_seam_on_fat12_fat16_and_fat32"
+      },
+      {
+        "file": "rust/board/card/tests/card.rs",
+        "test": "a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_every_save_writes_the_file_of_the_legacy"
+      }
+    ],
+    "saved": [
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "the_files_are_the_legacy_s"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_every_save_writes_the_file_of_the_legacy"
+      }
     ]
   },
   "notes": {
@@ -1775,11 +2274,6 @@
       "status": "in course",
       "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
       "issue": "#144"
-    },
-    "DIV.hosts-before-pin": {
-      "status": "in course",
-      "who": "the lane session-authz",
-      "issue": "#143"
     },
     "CAP.sd": {
       "status": "in course",

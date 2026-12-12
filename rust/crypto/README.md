@@ -25,7 +25,7 @@ The crate builds without an operating system. The firmware links it behind the f
 | Part | Reference | Result |
 | --- | --- | --- |
 | `fingerprint`, `xpub`, `listwallets` | the recorded examples of `rust/model/spec.json` | pass, exact |
-| `sign` | the recorded PSBT of the example of the spec, with the signature of the legacy signer | pass: the same signature on the input. The PSBT answered is the serialization of the `bitcoin` crate, not the one of the legacy (which leaves out what it does not need): the transaction and the signatures are the same |
+| `sign` | the recorded PSBT of the example of the spec, with the signature of the legacy signer; the bytes the legacy simulator at `fa39eb7` answered for the thirteen signed transactions of the proof of 2026-12-10 (`docs/research/experiments/2026-12-10-usb-wire-protocol/proof/proof.json`) | pass: the thirteen answers byte for byte (#182), and for the example the same signature on the input. The PSBT answered has the maps the oracle answers with (`psbt::strip_for_response`); the recorded example holds the signature alone, without the witness utxo the oracle keeps |
 | `signmessage` | the message hash against Python `hashlib` (six messages, with the CompactSize of 252, 253 and 512 bytes), the signature recovered to the key the screen names; the request read as `apps/signmessage` reads it, on its MicroPython interpreter built for a host for the decoding of the message | pass |
 | `slip77` | the two HMACs of SLIP-0077 against the vector of the standard (the one `test_liquid.py` of embit checks) and against Python `hmac` for the seed of the test mnemonic; the WIFs against `base58check` in Python | pass, exact |
 | `xpub`, `getrandom` | the account key of the test mnemonic with the version bytes of mainnet, encoded in Python; the lines of `getrandom.py` and `xpubs.py` of the legacy | pass, exact |
@@ -95,6 +95,14 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   where the key is the device's at that derivation, in the inputs and in the outputs, as
   the legacy's `fill_zero_fingerprint` does. What the device filled is what the user reads
   and what is signed.
+- **The answer of a `sign` has the maps of the legacy's answer** (#182). The legacy answers
+  the signed PSBT without the non-witness utxo, without the derivations and without the maps
+  of the outputs, and with the witness utxo, the sighash type, the scripts and the
+  signatures; `psbt::strip_for_response` strips the signed PSBT to those maps before the
+  answer. A PSBT of legacy inputs is answered with the signatures alone, as the legacy
+  answers it: the host adds them to its own PSBT before it finalizes, as the legacy's client
+  does. What stays different from the legacy's answers is in the ledger of
+  `rust/wallet/README.md` (13).
 - **A PSBT signed already** is shown like any other and answered as it came: the legacy
   asks whether to go on, and the model asks for it.
 - **Base64 is strict beyond whitespace.** The legacy's decoder skips every character
@@ -172,6 +180,17 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   recorded tests read the key (the loopback only hands the wallet its entropy); the
   device's own flow derives nothing outside a wallet's descriptor. The blinding key is a
   copy that wipes itself (`Zeroizing`), and so is the seed in the mnemonic.
+- **One secp256k1 context for the session.** `RealCrypto` makes its context when it is
+  made, and every call of the session takes that one: the forms with a context of
+  `specte-wallet` (`derive_with`, `parse_wallet_with`, `export_with`,
+  `derive_mnemonic_with`, ...), `Loaded::{load_with, derive_with}`, and the review and
+  the signature (`sign::review`, `sign::sign`). Before, a call built a context of its own
+  and let it go at its return, in three kinds (signing, verification, both), each a copy
+  of the code of the library in the flash. The context holds no key material, so it is
+  not wiped when the key is: it is one block of the heap, for as long as the wallet, and
+  made before any key is.
+  The forms without a context (`Loaded::load`, the wrappers of `specte-wallet`) build
+  one per call; the hosts and the tests use them.
 
 ## Known limits
 
@@ -208,12 +227,19 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - **What the review does not do yet.** The slide moves by whole rows, with no animation
   (unit 11). It was read from pixels on the host and not yet tried on the board's own
   panel: until it is, the firmware wallet is not for funds that matter. The simulator's
-  window and the loopback show the first screen of a page and have no way to scroll (their
-  tools speak `click`). The warning of the legacy on an index too far from the largest one
+  console and the loopback take the `slide` command (`Session::slide`): the journey `slide`
+  of `tools/journey.py` reads a review of 101 rows to its last line on the loopback
+  (`docs/research/experiments/2026-12-12-review-slide/`). No journey ran it on the
+  simulator yet, and no story uses it. The warning of the legacy on an index too far from the largest one
   a wallet used is not ported (the device keeps no count of the indices). `Confirm` is
   there at every position of a page, as in the legacy.
-- A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy
-  decodes it.
+- A PSBT in Legacy BC-UR (`UR:BYTES/<code>`, `UR:BYTES/<digest>/<code>`) is decoded as the
+  wallets app of the legacy decodes it over USB (`SIGN_BCUR`,
+  src/apps/wallets/manager.py:226-248), the digest skipped as the legacy skips it and never
+  checked; a code its decoder refuses is `Unknown error` (src/hosts/usb.py:173-178).
+- `sign UR:BYTES/<code>`, a code under the command word, is decoded and signed too, where
+  the legacy answers `Invalid PSBT magic!`: the word makes it a PSBT of the raw or the
+  base64 form (`parse_stream`, src/apps/wallets/manager.py:157-158, :209-216).
 - A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of
   its own; the legacy carries the text of embit's error there, or answers `Unknown error`.
   A descriptor the wallet crate cannot parse is refused with `Can't parse descriptor`

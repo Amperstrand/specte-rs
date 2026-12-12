@@ -1,0 +1,332 @@
+//! A desktop window that shows the framebuffer `specte-render` drew for the real session,
+//! and feeds mouse clicks and drags into the touch seam (`Session::touch`).
+//!
+//! ```
+//! cargo host-run -p specte-device --example window -- regtest --scale 2
+//! ```
+
+#[path = "loopback/common.rs"]
+mod common;
+#[path = "loopback/usb.rs"]
+mod usb;
+
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, TryRecvError};
+use std::thread;
+use std::time::Duration;
+
+use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel, HEIGHT, WIDTH};
+use minifb::{MouseButton, MouseMode, Window, WindowOptions};
+use specte_device::pointer::{Phase, Pointer, Sample, Slide, MOVE_PX};
+use specte_device::Flow;
+
+struct WindowArgs {
+    device: DeviceArgs,
+    scale: usize,
+    dump: Option<PathBuf>,
+}
+
+fn parse_scale(said: &str) -> usize {
+    match said.parse::<usize>() {
+        Ok(1 | 2 | 4) => said.parse().unwrap(),
+        _ => {
+            eprintln!("--scale={said}: expected 1, 2, or 4");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn parse_args(raw: &[String]) -> WindowArgs {
+    let mut scale = 1usize;
+    let mut dump: Option<PathBuf> = None;
+    let mut rest = Vec::with_capacity(raw.len());
+    let mut i = 0;
+    while i < raw.len() {
+        let arg = &raw[i];
+        if let Some(val) = arg.strip_prefix("--scale=") {
+            scale = parse_scale(val);
+        } else if arg == "--scale" {
+            let val = raw.get(i + 1).unwrap_or_else(|| {
+                eprintln!("--scale: expected 1, 2, or 4");
+                std::process::exit(2);
+            });
+            scale = parse_scale(val);
+            i += 1;
+        } else if let Some(val) = arg.strip_prefix("--dump=") {
+            dump = Some(PathBuf::from(val));
+        } else if arg == "--dump" {
+            let val = raw.get(i + 1).unwrap_or_else(|| {
+                eprintln!("--dump: directory path expected");
+                std::process::exit(2);
+            });
+            dump = Some(PathBuf::from(val));
+            i += 1;
+        } else {
+            rest.push(arg.clone());
+        }
+        i += 1;
+    }
+    WindowArgs {
+        device: DeviceArgs::parse(&rest),
+        scale,
+        dump,
+    }
+}
+
+fn window_size(scale: usize) -> (usize, usize) {
+    (WIDTH / scale, HEIGHT / scale)
+}
+
+fn window_to_panel(x: f32, y: f32, scale: usize) -> Option<Sample> {
+    let (win_w, win_h) = window_size(scale);
+    if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 || x >= win_w as f32 || y >= win_h as f32 {
+        return None;
+    }
+    let px = ((x as usize) * scale).min(WIDTH - 1) as i32;
+    let py = ((y as usize) * scale).min(HEIGHT - 1) as i32;
+    Some(Sample { x: px, y: py })
+}
+
+fn copy_panel_to_window(panel_argb: &[u8], scale: usize, dst: &mut [u32]) {
+    let (win_w, win_h) = window_size(scale);
+    for wy in 0..win_h {
+        let py = wy * scale;
+        let row_off = py * WIDTH;
+        let dst_row = wy * win_w;
+        for wx in 0..win_w {
+            let px = wx * scale;
+            let idx = (row_off + px) * 4;
+            let b = panel_argb[idx] as u32;
+            let g = panel_argb[idx + 1] as u32;
+            let r = panel_argb[idx + 2] as u32;
+            dst[dst_row + wx] = (r << 16) | (g << 8) | b;
+        }
+    }
+}
+
+fn dump_frame(panel: &Panel, dir: &Path, index: usize) {
+    let bytes = panel.encode_png().unwrap_or_else(|e| {
+        eprintln!("--dump: failed to encode frame {index}: {e}");
+        std::process::exit(2);
+    });
+    let path = dir.join(format!("frame-{index:04}.png"));
+    if let Err(e) = std::fs::write(&path, bytes) {
+        eprintln!("--dump: failed to write {}: {e}", path.display());
+        std::process::exit(2);
+    }
+}
+
+fn phase_name(phase: Phase) -> &'static str {
+    match phase {
+        Phase::Down => "down",
+        Phase::Move => "move",
+        Phase::Up => "up",
+    }
+}
+
+fn main() {
+    let raw_args: Vec<String> = std::env::args().skip(1).collect();
+    let args = parse_args(&raw_args);
+    if let Some(dir) = args.dump.as_deref() {
+        if let Err(e) = std::fs::create_dir_all(dir) {
+            eprintln!("--dump {}: {e}", dir.display());
+            std::process::exit(2);
+        }
+    }
+
+    let (win_w, win_h) = window_size(args.scale);
+    let mut window = Window::new("specte-rs", win_w, win_h, WindowOptions::default())
+        .unwrap_or_else(|e| {
+            eprintln!("cannot open window: {e}");
+            std::process::exit(2);
+        });
+    window.set_target_fps(50);
+
+    let (mut panel, mut session) = build_device("window", &args.device);
+    let mut out = Vec::new();
+    let mut frame_buf = vec![0u32; win_w * win_h];
+    let mut frame_index = 0usize;
+
+    panel.show(&session);
+    session.take_screen();
+    copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+    let _ = window.update_with_buffer(&frame_buf, win_w, win_h);
+    if let Some(dir) = args.dump.as_deref() {
+        dump_frame(&panel, dir, frame_index);
+        frame_index += 1;
+    }
+
+    let stdout = std::io::stdout();
+    let mut stdout = stdout.lock();
+    say(
+        &mut stdout,
+        "specte-device window: framebuffer window with console; console up",
+    );
+    let opening = session.opening();
+    say(&mut stdout, &opening);
+
+    let (incoming, inbox) = mpsc::channel::<Incoming>();
+    spawn_console(incoming.clone());
+    if let Some(address) = args.device.usb.as_deref() {
+        let listener = bind_usb(address, &mut stdout);
+        thread::spawn(move || usb::serve(listener, incoming));
+    }
+
+    let mut waiting: Option<mpsc::Sender<String>> = None;
+    let mut pointer = Pointer::new(MOVE_PX);
+    let mut slide = Slide::new();
+    let mut events = 0u64;
+
+    'main: while window.is_open() {
+        loop {
+            match inbox.try_recv() {
+                Ok(Incoming::Console(line)) => {
+                    let flow = session.command(&line, &mut out, &mut panel);
+                    for answer in &out {
+                        say(&mut stdout, answer);
+                    }
+                    usb::route(&out, None, &mut waiting);
+                    out.clear();
+                    if session.take_screen().is_some() {
+                        panel.show(&session);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        if let Some(dir) = args.dump.as_deref() {
+                            dump_frame(&panel, dir, frame_index);
+                            frame_index += 1;
+                        }
+                    }
+                    if flow != Flow::Open {
+                        say(
+                            &mut stdout,
+                            "(the device starts over; this window ends here)",
+                        );
+                        break 'main;
+                    }
+                }
+                Ok(Incoming::Wire { request, reply }) => {
+                    let line = usb::console_line(&request);
+                    let flow = session.command(&line, &mut out, &mut panel);
+                    for answer in &out {
+                        say(&mut stdout, answer);
+                    }
+                    usb::route(&out, Some(reply), &mut waiting);
+                    out.clear();
+                    if session.take_screen().is_some() {
+                        panel.show(&session);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        if let Some(dir) = args.dump.as_deref() {
+                            dump_frame(&panel, dir, frame_index);
+                            frame_index += 1;
+                        }
+                    }
+                    if flow != Flow::Open {
+                        say(
+                            &mut stdout,
+                            "(the device starts over; this window ends here)",
+                        );
+                        break 'main;
+                    }
+                }
+                Ok(Incoming::End) | Err(TryRecvError::Disconnected) => break 'main,
+                Err(TryRecvError::Empty) => break,
+            }
+        }
+
+        let reading = if window.get_mouse_down(MouseButton::Left) {
+            window
+                .get_mouse_pos(MouseMode::Discard)
+                .and_then(|(x, y)| window_to_panel(x, y, args.scale))
+        } else {
+            None
+        };
+        if let Some(ev) = session.touch(&mut pointer, &mut slide, reading, &mut out) {
+            events += 1;
+            say(
+                &mut stdout,
+                &format!(
+                    "{{\"event\":\"pointer\",\"phase\":\"{}\",\"x\":{},\"y\":{},\"tap\":{},\"n\":{}}}",
+                    phase_name(ev.phase),
+                    ev.x,
+                    ev.y,
+                    ev.tap,
+                    events,
+                ),
+            );
+            for answer in &out {
+                say(&mut stdout, answer);
+            }
+            usb::route(&out, None, &mut waiting);
+            out.clear();
+            if session.take_screen().is_some() {
+                panel.show(&session);
+                copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                if let Some(dir) = args.dump.as_deref() {
+                    dump_frame(&panel, dir, frame_index);
+                    frame_index += 1;
+                }
+            }
+        }
+
+        if window.update_with_buffer(&frame_buf, win_w, win_h).is_err() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn window_to_panel_maps_all_scales() {
+        for scale in [1usize, 2, 4] {
+            let (w, h) = window_size(scale);
+            assert_eq!(w * scale, WIDTH);
+            assert_eq!(h * scale, HEIGHT);
+
+            assert_eq!(window_to_panel(0.0, 0.0, scale), Some(Sample { x: 0, y: 0 }));
+            assert_eq!(
+                window_to_panel(10.0, 20.0, scale),
+                Some(Sample {
+                    x: (10 * scale) as i32,
+                    y: (20 * scale) as i32,
+                })
+            );
+            assert_eq!(
+                window_to_panel((w - 1) as f32, (h - 1) as f32, scale),
+                Some(Sample {
+                    x: ((w - 1) * scale) as i32,
+                    y: ((h - 1) * scale) as i32,
+                })
+            );
+            assert_eq!(window_to_panel(-1.0, 0.0, scale), None);
+            assert_eq!(window_to_panel(0.0, -0.5, scale), None);
+            assert_eq!(window_to_panel(w as f32, 0.0, scale), None);
+            assert_eq!(window_to_panel(0.0, h as f32, scale), None);
+            assert_eq!(window_to_panel(f32::NAN, 0.0, scale), None);
+        }
+    }
+
+    #[test]
+    fn copy_panel_to_window_packs_rgb_and_scales() {
+        let mut argb = vec![0u8; WIDTH * HEIGHT * 4];
+        let set = |buf: &mut [u8], x: usize, y: usize, r: u8, g: u8, b: u8| {
+            let i = (y * WIDTH + x) * 4;
+            buf[i] = b;
+            buf[i + 1] = g;
+            buf[i + 2] = r;
+            buf[i + 3] = 255;
+        };
+        set(&mut argb, 0, 0, 0x12, 0x34, 0x56);
+        set(&mut argb, 4, 8, 0xab, 0xcd, 0xef);
+
+        for scale in [1usize, 2, 4] {
+            let (w, h) = window_size(scale);
+            let mut dst = vec![0u32; w * h];
+            copy_panel_to_window(&argb, scale, &mut dst);
+            assert_eq!(dst[0], 0x0012_3456);
+            assert_eq!(dst[(8 / scale) * w + (4 / scale)], 0x00ab_cdef);
+        }
+    }
+}

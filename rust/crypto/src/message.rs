@@ -14,7 +14,7 @@ use bitcoin::hashes::{sha256d, Hash, HashEngine};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
 use bitcoin::secp256k1::hashes::sha512;
-use bitcoin::secp256k1::{Message, Secp256k1, SecretKey};
+use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing};
 use specte_wallet::key::Wif;
 use specte_wallet::network::Network;
 use specte_wallet::path::{self, HARDENED};
@@ -57,14 +57,18 @@ fn compact_size(length: usize, out: &mut Vec<u8>) {
 /// a header byte and the compact 64-byte signature. `request` is what follows the
 /// command word: the derivation path (or a fingerprint followed by one), a space, and
 /// the message, `ascii:` or `base64:` encoded. The key is the one the device loaded.
-pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
+pub fn sign_message<C: Signing>(
+    secp: &Secp256k1<C>,
+    key: &Loaded,
+    request: &str,
+) -> Result<String, String> {
     let (derivation, message) = read(Some(key), request)?;
     let secret = key
-        .derive(&derivation)
+        .derive_with(secp, &derivation)
         .and_then(|key| key.secret_key())
         .map_err(|_| refused("Unknown error"))?;
-    let signature = Secp256k1::signing_only()
-        .sign_ecdsa_recoverable(&Message::from_digest(message_hash(&message)), &secret);
+    let signature =
+        secp.sign_ecdsa_recoverable(&Message::from_digest(message_hash(&message)), &secret);
     let (recovery, compact) = signature.serialize_compact();
     let mut ser = Vec::with_capacity(65);
     // 27, the recovery id, and 4 for a compressed public key
@@ -238,13 +242,14 @@ mod tests {
     /// the signature gives back the public key of that path.
     #[test]
     fn a_message_signature_is_the_key_s_proof() {
+        let secp = Secp256k1::new();
         let key = Loaded::load(WORDS).expect("key");
-        let signature = sign_message(&key, "m/84h/1h/0h/0/0 ascii:hello specter").expect("signed");
+        let signature =
+            sign_message(&secp, &key, "m/84h/1h/0h/0/0 ascii:hello specter").expect("signed");
         assert_eq!(signature.len(), 88);
         let bytes = base64::decode(&signature).expect("base64");
         let (compact, recovery) = recover(&bytes);
         assert_eq!(bytes[0], 27 + recovery.to_i32() as u8 + 4);
-        let secp = Secp256k1::new();
         let public = secp
             .recover_ecdsa(
                 &Message::from_digest(message_hash(b"hello specter")),
@@ -252,12 +257,15 @@ mod tests {
             )
             .expect("recovered");
         let derived = key
-            .derive(&path::parse("m/84h/1h/0h/0/0").expect("path"))
+            .derive_with(&secp, &path::parse("m/84h/1h/0h/0/0").expect("path"))
             .expect("derived");
-        assert_eq!(derived.public_key().expect("public key").inner, public);
+        assert_eq!(
+            derived.public_key_with(&secp).expect("public key").inner,
+            public
+        );
         // the same message signed again is the same signature: the nonce is deterministic
         assert_eq!(
-            sign_message(&key, "m/84h/1h/0h/0/0 ascii:hello specter").expect("signed"),
+            sign_message(&secp, &key, "m/84h/1h/0h/0/0 ascii:hello specter").expect("signed"),
             signature
         );
     }
@@ -267,23 +275,24 @@ mod tests {
     /// text that is not eight characters of hex is no fingerprint, whatever its bytes.
     #[test]
     fn the_request_is_read_as_the_legacy_reads_it() {
+        let secp = Secp256k1::signing_only();
         let key = Loaded::load(WORDS).expect("key");
-        let plain = sign_message(&key, "m/0/1 ascii:Hello World!").expect("signed");
-        let hex = sign_message(&key, "73c5da0a/0/1 ascii:Hello World!").expect("signed");
+        let plain = sign_message(&secp, &key, "m/0/1 ascii:Hello World!").expect("signed");
+        let hex = sign_message(&secp, &key, "73c5da0a/0/1 ascii:Hello World!").expect("signed");
         assert_eq!(hex, plain);
-        let b64 = sign_message(&key, "m/0/1 base64:SGVsbG8gV29ybGQh").expect("signed");
+        let b64 = sign_message(&secp, &key, "m/0/1 base64:SGVsbG8gV29ybGQh").expect("signed");
         assert_eq!(b64, plain);
         // whitespace around the request, and line breaks in the base64, change nothing
         assert_eq!(
-            sign_message(&key, "  m/0/1 ascii:Hello World! \n").expect("signed"),
+            sign_message(&secp, &key, "  m/0/1 ascii:Hello World! \n").expect("signed"),
             plain
         );
         assert_eq!(
-            sign_message(&key, "m/0/1 base64:SGVsbG8g\nV29ybGQh").expect("signed"),
+            sign_message(&secp, &key, "m/0/1 base64:SGVsbG8g\nV29ybGQh").expect("signed"),
             plain
         );
         assert_eq!(
-            sign_message(&key, "73c5da0b/0/1 ascii:x"),
+            sign_message(&secp, &key, "73c5da0b/0/1 ascii:x"),
             Err("error: Not my fingerprint".into())
         );
         for (request, line) in [
@@ -302,15 +311,15 @@ mod tests {
             ("m/0/1 base64:*", "error: Invalid message encoding!"),
         ] {
             assert_eq!(
-                sign_message(&key, request),
+                sign_message(&secp, &key, request),
                 Err(line.to_string()),
                 "{request}"
             );
         }
         // a message with spaces in it is one message
         assert_ne!(
-            sign_message(&key, "m/0/1 ascii:Hello World!").expect("signed"),
-            sign_message(&key, "m/0/1 ascii:Hello").expect("signed")
+            sign_message(&secp, &key, "m/0/1 ascii:Hello World!").expect("signed"),
+            sign_message(&secp, &key, "m/0/1 ascii:Hello").expect("signed")
         );
     }
 

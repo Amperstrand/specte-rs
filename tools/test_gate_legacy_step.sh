@@ -24,7 +24,7 @@ step_without=$(printf '%s' "$step_src" | sed 's/ --variable SPECTER_TARGET:legac
 [[ -n $step_src && -n $funcs && -n $run_robot_src && "$step_without" != "$step_src" ]] || { echo "test_gate_legacy_step: the step or its functions are not in $gate"; exit 2; }
 [[ -x .venv/bin/python ]] || { echo "test_gate_legacy_step: .venv/bin/python is not there"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/work"
 git archive HEAD | tar -x -C "$tmp/work"

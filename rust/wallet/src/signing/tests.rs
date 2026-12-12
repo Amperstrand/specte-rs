@@ -8,10 +8,10 @@ use bitcoin::key::PublicKey;
 use bitcoin::psbt::PsbtSighashType;
 use bitcoin::sighash::EcdsaSighashType;
 use bitcoin::transaction::Version;
-use bitcoin::{OutPoint, ScriptBuf, Sequence, TxIn, Txid, Witness};
+use bitcoin::{OutPoint, ScriptBuf, Sequence, TxIn, TxOut, Txid, Witness};
 use core::str::FromStr;
 
-use crate::{key::HdKey, path::HARDENED, psbt, slip132};
+use crate::{key::HdKey, mnemonic, path::HARDENED, psbt, slip132};
 
 /// `m/84h/0h/0h`
 const ACCOUNT: [u32; 3] = [84 + HARDENED, HARDENED, HARDENED];
@@ -839,9 +839,11 @@ fn an_input_missing_its_scripts_is_denied() {
     ))
     .expect("psbt");
     let policy = Policy::new(&descriptor, Network::Main);
-    // Without its redeem script the signer would refuse it after the user's word.
+    // Without its redeem script the input is not known to be SegWit, so the one reading
+    // refuses its witness utxo before the policy looks at the scripts: the signer would
+    // have refused it after the user's word.
     let denied = read(&psbt.serialize(), &policy).expect_err("denied");
-    assert_eq!(denied.finding.code, "script-mismatch");
+    assert_eq!(denied.finding.code, "not-a-witness-input");
 
     // With it: the wallet's input, and it signs.
     psbt.inputs[0].redeem_script = derived.redeem_script.clone();
@@ -1068,4 +1070,376 @@ fn a_lock_time_that_no_input_enables_is_not_reported() {
         .expect("parsed")
         .summary;
     assert_eq!(codes(&summary), ["locktime"]);
+}
+
+/// The legacy's grind (`PrivateKey.sign`, embit `src/embit/ec.py:218-232`), step by step on
+/// the nonce functions of the crate: the signature of the nonce of RFC 6979 alone, and while
+/// its DER is over 70 bytes, the signature with the counter from 1 in 32 bytes little-endian
+/// as the nonce data.
+fn legacy_grind<C: Signing>(
+    secp: &Secp256k1<C>,
+    message: &secp256k1::Message,
+    secret: &secp256k1::SecretKey,
+) -> bitcoin::secp256k1::ecdsa::Signature {
+    let mut signature = secp.sign_ecdsa(message, secret);
+    let mut counter = 1u32;
+    while signature.serialize_der().len() > 70 {
+        let mut data = [0u8; 32];
+        data[..4].copy_from_slice(&counter.to_le_bytes());
+        signature = secp.sign_ecdsa_with_noncedata(message, secret, &data);
+        counter += 1;
+    }
+    signature
+}
+
+/// A DER signature with its sighash byte, as the signer returns a signature.
+fn on_the_wire(signature: bitcoin::secp256k1::ecdsa::Signature, number: u8) -> Vec<u8> {
+    let mut bytes = signature.serialize_der().to_vec();
+    bytes.push(number);
+    bytes
+}
+
+/// The digest of an input, as the signer computes it (`Psbt::sighash_ecdsa`).
+fn digest(psbt: &Psbt, index: usize) -> secp256k1::Message {
+    psbt.sighash_ecdsa(
+        index,
+        &mut bitcoin::sighash::SighashCache::new(&psbt.unsigned_tx),
+    )
+    .expect("the digest of the input")
+    .0
+}
+
+/// The digest of an input of the batch, and the key of the wallet that signs it.
+fn signed_over(
+    wallet: &Wallet,
+    psbt: &Psbt,
+    index: usize,
+) -> (secp256k1::Message, secp256k1::SecretKey) {
+    let key = wallet
+        .root
+        .derive(&[84 + HARDENED, HARDENED, HARDENED, 0, index as u32])
+        .expect("the key of the input");
+    (
+        digest(psbt, index),
+        key.secret_key().expect("the secret of the key"),
+    )
+}
+
+/// The key of the wallet at the first address of the first branch, as a secret.
+fn first_secret(wallet: &Wallet) -> secp256k1::SecretKey {
+    wallet
+        .root
+        .derive(&[84 + HARDENED, HARDENED, HARDENED, 0, 0])
+        .expect("the key of the input")
+        .secret_key()
+        .expect("the secret of the key")
+}
+
+/// A PSBT of one input of the wallet under `SIGHASH_ALL`, paying `sat` to an address that is
+/// not change: its digest moves with `sat`.
+fn paying(wallet: &Wallet, sat: u64) -> Psbt {
+    let outside = address(wallet, 0, 500).0;
+    Psbt::deserialize(&bytes(
+        &[Spend::ours(wallet, 0, 0, 100_000)],
+        &[Pay::to(outside, sat)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt")
+}
+
+/// The batch: two inputs of the wallet under each of the six sighash types the crate signs,
+/// four transactions each, with amounts that differ so that no two digests are equal.
+fn batch(wallet: &Wallet) -> Vec<(Psbt, u8)> {
+    let outside = address(wallet, 0, 500).0;
+    let mut batch = Vec::new();
+    for number in [1u8, 2, 3, 0x81, 0x82, 0x83] {
+        for step in 0..4u64 {
+            let bytes = bytes(
+                &[
+                    Spend::ours(wallet, 0, 0, 10_000),
+                    Spend::ours(wallet, 0, 1, 10_000),
+                ],
+                &[
+                    Pay::change(wallet, 1, 0, 9_500 + step),
+                    Pay::to(outside.clone(), 10_200 - step),
+                ],
+                (number != 1).then_some(u32::from(number)),
+                Sequence::MAX,
+            );
+            batch.push((Psbt::deserialize(&bytes).expect("psbt"), number));
+        }
+    }
+    batch
+}
+
+/// A digest whose nonce of RFC 6979 gives a high R (a DER of 71 bytes) and whose next nonce
+/// does not: the signer gives the bytes of the legacy's loop, the nonce with the counter 1,
+/// a DER of 70 bytes at most; the signer without grinding gives the first nonce, as the port
+/// did before #181.
+#[test]
+fn a_high_r_is_ground_as_the_legacy_grounds_it() {
+    let wallet = wallet_of(0x42);
+    let secp = Secp256k1::new();
+    let check = Secp256k1::verification_only();
+    let secret = first_secret(&wallet);
+    let mut psbt = paying(&wallet, 0);
+    // the nonce data of the legacy for its first retry: the counter in 32 bytes little-endian
+    let mut data = [0u8; 32];
+    data[..4].copy_from_slice(&1u32.to_le_bytes());
+    let (sat, message, first) = (0..10_000u64)
+        .find_map(|sat| {
+            psbt.unsigned_tx.output[0].value = Amount::from_sat(sat);
+            let message = digest(&psbt, 0);
+            let first = secp.sign_ecdsa(&message, &secret);
+            let next = secp.sign_ecdsa_with_noncedata(&message, &secret, &data);
+            (first.serialize_der().len() == 71 && next.serialize_der().len() <= 70)
+                .then_some((sat, message, first))
+        })
+        .expect("a digest with a high R and a low next nonce among the amounts");
+    psbt.unsigned_tx.output[0].value = Amount::from_sat(sat);
+    let mut plain = psbt.clone();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let signed = signer
+        .clone()
+        .without_grinding()
+        .sign_input(&mut plain, 0, None)
+        .expect("signed");
+    assert_eq!(signed.len(), 1);
+    assert_eq!(signed[0].signature, on_the_wire(first, 1));
+    assert_eq!(signed[0].signature[..5], [0x30, 0x45, 0x02, 0x21, 0x00]);
+
+    // the loop of the legacy stopped at its second nonce
+    let ground = legacy_grind(&secp, &message, &secret);
+    assert_eq!(
+        ground,
+        secp.sign_ecdsa_with_noncedata(&message, &secret, &data)
+    );
+    assert!(ground.serialize_der().len() <= 70);
+    let signed = signer.sign_input(&mut psbt, 0, None).expect("signed");
+    assert_eq!(signed.len(), 1);
+    assert_eq!(signed[0].signature, on_the_wire(ground, 1));
+    assert_ne!(signed[0].signature, on_the_wire(first, 1));
+    assert!(
+        psbt::verify_signature_with(&check, &psbt, 0, &signed[0].pubkey, &signed[0].signature)
+            .expect("the digest")
+    );
+}
+
+/// The legacy grinds on the length of the DER, and R can be high in a DER of 70 bytes (a
+/// short S): the legacy keeps that signature, and so does the signer, where the grinding of
+/// Bitcoin Core (`sign_ecdsa_low_r`) takes the next nonce.
+#[test]
+fn a_der_of_70_bytes_is_kept_whatever_its_r() {
+    let wallet = wallet_of(0x42);
+    let secp = Secp256k1::new();
+    let check = Secp256k1::verification_only();
+    let secret = first_secret(&wallet);
+    let mut psbt = paying(&wallet, 0);
+    let (sat, message, first) = (0..20_000u64)
+        .find_map(|sat| {
+            psbt.unsigned_tx.output[0].value = Amount::from_sat(sat);
+            let message = digest(&psbt, 0);
+            let first = secp.sign_ecdsa(&message, &secret);
+            let der = first.serialize_der();
+            (der.len() == 70 && der[..5] == [0x30, 0x44, 0x02, 0x21, 0x00])
+                .then_some((sat, message, first))
+        })
+        .expect("a digest whose first nonce gives a high R in a DER of 70 bytes among the amounts");
+    assert_ne!(first, secp.sign_ecdsa_low_r(&message, &secret));
+    psbt.unsigned_tx.output[0].value = Amount::from_sat(sat);
+    let signed = Signer::new_with(&secp, &wallet.root)
+        .expect("signer")
+        .sign_input(&mut psbt, 0, None)
+        .expect("signed");
+    assert_eq!(signed.len(), 1);
+    assert_eq!(signed[0].signature, on_the_wire(first, 1));
+    assert!(
+        psbt::verify_signature_with(&check, &psbt, 0, &signed[0].pubkey, &signed[0].signature)
+            .expect("the digest")
+    );
+}
+
+/// Whether a signature the signer returned is the legacy's for its input: made for the sighash
+/// type asked for, a DER of 70 bytes at most, valid for the digest of the input, and the bytes
+/// the loop of the legacy gives for that digest and the key of the input.
+fn is_the_signature_of_the_legacy(
+    secp: &Secp256k1<secp256k1::All>,
+    check: &Secp256k1<secp256k1::VerifyOnly>,
+    wallet: &Wallet,
+    psbt: &Psbt,
+    signature: &psbt::Signed,
+    number: u8,
+) -> bool {
+    let (message, secret) = signed_over(wallet, psbt, signature.input);
+    let der = &signature.signature[..signature.signature.len() - 1];
+    signature.sighash_type == u32::from(number)
+        && der.len() <= 70
+        && signature.signature == on_the_wire(legacy_grind(secp, &message, &secret), number)
+        && psbt::verify_signature_with(
+            check,
+            psbt,
+            signature.input,
+            &signature.pubkey,
+            &signature.signature,
+        )
+        .unwrap_or(false)
+}
+
+/// Every signature the authorization makes is the legacy's, under each of the six sighash
+/// types: a DER of 70 bytes at most, valid for its digest, and what the loop of the legacy
+/// gives for the same digest and key; the PSBT it returns carries them.
+#[test]
+fn the_authorization_signs_the_bytes_of_the_legacy() {
+    let wallet = wallet_of(0x42);
+    let secp = Secp256k1::new();
+    let check = Secp256k1::verification_only();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.allow_unusual_sighash = true;
+    // one transaction of each type: the review of a request is what takes the time
+    for (psbt, number) in batch(&wallet).into_iter().step_by(4) {
+        let signed = read(&psbt.serialize(), &policy)
+            .expect("allowed")
+            .sign(&signer, &secp)
+            .expect("signed");
+        assert_eq!(signed.signatures.len(), 2, "sighash type {number}");
+        for signature in &signed.signatures {
+            assert!(
+                is_the_signature_of_the_legacy(&secp, &check, &wallet, &psbt, signature, number),
+                "sighash type {number}: {}",
+                signature.signature.to_lower_hex_string()
+            );
+            let partial = signed.psbt.inputs[signature.input]
+                .partial_sigs
+                .get(&signature.pubkey)
+                .expect("the signature in the PSBT returned");
+            let mut bytes = partial.signature.serialize_der().to_vec();
+            bytes.push(partial.sighash_type.to_u32() as u8);
+            assert_eq!(bytes, signature.signature);
+        }
+    }
+}
+
+/// Every signature of the batch is the legacy's: a DER of 70 bytes at most (without the
+/// sighash byte), valid for its digest, and what the loop of the legacy gives for the same
+/// digest and key; in about one of two the first nonce is high, and there the bytes are those
+/// of the next nonce.
+#[test]
+fn every_signature_of_the_signer_is_a_signature_of_the_legacy() {
+    let wallet = wallet_of(0x42);
+    let secp = Secp256k1::new();
+    let check = Secp256k1::verification_only();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let (mut low, mut high) = (0, 0);
+    for (psbt, number) in batch(&wallet) {
+        let signed = signer.sign(&mut psbt.clone(), None).expect("signed");
+        assert_eq!(signed.len(), 2, "sighash type {number}");
+        for signature in &signed {
+            let (message, secret) = signed_over(&wallet, &psbt, signature.input);
+            let der = &signature.signature[..signature.signature.len() - 1];
+            let first = secp.sign_ecdsa(&message, &secret);
+            assert_eq!(
+                signature.signature,
+                on_the_wire(legacy_grind(&secp, &message, &secret), number),
+                "sighash type {number}, input {}",
+                signature.input
+            );
+            assert!(
+                der.len() <= 70,
+                "sighash type {number}: {} bytes of DER",
+                der.len()
+            );
+            assert!(
+                psbt::verify_signature_with(
+                    &check,
+                    &psbt,
+                    signature.input,
+                    &signature.pubkey,
+                    &signature.signature
+                )
+                .expect("the digest")
+            );
+            if first.serialize_der().len() > 70 {
+                assert_ne!(signature.signature, on_the_wire(first, number));
+                high += 1;
+            } else {
+                assert_eq!(signature.signature, on_the_wire(first, number));
+                low += 1;
+            }
+        }
+    }
+    assert_eq!(low + high, 48, "{low} low, {high} high");
+    assert!(low >= 8 && high >= 8, "{low} low, {high} high");
+}
+
+/// Without the grinding the signer signs with the nonce of RFC 6979 alone, as the port did
+/// before #181: on every input of the batch the bytes of `sign_ecdsa`, with a high R in about
+/// one of two, where the signer that grinds has the other bytes, the legacy's.
+#[test]
+fn without_grinding_the_signer_signs_with_the_first_nonce() {
+    let wallet = wallet_of(0x42);
+    let secp = Secp256k1::new();
+    let ground = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let plain = ground.clone().without_grinding();
+    let (mut same, mut other) = (0, 0);
+    for (psbt, number) in batch(&wallet) {
+        let ground = ground.sign(&mut psbt.clone(), None).expect("signed");
+        let plain = plain.sign(&mut psbt.clone(), None).expect("signed");
+        assert_eq!((ground.len(), plain.len()), (2, 2), "sighash type {number}");
+        for (signature, first) in ground.iter().zip(&plain) {
+            let (message, secret) = signed_over(&wallet, &psbt, signature.input);
+            assert_eq!(
+                first.signature,
+                on_the_wire(secp.sign_ecdsa(&message, &secret), number),
+                "sighash type {number}, input {}",
+                signature.input
+            );
+            assert_eq!(first.sighash_type, u32::from(number));
+            if signature.signature == first.signature {
+                same += 1;
+            } else {
+                assert!(
+                    first.signature.len() == 72,
+                    "{}",
+                    first.signature.to_lower_hex_string()
+                );
+                other += 1;
+            }
+        }
+    }
+    assert_eq!(same + other, 48, "{same} the same, {other} other");
+    assert!(same >= 8 && other >= 8, "{same} the same, {other} other");
+}
+
+/// The bytes the legacy simulator answered for the fourth transaction of the proof of #181
+/// (`proof.json` of the experiment of 2026-12-10, "sign, twelve transactions"): the signer
+/// gives them, and the signer without grinding gives the bytes the port answered then.
+#[test]
+fn the_bytes_of_the_oracle_are_the_bytes_of_the_signer() {
+    use bitcoin::hex::FromHex;
+
+    // the test mnemonic of the stories: the key of the request is at m/84h/1h/0h/0/0
+    const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    const REQUEST: &str = "cHNidP8BAHECAAAAAeb78sJ6VTWXIiUXnsjQ2q8dItsqtsn8BoI9SvsOmeqlAQAAAAD9////AoCWmAAAAAAAFgAUcJeUrC2PmPlaODrNSu8NpS+pUZZzWWICAAAAABYAFP6o6iTNJiAwBoc8z8MRo27xheXaAAAAAAABAHECAAAAARmIR6N/TGyjb2Lykb3oRUCT/L5eH1+EP5tv5QoTk/mhAQAAAAD9////Ar88HxsBAAAAFgAUTGeqT7NZr5WQ1WlLFxComNFAT9CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=";
+    const ORACLE: &str = "304402205116f3ba803f5a54c7686c4ebb8f99555977cb96b1cbf1b6a9ed3049c17c763b02207e6d19f8f0aae672ddacd791bf46cdd85a740df74ee5087c24e453795973f5e701";
+    const PORT: &str = "30450221009992708fca13a0858aae1ca564f3abcc11884cc3fe832d01db2ed4863ec6bb1d022053059a4f35c8b075263c0de7bec6563f081f74916359520d7f664d5eda90bde701";
+
+    let root = HdKey::from_seed(&mnemonic::to_seed(WORDS, "").expect("the seed of the words"))
+        .expect("root");
+    assert_eq!(
+        root.my_fingerprint().expect("fingerprint"),
+        [0x73, 0xc5, 0xda, 0x0a]
+    );
+    let mut psbt = psbt::decode_base64(REQUEST).expect("the request of the proof");
+    let signer = Signer::new(&root).expect("signer");
+    let signed = signer.sign_input(&mut psbt, 0, None).expect("signed");
+    assert_eq!(signed.len(), 1);
+    assert_eq!(signed[0].signature, Vec::from_hex(ORACLE).expect("hex"));
+    let mut plain = psbt::decode_base64(REQUEST).expect("the request of the proof");
+    let signed = signer
+        .without_grinding()
+        .sign_input(&mut plain, 0, None)
+        .expect("signed");
+    assert_eq!(signed[0].signature, Vec::from_hex(PORT).expect("hex"));
 }

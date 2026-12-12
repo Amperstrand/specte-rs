@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["model", "sim", "wallet", "wallet-vectors", "crypto"]
+members = ["model", "sim", "wallet", "wallet-vectors", "crypto", "qr-encode", "smartcard"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,3 +15,11 @@ lto = true
 codegen-units = 1
 panic = "abort"
 
+# The dev profile optimizes at level 1. With none, the tests of the workspace took 46 to 86 s of a
+# warm run on 2026-12-12, on five trees of main; with this level 10 to 18 s, the same tests. A cold
+# build costs an eighth to a quarter more of CPU, an edit is rebuilt as before, and the debug
+# assertions, the overflow checks and the debug info are those of a debug build still.
+# CARGO_PROFILE_DEV_OPT_LEVEL=0 puts level 0 back for one command
+# (docs/research/experiments/2026-12-12-dev-profile/).
+[profile.dev]
+opt-level = 1

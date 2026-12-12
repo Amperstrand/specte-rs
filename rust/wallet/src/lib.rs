@@ -14,6 +14,7 @@
 
 extern crate alloc;
 
+pub mod bip85;
 pub mod descriptor;
 pub mod error;
 pub mod key;

@@ -11,19 +11,31 @@
 //!   A request of the host, as its USB carrier brings it, is
 //!   `{"cmd":"host","request":"<command and arguments>","confirm":"<label>"}` (see
 //!   `Session::host`, which the line reaches through `command`).
+//!   A frame the scanner read, as the camera host of the legacy brings it, is
+//!   `{"cmd":"qr","frame":"<the text of the code>"}`, or the same line under the name the
+//!   spec gives the step, `{"cmd":"scan",..}` (see [`Session::scan`]): what the device does
+//!   with a code it is shown, with the answer shown as a code again. Its acknowledgement
+//!   says what became of the frame (`"part"`, `"of"`, `"complete"`, `"refused"`).
+//!   `{"cmd":"tick","ms":N}` steps the clock of a board whose clock a line steps and sends
+//!   the screen again (see [`Session::tick`]).
 //! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
-//!   with the acknowledgement alone, and the sequence stays where it was. The answer of a
-//!   request of the host is `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
+//!   with the acknowledgement alone, and the sequence stays where it was; so does a frame that
+//!   changes nothing. The answer of a request of the host is
+//!   `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
 //! - `!fb` is the legacy console's framebuffer dump: what the panel shows, run-length coded
 //!   in base64 parts between a header and an acknowledgement (`crate::frame`), decoded by the
 //!   harness with the same code for both firmwares.
 //! - `!wipe` is the legacy board's factory reset. This device stores nothing, so there is
 //!   nothing to erase: it answers `wiping` as the legacy board does and starts over, which
-//!   leaves it as fresh as a wipe would.
+//!   leaves it as fresh as a wipe would. Before the reset the session is let go of
+//!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
+//!   keeps its bytes over a reset of the chip.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
-//! lines, so a console log reads the same whether the harness or a finger acted.
+//! lines, so a console log reads the same whether the harness or a finger acted. A slide on
+//! the page that is up is made for a tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]):
+//! a finger that is not on the panel, through the same pointer and slide.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -32,7 +44,7 @@ use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 
 use crate::frame::{self, Frame};
-use crate::pointer::{Pointer, PointerEvent, Sample, Slide};
+use crate::pointer::{drag, Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
@@ -66,6 +78,12 @@ pub trait Board {
     /// The time since boot, in milliseconds; 0 on a board without a clock.
     fn now_ms(&mut self) -> u64 {
         0
+    }
+    /// Steps the clock the model asks for ([`Board::now_ms`] is not it: that one runs on)
+    /// by `ms`, for a test that captures an animated code frame by frame. `false` where
+    /// the clock of the board runs on and no line steps it.
+    fn step_clock(&mut self, _ms: u64) -> bool {
+        false
     }
 }
 
@@ -108,6 +126,15 @@ impl Session {
 
     pub fn seq(&self) -> u64 {
         self.seq
+    }
+
+    /// The device starts over, as it does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+    /// [`Flow::Reset`]): the session is let go of before the chip resets. The memory of a
+    /// board keeps its bytes over a reset of the chip, and a session left alive leaves the
+    /// key it had in it, where a dump of the memory reads it. Letting the session go is
+    /// what wipes the key: the wallet drops it where it is (`tests/no_byte_left.rs`).
+    pub fn start_over(self) {
+        drop(self)
     }
 
     /// The screen last shown.
@@ -153,31 +180,58 @@ impl Session {
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
         let event = pointer.sample(reading)?;
-        let per_row = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
-        let rows = slide.event(event, per_row);
-        if rows != 0 {
-            if !self.scroll(rows) {
-                slide.stopped();
-            }
-        } else if self.page_is_at_an_end(slide.way()) {
-            // a push past an end that is less than a row moves nothing: it is forgotten too,
-            // so that the way back starts at once and not a way and a half later
-            slide.stopped();
-        }
+        // read before the model acts: nothing may be borrowed from the screen while it does
+        let page = self.screen.pages.first().map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
+        slide.follow(event, page, |rows| self.scroll(rows));
         if event.tap {
             self.tap(i64::from(event.x), i64::from(event.y), out);
         }
         Some(event)
     }
 
-    /// Whether the page that is up is at the end the finger pushes towards (`way` above
-    /// zero: up, towards its last row; below zero: down, towards its first). A page that
-    /// has no row outside the screen is at both.
-    fn page_is_at_an_end(&self, way: i64) -> bool {
-        let Some(page) = self.screen.pages.first() else { return false };
-        page.rows.len() <= page.shown
-            || (way > 0 && page.first + page.shown >= page.rows.len())
-            || (way < 0 && page.first == 0)
+    /// A slide on the page that is up, as a finger makes it on the panel, for the tools whose
+    /// finger is not on the panel: the finger comes down in the middle of the page, goes
+    /// `rows` rows of it up (`rows` above zero: what stands below the screen comes up) or
+    /// down, and leaves. Every reading goes through [`Session::touch`], the way the loop of
+    /// the firmware takes them, so the page moves as it does for a finger: by whole rows,
+    /// never past its last row. Answered as a command that shows a screen is: the screen
+    /// again, then the acknowledgement, which says how far the window moved (`moved`, in rows
+    /// down the page). A slide that moves nothing is refused, and the sequence stays: the
+    /// screen has no page, no rows were asked, or the page is at that end.
+    pub fn slide(&mut self, rows: i64, out: &mut Vec<String>) {
+        let Some(page) = self.screen.pages.first() else {
+            out.push(ack("slide", self.seq, false, Some("no page on this screen")));
+            return;
+        };
+        if rows == 0 {
+            out.push(ack("slide", self.seq, false, Some("a slide wants rows: above zero, or below")));
+            return;
+        }
+        let (x, y, line_h, first) = (page.x + page.w / 2, page.y + page.h / 2, page.line_h, page.first);
+        // further than the page is long goes as far as its last row
+        let room = page.rows.len() as i64 + 1;
+        let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+        let [down, gone, up] = drag(x as i32, y as i32, rows.clamp(-room, room), line_h);
+        let mut went = false;
+        for reading in [down, gone] {
+            went |= self
+                .touch(&mut pointer, &mut slide, reading, out)
+                .is_some_and(|event| event.phase == Phase::Move);
+        }
+        // the finger leaves only where it moved: a finger that did not is a tap
+        if went {
+            self.touch(&mut pointer, &mut slide, up, out);
+        }
+        let moved = self.screen.pages.first().map_or(0, |page| page.first as i64) - first as i64;
+        if moved == 0 {
+            out.push(ack("slide", self.seq, false, Some("the page is at that end")));
+            return;
+        }
+        self.told(&self.model.snapshot(), out);
+        out.push(
+            json!({ "event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": self.seq, "moved": moved })
+                .to_string(),
+        );
     }
 
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
@@ -226,7 +280,7 @@ impl Session {
                 return Flow::Open;
             }
         };
-        self.run(&cmd, out);
+        self.run(&cmd, out, board);
         Flow::Open
     }
 
@@ -348,7 +402,7 @@ impl Session {
     }
 
     /// One command object, as the simulator's `run_command` takes it.
-    fn run(&mut self, cmd: &J, out: &mut Vec<String>) {
+    fn run(&mut self, cmd: &J, out: &mut Vec<String>, board: &mut dyn Board) {
         let kind = cmd["cmd"].as_str().unwrap_or_default().to_string();
         let text = |key: &str| cmd[key].as_str().unwrap_or_default().to_string();
         let result = match kind.as_str() {
@@ -379,9 +433,95 @@ impl Session {
             "screen" => Ok(self.model.snapshot()),
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
+            "qr" | "scan" => return self.scan_named(&kind, &text("frame"), out),
+            "tick" => return self.tick(cmd["ms"].as_u64().unwrap_or(0), out, board),
+            "slide" => return self.slide(cmd["rows"].as_i64().unwrap_or(0), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
         self.answered(&kind, result, out);
+    }
+
+    /// One frame the scanner read, as the camera host of the legacy brings it
+    /// (`QRHost.update`, src/hosts/qr.py:815-878): the text of a code; the end of line the
+    /// scanner sends with it is let go of. Only the screen of the scan reads one (`qr.scan`);
+    /// the model tells a code in parts from one that is whole, shows how far the parts are,
+    /// and makes a code read whole the request of the host, as over USB and from the card.
+    /// Where the request ends in a signed transaction, the device shows its code on
+    /// `alert.tx_signed`: the answer goes to the camera, not to this console, so no `host`
+    /// event is sent.
+    ///
+    /// The acknowledgement says what became of the frame: a part read leaves the screen of
+    /// the scan and is said with how far the code is (`"part"`, `"of"`); a code read whole
+    /// shows the first screen of the request it is (`"complete": true`); a frame not taken
+    /// is `"ok": false` with why (`"refused"`: `no scan`, `not in this build`, `empty`,
+    /// `too long`, `too many parts`, `spent`, `conflict`, `unreadable`). A frame that
+    /// changes nothing (no scan is open, nothing to read, or no code read where the scan was
+    /// opened from) is the acknowledgement alone, and the sequence stays. A frame the host
+    /// refuses, or one beyond what a scan takes, ends the scan with the alert of the host,
+    /// as the legacy's way ends (`qrhost` in the model): the alert comes first, and the
+    /// acknowledgement carries the line of the alert.
+    pub fn scan(&mut self, frame: &str, out: &mut Vec<String>) {
+        self.scan_named("qr", frame, out);
+    }
+
+    /// [`Session::scan`] under the command name the line used (`qr`, or `scan`, the name the
+    /// spec gives the step).
+    fn scan_named(&mut self, name: &str, frame: &str, out: &mut Vec<String>) {
+        let held = self.model.scan_progress().unwrap_or((0, 0));
+        let result = self.model.scan_frame(frame);
+        self.forget();
+        let mut fields = json!({});
+        let mut taken = (true, None);
+        if let Some(kind) = self.model.scan_refused() {
+            fields["refused"] = json!(kind);
+            fields["part"] = json!(held.0);
+            fields["of"] = json!(held.1);
+            taken = (false, result.as_ref().ok().map(|snap| snap.message.clone()));
+        } else {
+            match self.model.scan_progress() {
+                Some((done, total)) => {
+                    fields["part"] = json!(done);
+                    fields["of"] = json!(total);
+                }
+                None => fields["complete"] = json!(true),
+            }
+        }
+        match result {
+            Ok(snap) => {
+                self.came_to(&snap, out);
+                out.push(said(name, self.seq, taken.0, taken.1.as_deref(), fields));
+            }
+            Err(e) => out.push(said(name, self.seq, false, Some(&e), fields)),
+        }
+    }
+
+    /// The clock of the board steps by `ms`, and the screen is sent again: the frame of an
+    /// animated code is a function of the clock (`Model::signed_psbt_frame`), so a test
+    /// reads frame *n* on demand, `tick` then `!fb`, as many times as it asks. The
+    /// acknowledgement says which part of the code the screen shows (`"part"`, `"of"`).
+    /// Refused, with the sequence unchanged, without a number of milliseconds above zero,
+    /// and on a board whose clock runs on.
+    pub fn tick(&mut self, ms: u64, out: &mut Vec<String>, board: &mut dyn Board) {
+        let refused = if ms == 0 {
+            Some("a tick wants ms: above zero")
+        } else if !board.step_clock(ms) {
+            Some("the clock of this board is not one a line steps")
+        } else {
+            None
+        };
+        match refused {
+            Some(why) => out.push(ack("tick", self.seq, false, Some(why))),
+            None => {
+                let snap = self.model.snapshot();
+                self.shown(&snap, out);
+                let mut fields = json!({ "ms": ms });
+                if let Some(frame) = self.model.signed_psbt_frame() {
+                    fields["part"] = json!(frame.part);
+                    fields["of"] = json!(frame.total);
+                }
+                out.push(said("tick", self.seq, true, None, fields));
+            }
+        }
     }
 
     /// A request of the host, as its USB carrier brings it: the command and its arguments.
@@ -483,18 +623,24 @@ impl Session {
     fn answered(&mut self, kind: &str, result: Result<Snapshot, String>, out: &mut Vec<String>) {
         match result {
             Ok(snap) => {
-                let under = if self.signing_alert_open() {
-                    Some(self.model.close_host_popup())
-                } else {
-                    None
-                };
-                self.forget();
-                self.shown(under.as_ref().unwrap_or(&snap), out);
-                self.finish_host(out);
+                self.came_to(&snap, out);
                 out.push(ack(kind, self.seq, true, None));
             }
             Err(e) => out.push(ack(kind, self.seq, false, Some(&e))),
         }
+    }
+
+    /// The model came to a screen: the screen is shown, and the answer of the request of
+    /// the host is sent if this finished it. The acknowledgement is the caller's to say.
+    fn came_to(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        let under = if self.signing_alert_open() {
+            Some(self.model.close_host_popup())
+        } else {
+            None
+        };
+        self.forget();
+        self.shown(under.as_ref().unwrap_or(snap), out);
+        self.finish_host(out);
     }
 
     /// A screen was shown: the console hears of it, and it is drawn from now on.
@@ -531,6 +677,17 @@ impl Session {
     }
 }
 
+/// The device starts over, as the firmware does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+/// [`Flow::Reset`]): the session is let go of ([`Session::start_over`]), and then `reset` is
+/// called. The order is the property: the memory of a board keeps its bytes over a reset of
+/// the chip, and a session alive when the chip resets leaves the key it had in it, where a
+/// dump of the memory reads it. The firmware resets through this, so that the order is one
+/// the tests of the host read (`tests/no_byte_left.rs`).
+pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
+    session.start_over();
+    reset()
+}
+
 fn is_digit(key: &str) -> bool {
     key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
 }
@@ -547,7 +704,14 @@ fn trim(line: &[u8]) -> &[u8] {
 }
 
 fn ack(cmd: &str, seq: u64, ok: bool, error: Option<&str>) -> String {
-    json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq}).to_string()
+    said(cmd, seq, ok, error, J::Null)
+}
+
+/// The acknowledgement of a command, with the fields that are the command's own.
+fn said(cmd: &str, seq: u64, ok: bool, error: Option<&str>, fields: J) -> String {
+    let mut event = json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq});
+    merge(&mut event, fields);
+    event.to_string()
 }
 
 /// The board's fields join the event; anything the board does not say is left out.
@@ -1363,5 +1527,322 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[1]["ok"], true);
         assert_eq!(s.model().state, "pin.setup.confirm");
+    }
+
+    /// A session on the confirmation of a transaction whose review is longer than the
+    /// screen holds, as the test of the simulator's window makes one.
+    fn review(lines: usize) -> Session {
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+        vars.insert("page lines".to_string(), Var::List((0..lines).map(|at| format!("{at}: 0.10000000 tBTC to")).collect()));
+        vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+        let mut s = Session::new(Model::with_clock(Spec::load(), "tx.confirm", vars, Box::new(Ticking(0))));
+        s.opening();
+        assert!(s.take_screen().is_some(), "the first screen");
+        s
+    }
+
+    /// The window of the page that is up: its first row, and the last one it can be at.
+    fn window(s: &Session) -> (usize, usize) {
+        let page = s.screen().pages.first().expect("a page on the screen");
+        (page.first, page.last())
+    }
+
+    /// How many rows of the page the screen holds.
+    fn shown(s: &Session) -> usize {
+        s.screen().pages[0].shown
+    }
+
+    #[test]
+    fn a_slide_command_scrolls_the_page_by_the_rows_it_asks() {
+        let mut s = review(60);
+        assert_eq!(window(&s), (0, 60 - shown(&s)));
+        let (flow, out) = ask(&mut s, r#"{"cmd":"slide","rows":3}"#);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(out[0]["event"], "screen", "the screen again");
+        assert_eq!(out[0]["seq"], 2);
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": 2, "moved": 3})
+        );
+        assert_eq!(window(&s).0, 3);
+        assert!(s.take_screen().is_some(), "the panel is given the screen again");
+        assert!(s.take_screen().is_none(), "once");
+        // a slide back goes up the page
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1}"#);
+        assert_eq!((out[1]["ok"].clone(), out[1]["moved"].clone()), (json!(true), json!(-1)));
+        assert_eq!(window(&s).0, 2);
+    }
+
+    #[test]
+    fn a_slide_stops_at_the_end_of_the_page_and_one_more_is_refused() {
+        let mut s = review(60);
+        let last = window(&s).1;
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":1000}"#);
+        assert_eq!(out[1]["moved"], last as i64, "as far as the last row, and said so");
+        assert_eq!(window(&s).0, last);
+        assert!(s.take_screen().is_some(), "the panel draws the end of the page");
+        let seq = s.seq();
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":1}"#);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!((out[0]["ok"].clone(), out[0]["error"].clone()), (json!(false), json!("the page is at that end")));
+        assert_eq!(s.seq(), seq, "the sequence stayed");
+        assert!(s.take_screen().is_none(), "nothing new to draw");
+        assert_eq!(window(&s).0, last, "the window stayed");
+        // and the same at the top
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1000}"#);
+        assert_eq!(out[1]["moved"], -(last as i64));
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":-1}"#);
+        assert_eq!(out[0]["ok"], false);
+        assert_eq!(window(&s).0, 0);
+    }
+
+    #[test]
+    fn nothing_scrolls_on_a_screen_without_a_page_and_nothing_is_clicked() {
+        let mut s = session("menu.main");
+        s.opening();
+        let (_, out) = ask(&mut s, r#"{"cmd":"slide","rows":3}"#);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(
+            out[0],
+            json!({"event": "ack", "cmd": "slide", "ok": false, "error": "no page on this screen", "seq": 1})
+        );
+        assert_eq!(s.model().state, "menu.main", "the slide pressed nothing");
+        assert_eq!(s.seq(), 1);
+    }
+
+    #[test]
+    fn a_slide_without_rows_is_refused_and_leaves_the_page_where_it_is() {
+        let mut s = review(60);
+        for line in [r#"{"cmd":"slide","rows":0}"#, r#"{"cmd":"slide"}"#] {
+            let (_, out) = ask(&mut s, line);
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0]["ok"], false);
+            assert_eq!(out[0]["error"], "a slide wants rows: above zero, or below");
+        }
+        assert_eq!(window(&s).0, 0, "a finger that goes nowhere taps, and this one did not");
+        assert_eq!(s.model().state, "tx.confirm");
+    }
+
+    #[test]
+    fn a_slide_asks_the_host_for_nothing_and_confirms_nothing() {
+        let mut s = review(60);
+        let last = window(&s).1;
+        for rows in [22, 22, -5] {
+            let (_, out) = ask(&mut s, &format!(r#"{{"cmd":"slide","rows":{rows}}}"#));
+            assert!(out.iter().all(|line| line["event"] != "host"), "{out:?}");
+        }
+        assert!(!s.model().in_host_request());
+        assert!(s.model().host_result.is_none());
+        assert_eq!(s.model().state, "tx.confirm", "still on the review");
+        assert_eq!(window(&s).0, 44usize.min(last) - 5);
+    }
+
+    /// A board whose clock a line steps (`true`), and one whose clock runs on.
+    struct SteppedClock(bool);
+
+    impl Board for SteppedClock {
+        fn status(&mut self) -> J {
+            J::Null
+        }
+
+        fn identity(&mut self) -> J {
+            J::Null
+        }
+
+        fn step_clock(&mut self, _ms: u64) -> bool {
+            self.0
+        }
+    }
+
+    /// Send one line to a session on a board; the lines that come back, parsed.
+    fn ask_on(s: &mut Session, board: &mut dyn Board, line: &str) -> Vec<J> {
+        let mut out = Vec::new();
+        let _ = s.command(line.as_bytes(), &mut out, board);
+        parsed(out)
+    }
+
+    /// The example sign request of the spec as a code of Text in parts of `len`
+    /// characters, and the answer recorded for it.
+    fn parts_of(len: usize) -> (Vec<String>, String) {
+        let (request, signed) = example_sign();
+        let text = request.strip_prefix("sign ").expect("the request of sign");
+        let chunks: Vec<&str> = text
+            .as_bytes()
+            .chunks(len)
+            .map(|chunk| std::str::from_utf8(chunk).expect("base64 is ASCII"))
+            .collect();
+        let parts = chunks
+            .iter()
+            .enumerate()
+            .map(|(at, chunk)| format!("p{}of{} {chunk}", at + 1, chunks.len()))
+            .collect();
+        (parts, signed)
+    }
+
+    /// A frame is taken on the scan screen alone, under either of its two names. There, a
+    /// part read leaves the screen and is said on the acknowledgement; a code read whole
+    /// shows the review of the request it is; its confirmation shows the alert with the code
+    /// of what was signed, which stays up until the user closes it. No `host` event is
+    /// sent: the answer goes to the camera.
+    #[test]
+    fn a_frame_is_taken_on_the_scan_screen_alone_under_either_name() {
+        let mut s = session("menu.main");
+        s.opening();
+        let (parts, signed) = parts_of(24);
+        let line = |name: &str, frame: &str| json!({"cmd": name, "frame": frame}).to_string();
+        // no scan is open: the acknowledgement alone, under either name
+        for name in ["qr", "scan"] {
+            let (_, out) = ask(&mut s, &line(name, &parts[0]));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0], json!({"event": "ack", "cmd": name, "ok": false, "error": "no scan is open: the scanner reads nothing here", "refused": "no scan", "part": 0, "of": 0, "seq": 1}), "{name}");
+        }
+        assert_eq!(s.seq(), 1, "nothing was shown");
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        assert_eq!(
+            (out[0]["template"].clone(), out[0]["title"].clone(), out[0]["popup"].clone()),
+            (json!("progress"), json!("Scanning..."), json!(true))
+        );
+        let n = parts.len();
+        assert!(n > 2, "the example in parts: {n}");
+        for (at, part) in parts.iter().enumerate().take(n - 1) {
+            let name = if at % 2 == 0 { "scan" } else { "qr" };
+            let (_, out) = ask(&mut s, &line(name, part));
+            assert_eq!(out.len(), 2, "{out:?}");
+            assert_eq!((out[0]["event"].clone(), out[0]["template"].clone()), (json!("screen"), json!("progress")));
+            assert_eq!(
+                out[1],
+                json!({"event": "ack", "cmd": name, "ok": true, "error": null, "seq": out[0]["seq"], "part": at + 1, "of": n}),
+                "part {}",
+                at + 1
+            );
+        }
+        let (_, out) = ask(&mut s, &line("scan", &parts[n - 1]));
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(out[0]["template"], "transaction", "the code is whole: the review");
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "scan", "ok": true, "error": null, "seq": out[0]["seq"], "complete": true})
+        );
+        assert!(s.model().in_host_request());
+
+        // the scan is over with the code: nothing is read any more
+        let (_, out) = ask(&mut s, &line("qr", &parts[0]));
+        assert_eq!((out.len(), out[0]["refused"].clone()), (1, json!("no scan")));
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Confirm"}"#);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(
+            (out[0]["template"].clone(), out[0]["title"].clone()),
+            (json!("qr_alert"), json!("Transaction is signed!"))
+        );
+        assert_eq!(out.iter().filter(|l| l["event"] == "host").count(), 0, "the answer goes to the camera");
+        assert_eq!(s.model().host_result.as_deref(), Some(signed.as_str()));
+        assert!(s.model().has_signed_psbt(), "the alert shows the code of what was signed");
+        assert_eq!(s.screen().qrs.len(), 1, "the code is on the screen");
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Close"}"#);
+        assert_eq!(out[0]["template"], "menu");
+        assert!(!s.model().has_signed_psbt(), "left, the code is nobody's");
+        assert_eq!(s.model().host_result.as_deref(), Some(signed.as_str()), "the answer stays what it was");
+    }
+
+    /// A frame not taken says why on its acknowledgement, with how far the code was. A
+    /// frame that changes nothing (no scan, nothing to read) is the acknowledgement alone,
+    /// and the sequence stays. A frame of another code (`conflict`) or read wrong
+    /// (`unreadable`), and a frame beyond what a scan takes, end the scan with the alert of
+    /// the host, as the legacy's way ends: the alert comes first, the acknowledgement
+    /// carries its line, and its OK is the menu.
+    #[test]
+    fn a_frame_not_taken_says_why_and_ends_the_scan_as_the_host_does() {
+        let (parts, _) = parts_of(24);
+        let (other, _) = parts_of(40);
+        let n = parts.len();
+        let line = |frame: &str| json!({"cmd": "scan", "frame": frame}).to_string();
+
+        // nothing changes: the acknowledgement alone, and the sequence stays
+        let mut s = session("menu.main");
+        s.opening();
+        ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        let out = ask(&mut s, &line(" \r\n")).1;
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(
+            out[0],
+            json!({"event": "ack", "cmd": "scan", "ok": false, "error": "the scanner read nothing", "refused": "empty", "part": 0, "of": 0, "seq": s.seq()})
+        );
+        assert_eq!(s.model().state, "qr.scan");
+
+        // the scan ends with the alert of the host
+        let not_taken = [
+            (other[0].clone(), "conflict"),
+            (format!("p1of{n} !!!! not a code"), "unreadable"),
+            (String::from("UR:CRYPTO-HDKEY/LPADAOCF"), "unreadable"),
+            (String::from("hello world"), "conflict"),
+            ("x".repeat(specte_model::MAX_FRAME_BYTES + 1), "too long"),
+        ];
+        for (frame, why) in not_taken {
+            let mut s = session("menu.main");
+            s.opening();
+            ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+            ask(&mut s, &line(&parts[0]));
+            let seq = s.seq();
+            let (_, out) = ask(&mut s, &line(&frame));
+            assert_eq!(out.len(), 2, "{why}: {out:?}");
+            assert_eq!((out[0]["event"].clone(), out[0]["seq"].clone()), (json!("screen"), json!(seq + 1)));
+            let said = &out[1];
+            assert_eq!(
+                (
+                    said["event"].clone(),
+                    said["cmd"].clone(),
+                    said["ok"].clone(),
+                    said["refused"].clone(),
+                    said["part"].clone(),
+                    said["of"].clone(),
+                    said["seq"].clone(),
+                ),
+                (json!("ack"), json!("scan"), json!(false), json!(why), json!(1), json!(n), json!(seq + 1)),
+                "{why}"
+            );
+            // the acknowledgement carries the line of the alert
+            let error = said["error"].as_str().expect("why");
+            assert_eq!(out[0]["message"].as_str(), Some(error), "the line of the alert: {why}");
+            if why == "too long" {
+                assert!(error.starts_with("too long: "), "{error}");
+                assert_eq!(out[0]["title"], json!("Unknown error"));
+            }
+            assert_eq!(s.model().state, "error", "{why}");
+            assert_eq!(s.model().scan_progress(), None, "the scan is over, and its parts with it");
+            let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"OK"}"#);
+            assert_eq!((out[0]["template"].clone(), out[1]["ok"].clone()), (json!("menu"), json!(true)), "{why}");
+        }
+    }
+
+    /// A tick steps the clock of a board whose clock a line steps, and sends the screen
+    /// again; on any other board it is refused, as it is without a number of milliseconds.
+    #[test]
+    fn a_tick_steps_the_clock_of_a_board_whose_clock_a_line_steps() {
+        let mut s = session("menu.main");
+        s.opening();
+        let mut board = SteppedClock(true);
+        let out = ask_on(&mut s, &mut board, r#"{"cmd":"tick","ms":500}"#);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!((out[0]["event"].clone(), out[0]["seq"].clone()), (json!("screen"), json!(2)));
+        assert_eq!(out[1], json!({"event": "ack", "cmd": "tick", "ok": true, "error": null, "seq": 2, "ms": 500}));
+        assert!(s.take_screen().is_some(), "the panel draws the screen again");
+        for line in [r#"{"cmd":"tick","ms":0}"#, r#"{"cmd":"tick"}"#] {
+            let out = ask_on(&mut s, &mut board, line);
+            assert_eq!((out.len(), out[0]["ok"].clone()), (1, json!(false)), "{line}");
+            assert!(out[0]["error"].as_str().unwrap().contains("above zero"));
+        }
+        assert_eq!(s.seq(), 2);
+        let mut s = session("menu.main");
+        let out = ask_on(&mut s, &mut SteppedClock(false), r#"{"cmd":"tick","ms":500}"#);
+        assert_eq!((out.len(), out[0]["ok"].clone()), (1, json!(false)));
+        assert!(out[0]["error"].as_str().unwrap().contains("not one a line steps"));
+        let out = ask(&mut s, r#"{"cmd":"tick","ms":500}"#).1;
+        assert_eq!(out[0]["ok"], false, "the board of nothing has no clock to step");
     }
 }

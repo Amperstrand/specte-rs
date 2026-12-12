@@ -114,6 +114,17 @@ impl Crypto for Fake {
             message: "hello".into(),
         })
     }
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        // asked as the real wallet is: the key of the derivation and the fingerprint of the
+        // device, each through `answer`, so that a refusal there refuses here
+        let canonical = self.answer("xpub", derivation, network)?;
+        let fingerprint = self.answer("fingerprint", "", network)?;
+        Ok(Some(ShownXpub {
+            canonical,
+            slip132: String::new(),
+            origin: format!("[{fingerprint}{}]", derivation.trim_start_matches('m')),
+        }))
+    }
     fn slip77(&self) -> Result<String, String> {
         self.ready()?;
         self.log.push("slip77".to_string());
@@ -1664,7 +1675,7 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     let (mut model, log) = model_at("wallet.confirm", wallet(&log, Ok(true), one_input(), true));
     model
         .vars
-        .insert("new wallet name".into(), Var::Str("Mine".into()));
+        .insert("new_wallet_name".into(), Var::Str("Mine".into()));
     model.act(&Action::Click("Confirm".into())).expect("added");
     // not a request of the host: there is no request to close
     assert_eq!(
@@ -1679,7 +1690,7 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     assert!(model.host_begin("xpub m/44h/1h/0h").is_none());
     model
         .vars
-        .insert("new wallet name".into(), Var::Str("Mine".into()));
+        .insert("new_wallet_name".into(), Var::Str("Mine".into()));
     model.act(&Action::Click("Confirm".into())).expect("added");
     let calls = log.so_far();
     assert_eq!(
@@ -1876,6 +1887,60 @@ fn default_address(index: u32, branch: u32, address: &str) -> ShownAddress {
         address: address.into(),
         policy: "Native Segwit, single key".into(),
     }
+}
+
+/// The screen of an address lists the line of the policy among the labels of its screen
+/// event, as the legacy's does (`add_label(wallet.policy)`, src/apps/wallets/screens.py:
+/// 27): the line is what the wallet said of the wallet, so a story can expect it where
+/// the wallet computes it. Where the wallet says the policy and no address (the recorded
+/// answers), the line is said and the address shown before stays. Where it says nothing
+/// of the place, the screen has no line of its own.
+#[test]
+fn the_address_screen_lists_the_line_of_the_policy() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), a0);
+    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+
+    // the policy and no address: the line is said, the address shown before stays
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(ShownAddress {
+        address: String::new(),
+        ..default_address(1, 0, a0)
+    });
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .vars
+        .insert("address".into(), Var::Str("of the tables".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), "of the tables");
+    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+
+    // nothing known of the place: no line
+    let (mut model, _) = model_at(
+        "wallet.address",
+        wallet(&Log::default(), Ok(true), one_input(), true),
+    );
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert!(model.trace.last().unwrap().labels.is_empty());
 }
 
 /// The address screen of the device shows what the wallet derives for the index it is
@@ -2470,8 +2535,8 @@ fn a_locked_device_shows_nothing_of_the_host_until_the_pin() {
 }
 
 /// The screen of a master public key asks the wallet for the key of the device at the
-/// derivation the user chose, as the host asks with `xpub`, and for the fingerprint: the
-/// code and its caption are read from what it answered.
+/// derivation the user chose, as the host asks with `xpub`, and for the fingerprint of the
+/// device: the code and its caption are read from what it answered.
 #[test]
 fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
     let log = Log::default();
@@ -2487,8 +2552,9 @@ fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
             "answer fingerprint  regtest"
         ]
     );
-    assert_eq!(model.str_var("xpub_m44h1h0h"), "answered xpub");
-    assert_eq!(model.str_var("fingerprint"), "answered fingerprint");
+    assert_eq!(model.str_var("xpub.canonical"), "answered xpub");
+    assert_eq!(model.str_var("xpub.origin"), "[answered fingerprint/84h/1h/0h]");
+    assert_eq!(model.snapshot().message, "[answered fingerprint/84h/1h/0h]answered xpub");
     model.act(&Action::Click("Close".into())).expect("closed");
     model
         .act(&Action::Click("Show more keys".into()))
@@ -2506,26 +2572,29 @@ fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
     );
 }
 
-/// A wallet that refuses the derivation leaves the screen no code: the key it showed for
-/// another path is not shown for this one. The fingerprint stays what it was.
+/// A wallet that refuses the derivation leaves the screen no key and no code: what the
+/// screen showed for another path is not shown for this one, and the origin is gone with it.
 #[test]
 fn a_refused_derivation_leaves_no_code_on_the_screen() {
     let log = Log::default();
     let mut fake = wallet(&log, Ok(true), one_input(), true);
     fake.refuses_answer = true;
     let (mut model, _) = model_at("xpubs.menu", fake);
-    model.vars.insert(
-        "xpub_m44h1h0h".to_string(),
-        Var::Str("tpubOfAnotherKey".into()),
-    );
     model
         .vars
-        .insert("fingerprint".to_string(), Var::Str("73c5da0a".into()));
+        .insert("xpub.canonical".to_string(), Var::Str("tpubOfAnotherKey".into()));
     model
+        .vars
+        .insert("xpub.origin".to_string(), Var::Str("[73c5da0a/84h/1h/0h]".into()));
+    model.vars.insert("xpub.path_on".to_string(), Var::Bool(true));
+    let shown = model
         .act(&Action::Click("Single key".into()))
         .expect("the key");
-    assert_eq!(model.str_var("xpub_m44h1h0h"), "");
-    assert_eq!(model.str_var("fingerprint"), "73c5da0a");
+    assert_eq!(shown.state, "xpub.show");
+    assert_eq!(shown.message, "");
+    assert_eq!(model.str_var("xpub.canonical"), "");
+    assert_eq!(model.str_var("xpub.origin"), "");
+    assert!(snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs.is_empty());
 }
 
 /// The backup request of the legacy, `bip39:` and a phrase: the panel lists the words of
@@ -2618,8 +2687,10 @@ fn words_that_make_no_key_get_no_prompt() {
     assert_eq!(model.state, "menu.main");
 }
 
-/// Where the wallet holds the words of the device's key, a table that nothing fills shows
-/// no words: the test vector stands in for the device of the recorded answers only.
+/// The table of BIP-85 lists what the app derives from the key, and never the words of
+/// another key: a wallet that holds words and derives nothing shows none (the test vector
+/// stands in for no derivation), and where nothing is known of a key the flow holds what
+/// the legacy derives from the test mnemonic at the index the stories take.
 #[test]
 fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
     let log = Log::default();
@@ -2631,5 +2702,21 @@ fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
         "bip85.mnemonic",
         wallet(&Log::default(), Ok(true), one_input(), true),
     );
-    assert_eq!(model.phrase_for("bip85.mnemonic"), RECORDED);
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
+    // the way of the stories, with the recorded answers: 12 words at index 0 are what the
+    // legacy derives from the test mnemonic; at another index nothing is known, and the
+    // words of the test mnemonic itself are not shown in their place
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the default index");
+    assert_eq!(model.state, "bip85.mnemonic");
+    assert_eq!(
+        model.phrase_for("bip85.mnemonic"),
+        "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    );
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Digits("1".into())).expect("an index");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the index");
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
 }

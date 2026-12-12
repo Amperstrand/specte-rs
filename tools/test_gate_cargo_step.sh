@@ -16,7 +16,7 @@ step_src=$(awk '/^  step "Rust model replays the stories"/{p=1} p && /^  step "/
 funcs=$(grep -E '^(step|fail)\(\)' "$gate")
 [[ -n $step_src && -n $funcs ]] || { echo "test_gate_cargo_step: the step or its functions are not in $gate"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin"
 cat > "$tmp/bin/cargo" <<'EOF'

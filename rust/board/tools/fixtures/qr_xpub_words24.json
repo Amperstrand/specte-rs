@@ -1,0 +1,152 @@
+{
+  "$comment": "A walk for rust/board/tools/qr_payloads.py, not a story of the suites: the same key of 24 words as the journey `words24` of rust/board/tools/journey.py (BIP-39's vector with 32 bytes of zero entropy), recovered on the legacy simulator and on the port, and the screen of its master public key of Single key at the four positions of the two switches (#199). The spec model has the one key of its test mnemonic, so this is not run against it; rust/crypto/tests/qr_payloads.rs holds what the legacy showed.",
+  "stories": [
+    {
+      "id": "qr.xpub_words24",
+      "title": "The code of the master public key of Single key for a phrase of 24 words",
+      "tags": [
+        "qr",
+        "recorded",
+        "fixture"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase",
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              " Back",
+              "Next word",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single key",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              " Save to SD",
+              " Create wallet",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ],
+      "code": [
+        {
+          "at": 6,
+          "name": "xpub.single24"
+        },
+        {
+          "name": "xpub.single24.noslip",
+          "taps": [
+            "Use SLIP-132"
+          ]
+        },
+        {
+          "name": "xpub.single24.plain",
+          "taps": [
+            "Show derivation path"
+          ]
+        },
+        {
+          "name": "xpub.single24.nopath",
+          "taps": [
+            "Use SLIP-132"
+          ]
+        }
+      ]
+    }
+  ]
+}

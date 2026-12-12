@@ -160,7 +160,7 @@
   "mnemonic_loaded": false,
   "n": 12,
   "network": "main",
-  "new wallet name": "",
+  "new_wallet_name": "",
   "passphrase": "",
   "pin": null,
   "pin_flow": "setup",
@@ -176,7 +176,7 @@
   "wallets": [],
   "words": 12
  },
- "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+ "legacy_commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
  "menus": {
   "bip85.menu": {
    "back": {
@@ -572,7 +572,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -583,7 +584,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -594,7 +596,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     }
    ],
    "note": null,
@@ -1015,7 +1018,9 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "empty_section": "No files found",
+     "repeat": "key files",
+     "when": true
     },
     {
      "color": null,
@@ -1029,7 +1034,18 @@
      ]
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": [
+      "and",
+      [
+       "var",
+       "SDKeyStore"
+      ],
+      [
+       "var",
+       "sd_present"
+      ]
+     ]
     },
     {
      "color": null,
@@ -1237,7 +1253,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -1251,7 +1268,8 @@
      ]
     },
     {
-     "repeat": "watchonly"
+     "repeat": "watchonly",
+     "when": true
     }
    ],
    "note": null,
@@ -1679,6 +1697,19 @@
    "title": "About this device",
    "with_cancel": false
   },
+  "alert.account_too_large": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Account number too large",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: raise AppError before self.account takes the number typed), :170-173 (menuitem 4: the range is put in order, then raise AppError after the format was chosen and before the card is opened), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-144 (gui.alert(e.NAME, str(e)), then next_fn: the main menu); recorded 2026-12-12 on the legacy simulator for the account number, for the END account with a format chosen and with Back",
+   "title": "Application error",
+   "with_cancel": false
+  },
   "alert.bip85_bytes": {
    "buttons": [
     "OK"
@@ -1692,12 +1723,25 @@
    "title": "Application error",
    "with_cancel": false
   },
+  "alert.bip85_index": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108, :146, :150, :166-167 (the derivations, each through derive_entropy); f469-disco/libs/common/embit/src/embit/bip85.py:21-22 (derive_entropy: max(path) >= HARDENED_INDEX raises ValueError); src/specter.py:146-154 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error)",
+   "title": "Error!",
+   "with_cancel": false
+  },
   "alert.bip85_saved": {
    "buttons": [
     "Close"
    ],
    "menu": null,
-   "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+   "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -2023,7 +2067,7 @@
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{bip85 value}}",
    "modal": false,
    "note": "index: {{index}}",
    "screen": "qr_with_sd",
@@ -2063,7 +2107,7 @@
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{bip85 value}}",
    "modal": false,
    "note": "index: {{index}}",
    "screen": "qr_alert",
@@ -2077,7 +2121,7 @@
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{bip85 value}}",
    "modal": false,
    "note": "index: {{index}}",
    "screen": "qr_with_sd",
@@ -2091,7 +2135,7 @@
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{bip85 value}}",
    "modal": false,
    "note": "index: {{index}}",
    "screen": "qr_with_sd",
@@ -2132,6 +2176,19 @@
    "screen": "derivation_input",
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
    "title": "Enter derivation path",
+   "with_cancel": false
+  },
+  "error": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "{{error_message}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/specter.py:125-154 (Specter.handle_exception): an error the legacy expects (BaseError) shows gui.alert(e.NAME, \"%s\" % e) and any other one gui.error(msg), which is Alert(\"Error!\", msg, button_text=\"OK\") (src/gui/async_gui.py:143-147, :159-161). A row enters it with its `error`: the name of the error, \": \", its text, and the model sets `error_title` and `error_message` from them. Recorded 2026-12-11 on the simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert): 'Keystore error' / 'SD card is not present', 'Application error' / 'Please insert SD card', 'Host error' / 'SD card is not inserted', 'Error!' / the traceback",
+   "title": "{{error_title}}",
    "with_cancel": false
   },
   "host.settings.qr": {
@@ -2465,6 +2522,20 @@
    "title": "Load this mnemonic to memory?",
    "with_cancel": false
   },
+  "prompt.bip85_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
+   "with_cancel": false
+  },
   "prompt.card_delete": {
    "buttons": [
     "Cancel",
@@ -2533,6 +2604,20 @@
    "screen": "prompt",
    "source": "src/keystore/flash.py:230",
    "title": "\n\nFile already exists: {{name}}\n",
+   "with_cancel": false
+  },
+  "prompt.mnemonic_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
    "with_cancel": false
   },
   "prompt.mnemonic_sd_warning": {
@@ -2731,13 +2816,27 @@
    "title": "Wiping the device will erase everything in the internal storage!",
    "with_cancel": false
   },
+  "prompt.xpubs_overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "title": "Overwrite?",
+   "with_cancel": false
+  },
   "qr.mnemonic": {
    "buttons": [
     "Toggle transcribe",
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{mnemonic qr message}}",
    "modal": false,
    "note": null,
    "screen": "qr_alert",
@@ -2912,7 +3011,7 @@
    "note": null,
    "screen": "wallet_confirm",
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
-   "title": "Add wallet \"{{new wallet name}}\"?",
+   "title": "Add wallet \"{{new_wallet_name}}\"?",
    "with_cancel": false
   },
   "wallet.export": {
@@ -3009,7 +3108,7 @@
     "Close"
    ],
    "menu": null,
-   "message": null,
+   "message": "{{xpub.path_part}}{{xpub.key_part}}",
    "modal": false,
    "note": null,
    "screen": "xpub",
@@ -3913,6 +4012,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -3928,6 +4028,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #1",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -3970,6 +4071,7 @@
        "",
        " Settings"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_prefix": "Default  #"
@@ -4649,6 +4751,7 @@
        "<SETTINGS>",
        "Close"
       ],
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address",
       "title_contains": "Default"
@@ -4660,6 +4763,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "note": "Receiving address #1",
       "screen": "wallet_address"
      },
@@ -4671,6 +4775,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "note": "Receiving address #0",
       "screen": "wallet_address"
      },
@@ -4710,6 +4815,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address"
      }
     },
@@ -4738,6 +4844,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address"
      }
     },
@@ -4810,6 +4917,13 @@
      "label": "Default"
     },
     {
+     "expect": {
+      "message": "Native Segwit, single key",
+      "screen": "wallet_address",
+      "title_contains": "Default"
+     }
+    },
+    {
      "action": "click",
      "label": "<SETTINGS>"
     },
@@ -4846,6 +4960,7 @@
     },
     {
      "expect": {
+      "message": "Native Segwit, single key",
       "screen": "wallet_address",
       "title_contains": "Savings"
      }
@@ -4989,6 +5104,167 @@
     "smoke"
    ],
    "title": "Master public keys: recommended single-key xpub screen, Close returns to the key menu"
+  },
+  {
+   "id": "xpubs.wallet_confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       "<BACK>"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Single key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<SAVE>",
+       "<PLUS>",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<PLUS>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Legacy"
+    },
+    {
+     "expect": {
+      "screen": "input",
+      "title": "Name your wallet"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My wallet"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "wallet_confirm",
+      "title": "Add wallet \"My wallet\"?"
+     },
+     "note": "the recorded way goes on: Confirm makes the wallet and is back on the menu of the keys. The story stops on the confirmation, the wallet of the port making no wallet on the device yet (rust/crypto/README.md:178, work unit 114)"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "smoke"
+   ],
+   "title": "Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet"
   },
   {
    "id": "bip85.derive_mnemonic",
@@ -5274,6 +5550,20 @@
     },
     {
      "action": "host",
+     "expect": {
+      "response": "error: Not my fingerprint"
+     },
+     "request": "signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "error: Invalid message encoding!"
+     },
+     "request": "signmessage m/84h/1h/0h/0/0 hello specter"
+    },
+    {
+     "action": "host",
      "confirm": "Confirm",
      "expect": {
       "response_regex": "^[A-Za-z0-9+/=]{88}$",
@@ -5295,7 +5585,7 @@
     "host",
     "usb"
    ],
-   "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
+   "title": "signmessage with another fingerprint or an unknown message encoding is refused before any screen; signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
   },
   {
    "id": "host.getrandom",
@@ -6385,6 +6675,3616 @@
     "test-quality"
    ],
    "title": "Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup"
+  },
+  {
+   "id": "storage.flash_key_deleted",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Internal flash",
+       "SD card",
+       "<BACK>"
+      ],
+      "note": "Select media",
+      "screen": "menu",
+      "title": "Where to save?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Internal flash"
+    },
+    {
+     "expect": {
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+      "screen": "input",
+      "title": "Enter a name for this seed"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Delete key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "My key",
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     }
+    },
+    {
+     "action": "click",
+     "label": "My key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "storage"
+   ],
+   "title": "Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once"
+  },
+  {
+   "id": "xpubs.account_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Change account number",
+       "Export multiple accounts"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Change account number"
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Change account number",
+       "Export multiple accounts"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "xpubs"
+   ],
+   "title": "Master public keys: an account from 2^31 on is refused with the alert 'Application error' right after Done; OK returns to the main menu and the account is the one it was"
+  },
+  {
+   "id": "xpubs.range_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Specter-DIY (plaintext)",
+       "Cold Card (json)",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cold Card (json)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export multiple accounts"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select a format"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Specter-DIY (plaintext)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Account number too large",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "xpubs"
+   ],
+   "title": "Master public keys: a range whose last account is from 2^31 on is refused on 'Select a format' by either format and by Back, with the alert 'Application error', and nothing is written"
+  },
+  {
+   "id": "bip85.index_too_large",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Deterministic derivation (BIP-85)",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "12-word mnemonic",
+       "18-word mnemonic",
+       "24-word mnemonic",
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       "Raw entropy (16-64 bytes)",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "12-word mnemonic"
+    },
+    {
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Deterministic derivation (BIP-85)",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "WIF key (single private key)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "99999999999999999999"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master private key (xprv)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "4294967297"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "note": "16 <= N <= 64. Default: 32",
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)"
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "2147483648"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "15"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Only 16-64 bytes can be generated with BIP-85",
+      "screen": "alert",
+      "title": "Application error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "bip85"
+   ],
+   "title": "BIP-85: an index from 2^31 on is refused for every entry with the alert 'Error!' and nothing is derived or saved; OK returns to the main menu"
+  },
+  {
+   "id": "qr.wallet_export",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Settings",
+       "Close"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Export wallet descriptor"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show QR code"
+      ],
+      "screen": "menu",
+      "title": "Export wallet Default"
+     },
+     "label": "Export wallet descriptor"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "message": "Scan this QR code with compatible software wallet",
+      "screen": "qr_alert",
+      "title": "Export wallet Default"
+     },
+     "label": "Show QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "Export wallet Default"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the export of the Default wallet says what the legacy's says"
+  },
+  {
+   "id": "qr.mnemonic_plaintext",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show recovery phrase"
+      ],
+      "screen": "menu"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Warning"
+     },
+     "label": "Show recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Confirm"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Show as QR code"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "SeedQR (digits)",
+       "Compact SeedQR (binary)",
+       "Plaintext"
+      ],
+      "screen": "menu",
+      "title": "Select encoding format"
+     },
+     "label": "Show as QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "label": "Plaintext"
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show as QR code",
+       "OK"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the recovery phrase as Plaintext says what the legacy's says"
+  },
+  {
+   "id": "qr.mnemonic_seedqr",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show recovery phrase"
+      ],
+      "screen": "menu"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Warning"
+     },
+     "label": "Show recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Confirm"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Show as QR code"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "SeedQR (digits)",
+       "Compact SeedQR (binary)",
+       "Plaintext"
+      ],
+      "screen": "menu",
+      "title": "Select encoding format"
+     },
+     "label": "Show as QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "000000000000000000000000000000000000000000000003",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "label": "SeedQR (digits)"
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "000000000000000000000000000000000000000000000003",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "000000000000000000000000000000000000000000000003",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show as QR code",
+       "OK"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the recovery phrase as SeedQR (digits) says what the legacy's says"
+  },
+  {
+   "id": "qr.mnemonic_compact",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show recovery phrase"
+      ],
+      "screen": "menu"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Warning"
+     },
+     "label": "Show recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Confirm"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Show as QR code"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "SeedQR (digits)",
+       "Compact SeedQR (binary)",
+       "Plaintext"
+      ],
+      "screen": "menu",
+      "title": "Select encoding format"
+     },
+     "label": "Show as QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "00000000000000000000000000000000",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "label": "Compact SeedQR (binary)"
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "00000000000000000000000000000000",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "label": "Toggle transcribe"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Toggle transcribe",
+       "Close"
+      ],
+      "message": "00000000000000000000000000000000",
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show as QR code",
+       "OK"
+      ],
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the recovery phrase as Compact SeedQR (binary) says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_mnemonic12",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "OK"
+      ],
+      "note": "index: 0",
+      "screen": "bip85_mnemonic",
+      "title": "Derived 12-word mnemonic"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "message": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+      "note": "index: 0",
+      "screen": "qr_alert",
+      "title": "Derived 12-word mnemonic"
+     },
+     "label": "Show QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived 12-word mnemonic says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_mnemonic18",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "18-word mnemonic"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "OK"
+      ],
+      "note": "index: 0",
+      "screen": "bip85_mnemonic",
+      "title": "Derived 18-word mnemonic"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "message": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+      "note": "index: 0",
+      "screen": "qr_alert",
+      "title": "Derived 18-word mnemonic"
+     },
+     "label": "Show QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived 18-word mnemonic says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_mnemonic24",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "24-word mnemonic"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "OK"
+      ],
+      "note": "index: 0",
+      "screen": "bip85_mnemonic",
+      "title": "Derived 24-word mnemonic"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "message": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+      "note": "index: 0",
+      "screen": "qr_alert",
+      "title": "Derived 24-word mnemonic"
+     },
+     "label": "Show QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived 24-word mnemonic says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_wif",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "WIF key (single private key)"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Save to SD card",
+       "Close"
+      ],
+      "message": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+      "note": "index: 0",
+      "screen": "qr_with_sd",
+      "title": "Derived private key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived WIF key says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_xprv",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "Master private key (xprv)"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Save to SD card",
+       "Close"
+      ],
+      "message": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+      "note": "index: 0",
+      "screen": "qr_with_sd",
+      "title": "Derived master private key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived master private key says what the legacy's says"
+  },
+  {
+   "id": "qr.bip85_entropy32",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "Raw entropy (16-64 bytes)"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "note": "16 <= N <= 64. Default: 32",
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     },
+     "value": ""
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Save to SD card",
+       "Close"
+      ],
+      "message": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+      "note": "index: 0",
+      "screen": "qr_with_sd",
+      "title": "Derived 32-byte entropy"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the derived entropy of 32 bytes says what the legacy's says"
+  },
+  {
+   "id": "qr.xpub_single_key",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Single key carries the origin and the SLIP-132 form, as the legacy's does, and its two switches give four positions"
+  },
+  {
+   "id": "qr.xpub_native_segwit",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Native Segwit\nm/84h/1h/0h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Single Native Segwit carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_multisig_native",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig Native Segwit\nm/48h/1h/0h/2h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Multisig Native Segwit carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_taproot",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Taproot\nm/86h/1h/0h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Single Taproot carries the origin, and the screen has no switch of SLIP-132"
+  },
+  {
+   "id": "qr.xpub_nested_segwit",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Nested Segwit\nm/49h/1h/0h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Single Nested Segwit carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_multisig_nested",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig Nested Segwit\nm/48h/1h/0h/1h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Multisig Nested Segwit carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_multisig",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of Multisig carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_custom",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "derivation_input",
+      "title": "Enter derivation path"
+     },
+     "label": "Enter custom derivation"
+    },
+    {
+     "action": "digits",
+     "value": "84h1h5h7h"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "message": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The code of the master public key of a derivation typed on the keypad carries the origin and the SLIP-132 form"
+  },
+  {
+   "id": "qr.xpub_account1",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       "Next word",
+       " Done"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Native Segwit\nm/84h/1h/1h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "qr",
+    "recorded"
+   ],
+   "title": "The screen of a master public key on another account opens from the entry the tables hold no forms for"
   },
   {
    "id": "crawl.001",
@@ -20794,6 +24694,651 @@
     "wallets"
    ],
    "title": "Wallets: Confirm on the prompt of the delete shows the list without the wallet once; Back reaches the main menu"
+  },
+  {
+   "id": "ways_back.bip85_qr",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "OK"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "note": "index: 1",
+      "screen": "qr_alert",
+      "title_prefix": "Derived"
+     },
+     "label": "Show QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "ways_back",
+    "bip85"
+   ],
+   "title": "BIP-85 mnemonic: Close on the QR alert shows the menu of derivation once; Back reaches the main menu"
+  },
+  {
+   "id": "ways_back.flash_key_stored",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Flash & SD card storage"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Internal flash",
+       "SD card",
+       " Back"
+      ],
+      "note": "Select media",
+      "screen": "menu",
+      "title": "Where to save?"
+     },
+     "label": "Save key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+      "screen": "input",
+      "title": "Enter a name for this seed"
+     },
+     "label": "Internal flash"
+    },
+    {
+     "action": "text",
+     "value": "My key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "OK"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "ways_back",
+    "storage"
+   ],
+   "title": "Flash storage: OK on the alert of the save shows the storage menu once; Back reaches the settings"
+  },
+  {
+   "id": "ways_back.xpubs_name_input_back",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "input",
+      "title": "Name your wallet"
+     },
+     "label": "Legacy"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "ways_back",
+    "xpubs"
+   ],
+   "title": "Master public keys: Back on the name screen of a new wallet shows the menu of the keys once, without the screen of the key and the menu of the types; Back reaches the main menu"
+  },
+  {
+   "id": "ways_back.xpubs_type_menu_back",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Save to SD",
+       " Create wallet",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "ways_back",
+    "xpubs"
+   ],
+   "title": "Master public keys: Back on the menu of the types of a new wallet shows the menu of the keys once, without the screen of the key; Back reaches the main menu"
   }
  ],
  "symbol_aliases": {
@@ -21893,6 +26438,29 @@
    "widgets": [
     {
      "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
       65,
       80,
       350,
@@ -21940,6 +26508,29 @@
   "qr_with_sd": {
    "legacy_class": "QRWithSD",
    "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
     {
      "box": [
       65,
@@ -22424,6 +27015,43 @@
   "fingerprint": "73c5da0a",
   "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
   "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)",
+  "wallet policy": {
+   "$comment": "What the legacy writes on the line of the policy for the wallet the device makes from its own key: `Wallet.policy`, src/apps/wallets/wallet.py:340-346, the script type and then `Descriptor.brief_policy` (f469-disco/libs/common/embit/src/embit/descriptor/descriptor.py:138-142: a wallet of one key says `single key`). Recorded on the legacy simulator at fa39eb7 for the Default wallet of the test mnemonic on regtest (docs/research/experiments/2026-12-10-qr-evidence/oracle.json, the screens of address.0 to address.2: one of the labels of the screen), 2026-12-10 with rust/board/tools/qr_payloads.py record. The spec model has no wallet and draws this line on the three screens that carry it, where no row says otherwise. The recorded answers of the Rust model (VectorCrypto) answer with it. No address is recorded: the stories make a key at each run.",
+   "value": "Native Segwit, single key"
+  },
+  "xpub screens": {
+   "$comment": "What the screen of a master public key shows for the test mnemonic on regtest, as the legacy simulator answered over its host port (`xpub <path>`: the key in its canonical form) and showed on its panel (#199, recorded on 2026-12-11 with rust/board/tools/qr_payloads.py record): by network and derivation, that key, the same key in the SLIP-132 form of its account type (nothing where the path has none), and the origin that goes before it. Six derivations: the five entries of the menus and one typed. The recorded answers of the Rust model (VectorCrypto) answer with these; the flows hold the same forms in the rows that open the screen, for the spec model, and a test of the model holds the two equal.",
+   "regtest/m/48h/1h/0h/1h": {
+    "canonical": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ",
+    "origin": "[73c5da0a/48h/1h/0h/1h]",
+    "slip132": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm"
+   },
+   "regtest/m/48h/1h/0h/2h": {
+    "canonical": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+    "origin": "[73c5da0a/48h/1h/0h/2h]",
+    "slip132": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+   },
+   "regtest/m/49h/1h/0h": {
+    "canonical": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+    "origin": "[73c5da0a/49h/1h/0h]",
+    "slip132": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"
+   },
+   "regtest/m/84h/1h/0h": {
+    "canonical": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+    "origin": "[73c5da0a/84h/1h/0h]",
+    "slip132": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+   },
+   "regtest/m/84h/1h/5h/7h": {
+    "canonical": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+    "origin": "[73c5da0a/84h/1h/5h/7h]",
+    "slip132": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA"
+   },
+   "regtest/m/86h/1h/0h": {
+    "canonical": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+    "origin": "[73c5da0a/86h/1h/0h]",
+    "slip132": ""
+   }
+  },
   "xpub_m44h1h0h": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
  },
  "theme": {
@@ -22584,12 +27212,20 @@
    "qr_quiet_zone": 4,
    "qr_radius": 10,
    "qrs": {
+    "qr_alert": {
+     "hex": "{{qr_message_hex}}",
+     "text": "{{qr_message}}"
+    },
+    "qr_with_sd": {
+     "hex": "{{qr_message_hex}}",
+     "text": "{{qr_message}}"
+    },
     "wallet_address": {
      "text": "bitcoin:{{address}}"
     },
     "xpub": {
-     "message": "[{{origin}}]{{xpub_m44h1h0h}}",
-     "text": "{{xpub_m44h1h0h}}"
+     "message": "{{xpub.path_part}}{{xpub.key_part}}",
+     "text": "{{xpub.path_part}}{{xpub.key_part}}"
     }
    },
    "section_title_pitch": 45,
@@ -22974,6 +27610,11 @@
     },
     {
      "key": "wallets",
+     "op": "set",
+     "value": []
+    },
+    {
+     "key": "key files",
      "op": "set",
      "value": []
     },
@@ -23420,7 +28061,7 @@
    "from": "storage.select_file",
    "host_result": null,
    "pipeline": null,
-   "push": "storage.flash",
+   "push": null,
    "set": [],
    "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)",
    "to": "alert.key_deleted",
@@ -23556,6 +28197,23 @@
    "source": "src/specter.py:379 (host.get_data)",
    "to": "qr.scan",
    "when": true
+  },
+  {
+   "arg": "Open SD card file",
+   "depth": 1,
+   "do": "click",
+   "error": "Host error: SD card is not inserted",
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:379-381 (Specter.mainmenu: host.get_data) and src/hosts/sd.py:43-47 (SDHost.get_data -> reset_and_mount), :26-32 (HostError raised before the card is mounted when none is present) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted', OK, the main menu",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
+   ]
   },
   {
    "arg": "Open SD card file",
@@ -23976,6 +28634,23 @@
    "arg": "Save to SD card (plaintext)",
    "depth": 1,
    "do": "click",
+   "error": "Keystore error: SD card is not present",
+   "from": "mnemonic.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:397-399 (raise KeyStoreError before the prompt \"Are you sure?\" of :400) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Keystore error' / 'SD card is not present', OK, the main menu, and the settings menu when a network was selected before",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
+   ]
+  },
+  {
+   "arg": "Save to SD card (plaintext)",
+   "depth": 1,
+   "do": "click",
    "error": null,
    "from": "mnemonic.export",
    "host_result": null,
@@ -23984,7 +28659,13 @@
    "set": [],
    "source": "src/keystore/ram.py:397",
    "to": "prompt.mnemonic_sd_warning",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_absent"
+    ]
+   ]
   },
   {
    "arg": " Back",
@@ -24001,7 +28682,7 @@
    "when": true
   },
   {
-   "arg": "{{format}}",
+   "arg": "Plaintext",
    "depth": 1,
    "do": "click",
    "error": null,
@@ -24009,10 +28690,146 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/keystore/ram.py:386-396",
+   "set": [
+    {
+     "key": "mnemonic qr form",
+     "op": "set",
+     "value": "plaintext"
+    },
+    {
+     "key": "mnemonic qr message",
+     "op": "set",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "key": "qr_spacing",
+     "op": "set",
+     "value": 0
+    }
+   ],
+   "source": "src/keystore/ram.py:393-396 (qr_msg = msg = self.mnemonic). The message is the legacy simulator's own for the test mnemonic of the spec (#198, recorded 2026-12-11): where a wallet holds the words of the device, it answers for them",
    "to": "qr.mnemonic",
    "when": true
+  },
+  {
+   "arg": "SeedQR (digits)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.mnemonic_qr_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic qr form",
+     "op": "set",
+     "value": "digits"
+    },
+    {
+     "key": "mnemonic qr message",
+     "op": "set",
+     "value": "000000000000000000000000000000000000000000000003"
+    },
+    {
+     "key": "qr_spacing",
+     "op": "set",
+     "value": 0
+    }
+   ],
+   "source": "src/keystore/ram.py:386-389,396 ((\"000\"+str(n))[-4:] over the index of every word; qr_msg = msg). The message is the legacy simulator's own for the test mnemonic (#198, recorded 2026-12-11)",
+   "to": "qr.mnemonic",
+   "when": true
+  },
+  {
+   "arg": "Compact SeedQR (binary)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.mnemonic_qr_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic qr form",
+     "op": "set",
+     "value": "compact"
+    },
+    {
+     "key": "mnemonic qr message",
+     "op": "set",
+     "value": "00000000000000000000000000000000"
+    },
+    {
+     "key": "qr_spacing",
+     "op": "set",
+     "value": 0
+    }
+   ],
+   "source": "src/keystore/ram.py:390-392,396 (qr_msg = bip39.mnemonic_to_bytes(mnemonic), the entropy itself; msg = hexlify(qr_msg)). The message is the legacy simulator's own for the test mnemonic (#198, recorded 2026-12-11); the code holds the bytes of it",
+   "to": "qr.mnemonic",
+   "when": true
+  },
+  {
+   "arg": "Toggle transcribe",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "qr.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "qr_spacing",
+     "op": "set",
+     "value": 0
+    }
+   ],
+   "source": "src/gui/screens/qralert.py:28-29 (toggle_transcribe: self.qr.spacing = 0 if self.qr.spacing else 3: the border of the code, 3 px wide, goes and the code is as it was)",
+   "to": "$self",
+   "when": [
+    "==",
+    [
+     "var",
+     "qr_spacing"
+    ],
+    [
+     "lit",
+     3
+    ]
+   ]
+  },
+  {
+   "arg": "Toggle transcribe",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "qr.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "qr_spacing",
+     "op": "set",
+     "value": 3
+    }
+   ],
+   "source": "src/gui/screens/qralert.py:28-29 (toggle_transcribe: the border of the code grows to 3 px; the screen stays, and its snapshot is the same before and after: measured on the simulator, #198)",
+   "to": "$self",
+   "when": [
+    "!=",
+    [
+     "var",
+     "qr_spacing"
+    ],
+    [
+     "lit",
+     3
+    ]
+   ]
   },
   {
    "arg": "Close",
@@ -24052,7 +28869,58 @@
    "pipeline": null,
    "push": null,
    "set": [],
+   "source": "src/keystore/ram.py:401-404 (the card mounted, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :404). The file is \"<first word>.txt\", the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.mnemonic_overwrite_sd",
+   "when": [
+    "var",
+    "file_exists"
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_sd_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
    "source": "src/keystore/ram.py:401-409",
+   "to": "alert.mnemonic_saved",
+   "when": [
+    "not",
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 2,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:405-406 (return: out of show_mnemonic, to the settings menu, as Back on \"Select encoding format\" at :384-385). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:407-409. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "to": "alert.mnemonic_saved",
    "when": true
   },
@@ -24336,6 +29204,89 @@
    "push": "menu.main",
    "set": [],
    "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu",
+   "to": "settings",
+   "when": [
+    "and",
+    [
+     "var",
+     "mnemonic_loaded"
+    ],
+    [
+     "var",
+     "settings.is_current"
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "error",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-154,204-219 (Specter.handle_exception shows the alert and answers `setup`; `setup` runs again and the main loop runs the current menu: `initmenu` while no key is loaded). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted' from the menu of the import, OK, the init menu",
+   "to": "menu.init",
+   "when": [
+    "not",
+    [
+     "var",
+     "mnemonic_loaded"
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "error",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-154,204-219,328-332 (the alert, then `setup`, then the main loop runs the current menu: `mainmenu`, which `set_mnemonic` makes the current one). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with the traceback of the unexpected error, 'Application error', 'Keystore error' and 'Host error', OK, the main menu each time",
+   "to": "menu.main",
+   "when": [
+    "and",
+    [
+     "var",
+     "mnemonic_loaded"
+    ],
+    [
+     "not",
+     [
+      "var",
+      "settings.is_current"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "error",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-154,204-219,436 (the same, with the settings menu the current one once one of its items is done). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: a network selected, then the recovery phrase in plaintext, 'Keystore error' / 'SD card is not present', OK, the settings menu",
    "to": "settings",
    "when": [
     "and",
@@ -24665,6 +29616,11 @@
      "value": []
     },
     {
+     "key": "key files",
+     "op": "set",
+     "value": []
+    },
+    {
      "from": "attempts_max",
      "key": "attempts_left",
      "op": "set_from"
@@ -24785,7 +29741,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],
@@ -24859,6 +29815,23 @@
    "when": [
     "flag",
     "no matching files"
+   ]
+  },
+  {
+   "arg": "Open SD card file",
+   "depth": 1,
+   "do": "click",
+   "error": "Host error: SD card is not inserted",
+   "from": "import.source",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:299-303 (Specter.import_mnemonic: the 'Open SD card file' choice runs the SD host) and src/hosts/sd.py:43-47 (SDHost.get_data -> reset_and_mount), :26-32 (HostError raised before the card is mounted when none is present) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted', OK, the init menu",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
    ]
   },
   {
@@ -25109,6 +30082,30 @@
    "when": true
   },
   {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: Done on the numeric screen with an account from 2^31 on raises AppError before self.account takes it; the menu of the keys is not shown again). The row of the numeric screen set `account` to the number typed and lands here, so this row is where the legacy raises. It keeps the account it had, which no row can give back (a set gives a literal): the alert puts it to 0, the account of the device recorded 2026-12-12",
+   "to": "alert.account_too_large",
+   "when": [
+    ">=",
+    [
+     "var",
+     "account"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
    "arg": " Back",
    "depth": 1,
    "do": "click",
@@ -25141,11 +30138,154 @@
      "from": "recommended type",
      "key": "xpubs.recommended",
      "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/0h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/0h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:137,280-297 and src/apps/xpubs/screens.py:8-27 (the screen opens with both switches on: the origin before the key in its SLIP-132 form, the same text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest (#199, recorded 2026-12-11): where a wallet holds the key of the device, it answers for them",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Single key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "key": "derivation",
+     "op": "set",
+     "value": "m/84h/{{coin}}h/{{account}}h"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)",
    "to": "xpub.show",
-   "when": true
+   "when": [
+    "or",
+    [
+     "!=",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
   },
   {
    "arg": "Multisig",
@@ -25166,11 +30306,154 @@
      "from": "recommended type",
      "key": "xpubs.recommended",
      "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/2h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/2h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:137",
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
    "to": "xpub.show",
-   "when": true
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Multisig",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "key": "derivation",
+     "op": "set",
+     "value": "m/48h/{{coin}}h/{{account}}h/2h"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True). The tables hold no forms for this account: where a wallet holds the key of the device, the Rust model asks it for them",
+   "to": "xpub.show",
+   "when": [
+    "or",
+    [
+     "!=",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
   },
   {
    "arg": "Show more keys",
@@ -25267,6 +30550,426 @@
    "when": true
   },
   {
+   "arg": "Single Native Segwit\nm/84h/1h/0h",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/0h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/0h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Multisig Native Segwit\nm/48h/1h/0h/2h",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/2h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/2h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Single Taproot\nm/86h/1h/0h",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/86h/1h/0h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/86h/1h/0h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Single Nested Segwit\nm/49h/1h/0h",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/49h/1h/0h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/49h/1h/0h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Multisig Nested Segwit\nm/48h/1h/0h/1h",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/1h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/48h/1h/0h/1h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
+   "to": "xpub.show",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
    "arg": "{{key}}",
    "depth": 1,
    "do": "click",
@@ -25285,9 +30988,44 @@
      "from": "recommended type",
      "key": "xpubs.recommended",
      "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:137",
+   "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True). The tables hold the forms of the five entries of the test account alone: any other entry, or another account, opens the screen with none here, where a wallet that holds the key of the device answers them (the Rust model asks)",
    "to": "xpub.show",
    "when": true
   },
@@ -25395,11 +31133,154 @@
      "from": "recommended type",
      "key": "xpubs.recommended",
      "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM"
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA"
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/5h/7h]"
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/5h/7h]"
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)",
+   "source": "src/apps/xpubs/xpubs.py:280-296 and src/apps/xpubs/screens.py:8-27 (show_xpub: the canonical key, its SLIP-132 form where the path has one, and the origin; the screen opens with both switches on and gives one text to the caption and to the code). The three forms are the legacy simulator's own for the test mnemonic of the spec on regtest, at this derivation (#199, recorded on 2026-12-11): where a wallet holds the key of the device, the Rust model asks it for them and the row's texts stand for the spec model alone",
    "to": "xpub.show",
-   "when": true
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "account_input"
+     ],
+     [
+      "lit",
+      "84h1h5h7h"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "derivation.input",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "m/$text",
+     "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
+    },
+    {
+     "key": "xpub.canonical",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.slip132",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.origin",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards). The tables hold the forms of one typed path alone, the one the story of #199 types (as a story sends it, one `digits` action: `84h1h5h7h`); any other opens the screen with none here, where a wallet that holds the key of the device answers them (the Rust model asks)",
+   "to": "xpub.show",
+   "when": [
+    "or",
+    [
+     "!=",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "account_input"
+     ],
+     [
+      "lit",
+      "84h1h5h7h"
+     ]
+    ]
+   ]
   },
   {
    "arg": "Back",
@@ -25420,6 +31301,284 @@
    "when": true
   },
   {
+   "arg": "Use SLIP-132",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 off the key is in its canonical form. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`).",
+   "to": "$self",
+   "when": [
+    "and",
+    [
+     "var",
+     "xpub.slip_on"
+    ],
+    [
+     "==",
+     [
+      "var",
+      "xpub.slip132"
+     ],
+     [
+      "lit",
+      "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Use SLIP-132",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 off the key is in its canonical form. A path with no SLIP-132 form has no switch (screens.py:38-44: taproot), so the click is refused there.",
+   "to": "$self",
+   "when": [
+    "and",
+    [
+     "var",
+     "xpub.slip_on"
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "xpub.slip132"
+     ],
+     [
+      "lit",
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Use SLIP-132",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 on the key is in its SLIP-132 form. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`).",
+   "to": "$self",
+   "when": [
+    "and",
+    [
+     "not",
+     [
+      "var",
+      "xpub.slip_on"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "xpub.slip132"
+     ],
+     [
+      "lit",
+      "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Use SLIP-132",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.slip_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.key_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of SLIP-132 on the key is in its SLIP-132 form.",
+   "to": "$self",
+   "when": [
+    "and",
+    [
+     "not",
+     [
+      "var",
+      "xpub.slip_on"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "xpub.slip132"
+     ],
+     [
+      "lit",
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Show derivation path",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path off the key stands alone.",
+   "to": "$self",
+   "when": [
+    "var",
+    "xpub.path_on"
+   ]
+  },
+  {
+   "arg": "Show derivation path",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": "[73c5da0a/84h/1h/0h]"
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path on the origin goes before the key. The tables hold the switched positions of Single key alone, as the legacy showed them (#199); a row cannot copy a variable, so for any other key the part the switch takes off comes back empty here, where the Rust model writes it from the forms the wallet answered (`show_xpub_text`).",
+   "to": "$self",
+   "when": [
+    "and",
+    [
+     "not",
+     [
+      "var",
+      "xpub.path_on"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "xpub.origin"
+     ],
+     [
+      "lit",
+      "[73c5da0a/84h/1h/0h]"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Show derivation path",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "xpub.path_on",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "xpub.path_part",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/apps/xpubs/screens.py:66-73 (toggle_event: the caption and the code change together, in place, with no screen-load event). With the switch of the path on the origin goes before the key.",
+   "to": "$self",
+   "when": [
+    "not",
+    [
+     "var",
+     "xpub.path_on"
+    ]
+   ]
+  },
+  {
    "arg": "Close",
    "depth": 1,
    "do": "click",
@@ -25437,6 +31596,23 @@
    "arg": " Save to SD",
    "depth": 1,
    "do": "click",
+   "error": "Error!: Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n",
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:74-77), an error the legacy does not expect: Specter.handle_exception shows its alert 'Error!' with the traceback (src/specter.py:146-154). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with this traceback, OK, the main menu. No question where the file is there already: sd.open(filename, \"w\") over it without a word (:302-304)",
+   "to": "error",
+   "when": [
+    "var",
+    "sd_absent"
+   ]
+  },
+  {
+   "arg": " Save to SD",
+   "depth": 1,
+   "do": "click",
    "error": null,
    "from": "xpub.show",
    "host_result": null,
@@ -25445,7 +31621,13 @@
    "set": [],
    "source": "src/apps/xpubs/xpubs.py:300-309",
    "to": "alert.xpub_saved_single",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_absent"
+    ]
+   ]
   },
   {
    "arg": " Create wallet",
@@ -25455,7 +31637,7 @@
    "from": "xpub.show",
    "host_result": null,
    "pipeline": null,
-   "push": "xpubs.menu",
+   "push": null,
    "set": [],
    "source": "src/apps/xpubs/xpubs.py:298 (create_wallet)",
    "to": "xpubs.create_wallet",
@@ -25474,6 +31656,162 @@
    "source": "src/apps/xpubs/xpubs.py:305",
    "to": "$pop",
    "when": true
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173 (export_multiple_accounts_xpubs: the range is put in order, and the account that is the last one then, from 2^31 on, raises AppError before the card is opened at :180). The larger of the two accounts is refused in whatever order they were typed. The guard names the range: the two accounts are locals of the legacy, and the export of one account reads neither. From the source with this format; recorded 2026-12-12 with 'Cold Card (json)' and with Back",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173, before :196-206 (one file per account). Recorded 2026-12-12 (START left empty, END 2147483648): 'Cold Card (json)' -> 'Application error', 'Account number too large', the single button 'OK' -> the main menu",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :170-173: Back on 'Select a format' gives no format, and the check of the accounts comes before the format is read. Recorded 2026-12-12 (START 2147483648, END left empty, so the first account is the last one once the range is put in order)",
+   "to": "alert.account_too_large",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "or",
+     [
+      ">=",
+      [
+       "var",
+       "from_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "to_account"
+      ],
+      [
+       "lit",
+       2147483648
+      ]
+     ]
+    ]
+   ]
   },
   {
    "arg": " Back",
@@ -25543,27 +31881,90 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above",
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives no format) -> :196-199: the files are those of Cold Card and their names begin with None (:146). The row sets the format of Cold Card, which the rows of the prompt read. Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above. The row sets the format of Cold Card, as the row above does: where a later file of the range is on the card already, the model asks the question again before the alert, and the rows of the question read the format (without it they took the one file of Specter-DIY for the alert)",
    "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
      ],
      [
-      "lit",
-      "range"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
     ]
    ]
@@ -25578,7 +31979,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. From the source, not recorded",
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Application error' / 'Please insert SD card', OK, the main menu",
    "to": "error",
    "when": [
     "and",
@@ -25646,27 +32047,131 @@
      "value": "specter-diy"
     }
    ],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :398-401 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
    "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25, edge.036 step 6: 'Saved!' with the single button 'Close' after 'Export all keys for this account'). The guard is sd_absent, not sd_present: the legacy simulator emulates the card, so the save succeeds without SD hardware",
    "to": "alert.xpub_saved",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
      ],
      [
-      "lit",
-      "account"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :402-403 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
     ]
    ]
   },
@@ -25691,6 +32196,56 @@
    "when": [
     "and",
     [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "account"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "file_exists"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (export_multiple_accounts_xpubs: one file for the range, :180-184). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
      "==",
      [
       "var",
@@ -25698,15 +32253,12 @@
      ],
      [
       "lit",
-      "account"
+      "range"
      ]
     ],
     [
-     "not",
-     [
-      "var",
-      "sd_absent"
-     ]
+     "var",
+     "file_exists"
     ]
    ]
   },
@@ -25729,14 +32281,24 @@
    "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (all accounts in one file; this branch has no SD card check). From the source, not recorded",
    "to": "alert.xpubs_saved_all",
    "when": [
-    "==",
+    "and",
     [
-     "var",
-     "xpubs.export"
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
     ],
     [
-     "lit",
-     "range"
+     "not",
+     [
+      "var",
+      "file_exists"
+     ]
     ]
    ]
   },
@@ -25787,26 +32349,83 @@
      "value": "ckcc"
     }
    ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-199 (one file per account, through save_all_to_sd and its question, :153-157). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.xpubs_overwrite_sd",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
+     ],
+     [
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
+     ]
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
    "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26, crawl.json edges 87-88): 'Export multiple accounts', START 1, END 1 -> 'Cold Card (json)' -> 'Success!' with the single button 'OK' -> OK -> 'What do you want to do?'. The guard was sd_present, false by default in both models, so this recorded path took the 'Please insert SD card' row instead; it is not sd_absent now, like the single-account rows: the legacy simulator emulates the card",
    "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
     [
-     "==",
+     "and",
      [
-      "var",
-      "xpubs.export"
+      "==",
+      [
+       "var",
+       "xpubs.export"
+      ],
+      [
+       "lit",
+       "range"
+      ]
      ],
      [
-      "lit",
-      "range"
+      "not",
+      [
+       "var",
+       "sd_absent"
+      ]
      ]
     ],
     [
      "not",
      [
       "var",
-      "sd_absent"
+      "file_exists"
      ]
     ]
    ]
@@ -25828,6 +32447,214 @@
    "source": "src/apps/xpubs/xpubs.py:105-110, then :139 (return False ends the app loop, src/specter.py:376)",
    "to": "menu.main",
    "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:156-157 (return: no file, no alert), then :139 (return False ends the app loop). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "menu.main",
+   "when": [
+    "==",
+    [
+     "var",
+     "xpubs.export"
+    ],
+    [
+     "lit",
+     "account"
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:183-184 (return: no file, no alert), then :139. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "menu.main",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:196-206 -> :156-157: the file of that account is left as it is, and the loop goes on with the next account, its question included, then the alert of :200-206 whatever was left. Where the next file is there already the model asks again before the alert. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:158-161 (the file written), :105-110. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpub_saved",
+   "when": [
+    "==",
+    [
+     "var",
+     "xpubs.export"
+    ],
+    [
+     "lit",
+     "account"
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:185-195. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.xpubs_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:199 -> :158-161, then :200-206. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "format"
+     ],
+     [
+      "lit",
+      "ckcc"
+     ]
+    ]
+   ]
   },
   {
    "arg": "OK",
@@ -25887,7 +32714,7 @@
    "from": "xpubs.create_wallet",
    "host_result": null,
    "pipeline": null,
-   "push": "xpubs.menu",
+   "push": null,
    "set": [
     {
      "from": "label",
@@ -25895,7 +32722,7 @@
      "op": "set_from"
     },
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set",
      "value": ""
     }
@@ -25916,7 +32743,7 @@
    "set": [
     {
      "from": "text",
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set_from"
     }
    ],
@@ -25927,18 +32754,25 @@
   {
    "arg": " Done",
    "depth": 1,
-   "do": "key",
+   "do": "click",
    "error": null,
    "from": "wallet.name_input",
    "host_result": null,
    "pipeline": null,
-   "push": "xpubs.menu",
+   "push": null,
    "set": [],
    "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
    "to": "wallet.confirm",
    "when": [
-    "var",
-    "new"
+    "!=",
+    [
+     "var",
+     "new_wallet_name"
+    ],
+    [
+     "lit",
+     ""
+    ]
    ]
   },
   {
@@ -26008,6 +32842,200 @@
      "from": "account_input or 0",
      "key": "index",
      "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    }
+   ],
+   "source": "src/apps/bip85.py:100-116 (QRAlert(title, message=mnemonic, note): the code is the mnemonic). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded",
+   "to": "bip85.mnemonic",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ],
+    [
+     "or",
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       ""
+      ]
+     ],
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       "0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox"
+    }
+   ],
+   "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded",
+   "to": "bip85.mnemonic",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      1
+     ]
+    ],
+    [
+     "or",
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       ""
+      ]
+     ],
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       "0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar"
+    }
+   ],
+   "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded",
+   "to": "bip85.mnemonic",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      2
+     ]
+    ],
+    [
+     "or",
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       ""
+      ]
+     ],
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       "0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/bip85.py:100-113",
@@ -26038,9 +33066,19 @@
      "from": "account_input or 0",
      "key": "index",
      "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
+    },
+    {
+     "key": "account_input",
+     "op": "set",
+     "value": ""
     }
    ],
-   "source": "src/apps/bip85.py:153",
+   "source": "src/apps/bip85.py:153. The entry is emptied here: the next screen is a numeric screen of its own, which the legacy shows empty (a new NumericScreen, recorded 2026-12-12: nothing typed after an index of ten digits). The Rust model empties it when a numeric screen is left; the spec model keeps the digits, and would read the index typed as the count of bytes",
    "to": "numeric.bip85_bytes",
    "when": [
     "==",
@@ -26068,6 +33106,74 @@
      "from": "account_input or 0",
      "key": "index",
      "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr"
+    }
+   ],
+   "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD(title, message=res, note): the code is the WIF). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded",
+   "to": "bip85.wif",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      3
+     ]
+    ],
+    [
+     "or",
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       ""
+      ]
+     ],
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       "0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/bip85.py:144-147,173-174",
@@ -26098,6 +33204,74 @@
      "from": "account_input or 0",
      "key": "index",
      "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG"
+    }
+   ],
+   "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD(title, message=res, note): the code is the xprv). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded",
+   "to": "bip85.xprv",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      4
+     ]
+    ],
+    [
+     "or",
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       ""
+      ]
+     ],
+     [
+      "==",
+      [
+       "var",
+       "account_input"
+      ],
+      [
+       "lit",
+       "0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/bip85.py:148-151,173-174",
@@ -26128,19 +33302,87 @@
      "key": "bytes",
      "op": "set",
      "value": 32
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45"
+    }
+   ],
+   "source": "src/apps/bip85.py:161-162,166-174 (an empty entry is 32 bytes; QRWithSD(title, message=res, note): the code is the hex). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the bytes",
+   "to": "bip85.entropy",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "account_input"
+     ],
+     [
+      "lit",
+      ""
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "index"
+     ],
+     [
+      "lit",
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_bytes",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "bytes",
+     "op": "set",
+     "value": 32
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06",
    "to": "bip85.entropy",
    "when": [
-    "==",
+    "and",
     [
-     "var",
-     "account_input"
+     "==",
+     [
+      "var",
+      "account_input"
+     ],
+     [
+      "lit",
+      ""
+     ]
     ],
     [
-     "lit",
-     ""
+     "!=",
+     [
+      "var",
+      "index"
+     ],
+     [
+      "lit",
+      0
+     ]
     ]
    ]
   },
@@ -26158,6 +33400,11 @@
      "from": "account_input or 0",
      "key": "bytes",
      "op": "set_from"
+    },
+    {
+     "key": "bip85 value",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/bip85.py:163,166,173-174",
@@ -26203,6 +33450,54 @@
    ]
   },
   {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.entropy",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:166-167 (derive_hex -> embit derive_entropy raises ValueError for an index from 2^31 on), after the count of bytes was checked (:163-165), so a count outside 16 to 64 is the alert of the count. Recorded 2026-12-12 with the default count of 32 bytes",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108 (derive_mnemonic -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the words is shown). Recorded 2026-12-12 with 2147483648: 'Error!', the single button 'OK', -> the main menu",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
    "arg": "OK",
    "depth": 1,
    "do": "click",
@@ -26224,7 +33519,7 @@
    "from": "bip85.mnemonic",
    "host_result": null,
    "pipeline": null,
-   "push": "bip85.menu",
+   "push": null,
    "set": [],
    "source": "src/apps/bip85.py:114",
    "to": "bip85.qr",
@@ -26254,9 +33549,62 @@
    "pipeline": null,
    "push": null,
    "set": [],
+   "source": "src/apps/bip85.py:118-127 (the card mounted with no check of its own: :122, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :124). The file is the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "prompt.bip85_overwrite_sd",
+   "when": [
+    "var",
+    "file_exists"
+   ]
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
    "source": "src/apps/bip85.py:118-136",
    "to": "alert.bip85_saved",
-   "when": true
+   "when": [
+    "not",
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.wif",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:146 (derive_wif -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 99999999999999999999",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
   },
   {
    "arg": "Close",
@@ -26281,12 +33629,42 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
   },
   {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "bip85.xprv",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:150 (derive_xprv -> embit derive_entropy raises ValueError for an index from 2^31 on, before the screen of the key is shown). Recorded 2026-12-12 with 4294967297",
+   "to": "alert.bip85_index",
+   "when": [
+    ">=",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
    "arg": "Close",
    "depth": 1,
    "do": "click",
@@ -26309,7 +33687,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -26337,7 +33721,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -26361,6 +33751,75 @@
    "when": true
   },
   {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.account_too_large",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "account",
+     "op": "set",
+     "value": 0
+    },
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376; recorded 2026-12-12: OK -> the main menu, and 'Change account number' shows 'Current account number: 0'. The account is put back to 0 here: the legacy never took the number typed (src/apps/xpubs/xpubs.py:94-96) where the row of the numeric screen set `account` to it, and the menu of the master public keys would show the alert again on every entry. Where the account was 0 before, as on the device recorded, the legacy and the model agree; where it was another number, the legacy keeps that one and the model has 0",
+   "to": "menu.main",
+   "when": [
+    ">=",
+    [
+     "var",
+     "account"
+    ],
+    [
+     "lit",
+     2147483648
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.account_too_large",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:140-144,174-191, :372-376: the alert of a range refused on 'Select a format'. The account of the device is not a number that was too large, and nothing of it is changed. Recorded 2026-12-12",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:146-154,174-191 (an unexpected error shows its traceback, then the main loop runs the current menu again), :372-376; recorded 2026-12-12",
+   "to": "menu.main",
+   "when": true
+  },
+  {
    "arg": "Close",
    "depth": 1,
    "do": "click",
@@ -26372,6 +33831,40 @@
    "set": [],
    "source": "src/apps/bip85.py:130 -> return True",
    "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.bip85_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:126-127 (return True: the menu of the app again). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.bip85_overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
+   "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
+   "to": "alert.bip85_saved",
    "when": true
   },
   {
@@ -26618,7 +34111,7 @@
    "from": "storage.name",
    "host_result": null,
    "pipeline": null,
-   "push": "storage.flash",
+   "push": null,
    "set": [
     {
      "key": "key_saved",
@@ -26675,7 +34168,7 @@
    "from": "prompt.file_exists",
    "host_result": null,
    "pipeline": null,
-   "push": "storage.flash",
+   "push": null,
    "set": [
     {
      "key": "key_saved",
@@ -27413,10 +34906,84 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "wallet export",
+     "op": "set",
+     "value": "{\"descriptor\": \"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)#evh9fu0w\", \"label\": \"Default\"}"
+    }
+   ],
+   "source": "src/apps/wallets/wallet.py:78-87 (QRAlert(qr_message=json.dumps(obj)): the code is the object, add_checksum over the first branch then the label). The value is the legacy simulator's own for the Default wallet of the test mnemonic on regtest (#198, recorded 2026-12-11): where a wallet holds the wallets of the device, it encodes them",
+   "to": "wallet.export.qr",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "wallet.name"
+     ],
+     [
+      "lit",
+      "Default"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Show QR code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "wallet export",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/apps/wallets/wallet.py:85",
    "to": "wallet.export.qr",
-   "when": true
+   "when": [
+    "or",
+    [
+     "!=",
+     [
+      "var",
+      "wallet.name"
+     ],
+     [
+      "lit",
+      "Default"
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "network"
+     ],
+     [
+      "lit",
+      "regtest"
+     ]
+    ]
+   ]
   },
   {
    "arg": "Close",
@@ -27527,7 +35094,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/wallets/wallet.py:90. From the source, not recorded: no recorded path reaches it (the simulator's card is emulated), so it fires only when a story sets sd_absent",
+   "source": "src/apps/wallets/wallet.py:90. From the source: it fires only when a story sets sd_absent. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: a tap does not reach it. The menu has the button inactive without a card (the third element of the button is its flag, platform.sdcard.is_present, src/apps/wallets/wallet.py:75, and a button without its flag gets no callback and the inactive state, src/gui/screens/menu.py:28-35), and the simulator refuses the tap: 'button has no action'. The models have the flag on the button and take the tap all the same",
    "to": "error",
    "when": [
     "var",
@@ -27750,7 +35317,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],

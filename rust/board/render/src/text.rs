@@ -499,6 +499,26 @@ mod tests {
         );
         assert_eq!(lines("ab cd", Wrap::None, 6), ["ab cd"]);
         assert_eq!(lines("", Wrap::None, 60), Vec::<String>::new());
+        for wrap in [Wrap::None, Wrap::Word, Wrap::Char] {
+            assert_eq!(lines("\n\nab", wrap, 60), ["", "", "ab"], "{wrap:?}");
+            assert_eq!(
+                lines("\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?", wrap, 440),
+                [
+                    "",
+                    "",
+                    "Processed request is saved to",
+                    "",
+                    "sparrow.signed.73c5da0a.psbt",
+                    "",
+                    "Show as QR code?",
+                ],
+                "{wrap:?}"
+            );
+        }
+        assert_eq!(
+            lines("one two three\n\nfour", Wrap::Word, 54),
+            ["one two", "three", "", "four"]
+        );
     }
 
     #[test]
