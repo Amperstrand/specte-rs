@@ -23,11 +23,14 @@ mod common;
 #[path = "loopback/usb.rs"]
 mod usb;
 
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
+use std::time::Duration;
 
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming};
 use specte_device::Flow;
+
+const POLL: Duration = Duration::from_millis(20);
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,6 +43,7 @@ fn main() {
     let (mut panel, mut session) = build_device("loopback", &args);
     let mut out = Vec::new();
     panel.show(&session);
+    session.take_screen();
 
     let stdout = std::io::stdout();
     let mut stdout = stdout.lock();
@@ -58,7 +62,25 @@ fn main() {
     }
 
     let mut waiting: Option<mpsc::Sender<String>> = None;
-    while let Ok(next) = inbox.recv() {
+    loop {
+        // the wait for a line ends early only while an animated code is on the panel, so that
+        // its next frame is drawn on time; a device with nothing to animate sleeps as before
+        let next = if session.animating() {
+            inbox.recv_timeout(POLL)
+        } else {
+            inbox.recv().map_err(|_| RecvTimeoutError::Disconnected)
+        };
+        let next = match next {
+            Ok(next) => Some(next),
+            Err(RecvTimeoutError::Timeout) => None,
+            Err(RecvTimeoutError::Disconnected) => break,
+        };
+        if session.refresh() && session.take_screen().is_some() {
+            panel.show(&session);
+        }
+        let Some(next) = next else {
+            continue;
+        };
         let (line, asked) = match next {
             Incoming::Console(line) => (line, None),
             Incoming::Wire { request, reply } => (usb::console_line(&request), Some(reply)),

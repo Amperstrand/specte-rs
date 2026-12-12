@@ -1,0 +1,5 @@
+== an earlier step
+TOTAL                         19       19       0       0       19     18      1      1    37.0
+; differs: qr.xpub_single_key: gate fail on spec, loopback pass
+19 tests, 19 passed, 0 failed
+GATE FAILED: loopback (exit status 2)

@@ -69,8 +69,22 @@ def gate_log(steps: list[tuple[str, str]], shape=(132, 274, 108), legacy=None,
 def image(commit: str, tree: str, lock: str, channel="1.100.1") -> dict:
     return {"commit": commit, "tree": tree, "differs": [], "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
             "lock": lock, "built": "2026-12-10T15:15:25Z", "pin": {"channel": channel},
-            "image": {"bytes": 1631612, "crc32": "0xe0b03a60", "sha256": SHA},
+            "image": {"bytes": 1631612, "crc32": "0xe0a60e60", "sha256": SHA},
             "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"}
+
+
+LOOPBACK_STEP = "== Loopback: the device application on the host replays what the three executors judged (4 loopbacks at once, the real wallet, a fresh card in each)"
+# the table the tool of the step prints, shortened to its last row: the row the gate judges
+LOOPBACK_TABLE = ("file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs\n"
+                  "TOTAL                          72        72       0       0        72      72      0      0   208.3")
+EXECUTORS = (("spec", "spec"), ("rust", "rust_sim"), ("legacy", "legacy_sim"))
+
+
+def with_loopback(log: str, body: str) -> str:
+    """The log of a gate with the step of the loopback where the gate has it: after the three
+    Robot steps and before the port map. `body` is what the step wrote under its heading."""
+    return log.replace("== port map rows are what this gate run proves",
+                       f"{LOOPBACK_STEP}\n{body}\n\n== port map rows are what this gate run proves", 1)
 
 
 IDENTITY = {"board": "STM32F469I-DISCO", "chip": "1E0036000D50315239353020", "crypto": "specte-wallet",
@@ -308,6 +322,67 @@ class Tool(unittest.TestCase):
         self.assertEqual((checks["board-check-wallet"]["status"], checks["board-check-wallet"]["errors"],
                           checks["board-check-wallet"]["warnings"], checks["board-check-wallet"]["features"]),
                          ("PASS", 0, 1, ["wallet"]))
+
+    def test_the_step_of_the_loopback_is_counted_and_its_files_are_the_gate_s_own(self):
+        steps = [("spec", "72 tests, 72 passed, 0 failed"), ("rust_sim", "72 tests, 72 passed, 0 failed"),
+                 ("legacy_sim", "72 tests, 72 passed, 0 failed")]
+        for folder, target in EXECUTORS:
+            self.write(f"build/robot-{folder}/output.xml", robot(target, ["PASS"] * 72))
+        log = with_loopback(gate_log(steps), f"{LOOPBACK_TABLE}\n72 tests, 72 passed, 0 failed")
+        self.write("build/gate.log", log)
+        # what the step leaves: the log of its whole run, a record of the tool, and the log of a
+        # shard, which would read as the log of a run of the story suites on the loopback
+        self.write("build/gate-loopback.log", f"{LOOPBACK_TABLE}\ntotal 208.3 s, exit 0\n")
+        self.write("build/loopback-shadow/result.json", {"exit_code": 0, "stories": {}})
+        self.write("build/loopback-shadow/shards/recorded/shard-0.log",
+                   suite_log("loopback", "recorded", {f"story.{n}": {"ok": True, "steps": 3} for n in range(3)}))
+        data = self.manifest()
+        entry = self.suite(data, "loopback")
+        self.assertEqual(counts(entry), {"tests": 72, "passed": 72, "failed": 0, "skipped": 0, "other": 0})
+        heading = log[:log.index(LOOPBACK_STEP)].count("\n") + 1
+        self.assertEqual((entry["kind"], entry["complete"]), ("loopback", True))   # one line for the whole run
+        self.assertNotIn("note", entry)
+        self.assertEqual(entry["from"], [f"build/gate.log:{heading + 3}: the last summary line of the step"])
+        self.assertIn("loopback", data["kinds"])
+        loopback = next(executor for executor in data["executors"] if executor["name"] == "loopback")
+        self.assertEqual(loopback["from"], [f"build/gate.log:{heading}"])
+        self.assertEqual((data["not_of_this_run"], data["refused"]), ([], []))
+
+        # a story failed on the loopback: said as it is, and the run ended whole all the same
+        self.dir = self.home / "failed"
+        self.dir.mkdir()
+        for folder, target in EXECUTORS:
+            self.write(f"build/robot-{folder}/output.xml", robot(target, ["PASS"] * 72))
+        self.write("build/gate.log", with_loopback(gate_log(steps).replace("== gate result: PASS", "== gate result: FAIL"),
+                                                   f"{LOOPBACK_TABLE}\n72 tests, 71 passed, 1 failed\n"
+                                                   "GATE FAILED: loopback (exit status 1)"))
+        entry = self.suite(self.manifest(), "loopback")
+        self.assertEqual((counts(entry), entry["complete"]),
+                         ({"tests": 72, "passed": 71, "failed": 1, "skipped": 0, "other": 0}, True))
+
+        # fewer stories than the executors judged: the run did not end whole
+        self.dir = self.home / "short"
+        self.dir.mkdir()
+        for folder, target in EXECUTORS:
+            self.write(f"build/robot-{folder}/output.xml", robot(target, ["PASS"] * 72))
+        self.write("build/gate.log", with_loopback(gate_log(steps), f"{LOOPBACK_TABLE}\n38 tests, 38 passed, 0 failed"))
+        entry = self.suite(self.manifest(), "loopback")
+        self.assertEqual((counts(entry)["tests"], entry["complete"]), (38, False))
+        self.assertIn("38 tests here and 72 on spec and rust_sim and legacy_sim: fewer than", entry["why"])
+
+        # a gate that ran no step of the loopback: what lies under build/loopback-shadow is not of this run
+        self.dir = self.home / "no-step"
+        self.dir.mkdir()
+        self.write("build/gate.log", gate_log(steps[:1]))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 72))
+        self.write("build/loopback-shadow/shards/recorded/shard-0.log",
+                   suite_log("loopback", "recorded", {f"story.{n}": {"ok": True, "steps": 3} for n in range(3)}))
+        self.write("build/gate-loopback.log", f"{LOOPBACK_TABLE}\n")
+        data = self.manifest()
+        self.assertEqual([entry["name"] for entry in data["suites"]], ["spec"])
+        self.assertNotIn("loopback", data["kinds"])
+        self.assertEqual([entry["file"] for entry in data["not_of_this_run"]],
+                         ["build/loopback-shadow/shards/recorded/shard-0.log"])
 
     def test_board_host_test_failures_and_firmware_check_failures_are_recorded(self):
         extra = [

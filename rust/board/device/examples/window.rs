@@ -178,6 +178,14 @@ fn main() {
     let mut events = 0u64;
 
     'main: while window.is_open() {
+        if session.refresh() && session.take_screen().is_some() {
+            panel.show(&session);
+            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+            if let Some(dir) = args.dump.as_deref() {
+                dump_frame(&panel, dir, frame_index);
+                frame_index += 1;
+            }
+        }
         loop {
             match inbox.try_recv() {
                 Ok(Incoming::Console(line)) => {

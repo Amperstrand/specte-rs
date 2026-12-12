@@ -9,7 +9,9 @@
 
 A gate leaves `build/gate.log`, `build/robot-*/output.xml`, `build/gate-cargo-test.log`,
 `build/gate-board-host-test.log`, `build/gate-board-check.log` and
-`build/gate-board-check-wallet.log`.
+`build/gate-board-check-wallet.log`. Its step of the loopback (since 2026-12-12) leaves
+`build/gate-loopback.log` and `build/loopback-shadow/` beside them: the record of that step is
+its one line in `gate.log`, and those files are read no further.
 `rust/board/tools/build_image.py` leaves `image.json`. The journeys leave `journey.json`, the
 table of the host `commands.json`, `hw_worker.py` `board.json`, and a run of the story suites
 (`tools/run_stories.py`) a log whose last line is its summary. Each says part of what another
@@ -44,7 +46,8 @@ and any other file this tool would read under that directory is not (an `image.j
 another: a directory holds one run, or its manifest mixes them. A Robot suite is never said
 complete: Robot prints a summary line after each suite of a step, so one it left early ends
 like a whole one; where the executors of one gate ran the same generated suites, the one with
-fewer tests is said so.
+fewer tests is said so. The step of the loopback prints one line for its whole run, after the
+tool ended, so its suite is said complete.
 
 `--record` appends one line of JSON and rewrites nothing (the manner of `tools/timings.py`).
 `--check` compares the manifest with a checkout (`--tree`, `.` by default) and, with
@@ -79,6 +82,7 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 HEX = re.compile(r"^[0-9a-f]+$")
 GATE_HEAD = re.compile(r"^gate run mode=(\w+) at=(\S+)")
 ROBOT_STEP = re.compile(r"^== Robot: target=(\w+)")
+LOOPBACK_STEP = re.compile(r"^== Loopback: ")
 ROBOT_SUMMARY = re.compile(r"^(\d+) tests, (\d+) passed, (?:(\d+) skipped, )?(\d+) failed$")
 CARGO_RESULT = re.compile(
     r"^test result: (?P<verdict>ok|FAILED)\. "
@@ -264,10 +268,11 @@ class Readings:
                 entry[field] = value
 
     def settle_robot(self) -> None:
-        """The Robot suites of one gate run the same generated suites on their executors: one
-        with fewer tests than the others did not run to its end (nothing else says so)."""
+        """The Robot suites of one gate run the same generated suites on their executors, and its
+        step of the loopback replays the same stories: one with fewer tests than the others did
+        not run to its end (nothing else says so)."""
         for gate in self.gates:
-            keys = [key for key in gate["targets"] if key in self.suites]
+            keys = [key for key in (*gate["targets"], *(["loopback"] if gate["loopback"] else [])) if key in self.suites]
             sizes = {key: self.settled(self.suites[key])["tests"] for key in keys}
             top = max((size for size in sizes.values() if size is not None), default=None)
             if top is None:
@@ -375,8 +380,8 @@ def said_device(run: Readings, path: Path, data: dict) -> str:
 
 
 def read_gate_log(run: Readings, path: Path) -> None:
-    """`gate.log`: when the gate ran and in which mode, what it came to, its Robot steps, and
-    what it counted of the spec."""
+    """`gate.log`: when the gate ran and in which mode, what it came to, its Robot steps, its
+    step of the loopback, and what it counted of the spec."""
     lines = path.read_text(errors="replace").splitlines()
     head = GATE_HEAD.match(lines[0]) if lines else None
     if head is None:
@@ -385,7 +390,7 @@ def read_gate_log(run: Readings, path: Path) -> None:
     stamp = moment(head.group(2))
     gate = {"file": path.relative_to(run.directory).as_posix(), "path": path, "directory": path.parent,
             "began": when(head.group(2)), "stamp": stamp if stamp is not None and stamp.tzinfo else None,
-            "targets": {}, "steps": {}, "failed_checks": {}, "fw_step_finished": False}
+            "targets": {}, "steps": {}, "failed_checks": {}, "fw_step_finished": False, "loopback": None}
     run.gates.append(gate)
     run.state("run.began", head.group(2), run.source(path, "1"))
     run.state("run.mode", head.group(1), run.source(path, "1"))
@@ -405,27 +410,38 @@ def read_gate_log(run: Readings, path: Path) -> None:
                       run.source(path, f"{number}: the commit of the legacy inventory of the tree"))
     if shape:
         run.state("spec.shape", shape, run.source(path, f"lines {', '.join(map(str, numbers))}"))
-    target = summary = None
+    target = summary = kind = None
     in_fw_step = False
 
     def close() -> None:
-        """A Robot step ends at the next step of the gate: what its last summary line said is its verdict."""
-        nonlocal target, summary
+        """A Robot step, or the step of the loopback, ends at the next step of the gate: what its
+        last summary line said is its verdict."""
+        nonlocal target, summary, kind
         if target and summary:
-            run.suite(target, target, "robot", run.source(path, f"{summary[1]}: the last summary line of the step"),
-                      summary_counts(summary[0]))
-        target, summary = None, None
+            said = run.source(path, f"{summary[1]}: the last summary line of the step")
+            # the loopback prints one line for its whole run, after the tool ended
+            run.suite(target, target, kind, said, summary_counts(summary[0]),
+                      **({"complete": True} if kind == "loopback" else {}))
+        target, summary, kind = None, None, None
 
     for number, line in enumerate(lines, 1):
         if in_fw_step and line.startswith("== "):
             gate["fw_step_finished"] = True
             in_fw_step = False
         step = ROBOT_STEP.match(line)
+        loopback = LOOPBACK_STEP.match(line)
         if step:
             close()
-            target = step.group(1)
+            target, kind = step.group(1), "robot"
             gate["targets"][target] = number
             run.executor(target, run.source(path, str(number)))
+        elif loopback:
+            close()
+            target, kind = "loopback", "loopback"
+            run.kinds.append("loopback")
+            gate["loopback"] = number
+            gate["steps"]["gate-loopback.log"] = number
+            run.executor("loopback", run.source(path, str(number)))
         elif line.startswith("== "):
             close()
             if line.startswith("== Rust model replays the stories"):
@@ -811,6 +827,15 @@ def read(run: Readings, path: Path, reader) -> None:
         run.refused.append(run.named(path, f"no shape this tool knows ({type(error).__name__}: {error})"))
 
 
+def gate_owns_loopback_file(gate: dict, path: Path) -> bool:
+    """Whether `path` is what the step of the loopback of `gate` left: the log of its run, or a
+    file under the directory its tool wrote to. It is read no further: the record of the step is
+    its line in gate.log."""
+    relative = path.relative_to(gate["directory"])
+    return "gate-loopback.log" in gate["steps"] and (
+        relative.as_posix() == "gate-loopback.log" or relative.parts[0] == "loopback-shadow")
+
+
 def collect(directory: Path) -> Readings:
     """Every record of the run under the directory. What another run left there is named
     under `not_of_this_run`, and is read no further. A directory where no record could be
@@ -823,10 +848,12 @@ def collect(directory: Path) -> Readings:
     for path in files:
         if path.name == "gate.log":
             continue
+        gate = run.gate_of(path)
+        if gate is not None and gate_owns_loopback_file(gate, path):
+            continue
         reader = reader_of(path)
         if reader is None:
             continue
-        gate = run.gate_of(path)
         if gate is not None and reader not in GATE_READERS:
             run.beside.append(run.named(path, f"under the directory of {gate['file']}, and the gate writes no {path.name}"))
             continue
