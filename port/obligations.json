@@ -73,13 +73,13 @@
    "in_the_gate": 64,
    "in_the_nightly": 16,
    "blind": 28,
-   "comparing": 47,
+   "comparing": 51,
    "comparing_a_shape": 5,
-   "judged_by_the_story": 37,
-   "judged_elsewhere": 36,
-   "judged_nowhere": 2,
+   "judged_by_the_story": 41,
+   "judged_elsewhere": 34,
+   "judged_nowhere": 0,
    "judged_at": {
-    "B": 23,
+    "B": 25,
     "C": 12,
     "D": 16
    }
@@ -539,12 +539,16 @@
    "n": 15
   },
   {
-   "title": "39 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
+   "title": "43 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.divergence.bip85_bytes_refused",
     "STANDIN.onboarding.recover",
+    "STANDIN.xpubs.single_key",
+    "STANDIN.xpubs.wallet_confirm",
+    "STANDIN.bip85.derive_mnemonic",
     "STANDIN.host.sign_cancel",
     "STANDIN.wipe.cancel",
+    "STANDIN.bip85.index_too_large",
     "STANDIN.qr.bip85_mnemonic12",
     "STANDIN.qr.bip85_mnemonic18",
     "STANDIN.qr.bip85_mnemonic24",
@@ -650,32 +654,6 @@
    "n": 18
   },
   {
-   "title": "9 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
-   "closes": [
-    "STANDIN.xpubs.single_key",
-    "STANDIN.xpubs.wallet_confirm",
-    "STANDIN.bip85.derive_mnemonic",
-    "STANDIN.host.sign_confirm",
-    "STANDIN.bip85.index_too_large",
-    "STANDIN.qr.mnemonic_plaintext",
-    "STANDIN.qr.mnemonic_seedqr",
-    "STANDIN.qr.mnemonic_compact",
-    "STANDIN.edge.048"
-   ],
-   "why": "in the gate `m/84h/1h/0h` is a recorded",
-   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
-   "verification": "B, then C, then D",
-   "tier": "B, C, D",
-   "executors": [
-    "rust_sim+wallet",
-    "loopback",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "stand-in",
-   "n": 19
-  },
-  {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.backup"
@@ -691,7 +669,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 19
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -709,7 +687,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 20
   },
   {
    "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -718,6 +696,28 @@
     "STANDIN.host.addwallet_foreign"
    ],
    "why": "in the gate `Legacy` is a placeholder",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 21
+  },
+  {
+   "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "closes": [
+    "STANDIN.host.sign_confirm",
+    "STANDIN.qr.mnemonic_plaintext",
+    "STANDIN.qr.mnemonic_seedqr",
+    "STANDIN.qr.mnemonic_compact",
+    "STANDIN.edge.048"
+   ],
+   "why": "in the gate `psbt` is a recorded; `sign` is a recorded",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
    "verification": "B, then C, then D",
    "tier": "B, C, D",
@@ -5081,7 +5081,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:219",
+    "spec/stories/legacy_v1.json:223",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "onboarding.recover",
@@ -5159,7 +5159,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:675",
+    "spec/stories/legacy_v1.json:679",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wallets.browse_default",
@@ -5228,7 +5228,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:852",
+    "spec/stories/legacy_v1.json:856",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wallets.rename",
@@ -5326,7 +5326,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:949",
+    "spec/stories/legacy_v1.json:953",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "xpubs.single_key",
@@ -5340,25 +5340,29 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    6
+    7
    ],
    "most": [
-    6
+    7
    ],
    "blind": [],
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `m/84h/1h/0h` is a recorded"
   },
@@ -5378,7 +5382,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1068"
+    "spec/stories/legacy_v1.json:1072"
    ],
    "story": "xpubs.wallet_confirm",
    "stands": [
@@ -5391,25 +5395,29 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    10
+    11
    ],
    "most": [
-    10
+    11
    ],
    "blind": [],
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "kind_today": "recorded",
    "why": "in the gate `m/84h/1h/0h` is a recorded"
   },
@@ -5429,7 +5437,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1230",
+    "spec/stories/legacy_v1.json:1234",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "bip85.derive_mnemonic",
@@ -5443,28 +5451,28 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    8
+    9
    ],
    "most": [
-    8
+    9
    ],
    "blind": [],
-   "judged_elsewhere": {
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `mnemonic` is a recorded"
@@ -5485,7 +5493,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1416",
+    "spec/stories/legacy_v1.json:1420",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.backup",
@@ -5551,7 +5559,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1480",
+    "spec/stories/legacy_v1.json:1484",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.signmessage",
@@ -5633,7 +5641,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1600",
+    "spec/stories/legacy_v1.json:1604",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet",
@@ -5701,7 +5709,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1690",
+    "spec/stories/legacy_v1.json:1694",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_cancel",
@@ -5756,7 +5764,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1741",
+    "spec/stories/legacy_v1.json:1745",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.sign_confirm",
@@ -5830,7 +5838,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:1790",
+    "spec/stories/legacy_v1.json:1794",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "host.addwallet_foreign",
@@ -5896,7 +5904,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:2051",
+    "spec/stories/legacy_v1.json:2055",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ],
    "story": "wipe.cancel",
@@ -5956,7 +5964,7 @@
    "dependencies": [],
    "source": "a story whose pass rests on a stand-in",
    "evidence": [
-    "spec/stories/legacy_v1.json:3326"
+    "spec/stories/legacy_v1.json:3330"
    ],
    "story": "bip85.index_too_large",
    "stands": [
@@ -5984,55 +5992,55 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing",
-    "nothing",
-    "nothing",
-    "nothing"
+    "value",
+    "value",
+    "value",
+    "value"
    ],
    "seen": [
-    "nothing",
-    "nothing",
-    "nothing",
-    "nothing"
+    "value",
+    "value",
+    "value",
+    "value"
    ],
    "least": [
-    39,
-    10,
-    19,
-    28
+    40,
+    11,
+    20,
+    29
    ],
    "most": [
-    39,
-    10,
-    19,
-    28
+    40,
+    11,
+    20,
+    29
    ],
    "blind": [],
-   "judged_elsewhere": {
-    "entropy": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "wif": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "xprv": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "recorded",
    "why": "in the gate `entropy` is a recorded; `mnemonic` is a recorded; `wif` is a recorded; `xprv` is a recorded"
@@ -17518,7 +17526,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:61",
+    "spec/stories/legacy_v1.json:65",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17547,7 +17555,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:146",
+    "spec/stories/legacy_v1.json:150",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17618,7 +17626,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:219",
+    "spec/stories/legacy_v1.json:223",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17647,7 +17655,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:308",
+    "spec/stories/legacy_v1.json:312",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17676,7 +17684,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:398",
+    "spec/stories/legacy_v1.json:402",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17705,7 +17713,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:563",
+    "spec/stories/legacy_v1.json:567",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17767,7 +17775,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:675",
+    "spec/stories/legacy_v1.json:679",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17858,7 +17866,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:852",
+    "spec/stories/legacy_v1.json:856",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17881,29 +17889,33 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    6
+    7
    ],
    "most": [
-    6
+    7
    ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:949",
+    "spec/stories/legacy_v1.json:953",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -17926,29 +17938,33 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    10
+    11
    ],
    "most": [
-    10
+    11
    ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1068"
+    "spec/stories/legacy_v1.json:1072"
    ]
   },
   "bip85.derive_mnemonic": {
@@ -17970,33 +17986,33 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    8
+    9
    ],
    "most": [
-    8
+    9
    ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1230",
+    "spec/stories/legacy_v1.json:1234",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18031,7 +18047,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1334",
+    "spec/stories/legacy_v1.json:1338",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18090,7 +18106,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1416",
+    "spec/stories/legacy_v1.json:1420",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18165,7 +18181,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1480",
+    "spec/stories/legacy_v1.json:1484",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18198,7 +18214,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1551",
+    "spec/stories/legacy_v1.json:1555",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18259,7 +18275,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1600",
+    "spec/stories/legacy_v1.json:1604",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18307,7 +18323,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1690",
+    "spec/stories/legacy_v1.json:1694",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18374,7 +18390,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1741",
+    "spec/stories/legacy_v1.json:1745",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18433,7 +18449,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1790",
+    "spec/stories/legacy_v1.json:1794",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18462,7 +18478,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:1848",
+    "spec/stories/legacy_v1.json:1852",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18515,7 +18531,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2051",
+    "spec/stories/legacy_v1.json:2055",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18544,7 +18560,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2171",
+    "spec/stories/legacy_v1.json:2175",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18573,7 +18589,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2248",
+    "spec/stories/legacy_v1.json:2252",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18602,7 +18618,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2339",
+    "spec/stories/legacy_v1.json:2343",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18631,7 +18647,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2439",
+    "spec/stories/legacy_v1.json:2443",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
@@ -18660,7 +18676,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2641"
+    "spec/stories/legacy_v1.json:2645"
    ]
   },
   "xpubs.account_too_large": {
@@ -18688,7 +18704,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:2895"
+    "spec/stories/legacy_v1.json:2899"
    ]
   },
   "xpubs.range_too_large": {
@@ -18716,7 +18732,7 @@
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:3062"
+    "spec/stories/legacy_v1.json:3066"
    ]
   },
   "bip85.index_too_large": {
@@ -18753,60 +18769,60 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ],
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing",
-    "nothing",
-    "nothing",
-    "nothing"
+    "value",
+    "value",
+    "value",
+    "value"
    ],
    "seen": [
-    "nothing",
-    "nothing",
-    "nothing",
-    "nothing"
+    "value",
+    "value",
+    "value",
+    "value"
    ],
    "least": [
-    39,
-    10,
-    19,
-    28
+    40,
+    11,
+    20,
+    29
    ],
    "most": [
-    39,
-    10,
-    19,
-    28
+    40,
+    11,
+    20,
+    29
    ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {
-    "entropy": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "wif": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ],
-    "xprv": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:238 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:259 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
-    "spec/stories/legacy_v1.json:3326"
+    "spec/stories/legacy_v1.json:3330"
    ]
   },
   "qr.wallet_export": {
@@ -25760,6 +25776,7 @@
    ],
    "asked_of_the_wallet": true,
    "own_answer_compared_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
     "qr.bip85_entropy32"
    ],
@@ -25814,6 +25831,8 @@
    ],
    "asked_of_the_wallet": true,
    "own_answer_compared_by": [
+    "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "qr.bip85_mnemonic12",
     "qr.bip85_mnemonic18",
     "qr.bip85_mnemonic24"
@@ -25880,6 +25899,7 @@
    ],
    "asked_of_the_wallet": true,
    "own_answer_compared_by": [
+    "bip85.index_too_large",
     "divergence.bip85_wif_title",
     "qr.bip85_wif",
     "ways_back.bip85_wif_saved"
@@ -25912,6 +25932,7 @@
    ],
    "asked_of_the_wallet": true,
    "own_answer_compared_by": [
+    "bip85.index_too_large",
     "divergence.bip85_xprv_title",
     "qr.bip85_xprv",
     "ways_back.bip85_xprv_saved"
@@ -27647,7 +27668,9 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [
