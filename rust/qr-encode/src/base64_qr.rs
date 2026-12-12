@@ -2,6 +2,7 @@ use alloc::format;
 use alloc::string::String;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use zeroize::Zeroize;
 
 use crate::balanced_part_len;
 
@@ -11,6 +12,12 @@ pub const MAX_PREFIX_LEN: usize = 8;
 pub struct Base64Encoder {
     encoded: String,
     part_len: usize,
+}
+
+impl Drop for Base64Encoder {
+    fn drop(&mut self) {
+        self.encoded.zeroize();
+    }
 }
 
 impl Base64Encoder {
