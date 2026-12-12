@@ -52,6 +52,10 @@ GLYPHS = re.compile("[\ue000-\uf8ff]")
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
 
+
+class UnreadableRunError(ValueError):
+    pass
+
 # Palette copied from tools/ab_report.py for house consistency.
 PALETTE = {
     "bg": "#0d1117",
@@ -263,6 +267,27 @@ def parse_utc(text: str | None) -> datetime | None:
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def read_json_object(path: Path) -> dict:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise UnreadableRunError(f"could not read {path.name}: {exc}") from exc
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise UnreadableRunError(f"could not parse {path.name}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise UnreadableRunError(f"could not parse {path.name}: expected a JSON object")
+    return data
+
+
+def read_text_file(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise UnreadableRunError(f"could not read {path.name}: {exc}") from exc
 
 
 def run_cmd(cmd: list[str], timeout: int = 180) -> bool:
@@ -559,14 +584,20 @@ def between_chapter(previous: str | None, following: str | None, slice_steps: li
 
 
 def read_journey_run(run: Path, title: str | None) -> Story:
-    report = json.loads((run / "journey.json").read_text(encoding="utf-8"))
+    report = read_json_object(run / "journey.json")
+    raw_journeys = report.get("journeys")
+    raw_probes = report.get("probes")
+    if raw_journeys is not None and not isinstance(raw_journeys, list):
+        raise UnreadableRunError("could not parse journey.json: 'journeys' must be a list")
+    if raw_probes is not None and not isinstance(raw_probes, list):
+        raise UnreadableRunError("could not parse journey.json: 'probes' must be a list")
     log_path = run / "console.log"
-    pieces = cut_console(log_path.read_text(encoding="utf-8") if log_path.is_file() else "")
+    pieces = cut_console(read_text_file(log_path) if log_path.is_file() else "")
     steps = [device_step(piece) for piece in pieces]
 
     records = [
         rec
-        for rec in [*(report.get("journeys") or []), *(report.get("probes") or [])]
+        for rec in [*(raw_journeys or []), *(raw_probes or [])]
         if isinstance(rec, dict)
     ]
     names = [str(rec.get("name") or f"journey-{i + 1}") for i, rec in enumerate(records)]
@@ -602,7 +633,7 @@ def read_journey_run(run: Path, title: str | None) -> Story:
 
     image_path = run / "image.json"
     if image_path.is_file():
-        built = json.loads(image_path.read_text(encoding="utf-8"))
+        built = read_json_object(image_path)
         for key in ("commit", "built", "toolchain", "target"):
             if built.get(key):
                 story.ran.append((f"image.{key}", str(built[key])))
@@ -959,7 +990,10 @@ def sparrow_shot_label(path: Path) -> str:
 
 
 def read_sparrow_run(run: Path, title: str | None) -> Story:
-    res = json.loads((run / "result.json").read_text(encoding="utf-8"))
+    res = read_json_object(run / "result.json")
+    raw_completed = res.get("steps_completed")
+    if raw_completed is not None and not isinstance(raw_completed, list):
+        raise UnreadableRunError("could not parse result.json: 'steps_completed' must be a list")
     story = Story(
         title=title or "Sparrow Desktop + Rust device over SD card",
         source=run,
@@ -973,7 +1007,7 @@ def read_sparrow_run(run: Path, title: str | None) -> Story:
 
     dev_dir = run / "device"
     log_path = dev_dir / "console.log"
-    pieces = cut_console(log_path.read_text(encoding="utf-8") if log_path.is_file() else "")
+    pieces = cut_console(read_text_file(log_path) if log_path.is_file() else "")
     dev_steps = [device_step(piece) for piece in pieces]
 
     identity = next(
@@ -1200,7 +1234,7 @@ def read_console_run(run: Path, title: str | None) -> Story:
     log_path = run / "console.log"
     if not log_path.is_file():
         raise FileNotFoundError(f"no journey.json, result.json, or console.log in {run}")
-    pieces = cut_console(log_path.read_text(encoding="utf-8"))
+    pieces = cut_console(read_text_file(log_path))
     steps = [device_step(piece) for piece in pieces]
     frames = sorted(run.glob("*.png"), key=lambda p: leading_number(p.name))
 
@@ -1243,8 +1277,10 @@ def read_console_run(run: Path, title: str | None) -> Story:
 
 
 def load_story(run: Path, title: str | None = None) -> Story:
-    if not run.is_dir():
+    if not run.exists():
         raise FileNotFoundError(f"run directory does not exist: {run}")
+    if not run.is_dir():
+        raise UnreadableRunError(f"not a directory: {run}")
     if (run / "journey.json").is_file():
         return read_journey_run(run, title)
     if (run / "result.json").is_file():
@@ -1980,10 +2016,9 @@ def build_report(
     ffmpeg_bin: str | None = None,
 ) -> dict:
     run = run_dir.resolve()
+    story = load_story(run, title=title)
     out = (out_dir or (run / "report")).resolve()
     out.mkdir(parents=True, exist_ok=True)
-
-    story = load_story(run, title=title)
     if video:
         story.video = build_video(story, out, ffmpeg_bin=ffmpeg_bin)
     else:
@@ -2022,13 +2057,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebot", action="store_true", help="Also run rebot on output.xml into <out>/robot/")
     args = parser.parse_args(argv)
 
-    result = build_report(
-        args.run_dir,
-        out_dir=args.out,
-        title=args.title,
-        video=not args.no_video,
-        rebot=args.rebot,
-    )
+    try:
+        result = build_report(
+            args.run_dir,
+            out_dir=args.out,
+            title=args.title,
+            video=not args.no_video,
+            rebot=args.rebot,
+        )
+    except (FileNotFoundError, UnreadableRunError, ValueError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     stats = result["stats"]
     story = result["story"]
     print(
@@ -2040,7 +2079,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"wrote: {result['out']}")
     if result["rebot"] is not None:
         print(f"rebot rc={result['rebot']['rc']}: {result['rebot']['output']}")
-    return 0
+    return 0 if story.status == PASS else 1
 
 
 if __name__ == "__main__":

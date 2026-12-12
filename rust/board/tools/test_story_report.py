@@ -9,6 +9,7 @@ Uses synthetic run directories in temporary folders; needs no board, Sparrow, or
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import io
 import json
@@ -420,6 +421,85 @@ class StoryReportTests(unittest.TestCase):
             self.assertEqual(res["video"]["slides"], 2)
             self.assertEqual(res["video"]["sha256"], hashlib.sha256(raw).hexdigest())
             self.assertEqual(hashlib.sha256(p1.read_bytes()).hexdigest(), sha_before)
+
+    def _run_main(self, argv: list[str]) -> tuple[int, str, str]:
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            rc = sr.main(argv)
+        return rc, out_buf.getvalue(), err_buf.getvalue()
+
+    def test_exit_code_zero_on_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run = make_journey_run(Path(td), fail_step=False)
+            rc, out, err = self._run_main([str(run), "--no-video"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(err, "")
+            self.assertTrue(out.startswith("PASS: "))
+            self.assertTrue((run / "report" / "index.html").is_file())
+
+    def test_exit_code_one_on_fail_journey_and_sparrow(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            jrun = make_journey_run(Path(td), fail_step=True)
+            rc_j, out_j, err_j = self._run_main([str(jrun), "--no-video"])
+            self.assertEqual(rc_j, 1)
+            self.assertEqual(err_j, "")
+            self.assertTrue(out_j.startswith("FAIL: "))
+
+            srun = make_sparrow_run(Path(td), stopped_at=4)
+            rc_s, out_s, err_s = self._run_main([str(srun), "--no-video"])
+            self.assertEqual(rc_s, 1)
+            self.assertEqual(err_s, "")
+            self.assertTrue(out_s.startswith("FAIL: "))
+
+    def test_exit_code_two_on_unreadable_or_unparseable_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+
+            empty = base / "empty-dir"
+            empty.mkdir()
+            rc, out, err = self._run_main([str(empty), "--no-video"])
+            self.assertEqual(rc, 2)
+            self.assertEqual(out, "")
+            self.assertIn("journey.json", err)
+            self.assertIn("result.json", err)
+            self.assertIn("console.log", err)
+            self.assertFalse((empty / "report").exists())
+
+            missing = base / "no-such-dir"
+            out_missing = base / "out-missing"
+            rc_m, out_m, err_m = self._run_main([str(missing), "--out", str(out_missing), "--no-video"])
+            self.assertEqual(rc_m, 2)
+            self.assertEqual(out_m, "")
+            self.assertIn("does not exist", err_m)
+            self.assertFalse(out_missing.exists())
+
+            bad_json = base / "bad-journey"
+            bad_json.mkdir()
+            (bad_json / "journey.json").write_text("{not valid json", encoding="utf-8")
+            rc_b, out_b, err_b = self._run_main([str(bad_json), "--no-video"])
+            self.assertEqual(rc_b, 2)
+            self.assertEqual(out_b, "")
+            self.assertIn("journey.json", err_b)
+            self.assertFalse((bad_json / "report").exists())
+
+            bad_res = base / "bad-result"
+            bad_res.mkdir()
+            (bad_res / "result.json").write_text("[1, 2, 3]\n", encoding="utf-8")
+            rc_r, out_r, err_r = self._run_main([str(bad_res), "--no-video"])
+            self.assertEqual(rc_r, 2)
+            self.assertEqual(out_r, "")
+            self.assertIn("result.json", err_r)
+            self.assertFalse((bad_res / "report").exists())
+
+            bad_log = base / "bad-log"
+            bad_log.mkdir()
+            (bad_log / "console.log").write_bytes(b"\xff\xfe\x00\x01")
+            rc_l, out_l, err_l = self._run_main([str(bad_log), "--no-video"])
+            self.assertEqual(rc_l, 2)
+            self.assertEqual(out_l, "")
+            self.assertIn("console.log", err_l)
+            self.assertFalse((bad_log / "report").exists())
 
 
 if __name__ == "__main__":
