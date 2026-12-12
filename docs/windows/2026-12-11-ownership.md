@@ -437,3 +437,75 @@ as said in section 5. What landed is in section 8.
     digests first (the spec model of Python is D1); #243 by a merge of `main` when #242 has its
     word. The rows 2 to 4 of #59 are on `main` since #108 (`9beb203`); its nits and its five
     questions, the conditioning of the seed material among them, are the owner's.
+
+- **Ninth checkpoint (14:30Z 2026-12-12, `main` at `0b49b97`, coordinator `w16:p4R`):** nine pull
+  requests of the coordinator and four of the second session (`w16:p4S`, Hermes) landed since the
+  eighth checkpoint (`c4a912e`), each on a green gate on the union with `origin/main^{tree}`
+  compared to the gated tree.
+  - **Owner's words of 2026-12-12 recorded verbatim with provenance:**
+    1. **13:43Z, relayed by pane `w16:p51`:**
+       > tell the co-ordinator to do what it recomends for 192 so that we are not blocked and so that we can continue to make progress. also ask it to prioritize reviewing and merging things into main so that branches dont keep falling behind. its ok if we introduce breaking things into main since we can always clan up later
+       - Authorizes #192 option A (D1, digest `7633813200`; landed as #284) and sets review/merge
+         into `main` ahead of starting new units (unblocked #256 on the oracle-bytes default of
+         #182). D1 still requires a passing gate and explicit owner authorization for other D1 files.
+    2. **~13:55Z, given in session to `w16:p4S` (Hermes), quoted on #50 (`7652789698`):**
+       > we dont care about pixel perfect and in fact we dont even care too much about the visual stuff for now. that can always be perfected later where we do a/b visual comparisons and then define some tests about what needs to be visible etc. i think over optimizing for this now is not a priority and may cost us a lot of time whereas doing it later is likely to be easier
+       - Pauses visual polish, spacing, typography, and pixel-comparison work until a later pass.
+    3. **14:14Z, owner convergence steering direction (converge, simplify, finish), relayed via
+       `w16:p54` and recorded on #50 (`7653074136`):**
+       - Primary milestone: human-operable physical signer end to end. P0 order after #256 and #192:
+         (1) one consolidated physical SD acceptance campaign on #39 (when authorized) while
+         preserving virtual SD/Sparrow regressions (`#272`/`sparrow_card.py`); (2) complete genuine
+         virtual QR import+export workflow (#201); (3) resolve critical signing/authz/input-boundary
+         items (#277 owner decisions + one-reading fix, #144 review completeness + Confirm-before-scroll
+         policy, #149); (4) land #266 simulation-first optimizations (`w16:p4X`) and broadcast usable
+         commands (`--pacing events`, PR B, D1-proposed `serial_board.py` PR C). Every new unit
+         answers the 5 scope-drift questions; active workstreams are classified at integration points.
+    4. **14:28Z (given before 14:24Z), relayed by pane `w16:p51`:**
+       > it has also been decided to focus on embedded graphics for now and get back to slint or other things later since that should simplify things and speed up development
+       - Settles the headline of #279: build on `specte-render` (embedded-graphics) now; Slint is
+         deferred, not dropped. Still awaiting owner digests when steps need them: the port map
+         count in `tools/status.py` (D1) and whether the desktop window keeps Slint as its shell.
+  - **Landed by the coordinator since the eighth checkpoint:** #265, refresh `test_identity` FACTS
+    and semantic row lookups, #133 (`ea0d6f8`); #264, `no_std` `MemoryCard`/`SecureChannel` APDU
+    client and `VirtualMemoryCard`, #137 (`590ce8e`); #268, Legacy BC-UR PSBT decode, camera reader,
+    O(1) fountain frames, wiped buffers, #201 (`a268d99`); #276, legacy card data byte for byte and
+    real Smartcard over APDU, #137 (`f8d28b2`); #269, synchronous console `--pacing events`, #266
+    (`0fa9e91`); #281, shuffled PIN keypad from chip RNG (`SharedChipEntropy`), #59 (`18c9450`,
+    13:40:55Z); #282, adversarial PSBT input table (143 PSBTs vs legacy oracle; ledger +1
+    `DIV.psbt-input-read-twice`), #277 (`a562b2a`, 13:49:44Z); #256, strip signed PSBT response to
+    legacy oracle maps, #182 (`6adbeb4`, 14:19:34Z); #284, `rust/board` host tests (224/14,
+    `--locked`) and `specte-board` firmware `cargo check --locked` (plain + `wallet`,
+    `thumbv7em-none-eabihf`, `env -u RUSTUP_TOOLCHAIN`) in `tools/gate.sh`, #192 (`0b49b97`,
+    14:26:53Z; warm added time 23 s, all 11 `tools/test_gate_*.sh` passing).
+  - **Landed by the second session (`w16:p4S`, Hermes):** #263, review scroll on loopback and
+    simulator, #144 (`3fc1f68`); #267, SD card as a host, #136 (`e3ea2dd`); #272, Sparrow by the
+    card end to end, #271 (`711d9e0`); #275, `story_report.py` end-to-end story report, #273
+    (`d89c16f`, 12:49:59Z).
+  - **Manifests committed (`docs/coordination/runs/`):** all nine coordinator gates (#265, #264,
+    #268, #276, #269, #281, #282, #256, #284).
+  - **Active workstream classification (at `0b49b97`):**
+    - *Complete & integrate:* #283 (`fix/blank-lines`, #274, coordinated by `w16:p4S`); #266 PR B
+      (`specte-rs-dev-profile`, `w16:p4X`); `w16:p53` (`review/index-warning`, `specte-rs-index-warning`);
+      tiny follow-up to `rust/board/tools/usb_wire.py` after #256.
+    - *Continue (P0 next):* #201 genuine virtual QR import+export workflow (next slice: scanner input
+      and animated export on device/loopback).
+    - *Blocked on owner:* D1 drafts #180 (submodule `f469-disco`), #215, #213, #242 (then #243),
+      #260, #270; decision digests on #277 (`7652763932`), #176 (`7648113564`), #216 (`7648169208`),
+      #157+#158 (`7648169445`/`7648169612`), #59 five questions, #144 Confirm-before-scroll, #149,
+      #278 workspace split, #279 D1 `status.py` / desktop shell; bench/hardware campaign on #39.
+    - *Closed as superseded:* #211 (closed at 14:28Z: #181 and #182 are on `main`, #176 stays on its
+      own issue).
+  - **Firmware of `main` (`6adbeb4e` / `0b49b97`, `--features wallet`, `build_image.py`, toolchain
+    1.100.1):** **1,426,388 bytes** (`text` 1,426,300, `data` 84, `bss` 10,400; 670,764 bytes free
+    of 2 MiB flash), CRC32 `0x6ce2a750`, SHA-256 `2a85f258…`.
+  - **Numbers (`tools/status.py` and `obligations.py` on `0b49b97`):** 113 states, 330 transitions
+    (160 fired; 130/187 simulator-testable = 69.5%); 85/113 states seen (75.2%); 9/18 host commands;
+    port map 106 `done`, 46 `no test`, 1 `no ui element`; 169 stories (109 proven on every executor);
+    gate runs 2,837 `rust/` tests (38 suites) + 224 `rust/board` host tests (14 suites) + both
+    firmware checks + 109/109 Robot ×3; obligations ledger 366 owed (357 open, 9 in course), 137
+    work units.
+  - **Hygiene:** completed coordinator worktrees/branches (`specte-rs-keypad-entropy`,
+    `specte-rs-psbt-reading`, `specte-rs-psbt-strip`, `specte-rs-gate-board`) removed. Disk `/`:
+    96% used, 40 GB free.
+
