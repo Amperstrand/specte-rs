@@ -1715,7 +1715,7 @@
     "Close"
    ],
    "menu": null,
-   "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+   "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -32401,7 +32401,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
    "source": "src/apps/bip85.py:118-136",
    "to": "alert.bip85_saved",
    "when": [
@@ -32435,7 +32441,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -32463,7 +32475,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -32491,7 +32509,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Data"
+    }
+   ],
    "source": "src/apps/bip85.py:176-187",
    "to": "alert.bip85_saved",
    "when": true
@@ -32551,7 +32575,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
+   "set": [
+    {
+     "key": "bip85.saved_kind",
+     "op": "set",
+     "value": "Mnemonic"
+    }
+   ],
    "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "to": "alert.bip85_saved",
    "when": true

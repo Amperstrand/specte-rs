@@ -7377,9 +7377,9 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -7841,9 +7841,9 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8205,9 +8205,9 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8574,9 +8574,9 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -9788,9 +9788,9 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -12180,7 +12180,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1419"
+    "spec/flows/keys.json:1431"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -12206,7 +12206,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1426"
+    "spec/flows/keys.json:1438"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -12232,7 +12232,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1442"
+    "spec/flows/keys.json:1457"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12256,7 +12256,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1453"
+    "spec/flows/keys.json:1468"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12280,7 +12280,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1504"
+    "spec/flows/keys.json:1519"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12304,7 +12304,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1533"
+    "spec/flows/keys.json:1548"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12328,7 +12328,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1560"
+    "spec/flows/keys.json:1575"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12352,7 +12352,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1567"
+    "spec/flows/keys.json:1582"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12376,7 +12376,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1596"
+    "spec/flows/keys.json:1611"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12400,7 +12400,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1627"
+    "spec/flows/keys.json:1642"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12426,8 +12426,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1637",
-    "spec/flows/keys.json:1646"
+    "spec/flows/keys.json:1652",
+    "spec/flows/keys.json:1661"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12453,7 +12453,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1655"
+    "spec/flows/keys.json:1670"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12479,7 +12479,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1662"
+    "spec/flows/keys.json:1677"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12505,7 +12505,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1669"
+    "spec/flows/keys.json:1684"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12531,7 +12531,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1680"
+    "spec/flows/keys.json:1695"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12557,7 +12557,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1691"
+    "spec/flows/keys.json:1706"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12583,7 +12583,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1698"
+    "spec/flows/keys.json:1713"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12609,7 +12609,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1706"
+    "spec/flows/keys.json:1721"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12635,7 +12635,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1716"
+    "spec/flows/keys.json:1731"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12661,7 +12661,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1724"
+    "spec/flows/keys.json:1739"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12687,7 +12687,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1731"
+    "spec/flows/keys.json:1746"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12713,7 +12713,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1741"
+    "spec/flows/keys.json:1756"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12739,7 +12739,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1748"
+    "spec/flows/keys.json:1763"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12765,7 +12765,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1756"
+    "spec/flows/keys.json:1771"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12791,7 +12791,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1763"
+    "spec/flows/keys.json:1778"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12817,7 +12817,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1771"
+    "spec/flows/keys.json:1786"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12843,7 +12843,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1778"
+    "spec/flows/keys.json:1793"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12869,7 +12869,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1786"
+    "spec/flows/keys.json:1801"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -12895,7 +12895,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1793"
+    "spec/flows/keys.json:1808"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -12919,7 +12919,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1800"
+    "spec/flows/keys.json:1815"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -19920,9 +19920,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -20419,9 +20419,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -21462,9 +21462,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -22567,9 +22567,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -24220,9 +24220,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:252 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:769 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:346 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:831 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:121 (`the_seam_on_fat12_fat16_and_fat32`)",
