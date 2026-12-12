@@ -580,10 +580,12 @@ impl Action {
 }
 
 // -------------------------------------------------------------------- clock
-/// The time the model needs. One use: the seed of a shuffled keypad, which must differ on
-/// every showing. With the `std` feature the model reads the system clock (`SystemClock`);
-/// without it there is no clock to read and the caller supplies one in [`Model::with_clock`],
-/// so a device states where the unpredictability of its keypad comes from.
+/// The time the model needs: the timing of an animated signed-transaction QR code
+/// ([`Model::signed_psbt_frame`]), and the fallback seed of a shuffled keypad when the model has
+/// no [`RandomBytes`] source or when that source returns `false`. With the `std` feature the model
+/// reads the system clock (`SystemClock`); without it there is no clock to read and the caller
+/// supplies one in [`Model::with_clock`] (or [`Model::with_crypto`], [`Model::with_storage`],
+/// [`Model::with_random_bytes`]).
 ///
 /// The model asks for a `Send` clock: the simulator shares one model between its threads.
 pub trait Clock: Send {
@@ -600,6 +602,23 @@ impl Clock for SystemClock {
     fn now_ns(&mut self) -> u64 {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
     }
+}
+
+// -------------------------------------------------------------------- random bytes
+/// Random bytes for the order of a shuffled keypad (the PIN pad, `src/gui/screens/input.py:
+/// 227-236`).
+///
+/// A model has one or none (`Model::with_random_bytes`). Where one is given, every showing of a
+/// shuffled keypad asks it for bytes and ignores the clock; where none is given, or where
+/// [`RandomBytes::fill`] returns `false` (or rejects too many out-of-range tail bytes), the order
+/// falls back to the clock ([`Clock`]) so the pad still changes without adding a refusal or a new
+/// screen.
+///
+/// The model asks for a `Send` source: the simulator shares one model between its threads.
+pub trait RandomBytes: Send {
+    /// Fills `bytes` with random bytes and returns `true`, or returns `false` when no bytes could
+    /// be read.
+    fn fill(&mut self, bytes: &mut [u8]) -> bool;
 }
 
 // -------------------------------------------------------------------- model
@@ -619,10 +638,13 @@ pub struct Model {
     /// them every time the screen is shown), empty when the spec order is used
     pad: Vec<String>,
     pad_seq: u64,
-    /// where the seed of a shuffled keypad comes from (see [`Clock`]), and what says which
-    /// part of a code the screen shows: behind a cell, as the screen is drawn from the
-    /// model as it stands ([`Model::signed_psbt_frame`])
+    /// fallback seed of a shuffled keypad when no [`RandomBytes`] source fills (see [`Clock`]),
+    /// and what says which part of a code the screen shows: behind a cell, as the screen is drawn
+    /// from the model as it stands ([`Model::signed_psbt_frame`])
     clock: RefCell<Box<dyn Clock>>,
+    /// optional source of random bytes for a shuffled keypad (see [`RandomBytes`]); `None` keeps
+    /// the clock's order
+    random: Option<Box<dyn RandomBytes>>,
     /// the wallet that answers what needs a key (see [`Crypto`])
     crypto: Box<dyn Crypto>,
     /// the card the files are saved to (see [`Storage`])
@@ -708,14 +730,32 @@ impl Model {
     /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            Box::new(MemoryCard::new()),
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
     }
 
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
     /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
     /// and empty.
     pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()), Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            Box::new(MemoryCard::new()),
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
     }
 
     /// The model with the card of the caller too (see [`Storage`]): the card of a host
@@ -728,7 +768,40 @@ impl Model {
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
     ) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, storage, Box::new(AbsentSmartcard::new()))
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            None,
+        )
+    }
+
+    /// The model with a source of random bytes for its shuffled keypads too (see
+    /// [`RandomBytes`]). The source is installed before the first screen is entered, so a boot
+    /// onto a PIN screen draws its first layout from it rather than from the clock.
+    pub fn with_random_bytes(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        random: Box<dyn RandomBytes>,
+    ) -> Model {
+        Model::with_parts(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            Some(random),
+        )
     }
 
     /// The model with the smartcard of the caller too (see [`Smartcard`]): the card of a
@@ -743,12 +816,15 @@ impl Model {
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
     ) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto, storage, smartcard)
+        Model::with_parts(
+            spec, start, variables, clock, crypto, storage, smartcard, None,
+        )
     }
 
     /// The model with every part of it given: the spec, the screen it starts on, the
-    /// variables that differ from the spec's, its clock, its wallet, its card and its
-    /// smartcard.
+    /// variables that differ from the spec's, its clock, its wallet, its card, its
+    /// smartcard and its optional keypad random source.
+    #[allow(clippy::too_many_arguments)]
     fn with_parts(
         spec: Spec,
         start: &str,
@@ -757,6 +833,7 @@ impl Model {
         crypto: Box<dyn Crypto>,
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
+        random: Option<Box<dyn RandomBytes>>,
     ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
@@ -778,6 +855,7 @@ impl Model {
             pad: vec![],
             pad_seq: 0,
             clock: RefCell::new(clock),
+            random,
             crypto,
             storage,
             smartcard,
@@ -830,7 +908,8 @@ impl Model {
         self.host_closed
     }
 
-    /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
+    /// The clock the model asks for animated QR timing and as the fallback seed of a shuffled
+    /// keypad (see [`Clock`]).
     pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
         *self.clock.borrow_mut() = clock;
     }
@@ -1322,8 +1401,12 @@ impl Model {
         true
     }
 
-    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty,
-    /// and a shuffled keypad gets a new order from the generator.
+    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty, and a
+    /// shuffled keypad gets a new order. Where the model has a [`RandomBytes`] source and it
+    /// fills, the digits are drawn from its bytes with unbiased rejection sampling (the clear key
+    /// and the blank keep their cells, and the tenth digit goes behind the clear key, as in
+    /// `src/gui/screens/input.py:227-236`); where there is no source or it refuses, the order
+    /// falls back to [`shuffle_keys`] seeded from [`Clock`] and `pad_seq`.
     fn show_screen(&mut self) {
         let ta = self.text_area(&self.state);
         if ta["mask"].is_string() {
@@ -1335,11 +1418,23 @@ impl Model {
         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
-            let clock = self.now_ns();
             // the digits change cells, the clear key and the blank keep theirs
             let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
-            let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
-            rolled = shuffle_keys(&rolled, clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15));
+            let spec_digits: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
+            let from_random = self
+                .random
+                .as_deref_mut()
+                .and_then(|source| shuffle_keys_from_bytes(&spec_digits, source));
+            let rolled = match from_random {
+                Some(rolled) => rolled,
+                None => {
+                    let clock = self.now_ns();
+                    shuffle_keys(
+                        &spec_digits,
+                        clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15),
+                    )
+                }
+            };
             for (i, &cell) in digits.iter().enumerate() {
                 keys[cell] = rolled[i].clone();
             }
@@ -3136,7 +3231,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 }
 
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
-/// (splitmix64), the way the legacy screen shuffles its keypad with the RNG.
+/// (splitmix64), used when a model has no [`RandomBytes`] source or when that source refuses.
 pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
     let mut out: Vec<String> = keys.to_vec();
     let mut x = seed;
@@ -3149,6 +3244,62 @@ pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
         out.swap(i, (z % (i as u64 + 1)) as usize);
     }
     out
+}
+
+/// Maximum rejected bytes tolerated per cell before treating the source as stuck and falling back
+/// to the clock. For `n <= 10` the rejection probability per draw is at most 6/256, so 64
+/// consecutive rejections has probability below 10^-104 for uniform bytes.
+const MAX_REJECTIONS_PER_CELL: usize = 64;
+
+/// `keys` in a new order drawn from `source`, following the legacy PIN keypad
+/// (`src/gui/screens/input.py:227-236`): starts from `keys` in sorted order (`"0"`..=`"9"` for
+/// the ten digits), removes one key per draw until one remains, and puts the last remaining key at
+/// the end (behind the clear key on the PIN pad).
+///
+/// Uses unbiased rejection sampling instead of the legacy's raw `byte % len(buttons)`: for a
+/// remaining count `n`, bytes at or above `256 - (256 % n)` are discarded and redrawn. Raw modulo
+/// over 256 values gives a 26:25 (~4%) bias on ten digits (`256 = 25 * 10 + 6`). Rejection removes
+/// that bias so every permutation is equally likely; for bytes below the cutoff the order matches
+/// the legacy byte for byte, and nothing recorded or signed depends on the layout.
+///
+/// Returns `None` if `keys.len() > 256`, if `source.fill` returns `false`, or if more than
+/// [`MAX_REJECTIONS_PER_CELL`] bytes are rejected for a single cell; the caller then falls back to
+/// [`shuffle_keys`] with the clock.
+pub fn shuffle_keys_from_bytes(
+    keys: &[String],
+    source: &mut dyn RandomBytes,
+) -> Option<Vec<String>> {
+    if keys.len() <= 1 {
+        return Some(keys.to_vec());
+    }
+    if keys.len() > 256 {
+        return None;
+    }
+    let mut pool = keys.to_vec();
+    pool.sort();
+    let mut out = Vec::with_capacity(pool.len());
+    while pool.len() > 1 {
+        let n = pool.len();
+        let limit = 256 - (256 % n);
+        let mut byte = [0u8; 1];
+        let mut chosen = None;
+        for _ in 0..MAX_REJECTIONS_PER_CELL {
+            if !source.fill(&mut byte) {
+                return None;
+            }
+            let v = usize::from(byte[0]);
+            if v < limit {
+                chosen = Some(v % n);
+                break;
+            }
+        }
+        let idx = chosen?;
+        out.push(pool.remove(idx));
+    }
+    if let Some(last) = pool.pop() {
+        out.push(last);
+    }
+    Some(out)
 }
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
@@ -4974,6 +5125,243 @@ mod view_model_tests {
         requires_send(&model);
         let model = Model::with_clock(Spec::load(), "boot", BTreeMap::new(), Box::new(FixedClock(1)));
         requires_send(&model);
+    }
+
+    /// A deterministic byte source for tests: yields bytes from `bytes` in order, records how many
+    /// bytes were requested, and returns `false` once exhausted.
+    struct FixedRandom {
+        bytes: Vec<u8>,
+        pos: usize,
+        asked: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl FixedRandom {
+        fn new(bytes: &[u8]) -> (Self, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+            let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            (
+                Self {
+                    bytes: bytes.to_vec(),
+                    pos: 0,
+                    asked: std::sync::Arc::clone(&asked),
+                },
+                asked,
+            )
+        }
+    }
+
+    impl RandomBytes for FixedRandom {
+        fn fill(&mut self, out: &mut [u8]) -> bool {
+            self.asked
+                .fetch_add(out.len(), std::sync::atomic::Ordering::Relaxed);
+            if self.pos + out.len() > self.bytes.len() {
+                return false;
+            }
+            out.copy_from_slice(&self.bytes[self.pos..self.pos + out.len()]);
+            self.pos += out.len();
+            true
+        }
+    }
+
+    /// A random source that always returns `false`.
+    struct FailingRandom;
+
+    impl RandomBytes for FailingRandom {
+        fn fill(&mut self, _out: &mut [u8]) -> bool {
+            false
+        }
+    }
+
+    /// A random source that always returns `0xff` (rejected on `n = 10`, where `limit = 250`).
+    struct StuckRandom;
+
+    impl RandomBytes for StuckRandom {
+        fn fill(&mut self, out: &mut [u8]) -> bool {
+            out.fill(0xff);
+            true
+        }
+    }
+
+    fn model_with_random(
+        start: &str,
+        vars: BTreeMap<String, Var>,
+        clock: u64,
+        random: Box<dyn RandomBytes>,
+    ) -> Model {
+        let spec = Spec::load();
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_random_bytes(
+            spec,
+            start,
+            vars,
+            Box::new(FixedClock(clock)),
+            crypto,
+            Box::new(MemoryCard::new()),
+            random,
+        )
+    }
+
+    #[test]
+    fn shuffle_keys_from_bytes_matches_hand_computed_order_and_rejects_tail_bytes() {
+        let digits: Vec<String> = ["3", "7", "1", "9", "0", "5", "2", "8", "6", "4"]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+        // Hand-computed from ["0".."9"] (and checked against the legacy simulator on input.py:229-236):
+        //   13 % 10 = 3 -> "3"
+        //   27 %  9 = 0 -> "0"
+        //   41 %  8 = 1 -> "2"
+        //   55 %  7 = 6 -> "9"
+        //   69 %  6 = 3 -> "6"
+        //   83 %  5 = 3 -> "7"
+        //   97 %  4 = 1 -> "4"
+        //  111 %  3 = 0 -> "1"
+        //  125 %  2 = 1 -> "8"
+        //  remaining    -> "5"
+        let (mut in_range, asked) = FixedRandom::new(&[13, 27, 41, 55, 69, 83, 97, 111, 125]);
+        let rolled = shuffle_keys_from_bytes(&digits, &mut in_range).expect("in-range bytes");
+        assert_eq!(rolled, ["3", "0", "2", "9", "6", "7", "4", "1", "8", "5"]);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Tail bytes at or above `256 - (256 % n)` are rejected:
+        //   250 rejected for n = 10 (limit 250) -> takes 13
+        //   252 rejected for n =  9 (limit 252) -> takes 27
+        //   255 rejected for n =  7 (limit 252) -> takes 55
+        let (mut with_tail, asked_tail) =
+            FixedRandom::new(&[250, 13, 252, 27, 41, 255, 55, 69, 83, 97, 111, 125]);
+        let rolled_tail =
+            shuffle_keys_from_bytes(&digits, &mut with_tail).expect("tail bytes rejected");
+        assert_eq!(
+            rolled_tail,
+            ["3", "0", "2", "9", "6", "7", "4", "1", "8", "5"]
+        );
+        assert_eq!(asked_tail.load(std::sync::atomic::Ordering::Relaxed), 12);
+
+        // A stuck source terminates cleanly instead of looping forever.
+        let mut stuck = StuckRandom;
+        assert_eq!(shuffle_keys_from_bytes(&digits, &mut stuck), None);
+    }
+
+    #[test]
+    fn the_keypad_order_comes_from_the_random_source_and_not_the_clock() {
+        fn requires_send<T: Send>(_: &T) {}
+        let seq = [13, 27, 41, 55, 69, 83, 97, 111, 125];
+        let expected = [
+            "3", "0", "2", "9", "6", "7", "4", "1", "8", "\u{F00D}", "5", "",
+        ];
+
+        let (src_a, _) = FixedRandom::new(&seq);
+        let model_a = model_with_random("pin.setup.choose", BTreeMap::new(), 7, Box::new(src_a));
+        requires_send(&model_a);
+
+        let (src_b, _) = FixedRandom::new(&seq);
+        let model_b = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            999_999,
+            Box::new(src_b),
+        );
+
+        assert_eq!(model_a.pad, expected);
+        assert_eq!(model_b.pad, expected);
+        // Clear key and blank stay in cells 9 and 11; the tenth digit sits behind clear at cell 10.
+        assert_eq!(model_a.pad[9], "\u{F00D}");
+        assert_eq!(model_a.pad[10], "5");
+        assert_eq!(model_a.pad[11], "");
+        // Every digit 0..=9 appears once, including the tenth digit behind the clear key.
+        let mut digits: Vec<&str> = model_a
+            .pad
+            .iter()
+            .map(String::as_str)
+            .filter(|k| !k.is_empty() && k.chars().all(|c| c.is_ascii_digit()))
+            .collect();
+        digits.sort();
+        assert_eq!(digits, ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+        // The view model renders the exact same key order.
+        let vm = snapshot_widgets(&model_a.spec, &model_a, &model_a.snapshot());
+        let vm_keys: Vec<&str> = vm.keys.iter().map(|k| k.key.as_str()).collect();
+        assert_eq!(vm_keys, expected);
+    }
+
+    #[test]
+    fn a_failing_random_source_falls_back_to_the_clock_order() {
+        let mut no_source = Model::with_clock(
+            Spec::load(),
+            "pin.setup.choose",
+            BTreeMap::new(),
+            Box::new(FixedClock(7)),
+        );
+        let mut failing = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(FailingRandom),
+        );
+        let (partial_src, _) = FixedRandom::new(&[13, 27, 41, 55]);
+        let partial = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(partial_src),
+        );
+        let stuck = model_with_random(
+            "pin.setup.choose",
+            BTreeMap::new(),
+            7,
+            Box::new(StuckRandom),
+        );
+
+        assert_eq!(failing.pad, no_source.pad);
+        assert_eq!(partial.pad, no_source.pad);
+        assert_eq!(stuck.pad, no_source.pad);
+
+        // On a second showing of the PIN keypad, a failing source still matches the clock order.
+        no_source
+            .act(&Action::Pin("1234".into()))
+            .expect("pin row on no_source");
+        failing
+            .act(&Action::Pin("1234".into()))
+            .expect("pin row on failing");
+        assert_eq!(failing.state, "pin.setup.confirm");
+        assert_eq!(failing.pad, no_source.pad);
+    }
+
+    #[test]
+    fn the_random_source_is_asked_again_at_every_showing_of_the_pad() {
+        let bytes = [
+            13, 27, 41, 55, 69, 83, 97, 111, 125, // first showing (boot -> pin.setup.choose)
+            0, 0, 0, 0, 0, 0, 0, 0, 0, // second showing (pin.setup.confirm)
+        ];
+        let (src, asked) = FixedRandom::new(&bytes);
+        let mut vars = BTreeMap::new();
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut model = model_with_random("boot", vars, 42, Box::new(src));
+
+        assert_eq!(model.state, "pin.setup.choose");
+        let first_expected = [
+            "3", "0", "2", "9", "6", "7", "4", "1", "8", "\u{F00D}", "5", "",
+        ];
+        assert_eq!(model.pad, first_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Clearing the entry stays on the same showing and does not re-ask the source.
+        model
+            .act(&Action::Key("\u{F00D}".into()))
+            .expect("clear key");
+        assert_eq!(model.pad, first_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 9);
+
+        // Moving to the confirmation screen shows the pad again and draws fresh bytes.
+        model
+            .act(&Action::Pin("1234".into()))
+            .expect("advance to pin.setup.confirm");
+        assert_eq!(model.state, "pin.setup.confirm");
+        let second_expected = [
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "\u{F00D}", "9", "",
+        ];
+        assert_eq!(model.pad, second_expected);
+        assert_ne!(first_expected, second_expected);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::Relaxed), 18);
     }
 
     #[test]

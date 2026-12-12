@@ -186,6 +186,13 @@ no way on the board reaches that code. In the image without the wallet, read fro
 symbols: 7,412 bytes of `bitcoin_hashes` (the checksum of the fountain), 4,176 of
 `specte-qr-encode`, 1,344 of `ur`, 1,120 of `minicbor`; the rest is the methods of the
 model and what they make.
+With the order of the digits on the PIN keypad drawn from the entropy of the chip (Refs
+#59), built from `d89c16f` on 2026-12-12: without the wallet 589,064, 80 and 9,808
+(1,508,088 left), with it 1,427,356, 84 and 10,400 (669,796 left). That is 672 and 1,032
+bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84 and
+10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
+nothing gives the model a source: the drawing from bytes is linked, and the order stays
+the clock's.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -234,13 +241,17 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself and,
+  with the `wallet` feature, for the order of the digits on a shuffled PIN keypad.
   What is entropy and what is refused is decided apart from the registers
   (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
-  registers (`firmware/src/entropy.rs`). It is brought up at boot and asked through the
-  wallet's `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives
-  a word of zeroes for the key, is refused and the device stays up to say so. A fill is
-  whole or not at all: one that stops leaves zeros, and the wallet refuses the key.
+  registers (`firmware/src/entropy.rs`). One generator is brought up at boot and shared
+  between the wallet's `Entropy` and the model's `RandomBytes`; a generator that gives no
+  word in 50 ms, reports an error, or gives a word of zeroes for the key, is refused and the
+  device stays up to say so. A fill is whole or not at all: one that stops leaves zeros, the
+  wallet refuses the key, and the keypad falls back to the boot clock (`Upclock`) so the
+  layout still changes without adding a refusal screen. Without the `wallet` feature the
+  firmware has no RNG source and the keypad uses the clock as before.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
