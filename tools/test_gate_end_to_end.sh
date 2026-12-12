@@ -68,6 +68,7 @@ for a in "$@"; do
     *legacy_map.py) echo "legacy 8eab8c3db924: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6" ;;
     *coverage.py) echo "stories: 130" ;;
     *validate_spec.py) printf '%s\n' "$FAKE_VALIDATE_OUT"; exit "${FAKE_VALIDATE_EXIT:-0}" ;;
+    *oracle_identity.py) if [[ -n ${FAKE_ORACLE_OUT:-} ]]; then printf '%s\n' "$FAKE_ORACLE_OUT"; fi; exit "${FAKE_ORACLE_EXIT:-0}" ;;
     *sim_identity.py) printf '%s\n' "$FAKE_IDENTITY_OUT"; exit "${FAKE_IDENTITY_EXIT:-0}" ;;
   esac
 done
@@ -109,6 +110,11 @@ export FAKE_VALIDATE_OUT='spec: 108 states, 272 transitions, 22 menus, 23 screen
 integrity errors: 0, stories failed: 0/130' FAKE_VALIDATE_EXIT=0
 export FAKE_CARGO_TEST=$'test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\ntest result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s' FAKE_CARGO_TEST_EXIT=0
 export FAKE_CARGO_BUILD="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-sim\",\"target\":{\"kind\":[\"bin\"],\"name\":\"specte-sim\"},\"executable\":\"$work/target/debug/specte-sim\",\"fresh\":true}" FAKE_CARGO_BUILD_EXIT=0
+export FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree' FAKE_ORACLE_EXIT=0
 export FAKE_IDENTITY_OUT='legacy simulator: /root/src/specter-diy, frozen application
 binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e, 2588088 bytes
 firmware: fa39eb7f9787, the commit the frozen application names
@@ -216,6 +222,41 @@ if grep -qF "GATE FAILED: robot dryrun (0 tests:" "$work/build/gate.log"; then
   echo "ok   the log of the gate names dryrun 0 tests"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name dryrun 0 tests"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_EXIT=1 FAKE_ORACLE_OUT='oracle: DIFFERS: mismatch' check "oracle identity fails (exit 1): legacy_sim does not run" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names oracle identity exit 1 and refuses legacy_sim"
+else
+  bad=$((bad + 1));   echo "FAIL the log of the gate does not name oracle identity exit 1 and legacy_sim refusal"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_EXIT=1 check "false green refused: oracle identity exits 1 after a complete agreeing answer: legacy_sim does not run" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate holds oracle identity to its exit status, not to its answer alone"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not hold oracle identity to its exit status"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_OUT="" FAKE_ORACLE_EXIT=0 check "false green refused: oracle identity exits 0 with empty output and blocks legacy_sim" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (its answer names no file and no digest)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate refuses silent exit 0 from oracle identity"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not refuse silent exit 0 from oracle identity"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: not asked
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree on what was read (the simulator was not asked)' check "false green refused: oracle identity --no-ask output blocks legacy_sim" all 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate refuses --no-ask output from oracle identity"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not refuse --no-ask output from oracle identity"
 fi
 cases=$((cases + 1))
 check "omitted mode defaults to all" "<default>" 0 PASS spec rust_sim legacy_sim

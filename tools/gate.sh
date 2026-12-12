@@ -39,6 +39,12 @@
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
 # exactly once. tools/test_gate_legacy_step.sh tries the step.
+# Before the legacy suite runs, tools/oracle_identity.py asks the simulator which binary and
+# frozen firmware commit it runs and holds them against the spec (#82). The step is judged by
+# the exit status of the tool and by its own answer, held to what the step is for: the file and
+# its digest, the commit of a frozen application asked of the simulator, and the verdict line
+# "oracle: agree" (#166). No legacy suite runs on a simulator that was not identified.
+# tools/test_gate_oracle_step.sh tries the step.
 # A mode that is not all, quick or legacy fails before anything runs (#166).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -233,11 +239,28 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then
-  # The legacy oracle the gate trusts, said and held against the spec (#82): which commit the spec
-  # names, which the legacy tree and its frozen application name, the digest of the binary.
+  # The legacy oracle the gate trusts, said and held against the spec (#82): which commit the
+  # spec names, which the legacy tree and its frozen application name, the digest of the binary.
+  # Asked once, before a suite runs on the simulator, and written into the log. The answer is
+  # held to what the step is for (#166): the step passes only when the tool ends with status 0,
+  # its answer names the file and its digest, names the commit of a frozen application that it
+  # asked of the simulator, and its verdict line says "oracle: agree".
   step "legacy oracle is what the spec names"
-  tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 10 120 .venv/bin/python \
-    tools/oracle_identity.py | tee -a "$LOG" || fail "oracle identity"
+  legacy_oracle_ok=""
+  iout=$(tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 10 120 .venv/bin/python \
+    tools/oracle_identity.py 2>&1); irc=$?
+  printf '%s\n' "$iout" | tee -a "$LOG"
+  if [[ $irc -ne 0 ]]; then
+    fail "oracle identity (exit status $irc)"
+  elif ! printf '%s\n' "$iout" | grep -qE '^oracle\.binary: sha256 [0-9a-f]{64} \(.+, [0-9]+ bytes, built '; then
+    fail "oracle identity (its answer names no file and no digest)"
+  elif ! printf '%s\n' "$iout" | grep -qE '^oracle\.simulator_names: [0-9a-f]{7,64} \(frozen application, asked of the simulator\)$'; then
+    fail "oracle identity (its answer names no commit of a frozen application, asked of the simulator)"
+  elif [[ $(printf '%s\n' "$iout" | grep -E '^oracle: ') != "oracle: agree" ]]; then
+    fail "oracle identity (its verdict line does not say: oracle: agree)"
+  else
+    legacy_oracle_ok=1
+  fi
   step "Robot: target=legacy_sim (real MicroPython firmware, up to ${GATE_ROBOTS:-4} Robots at once, each in a private netns)"
   # One leg, several Robots at once (#186): the leg was seven tenths of the gate and one Robot
   # waits a second and a half around each story for one simulator. tools/robot_shards.py reads
@@ -249,11 +272,15 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
   # nothing else did, else no line in that shape is printed and the leg is red. The devices of
   # the run must be of the executor the step names: a Robot started without its variable
   # answers from the spec model and passes the whole suite in a second.
-  # GATE_ROBOTS=1 is the leg on one Robot.
-  run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
-    --executor legacy_sim --outputdir build/robot-legacy tests/robot/generated -- \
-    env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
-    .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+  # GATE_ROBOTS=1 is the leg on one Robot. Nothing runs on a simulator that was not identified.
+  if [[ -n ${legacy_oracle_ok:-} ]]; then
+    run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
+      --executor legacy_sim --outputdir build/robot-legacy tests/robot/generated -- \
+      env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
+      .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+  else
+    fail "robot legacy_sim (the oracle was not identified)"
+  fi
 fi
 
 if [[ "$mode" == all ]]; then

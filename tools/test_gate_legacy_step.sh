@@ -113,7 +113,7 @@ run_step() {
   shift
   (
     cd "$tmp/work" || exit 2
-    export LOG="$tmp/gate.log" rc=0 expect_tests="$whole" FAKE_ROBOT="$mode" "$@"
+    export LOG="$tmp/gate.log" rc=0 expect_tests="$whole" legacy_oracle_ok=1 FAKE_ROBOT="$mode" "$@"
     : > "$LOG"
     eval "$funcs"
     eval "$run_robot_src"
@@ -171,6 +171,13 @@ if [[ ! -e "$tmp/work/build/robot-legacy/output.xml" ]]; then
   echo "ok   dry run gave no count: build/robot-legacy/output.xml was not written"
 else
   bad=$((bad + 1)); echo "FAIL dry run gave no count: build/robot-legacy/output.xml was written"
+fi
+check "the oracle was not identified: the leg fails without writing output.xml" "pass" 1 "the oracle was not identified" legacy_oracle_ok=
+cases=$((cases + 1))
+if [[ ! -e "$tmp/work/build/robot-legacy/output.xml" ]]; then
+  echo "ok   the oracle was not identified: build/robot-legacy/output.xml was not written"
+else
+  bad=$((bad + 1)); echo "FAIL the oracle was not identified: build/robot-legacy/output.xml was written"
 fi
 
 echo "$((cases - bad)) of $cases pass"
