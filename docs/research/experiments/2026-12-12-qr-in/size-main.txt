@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+1429468	     84	  10400	1439952	 15f8d0	specte-board

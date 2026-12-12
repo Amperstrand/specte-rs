@@ -1,0 +1,9 @@
+cd rust/board && cargo build --release --locked -j 4 -p specte-board --features wallet   (85ff488, the branch)
+   Compiling specte-board v0.1.0 (/root/src/worktrees/specte-rs-qr-in/rust/board/firmware)
+    Finished `release` profile [optimized + debuginfo] target(s) in 48.87s
+exit 0
+
+the same from a worktree of origin/main (ad63460)
+   Compiling specte-board v0.1.0 (/tmp/opencode/qr-in/main-tree/rust/board/firmware)
+    Finished `release` profile [optimized + debuginfo] target(s) in 19.49s
+exit 0
