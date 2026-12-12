@@ -189,6 +189,9 @@ impl Clock for Wallclock {
     }
 }
 
+/// The model's clock where the console steps it (`--clock=step`): it says the time the
+/// `tick` lines made, and never moves on its own, so that the frame of an animated code
+/// is what a test asks for, as long as it asks for nothing else.
 #[derive(Clone, Default)]
 pub struct Stepped(Arc<AtomicU64>);
 
