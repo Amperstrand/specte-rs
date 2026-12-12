@@ -1,0 +1,15 @@
+specte-device window: framebuffer window with console; console up
+{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+> {"cmd":"digits","value":"1234"}
+{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}
+{"cmd":"digits","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd":"pin","value":"1234"}
+{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Confirm your PIN code"}
+{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd":"pin","value":"1234"}
+{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":4,"template":"menu","title":"What do you want to do?"}
+{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd":"click","text":"Wallets"}
+{"cmd":"click","error":"no transition for \"click\" in state \"menu.init\"","event":"ack","ok":false,"seq":4}
+> {"cmd":"click","text":"Default"}
+{"cmd":"click","error":"no transition for \"click\" in state \"menu.init\"","event":"ack","ok":false,"seq":4}

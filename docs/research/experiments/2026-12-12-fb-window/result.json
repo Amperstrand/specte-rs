@@ -1,0 +1,29 @@
+{
+  "display": ":90",
+  "scale": 2,
+  "frames": [
+    {
+      "file": "frames/frame-0000.png",
+      "sha256": "5c232c1138eaa4294c5dd243cf2c2c5eac81cdbbe271b9845ff4cc9d22a0c86d",
+      "bytes": 13859
+    },
+    {
+      "file": "frames/frame-0001.png",
+      "sha256": "bd451cee0fa573dc309e4602d3d569e5e486d2f8bbbdab2a32abad4481497c32",
+      "bytes": 14405
+    },
+    {
+      "file": "frames/frame-0002.png",
+      "sha256": "2a8d26c400a13132716b1ae62aa1b42ff9b272599d06aaa0dcab448db1b3de91",
+      "bytes": 13796
+    },
+    {
+      "file": "frames/frame-0003.png",
+      "sha256": "6e9d822d8ac374b06600b05b5827685be367b4211c52f916491c3697b57f64ad",
+      "bytes": 18637
+    }
+  ],
+  "menu_frame_compared": "frames/frame-0003.png",
+  "loopback_fb_png": "loopback-menu.png",
+  "pixel_for_pixel_equal": true
+}
