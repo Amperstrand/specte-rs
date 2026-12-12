@@ -1,17 +1,17 @@
-=== rust/board: cargo host-test -p specte-card (head ff6bc1d) ===
+rust/board: cargo host-test -p specte-card, at fe03f68 (origin/main f4fbea2 merged), through heavy
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test a_whole_block_read_after_a_partial_write_gives_what_was_written ... ok
 test the_card_is_send ... ok
-test a_slot_without_a_card_is_absent ... ok
+test a_whole_block_read_after_a_partial_write_gives_what_was_written ... ok
 test a_device_that_is_not_a_volume_is_corrupt ... ok
+test a_slot_without_a_card_is_absent ... ok
 test a_stale_temporary_file_goes_before_the_next_write ... ok
 test the_stream_reads_and_writes_anywhere ... ok
 test no_room_is_no_room_and_nothing_is_written ... ok
-test a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one ... ok
 test the_seam_on_fat12_fat16_and_fat32 ... ok
+test a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one ... ok
 test a_device_that_fails_writes_nothing ... ok
 test a_first_save_the_device_fails_leaves_no_file_of_the_name ... ok
 test the_dos_tools_and_the_card_read_each_other_s_files ... ok
 test a_root_directory_that_is_full_is_a_card_without_room ... ok
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
