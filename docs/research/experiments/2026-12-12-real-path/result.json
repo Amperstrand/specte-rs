@@ -1,0 +1,242 @@
+{
+ "unit": "#288",
+ "branch": "board/real-path",
+ "head": "a2d0156",
+ "origin_main_merged": "8805fa4",
+ "legacy_commit_the_spec_names": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+ "pacing": "quiet (the default of tools/run_stories.py)",
+ "card": "an image made by rust/board/tools/sdcard.py make --size 8, a fresh copy per connection",
+ "loopback_sha256": {
+  "loopback-main": "05e5cc0fbd5cb76e4622d19b44f6c13429a96c7484756975d04164b258528e00",
+  "loopback-merged": "a0f06261cd56e1fabae9a6e9414a39383cd8bb1e757fbe9934fc81f2fa2a8214"
+ },
+ "suites": {
+  "recorded": {
+   "recorded": {
+    "exit": "exit 0",
+    "stories": 38,
+    "passed": 38,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 286.4,
+    "not_passed": []
+   },
+   "edges": {
+    "exit": "exit 0",
+    "stories": 59,
+    "passed": 59,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 430.2,
+    "not_passed": []
+   },
+   "wallet_types": {
+    "exit": "exit 0",
+    "stories": 4,
+    "passed": 4,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 35.2,
+    "not_passed": []
+   },
+   "ways_back": {
+    "exit": "exit 0",
+    "stories": 13,
+    "passed": 13,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 152.4,
+    "not_passed": []
+   },
+   "_identity": {
+    "identity": {
+     "board": "loopback",
+     "console": "sync",
+     "crypto": "recorded",
+     "entropy": "not built in",
+     "event": "identity",
+     "renderer": "embedded-graphics",
+     "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+     "storage": "image",
+     "version": "0.1.0",
+     "wallet": false
+    },
+    "status": {
+     "crypto": null,
+     "event": "status",
+     "screen": "PinScreen",
+     "sd": true,
+     "seq": 1,
+     "template": "pin"
+    }
+   }
+  },
+  "real": {
+   "recorded": {
+    "exit": "exit 0",
+    "stories": 38,
+    "passed": 38,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 286.4,
+    "not_passed": []
+   },
+   "edges": {
+    "exit": "exit 0",
+    "stories": 59,
+    "passed": 59,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 430.2,
+    "not_passed": []
+   },
+   "wallet_types": {
+    "exit": "exit 0",
+    "stories": 4,
+    "passed": 4,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 35.2,
+    "not_passed": []
+   },
+   "ways_back": {
+    "exit": "exit 0",
+    "stories": 13,
+    "passed": 13,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 152.4,
+    "not_passed": []
+   },
+   "_identity": {
+    "identity": {
+     "board": "loopback",
+     "console": "sync",
+     "crypto": "specte-wallet",
+     "entropy": "host-urandom",
+     "event": "identity",
+     "renderer": "embedded-graphics",
+     "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+     "storage": "image",
+     "version": "0.1.0",
+     "wallet": true
+    },
+    "status": {
+     "crypto": {
+      "phrase": {
+       "calls": 1,
+       "last_us": 8,
+       "total_us": 8,
+       "worst_us": 8
+      }
+     },
+     "event": "status",
+     "screen": "PinScreen",
+     "sd": true,
+     "seq": 1,
+     "template": "pin"
+    }
+   }
+  }
+ },
+ "other_files": {
+  "recorded": {
+   "legacy_v1": {
+    "exit": "0",
+    "stories": 29,
+    "passed": 29,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 398.2,
+    "not_passed": []
+   },
+   "divergences_v1": {
+    "exit": "0",
+    "stories": 6,
+    "passed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 67.8,
+    "not_passed": []
+   },
+   "qr_payloads_v1": {
+    "exit": "0",
+    "stories": 19,
+    "passed": 19,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 218.2,
+    "not_passed": []
+   },
+   "research": {
+    "exit": "0",
+    "stories": 1,
+    "passed": 1,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 124.9,
+    "not_passed": []
+   }
+  },
+  "real": {
+   "legacy_v1": {
+    "exit": "0",
+    "stories": 29,
+    "passed": 29,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 400.4,
+    "not_passed": []
+   },
+   "divergences_v1": {
+    "exit": "0",
+    "stories": 6,
+    "passed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 67.8,
+    "not_passed": []
+   },
+   "qr_payloads_v1": {
+    "exit": "0",
+    "stories": 19,
+    "passed": 19,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 218.2,
+    "not_passed": []
+   },
+   "research": {
+    "exit": "0",
+    "stories": 1,
+    "passed": 1,
+    "skipped": 0,
+    "failed": 0,
+    "not_judged": 0,
+    "seconds": 124.9,
+    "not_passed": []
+   }
+  }
+ },
+ "trace_differences_between_the_two_paths": {
+  "recorded": 0,
+  "edges": 0,
+  "wallet_types": 0,
+  "ways_back": 0
+ }
+}

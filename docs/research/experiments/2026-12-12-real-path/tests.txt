@@ -1,0 +1,93 @@
+== rust/board: cargo host-test --locked --no-fail-fast -p specte-card -p specte-device -p specte-render (head a2d0156)
+     Running unittests src/lib.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-card/b018bbb57b15ac87/out/specte_card-b018bbb57b15ac87)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/card.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-card/300cee4a51070624/out/card-300cee4a51070624)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+     Running unittests src/lib.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/ba7a948068d30817/out/specte_device-ba7a948068d30817)
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/entropy_whole_or_none.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/7139af007ad41aa7/out/entropy_whole_or_none-7139af007ad41aa7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/loopback_wallet.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/476569c1469d24c2/out/loopback_wallet-476569c1469d24c2)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/no_byte_left.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/414bb50f63d97df1/out/no_byte_left-414bb50f63d97df1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/review.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/65d4fa30bd69e1f4/out/review-65d4fa30bd69e1f4)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+     Running tests/session_authz.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/13e13d80e25943a2/out/session_authz-13e13d80e25943a2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+     Running tests/stories.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/ba8333d7c55c9467/out/stories-ba8333d7c55c9467)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.37s
+     Running tests/wire.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-device/194501b3a04f9414/out/wire-194501b3a04f9414)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-render/7639ff9a285bc94f/out/specte_render-7639ff9a285bc94f)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/screens.rs (/root/.cargo-target-specte-real-path/x86_64-unknown-linux-gnu/debug/build/specte-render/1dd287bcfdbd0d49/out/screens-1dd287bcfdbd0d49)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.62s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== .venv/bin/python rust/board/tools/test_loopback_console.py (SPECTE_LOOPBACK=the example built at a2d0156)
+test_the_stand_in_receives_the_recorded_flag (__main__.BehindThePty.test_the_stand_in_receives_the_recorded_flag) ... ok
+test_every_connection_gets_its_own_copy_and_a_fresh_one_at_that (__main__.TheCard.test_every_connection_gets_its_own_copy_and_a_fresh_one_at_that) ... ok
+test_the_card_flag_names_the_image_after_the_wallet_flag (__main__.TheCard.test_the_card_flag_names_the_image_after_the_wallet_flag) ... ok
+test_the_example_reads_the_flag_the_tool_passes (__main__.TheCard.test_the_example_reads_the_flag_the_tool_passes) ... ok
+test_without_the_card_flag_there_are_no_cards (__main__.TheCard.test_without_the_card_flag_there_are_no_cards) ... ok
+test_recorded_adds_the_recorded_flag_after_the_program (__main__.TheCommand.test_recorded_adds_the_recorded_flag_after_the_program) ... ok
+test_the_default_passes_no_wallet_flag (__main__.TheCommand.test_the_default_passes_no_wallet_flag) ... ok
+test_without_a_program_the_example_is_built_and_the_flag_follows_it (__main__.TheCommand.test_without_a_program_the_example_is_built_and_the_flag_follows_it) ... ok
+test_journey_s_console_port_names_the_real_flag_the_same_way (__main__.TheFlag.test_journey_s_console_port_names_the_real_flag_the_same_way) ... ok
+test_real_and_recorded_are_mutually_exclusive (__main__.TheFlag.test_real_and_recorded_are_mutually_exclusive) ... ok
+test_the_device_crate_names_both_wallet_flags (__main__.TheFlag.test_the_device_crate_names_both_wallet_flags) ... ok
+test_no_flag_runs_the_real_wallet (__main__.TheWalletIdentity.test_no_flag_runs_the_real_wallet) ... ok
+test_real_flag_stays_accepted_and_runs_the_real_wallet (__main__.TheWalletIdentity.test_real_flag_stays_accepted_and_runs_the_real_wallet) ... ok
+test_recorded_flag_runs_the_recorded_answers (__main__.TheWalletIdentity.test_recorded_flag_runs_the_recorded_answers) ... ok
+----------------------------------------------------------------------
+Ran 14 tests in 0.375s
+OK
+== .venv/bin/python rust/board/tools/test_loopback_line.py (SPECTE_LOOPBACK=the example built at a2d0156)
+test_a_line_is_answered_whole_before_the_next_one_is_read (__main__.TheConsoleIsSynchronous.test_a_line_is_answered_whole_before_the_next_one_is_read)
+ok
+test_nothing_comes_after_the_answer_to_a_line (__main__.TheConsoleIsSynchronous.test_nothing_comes_after_the_answer_to_a_line) ... ok
+test_the_identity_says_so (__main__.TheConsoleIsSynchronous.test_the_identity_says_so) ... ok
+----------------------------------------------------------------------
+Ran 3 tests in 1.727s
+OK
+== .venv/bin/python rust/board/tools/test_loopback_shard.py (SPECTE_LOOPBACK=the example built at a2d0156)
+test_a_summary_that_does_not_say_ran_the_default (__main__.ThePacing.test_a_summary_that_does_not_say_ran_the_default) ... ok
+test_every_shard_is_asked_for_the_pacing_and_the_union_says_it (__main__.ThePacing.test_every_shard_is_asked_for_the_pacing_and_the_union_says_it) ... ok
+test_the_flag_reaches_the_suites (__main__.ThePacing.test_the_flag_reaches_the_suites) ... ok
+test_the_union_names_both_when_a_shard_ran_with_another (__main__.ThePacing.test_the_union_names_both_when_a_shard_ran_with_another) ... ok
+test_a_console_that_ends_before_its_url_is_an_error (__main__.ThePortsAndTheConsole.test_a_console_that_ends_before_its_url_is_an_error) ... ok
+test_a_free_port_binds (__main__.ThePortsAndTheConsole.test_a_free_port_binds) ... ok
+test_no_port_makes_it_say_so (__main__.ThePortsAndTheConsole.test_no_port_makes_it_say_so) ... ok
+ok
+test_more_shards_than_ids_gives_empty_shards_and_none_is_lost (__main__.TheShards.test_more_shards_than_ids_gives_empty_shards_and_none_is_lost) ... ok
+test_the_ids_of_a_suite_are_read_in_its_order (__main__.TheShards.test_the_ids_of_a_suite_are_read_in_its_order) ... ok
+test_with_times_the_longest_story_goes_to_the_least_loaded_shard (__main__.TheShards.test_with_times_the_longest_story_goes_to_the_least_loaded_shard) ... ok
+test_without_times_the_ids_are_dealt_in_their_order (__main__.TheShards.test_without_times_the_ids_are_dealt_in_their_order) ... ok
+test_no_summary_at_all_is_an_empty_union (__main__.TheUnion.test_no_summary_at_all_is_an_empty_union) ... ok
+test_the_summary_is_the_last_line_of_json (__main__.TheUnion.test_the_summary_is_the_last_line_of_json) ... ok
+test_the_union_has_every_story_once_and_the_counts_added (__main__.TheUnion.test_the_union_has_every_story_once_and_the_counts_added) ... ok
+----------------------------------------------------------------------
+Ran 15 tests in 0.241s
+OK
+== .venv/bin/python rust/board/tools/test_fb_window.py (SPECTE_LOOPBACK=the example built at a2d0156)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+.
+----------------------------------------------------------------------
+Ran 2 tests in 1.484s
+OK
+== .venv/bin/python rust/board/tools/test_sdcard.py (SPECTE_LOOPBACK=the example built at a2d0156)
+  loop = unlocked(f"--sd={image}")
+  loop = unlocked(f"--sd={image}")
+  loop = unlocked()
+  loop = unlocked()
+....
+----------------------------------------------------------------------
+Ran 11 tests in 5.165s
+OK
+== .venv/bin/python -m unittest test_usb_wire.TheConsoleTool (from rust/board/tools)
+FAIL: test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the_flag_the_tool_writes)
+AssertionError: 'arg.strip_prefix("--usb=")' not found in '//! A device that is all console: the session behind standard input and output.\n//!\n//! It reads the lines the harness sends the way the firmware\'s loop reads them (`Li
+Ran 6 tests in 10.446s
+FAILED (failures=1)
