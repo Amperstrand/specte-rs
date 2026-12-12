@@ -227,7 +227,11 @@ class AutonomousAnimatedRedraw(unittest.TestCase):
         first = decode_frame(*framebuffer(device.port)[:2])
         time.sleep(1.0)
         second = decode_frame(*framebuffer(device.port)[:2])
-        self.assertNotEqual(first, second, "the panel moved on while nothing was asked")
+        self.assertNotEqual(
+            hashlib.sha256(first).hexdigest(),
+            hashlib.sha256(second).hexdigest(),
+            "the panel moved on while nothing was asked",
+        )
 
     def test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick(self) -> None:
         if shutil.which("Xvfb") is None:

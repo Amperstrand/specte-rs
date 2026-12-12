@@ -76,6 +76,24 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rust/board/tools/story_report.py \
 - `qr-sign`: 52/52 checks PASS in 15.905 s; overall 64/64 checks PASS; zero `{"cmd":"screen"}` commands in `console.log`.
 - `story_report.py --rebot`: PASS, 45 steps (45 PASS, 0 FAIL, 0 SKIP), 64/64 checks, 24 device frames, `rebot rc=0` (`report/robot/` omitted as in `2026-12-12-qr-sign/`).
 
+## `on-main.txt`: the same host tests on `main` (3 of 4 fail, as they must)
+
+The `loopback` and `window` examples of `origin/main` at `a8533dd`, built in release and
+`--locked` in a worktree of their own (gone with the run), driven by the test file of this
+branch:
+
+| test of `rust/board/tools/test_animated_redraw.py` | on `main` `a8533dd` | on this branch |
+|---|---|---|
+| `test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick` | FAIL: `expected 3 distinct panels, got ['1-4', '1-4', '1-4']` | PASS |
+| `test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick` | FAIL: `1 not greater than or equal to 3` | PASS |
+| `test_an_idle_loopback_sleeps_until_an_animated_code_is_up` | FAIL: the panel did not move in a second | PASS |
+| `test_stepped_clock_fountain_three_ticks_give_three_distinct_frames_without_screen` | PASS | PASS |
+
+The last is the road of #306 (`tick`, then `!fb`), which this unit keeps as it was: it is
+here so that the on-demand capture stays green beside the clock-driven one. The tests of the
+crate (`Session::refresh`, `refresh_redraws_crypto_psbt_fountain_without_screen_command`)
+do not compile on `main`: there is no `Session::refresh` there.
+
 ## Firmware sizes (`arm-none-eabi-size`, release, `--locked`)
 
 Built in `rust/board` via `heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf` (without and with `--features wallet`):
