@@ -1,0 +1,8 @@
+divergence.bip85_bytes_refused PASS 11/11 steps   11.8 s
+divergence.bip85_wif_title PASS 9/9 steps    9.8 s
+divergence.bip85_xprv_title PASS 9/9 steps    9.8 s
+divergence.storage_delete_cancel PASS 8/8 steps    8.8 s
+divergence.settings_usb_error_with_key PASS 12/12 steps   12.8 s
+divergence.wallet_address_after_info PASS 14/14 steps   14.8 s
+{"target": "serial", "suite": "spec/stories/divergences_v1.json", "pacing": "quiet", "stories": {"divergence.bip85_bytes_refused": {"ok": true, "steps_total": 11, "seconds": 11.8, "steps_passed": 11}, "divergence.bip85_wif_title": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "divergence.bip85_xprv_title": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "divergence.storage_delete_cancel": {"ok": true, "steps_total": 8, "seconds": 8.8, "steps_passed": 8}, "divergence.settings_usb_error_with_key": {"ok": true, "steps_total": 12, "seconds": 12.8, "steps_passed": 12}, "divergence.wallet_address_after_info": {"ok": true, "steps_total": 14, "seconds": 14.8, "steps_passed": 14}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "board": "loopback"}, "passed": 6, "failed": 0, "skipped": 0, "not_judged": 0}
+exit 0

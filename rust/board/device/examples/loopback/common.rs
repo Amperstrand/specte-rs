@@ -1,4 +1,7 @@
 //! Shared host-side device plumbing for the `loopback` and `window` examples.
+//!
+//! The wallet behind the model's `Crypto` seam is the real one unless `--wallet=recorded`
+//! asks for the recorded answers (`specte_device::WalletMode`).
 
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
@@ -15,7 +18,7 @@ use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
-use specte_device::{Board, Session};
+use specte_device::{Board, Session, WalletMode};
 use specte_model::{Clock, Model, Spec, Storage, Var};
 use specte_render::{draw as draw_screen, png, Canvas};
 
@@ -197,7 +200,8 @@ pub fn console(incoming: mpsc::Sender<Incoming>) {
 
 pub struct DeviceArgs {
     pub network: String,
-    pub real: bool,
+    /// the wallet behind the seam: the real one unless `--wallet=recorded` was given
+    pub wallet: WalletMode,
     pub image: Option<String>,
     pub fail_from: Option<u64>,
     pub usb: Option<String>,
@@ -210,7 +214,10 @@ impl DeviceArgs {
             .find(|arg| !arg.starts_with("--"))
             .cloned()
             .unwrap_or_else(|| "regtest".to_string());
-        let real = args.iter().any(|arg| arg == "--wallet=real");
+        let wallet = WalletMode::from_args(args).unwrap_or_else(|why| {
+            eprintln!("{why}");
+            std::process::exit(2);
+        });
         let image = args
             .iter()
             .find_map(|arg| arg.strip_prefix("--sd="))
@@ -230,7 +237,7 @@ impl DeviceArgs {
             .map(str::to_string);
         Self {
             network,
-            real,
+            wallet,
             image,
             fail_from,
             usb,
@@ -259,7 +266,10 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("first_boot".to_string(), Var::Bool(true));
     let spec = Spec::load();
-    let stats: Option<&'static Stats> = args.real.then(|| &*Box::leak(Box::default()));
+    // the real wallet by default (and with `--wallet=real`); the recorded answers with
+    // `--wallet=recorded`
+    let real = args.wallet.is_real();
+    let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
     let panel = Panel::new(
         board,
         spec.legacy_commit.clone(),
