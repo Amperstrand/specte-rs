@@ -855,6 +855,7 @@
             "screen": "wallet_address",
             "title_prefix": "Default  #",
             "note": "Receiving address #0",
+            "message": "Native Segwit, single key",
             "buttons": [
               "Close",
               "",
@@ -870,6 +871,7 @@
             "screen": "wallet_address",
             "title_prefix": "Default  #",
             "note": "Receiving address #1",
+            "message": "Native Segwit, single key",
             "buttons": [
               "Close",
               "",
@@ -912,6 +914,7 @@
             "screen": "wallet_address",
             "title_prefix": "Default  #",
             "note": "Receiving address #0",
+            "message": "Native Segwit, single key",
             "buttons": [
               "Close",
               "",

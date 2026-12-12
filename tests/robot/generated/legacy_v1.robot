@@ -145,22 +145,22 @@ wallets.browse_default
     Click Button    Wallets
     Device Should Show    screen=menu    buttons=["Default", "<BACK>"]
     Click Button    Default
-    Device Should Show    screen=wallet_address    note=Receiving address \#0    title_contains=Default    buttons=["<LEFT>", "<RIGHT>", "<SETTINGS>", "Close"]
+    Device Should Show    screen=wallet_address    note=Receiving address \#0    message=Native Segwit, single key    title_contains=Default    buttons=["<LEFT>", "<RIGHT>", "<SETTINGS>", "Close"]
     Click Button    <RIGHT>
-    Current Screen Should Be    screen=wallet_address    note=Receiving address \#1
+    Current Screen Should Be    screen=wallet_address    note=Receiving address \#1    message=Native Segwit, single key
     Click Button    <LEFT>
-    Current Screen Should Be    screen=wallet_address    note=Receiving address \#0
+    Current Screen Should Be    screen=wallet_address    note=Receiving address \#0    message=Native Segwit, single key
     Click Button    <SETTINGS>
     Device Should Show    screen=menu    title=Default    note=What do you want to do?    buttons=["Show detailed information", "Export wallet descriptor", "<EDIT>", "<TRASH>", "<BACK>"]
     Click Button    Show detailed information
     Device Should Show    screen=wallet_info    title=Default
     Click Button    <BACK>
-    Device Should Show    screen=wallet_address
+    Device Should Show    screen=wallet_address    message=Native Segwit, single key
     Click Button    <SETTINGS>
     Click Button    Export wallet descriptor
     Device Should Show    screen=menu    title=Export wallet Default    buttons=["Show QR code", "Save to SD card", "<BACK>"]
     Click Button    <BACK>
-    Device Should Show    screen=wallet_address
+    Device Should Show    screen=wallet_address    message=Native Segwit, single key
     Click Button    Close
     Device Should Show    screen=menu    buttons=["Default", "<BACK>"]
     Click Button    <BACK>
@@ -178,6 +178,7 @@ wallets.rename
     Click Button    <DONE>
     Click Button    Wallets
     Click Button    Default
+    Device Should Show    screen=wallet_address    message=Native Segwit, single key    title_contains=Default
     Click Button    <SETTINGS>
     Click Button    <EDIT>
     Device Should Show    screen=input    title=Enter new wallet name
@@ -185,7 +186,7 @@ wallets.rename
     Click Button    <DONE>
     Device Should Show    screen=menu    buttons=["Savings", "<BACK>"]
     Click Button    Savings
-    Device Should Show    screen=wallet_address    title_contains=Savings
+    Device Should Show    screen=wallet_address    message=Native Segwit, single key    title_contains=Savings
     Click Button    Close
     Click Button    <BACK>
     Host Request Should Return    listwallets    ["Savings"]
