@@ -24,7 +24,7 @@ cd "$(dirname "$0")/.."
 gate=${GATE:-tools/gate.sh}
 [[ -f $gate ]] || { echo "test_gate_end_to_end: $gate is not there"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 work="$tmp/work"
 mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust" "$work/target/debug" "$tmp/bin"

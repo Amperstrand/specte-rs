@@ -22,7 +22,7 @@ step_of() { awk -v t="  step \"$1" 'index($0, t) == 1 {p = 1} p && (/^  step "/ 
 prologue=$(awk '/^(step "|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
 [[ -n $prologue ]] || { echo "test_gate_check_steps: the functions are not in $gate"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/work/.venv/bin" "$tmp/work/build"
 cat > "$tmp/work/.venv/bin/python" <<'EOF'
