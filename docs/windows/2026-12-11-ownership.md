@@ -369,7 +369,8 @@ as said in section 5. What landed is in section 8.
     `tools/gate.sh`, in its own lane after #180; then the units after the sixth checkpoint that are
     not landed: the hardening of the secrets of the model, the UR codes (#201), the storage on FAT.
 
-- **Eighth checkpoint (06:15Z 2026-12-12, `main` at `837f527f`, coordinator `w16:p4R`):** nine pull
+- **Eighth checkpoint (06:30Z 2026-12-12, `main` at `ab1d1ac`, coordinator `w16:p4R`; the numbers
+  are of the tree of `837f527f`, which is the same code):** nine pull
   requests of the coordinator landed since the seventh, each on a green gate on the union, with the
   tree of `main` compared with the gated tree; two of a second session landed beside them.
   - **A second session works beside the coordinator**, under the owner's word of 2026-12-12 (Hermes,
@@ -378,7 +379,8 @@ as said in section 5. What landed is in section 8.
     session takes units of its own, one lane at a time, and lands each as a lane's pull request
     lands (the full gate, the evidence, the claim of #50, the tree compared). One gate runs at a
     time on the host; the claim stays the one writer. It took #136, the card on the board, and
-    ledger unit 104 (#144, the slide of the review on the simulator and on the loopback).
+    ledger unit 104 (#144, the slide of the review on the simulator and on the loopback). Its own
+    note is `docs/windows/2026-12-12-second-session.md` (#261).
   - **Landed by the coordinator:** #248, `mktemp -d` checked in the nine tests of the gate's steps,
     #233 (`ba205af`, 00:14:38Z); #249, the alert of BIP-85 says Mnemonic or Data, #208 (`e28420d`,
     02:10:21Z); #250, the lock refuses every request and the model wipes the secrets it holds
@@ -403,8 +405,9 @@ as said in section 5. What landed is in section 8.
     commands; the port map 106 `done`, 46 `no test`, 1 `no ui element`; 169 stories (53 written by
     hand, 57 recorded in the gate tier, 59 recorded edges in the nightly tier). The gate tier is
     109 tests on each executor (106 since #246). The ledger: 363 owed (354 open, 9 in course), 133
-    work units; #257 takes 5 and closes 3, said in full on #257. Pull requests: 176; 165 merged, 7
-    open (the six drafts and #256), 4 closed without a merge. Issues: 60 open.
+    work units; #257 takes 5 and closes 3, said in full on #257. Pull requests before the two of
+    the checkpoints (#261, #262): 176; 165 merged, 7 open (the six drafts and #256), 4 closed
+    without a merge. Issues: 60 open.
   - **Built and waiting for the word: #256 (#182).** The answer to `sign` carries the maps the
     legacy answers with: the 13 transactions of the proof of #182 byte for byte. The `sign` example
     of the spec and the oracle disagree on the witness UTXO; the digest with four questions is on
@@ -427,8 +430,10 @@ as said in section 5. What landed is in section 8.
     and `specte-rs-psbt-strip` (#256). The disk of ai-legion: 93 % used, 67 GB free.
   - **What waits for the owner:** the word on #242, then #243; Q1 and Q2 of the nine recorded
     stories on #179; the word on #180 (digest 7633814281); the word on #256 (#182); the board run;
-    whether #233, #208, #181, #214, #197, #124 and #224 close as they are (their pull requests say
-    `Refs`).
+    the five questions of #59; whether #233, #208, #181, #214, #197, #124 and #224 close as they
+    are (their pull requests say `Refs`).
   - **Next:** #201, the path of the signed transaction on a device and the driver of its animation;
-    the RNG of the firmware refuses no zero word (#59); #216, #132, #176 and the notes of #84;
-    #243 by a merge of `main` when #242 has its word.
+    #132 and the notes of #84 that need no word; #216 and #176, whose designs go to the owner as
+    digests first (the spec model of Python is D1); #243 by a merge of `main` when #242 has its
+    word. The rows 2 to 4 of #59 are on `main` since #108 (`9beb203`); its nits and its five
+    questions, the conditioning of the seed material among them, are the owner's.
