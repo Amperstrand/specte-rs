@@ -2006,7 +2006,7 @@
       "id": "backup-to-card",
       "title": "Keep a copy: save the key to a card, and load it back",
       "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
-      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
+      "today": "The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = \"none\"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`).",
       "blocked_by": [
         "CAP.sd",
         "CAP.smartcard"
@@ -2015,8 +2015,20 @@
       "verification": "C over a file image (the loopback), then D with a card the owner names.",
       "evidence": [
         {
-          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
-          "find": "The five skips are the card"
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- All 5 SD-card stories previously skipped at tier C"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "Storage here is a raw FAT image file on the host"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-card-for-the-board/README.md",
+          "find": "Nothing ran on a board: that is the owner's word alone."
+        },
+        {
+          "file": "rust/board/firmware/src/main.rs",
+          "find": "\"sd\": self.card.status_sd(slot::detect_present())"
         },
         {
           "file": "docs/research/experiments/2026-12-10-virtual-board.md",
