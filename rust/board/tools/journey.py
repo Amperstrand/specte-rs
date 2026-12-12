@@ -548,11 +548,14 @@ class Core:
     are not touched. The `miner` wallet has coins; a wallet is made for each public key of the
     device."""
 
-    def __init__(self, bitcoind: str):
-        self.dir = Path(tempfile.mkdtemp(prefix="specte-journey-"))
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            self.port = probe.getsockname()[1]
+    def __init__(self, bitcoind: str, rpc_port: int | None = None, datadir: Path | None = None):
+        self.dir = Path(tempfile.mkdtemp(prefix="specte-journey-", dir=str(datadir) if datadir else None))
+        if rpc_port is not None:
+            self.port = rpc_port
+        else:
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 0))
+                self.port = probe.getsockname()[1]
         self.cli = ["bitcoin-cli", "-regtest", f"-datadir={self.dir}", f"-rpcport={self.port}"]
         self.node = subprocess.Popen(
             [bitcoind, "-regtest", f"-datadir={self.dir}", f"-rpcport={self.port}", "-listen=0", "-fallbackfee=0.00001"],
@@ -1620,6 +1623,32 @@ def journey_sd_host(device: Device, core: Core | None, image: Path, words: str, 
     return record
 
 
+def journey_qr_sign(
+    device: Device,
+    core: Core | None,
+    out: Path,
+    formats: tuple[str, ...] | None = None,
+    redraw: str = "ask",
+) -> dict:
+    """The camera as a host, end to end (#294): the wallet shows a PSBT of Core as codes made
+    by the encoders of the legacy (Text, Legacy BC-UR, Crypto-psbt), the device reads them
+    through the `qr` line, the review is confirmed, the wallet reads the signed transaction
+    back from the panel with `zbarimg` and `zxing-cpp` and assembles it without a line of the
+    port, the Text answer is the same bytes as `sign` over the console, and Core finalizes,
+    broadcasts and mines it. `redraw`: `ask` (the screen is asked before each dump) or `never`."""
+    import qr_sign
+
+    return qr_sign.run_journey(
+        device,
+        core,
+        out,
+        TEST_FINGERPRINT,
+        TEST_XPUB,
+        formats=formats if formats is not None else qr_sign.FORMATS,
+        redraw=redraw,
+    )
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1651,6 +1680,8 @@ PROBES = {
     "slide": lambda device, core: journey_slide(device, core),
     # the card as a host, with the image of the run in the slot (#136)
     "sd-host": lambda device, core: journey_sd_host(device, core, device.out / "card.img", TEST_WORDS, device.out),
+    # the camera as a host, end to end in the three legacy QR forms (#294)
+    "qr-sign": lambda device, core: journey_qr_sign(device, core, device.out),
 }
 KNOWN = {}
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
@@ -1738,7 +1769,7 @@ def run(args, port) -> dict:
         if not all(checks.values()):
             raise JourneyError("the device is not the one this run is for")
         if not args.no_core:
-            core = Core(args.bitcoind)
+            core = Core(args.bitcoind, rpc_port=getattr(args, "rpc_port", None))
 
         record = journey_recover(device, core, args.out)
         record["status_after"] = device.control("!status")
@@ -1748,7 +1779,28 @@ def run(args, port) -> dict:
 
         if args.probe:
             # one of the journeys that began as probes, after the recovered key; the run ends there
-            probe(args.probe, device, core)
+            if args.probe == "qr-sign":
+                record = {"name": "qr-sign", "checks": {}}
+                report["journeys"].append(record)
+                record.update(
+                    journey_qr_sign(
+                        device,
+                        core,
+                        device.out,
+                        formats=(args.qr_format,) if args.qr_format else None,
+                        redraw=args.redraw,
+                    )
+                )
+                record["ok"] = passed(record)
+                failed = [key for key, value in record["checks"].items() if not value]
+                print(
+                    f"- qr-sign: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s, "
+                    f"{len(failed)} of {len(record['checks'])} checks fail: "
+                    f"{', '.join(failed) or record.get('error') or 'none'}",
+                    flush=True,
+                )
+            else:
+                probe(args.probe, device, core)
             return report
 
         # the journeys of the brief, in its order, with those that began as probes among them;
@@ -1809,7 +1861,25 @@ def main() -> int:
     parser.add_argument("--card", action="store_true",
                         help="with --loopback: the journey of the card runs, with an image of a raw FAT volume in the slot")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
-    parser.add_argument("--probe", choices=sorted(PROBES), help="run one of the journeys that began as probes after the recovered key, instead of the journeys of a run")
+    parser.add_argument(
+        "--probe",
+        "--journey",
+        dest="probe",
+        choices=sorted(PROBES),
+        help="run one named journey after the recovered key, instead of the journeys of a full run",
+    )
+    parser.add_argument(
+        "--qr-format",
+        choices=("text", "bcur", "crypto"),
+        help="with --journey qr-sign: run only one legacy QR format instead of all three",
+    )
+    parser.add_argument(
+        "--redraw",
+        choices=("ask", "never"),
+        default="ask",
+        help="with --journey qr-sign: ask the screen before each dump of an animated code (ask), or dump the panel as it is (never)",
+    )
+    parser.add_argument("--rpc-port", type=int, default=None, help="explicit localhost RPC port for the private regtest bitcoind")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
     args = parser.parse_args()
     if args.loopback == bool(args.port):
@@ -1820,6 +1890,12 @@ def main() -> int:
         parser.error("--card is for --loopback with --real: the files are made by the wallet")
     if args.probe == "sd-host" and not (args.loopback and args.real):
         parser.error("--probe sd-host is for --loopback with --real: the answer is signed by the wallet")
+    if args.probe == "qr-sign" and args.loopback and not args.real:
+        parser.error("--journey qr-sign on --loopback needs --real: the answer is signed by the wallet")
+    if args.qr_format and args.probe != "qr-sign":
+        parser.error("--qr-format is only for --journey qr-sign")
+    if args.redraw != "ask" and args.probe != "qr-sign":
+        parser.error("--redraw is only for --journey qr-sign")
     try:
         self_check()
     except JourneyError as error:
