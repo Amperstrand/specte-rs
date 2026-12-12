@@ -553,6 +553,93 @@ mod tests {
         }
     }
 
+    /// A simulator whose clock a command steps (`SPECTER_CLOCK=step`), on its main menu.
+    fn stepped_app() -> App {
+        let stepped = Stepped::default();
+        let mut vars = std::collections::BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("mnemonic_loaded".to_string(), Var::Bool(true));
+        vars.insert("wallets".to_string(), Var::List(vec!["Default".into()]));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        App {
+            model: Model::with_clock(Spec::load(), "menu.main", vars, Box::new(stepped.clone())),
+            seq: 0,
+            gui: Mutex::new(None),
+            render: false,
+            width: 480,
+            height: 800,
+            gesture: Gesture::new(),
+            stepped: Some(stepped),
+        }
+    }
+
+    /// The `scan` line and the `tick` line answer as the console of the device answers them
+    /// (`Session::scan`, `Session::tick`, and their tests): a frame not taken is the
+    /// acknowledgement alone and says why; a part read is said with how far the code is; a
+    /// code read whole is complete. A tick is refused unless the clock is one a command
+    /// steps, and steps it then, sending the screen again.
+    #[test]
+    fn the_scan_and_tick_commands_answer_as_the_device_does() {
+        let spec = Spec::load();
+        let example = &spec.commands["sign"]["example"];
+        let text = example["request"].as_str().expect("a request").trim_start_matches("sign ");
+        let chunks: Vec<&str> = text.as_bytes().chunks(24).map(|c| std::str::from_utf8(c).expect("ASCII")).collect();
+        let n = chunks.len();
+        assert!(n > 2);
+
+        let mut app = stepped_app();
+        let frame = |name: &str, at: usize| json!({"cmd": name, "frame": format!("p{}of{} {}", at + 1, n, chunks[at])});
+        // no scan is open: the acknowledgement alone, under either name
+        for name in ["scan", "qr"] {
+            let got = lines(&run_command(&mut app, &frame(name, 0)).expect("answered"));
+            assert_eq!(got.len(), 1, "{got:?}");
+            assert_eq!(
+                got[0],
+                json!({"event": "ack", "cmd": name, "ok": false, "error": "no scan is open: the scanner reads nothing here", "refused": "no scan", "part": 0, "of": 0, "seq": 0}),
+                "{name}"
+            );
+        }
+        run_command(&mut app, &json!({"cmd": "click", "text": "Scan QR code"})).expect("the scan opens");
+        for at in 0..n - 1 {
+            let name = if at % 2 == 0 { "scan" } else { "qr" };
+            let got = lines(&run_command(&mut app, &frame(name, at)).expect("answered"));
+            assert_eq!(got.len(), 2, "{got:?}");
+            assert_eq!((got[0]["event"].clone(), got[0]["template"].clone()), (json!("screen"), json!("progress")));
+            assert_eq!(
+                got[1],
+                json!({"event": "ack", "cmd": name, "ok": true, "error": null, "seq": got[0]["seq"], "part": at + 1, "of": n}),
+                "part {}",
+                at + 1
+            );
+        }
+        let got = lines(&run_command(&mut app, &frame("scan", n - 1)).expect("answered"));
+        assert_eq!(got[0]["template"], "transaction", "the code is whole: the review");
+        assert_eq!(got[1], json!({"event": "ack", "cmd": "scan", "ok": true, "error": null, "seq": got[0]["seq"], "complete": true}));
+
+        // a tick steps the clock and sends the screen again; one that steps nothing is the
+        // acknowledgement alone
+        let seq = app.seq;
+        for bad in [json!({"cmd": "tick"}), json!({"cmd": "tick", "ms": 0})] {
+            let got = lines(&run_command(&mut app, &bad).expect("answered"));
+            assert_eq!((got.len(), got[0]["ok"].clone()), (1, json!(false)), "{bad}");
+            assert!(got[0]["error"].as_str().unwrap().contains("above zero"), "{bad}");
+        }
+        let got = lines(&run_command(&mut app, &json!({"cmd": "tick", "ms": 500})).expect("answered"));
+        assert_eq!(got.len(), 2, "{got:?}");
+        assert_eq!(
+            (got[0]["event"].clone(), got[0]["seq"].clone(), got[0]["template"].clone()),
+            (json!("screen"), json!(seq + 1), json!("transaction"))
+        );
+        assert_eq!(got[1], json!({"event": "ack", "cmd": "tick", "ok": true, "error": null, "seq": seq + 1, "ms": 500}));
+        assert_eq!(app.seq, seq + 1, "a tick refused leaves the sequence where it was");
+
+        // a simulator whose clock runs on has no clock a command steps
+        let got = lines(&run_command(&mut app_at_review(), &json!({"cmd": "tick", "ms": 500})).expect("answered"));
+        assert_eq!((got.len(), got[0]["ok"].clone()), (1, json!(false)));
+        assert!(got[0]["error"].as_str().unwrap().contains("SPECTER_CLOCK=step"));
+    }
+
     #[test]
     fn a_finger_on_the_window_moves_the_page_as_the_command_does() {
         let held = Arc::new(Mutex::new(app_at_review()));
