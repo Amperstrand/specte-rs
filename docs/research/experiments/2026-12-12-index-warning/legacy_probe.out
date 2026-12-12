@@ -1,0 +1,43 @@
+META {"first_account_key": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M", "second_account_key": "tpubDC8msFGeGuwnP2xwTZBBZSie1BLgRAkJhgzpFYTdpGgZNzguXQhNDVWp7mJbHJUjQQvV2myLU9dkx67a7VAUnzY7yT7nvhHj7FgS4oNivvq", "watch_fingerprint": "3f635a63", "first_wallet": "Default", "watch_account_key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z", "fingerprint": "73c5da0a"}
+within-the-gap                               0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Default) #0", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [20, 20]}
+at-the-gap                                   0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Default) #20", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [41, 20]}
+beyond-the-gap                               0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 1!"], "label": "This wallet (Default) #21", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [42, 20]}
+far-beyond                                   0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 99 larger than last known used index 1!"], "label": "This wallet (Default) #100", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [121, 20]}
+change-at-the-gap                            0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 0!"], "label": "Default change #20", "change": true}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [20, 41]}
+raised-by-its-inputs                         0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Default) #25", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 6!"], "label": "This wallet (Default) #26", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [46, 20]}
+raised-on-its-branch-alone                   0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 0!"], "label": "Default change #20", "change": true}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [26, 41]}
+two-branches                                 0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Default) #23", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 4!"], "label": "This wallet (Default) #24", "change": false}, {"warnings": [], "label": "Default change #27", "change": true}, {"warnings": ["Derivation index is by 20 larger than last known used index 8!"], "label": "Default change #28", "change": true}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [44, 48]}
+after-the-signature                          0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 99 larger than last known used index 1!"], "label": "This wallet (Default) #100", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [121, 20]}
+after-the-signature                          1 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Default) #100", "change": false}, {"warnings": [], "label": "This wallet (Default) #120", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 101!"], "label": "This wallet (Default) #121", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [141, 20]}
+after-the-signature                          2 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 121!"], "label": "This wallet (Default) #141", "change": false}, {"warnings": ["Derivation index is by 21 larger than last known used index 121!"], "label": "This wallet (Default) #142", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [162, 20]}
+after-the-signature                          3 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 30 larger than last known used index 0!"], "label": "Default change #30", "change": true}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [162, 51]}
+after-the-signature                          4 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "Default change #30", "change": true}, {"warnings": [], "label": "Default change #50", "change": true}, {"warnings": ["Derivation index is by 20 larger than last known used index 31!"], "label": "Default change #51", "change": true}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [162, 71]}
+a-wallet-that-does-not-spend-keeps-its-gaps  0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 30 larger than last known used index 0!"], "label": "This wallet (Second) #30", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [20, 20]}
+a-wallet-that-does-not-spend-keeps-its-gaps  1 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 29 larger than last known used index 1!"], "label": "This wallet (Second) #30", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [51, 20], "Default": [20, 20]}
+a-wallet-that-does-not-spend-keeps-its-gaps  2 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "This wallet (Second) #30", "change": false}, {"warnings": [], "label": "This wallet (Second) #50", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 31!"], "label": "This wallet (Second) #51", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [71, 20], "Default": [20, 20]}
+no-derivation-on-the-output                  0 signed    [{"warnings": [], "label": "", "change": false}, {"warnings": [], "label": "", "change": false}]
+                                               gaps {"Watch": [20, 20], "Second": [20, 20], "Default": [20, 20]}
+a-wallet-that-signs-nothing                  0 refused   [{"warnings": [], "label": "", "change": false}, {"warnings": ["Derivation index is by 99 larger than last known used index 1!", "Watch-only wallet!"], "label": "This wallet (Watch) #100", "change": false}]
+                                               gaps {"Watch": [121, 20], "Second": [20, 20], "Default": [20, 20]}
+                                               answered: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it.
+a-wallet-that-signs-nothing                  1 refused   [{"warnings": [], "label": "", "change": false}, {"warnings": ["Watch-only wallet!"], "label": "This wallet (Watch) #100", "change": false}, {"warnings": ["Watch-only wallet!"], "label": "This wallet (Watch) #120", "change": false}, {"warnings": ["Derivation index is by 20 larger than last known used index 101!", "Watch-only wallet!"], "label": "This wallet (Watch) #121", "change": false}]
+                                               gaps {"Watch": [141, 20], "Second": [20, 20], "Default": [20, 20]}
+                                               answered: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it.
+TOTAL 19
+GAPS_READ_BACK_AGREE 19 of 19

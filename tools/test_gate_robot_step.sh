@@ -27,13 +27,16 @@ gate=${GATE:-tools/gate.sh}
 # the block it is in
 step_of() { awk -v t="  step \"$1" 'index($0, t) == 1 {p = 1} p && (/^  step "/ || /^[^[:space:]]/) && index($0, t) != 1 {exit} p{print}' "$gate"; }
 # everything of the gate before its first step: its functions and its constants
-prologue=$(awk '/^(step \"|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
+prologue=$(awk '/^(step "|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '^(cd |mkdir |LOG=|echo "gate run|mode=|rc=0)')
 [[ -n $prologue && -n $(step_of "Robot: target=spec") ]] || { echo "test_gate_robot_step: the functions or the Robot steps are not in $gate"; exit 2; }
 
 . tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/work/.venv/bin" "$tmp/work/tools" "$tmp/work/build" "$tmp/work/rust"
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$tmp/work/tools/netns-exec"   # without the namespace
+printf '#!/bin/sh\necho stand-in for specte-sim\n' > "$tmp/specte-sim"
+chmod +x "$tmp/specte-sim"
+printf '%s\n' '{"reason":"compiler-artifact","package_id":"specte-sim","target":{"kind":["bin"],"name":"specte-sim"},"executable":"'"$tmp/specte-sim"'","fresh":true}' > "$tmp/cargo.out"
 cat > "$tmp/work/.venv/bin/robot" <<'EOF'
 #!/usr/bin/env bash
 # the run a step is given: what it was asked, what it found, what Robot printed, how Robot ended
@@ -83,7 +86,7 @@ run_step() {
     export PATH="$tmp/bin:$PATH" LOG="$tmp/gate.log" rc=0 mode=all
     export expect_tests="$EXPECT" sim="$tmp/specte-sim"
     export FAKE_ROBOT_OUT="$1" FAKE_ROBOT_EXIT="$2" FAKE_ROBOT_ARGS="$tmp/asked"
-    export FAKE_ROBOT_FOUND="$tmp/found" FAKE_ROBOT_SAW="$tmp/saw" FAKE_CARGO_EXIT="${FAKE_CARGO_EXIT:-0}"
+    export FAKE_ROBOT_FOUND="$tmp/found" FAKE_ROBOT_SAW="$tmp/saw" FAKE_CARGO_OUT="$tmp/cargo.out" FAKE_CARGO_EXIT="${FAKE_CARGO_EXIT:-0}"
     export FAKE_ROBOT_HANG="${HANG:-}" FAKE_TIMEOUT="${HANG:-}"
     rm -f "$tmp/asked" "$tmp/found" "$tmp/saw"
     printf '== an earlier step\n' > "$LOG"
@@ -96,7 +99,7 @@ file() { printf '%s\n' "$2" > "$tmp/$1.out"; echo "$tmp/$1.out"; }
 
 cases=0; bad=0
 check() {  # check TARGET NAME OUTPUT-FILE EXIT STATUS-WANTED (0 = the gate passes) [THE GATE'S LOG SAYS]...
-  local target="$1" name="$2" out="$3" status="$4" wanted="$5" said
+  local target="$1" name="$2" out="$3" status="$4" wanted="$5" said was=$bad
   cases=$((cases + 1))
   step_src=$(step_of "Robot: target=$target")
   if [[ -z $step_src ]]; then
@@ -113,7 +116,7 @@ check() {  # check TARGET NAME OUTPUT-FILE EXIT STATUS-WANTED (0 = the gate pass
         bad=$((bad + 1)); echo "FAIL $target, $name: the log of the gate does not say: $said"
       fi
     done
-    echo "ok   $target, $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails)"
+    [[ $bad -eq $was ]] && echo "ok   $target, $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails)"
   fi
 }
 # known TARGET NAME OUTPUT-FILE EXIT : a case the gate passes on today where it must fail (a false
@@ -136,9 +139,16 @@ known() {
 EXPECT=72
 for target in spec rust_sim; do
   check "$target" "every test passed" "$(file good "$GOOD_RUN")" 0 0 "72 tests, 72 passed, 0 failed"
+  check "$target" "one test passed (singular summary)" "$(file one_test '1 test, 1 passed, 0 failed')" 0 0 "1 test, 1 passed, 0 failed"
   check "$target" "a test failed" "$(file fail "$FAIL_RUN")" 0 1 "GATE FAILED: robot $target"
-  check "$target" "robot crashed before a summary" "$(file crash "$CRASH_RUN")" 70 1 "no summary"
+  check "$target" "robot crashed before a summary" "$(file crash "$CRASH_RUN")" 70 1 "no summary" "GATE FAILED: robot $target (exit status 70)"
+  check "$target" "robot exited 0 with no summary line" "$(file nosum 'All done without summary')" 0 1 "no summary" "GATE FAILED: robot $target (no summary line)"
   check "$target" "a test was skipped, and the run ended" "$(file skip "$SKIP_RUN")" 0 1 "GATE FAILED: robot $target"
+  check "$target" "a test was skipped in robot_shards format" "$(file skip_shards '81 tests, 80 passed, 1 skipped, 0 failed')" 0 1 "81 tests, 80 passed, 1 skipped, 0 failed" "GATE FAILED: robot $target"
+  check "$target" "Robot ran nothing (0 tests)" "$(file zero "$ZERO_RUN")" 0 1 "GATE FAILED: robot $target (0 tests ran:"
+  check "$target" "summary has fewer passed than total with 0 failed" "$(file mismatch '72 tests, 70 passed, 0 failed')" 0 1 "GATE FAILED: robot $target"
+  HANG=1 check "$target" "the timeout of the step ended Robot after two suites" "$(file two "$TWO_SUITES_RUN")" 0 1 "GATE FAILED: robot $target (exit status 124)"
+  check "$target" "Robot ended with status 1 after a summary where every test passed" "$tmp/good.out" 1 1 "GATE FAILED: robot $target (exit status 1)"
 
   # stale output files: what the run before left in the output directory is gone when robot starts
   out=$(grep -A1 -- '--outputdir' "$tmp/asked" | tail -1)
@@ -155,11 +165,8 @@ for target in spec rust_sim; do
     rm -rf "$tmp/work/$out"
   fi
 
-  # what the gate passes on today
-  known "$target" "Robot ran nothing" "$(file zero "$ZERO_RUN")" 0
+  # what the gate still passes on (needs dry-run expected count, #166)
   known "$target" "one suite of the four ran, and the run ended" "$(file one "$ONE_SUITE_RUN")" 0
-  HANG=1 known "$target" "the timeout of the step ended Robot after two suites" "$(file two "$TWO_SUITES_RUN")" 0
-  known "$target" "Robot ended with status 1 after a summary where every test passed" "$tmp/good.out" 1
 done
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

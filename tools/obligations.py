@@ -499,9 +499,9 @@ SHOWN = {"title": 3, "message": 3, "title_prefix": 1, "title_contains": 1}  # wh
 HOW = {3: "value", 2: "signatures", 1: "shape", 0: "nothing"}
 LEVEL = {"value": 3, "signatures": 2, "shape": 1, "nothing": 0}
 SAID = {"value": "by value", "signatures": "by its signatures", "shape": "by a shape only", "nothing": "not at all"}
-ANSWERED_BY = ("answer", "sign", "sign_message", "wallet_address", "phrase")  # a stand-in that is the answer the host is given
+ANSWERED_BY = ("answer", "sign", "sign_message", "phrase")  # a stand-in that is the answer the host is given
 SHOWN_BY = ("review", "show_message", "seed_qr", "bip85", "xpub_export")       # a stand-in that is the text of a screen
-BOTH = ("mnemonic_is_valid", "check_wallet")                                   # answered to the host, and shown
+BOTH = ("mnemonic_is_valid", "check_wallet", "wallet_address")                 # answered to the host, and shown
 NOT_COMPARED = ("wallet_export",)   # the code of a screen, which no expectation of a story reads: the message of the export is a
 #                                    # fixed sentence and the code is the JSON; `elsewhere` of port/ledger.json says what judges it
 FIXED_ANSWERS = ("error: User cancelled",)   # the answer of a flow the user left: nothing of the computation
@@ -542,6 +542,11 @@ def stand_rank(call: str, step: dict) -> int:
     if call in CARD_BY:
         return 0
     answered, shown = step_ranks(step.get("expect") or {})
+    if call == "wallet_address":
+        # what it draws on the screen is the address and the line of the policy, nothing else: the title
+        # carries the name of the wallet, which the rows wrote. So a step looks at it by an expectation on
+        # a text of the screen (`message`), never by the title or the note.
+        shown = 3 if "message" in (step.get("expect") or {}) else 0
     if call in SHOWN_BY:
         return shown
     if call in BOTH:
@@ -835,8 +840,19 @@ def build(root: Path = ROOT) -> OrderedDict:
         compares = list(how)
         if any(isinstance(i, int) and i >= len(story["steps"]) for ss in steps.get(sid, {}).values() for i in ss):
             raise Refused(f"{sid}: the journal names a step the story has not: record the journal of this tree again")
-        at = [[(i, HOW[stand_rank(s[1], story["steps"][i])] if isinstance(i, int) else "nothing")
-               for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
+
+        def judged(i: int, call: str) -> tuple[int, str]:
+            """The step that judges what step `i` asked, and how. A step expects what its own action left
+            on the screen, and so does the step after it where that one expects and does nothing else:
+            the two are one look, written as the stories that were recorded are (the click, then what
+            the screen shows). Of the two looks the stronger says how, and names the step."""
+            here = (i, stand_rank(call, story["steps"][i]))
+            after = story["steps"][i + 1] if i + 1 < len(story["steps"]) else {}
+            there = (i + 1, stand_rank(call, after)) if not after.get("action") else here
+            step, rank = there if there[1] > here[1] else here
+            return step, HOW[rank]
+
+        at = [[((i, "nothing") if not isinstance(i, int) else judged(i, s[1])) for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
         level = [HOW[min(LEVEL[lv] for _, lv in a)] for a in at]
         seen = [HOW[max(LEVEL[lv] for _, lv in a)] for a in at]
         least = [min(a, key=lambda p: LEVEL[p[1]])[0] for a in at]
