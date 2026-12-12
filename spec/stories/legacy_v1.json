@@ -2890,6 +2890,761 @@
           }
         }
       ]
+    },
+    {
+      "id": "xpubs.account_too_large",
+      "title": "Master public keys: an account from 2^31 on is refused with the alert 'Application error' right after Done; OK returns to the main menu and the account is the one it was",
+      "tags": [
+        "xpubs"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "<NEXT>"
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "<BACK>",
+              "<DONE>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Change account number",
+              "Export multiple accounts"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Change account number"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter account number",
+            "note": "Current account number: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "message": "Account number too large",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Change account number",
+              "Export multiple accounts"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "xpubs.range_too_large",
+      "title": "Master public keys: a range whose last account is from 2^31 on is refused on 'Select a format' by either format and by Back, with the alert 'Application error', and nothing is written",
+      "tags": [
+        "xpubs"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Export multiple accounts"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter START account number",
+            "note": "Current account number: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter END account number",
+            "note": "Current account number: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select a format",
+            "buttons": [
+              "Specter-DIY (plaintext)",
+              "Cold Card (json)",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Cold Card (json)"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "message": "Account number too large",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Export multiple accounts"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter START account number"
+          }
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select a format"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "message": "Account number too large",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Export multiple accounts"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter START account number"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter END account number"
+          }
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select a format"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Specter-DIY (plaintext)"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "message": "Account number too large",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bip85.index_too_large",
+      "title": "BIP-85: an index from 2^31 on is refused for every entry with the alert 'Error!' and nothing is derived or saved; OK returns to the main menu",
+      "tags": [
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Deterministic derivation (BIP-85)",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "12-word mnemonic",
+              "18-word mnemonic",
+              "24-word mnemonic",
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              "Raw entropy (16-64 bytes)",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "12-word mnemonic"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Deterministic derivation (BIP-85)",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "WIF key (single private key)"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "99999999999999999999"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master private key (xprv)"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "4294967297"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Raw entropy (16-64 bytes)"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Number of bytes to generate",
+            "note": "16 <= N <= 64. Default: 32"
+          }
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Raw entropy (16-64 bytes)"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "2147483648"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Number of bytes to generate"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "15"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "message": "Only 16-64 bytes can be generated with BIP-85",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
