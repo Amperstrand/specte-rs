@@ -10,13 +10,15 @@
 //! ```
 //!
 //! The one argument is the network the device says it is on. The device comes up as a fresh
-//! one, as the firmware's does. With `--wallet=real` the device has the real wallet behind
-//! the model's `Crypto` seam instead of the recorded answers: it comes up without a key,
-//! takes one from the words the `mnemonic` command sends, makes one from the entropy of the
-//! host, and signs what the host asks once the confirmation is tapped. `quit` and
-//! `!reset` end the process where the firmware would start the chip over. What it cannot
-//! do is feel a finger: there are no taps here. A slide is made for a tool by the `slide`
-//! command (`Session::slide`), through the pointer and the slide of the board.
+//! one, as the firmware's does, with the real wallet behind the model's `Crypto` seam: it comes
+//! up without a key, takes one from the words the `mnemonic` command sends, makes one from the
+//! entropy of the host, and signs what the host asks once the confirmation is tapped.
+//! `--wallet=real` is still accepted and selects the default; `--wallet=recorded` puts the
+//! recorded answers (`specte_model::VectorCrypto`) behind the seam instead, and `!identity`
+//! says `"crypto": "recorded"`. `quit` and `!reset` end the process where the firmware would
+//! start the chip over. What it cannot do is feel a finger: there are no taps here. A slide is
+//! made for a tool by the `slide` command (`Session::slide`), through the pointer and the slide
+//! of the board.
 //!
 //! `!fb` dumps a framebuffer too, the one the renderer would put on a panel for the screen
 //! shown: the format goes through `decode_frame` and `frame_to_image` of the harness and comes
@@ -68,7 +70,7 @@ use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
-use specte_device::{Board, Flow, Session};
+use specte_device::{Board, Flow, Session, WalletMode};
 use specte_model::{Clock, Model, Spec, Storage, Var};
 use specte_render::{draw as draw_screen, Canvas};
 
@@ -125,12 +127,17 @@ impl Board for Panel {
     }
 
     fn identity(&mut self) -> J {
+        let mode = if self.wallet.is_some() {
+            WalletMode::Real
+        } else {
+            WalletMode::Recorded
+        };
         json!({
             "board": "loopback",
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
-            "wallet": self.wallet.is_some(),
-            "crypto": if self.wallet.is_some() { "specte-wallet" } else { "recorded" },
+            "wallet": mode.is_real(),
+            "crypto": mode.crypto_name(),
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
@@ -246,7 +253,11 @@ fn main() {
         .find(|arg| !arg.starts_with("--"))
         .cloned()
         .unwrap_or_else(|| "regtest".to_string());
-    let real = args.iter().any(|arg| arg == "--wallet=real");
+    let wallet_mode = WalletMode::from_args(&args).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        std::process::exit(2);
+    });
+    let real = wallet_mode.is_real();
     // `--sd=<image>`: the card of the device is a raw FAT volume in that file
     let image = args.iter().find_map(|arg| arg.strip_prefix("--sd="));
     // `--sd-fail=<n>`: the card of the tests, which fails from its n-th written block on
@@ -287,7 +298,7 @@ fn main() {
         Some(card) => Box::new(card),
         None => Box::new(specte_model::AbsentCard::new()),
     };
-    // the wallet: the real one where `--wallet=real` says so, else the recorded answers
+    // the wallet: the real one by default (and with `--wallet=real`), or the recorded answers with `--wallet=recorded`
     let wallet: Box<dyn specte_model::Crypto> = match stats {
         Some(stats) => {
             let real = Network::from_name(&network)
