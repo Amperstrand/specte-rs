@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T12:30:43.118781" rpa="false" schemaversion="5">
+<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T13:09:04.172349" rpa="false" schemaversion="5">
 <suite id="s1" name="12 journeys (identity .. words24) on board">
 <suite id="s1-s1" name="before identity">
 <test id="s1-s1-t1" name="001 [the device] query device identity (!identity)">
@@ -1588,6 +1588,7 @@ story.mp4 is a slideshow of 12 captured frames (46.71 s, 480x856); not a real-ti
 <meta name="image.toolchain">rustc 1.100.1 (20ddd0171 2026-11-25)</meta>
 <meta name="source">2026-12-10-m1-on-the-image-of-main</meta>
 <meta name="target">redacted (non-loopback console)</meta>
+<meta name="verdict">PASS</meta>
 <status status="PASS" start="2026-12-10T07:15:29+00:00" elapsed="396.731019"/>
 </suite>
 <statistics>

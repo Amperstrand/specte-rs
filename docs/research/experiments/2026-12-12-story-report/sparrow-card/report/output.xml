@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T12:30:42.131888" rpa="false" schemaversion="5">
+<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T13:09:03.291321" rpa="false" schemaversion="5">
 <suite id="s1" name="Sparrow Desktop + Rust device over SD card">
 <suite id="s1-s1" name="Step 1: Device makes key and exports wallet to SD card">
 <test id="s1-s1-t1" name="001 [the device] enter PIN">
@@ -333,6 +333,7 @@ story.mp4 is a slideshow of 11 captured frames (16.50 s, 960x856); not a real-ti
 <meta name="result.ok">yes</meta>
 <meta name="source">sparrow-card</meta>
 <meta name="steps_completed">1, 2, 3, 4, 5, 6</meta>
+<meta name="verdict">PASS</meta>
 <status status="PASS" elapsed="0.000000"/>
 </suite>
 <statistics>

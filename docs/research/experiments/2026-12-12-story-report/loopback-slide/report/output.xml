@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T12:30:40.765811" rpa="false" schemaversion="5">
+<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-12T13:09:02.015030" rpa="false" schemaversion="5">
 <suite id="s1" name="identity, recover, slide on loopback">
 <suite id="s1-s1" name="identity">
 <test id="s1-s1-t1" name="001 [the device] query device identity (!identity)">
@@ -499,6 +499,7 @@ story.mp4 is a slideshow of 11 captured frames (31.23 s, 480x856); not a real-ti
 <meta name="identity.version">0.1.0</meta>
 <meta name="identity.wallet">yes</meta>
 <meta name="source">loopback-slide</meta>
+<meta name="verdict">PASS</meta>
 <status status="PASS" start="2026-12-12T11:10:20+00:00" elapsed="43.941996"/>
 </suite>
 <statistics>
