@@ -42,6 +42,7 @@
 
 use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
@@ -255,6 +256,22 @@ impl PsbtQrDecoder {
                 decoder.fragment_count(),
             ),
             State::Done { total, .. } => (*total, *total),
+        }
+    }
+
+    /// For each part of the code, whether it was read, in the order of the code: what the
+    /// camera host of the legacy shows a mark for on its screen of a scan
+    /// (`Progress.set_progress`, src/gui/screens/progress.py). Nothing where no part was
+    /// read yet, and for a fountain, whose fragments are not one part of the code each
+    /// (the legacy shows how far that one is as a share: [`PsbtQrDecoder::progress`]).
+    pub fn parts_read(&self) -> Vec<bool> {
+        // the parts are kept under the number they say they are, from 1
+        match &self.state {
+            State::Text(parts) | State::LegacyBcur { parts, .. } => {
+                (1..=parts.total).map(|index| parts.chunks.contains_key(&index)).collect()
+            }
+            State::Done { format: QrFormat::Text | QrFormat::LegacyBcur, total } => vec![true; *total],
+            State::Empty | State::CryptoPsbt(_) | State::Done { .. } => Vec::new(),
         }
     }
 
