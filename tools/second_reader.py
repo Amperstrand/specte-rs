@@ -5,7 +5,7 @@
   .venv/bin/python tools/second_reader.py --pr <N> [--repo OWNER/REPO]
 
 Classifies changed files (rust/wallet/, rust/crypto/, rust/board/firmware/,
-Cargo.toml, Cargo.lock, D1 files), scans added lines in sensitive Rust paths
+rust/board/device/, Cargo.toml, Cargo.lock, D1 files), scans added lines in sensitive Rust paths
 for review triggers, checks for new crate dependencies and Cargo.lock changes,
 verifies test presence alongside sensitive production changes, and emits a
 concise Markdown review checklist ready to paste as a PR comment.
@@ -26,6 +26,7 @@ SENSITIVE_PREFIXES = (
     "rust/wallet/",
     "rust/crypto/",
     "rust/board/firmware/",
+    "rust/board/device/",
 )
 
 D1_EXACT = frozenset({
@@ -366,15 +367,13 @@ def audit(
 ) -> dict:
     files = parse_unified_diff(diff_text)
 
-    classified: dict[str, list[str]] = {
-        "rust/wallet/": [],
-        "rust/crypto/": [],
-        "rust/board/firmware/": [],
+    classified: dict[str, list[str]] = {prefix: [] for prefix in SENSITIVE_PREFIXES}
+    classified.update({
         "Cargo.toml": [],
         "Cargo.lock": [],
         "D1": [],
         "other": [],
-    }
+    })
     sensitive_prod_files: list[str] = []
     test_files_changed: list[str] = []
     inline_tests_added = 0
