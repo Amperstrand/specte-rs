@@ -255,7 +255,12 @@ fn without_a_card_the_legacy_refuses_as_it_does() {
     for (id, save, title, message) in [
         ("crawl.013", "Save to SD card", "Wallet error", "SD card is not present"),
         ("crawl.019", "Save to SD card", "Unknown error", "SD card is not present"),
-        ("crawl.020", SAVE_KEY, "Unknown error", "SD card is not present"),
+        (
+            "crawl.020",
+            SAVE_KEY,
+            "Error!",
+            "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n",
+        ),
         ("edge.036", "Specter-DIY (plaintext)", "Application error", "Please insert SD card"),
         ("divergence.bip85_wif_title", "Save to SD card", "Unknown error", "SD card is not present"),
     ] {
@@ -265,7 +270,7 @@ fn without_a_card_the_legacy_refuses_as_it_does() {
         // the alert of the error of the legacy: its class for the title, its message under
         // the alert of the legacy: the class of the error for the title, what the error says
         // for the message (`gui.alert(e.NAME, "%s" % e)`)
-        assert_eq!((model.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("dyn.error", title, message), "{id}");
+        assert_eq!((model.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("error", title, message), "{id}");
         // one button, OK, and it returns the device to the menu it has with its key
         assert_eq!(shown.buttons.iter().map(|button| button.text.clone()).collect::<Vec<_>>(), vec!["OK"], "{id}");
         click(&mut model, "OK");
@@ -298,7 +303,7 @@ fn a_card_that_fails_shows_no_success() {
         let (mut model, held) = model_with(&spec, "boot", card);
         up_to(&mut model, &steps_of(&spec, id), save);
         click(&mut model, save);
-        assert_eq!(model.state, "dyn.error", "{id}: {message}");
+        assert_eq!(model.state, "error", "{id}: {message}");
         assert!(held.names().is_empty(), "{id}: nothing is on the card");
     }
     // the card fails between the question and the write: the user said yes, and the file
@@ -309,7 +314,7 @@ fn a_card_that_fails_shows_no_success() {
     assert_eq!(click(&mut model, "Save to SD card").state, "prompt.overwrite_sd");
     assert!(held.writes().is_empty(), "nothing before the answer");
     click(&mut model, CONFIRM);
-    assert_eq!(model.state, "dyn.error", "{full}");
+    assert_eq!(model.state, "error", "{full}");
     assert_eq!(held.bytes("Default.json"), "old");
     assert_eq!(held.writes().len(), 1, "the write was asked for once");
 }
@@ -651,7 +656,7 @@ fn what_the_legacy_refuses_writes_nothing() {
     // the count, and no mutant makes it grow
     let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(2000, StorageError::NoRoom), "0", "2147483647");
     let shown = click(&mut model, "Cold Card (json)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "the card is full"), "not Application error: Account number too large");
+    assert_eq!(error(&model, &shown), ("error", "Unknown error", "the card is full"), "not Application error: Account number too large");
     assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files are the first 1024 accounts, and no more");
     assert!(held.names().contains(&"ckcc-73c5da0a-1023-all.json".to_string()) && !held.names().contains(&"ckcc-73c5da0a-1024-all.json".to_string()));
     click(&mut model, "OK");
@@ -762,7 +767,7 @@ fn the_mnemonic_in_plaintext_is_the_first_word() {
     let mut model = model_without_card(&spec, "boot");
     to_mnemonic_export(&mut model, &spec);
     let shown = click(&mut model, "Save to SD card (plaintext)");
-    assert_eq!((model.state.as_str(), shown.title.as_str()), ("dyn.error", "Keystore error"), "Keystore error: SD card is not present");
+    assert_eq!((model.state.as_str(), shown.title.as_str()), ("error", "Keystore error"), "Keystore error: SD card is not present");
 }
 
 /// A range too large for any card is not laid out in memory: the files of Cold Card are
@@ -776,7 +781,7 @@ fn a_range_too_large_is_refused_by_the_card() {
     // millions of accounts in the format of Cold Card: the card gives up at its third file
     let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(3, StorageError::NoRoom), "0", "50000000");
     click(&mut model, "Cold Card (json)");
-    assert_eq!(model.state, "dyn.error", "the card said it had no room");
+    assert_eq!(model.state, "error", "the card said it had no room");
     assert_eq!(held.writes().len(), 3, "three files were asked of the card, one at a time");
     // the files the card took before it had no room are whole on it, as the legacy leaves them
     assert_eq!(held.names(), vec!["ckcc-73c5da0a-0-all.json".to_string(), "ckcc-73c5da0a-1-all.json".to_string()]);
@@ -784,7 +789,7 @@ fn a_range_too_large_is_refused_by_the_card() {
     // holds (ONE_FILE), and nothing is written
     let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "10000");
     click(&mut model, "Specter-DIY (plaintext)");
-    assert_eq!(model.state, "dyn.error");
+    assert_eq!(model.state, "error");
     assert!(held.writes().is_empty(), "nothing was asked of the card");
     // The end of the loop is the model's own, not the card's alone: a card with room for
     // more is answered as a full card past FILES_OF_ONE_SAVE files, and a card that refuses
@@ -797,14 +802,14 @@ fn a_range_too_large_is_refused_by_the_card() {
     // grow without end: that is why the script of the mutations runs under a ceiling).
     let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(2000, StorageError::NoRoom), "0", "50000000");
     click(&mut model, "Cold Card (json)");
-    assert_eq!(model.state, "dyn.error", "a card with room for more is answered as full past the bound");
+    assert_eq!(model.state, "error", "a card with room for more is answered as full past the bound");
     assert_eq!(held.writes().len(), FILES_OF_ONE_SAVE, "the model stops before the card does");
     // The range is four times the bound, not fifty million accounts: where the bound is put
     // out this part ends by itself and fails on its count, it does not grow (a run at
     // 23227ab had the part above grow under that mutant, and the ceiling killed it).
     let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", &(4 * FILES_OF_ONE_SAVE as u32 - 1).to_string());
     click(&mut model, "Cold Card (json)");
-    assert_eq!(model.state, "dyn.error", "a card that refuses nothing is answered as full past the bound");
+    assert_eq!(model.state, "error", "a card that refuses nothing is answered as full past the bound");
     assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files of one save are bounded");
 }
 
