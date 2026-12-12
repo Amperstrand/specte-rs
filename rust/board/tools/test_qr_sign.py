@@ -207,8 +207,9 @@ class PanelDualDecodeAndOcr(unittest.TestCase):
 
 
 class RunFormStateMachine(unittest.TestCase):
-    """`run_form` end to end against a device of no port: the screens of the journey, and a
-    panel drawn where a screen is shown and at no timer, as the devices of the port are."""
+    """`run_form` end to end against a device of no port: the screens of the journey, with a
+    panel that advances on its own clock (no `screen` command asked), and a stale panel that
+    ends the journey."""
 
     SIGNED_HEX = "CRYPTO_PSBT_HEX"
 
@@ -221,7 +222,7 @@ class RunFormStateMachine(unittest.TestCase):
         cls.legacy = qr_sign.LegacyQr()
         cls.vectors = parse_legacy_vectors()
 
-    def fake(self, out: Path, fmt: str, redraw_rule: str = "ask"):
+    def fake(self, out: Path, fmt: str, autoredraw: bool = True):
         legacy = self.legacy
         vectors = self.vectors
         signed_raw = bytes.fromhex(self.vectors[self.SIGNED_HEX])
@@ -237,6 +238,12 @@ class RunFormStateMachine(unittest.TestCase):
                 self.in_asm = qr_sign.FrameAssembler(fmt, legacy=legacy)
                 self.out_frames = [whole] if whole else legacy.encode(signed_raw, fmt, fountain_count=64)
                 self.shown = 0
+                self.screen_cmds = 0
+
+            def advance_clock(self, _seconds: float) -> None:
+                state["ticks"] += 1
+                if autoredraw and self.state == "signed":
+                    self.shown += 1
 
             def _screen(self, template, title, buttons, popup=False, message=""):
                 self.seq += 1
@@ -256,7 +263,7 @@ class RunFormStateMachine(unittest.TestCase):
 
             def ask(self, line: str, timeout: float = 60.0):
                 cmd = json.loads(line)
-                state["ticks"] += 1  # time passes between two lines
+                state["ticks"] += 1
                 kind = cmd["cmd"]
                 ack = {"event": "ack", "cmd": kind, "ok": True}
                 if kind == "click":
@@ -266,7 +273,7 @@ class RunFormStateMachine(unittest.TestCase):
                         sc = self._screen("progress", "Scanning...", ["Cancel"], popup=True)
                     elif text == "Confirm" and self.state == "review":
                         self.state = "signed"
-                        self.shown = state["ticks"]
+                        self.shown = 0
                         sc = self._screen("qr_alert", "Transaction is signed!", ["Close"])
                     elif text == "Confirm" and self.state == "console":
                         self.state = "menu"
@@ -287,9 +294,8 @@ class RunFormStateMachine(unittest.TestCase):
                         sc = self._screen("progress", "Scanning...", ["Cancel"], popup=True)
                     return [sc], ack
                 if kind == "screen":
-                    if redraw_rule == "ask":  # the screen is asked: the panel is drawn again, at the time it is
-                        self.shown = state["ticks"]
-                    return [dict(self.screen)], ack
+                    self.screen_cmds += 1
+                    raise AssertionError("qr_sign must not ask {\"cmd\":\"screen\"} between dumps")
                 if kind == "host":
                     self.state = "console"
                     sc = self._screen("transaction", 'Inputs:\n0.50000000 tBTC\nfrom "Default"', ["Cancel", "Confirm"], popup=True)
@@ -360,10 +366,11 @@ class RunFormStateMachine(unittest.TestCase):
                     out,
                     "73c5da0a",
                     "tpubtest",
-                    sleep=lambda seconds: None,
+                    sleep=device.advance_clock,
                     ocr=False,
                     console=(fmt == "text"),
                 )
+                self.assertEqual(device.screen_cmds, 0, fmt)
                 self.assertTrue(form["ok"], f"{fmt}: {form.get('error')} {form['checks']}")
                 self.assertFalse(any(not ok for ok in form["checks"].values()), fmt)
                 files = out / "qr-sign"
@@ -387,9 +394,9 @@ class RunFormStateMachine(unittest.TestCase):
     def test_a_panel_nobody_redraws_is_shown_and_ends_the_journey(self) -> None:
         with tempfile.TemporaryDirectory(prefix="specte-qr-fake-") as td:
             out = Path(td)
-            device, core, _ = self.fake(out, "crypto", redraw_rule="never")
+            device, core, _ = self.fake(out, "crypto", autoredraw=False)
             form = qr_sign.run_form(
-                device, core, self.legacy, "crypto", out, "73c5da0a", "tpubtest", redraw="never", sleep=lambda s: None, ocr=False
+                device, core, self.legacy, "crypto", out, "73c5da0a", "tpubtest", sleep=device.advance_clock, ocr=False
             )
             self.assertFalse(form["ok"])
             self.assertIn("the same code", form["error"])
