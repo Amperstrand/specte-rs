@@ -25,7 +25,7 @@
 //! SPECTER_GUI_PORT and SPECTER_USB_PORT give other ports than the legacy simulator's, for a
 //! run beside another.
 
-use specte_model::{Action, Clock, Model, Refused, Snapshot, Spec, Var};
+use specte_model::{Action, Clock, Model, Snapshot, Spec, Var};
 use serde_json::{Value as J, json};
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};

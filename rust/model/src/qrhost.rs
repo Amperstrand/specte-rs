@@ -32,7 +32,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use base64::Engine as _;
-use specte_qr_encode::PsbtQrDecoder;
+use specte_qr_encode::{PsbtQrDecoder, QrFormat};
 use zeroize::Zeroizing;
 
 use crate::{Model, Snapshot, Var, sdhost};
@@ -126,6 +126,7 @@ impl Refused {
 /// One scan, from the moment the scan screen is shown to the moment the device leaves it.
 pub struct Scanner {
     decoder: PsbtQrDecoder,
+    format: QrFormat,
     frames: usize,
     fed: usize,
 }
@@ -133,6 +134,17 @@ pub struct Scanner {
 impl Default for Scanner {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+fn format_of(frame: &str) -> QrFormat {
+    let bytes = frame.as_bytes();
+    if bytes.len() >= 15 && bytes[..15].eq_ignore_ascii_case(b"UR:CRYPTO-PSBT/") {
+        QrFormat::CryptoPsbt
+    } else if bytes.len() >= 9 && bytes[..9].eq_ignore_ascii_case(b"UR:BYTES/") {
+        QrFormat::LegacyBcur
+    } else {
+        QrFormat::Text
     }
 }
 
@@ -157,9 +169,14 @@ impl Scanner {
     pub fn new() -> Scanner {
         Scanner {
             decoder: PsbtQrDecoder::new(),
+            format: QrFormat::Text,
             frames: 0,
             fed: 0,
         }
+    }
+
+    pub fn format(&self) -> QrFormat {
+        self.format
     }
 
     /// How many parts of the code are read and how many it has; `(0, 0)` where nothing is.
@@ -188,11 +205,15 @@ impl Scanner {
                 return Err(Refused::Conflict);
             }
             self.take(frame);
+            self.format = QrFormat::Text;
             return Ok(Read::Whole(Zeroizing::new(frame.as_bytes().to_vec())));
         }
         self.take(frame);
         match self.decoder.receive(frame) {
-            Ok(Some(bytes)) => Ok(Read::Whole(Zeroizing::new(bytes))),
+            Ok(Some(bytes)) => {
+                self.format = format_of(frame);
+                Ok(Read::Whole(Zeroizing::new(bytes)))
+            }
             // a code of more parts than a scan takes is not read: what it said is let go of
             Ok(None) => match self.within_parts() {
                 Ok(()) => Ok(Read::Part),
@@ -253,15 +274,19 @@ impl Model {
         if self.state != SCAN {
             return Err(Refused::NoScan);
         }
-        let scanner = self.scanner.get_or_insert_with(Scanner::new);
-        match scanner.feed(frame)? {
+        let (read, format) = {
+            let scanner = self.scanner.get_or_insert_with(Scanner::new);
+            let read = scanner.feed(frame)?;
+            (read, scanner.format())
+        };
+        match read {
             Read::Part => {
                 self.show_scan_progress();
                 Ok(self.emit())
             }
             // the scan is over where the request opens: the screen it leaves takes the
             // scan with it
-            Read::Whole(payload) => match self.qr_request(&payload) {
+            Read::Whole(payload) => match self.qr_request(&payload, format) {
                 Ok(snap) => Ok(snap),
                 Err(line) => Ok(self.qr_alert(&line)),
             },
@@ -293,15 +318,15 @@ impl Model {
     /// (`process_host_request`, src/specter.py:385). The popup of the scan closes on the
     /// screen the scan opened over, where Cancel leaves it too (`coro`,
     /// src/gui/specter.py:56-71), and the request opens there.
-    fn qr_request(&mut self, payload: &[u8]) -> Result<Snapshot, String> {
+    fn qr_request(&mut self, payload: &[u8], format: QrFormat) -> Result<Snapshot, String> {
         let request = request_of(payload);
         self.state = self.stack.pop().unwrap_or_else(|| "menu.main".into());
         self.as_popup = false;
         let kept = self.trace.len();
         let first = self.host_begin(&request);
-        // the request is the camera's: what it is answered goes to its alert with the code
-        self.scan_request = true;
         if first.is_some() {
+            // the request is the camera's: what it is answered goes to its alert in the same form
+            self.scan_request = Some(format);
             self.trace.truncate(kept);
             return Ok(self.emit());
         }
@@ -331,8 +356,12 @@ impl Model {
     /// The last screen of the review of a transaction the camera brought is the alert with
     /// the code of what was signed, as `send_data` shows it (src/hosts/qr.py:1071-1100):
     /// the wallet signed with the confirmation the user gave, and its answer is what the
-    /// code says. The alert stays up until the user closes it.
+    /// code says, in the same form the camera read (Text, Legacy BCUR, or Crypto-psbt).
+    /// The alert stays up until the user closes it.
     pub(crate) fn qr_sign_end(&mut self) -> Snapshot {
+        if let Some(format) = self.scan_request {
+            self.sd_qr_format = format;
+        }
         if let Some(answer) = self.answer_signed.as_deref() {
             self.set_signed_psbt(sdhost::code_bytes(answer));
         }
@@ -345,7 +374,7 @@ impl Model {
     /// the alert of the error, and the way back is gone (src/specter.py:204-218).
     pub(crate) fn qr_alert(&mut self, line: &str) -> Snapshot {
         self.leave_request();
-        self.scan_request = false;
+        self.scan_request = None;
         self.stack.clear();
         self.enter("error", 1, "", Some(line))
     }

@@ -84,6 +84,9 @@ fn the_scan_opens_from_the_main_menu_and_cancel_leaves_it() {
     assert_eq!(shown.state, "qr.scan");
     assert_eq!(model.scan_progress(), Some((1, n)));
     assert_eq!(model.vars["progress"], Var::Str(format!("Part 1 of {n}.")));
+    assert_eq!(shown.labels, [format!("Part 1 of {n}.")]);
+    let vm = snapshot_widgets(&model.spec, &model, &shown);
+    assert!(vm.labels.iter().any(|l| l.text == format!("Part 1 of {n}.")));
 
     let back = model.act(&Action::Click("Cancel".into())).expect("Cancel leaves the scan");
     assert_eq!(back.state, "menu.main");
@@ -407,4 +410,57 @@ fn the_alert_says_on_its_screen_which_part_of_the_code_it_shows() {
     now.store(500 * 1_000_000, Ordering::SeqCst);
     assert_eq!(model.signed_psbt_frame().unwrap().part, 2);
     assert_eq!(said(&model)[1], format!("Part 2 of {total}."));
+}
+
+#[test]
+fn the_alert_answers_in_the_same_format_the_camera_read() {
+    let now = Arc::new(AtomicU64::new(0));
+    let (text, _) = example();
+    let bytes = base64::engine::general_purpose::STANDARD.decode(text.as_bytes()).unwrap();
+
+    // Legacy BCUR in -> Legacy BCUR out
+    let mut model = scanning(&now);
+    let bcur = LegacyBcurEncoder::new(&bytes, 20);
+    for at in 0..bcur.len() {
+        model.act(&frame(&bcur.part(at))).expect("part");
+    }
+    assert_eq!(model.state, "tx.confirm");
+    let alert = model.act(&Action::Click("Confirm".into())).expect("confirm");
+    assert_eq!(alert.state, "alert.tx_signed");
+    let out = model.signed_psbt_frame().expect("frame");
+    assert!(out.text.starts_with("UR:BYTES/"), "{}", out.text);
+    model.act(&Action::Click("Close".into())).expect("close");
+
+    // Crypto-psbt in -> Crypto-psbt fountain out
+    let mut model = scanning(&now);
+    let fountain = CryptoPsbtEncoder::new(&bytes, 20).unwrap();
+    for at in 0..fountain.seq_len() {
+        let shown = model.act(&frame(&fountain.frame(at))).expect("fragment");
+        if shown.state == "tx.confirm" {
+            break;
+        }
+    }
+    assert_eq!(model.state, "tx.confirm");
+    let alert = model.act(&Action::Click("Confirm".into())).expect("confirm");
+    assert_eq!(alert.state, "alert.tx_signed");
+    let f0 = model.signed_psbt_frame().expect("frame 0");
+    assert!(f0.text.starts_with("UR:CRYPTO-PSBT/"), "{}", f0.text);
+    now.store(500 * 1_000_000, Ordering::SeqCst);
+    let f1 = model.signed_psbt_frame().expect("frame 1");
+    assert!(f1.text.starts_with("UR:CRYPTO-PSBT/"), "{}", f1.text);
+    if f0.total > 1 {
+        assert_ne!(f0.text, f1.text);
+    }
+    model.act(&Action::Click("Close".into())).expect("close");
+    assert!(!model.has_signed_psbt());
+
+    // Cancel at review leaves no code and returns to main menu
+    let mut model = scanning(&now);
+    let one = LegacyBcurEncoder::new(&bytes, 10_000).full(None).expect("one code");
+    assert_eq!(model.act(&frame(&one)).expect("whole").state, "tx.confirm");
+    let back = model.act(&Action::Click("Cancel".into())).expect("cancel");
+    assert_eq!(back.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert!(!model.has_signed_psbt());
+    assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
 }

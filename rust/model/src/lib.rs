@@ -719,9 +719,9 @@ pub struct Model {
     qr_opened_ns: u64,
     /// the code the camera is reading, while the device is on its scan screen (`qrhost`)
     scanner: Option<Scanner>,
-    /// the request under way was read by the camera: what it is answered goes to the alert
-    /// with the code of it (`qrhost`)
-    scan_request: bool,
+    /// the request under way was read by the camera, and in which form: what it is answered
+    /// goes to its alert in that same form (`qrhost`, src/hosts/qr.py:1091-1099)
+    scan_request: Option<QrFormat>,
 }
 
 impl Model {
@@ -889,7 +889,7 @@ impl Model {
             psbt_qr: None,
             qr_opened_ns: 0,
             scanner: None,
-            scan_request: false,
+            scan_request: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -1890,7 +1890,7 @@ impl Model {
             if !signed {
                 return Ok(self.request_refused());
             }
-            if self.scan_request && self.state == "alert.tx_signed" {
+            if self.scan_request.is_some() && self.state == "alert.tx_signed" {
                 return Ok(self.qr_sign_end());
             }
             return Ok(snap);
@@ -1909,7 +1909,7 @@ impl Model {
         // with the code of what was signed, as `send_data` shows it
         // (src/hosts/qr.py:1071-1100; `qrhost`): the alert over USB alone is closed by
         // the host, this one stays up until the user closes it
-        if self.scan_request && prev_state == "tx.confirm" && self.state == "alert.tx_signed" {
+        if self.scan_request.is_some() && prev_state == "tx.confirm" && self.state == "alert.tx_signed" {
             return Ok(self.qr_sign_end());
         }
         if was_request && (target == "$pop" || !self.in_request_screens()) {
@@ -2434,7 +2434,7 @@ impl Model {
             }
         }
         self.answer_signed = None;
-        self.scan_request = false;
+        self.scan_request = None;
         self.release_signed_psbt();
         let under = self.wallet_under.take();
         let back = under.is_some();
@@ -2848,7 +2848,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
         // what a request of the card's, or of the camera's, left open is not this request's
         self.card_forget();
-        self.scan_request = false;
+        self.scan_request = None;
         let cmd_id = self.cmd_of(request);
         if self.in_host_request {
             // a request still open is over before this one begins, and the screen under it is back
