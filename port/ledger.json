@@ -1790,6 +1790,32 @@
       "record": "docs/research/experiments/2026-12-10-obligations-ledger/README.md"
     },
     {
+      "id": "B-2026-12-12-simulator-real-wallet-6187762",
+      "tier": "B",
+      "wallet": "real",
+      "commit": "6187762",
+      "date": "2026-12-12",
+      "on_main": "`origin/main` at `6187762`; the branch that carries the record changes no crate, no harness, no spec and no story",
+      "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record)",
+      "suites": [
+        "legacy_v1",
+        "divergences_v1",
+        "wallet_types_v1",
+        "ways_back_v1",
+        "qr_payloads_v1",
+        "recorded",
+        "recorded_edges",
+        "research"
+      ],
+      "results": [
+        {
+          "file": "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/run1.results.json",
+          "reader": "robot"
+        }
+      ],
+      "record": "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md"
+    },
+    {
       "id": "C-2026-12-10-loopback-real-wallet",
       "tier": "C",
       "wallet": "real",
