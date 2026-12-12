@@ -7,19 +7,23 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# For the targets that have the standard library, the host, and for those alone.
+# The card runs on both the host (over a file image) and the board (`target_os = "none"`,
+# over a block device), with the same `no_std` + `alloc` FAT implementation on both.
 #
 # `specte-model`, without default features: the seam (`Storage`) is what the card answers,
 # and nothing else of the model is needed for it.
 #
-# `fatfs`, pinned, is the filesystem of the card. Without `chrono` (no clock on a device);
-# with `alloc` for the long file names of the card. `fatfs` without `std` reads and writes
-# through the `core_io` crate, which builds on a nightly toolchain alone (its README,
-# "no_std usage"), and the firmware is built on the stable toolchain of
-# rust-toolchain.toml: so the card is the host's alone until that is decided (#172), and
-# the crate has no backend at all where `target_os` is `none`. The dependencies are left
-# out there, not switched off: a feature of them (`std`) would reach the other members of
-# the workspace for the target of the board, and the firmware would not build.
-[target.'cfg(not(target_os = "none"))'.dependencies]
+# `fatfs`, pinned to an exact upstream commit of `rafalh/rust-fatfs` (0.4.0, MIT,
+# rust-version 1.71): the published 0.3.6 release depends on `core_io` for `no_std`, which
+# requires a nightly toolchain, whereas 0.4.0 replaces `core_io` with its own `no_std` I/O
+# traits and builds on stable (`rust/board/rust-toolchain.toml`).
+# Features:
+# - `alloc` and `lfn`: long file names (`Default.json`, `bip85-...-mnemonic-12-1.txt`);
+# - not `std`: the same `no_std` path runs on host and board;
+# - not `chrono`: no RTC on the device;
+# - not `unicode`: FAT name matching on the card is ASCII case-insensitive, avoiding
+#   Unicode case-folding tables in flash;
+# - no `log_level_*`: compiles out `fatfs` log format strings (`MAX_LOG_LEVEL = Off`).
+[dependencies]
 specte-model = { workspace = true }
-fatfs = { version = "=0.3.6", default-features = false, features = ["alloc", "std"] }
+fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e34286d1dfe76c519ee347e2", default-features = false, features = ["alloc", "lfn"] }
