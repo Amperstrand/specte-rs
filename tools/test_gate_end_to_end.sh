@@ -27,7 +27,7 @@ gate=${GATE:-tools/gate.sh}
 . tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 work="$tmp/work"
-mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust" "$work/target/debug" "$tmp/bin"
+mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust/board" "$work/target/debug" "$tmp/bin"
 cp "$gate" "$work/tools/gate.sh"
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without the namespace
 cat > "$work/.venv/bin/python" <<'EOF'
@@ -89,6 +89,7 @@ cat > "$tmp/bin/cargo" <<'EOF'
 # cargo: keeps what it was asked, prints what a case tells it to, ends as told
 case " $* " in
   *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
+  *" check "*) printf '%s\n' "${FAKE_CARGO_CHECK:-}"; exit "${FAKE_CARGO_CHECK_EXIT:-0}" ;;
   *" build "*) printf '%s\n' "$FAKE_CARGO_BUILD"; exit "${FAKE_CARGO_BUILD_EXIT:-0}" ;;
 esac
 echo "cargo: not asked for this: $*" >&2

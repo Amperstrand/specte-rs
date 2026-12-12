@@ -20,6 +20,12 @@
 # port/obligations.json and docs/coordination/OBLIGATIONS.md are generated from the tree
 # and from port/ledger.json, and the gate asks whether they are what the tree gives
 # (#145). tools/test_gate_obligations_step.sh tries the step.
+# rust/board is a workspace of its own, and the gate ran nothing of it (#192): its host tests,
+# where 23 of the 28 proofs of the four security invariants stand (#145), and the check of the
+# firmware for its target were seen by hand only. The host tests are judged as the Rust suites
+# are, from build/gate-board-host-test.log; the firmware by the exit status of cargo check and
+# by its lines that say error. A check does not link: the size of the image is not judged here
+# (rust/board/tools/build_image.py builds it). tools/test_gate_board_steps.sh tries both steps.
 # build/gate.log is read by tools/status.py.
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
@@ -94,6 +100,31 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-cargo-test.log"; then
     fail "cargo test (no test passed)"
   fi
+  step "rust/board: the host tests of the board workspace (card, device, render)"
+  # The pin of rust/board (rust-toolchain.toml) applies where the directory is; RUSTUP_TOOLCHAIN
+  # in the environment would stand in for it, so it is taken away. --locked: a pull request that
+  # adds a dependency to a crate the board links and leaves rust/board/Cargo.lock as it was is
+  # red (#268). Judged as the step above is, from the file of that one run.
+  cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo test -q --locked --no-fail-fast --target x86_64-unknown-linux-gnu -p specte-card -p specte-device -p specte-render 2>&1); crc=$?
+  printf '%s\n' "$cout" > "${LOG%.log}-board-host-test.log"
+  printf '%s\n' "$cout" | grep -E "test result|FAILED|  - " | tee -a "$LOG"
+  if [[ $crc -ne 0 ]]; then
+    printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    fail "board host tests (exit status $crc)"
+  elif grep -qE "test result: FAILED|--- FAILED" "${LOG%.log}-board-host-test.log"; then
+    fail "board host tests (a FAILED line)"
+  elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-board-host-test.log"; then
+    fail "board host tests (no test passed)"
+  fi
+  step "rust/board: the firmware checks for its target, with and without the wallet"
+  for wallet in "" wallet; do
+    cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf ${wallet:+--features wallet} 2>&1); crc=$?
+    printf '%s\n' "$cout" > "${LOG%.log}-board-check${wallet:+-$wallet}.log"
+    if [[ $crc -ne 0 ]] || printf '%s\n' "$cout" | grep -qE "^error"; then
+      printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+      fail "firmware check${wallet:+ (wallet)} (exit status $crc)"
+    fi
+  done
   step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
   bout=$(cd rust && cargo build -q -p specte-sim 2>&1)
   if printf '%s\n' "$bout" | grep -qE "^error"; then
