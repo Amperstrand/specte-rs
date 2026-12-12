@@ -1,0 +1,331 @@
+{
+ "measured": "2026-12-12",
+ "binary": {
+  "sha256": "50ee4b7574358f81d128d6b697b85e359585abf961ccef706b88deddb967b0b5",
+  "built from": "main 3fc1f68 with the change of this directory (tree not committed at the time)"
+ },
+ "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+ "quiet": {
+  "wall of the arm in s": 793.1,
+  "load average at start": "4.21",
+  "load average at end": "4.63",
+  "recorded, 4 loopbacks": {
+   "wall": 86.1,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "quiet"
+   ],
+   "counts": [
+    35,
+    3,
+    0,
+    0
+   ]
+  },
+  "edges, 4 loopbacks": {
+   "wall": 124.1,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "quiet"
+   ],
+   "counts": [
+    57,
+    2,
+    0,
+    0
+   ]
+  },
+  "wallet_types, 4 loopbacks": {
+   "wall": 12.6,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "quiet"
+   ],
+   "counts": [
+    4,
+    0,
+    0,
+    0
+   ]
+  },
+  "legacy_v1, 1 loopback": {
+   "wall": 422.1,
+   "code": 0,
+   "pacing": "quiet",
+   "counts": [
+    28,
+    1,
+    0,
+    0
+   ]
+  },
+  "ways_back_v1, 1 loopback": {
+   "wall": 147.9,
+   "code": 0,
+   "pacing": "quiet",
+   "counts": [
+    8,
+    5,
+    0,
+    0
+   ]
+  }
+ },
+ "events": {
+  "wall of the arm in s": 602.1,
+  "load average at start": "4.63",
+  "load average at end": "2.88",
+  "recorded, 4 loopbacks": {
+   "wall": 49.0,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "events"
+   ],
+   "counts": [
+    35,
+    3,
+    0,
+    0
+   ]
+  },
+  "edges, 4 loopbacks": {
+   "wall": 70.6,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "events"
+   ],
+   "counts": [
+    57,
+    2,
+    0,
+    0
+   ]
+  },
+  "wallet_types, 4 loopbacks": {
+   "wall": 7.8,
+   "codes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pacing": [
+    "events"
+   ],
+   "counts": [
+    4,
+    0,
+    0,
+    0
+   ]
+  },
+  "legacy_v1, 1 loopback": {
+   "wall": 214.8,
+   "code": 0,
+   "pacing": "events",
+   "counts": [
+    28,
+    1,
+    0,
+    0
+   ]
+  },
+  "ways_back_v1, 1 loopback": {
+   "wall": 81.5,
+   "code": 0,
+   "pacing": "events",
+   "counts": [
+    8,
+    5,
+    0,
+    0
+   ]
+  },
+  "recorded, 1 loopback": {
+   "wall": 178.1,
+   "codes": [
+    0
+   ],
+   "pacing": [
+    "events"
+   ],
+   "counts": [
+    35,
+    3,
+    0,
+    0
+   ]
+  }
+ },
+ "compare": {
+  "verdicts": {
+   "recorded": {
+    "stories": 38,
+    "same": true,
+    "quiet counts": [
+     35,
+     3,
+     0,
+     0
+    ],
+    "events counts": [
+     35,
+     3,
+     0,
+     0
+    ]
+   },
+   "edges": {
+    "stories": 59,
+    "same": true,
+    "quiet counts": [
+     57,
+     2,
+     0,
+     0
+    ],
+    "events counts": [
+     57,
+     2,
+     0,
+     0
+    ]
+   },
+   "wallet_types": {
+    "stories": 4,
+    "same": true,
+    "quiet counts": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "events counts": [
+     4,
+     0,
+     0,
+     0
+    ]
+   },
+   "legacy_v1": {
+    "stories": 29,
+    "same": true,
+    "quiet counts": [
+     28,
+     1,
+     0,
+     0
+    ],
+    "events counts": [
+     28,
+     1,
+     0,
+     0
+    ]
+   },
+   "ways_back_v1": {
+    "stories": 13,
+    "same": true,
+    "quiet counts": [
+     8,
+     5,
+     0,
+     0
+    ],
+    "events counts": [
+     8,
+     5,
+     0,
+     0
+    ]
+   }
+  },
+  "traces": {
+   "recorded": {
+    ".serial.json": {
+     "files": 38,
+     "equal": 38,
+     "only in one arm": []
+    },
+    ".layout.json": {
+     "files": 38,
+     "equal": 38,
+     "only in one arm": []
+    }
+   },
+   "edges": {
+    ".serial.json": {
+     "files": 59,
+     "equal": 59,
+     "only in one arm": []
+    },
+    ".layout.json": {
+     "files": 59,
+     "equal": 59,
+     "only in one arm": []
+    }
+   },
+   "wallet_types": {
+    ".serial.json": {
+     "files": 4,
+     "equal": 4,
+     "only in one arm": []
+    },
+    ".layout.json": {
+     "files": 4,
+     "equal": 4,
+     "only in one arm": []
+    }
+   },
+   "legacy_v1": {
+    ".serial.json": {
+     "files": 29,
+     "equal": 29,
+     "only in one arm": []
+    },
+    ".layout.json": {
+     "files": 29,
+     "equal": 29,
+     "only in one arm": []
+    }
+   },
+   "ways_back_v1": {
+    ".serial.json": {
+     "files": 13,
+     "equal": 13,
+     "only in one arm": []
+    },
+    ".layout.json": {
+     "files": 13,
+     "equal": 13,
+     "only in one arm": []
+    }
+   }
+  }
+ }
+}
