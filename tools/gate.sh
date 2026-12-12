@@ -46,6 +46,13 @@ rc=0
 mkdir -p build
 LOG="$PWD/build/gate.log"
 echo "gate run mode=$mode at=$(date -Is)" > "$LOG"
+# The oracle of a gate run is the pristine checkout of the commit the spec names (#180, on the
+# owner's word of 2026-12-12): a clone of the legacy firmware at that commit, with every
+# submodule where its superproject names it, and its simulator built there. The tree at
+# /root/src/specter-diy stays as it is and no step of a gate run reads it. A root named in the
+# environment wins; the step "legacy oracle is what the spec names" says when it is not the
+# oracle the spec names, and the gate is red then.
+export SPECTER_LEGACY_ROOT="${SPECTER_LEGACY_ROOT:-/root/src/worktrees/specter-diy-oracle-fa39eb7}"
 
 step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
