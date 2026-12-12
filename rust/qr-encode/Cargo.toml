@@ -1,0 +1,17 @@
+[package]
+name = "specte-qr-encode"
+version = "0.1.0"
+edition = "2024"
+description = "Animated QR and BC-UR encoders for signed PSBTs (Base64, Legacy BC-UR 1.0, BC-UR 2.0 crypto-psbt)"
+license = "MIT"
+repository = "https://github.com/Amperstrand/specte-rs"
+publish = false
+
+[features]
+default = ["std"]
+std = ["ur/std", "base64/std", "bitcoin_hashes/std"]
+
+[dependencies]
+ur = { version = "=0.5.2", default-features = false }
+base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
+bitcoin_hashes = { version = "=1.2.0", default-features = false }
