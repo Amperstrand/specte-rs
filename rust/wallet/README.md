@@ -304,9 +304,13 @@ this run established (Upub, the signer rule).
 - Every operation that builds a secp256k1 context has a second form with the suffix `_with` that
   takes the caller's: `HdKey::{derive_with, child_with, to_public_with, public_key_with,
   my_fingerprint_with}`, `Descriptor::{parse_with, parse_wallet_with, read_with, derive_with,
-  address_with, check_derivation_with}`, `Signer::{new_with, sign_with, sign_input_with}`,
-  `psbt::{verify_signature_with, finalize_with}`. A device makes one context and passes it
-  through; the forms without the suffix remain and build a context per call.
+  address_with, check_derivation_with, key_dicts_with, root_fingerprints_with}`,
+  `xpub::{export_with, account_file_with, account_file_text_with, coldcard_file_with}`,
+  `bip85::{derive_mnemonic_with, derive_wif_with, derive_xprv_with, derive_hex_with}`,
+  `Signer::{new_with, sign_with, sign_input_with}`, `psbt::{verify_signature_with,
+  finalize_with}`. A device makes one context and passes it through; the forms without the
+  suffix remain and build a context per call. `rust/crypto` holds that one context in
+  `RealCrypto` and gives it to every call of the session.
 - `HdKey` is not `Copy`: a key is cloned on purpose, and its 78 bytes are zeroed when it is
   dropped.
 - The feature `low-memory` builds `secp256k1` and `bitcoin_hashes` with their small tables

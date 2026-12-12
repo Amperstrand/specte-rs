@@ -146,6 +146,18 @@ the real wallet at `"s"` is 1,335,404, 84 and 8,320 (761,660 left), 1,064 bytes 
 at each code it makes, free at return. On the board: the time of an encode is not measured
 (on the host at `"s"`: 168 µs for 356 bytes, 970 µs for 2,331), and no scanner has read a
 code of it.
+With one secp256k1 context for the wallet of a session, made by `RealCrypto` and given to
+every call that needs one (`rust/crypto/README.md`, "One secp256k1 context for the
+session"), the real wallet at `"s"` is 1,324,164, 84 and 8,320 (772,988 left), 19,296 bytes
+less than on `b0b2348` (1,343,460, 84 and 8,320: 753,692 left). The three kinds of context
+the wallet built per call (signing, verification, both) were three copies of the code of
+the library in the flash; the image now creates a context in two places, the one of the
+session and the arm of taproot that `miniscript` compiles for a descriptor the device
+refuses. The recorded answers at `"s"` are 484,688, 80 and 7,760 (1,612,464 left): the
+image of `b0b2348`, byte for byte. The static memory is as it was. The context is one
+block of the heap, 180 bytes (the size of the context on this target, read from the debug
+information of the image), held from the start of the session; the figures of the heap on
+the board are not measured with it.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
