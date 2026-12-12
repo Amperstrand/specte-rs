@@ -1,0 +1,78 @@
+{
+  "unsigned_psbt_bytes": 761,
+  "loopback": {
+    "identity": {
+      "board": "loopback",
+      "clock": "step",
+      "console": "sync",
+      "crypto": "specte-wallet",
+      "entropy": "host-urandom",
+      "event": "identity",
+      "renderer": "embedded-graphics",
+      "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+      "storage": "absent",
+      "version": "0.1.0",
+      "wallet": true
+    },
+    "formats": {
+      "text": {
+        "in_frames": 8,
+        "out_total": 4,
+        "captured_frames": 4,
+        "pngs": [
+          "loopback-text-frame-1.png",
+          "loopback-text-frame-2.png",
+          "loopback-text-frame-3.png",
+          "loopback-text-frame-4.png"
+        ],
+        "signed_psbt_bytes": 748,
+        "signed_psbt_sha256": "e5f45f53be8635be3f523956898845924449ef0d1b23fc60401056220f180295",
+        "first_qr_prefix": "p1of4 cHNidP8BAP1CAgIAAAABRLDPUV",
+        "second_qr_prefix": "p2of4 AAFgAUh7XU0fsw74wEVcbd7mOQ"
+      },
+      "legacy_bcur": {
+        "in_frames": 9,
+        "out_total": 6,
+        "captured_frames": 6,
+        "pngs": [
+          "loopback-legacy_bcur-frame-1.png",
+          "loopback-legacy_bcur-frame-2.png",
+          "loopback-legacy_bcur-frame-3.png",
+          "loopback-legacy_bcur-frame-4.png",
+          "loopback-legacy_bcur-frame-5.png",
+          "loopback-legacy_bcur-frame-6.png"
+        ],
+        "signed_psbt_bytes": 748,
+        "signed_psbt_sha256": "e5f45f53be8635be3f523956898845924449ef0d1b23fc60401056220f180295",
+        "first_qr_prefix": "UR:BYTES/1OF6/8U3GJLHDGL83KYQK53",
+        "second_qr_prefix": "UR:BYTES/2OF6/8U3GJLHDGL83KYQK53"
+      },
+      "crypto_psbt": {
+        "in_frames": 7,
+        "out_total": 4,
+        "captured_frames": 8,
+        "pngs": [
+          "loopback-crypto_psbt-frame-1.png",
+          "loopback-crypto_psbt-frame-2.png",
+          "loopback-crypto_psbt-frame-3.png",
+          "loopback-crypto_psbt-frame-4.png",
+          "loopback-crypto_psbt-frame-5.png",
+          "loopback-crypto_psbt-frame-6.png",
+          "loopback-crypto_psbt-frame-7.png",
+          "loopback-crypto_psbt-frame-8.png"
+        ],
+        "signed_psbt_bytes": 748,
+        "signed_psbt_sha256": "e5f45f53be8635be3f523956898845924449ef0d1b23fc60401056220f180295",
+        "first_qr_prefix": "UR:CRYPTO-PSBT/1-4/LPADAACFAOWSC",
+        "second_qr_prefix": "UR:CRYPTO-PSBT/2-4/LPAOAACFAOWSC"
+      }
+    }
+  },
+  "sim": {
+    "out_total": 4,
+    "signed_psbt_bytes": 748,
+    "signed_psbt_sha256": "e5f45f53be8635be3f523956898845924449ef0d1b23fc60401056220f180295",
+    "first_qr_prefix": "p1of4 cHNidP8BAP1CAgIAAAABRLDPUV",
+    "second_qr_prefix": "p2of4 AAFgAUh7XU0fsw74wEVcbd7mOQ"
+  }
+}
