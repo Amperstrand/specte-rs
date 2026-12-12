@@ -345,6 +345,7 @@ mod render_tests {
             width: w,
             height: h,
             gesture: crate::Gesture::new(),
+            stepped: None,
         };
         while app.model.scroll(-1) {}
         let held = std::sync::Arc::new(std::sync::Mutex::new(app));

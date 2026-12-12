@@ -44,6 +44,14 @@
 //! waits for the user, who is not here: without a `confirm` label nothing is ever tapped, so
 //! the request waits until the line `{"cmd":"click","text":"Cancel"}` (or `Confirm`) comes.
 //!
+//! A frame of the camera is a line too, on the scan screen alone:
+//! `{"cmd":"scan","frame":"p1of4 cHNi..."}`; the acknowledgement says how far the code is
+//! (`"part"`, `"of"`), or why a frame was not taken (`"refused"`), and a code read whole
+//! shows the first screen of the request it is. With `--clock=step` the clock of the model
+//! stands still until the line `{"cmd":"tick","ms":N}` steps it, and the screen is sent
+//! again: the frame of an animated code is read on demand, `tick` then `!fb`.
+//! `!identity` says which clock stands behind the model (`"clock"`).
+//!
 //! `--usb=<address>` is the wire of Specter-DIY on a TCP port, as the legacy simulator has
 //! it on 8789 (`examples/loopback/usb.rs`): a host that speaks to a Specter-DIY over a
 //! serial port or a socket speaks to this. The bytes are the legacy's (`specte_device::wire`)
@@ -56,6 +64,8 @@ mod usb;
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
 use std::net::TcpListener;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::thread;
 use std::time::Instant;
@@ -86,16 +96,24 @@ struct Panel {
     wallet: Option<(&'static str, &'static Stats)>,
     /// the card in the slot, as `!identity` names it: `image` or `absent`
     card: &'static str,
+    /// the clock of the model where `--clock=step` said so, shared with the model
+    stepped: Option<Stepped>,
 }
 
 impl Panel {
-    fn new(spec: String, wallet: Option<(&'static str, &'static Stats)>, card: &'static str) -> Panel {
+    fn new(
+        spec: String,
+        wallet: Option<(&'static str, &'static Stats)>,
+        card: &'static str,
+        stepped: Option<Stepped>,
+    ) -> Panel {
         Panel {
             pixels: vec![0; WIDTH * HEIGHT * 4],
             started: Instant::now(),
             spec,
             wallet,
             card,
+            stepped,
         }
     }
 
@@ -135,6 +153,7 @@ impl Board for Panel {
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
             "console": "sync",
+            "clock": if self.stepped.is_some() { "step" } else { "wall" },
         })
     }
 
@@ -154,6 +173,17 @@ impl Board for Panel {
 
     fn now_ms(&mut self) -> u64 {
         self.started.elapsed().as_millis() as u64
+    }
+
+    fn step_clock(&mut self, ms: u64) -> bool {
+        match &self.stepped {
+            // the clock of the wall runs on: no line steps it
+            None => false,
+            Some(clock) => {
+                clock.0.fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
+                true
+            }
+        }
     }
 }
 
@@ -214,6 +244,18 @@ impl Clock for Wallclock {
     }
 }
 
+/// The model's clock where the console steps it (`--clock=step`): it says the time the
+/// `tick` lines made, and never moves on its own, so that the frame of an animated code
+/// is what a test asks for, as long as it asks for nothing else.
+#[derive(Clone, Default)]
+struct Stepped(Arc<AtomicU64>);
+
+impl Clock for Stepped {
+    fn now_ns(&mut self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
 /// What comes to the device: a line of its console, a command the wire took (with the way
 /// back to the connection that asked), or the end of the console.
 enum Incoming {
@@ -247,6 +289,8 @@ fn main() {
         .cloned()
         .unwrap_or_else(|| "regtest".to_string());
     let real = args.iter().any(|arg| arg == "--wallet=real");
+    // `--clock=step`: the clock of the model stands still until a `tick` line steps it
+    let stepped = args.iter().any(|arg| arg == "--clock=step");
     // `--sd=<image>`: the card of the device is a raw FAT volume in that file
     let image = args.iter().find_map(|arg| arg.strip_prefix("--sd="));
     // `--sd-fail=<n>`: the card of the tests, which fails from its n-th written block on
@@ -277,10 +321,12 @@ fn main() {
     let spec = Spec::load();
     // the figures of the wallet's calls outlive this frame, as the model holds the wallet
     let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
+    let stepped = stepped.then(Stepped::default);
     let mut panel = Panel::new(
         spec.legacy_commit.clone(),
         stats.map(|stats| ("host-urandom", stats)),
         storage,
+        stepped.clone(),
     );
     // the card of the seam: the image where one was attached, none otherwise
     let card: Box<dyn Storage> = match card {
@@ -304,7 +350,11 @@ fn main() {
         }
         None => Box::new(specte_model::VectorCrypto::new(&spec)),
     };
-    let mut session = Session::new(Model::with_storage(spec, "boot", vars, Box::new(Wallclock), wallet, card));
+    let clock: Box<dyn Clock> = match stepped {
+        Some(clock) => Box::new(clock),
+        None => Box::new(Wallclock),
+    };
+    let mut session = Session::new(Model::with_storage(spec, "boot", vars, clock, wallet, card));
     let mut out = Vec::new();
     panel.show(&session);
 

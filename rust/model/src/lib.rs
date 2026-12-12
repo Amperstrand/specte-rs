@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod page;
+mod qrhost;
 mod saves;
 mod sdhost;
 mod smartcard;
@@ -63,6 +64,7 @@ mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
+pub use qrhost::{Read, Refused, Scanner, MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
@@ -563,6 +565,8 @@ pub enum Action {
     Mnemonic(String),
     Key(String),
     Host { request: String, confirm: Option<String> },
+    /// A frame the camera read, while the device is on its scan screen (`qrhost`).
+    Scan(String),
 }
 
 impl Action {
@@ -575,6 +579,7 @@ impl Action {
             Action::Mnemonic(_) => "mnemonic",
             Action::Key(_) => "key",
             Action::Host { .. } => "host",
+            Action::Scan(_) => "scan",
         }
     }
 }
@@ -712,6 +717,11 @@ pub struct Model {
     psbt_qr: Option<PsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
+    /// the code the camera is reading, while the device is on its scan screen (`qrhost`)
+    scanner: Option<Scanner>,
+    /// the request under way was read by the camera: what it is answered goes to the alert
+    /// with the code of it (`qrhost`)
+    scan_request: bool,
 }
 
 impl Model {
@@ -878,6 +888,8 @@ impl Model {
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
             qr_opened_ns: 0,
+            scanner: None,
+            scan_request: false,
         };
         m.enter(start, 1, "", None);
         m
@@ -1275,6 +1287,15 @@ impl Model {
     }
 
     fn emit(&mut self) -> Snapshot {
+        // the scan screen holds a scan from the moment it is shown, and the parts of the
+        // code read so far are let go of wherever the device leaves it (`qrhost`)
+        if self.state == qrhost::SCAN {
+            if self.scanner.is_none() {
+                self.scanner = Some(Scanner::new());
+            }
+        } else if self.scanner.take().is_some() {
+            self.vars.remove("progress");
+        }
         self.show_signed_psbt();
         let snap = self.snapshot();
         self.trace.push(snap.clone());
@@ -1651,6 +1672,11 @@ impl Model {
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
         }
+        // a frame the camera read: the scan makes the code of it, and a code that is whole
+        // is a request of the host (`qrhost`)
+        if let Action::Scan(frame) = action {
+            return self.scan_frame(frame).map_err(|refused| refused.line());
+        }
         // The alert of an error: its OK returns the device to the menu it has with its key,
         // as the alert of the legacy returns the coroutine to the loop of the main menu
         // (`handle_exception` answers `next_fn`: `mainmenu`, src/specter.py:143-154), the
@@ -1846,6 +1872,9 @@ impl Model {
             if !signed {
                 return Ok(self.request_refused());
             }
+            if self.scan_request && self.state == "alert.tx_signed" {
+                return Ok(self.qr_sign_end());
+            }
             return Ok(snap);
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
@@ -1857,6 +1886,13 @@ impl Model {
         let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), error.as_deref());
         if !self.signed() {
             return Ok(self.request_refused());
+        }
+        // The last screen of the review of a transaction the camera brought is the alert
+        // with the code of what was signed, as `send_data` shows it
+        // (src/hosts/qr.py:1071-1100; `qrhost`): the alert over USB alone is closed by
+        // the host, this one stays up until the user closes it
+        if self.scan_request && prev_state == "tx.confirm" && self.state == "alert.tx_signed" {
+            return Ok(self.qr_sign_end());
         }
         if was_request && (target == "$pop" || !self.in_request_screens()) {
             // the request is over, and its tables do not always say how it ended: a popup that
@@ -2376,6 +2412,7 @@ impl Model {
             }
         }
         self.answer_signed = None;
+        self.scan_request = false;
         self.release_signed_psbt();
         let under = self.wallet_under.take();
         let back = under.is_some();
@@ -2787,8 +2824,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     /// Begin a host request. `Some(snapshot)` is the first popup the user must
     /// answer on the device; `None` means the answer comes from the tables.
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
-        // what a request of the card's left open is not this request's
+        // what a request of the card's, or of the camera's, left open is not this request's
         self.card_forget();
+        self.scan_request = false;
         let cmd_id = self.cmd_of(request);
         if self.in_host_request {
             // a request still open is over before this one begins, and the screen under it is back

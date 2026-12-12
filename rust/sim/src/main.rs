@@ -13,6 +13,10 @@
 //! GUI port 8787: JSON lines. Commands in: {"cmd":"click","text":"Wallets"},
 //! {"cmd":"pin","value":"1234"}, {"cmd":"key","value":"<OK>"}, {"cmd":"type"},
 //! {"cmd":"digits"}, {"cmd":"mnemonic"}, {"cmd":"screen"} (re-emit), {"cmd":"quit"},
+//! {"cmd":"scan","frame":"<what the code says>"} (a frame of the camera, on the scan screen
+//! alone, as the console of a device takes it in `Session::scan`), {"cmd":"tick","ms":N}
+//! (steps the clock where SPECTER_CLOCK=step made it one that stands still, and sends the
+//! screen again: the frame of an animated code, on demand),
 //! and {"cmd":"slide","rows":N}: a finger that is not on the panel slides N rows of the
 //! page that is up, through the pointer and the slide of the board, as the device's console
 //! takes it. A drag of the mouse on a page of the window goes the same way.
@@ -21,11 +25,12 @@
 //! SPECTER_GUI_PORT and SPECTER_USB_PORT give other ports than the legacy simulator's, for a
 //! run beside another.
 
-use specte_model::{Action, Model, Snapshot, Spec, Var};
+use specte_model::{Action, Clock, Model, Refused, Snapshot, Spec, Var};
 use serde_json::{Value as J, json};
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::mpsc::Sender;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -75,6 +80,26 @@ struct App {
     width: u32,
     height: u32,
     gesture: Gesture,
+    /// the clock of the model where SPECTER_CLOCK=step made it one a command steps
+    stepped: Option<Stepped>,
+}
+
+/// The clock of the model where SPECTER_CLOCK=step said so: it says the time the `tick`
+/// commands made, and never moves on its own, so that the frame of an animated code is
+/// what a test asks for.
+#[derive(Clone, Default)]
+struct Stepped(Arc<AtomicU64>);
+
+impl Clock for Stepped {
+    fn now_ns(&mut self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
+/// The clock the environment asks for: one a command steps with SPECTER_CLOCK=step, else
+/// none (the clock of the system).
+fn stepped_clock() -> Option<Stepped> {
+    (std::env::var("SPECTER_CLOCK").as_deref() == Ok("step")).then(Stepped::default)
 }
 
 /// Push the snapshot to the renderer (main thread only: Slint requires it).
@@ -126,6 +151,8 @@ fn run_command(app: &mut App, cmd: &J) -> Option<String> {
         }
         "screen" => Ok(app.model.snapshot()),
         "slide" => return Some(slide(app, cmd["rows"].as_i64().unwrap_or(0))),
+        "scan" => return Some(scan(app, cmd["frame"].as_str().unwrap_or(""))),
+        "tick" => return Some(tick(app, cmd["ms"].as_u64().unwrap_or(0))),
         "screenshot" => {
             let path = cmd["path"].as_str().unwrap_or("").to_string();
             return Some(match render::screenshot(&path, app.width, app.height) {
@@ -146,6 +173,55 @@ fn run_command(app: &mut App, cmd: &J) -> Option<String> {
         }
         Err(e) => Some(ack(&kind, app.seq, false, Some(&e))),
     }
+}
+
+/// The `scan` command: a frame of the camera, taken on the scan screen alone and answered
+/// as the console of a device answers it (`Session::scan`): a part read is said with how
+/// far the code is, a code read whole shows the first screen of the request it is, and a
+/// frame not taken is the acknowledgement alone, with why.
+fn scan(app: &mut App, frame: &str) -> String {
+    let held = app.model.scan_progress().unwrap_or((0, 0));
+    match app.model.scan_frame(frame) {
+        Ok(snap) => {
+            app.seq += 1;
+            present(app, &snap);
+            let mut said = json!({"event": "ack", "cmd": "scan", "ok": true, "error": null, "seq": app.seq});
+            match app.model.scan_progress() {
+                Some((done, total)) => {
+                    said["part"] = json!(done);
+                    said["of"] = json!(total);
+                }
+                None => said["complete"] = json!(true),
+            }
+            screen_event(app, &snap) + "\n" + &said.to_string()
+        }
+        Err(refused) => json!({
+            "event": "ack", "cmd": "scan", "ok": false, "error": refused.line(), "seq": app.seq,
+            "refused": refused.kind(), "part": held.0, "of": held.1,
+        })
+        .to_string(),
+    }
+}
+
+/// The `tick` command: the clock of the model steps by `ms`, where it is one a command
+/// steps, and the screen is sent again, with which part of the code it shows.
+fn tick(app: &mut App, ms: u64) -> String {
+    let Some(clock) = app.stepped.clone() else {
+        return ack("tick", app.seq, false, Some("the clock of this simulator is not one a command steps: SPECTER_CLOCK=step"));
+    };
+    if ms == 0 {
+        return ack("tick", app.seq, false, Some("a tick wants ms: above zero"));
+    }
+    clock.0.fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
+    let snap = app.model.snapshot();
+    app.seq += 1;
+    present(app, &snap);
+    let mut said = json!({"event": "ack", "cmd": "tick", "ok": true, "error": null, "seq": app.seq, "ms": ms});
+    if let Some(frame) = app.model.signed_psbt_frame() {
+        said["part"] = json!(frame.part);
+        said["of"] = json!(frame.total);
+    }
+    screen_event(app, &snap) + "\n" + &said.to_string()
 }
 
 /// The page that is up on the window, as [`Slide::follow`] takes it: its first row, how
@@ -340,16 +416,24 @@ fn real_wallet() -> bool {
 /// The model with the wallet the environment asks for: the recorded answers, or with
 /// SPECTER_WALLET=real (the feature `wallet` compiled in) the real wallet, making its keys
 /// from the entropy of the host.
-fn the_model(spec: Spec, vars: std::collections::BTreeMap<String, Var>) -> Model {
+fn the_model(spec: Spec, vars: std::collections::BTreeMap<String, Var>, stepped: Option<Stepped>) -> Model {
+    let stepped = stepped.map(|clock| Box::new(clock) as Box<dyn Clock>);
     #[cfg(feature = "wallet")]
     if real_wallet() {
         let network = match vars.get("network") { Some(Var::Str(name)) => name.clone(), _ => String::from("regtest") };
         let wallet = specte_crypto::Network::from_name(&network)
             .map(|network| specte_crypto::RealCrypto::with_entropy(network, Box::new(specte_crypto::OsEntropy)))
             .expect("a network the device knows");
-        return Model::with_crypto(spec, "boot", vars, Box::new(specte_model::SystemClock), Box::new(wallet));
+        let clock = match stepped {
+            Some(clock) => clock,
+            None => Box::new(specte_model::SystemClock),
+        };
+        return Model::with_crypto(spec, "boot", vars, clock, Box::new(wallet));
     }
-    Model::new(spec, "boot", vars)
+    match stepped {
+        Some(clock) => Model::with_clock(spec, "boot", vars, clock),
+        None => Model::new(spec, "boot", vars),
+    }
 }
 
 fn main() {
@@ -361,14 +445,16 @@ fn main() {
     let width = spec.theme["display"]["width"].as_u64().unwrap_or(480) as u32;
     let height = spec.theme["display"]["height"].as_u64().unwrap_or(800) as u32;
     let do_render = std::env::var("SPECTER_RENDER").map(|v| v != "0").unwrap_or(true);
+    let stepped = stepped_clock();
     let app = Arc::new(Mutex::new(App {
-        model: the_model(spec, vars),
+        model: the_model(spec, vars, stepped.clone()),
         seq: 0,
         gui: Mutex::new(None),
         render: do_render,
         width,
         height,
         gesture: Gesture::new(),
+        stepped,
     }));
     if do_render {
         render::init(width, height);
@@ -408,6 +494,7 @@ mod tests {
             width: 480,
             height: 800,
             gesture: Gesture::new(),
+            stepped: None,
         }
     }
 
