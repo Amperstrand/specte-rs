@@ -1,0 +1,2 @@
+rust/board: cargo host-test (the whole workspace of the board), at ff6bc1d, through heavy
+the summary of the run: 14 targets, 203 passed, 0 failed (the line of each target is in the run of the merged head, below)

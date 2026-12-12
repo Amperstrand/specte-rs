@@ -1,0 +1,24 @@
+=== rust/board/tools/test_sdcard.py on the loopback built at head ===
+500ceb691619f035f9fa8512c9f2061371999cfd3d05f43561d11bcdc8b6dc32
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./root/src/worktrees/specte-rs-card-board/rust/board/tools/test_sdcard.py:363: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  loop = unlocked()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/root/src/worktrees/specte-rs-card-board/rust/board/tools/test_sdcard.py:363: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  loop = unlocked()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 11 tests in 5.186s
+
+OK

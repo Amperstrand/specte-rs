@@ -1,0 +1,15 @@
+=== rust: cargo test -p specte-model --test storage ===
+test bip85_saved_alert_switches_between_mnemonic_and_data_including_overwrite ... ok
+test the_card_is_asked_only_where_a_guard_reads_it ... ok
+test the_flag_of_the_card_is_the_card_s_only_where_the_row_saves ... ok
+test a_range_of_accounts ... ok
+test the_way_back_after_the_question_shows_the_screen_under_once ... ok
+test a_range_too_large_is_refused_by_the_card ... ok
+test the_mnemonic_in_plaintext_is_the_first_word ... ok
+test without_a_card_the_legacy_refuses_as_it_does ... ok
+test the_saves_write_the_files_of_the_legacy ... ok
+test the_ways_of_a_range_with_files_there ... ok
+test a_file_that_is_there_already_is_asked_about ... ok
+test a_card_that_fails_shows_no_success ... ok
+test what_the_legacy_refuses_writes_nothing ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s

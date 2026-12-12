@@ -1,0 +1,16 @@
+arm-none-eabi-size at ff6bc1d: toolchain 1.100.1, the release profile of rust/board/Cargo.toml
+(opt-level = "s", LTO), one build directory for every line. text, data, bss, as the tool
+prints them.
+
+== the proof for the board (cargo build --release -p specte-board --features card-proof --example card)
+the features of the workspace (alloc, lfn, unicode):                              46732    4  278556
+without unicode (the one feature off by hand, restored after):                    44088    4  278556
+the skeleton, the card left out (by hand, restored after):                          724    4   16412
+
+== the firmware (cargo build --release -p specte-board)
+without the wallet:  485392  80  7760    at b0b2348 (origin/main before any change) and at ff6bc1d alike
+with the wallet:     1344956 84  8320    at b0b2348 and at ff6bc1d alike
+
+== does the firmware take fatfs or specte-card?
+cargo tree -p specte-board --target thumbv7em-none-eabihf -e normal: no line of either.
+arm-none-eabi-nm of the firmware: 0 symbols of either.
