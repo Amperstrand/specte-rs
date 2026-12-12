@@ -372,5 +372,53 @@ mod render_tests {
         // far past the top of the page: the page stays at it
         drag_on_window(drag_x, drag_y, drag_y + 400.0);
         assert_eq!(shown(&held).first, 0, "never above the first row");
+
+        let bands = |pixels: &slint::SharedPixelBuffer<slint::Rgb8Pixel>, y_lo: usize, y_hi: usize| {
+            let mut out = Vec::new();
+            let mut open: Option<usize> = None;
+            for y in y_lo..y_hi {
+                let lit = (20..460).any(|x| !near(rgb(pixels, x, y), background));
+                match (lit, open) {
+                    (true, None) => open = Some(y),
+                    (false, Some(start)) => {
+                        out.push((start, y));
+                        open = None;
+                    }
+                    _ => {}
+                }
+            }
+            if let Some(start) = open {
+                out.push((start, y_hi));
+            }
+            out
+        };
+
+        let mut vars = std::collections::BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("file".to_string(), Var::Str("sparrow.signed.73c5da0a.psbt".into()));
+        let model = Model::new(Spec::load(), "prompt.sd_saved", vars);
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        show(&vm, w, h);
+        screenshot("build/render-test/prompt_sd_saved.png", w, h).expect("screenshot");
+        let pixels = frame(w, h).expect("frame");
+        let sd_bands = bands(&pixels, 10, 340);
+        assert_eq!(sd_bands.len(), 4, "title + 3 separated message bands: {sd_bands:?}");
+        assert!(sd_bands[0].1 <= 60, "title ends above message box: {sd_bands:?}");
+        assert!(sd_bands[1].0 >= 100, "two leading blank lines before first line: {sd_bands:?}");
+        assert!(sd_bands[2].0 - sd_bands[1].1 >= 20, "blank line before filename: {sd_bands:?}");
+        assert!(sd_bands[3].0 - sd_bands[2].1 >= 20, "blank line before question: {sd_bands:?}");
+
+        let mut vars = std::collections::BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("file".to_string(), Var::Str("73c5da0a-84h-1h-0h.txt".into()));
+        let model = Model::new(Spec::load(), "alert.xpub_saved", vars);
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        show(&vm, w, h);
+        let pixels = frame(w, h).expect("frame");
+        let xpub_bands = bands(&pixels, 10, 260);
+        assert_eq!(xpub_bands.len(), 3, "title + 2 separated message bands: {xpub_bands:?}");
+        assert!(xpub_bands[0].1 <= 60, "title ends above message box: {xpub_bands:?}");
+        assert!(xpub_bands[1].0 >= 60, "message starts at or below its box top: {xpub_bands:?}");
+        assert!(xpub_bands[2].0 - xpub_bands[1].1 >= 20, "blank line between message lines: {xpub_bands:?}");
     }
 }

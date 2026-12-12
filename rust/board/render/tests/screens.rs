@@ -358,6 +358,54 @@ fn a_wrapping_label_stays_inside_its_width() {
 }
 
 #[test]
+fn a_message_keeps_its_blank_lines_as_the_legacy_draws_them() {
+    let lit_rows = |p: &Picture, rows: usize| -> Vec<bool> {
+        let label = p
+            .vm
+            .labels
+            .iter()
+            .find(|l| l.wrap)
+            .expect("the message label");
+        let color = parse_color(&label.color);
+        let step = specte_render::line_height(label.size as i32);
+        let top = label.y as i32;
+        (0..rows)
+            .map(|row| {
+                let y0 = top + row as i32 * step;
+                p.count(color, label.x as i32, y0, (label.x + label.w) as i32, y0 + step) > 0
+            })
+            .collect()
+    };
+
+    let saved = picture_with(
+        "prompt.sd_saved",
+        &[],
+        &[("file", "sparrow.signed.73c5da0a.psbt")],
+    );
+    save("prompt-sd-saved", &saved.pixels, Size::new(W, H));
+    assert_eq!(
+        lit_rows(&saved, 8),
+        [false, false, true, false, true, false, true, false],
+        "prompt.sd_saved: two leading blank lines and one between each sentence"
+    );
+
+    let alert = picture_with("alert.mnemonic_saved", &[], &[("first word", "abandon")]);
+    save("alert-mnemonic-saved", &alert.pixels, Size::new(W, H));
+    assert_eq!(
+        lit_rows(&alert, 6),
+        [true, false, true, false, true, false],
+        "alert.mnemonic_saved: one blank line around the file name"
+    );
+
+    let leading = picture("prompt.card_delete", &[]);
+    assert_eq!(
+        lit_rows(&leading, 4),
+        [false, false, true, false],
+        "prompt.card_delete: two leading blank lines before the question"
+    );
+}
+
+#[test]
 fn a_qr_code_and_a_switch() {
     // a screen whose address nothing holds draws no code: the placeholder is not a payload
     assert!(picture("wallet.address", &[]).vm.qrs.is_empty());
