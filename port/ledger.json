@@ -972,8 +972,12 @@
       "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
       "evidence": [
         {
-          "file": "rust/crypto/README.md",
-          "find": "window and the loopback show the first screen of a page and have no way to scroll"
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_slide_command_scrolls_the_page_by_the_rows_it_asks"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-review-slide/README.md",
+          "find": "the journey `slide` reads a review of 101 rows"
         }
       ],
       "issue": "#144",
