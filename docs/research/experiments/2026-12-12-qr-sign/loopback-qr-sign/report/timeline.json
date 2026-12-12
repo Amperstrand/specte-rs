@@ -1,0 +1,4391 @@
+{
+  "tool": "story_report.py",
+  "title": "A signature by the camera, end to end, in the three forms of the legacy (loopback, regtest)",
+  "source": "loopback-qr-sign",
+  "executor": "loopback",
+  "status": "PASS",
+  "ran": {
+    "executor": "loopback device crate",
+    "began": "2026-12-12T18:52:08Z",
+    "identity.board": "loopback",
+    "identity.console": "sync",
+    "identity.crypto": "specte-wallet",
+    "identity.entropy": "host-urandom",
+    "identity.renderer": "embedded-graphics",
+    "identity.spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "identity.storage": "absent",
+    "identity.version": "0.1.0",
+    "identity.wallet": "yes"
+  },
+  "notes": [
+    "Steps are cut from console.log: each `>` line begins a step and collects all `<` answers until the next `>` line.",
+    "Journeys are cut from console.log by witnesses quoted in journey.json; 7 steps fall between journeys because console.log has no `! journey <name>` boundary markers.",
+    "story.mp4 is a slideshow of 24 captured frames (12.07 s, 480x856); not a real-time capture."
+  ],
+  "video": {
+    "file": "story.mp4",
+    "slides": 24,
+    "duration_seconds": 12.07,
+    "width": 480,
+    "height": 856,
+    "bytes": 416831,
+    "sha256": "ccbb2fa368fb2968f1205a41047f5929dab3c62648536fedbf4cb4c9c736f125",
+    "timing": "recorded step share clamped to 0.4..4.0 s, else 1.5 s per frame"
+  },
+  "statistics": {
+    "steps_total": 46,
+    "steps_pass": 46,
+    "steps_fail": 0,
+    "steps_skip": 0,
+    "steps_no_verdict": 0,
+    "chapters_total": 5,
+    "chapters_pass": 5,
+    "chapters_fail": 0,
+    "chapters_skip": 0,
+    "chapters_no_verdict": 0,
+    "journeys_total": 3,
+    "journeys_pass": 3,
+    "journeys_fail": 0,
+    "journeys_skip": 0,
+    "run_steps_total": 0,
+    "run_steps_pass": 0,
+    "run_steps_fail": 0,
+    "run_steps_skip": 0,
+    "checks_total": 64,
+    "checks_pass": 64,
+    "checks_fail": 0,
+    "device_frames": 24,
+    "host_screens": 0,
+    "duration_seconds": 15.111
+  },
+  "chapters": [
+    {
+      "name": "identity",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `identity`: PASS (6/6 checks passed)",
+      "seconds": 0.0,
+      "checks": [
+        {
+          "name": "board",
+          "pass": true
+        },
+        {
+          "name": "wallet",
+          "pass": true
+        },
+        {
+          "name": "crypto",
+          "pass": true
+        },
+        {
+          "name": "entropy",
+          "pass": true
+        },
+        {
+          "name": "renderer",
+          "pass": true
+        },
+        {
+          "name": "has_the_real_wallet",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "chapter": "identity",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.0,
+          "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+          "action": "query device identity (!identity)",
+          "sent": "!identity",
+          "log": [
+            "specte-device loopback: a device that is all console; console up",
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+            "{\"board\":\"loopback\",\"console\":\"sync\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"absent\",\"version\":\"0.1.0\",\"wallet\":true}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 1,
+            "template": "pin",
+            "title": "Choose your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "between identity and recover",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 2,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":3,\"total_us\":3,\"worst_us\":3}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":false,\"seq\":1,\"template\":\"pin\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 3,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Next ",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "Remember these words,they will stay the same on this device.",
+            "popup": false,
+            "screen": "PinScreen",
+            "seq": 2,
+            "template": "pin",
+            "title": "Confirm your PIN code"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 4,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Generate new key",
+                "value": 0
+              },
+              {
+                "text": "Enter recovery phrase",
+                "value": 1
+              },
+              {
+                "text": "Import recovery phrase",
+                "value": 777
+              },
+              {
+                "text": "Load key",
+                "value": 2
+              },
+              {
+                "text": "Device settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "KEY MANAGEMENT",
+              "SETTINGS"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 3,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 5,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Enter recovery phrase",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 4,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 6,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter recovery phrase (12 words)",
+          "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+            "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "fix",
+                "value": null
+              },
+              {
+                "text": " Back",
+                "value": null
+              },
+              {
+                "text": "Next word",
+                "value": null
+              },
+              {
+                "text": " Done",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "RecoverMnemonicScreen",
+            "seq": 5,
+            "template": "mnemonic_recover",
+            "title": "Enter your recovery phrase"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 7,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Done",
+          "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 6,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "recover",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `recover`: PASS (6/6 checks passed)",
+      "seconds": 0.805,
+      "checks": [
+        {
+          "name": "fingerprint_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_derived_here",
+          "pass": true
+        },
+        {
+          "name": "xpub_is_the_vectors",
+          "pass": true
+        },
+        {
+          "name": "core_finalized",
+          "pass": true
+        },
+        {
+          "name": "core_mempool",
+          "pass": true
+        },
+        {
+          "name": "core_mined",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 8,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.161,
+          "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+          "action": "host request: fingerprint",
+          "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 9,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.161,
+          "seconds": 0.161,
+          "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+          "action": "host request: xpub (11 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+          "log": [
+            "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 10,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.322,
+          "seconds": 0.161,
+          "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+          "action": "host request: sign (448 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAQAAAAD9////AnNZYgIAAAAAFgAU6QnN4F0tMksER6y/diBJff4BzqqAlpgAAAAAABYAFLXMOeXmLGku1HYiXbyaJypoAjN/AAAAAAABAHECAAAAAaG5EsdlLAZyhyxQ7HbYg24U5Reo7/yzRlNkjA1t3pknAAAAAAD9////AvMACycBAAAAFgAU62UuH2PKlWtE7kYPJ/D9bmCcL5OA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 7,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "01-confirmation.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 11,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.483,
+          "seconds": 0.161,
+          "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAQAAAAD9////AnNZYgIAAAAAFgAU6QnN4F0tMksER6y/diBJff4BzqqAlpgAAAAAABYAFLXMOeXmLGku1HYiXbyaJypoAjN/AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIF29+jqaII+aYvafKrqhUXXBMvXyIk04GPAgZ8NpgtM5AiAULTaWaTqJHwP0Jhhim1N852bib5vIqFe+sodAlGRDiwEAAAA=\",\"seq\":8}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 8,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 12,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.644,
+          "seconds": 0.161,
+          "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+          "action": "query device status (!status)",
+          "sent": "!status",
+          "log": [
+            "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":122,\"total_us\":123,\"worst_us\":122},\"cancel\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1},\"is_locked\":{\"calls\":3,\"last_us\":1,\"total_us\":1,\"worst_us\":1},\"load_mnemonic\":{\"calls\":1,\"last_us\":1495,\"total_us\":1495,\"worst_us\":1495},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":5,\"worst_us\":3},\"review\":{\"calls\":1,\"last_us\":12108,\"total_us\":12108,\"worst_us\":12108},\"sign\":{\"calls\":1,\"last_us\":12314,\"total_us\":12314,\"worst_us\":12314}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":false,\"seq\":8,\"template\":\"menu\"}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "qr-sign",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `qr-sign`: PASS (52/52 checks passed)",
+      "seconds": 14.306,
+      "checks": [
+        {
+          "name": "text: the_scan_opens_from_the_menu",
+          "pass": true
+        },
+        {
+          "name": "text: the_codes_shown_are_the_psbt_core_made",
+          "pass": true
+        },
+        {
+          "name": "text: the_two_decoders_read_the_wallet_s_codes",
+          "pass": true
+        },
+        {
+          "name": "text: the_code_opens_the_review_with_cancel_and_confirm",
+          "pass": true
+        },
+        {
+          "name": "text: the_review_shows_the_amounts_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "text: the_review_shows_the_addresses_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "text: the_signed_transaction_is_shown_as_a_code",
+          "pass": true
+        },
+        {
+          "name": "text: zbarimg_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "text: zxing_cpp_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "text: the_two_decoders_agree",
+          "pass": true
+        },
+        {
+          "name": "text: the_wallet_assembles_the_signed_psbt",
+          "pass": true
+        },
+        {
+          "name": "text: the_signed_transaction_is_the_one_that_was_sent",
+          "pass": true
+        },
+        {
+          "name": "text: close_returns_to_the_main_menu",
+          "pass": true
+        },
+        {
+          "name": "text: the_answer_goes_to_the_camera_not_to_the_console",
+          "pass": true
+        },
+        {
+          "name": "text: the_same_bytes_as_over_the_console",
+          "pass": true
+        },
+        {
+          "name": "text: core_finalizes_it",
+          "pass": true
+        },
+        {
+          "name": "text: core_takes_it_to_its_mempool",
+          "pass": true
+        },
+        {
+          "name": "text: core_mines_it",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_scan_opens_from_the_menu",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_codes_shown_are_the_psbt_core_made",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_two_decoders_read_the_wallet_s_codes",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_code_opens_the_review_with_cancel_and_confirm",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_review_shows_the_amounts_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_review_shows_the_addresses_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_signed_transaction_is_shown_as_a_code",
+          "pass": true
+        },
+        {
+          "name": "bcur: zbarimg_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "bcur: zxing_cpp_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_two_decoders_agree",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_wallet_assembles_the_signed_psbt",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_signed_transaction_is_the_one_that_was_sent",
+          "pass": true
+        },
+        {
+          "name": "bcur: close_returns_to_the_main_menu",
+          "pass": true
+        },
+        {
+          "name": "bcur: the_answer_goes_to_the_camera_not_to_the_console",
+          "pass": true
+        },
+        {
+          "name": "bcur: core_finalizes_it",
+          "pass": true
+        },
+        {
+          "name": "bcur: core_takes_it_to_its_mempool",
+          "pass": true
+        },
+        {
+          "name": "bcur: core_mines_it",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_scan_opens_from_the_menu",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_codes_shown_are_the_psbt_core_made",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_two_decoders_read_the_wallet_s_codes",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_code_opens_the_review_with_cancel_and_confirm",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_review_shows_the_amounts_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_review_shows_the_addresses_of_the_outputs",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_signed_transaction_is_shown_as_a_code",
+          "pass": true
+        },
+        {
+          "name": "crypto: zbarimg_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "crypto: zxing_cpp_reads_the_code_of_the_answer",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_two_decoders_agree",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_wallet_assembles_the_signed_psbt",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_signed_transaction_is_the_one_that_was_sent",
+          "pass": true
+        },
+        {
+          "name": "crypto: close_returns_to_the_main_menu",
+          "pass": true
+        },
+        {
+          "name": "crypto: the_answer_goes_to_the_camera_not_to_the_console",
+          "pass": true
+        },
+        {
+          "name": "crypto: core_finalizes_it",
+          "pass": true
+        },
+        {
+          "name": "crypto: core_takes_it_to_its_mempool",
+          "pass": true
+        },
+        {
+          "name": "crypto: core_mines_it",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 13,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 0.805,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Scan QR code",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":9,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 9,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "02-qr-text-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "02-qr-text-scan-open.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 14,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 1.558,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90Mbwl",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":10,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "#00F100 #  #FF9A00 # "
+            ],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 10,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "03-wallet-text-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "03-wallet-text-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "03-qr-text-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 15,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 2.311,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5Bo",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":11,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "TransactionScreen",
+            "seq": 11,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "04-qr-text-review.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "04-qr-text-review.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "04-wallet-text-code-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 16,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 3.064,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":12,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Scan it with your wallet",
+            "note": "",
+            "popup": false,
+            "screen": "QRAlert",
+            "seq": 12,
+            "template": "qr_alert",
+            "title": "Transaction is signed!"
+          },
+          "frame": "05-qr-text-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "05-qr-text-signed-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 17,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 3.817,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 13,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 18,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 4.57,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "host request: sign (448 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":14,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": true,
+            "screen": "TransactionScreen",
+            "seq": 14,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 19,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 5.323,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":15,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCID3HmbsaxoetGPH+3DR17+rchpZbL07dRMXDSoYsnhNEAiAU09VgoF2gJtE8KGqgxGvU2hYqekaYb8nOYZx1x2i/XAEAAAA=\",\"seq\":15}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 15,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 20,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 6.076,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Scan QR code",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":16,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 16,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "06-qr-bcur-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "06-qr-bcur-scan-open.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 21,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 6.829,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/TYQ57URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5HRWH7ZSC4HLZQRKP\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #FF9A00 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":17,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "#00F100 #  #FF9A00 #  #FF9A00 # "
+            ],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 17,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "07-wallet-bcur-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "07-wallet-bcur-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "07-qr-bcur-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 22,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 7.582,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/2634W2HU8QQQQQQQQQYQ8ZQSQQQQQZNV9EWUM8967MCE42PA6Y0K0HHGVDUYH89PD0N6NVY3455HCW2XJQYQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ29SGKFCFALQ5QNLGQG0N\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #00F100 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":18,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":18}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "#00F100 #  #00F100 #  #FF9A00 # "
+            ],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 18,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "08-wallet-bcur-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "08-wallet-bcur-code-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "08-qr-bcur-code-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 23,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 8.334,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/DPF6PRTLVGX5CKJQQQQQQSZ8UQ7RAQYQQQQQQPVQQ56RZ28MCFAXTMD6V789L9RRLRUSDPRR9PYGRQ9EATY5MMT4Y7JUPSN2HQD60YNUMVU8YLAW75FMYWP5WV5Z60NSCERPEUTKS22SQQPQQPQQQGQQQQQZQQQQQQQQQQQQQQQQQQQKYQ4LV\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":19,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":19}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "TransactionScreen",
+            "seq": 19,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "09-qr-bcur-review.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "09-qr-bcur-review.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "09-wallet-bcur-code-03.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 24,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 9.087,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":20,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Scan it with your wallet",
+            "note": "",
+            "popup": false,
+            "screen": "QRAlert",
+            "seq": 20,
+            "template": "qr_alert",
+            "title": "Transaction is signed!"
+          },
+          "frame": "10-qr-bcur-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "10-qr-bcur-signed-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 25,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 9.84,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":21,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":21}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 21,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 26,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 10.593,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Scan QR code",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":22,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":22}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 22,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "11-qr-crypto-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "11-qr-crypto-scan-open.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 27,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 11.346,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKAD",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAECMAEBBBBGYINCXRPUYTNOYVSJLIEVDVAVYFZMDKS\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"33%\"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":23,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":23}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "33%"
+            ],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 23,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "12-wallet-crypto-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "12-wallet-crypto-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "12-qr-crypto-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 28,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 12.099,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHY",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHYDABAYAPLWFAEAEAEAEAEADAEJSAOAEAEAEADKIFHPKNENYVDFZLEBYLNSTFYDAIDWFSRDPCWBGUYNDGLFTYLYAJTLTEHLFFLNNTIADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKADAEAEAECMAEBBWNVYYAOLEOBKCHLTEHSPWMJYBN\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"66%\"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":24,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":24}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "66%"
+            ],
+            "message": "Point scanner to the QR code",
+            "note": "",
+            "popup": true,
+            "screen": "Progress",
+            "seq": 24,
+            "template": "progress",
+            "title": "Scanning..."
+          },
+          "frame": "13-wallet-crypto-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "13-wallet-crypto-code-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "13-qr-crypto-code-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 29,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 12.852,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPL",
+          "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPLNBFWFSVTRLGDADCAGSJEAEAEAEADADCTLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAMAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFCSJKSKTNBKGHAEAELAADAEAELAAEAEAELAAEAEAEAEAEAEAEAEAEAEAEAEFEPAUTGS\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":25,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+            "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":25}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "TransactionScreen",
+            "seq": 25,
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+          },
+          "frame": "14-qr-crypto-review.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "14-qr-crypto-review.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            },
+            {
+              "file": "14-wallet-crypto-code-03.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 30,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 13.605,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":26,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":26}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Scan it with your wallet",
+            "note": "",
+            "popup": false,
+            "screen": "QRAlert",
+            "seq": 26,
+            "template": "qr_alert",
+            "title": "Transaction is signed!"
+          },
+          "frame": "15-qr-crypto-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "15-qr-crypto-signed-01.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 31,
+          "chapter": "qr-sign",
+          "device": "the device",
+          "offset": 14.358,
+          "seconds": 0.753,
+          "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+          "action": "query current screen",
+          "sent": "{\"cmd\": \"screen\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":27,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+            "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":27}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "event": "screen",
+            "labels": [],
+            "message": "Scan it with your wallet",
+            "note": "",
+            "popup": false,
+            "screen": "QRAlert",
+            "seq": 27,
+            "template": "qr_alert",
+            "title": "Transaction is signed!"
+          },
+          "frame": "16-qr-crypto-signed-02.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "16-qr-crypto-signed-02.png",
+              "placed": "placed by journey.json: records the screen it shows"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 32,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: bcur-screen-frames.txt (447 bytes)",
+          "sent": "sha256 015fdcb8763ab6fb8cd8219ed436e258c59f05709f5cf0190c9624a231e6129a",
+          "log": [
+            "UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5HRWH7ZSC4HLZQRKP2634W2HU8QQQQQQQQQYQ3LQ8SLGPQQQQQQQTQQ9XSCJ377Z0 ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/bcur-screen-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 33,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: bcur-signed-from-screen.psbt (266 bytes)",
+          "sent": "sha256 bb4e0d319ec221f925a11703fcef29b28bcfceae03a714938419e3601c1b5667",
+          "log": [
+            "<binary file, 266 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/bcur-signed-from-screen.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 34,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: bcur-unsigned.psbt (335 bytes)",
+          "sent": "sha256 95ca3d6a1a0fbd9987e715bbcb4569467a6f20e1275126a0304ace804ee5cd7f",
+          "log": [
+            "<binary file, 335 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/bcur-unsigned.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 35,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: bcur-wallet-frames.txt (769 bytes)",
+          "sent": "sha256 d7c95123208409d59f034379e9d7dfa01cd95ccca8e08df5809651f0988cb960",
+          "log": [
+            "UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/TYQ57URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5 ...",
+            "UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/2634W2HU8QQQQQQQQQYQ8ZQSQQQQQZNV9EWUM8967MCE42PA6Y0K0HHGVDUYH89PD0N6NVY3455HCW2XJQYQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ29SG ...",
+            "UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/DPF6PRTLVGX5CKJQQQQQQSZ8UQ7RAQYQQQQQQPVQQ56RZ28MCFAXTMD6V789L9RRLRUSDPRR9PYGRQ9EATY5MMT4Y7JUPSN2HQD60YNUMVU8YLAW75FMYWP5WV5Z60NSCERPEUTKS22SQQPQQPQQQGQQQQQZQQQQQQQQQQQ ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/bcur-wallet-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 36,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: crypto-screen-frames.txt (648 bytes)",
+          "sent": "sha256 6bfb0c589f79023112f03edb6c196af641768323b6af82451cc14b3fe046ddbe",
+          "log": [
+            "UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYGWSGDTYKHDLTHKADBKJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAEC ...",
+            "UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYGWSGDTYKHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXIMUYKEMYDMWSGDHNTIIEVAPMTTTITPLERDWKEHLEYNCATPNDYTLAZMCHSRZTCNCNAOC ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/crypto-screen-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 37,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: crypto-signed-from-screen.psbt (266 bytes)",
+          "sent": "sha256 0795a6d8f1e6dee0c7f946c31903d68aa168faa131a3dcb2702d6bdcda2bbf96",
+          "log": [
+            "<binary file, 266 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/crypto-signed-from-screen.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 38,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: crypto-unsigned.psbt (335 bytes)",
+          "sent": "sha256 bb0cf8e6fecebe1095143e1de45d8d0b4ad2075b04c4c0420e7bada7894a6957",
+          "log": [
+            "<binary file, 335 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/crypto-unsigned.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 39,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: crypto-wallet-frames.txt (840 bytes)",
+          "sent": "sha256 c8025479e64dd5beb07b61e90a633a3f1a864bfbd207bdb59dd74a12fdacd370",
+          "log": [
+            "UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAEC ...",
+            "UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHYDABAYAPLWFAEAEAEAEAEADAEJSAOAEAEAEADKIFHPKNENYVDFZLEBYLNSTFYDAIDWFSRDPCWBGUYNDGLFTYLYAJTLTEHLFFLNNTIADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKA ...",
+            "UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPLNBFWFSVTRLGDADCAGSJEAEAEAEADADCTLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAMAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFCSJKSKTNBKGHAEAELAADAEAELAA ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/crypto-wallet-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 40,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: qr-sign.json (26990 bytes)",
+          "sent": "sha256 316c2dde1f7ef88192eada2f7ec26858f8e356dd2f8fc499353f8283e97b3edb",
+          "log": [
+            "{",
+            "  \"name\": \"qr-sign\",",
+            "  \"formats\": [",
+            "    \"text\",",
+            "    \"bcur\",",
+            "    \"crypto\"",
+            "  ],",
+            "  \"redraw\": \"the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own\",",
+            "  \"checks\": {",
+            "    \"text: the_scan_opens_from_the_menu\": true,",
+            "    \"text: the_codes_shown_are_the_psbt_core_made\": true,",
+            "    \"text: the_two_decoders_read_the_wallet_s_codes\": true,",
+            "    \"text: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+            "    \"text: the_review_shows_the_amounts_of_the_outputs\": true,",
+            "    \"text: the_review_shows_the_addresses_of_the_outputs\": true,",
+            "    \"text: the_signed_transaction_is_shown_as_a_code\": true,",
+            "    \"text: zbarimg_reads_the_code_of_the_answer\": true,",
+            "    \"text: zxing_cpp_reads_the_code_of_the_answer\": true,",
+            "    \"text: the_two_decoders_agree\": true,",
+            "    \"text: the_wallet_assembles_the_signed_psbt\": true,",
+            "    \"text: the_signed_transaction_is_the_one_that_was_sent\": true,",
+            "    \"text: close_returns_to_the_main_menu\": true,",
+            "    \"text: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+            "    \"text: the_same_bytes_as_over_the_console\": true,",
+            "    \"text: core_finalizes_it\": true,",
+            "    \"text: core_takes_it_to_its_mempool\": true,",
+            "    \"text: core_mines_it\": true,",
+            "    \"bcur: the_scan_opens_from_the_menu\": true,",
+            "    \"bcur: the_codes_shown_are_the_psbt_core_made\": true,",
+            "    \"bcur: the_two_decoders_read_the_wallet_s_codes\": true,",
+            "    \"bcur: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+            "    \"bcur: the_review_shows_the_amounts_of_the_outputs\": true,",
+            "    \"bcur: the_review_shows_the_addresses_of_the_outputs\": true,",
+            "    \"bcur: the_signed_transaction_is_shown_as_a_code\": true,",
+            "    \"bcur: zbarimg_reads_the_code_of_the_answer\": true,",
+            "    \"bcur: zxing_cpp_reads_the_code_of_the_answer\": true,",
+            "    \"bcur: the_two_decoders_agree\": true,",
+            "    \"bcur: the_wallet_assembles_the_signed_psbt\": true,",
+            "    \"bcur: the_signed_transaction_is_the_one_that_was_sent\": true,",
+            "    \"bcur: close_returns_to_the_main_menu\": true,",
+            "    \"bcur: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+            "    \"bcur: core_finalizes_it\": true,",
+            "    \"bcur: core_takes_it_to_its_mempool\": true,",
+            "    \"bcur: core_mines_it\": true,",
+            "    \"crypto: the_scan_opens_from_the_menu\": true,",
+            "    \"crypto: the_codes_shown_are_the_psbt_core_made\": true,",
+            "    \"crypto: the_two_decoders_read_the_wallet_s_codes\": true,",
+            "    \"crypto: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+            "    \"crypto: the_review_shows_the_amounts_of_the_outputs\": true,",
+            "    \"crypto: the_review_shows_the_addresses_of_the_outputs\": true,",
+            "    \"crypto: the_signed_transaction_is_shown_as_a_code\": true,",
+            "    \"crypto: zbarimg_reads_the_code_of_the_answer\": true,",
+            "    \"crypto: zxing_cpp_reads_the_code_of_the_answer\": true,",
+            "    \"crypto: the_two_decoders_agree\": true,",
+            "    \"crypto: the_wallet_assembles_the_signed_psbt\": true,",
+            "    \"crypto: the_signed_transaction_is_the_one_that_was_sent\": true,",
+            "    \"crypto: close_returns_to_the_main_menu\": true,",
+            "    \"crypto: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+            "    \"crypto: core_finalizes_it\": true,",
+            "    \"crypto: core_takes_it_to_its_mempool\": true,",
+            "    \"crypto: core_mines_it\": true",
+            "  },",
+            "  \"forms\": {",
+            "    \"text\": {",
+            "      \"format\": \"text\",",
+            "      \"decoder_lineage\": \"python-stdlib-base64\",",
+            "      \"redraw\": \"the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own\",",
+            "      \"funded\": {",
+            "        \"wallet\": \"device2\",",
+            "        \"address\": \"bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk\",",
+            "        \"btc\": \"1.00000000\"",
+            "      },",
+            "      \"unsigned_psbt_bytes\": 335,",
+            "      \"unsigned_psbt_sha256\": \"041b6522ebf4525e429640c9ffb046c1b8f64e085251a2e765c1b87fda41b676\",",
+            "      \"outputs\": [",
+            "        {",
+            "          \"amount\": \"0.10000000\",",
+            "          \"address\": \"bcrt1qjh5nv3ef2av76335xnrxmm2d5rexge85lm93vc\"",
+            "        },",
+            "        {",
+            "... (776 more lines)"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/qr-sign.json"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 41,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: text-screen-frames.txt (357 bytes)",
+          "sent": "sha256 058edec964c8bdbdc146ee6d27890182ebd1a020b250937659bc9be8f7f1d61c",
+          "log": [
+            "cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf67 ..."
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/text-screen-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 42,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: text-signed-from-console.psbt (266 bytes)",
+          "sent": "sha256 bde8e55081a5b03068cddd80db665499196a893d7d41892aa28a2b7ed1384aaf",
+          "log": [
+            "<binary file, 266 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/text-signed-from-console.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 43,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: text-signed-from-screen.psbt (266 bytes)",
+          "sent": "sha256 bde8e55081a5b03068cddd80db665499196a893d7d41892aa28a2b7ed1384aaf",
+          "log": [
+            "<binary file, 266 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/text-signed-from-screen.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 44,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: text-unsigned.psbt (335 bytes)",
+          "sent": "sha256 041b6522ebf4525e429640c9ffb046c1b8f64e085251a2e765c1b87fda41b676",
+          "log": [
+            "<binary file, 335 bytes>"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/text-unsigned.psbt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 45,
+          "chapter": "qr-sign",
+          "device": "card (qr-sign)",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "card (qr-sign) file: text-wallet-frames.txt (462 bytes)",
+          "sent": "sha256 cc3ad757df673eeb111e2b5b099a3b125e8c5fc2908a02b7640fe00ea43a2c44",
+          "log": [
+            "p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9",
+            "p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [
+            "qr-sign/text-wallet-frames.txt"
+          ],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "after qr-sign",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 46,
+          "chapter": "after qr-sign",
+          "device": "the device",
+          "offset": 15.111,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":28,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+            "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":28}"
+          ],
+          "screen": {
+            "buttons": [
+              {
+                "text": "Wallets",
+                "value": "app:wallets"
+              },
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              },
+              {
+                "text": "Deterministic derivation (BIP-85)",
+                "value": "app:bip85"
+              },
+              {
+                "text": "Scan QR code",
+                "value": "host:qr"
+              },
+              {
+                "text": "Open SD card file",
+                "value": "host:sd"
+              },
+              {
+                "text": "Lock device",
+                "value": 2
+              },
+              {
+                "text": "Settings",
+                "value": 3
+              }
+            ],
+            "event": "screen",
+            "labels": [
+              "APPLICATIONS",
+              "COMMUNICATION",
+              "MORE"
+            ],
+            "message": "",
+            "note": "",
+            "popup": false,
+            "screen": "Menu",
+            "seq": 28,
+            "template": "menu",
+            "title": "What do you want to do?"
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "chapter": "identity",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.0,
+      "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+      "action": "query device identity (!identity)",
+      "sent": "!identity",
+      "log": [
+        "specte-device loopback: a device that is all console; console up",
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":1,\"template\":\"pin\",\"title\":\"Choose your PIN code\"}",
+        "{\"board\":\"loopback\",\"console\":\"sync\",\"crypto\":\"specte-wallet\",\"entropy\":\"host-urandom\",\"event\":\"identity\",\"renderer\":\"embedded-graphics\",\"spec\":\"fa39eb7f9787c59a2a7f47e7970b2f281be606cd\",\"storage\":\"absent\",\"version\":\"0.1.0\",\"wallet\":true}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 1,
+        "template": "pin",
+        "title": "Choose your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 2,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"phrase\":{\"calls\":1,\"last_us\":3,\"total_us\":3,\"worst_us\":3}},\"event\":\"status\",\"screen\":\"PinScreen\",\"sd\":false,\"seq\":1,\"template\":\"pin\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 3,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Next \",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"Remember these words,they will stay the same on this device.\",\"popup\":false,\"screen\":\"PinScreen\",\"seq\":2,\"template\":\"pin\",\"title\":\"Confirm your PIN code\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":2}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Next ",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "Remember these words,they will stay the same on this device.",
+        "popup": false,
+        "screen": "PinScreen",
+        "seq": 2,
+        "template": "pin",
+        "title": "Confirm your PIN code"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 4,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Generate new key\",\"value\":0},{\"text\":\"Enter recovery phrase\",\"value\":1},{\"text\":\"Import recovery phrase\",\"value\":777},{\"text\":\"Load key\",\"value\":2},{\"text\":\"Device settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"KEY MANAGEMENT\",\"SETTINGS\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":3,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"pin\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":3}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Generate new key",
+            "value": 0
+          },
+          {
+            "text": "Enter recovery phrase",
+            "value": 1
+          },
+          {
+            "text": "Import recovery phrase",
+            "value": 777
+          },
+          {
+            "text": "Load key",
+            "value": 2
+          },
+          {
+            "text": "Device settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "KEY MANAGEMENT",
+          "SETTINGS"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 3,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 5,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Enter recovery phrase",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Enter recovery phrase\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":4,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":4}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 4,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 6,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter recovery phrase (12 words)",
+      "sent": "{\"cmd\": \"mnemonic\", \"value\": \"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"fix\",\"value\":null},{\"text\":\" Back\",\"value\":null},{\"text\":\"Next word\",\"value\":null},{\"text\":\" Done\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"RecoverMnemonicScreen\",\"seq\":5,\"template\":\"mnemonic_recover\",\"title\":\"Enter your recovery phrase\"}",
+        "{\"cmd\":\"mnemonic\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":5}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "fix",
+            "value": null
+          },
+          {
+            "text": " Back",
+            "value": null
+          },
+          {
+            "text": "Next word",
+            "value": null
+          },
+          {
+            "text": " Done",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "RecoverMnemonicScreen",
+        "seq": 5,
+        "template": "mnemonic_recover",
+        "title": "Enter your recovery phrase"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 7,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Done",
+      "sent": "{\"cmd\": \"click\", \"text\": \"\\uf00c Done\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":6,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 6,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 8,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.161,
+      "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+      "action": "host request: fingerprint",
+      "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"73c5da0a\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 9,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.161,
+      "seconds": 0.161,
+      "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+      "action": "host request: xpub (11 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+      "log": [
+        "{\"event\":\"host\",\"result\":\"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\",\"seq\":6}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":6}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 10,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.322,
+      "seconds": 0.161,
+      "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+      "action": "host request: sign (448 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAQAAAAD9////AnNZYgIAAAAAFgAU6QnN4F0tMksER6y/diBJff4BzqqAlpgAAAAAABYAFLXMOeXmLGku1HYiXbyaJypoAjN/AAAAAAABAHECAAAAAaG5EsdlLAZyhyxQ7HbYg24U5Reo7/yzRlNkjA1t3pknAAAAAAD9////AvMACycBAAAAFgAU62UuH2PKlWtE7kYPJ/D9bmCcL5OA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":7,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":7}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "01-confirmation.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 11,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.483,
+      "seconds": 0.161,
+      "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":8,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAQAAAAD9////AnNZYgIAAAAAFgAU6QnN4F0tMksER6y/diBJff4BzqqAlpgAAAAAABYAFLXMOeXmLGku1HYiXbyaJypoAjN/AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIF29+jqaII+aYvafKrqhUXXBMvXyIk04GPAgZ8NpgtM5AiAULTaWaTqJHwP0Jhhim1N852bib5vIqFe+sodAlGRDiwEAAAA=\",\"seq\":8}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":8}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 8,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 12,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.644,
+      "seconds": 0.161,
+      "timing": "journey.json recorded 0.805 s for recover, shared evenly across 5 steps (0.161 s each)",
+      "action": "query device status (!status)",
+      "sent": "!status",
+      "log": [
+        "{\"crypto\":{\"answer\":{\"calls\":2,\"last_us\":122,\"total_us\":123,\"worst_us\":122},\"cancel\":{\"calls\":1,\"last_us\":1,\"total_us\":1,\"worst_us\":1},\"is_locked\":{\"calls\":3,\"last_us\":1,\"total_us\":1,\"worst_us\":1},\"load_mnemonic\":{\"calls\":1,\"last_us\":1495,\"total_us\":1495,\"worst_us\":1495},\"phrase\":{\"calls\":6,\"last_us\":0,\"total_us\":5,\"worst_us\":3},\"review\":{\"calls\":1,\"last_us\":12108,\"total_us\":12108,\"worst_us\":12108},\"sign\":{\"calls\":1,\"last_us\":12314,\"total_us\":12314,\"worst_us\":12314}},\"event\":\"status\",\"screen\":\"Menu\",\"sd\":false,\"seq\":8,\"template\":\"menu\"}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 13,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 0.805,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Scan QR code",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":9,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":9}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 9,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "02-qr-text-scan-open.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "02-qr-text-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 14,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 1.558,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90Mbwl",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":10,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":10}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "#00F100 #  #FF9A00 # "
+        ],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 10,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "03-wallet-text-code-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "03-wallet-text-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "03-qr-text-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 15,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 2.311,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5Bo",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":11,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":11}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "TransactionScreen",
+        "seq": 11,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "04-qr-text-review.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "04-qr-text-review.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "04-wallet-text-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 16,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 3.064,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":12,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":12}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Scan it with your wallet",
+        "note": "",
+        "popup": false,
+        "screen": "QRAlert",
+        "seq": 12,
+        "template": "qr_alert",
+        "title": "Transaction is signed!"
+      },
+      "frame": "05-qr-text-signed-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "05-qr-text-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 17,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 3.817,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":13,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":13}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 13,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 18,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 4.57,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "host request: sign (448 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":true,\"screen\":\"TransactionScreen\",\"seq\":14,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"host\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":14}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 14,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 19,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 5.323,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":15,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"event\":\"host\",\"result\":\"cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCID3HmbsaxoetGPH+3DR17+rchpZbL07dRMXDSoYsnhNEAiAU09VgoF2gJtE8KGqgxGvU2hYqekaYb8nOYZx1x2i/XAEAAAA=\",\"seq\":15}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":15}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 15,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 20,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 6.076,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Scan QR code",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":16,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":16}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 16,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "06-qr-bcur-scan-open.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "06-qr-bcur-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 21,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 6.829,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/TYQ57URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5HRWH7ZSC4HLZQRKP\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #FF9A00 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":17,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":17}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "#00F100 #  #FF9A00 #  #FF9A00 # "
+        ],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 17,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "07-wallet-bcur-code-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "07-wallet-bcur-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "07-qr-bcur-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 22,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 7.582,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/2634W2HU8QQQQQQQQQYQ8ZQSQQQQQZNV9EWUM8967MCE42PA6Y0K0HHGVDUYH89PD0N6NVY3455HCW2XJQYQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ29SGKFCFALQ5QNLGQG0N\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"#00F100 #  #00F100 #  #FF9A00 # \"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":18,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":18}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "#00F100 #  #00F100 #  #FF9A00 # "
+        ],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 18,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "08-wallet-bcur-code-02.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "08-wallet-bcur-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "08-qr-bcur-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 23,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 8.334,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKR",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/DPF6PRTLVGX5CKJQQQQQQSZ8UQ7RAQYQQQQQQPVQQ56RZ28MCFAXTMD6V789L9RRLRUSDPRR9PYGRQ9EATY5MMT4Y7JUPSN2HQD60YNUMVU8YLAW75FMYWP5WV5Z60NSCERPEUTKS22SQQPQQPQQQGQQQQQZQQQQQQQQQQQQQQQQQQQKYQ4LV\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":19,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":19}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "TransactionScreen",
+        "seq": 19,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "09-qr-bcur-review.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "09-qr-bcur-review.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "09-wallet-bcur-code-03.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 24,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 9.087,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":20,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":20}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Scan it with your wallet",
+        "note": "",
+        "popup": false,
+        "screen": "QRAlert",
+        "seq": 20,
+        "template": "qr_alert",
+        "title": "Transaction is signed!"
+      },
+      "frame": "10-qr-bcur-signed-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "10-qr-bcur-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 25,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 9.84,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":21,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":21}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 21,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 26,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 10.593,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Scan QR code",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Scan QR code\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":22,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":22}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 22,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "11-qr-crypto-scan-open.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "11-qr-crypto-scan-open.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 27,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 11.346,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKAD",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAECMAEBBBBGYINCXRPUYTNOYVSJLIEVDVAVYFZMDKS\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"33%\"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":23,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":23}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "33%"
+        ],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 23,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "12-wallet-crypto-code-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "12-wallet-crypto-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "12-qr-crypto-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 28,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 12.099,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHY",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHYDABAYAPLWFAEAEAEAEAEADAEJSAOAEAEAEADKIFHPKNENYVDFZLEBYLNSTFYDAIDWFSRDPCWBGUYNDGLFTYLYAJTLTEHLFFLNNTIADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKADAEAEAECMAEBBWNVYYAOLEOBKCHLTEHSPWMJYBN\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null}],\"event\":\"screen\",\"labels\":[\"66%\"],\"message\":\"Point scanner to the QR code\",\"note\":\"\",\"popup\":true,\"screen\":\"Progress\",\"seq\":24,\"template\":\"progress\",\"title\":\"Scanning...\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":24}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "66%"
+        ],
+        "message": "Point scanner to the QR code",
+        "note": "",
+        "popup": true,
+        "screen": "Progress",
+        "seq": 24,
+        "template": "progress",
+        "title": "Scanning..."
+      },
+      "frame": "13-wallet-crypto-code-02.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "13-wallet-crypto-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "13-qr-crypto-code-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 29,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 12.852,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "qr {\"frame\": \"UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPL",
+      "sent": "{\"cmd\": \"qr\", \"frame\": \"UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPLNBFWFSVTRLGDADCAGSJEAEAEAEADADCTLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAMAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFCSJKSKTNBKGHAEAELAADAEAELAAEAEAELAAEAEAEAEAEAEAEAEAEAEAEAEFEPAUTGS\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Cancel\",\"value\":null},{\"text\":\"Confirm\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"TransactionScreen\",\"seq\":25,\"template\":\"transaction\",\"title\":\"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\"}",
+        "{\"cmd\":\"qr\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":25}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "TransactionScreen",
+        "seq": 25,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "frame": "14-qr-crypto-review.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "14-qr-crypto-review.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        },
+        {
+          "file": "14-wallet-crypto-code-03.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 30,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 13.605,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":26,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":26}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Scan it with your wallet",
+        "note": "",
+        "popup": false,
+        "screen": "QRAlert",
+        "seq": 26,
+        "template": "qr_alert",
+        "title": "Transaction is signed!"
+      },
+      "frame": "15-qr-crypto-signed-01.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "15-qr-crypto-signed-01.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 31,
+      "chapter": "qr-sign",
+      "device": "the device",
+      "offset": 14.358,
+      "seconds": 0.753,
+      "timing": "journey.json recorded 14.306 s for qr-sign, shared evenly across 19 steps (0.753 s each)",
+      "action": "query current screen",
+      "sent": "{\"cmd\": \"screen\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Close\",\"value\":null}],\"event\":\"screen\",\"labels\":[],\"message\":\"Scan it with your wallet\",\"note\":\"\",\"popup\":false,\"screen\":\"QRAlert\",\"seq\":27,\"template\":\"qr_alert\",\"title\":\"Transaction is signed!\"}",
+        "{\"cmd\":\"screen\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":27}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "Scan it with your wallet",
+        "note": "",
+        "popup": false,
+        "screen": "QRAlert",
+        "seq": 27,
+        "template": "qr_alert",
+        "title": "Transaction is signed!"
+      },
+      "frame": "16-qr-crypto-signed-02.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "16-qr-crypto-signed-02.png",
+          "placed": "placed by journey.json: records the screen it shows"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 32,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: bcur-screen-frames.txt (447 bytes)",
+      "sent": "sha256 015fdcb8763ab6fb8cd8219ed436e258c59f05709f5cf0190c9624a231e6129a",
+      "log": [
+        "UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5HRWH7ZSC4HLZQRKP2634W2HU8QQQQQQQQQYQ3LQ8SLGPQQQQQQQTQQ9XSCJ377Z0 ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/bcur-screen-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 33,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: bcur-signed-from-screen.psbt (266 bytes)",
+      "sent": "sha256 bb4e0d319ec221f925a11703fcef29b28bcfceae03a714938419e3601c1b5667",
+      "log": [
+        "<binary file, 266 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/bcur-signed-from-screen.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 34,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: bcur-unsigned.psbt (335 bytes)",
+      "sent": "sha256 95ca3d6a1a0fbd9987e715bbcb4569467a6f20e1275126a0304ace804ee5cd7f",
+      "log": [
+        "<binary file, 335 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/bcur-unsigned.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 35,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: bcur-wallet-frames.txt (769 bytes)",
+      "sent": "sha256 d7c95123208409d59f034379e9d7dfa01cd95ccca8e08df5809651f0988cb960",
+      "log": [
+        "UR:BYTES/1OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/TYQ57URNVF607QGQWYPQQQQQQ97NL25LNTN5PZS3SMR5GFTZ70PJ6XCJMWD5UWHHLPHGWVVZG70DQQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ992NK4JNS09ADKZW2785VGUVU97STLYL6VQJ6VQQQQQQQQPVQQ5CRT75U5 ...",
+        "UR:BYTES/2OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/2634W2HU8QQQQQQQQQYQ8ZQSQQQQQZNV9EWUM8967MCE42PA6Y0K0HHGVDUYH89PD0N6NVY3455HCW2XJQYQQQQQQLHLLLLCZSRC05QSQQQQQQ9SQZNGVFGL0P85E0DHFNCUHU5V0U0JP5YVV58V3U9FPQYQQQQQKQQ29SG ...",
+        "UR:BYTES/3OF3/H24K5MKYXSP742YPQ4ZW44Q4CVDXKHFCWKRTVYX7QCD9YDLPFPQQG88Y02/DPF6PRTLVGX5CKJQQQQQQSZ8UQ7RAQYQQQQQQPVQQ56RZ28MCFAXTMD6V789L9RRLRUSDPRR9PYGRQ9EATY5MMT4Y7JUPSN2HQD60YNUMVU8YLAW75FMYWP5WV5Z60NSCERPEUTKS22SQQPQQPQQQGQQQQQZQQQQQQQQQQQ ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/bcur-wallet-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 36,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: crypto-screen-frames.txt (648 bytes)",
+      "sent": "sha256 6bfb0c589f79023112f03edb6c196af641768323b6af82451cc14b3fe046ddbe",
+      "log": [
+        "UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYGWSGDTYKHDLTHKADBKJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAEC ...",
+        "UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYGWSGDTYKHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXIMUYKEMYDMWSGDHNTIIEVAPMTTTITPLERDWKEHLEYNCATPNDYTLAZMCHSRZTCNCNAOC ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/crypto-screen-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 37,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: crypto-signed-from-screen.psbt (266 bytes)",
+      "sent": "sha256 0795a6d8f1e6dee0c7f946c31903d68aa168faa131a3dcb2702d6bdcda2bbf96",
+      "log": [
+        "<binary file, 266 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/crypto-signed-from-screen.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 38,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: crypto-unsigned.psbt (335 bytes)",
+      "sent": "sha256 bb0cf8e6fecebe1095143e1de45d8d0b4ad2075b04c4c0420e7bada7894a6957",
+      "log": [
+        "<binary file, 335 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/crypto-unsigned.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 39,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: crypto-wallet-frames.txt (840 bytes)",
+      "sent": "sha256 c8025479e64dd5beb07b61e90a633a3f1a864bfbd207bdb59dd74a12fdacd370",
+      "log": [
+        "UR:CRYPTO-PSBT/1-3/LPADAXCFADGMCYRNOXWPSAHDJSHKADGWJOJKIDJYZMADAEJSAOAEAEAEADURNSDYVYEELAFLDEDMWYINBYGOONESLECSNNZSCKCHNDLNZOBNGUWECMNSWMKIHPAEAEAEAEAEZCZMZMZMAOJKHKIDAOAEAEAEAECMAEBBMUBBAEVLFMGLMHVTRYLSPKNEYKTDAYPYBBKNFWGYLAMTMKAEAEAEAEAEC ...",
+        "UR:CRYPTO-PSBT/2-3/LPAOAXCFADGMCYRNOXWPSAHDJSVAHYDABAYAPLWFAEAEAEAEAEADAEJSAOAEAEAEADKIFHPKNENYVDFZLEBYLNSTFYDAIDWFSRDPCWBGUYNDGLFTYLYAJTLTEHLFFLNNTIADAEAEAEAEZCZMZMZMAOLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYSFDPCYCKA ...",
+        "UR:CRYPTO-PSBT/3-3/LPAXAXCFADGMCYRNOXWPSAHDJSNDPLNBFWFSVTRLGDADCAGSJEAEAEAEADADCTLAWTZSAOAEAEAEAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAMAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFCSJKSKTNBKGHAEAELAADAEAELAA ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/crypto-wallet-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 40,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: qr-sign.json (26990 bytes)",
+      "sent": "sha256 316c2dde1f7ef88192eada2f7ec26858f8e356dd2f8fc499353f8283e97b3edb",
+      "log": [
+        "{",
+        "  \"name\": \"qr-sign\",",
+        "  \"formats\": [",
+        "    \"text\",",
+        "    \"bcur\",",
+        "    \"crypto\"",
+        "  ],",
+        "  \"redraw\": \"the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own\",",
+        "  \"checks\": {",
+        "    \"text: the_scan_opens_from_the_menu\": true,",
+        "    \"text: the_codes_shown_are_the_psbt_core_made\": true,",
+        "    \"text: the_two_decoders_read_the_wallet_s_codes\": true,",
+        "    \"text: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+        "    \"text: the_review_shows_the_amounts_of_the_outputs\": true,",
+        "    \"text: the_review_shows_the_addresses_of_the_outputs\": true,",
+        "    \"text: the_signed_transaction_is_shown_as_a_code\": true,",
+        "    \"text: zbarimg_reads_the_code_of_the_answer\": true,",
+        "    \"text: zxing_cpp_reads_the_code_of_the_answer\": true,",
+        "    \"text: the_two_decoders_agree\": true,",
+        "    \"text: the_wallet_assembles_the_signed_psbt\": true,",
+        "    \"text: the_signed_transaction_is_the_one_that_was_sent\": true,",
+        "    \"text: close_returns_to_the_main_menu\": true,",
+        "    \"text: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+        "    \"text: the_same_bytes_as_over_the_console\": true,",
+        "    \"text: core_finalizes_it\": true,",
+        "    \"text: core_takes_it_to_its_mempool\": true,",
+        "    \"text: core_mines_it\": true,",
+        "    \"bcur: the_scan_opens_from_the_menu\": true,",
+        "    \"bcur: the_codes_shown_are_the_psbt_core_made\": true,",
+        "    \"bcur: the_two_decoders_read_the_wallet_s_codes\": true,",
+        "    \"bcur: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+        "    \"bcur: the_review_shows_the_amounts_of_the_outputs\": true,",
+        "    \"bcur: the_review_shows_the_addresses_of_the_outputs\": true,",
+        "    \"bcur: the_signed_transaction_is_shown_as_a_code\": true,",
+        "    \"bcur: zbarimg_reads_the_code_of_the_answer\": true,",
+        "    \"bcur: zxing_cpp_reads_the_code_of_the_answer\": true,",
+        "    \"bcur: the_two_decoders_agree\": true,",
+        "    \"bcur: the_wallet_assembles_the_signed_psbt\": true,",
+        "    \"bcur: the_signed_transaction_is_the_one_that_was_sent\": true,",
+        "    \"bcur: close_returns_to_the_main_menu\": true,",
+        "    \"bcur: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+        "    \"bcur: core_finalizes_it\": true,",
+        "    \"bcur: core_takes_it_to_its_mempool\": true,",
+        "    \"bcur: core_mines_it\": true,",
+        "    \"crypto: the_scan_opens_from_the_menu\": true,",
+        "    \"crypto: the_codes_shown_are_the_psbt_core_made\": true,",
+        "    \"crypto: the_two_decoders_read_the_wallet_s_codes\": true,",
+        "    \"crypto: the_code_opens_the_review_with_cancel_and_confirm\": true,",
+        "    \"crypto: the_review_shows_the_amounts_of_the_outputs\": true,",
+        "    \"crypto: the_review_shows_the_addresses_of_the_outputs\": true,",
+        "    \"crypto: the_signed_transaction_is_shown_as_a_code\": true,",
+        "    \"crypto: zbarimg_reads_the_code_of_the_answer\": true,",
+        "    \"crypto: zxing_cpp_reads_the_code_of_the_answer\": true,",
+        "    \"crypto: the_two_decoders_agree\": true,",
+        "    \"crypto: the_wallet_assembles_the_signed_psbt\": true,",
+        "    \"crypto: the_signed_transaction_is_the_one_that_was_sent\": true,",
+        "    \"crypto: close_returns_to_the_main_menu\": true,",
+        "    \"crypto: the_answer_goes_to_the_camera_not_to_the_console\": true,",
+        "    \"crypto: core_finalizes_it\": true,",
+        "    \"crypto: core_takes_it_to_its_mempool\": true,",
+        "    \"crypto: core_mines_it\": true",
+        "  },",
+        "  \"forms\": {",
+        "    \"text\": {",
+        "      \"format\": \"text\",",
+        "      \"decoder_lineage\": \"python-stdlib-base64\",",
+        "      \"redraw\": \"the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own\",",
+        "      \"funded\": {",
+        "        \"wallet\": \"device2\",",
+        "        \"address\": \"bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk\",",
+        "        \"btc\": \"1.00000000\"",
+        "      },",
+        "      \"unsigned_psbt_bytes\": 335,",
+        "      \"unsigned_psbt_sha256\": \"041b6522ebf4525e429640c9ffb046c1b8f64e085251a2e765c1b87fda41b676\",",
+        "      \"outputs\": [",
+        "        {",
+        "          \"amount\": \"0.10000000\",",
+        "          \"address\": \"bcrt1qjh5nv3ef2av76335xnrxmm2d5rexge85lm93vc\"",
+        "        },",
+        "        {",
+        "... (776 more lines)"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/qr-sign.json"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 41,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: text-screen-frames.txt (357 bytes)",
+      "sent": "sha256 058edec964c8bdbdc146ee6d27890182ebd1a020b250937659bc9be8f7f1d61c",
+      "log": [
+        "cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf67 ..."
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/text-screen-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 42,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: text-signed-from-console.psbt (266 bytes)",
+      "sent": "sha256 bde8e55081a5b03068cddd80db665499196a893d7d41892aa28a2b7ed1384aaf",
+      "log": [
+        "<binary file, 266 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/text-signed-from-console.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 43,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: text-signed-from-screen.psbt (266 bytes)",
+      "sent": "sha256 bde8e55081a5b03068cddd80db665499196a893d7d41892aa28a2b7ed1384aaf",
+      "log": [
+        "<binary file, 266 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/text-signed-from-screen.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 44,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: text-unsigned.psbt (335 bytes)",
+      "sent": "sha256 041b6522ebf4525e429640c9ffb046c1b8f64e085251a2e765c1b87fda41b676",
+      "log": [
+        "<binary file, 335 bytes>"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/text-unsigned.psbt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 45,
+      "chapter": "qr-sign",
+      "device": "card (qr-sign)",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "card (qr-sign) file: text-wallet-frames.txt (462 bytes)",
+      "sent": "sha256 cc3ad757df673eeb111e2b5b099a3b125e8c5fc2908a02b7640fe00ea43a2c44",
+      "log": [
+        "p1of2 cHNidP8BAHECAAAAAU2Fy7mzl17eM1UHuiPs+90MbwlzlC189TYSNaUvhyjSAAAAAAD9////AoCWmAAAAAAAFgAUlek2RylXWe1GNDTGbe1NoPJkZPRzWWICAAAAABYAFKk1/LQ2E506u+iV4ntmRN9qFn4OAAAAAAABAHECAAAAAYJRPam8BaFFMakmZ3hokkcXBoglwfpInexrmTsNZOcRAAAAAAD9",
+        "p2of2 ////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFO1ZyrffcL+go/FiMLVRnA2eykktZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [
+        "qr-sign/text-wallet-frames.txt"
+      ],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 46,
+      "chapter": "after qr-sign",
+      "device": "the device",
+      "offset": 15.111,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"buttons\":[{\"text\":\"Wallets\",\"value\":\"app:wallets\"},{\"text\":\"Master public keys\",\"value\":\"app:xpub\"},{\"text\":\"Deterministic derivation (BIP-85)\",\"value\":\"app:bip85\"},{\"text\":\"Scan QR code\",\"value\":\"host:qr\"},{\"text\":\"Open SD card file\",\"value\":\"host:sd\"},{\"text\":\"Lock device\",\"value\":2},{\"text\":\"Settings\",\"value\":3}],\"event\":\"screen\",\"labels\":[\"APPLICATIONS\",\"COMMUNICATION\",\"MORE\"],\"message\":\"\",\"note\":\"\",\"popup\":false,\"screen\":\"Menu\",\"seq\":28,\"template\":\"menu\",\"title\":\"What do you want to do?\"}",
+        "{\"cmd\":\"click\",\"error\":null,\"event\":\"ack\",\"ok\":true,\"seq\":28}"
+      ],
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 28,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    }
+  ]
+}

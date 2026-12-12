@@ -1728,6 +1728,41 @@
         "CAP.qr-scanner"
       ],
       "tier": "B"
+    },
+    {
+      "id": "qr-code-drawn-once",
+      "what": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
+      "between": [
+        "the devices of the port",
+        "the QR code of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+      "evidence": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "find": "The screen to draw, once each time one was shown"
+        },
+        {
+          "file": "rust/board/device/examples/loopback.rs",
+          "find": "if session.take_screen().is_some() {"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-qr-sign/README.md",
+          "find": "No device of the port draws the next part of an animated code on its own."
+        },
+        {
+          "file": "rust/board/tools/test_qr_sign.py",
+          "test": "test_a_panel_nobody_redraws_is_shown_and_ends_the_journey"
+        }
+      ],
+      "issue": "#201",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
