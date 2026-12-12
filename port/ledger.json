@@ -1604,6 +1604,33 @@
       ],
       "tier": "",
       "closed_by": "#276 (2e6e251): the lane smartcard-data, #137"
+    },
+    {
+      "id": "smartcard-keystore-not-legacy",
+      "what": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
+      "between": [
+        "the MemoryCard keystore of the legacy",
+        "CardKeystore and the rows of the model of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A host of the port boots with `CardKeystore`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
+      "evidence": [
+        {
+          "file": "rust/smartcard/src/keystore.rs",
+          "find": "What is not here is the PIN of the card. The legacy asks for it and unlocks the card"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "What a card holds: the guard of the rows asks whether the card holds bytes"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "B"
     }
   ],
   "runs": [
