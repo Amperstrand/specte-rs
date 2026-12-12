@@ -2842,8 +2842,8 @@
    "acceptance": "`register` and `session` of rust/board/tools/journey.py pass on the board with every line of the review seen on the panel or reached by a slide, the signature the one Bitcoin Core finalizes, and the steps taken by a tap on the panel.",
    "verification": "D (C first: the host renderer reads what it drew); the steps a hand must take are on #39.",
    "evidence": [
-    "rust/crypto/README.md:208",
-    "rust/crypto/README.md:219",
+    "rust/crypto/README.md:216",
+    "rust/crypto/README.md:227",
     "rust/board/README.md:659",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
@@ -2882,7 +2882,7 @@
    "acceptance": "A journey resets the device (through hw_worker.py on the board) and finds the key, the wallets and the label as left, with the words never on the wire.",
    "verification": "C first (the loopback over a file image), then D.",
    "evidence": [
-    "rust/crypto/README.md:189",
+    "rust/crypto/README.md:197",
     "rust/board/tools/journey.py:1102"
    ],
    "proven_by": [],
@@ -2903,7 +2903,7 @@
    "acceptance": "A journey by QR passes on the board with the rig of #57, and the phone reads the signed PSBT.",
    "verification": "B for the decoding of BC-UR, D for the rig.",
    "evidence": [
-    "rust/crypto/README.md:228"
+    "rust/crypto/README.md:236"
    ],
    "proven_by": [],
    "blocked": [
@@ -4431,12 +4431,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:923 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
-    "rust/crypto/README.md:208",
-    "rust/crypto/README.md:219",
+    "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/crypto/README.md:216",
+    "rust/crypto/README.md:227",
     "rust/model/src/lib.rs:3598"
    ],
-   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:923 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -4461,7 +4461,7 @@
    "source": "a security invariant without a test",
    "evidence": [
     "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
-    "rust/crypto/README.md:152"
+    "rust/crypto/README.md:160"
    ],
    "proof": "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
    "partial": "Two differences stay, each a decision for the owner (#149): the port serves USB in the init menu, where the PIN is entered and no key is loaded, and a closed device answers the line of a locked device where the legacy answers nothing at all.",
@@ -16357,7 +16357,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:225"
+    "rust/crypto/README.md:233"
    ],
    "kind": "finding",
    "between": [
@@ -16408,7 +16408,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:201"
+    "rust/crypto/README.md:209"
    ],
    "kind": "decision",
    "between": [
@@ -16437,7 +16437,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:232",
+    "rust/crypto/README.md:240",
     "rust/crypto/tests/bcur_sign.rs:1191 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
    ],
    "kind": "finding",
@@ -16488,7 +16488,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:235"
+    "rust/crypto/README.md:243"
    ],
    "kind": "finding",
    "between": [
@@ -16511,7 +16511,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:241"
+    "rust/crypto/README.md:249"
    ],
    "kind": "finding",
    "between": [
@@ -16534,7 +16534,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:246"
+    "rust/crypto/README.md:254"
    ],
    "kind": "decision",
    "between": [
@@ -16557,7 +16557,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:192"
+    "rust/crypto/README.md:200"
    ],
    "kind": "unsupported",
    "between": [
@@ -16653,7 +16653,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:189"
+    "rust/crypto/README.md:197"
    ],
    "kind": "finding",
    "between": [
@@ -16678,7 +16678,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:190"
+    "rust/crypto/README.md:198"
    ],
    "kind": "decision",
    "between": [
@@ -16754,7 +16754,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/wallet/src/mnemonic.rs:23",
-    "rust/crypto/README.md:196"
+    "rust/crypto/README.md:204"
    ],
    "kind": "finding",
    "between": [
@@ -28743,10 +28743,10 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:923 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4263 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
-    "rust/crypto/README.md:208",
-    "rust/crypto/README.md:219",
+    "rust/crypto/README.md:216",
+    "rust/crypto/README.md:227",
     "rust/model/src/lib.rs:3598"
    ]
   },
@@ -28789,7 +28789,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:4141 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4229 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:4199 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1186 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:4141 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4229 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:4199 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1209 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
@@ -28840,7 +28840,7 @@
    "issue": "#149",
    "proof_where": "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
    "sources": [
-    "rust/crypto/README.md:152"
+    "rust/crypto/README.md:160"
    ]
   },
   {
@@ -29069,7 +29069,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1304 (`a_locked_device_answers_nothing_until_it_is_unlocked`); rust/crypto/tests/recorded.rs:319 (`a_lock_closes_the_transaction_read_for_the_signature`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29095,7 +29095,7 @@
      "test": "nothing_stale_is_signed"
     }
    ],
-   "proof_where": "rust/wallet/src/signing/tests.rs:248 (`authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs`); rust/crypto/tests/recorded.rs:839 (`nothing_stale_is_signed`)",
+   "proof_where": "rust/wallet/src/signing/tests.rs:248 (`authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs`); rust/crypto/tests/recorded.rs:835 (`nothing_stale_is_signed`)",
    "sources": [
     "rust/crypto/README.md:54"
    ]
@@ -29137,7 +29137,7 @@
    ],
    "proof_where": "rust/crypto/tests/recorded.rs:514 (`two_wallets_of_one_device_sign_their_own_inputs`); rust/wallet/src/signing/tests.rs:286 (`foreign_input_is_denied_unless_allowed`); rust/wallet/src/signing/tests.rs:310 (`input_claiming_the_wallet_with_another_script_is_denied`); rust/wallet/src/signing/tests.rs:332 (`input_claiming_the_wallet_with_another_key_is_denied`); rust/crypto/tests/recorded.rs:648 (`a_watch_only_wallet_is_shown_and_not_signed`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29169,7 +29169,7 @@
    ],
    "proof_where": "rust/wallet/src/signing/tests.rs:398 (`request_with_nothing_of_the_wallet_is_denied`); rust/wallet/src/signing/tests.rs:880 (`a_signer_of_another_wallet_signs_nothing_and_says_so`); rust/crypto/tests/recorded.rs:467 (`an_input_of_no_wallet_is_shown_and_left_alone`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29197,7 +29197,7 @@
    ],
    "proof_where": "rust/wallet/src/signing/tests.rs:362 (`output_claiming_change_and_paying_elsewhere_is_denied`); rust/wallet/src/signing/tests.rs:414 (`change_without_a_derivation_is_recognised_by_its_script`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29233,7 +29233,7 @@
    ],
    "proof_where": "rust/wallet/src/signing/tests.rs:434 (`unusual_sighash_is_denied_unless_allowed`); rust/wallet/src/signing/tests.rs:381 (`fee_limits_are_enforced`); rust/wallet/src/signing/tests.rs:501 (`only_sign_all_with_no_default_input_is_nothing_to_sign`); rust/crypto/tests/recorded.rs:401 (`the_sighash_choice_decides_what_is_signed`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29269,7 +29269,7 @@
    ],
    "proof_where": "rust/wallet/src/signing/tests.rs:731 (`amounts_that_do_not_add_up_are_denied`); rust/wallet/src/signing/tests.rs:805 (`an_input_missing_its_scripts_is_denied`); rust/wallet/src/signing/tests.rs:767 (`an_input_spending_another_transaction_is_denied`); rust/wallet/src/signing/tests.rs:544 (`without_a_utxo_the_request_is_denied`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29297,7 +29297,7 @@
    ],
    "proof_where": "rust/wallet/src/signing/tests.rs:219 (`review_shows_what_the_request_does`); rust/wallet/src/signing/tests.rs:572 (`a_derivation_of_the_seed_outside_the_descriptor_is_denied`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29329,7 +29329,7 @@
    ],
    "proof_where": "rust/crypto/src/message.rs:244 (`a_message_signature_is_the_key_s_proof`); rust/crypto/src/message.rs:330 (`the_screen_of_a_message_signature_shows_the_message`); rust/crypto/src/message.rs:277 (`the_request_is_read_as_the_legacy_reads_it`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29357,7 +29357,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1260 (`words_are_a_key_or_not_before_any_prompt`); rust/crypto/src/lib.rs:1271 (`an_invalid_mnemonic_is_refused`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29381,7 +29381,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1430 (`a_new_key_needs_a_source_and_a_count_of_bip39`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29413,7 +29413,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1291 (`unload_forgets_everything`); rust/crypto/src/lib.rs:1726 (`nothing_is_kept`); rust/crypto/src/lib.rs:1242 (`without_a_key_nothing_of_the_key_is_answered`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29449,7 +29449,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1886 (`showaddr_answers_the_address_of_the_key_at_the_path`); rust/crypto/src/lib.rs:2001 (`verify_address_finds_the_wallet_at_the_index`); rust/crypto/src/lib.rs:1952 (`showaddr_refuses_what_the_legacy_refuses`); rust/crypto/src/lib.rs:1793 (`the_address_screen_shows_what_the_legacy_shows`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29473,7 +29473,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1592 (`a_wallet_the_host_adds_is_checked`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29501,7 +29501,7 @@
    ],
    "proof_where": "rust/crypto/src/lib.rs:1511 (`getrandom_answers_hex_within_the_limits`); rust/crypto/src/lib.rs:1556 (`the_requests_outside_the_table_are_refused`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29534,7 +29534,7 @@
    ],
    "proof_where": "rust/crypto/tests/recorded.rs:262 (`the_example_is_reviewed_and_signed_as_recorded`); rust/crypto/tests/recorded.rs:246 (`the_examples_of_the_key_are_answered_as_recorded`); rust/crypto/tests/stories.rs:220 (`the_stories_play_the_same_with_the_real_wallet`)",
    "sources": [
-    "rust/crypto/README.md:187"
+    "rust/crypto/README.md:195"
    ]
   },
   {
@@ -29728,9 +29728,9 @@
    "kind": "finding",
    "closes_when": "Closed on main: #154 (6ae223f) cuts the two pages into rows of the width of the page (rust/model/src/page.rs), the renderer draws a window of whole rows with a thumb, a slide of the finger on the board moves it (`Session::touch`, `Slide`), the switch shows the second page, and the warnings on inputs of several wallets and on unknown inputs are on both pages; read from the pixels by the tests cited here. What the review does not do yet is owed apart: DIV.review-index-warning and DIV.review-slide-not-felt-by-the-tools; on the board's own panel: INV.review-read-whole.",
    "evidence": [
-    "rust/crypto/README.md:208",
+    "rust/crypto/README.md:216",
     "rust/board/device/tests/review.rs:765 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`)",
-    "rust/board/device/tests/review.rs:923 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`)"
+    "rust/board/device/tests/review.rs:930 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`)"
    ],
    "issue": "#144",
    "about": [
@@ -29754,7 +29754,7 @@
    "kind": "finding",
    "closes_when": "The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144).",
    "evidence": [
-    "rust/crypto/README.md:225"
+    "rust/crypto/README.md:233"
    ],
    "issue": "#144",
    "about": [
@@ -29795,7 +29795,7 @@
    "kind": "decision",
    "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
    "evidence": [
-    "rust/crypto/README.md:201"
+    "rust/crypto/README.md:209"
    ],
    "issue": "#149",
    "about": [
@@ -29838,7 +29838,7 @@
    "kind": "finding",
    "closes_when": "The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/crypto/README.md:232",
+    "rust/crypto/README.md:240",
     "rust/crypto/tests/bcur_sign.rs:1191 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
    ],
    "issue": "#201",
@@ -29879,7 +29879,7 @@
    "kind": "finding",
    "closes_when": "The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner.",
    "evidence": [
-    "rust/crypto/README.md:235"
+    "rust/crypto/README.md:243"
    ],
    "issue": "",
    "about": [],
@@ -29897,7 +29897,7 @@
    "kind": "finding",
    "closes_when": "The alert is recorded from the legacy and ported, or the difference is accepted by the owner.",
    "evidence": [
-    "rust/crypto/README.md:241"
+    "rust/crypto/README.md:249"
    ],
    "issue": "",
    "about": [],
@@ -29915,7 +29915,7 @@
    "kind": "decision",
    "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
    "evidence": [
-    "rust/crypto/README.md:246"
+    "rust/crypto/README.md:254"
    ],
    "issue": "",
    "about": [],
@@ -29933,7 +29933,7 @@
    "kind": "unsupported",
    "closes_when": "Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner.",
    "evidence": [
-    "rust/crypto/README.md:192"
+    "rust/crypto/README.md:200"
    ],
    "issue": "#88",
    "about": [
@@ -30009,7 +30009,7 @@
    "kind": "finding",
    "closes_when": "The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed.",
    "evidence": [
-    "rust/crypto/README.md:189"
+    "rust/crypto/README.md:197"
    ],
    "issue": "",
    "about": [
@@ -30029,7 +30029,7 @@
    "kind": "decision",
    "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
    "evidence": [
-    "rust/crypto/README.md:190"
+    "rust/crypto/README.md:198"
    ],
    "issue": "",
    "about": [
@@ -30109,7 +30109,7 @@
    "closes_when": "Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted.",
    "evidence": [
     "rust/wallet/src/mnemonic.rs:23",
-    "rust/crypto/README.md:196"
+    "rust/crypto/README.md:204"
    ],
    "issue": "#88",
    "about": [],
