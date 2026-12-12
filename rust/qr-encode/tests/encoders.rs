@@ -5,6 +5,22 @@ use specte_qr_encode::{
     decode_cbor_bytes, decode_legacy_bcur,
 };
 
+/// The frames of the codes of the legacy as the legacy made them, and the transactions they
+/// say: the atlas of 2026-12-10 and the encoder classes of the legacy run as they are.
+mod legacy {
+    include!("support/legacy_frames.rs");
+}
+
+fn unhex(text: &str) -> Vec<u8> {
+    text.as_bytes()
+        .chunks(2)
+        .map(|pair| {
+            u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16)
+                .expect("a byte is two hex digits")
+        })
+        .collect()
+}
+
 fn synthetic_psbt(size: usize) -> Vec<u8> {
     let mut out = Vec::with_capacity(size);
     out.extend_from_slice(b"psbt\xff");
@@ -178,4 +194,118 @@ fn psbt_qr_facade_and_tick_determinism() {
         PsbtQr::new(QrFormat::CryptoPsbt, &psbt, 0),
         Err(Error::InvalidPartLen)
     );
+}
+
+/// The codes the legacy drew for the transactions it signed from its card, against the
+/// atlas of 2026-12-10: made with `FRAME_SIZE` as the legacy makes them, and taken as the
+/// legacy took them. Its three moments each signed another transaction, which the atlas
+/// keeps by its code alone: each is taken back out by a decoder that is not an encoder's
+/// (base64, `decode_legacy_bcur`, the fountain decoder of the `ur` crate), and what the
+/// encoders make of it must be the atlas, byte for byte.
+#[test]
+fn the_frames_of_the_atlas() {
+    let text = unhex(legacy::TEXT_PSBT_HEX);
+    assert_eq!(
+        STANDARD.encode(&text),
+        legacy::TEXT,
+        "the Text code is the base64 of it"
+    );
+    // two parts the legacy would show one after the other (356 characters at 178), and one
+    // code holds it: the screen shows it whole, and no part follows
+    let qr = PsbtQr::new(QrFormat::Text, &text, 300).unwrap();
+    assert_eq!(qr.full(Some(858)).as_deref(), Some(legacy::TEXT));
+    assert_eq!(qr.seq_len(), 2);
+
+    let bcur = unhex(legacy::BCUR_PSBT_HEX);
+    assert_eq!(
+        decode_legacy_bcur(&[legacy::BCUR]).unwrap(),
+        bcur,
+        "the Legacy BCUR code is it"
+    );
+    // as in Text: two parts of 219 characters, and one code holds it
+    let qr = PsbtQr::new(QrFormat::LegacyBcur, &bcur, 300).unwrap();
+    assert_eq!(qr.full(Some(858)).as_deref(), Some(legacy::BCUR));
+    assert_eq!(qr.seq_len(), 2);
+
+    let crypto = unhex(legacy::CRYPTO_PSBT_HEX);
+    // its fragments 1-2 and 2-2 are the transaction, whole
+    let mut decoder = ur::Decoder::default();
+    decoder.receive(legacy::CRYPTO[0]).unwrap();
+    decoder.receive(legacy::CRYPTO[1]).unwrap();
+    assert!(decoder.complete());
+    assert_eq!(decoder.ur_type(), Some("crypto-psbt"));
+    let cbor = decoder.message().unwrap().unwrap();
+    assert_eq!(
+        decode_cbor_bytes(&cbor).unwrap(),
+        crypto.as_slice(),
+        "the fountain is of it"
+    );
+
+    // a sequence of two, as the legacy's: the length of a part is balanced over the bytes of
+    // the PSBT before the UR encoder takes it (266 bytes at 300 give 266, not 300)
+    let qr = PsbtQr::new(QrFormat::CryptoPsbt, &crypto, 300).unwrap();
+    assert_eq!(qr.seq_len(), 2);
+    assert!(qr.is_animated());
+    for (idx, frame) in legacy::CRYPTO.iter().enumerate() {
+        assert_eq!(qr.part_at(idx), *frame, "frame {idx}");
+    }
+    for (seq, frame) in legacy::DECODED {
+        let idx: usize = seq.split('-').next().unwrap().parse::<usize>().unwrap() - 1;
+        assert_eq!(qr.part_at(idx), frame, "the frame the atlas read, {seq}");
+    }
+}
+
+/// A PSBT no form holds in one code, against what the encoder classes of the legacy make
+/// of it: every part of Text and of Legacy BCUR once, then from the first, as `part` wraps;
+/// and twelve frames of the fountain of Crypto-psbt, a sequence of four that counts on. What
+/// the decoders make of the parts is the PSBT again.
+#[test]
+fn the_frames_of_a_psbt_no_code_holds() {
+    let long = unhex(legacy::LONG_PSBT_HEX);
+
+    let qr = PsbtQr::new(QrFormat::Text, &long, 300).unwrap();
+    assert_eq!(qr.full(Some(858)), None, "no code holds it");
+    assert_eq!(qr.seq_len(), legacy::LONG_TEXT.len());
+    for (idx, part) in legacy::LONG_TEXT.iter().enumerate() {
+        assert_eq!(qr.part_at(idx), *part, "Text, part {}", idx + 1);
+    }
+    assert_eq!(
+        qr.part_at(legacy::LONG_TEXT.len()),
+        legacy::LONG_TEXT[0],
+        "Text starts over"
+    );
+    let mut reassembled = String::new();
+    for part in legacy::LONG_TEXT {
+        reassembled.push_str(&part[6..]);
+    }
+    assert_eq!(STANDARD.decode(reassembled).unwrap(), long);
+
+    let qr = PsbtQr::new(QrFormat::LegacyBcur, &long, 300).unwrap();
+    assert_eq!(qr.full(Some(858)), None, "no code holds it");
+    assert_eq!(qr.seq_len(), legacy::LONG_BCUR.len());
+    for (idx, part) in legacy::LONG_BCUR.iter().enumerate() {
+        assert_eq!(qr.part_at(idx), *part, "Legacy BCUR, part {}", idx + 1);
+    }
+    assert_eq!(
+        qr.part_at(legacy::LONG_BCUR.len()),
+        legacy::LONG_BCUR[0],
+        "Legacy BCUR starts over"
+    );
+    assert_eq!(decode_legacy_bcur(&legacy::LONG_BCUR).unwrap(), long);
+
+    let qr = PsbtQr::new(QrFormat::CryptoPsbt, &long, 300).unwrap();
+    assert_eq!(qr.full(Some(858)), None, "the fountain is never whole");
+    assert_eq!(qr.seq_len(), 4);
+    for (idx, frame) in legacy::LONG_CRYPTO.iter().enumerate() {
+        assert_eq!(qr.part_at(idx), *frame, "Crypto-psbt, frame {idx}");
+    }
+    let mut decoder = ur::Decoder::default();
+    let mut idx = 0;
+    while !decoder.complete() {
+        decoder.receive(&qr.part_at(idx)).unwrap();
+        idx += 1;
+        assert!(idx < 500, "the fountain decoder did not converge");
+    }
+    let cbor = decoder.message().unwrap().unwrap();
+    assert_eq!(decode_cbor_bytes(&cbor).unwrap(), long.as_slice());
 }

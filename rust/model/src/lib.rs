@@ -37,6 +37,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 use serde::Deserialize;
 use serde_json::Value as J;
 use smartcard::Asked;
@@ -66,6 +67,33 @@ pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
+use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, QrFormat};
+
+/// `FRAME_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:27): the
+/// length of a part its encoders are made with, for each of the three forms.
+const QR_FRAME_SIZE: usize = 300;
+/// `MAX_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:22,30): the
+/// longest text one code of it holds.
+const QR_MAX_SINGLE_LEN: usize = 858;
+
+/// One frame of the code of a signed transaction on `alert.tx_signed`: what the code
+/// says and what the screen says of it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QrFrame {
+    /// The text the code is drawn from.
+    pub text: String,
+    /// What the screen says under its title: `Part i of n.` where parts follow each
+    /// other, nothing where one code holds all. The fountain of Crypto-psbt counts on
+    /// and is never whole, so it says nothing either (`is_infinite`,
+    /// src/gui/components/qrcode.py:246-275). The legacy adds " Click to expand and
+    /// control." to both, the control its QR code has and the port has not.
+    pub note: String,
+    /// The part on the screen, from 1. Of the fountain: the number of its sequence, as
+    /// the fragment says it (`UR:CRYPTO-PSBT/<seq>-<seq_len>/`).
+    pub part: usize,
+    /// How many parts there are: `n`, or the length of the sequence of the fountain.
+    pub total: usize,
+}
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct State {
@@ -590,8 +618,10 @@ pub struct Model {
     /// them every time the screen is shown), empty when the spec order is used
     pad: Vec<String>,
     pad_seq: u64,
-    /// where the seed of a shuffled keypad comes from (see [`Clock`])
-    clock: Box<dyn Clock>,
+    /// where the seed of a shuffled keypad comes from (see [`Clock`]), and what says which
+    /// part of a code the screen shows: behind a cell, as the screen is drawn from the
+    /// model as it stands ([`Model::signed_psbt_frame`])
+    clock: RefCell<Box<dyn Clock>>,
     /// the wallet that answers what needs a key (see [`Crypto`])
     crypto: Box<dyn Crypto>,
     /// the card the files are saved to (see [`Storage`])
@@ -638,6 +668,15 @@ pub struct Model {
     /// and disables them when the device is locked (`lock`, :629-635); until then nothing
     /// of the host reaches an app.
     host_closed: bool,
+    /// the transaction that was signed, as the code of `alert.tx_signed` shows it
+    /// ([`Model::set_signed_psbt`])
+    signed_psbt: Option<Zeroizing<Vec<u8>>>,
+    /// the form of that code: the entry taken on `menu.sd_qr_format`, Text until then
+    sd_qr_format: QrFormat,
+    /// the encoder of the code, made as `alert.tx_signed` is entered
+    psbt_qr: Option<PsbtQr>,
+    /// the clock of the model at that moment: the frames of the code are counted from it
+    qr_opened_ns: u64,
 }
 
 impl Model {
@@ -725,7 +764,7 @@ impl Model {
             host_cmd: None,
             pad: vec![],
             pad_seq: 0,
-            clock,
+            clock: RefCell::new(clock),
             crypto,
             storage,
             smartcard,
@@ -740,6 +779,10 @@ impl Model {
             wallet_under: None,
             typed_on: BTreeSet::new(),
             host_closed: Model::waits_for_pin(start),
+            signed_psbt: None,
+            sd_qr_format: QrFormat::Text,
+            psbt_qr: None,
+            qr_opened_ns: 0,
         };
         m.enter(start, 1, "", None);
         m
@@ -772,7 +815,144 @@ impl Model {
 
     /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
     pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
-        self.clock = clock;
+        *self.clock.borrow_mut() = clock;
+    }
+
+    /// The time of the clock of the model.
+    fn now_ns(&self) -> u64 {
+        self.clock.borrow_mut().now_ns()
+    }
+
+    /// Hands the model the transaction that was signed, for the code `alert.tx_signed`
+    /// shows of it: what the hosts of the legacy hand `send_data` after they saved it
+    /// (the card, src/hosts/sd.py:114-142; the camera, src/hosts/qr.py:1071). The bytes
+    /// are the transaction itself, as a file of the card holds it or as `_show_qr`
+    /// decodes a base64 of it. The screen shows them in the form chosen on
+    /// `menu.sd_qr_format`, in Text until one is.
+    ///
+    /// The model keeps them from the prompt that offers the code to the alert that shows
+    /// it, and lets go of them wiped where that alert is left or the request ends. Over
+    /// USB the answer is the PSBT itself and no alert stays up, so nothing is handed to
+    /// the model there and no code is made. Nothing handed, the alert is as it was.
+    pub fn set_signed_psbt(&mut self, psbt: impl Into<Vec<u8>>) {
+        let psbt = psbt.into();
+        if psbt.is_empty() {
+            self.release_signed_psbt();
+            return;
+        }
+        self.signed_psbt = Some(Zeroizing::new(psbt));
+        self.psbt_qr = None;
+        if self.state == "alert.tx_signed" {
+            self.arm_signed_psbt_qr();
+        }
+    }
+
+    /// True while the model holds a transaction for the code of `alert.tx_signed`.
+    pub fn has_signed_psbt(&self) -> bool {
+        self.signed_psbt.is_some()
+    }
+
+    /// The frame of the code of the signed transaction that `alert.tx_signed` shows now:
+    /// the code, and which part it is. `None` on any other screen, and on the alert where
+    /// no transaction was handed to it ([`Model::set_signed_psbt`]).
+    ///
+    /// A function of the clock of the model alone: a part follows the one before it every
+    /// [`DEFAULT_RATE_MS`], counted from the moment the alert was entered, as the QR code
+    /// of the legacy animates (`RATE`, `animate`, src/gui/components/qrcode.py:26,145-153).
+    /// The same time gives the same frame, and nothing moves on a timer of the model's
+    /// own: the screen asks whenever it is drawn.
+    pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
+        if self.state != "alert.tx_signed" {
+            return None;
+        }
+        let qr = self.psbt_qr.as_ref()?;
+        let elapsed_ms = self.now_ns().saturating_sub(self.qr_opened_ns) / 1_000_000;
+        let tick = usize::try_from(elapsed_ms / DEFAULT_RATE_MS).unwrap_or(usize::MAX);
+        Some(Self::frame_at(qr, tick))
+    }
+
+    /// The code of the signed transaction as the screen the model came to asks for it:
+    /// made as `alert.tx_signed` is entered, its clock starting there; let go of where the
+    /// model is on none of the three screens of the way to it, the prompt that offers the
+    /// code, the menu of its forms and the alert itself.
+    fn show_signed_psbt(&mut self) {
+        if self.state == "alert.tx_signed" {
+            if self.signed_psbt.is_some() && self.psbt_qr.is_none() {
+                self.arm_signed_psbt_qr();
+            }
+        } else if !matches!(self.state.as_str(), "prompt.sd_saved" | "menu.sd_qr_format") {
+            self.release_signed_psbt();
+        }
+    }
+
+    /// Makes the encoder of the code for the form chosen, with the length of a part the
+    /// legacy makes its encoders with (`FRAME_SIZE`; `specte-qr-encode` balances it for
+    /// each form as the legacy does), and starts its clock.
+    fn arm_signed_psbt_qr(&mut self) {
+        self.psbt_qr = self
+            .signed_psbt
+            .as_deref()
+            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok());
+        self.qr_opened_ns = self.now_ns();
+    }
+
+    /// The transaction held for the code is nobody's any more, and the form is the one
+    /// the next code starts from.
+    fn release_signed_psbt(&mut self) {
+        self.signed_psbt = None;
+        self.psbt_qr = None;
+        self.sd_qr_format = QrFormat::Text;
+    }
+
+    /// The frame of a code at a tick. Whole where one code holds all, as the legacy shows
+    /// what its encoder gives back (`get_full`) and no part follows: in Text and Legacy
+    /// BCUR that is the text of it under `MAX_SIZE`, in Crypto-psbt never (`get_full` is
+    /// empty there, though a single fragment is the same code at every tick). Otherwise
+    /// the part of the tick: the parts of a text or of a BC-UR code follow each other and
+    /// start over (`idx %= frame_num`), the fountain of Crypto-psbt counts on past the
+    /// length of its sequence and is never whole (`is_infinite`).
+    fn frame_at(qr: &PsbtQr, tick: usize) -> QrFrame {
+        if let Some(text) = qr.full(Some(QR_MAX_SINGLE_LEN)) {
+            return QrFrame {
+                text,
+                note: String::new(),
+                part: 1,
+                total: 1,
+            };
+        }
+        let total = qr.seq_len();
+        if total <= 1 {
+            return QrFrame {
+                text: qr.part_at(0),
+                note: String::new(),
+                part: 1,
+                total: 1,
+            };
+        }
+        let fountain = qr.format() == QrFormat::CryptoPsbt;
+        let part = if fountain { tick.saturating_add(1) } else { tick % total + 1 };
+        let note = if fountain {
+            String::new()
+        } else {
+            format!("Part {part} of {total}.")
+        };
+        QrFrame {
+            text: qr.part_at(tick),
+            note,
+            part,
+            total,
+        }
+    }
+
+    /// Whether the payload is a PSBT, as the card host of the legacy tells one from the
+    /// first bytes of the stream (`_show_qr`, src/hosts/sd.py:155-163): a base64 of one
+    /// (`cHNi`, `cHNl`), which it decodes before it looks for the magic, or the magic
+    /// itself.
+    fn payload_is_psbt(&self) -> bool {
+        let payload = self.str_var("payload");
+        ["cHNi", "cHNl", "psbt", "pset"]
+            .iter()
+            .any(|head| payload.starts_with(head))
     }
 
     /// The wallet behind the device (see [`Crypto`]). A wallet swapped in under a model
@@ -981,6 +1161,7 @@ impl Model {
     }
 
     fn emit(&mut self) -> Snapshot {
+        self.show_signed_psbt();
         let snap = self.snapshot();
         self.trace.push(snap.clone());
         snap
@@ -1119,7 +1300,7 @@ impl Model {
         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
-            let clock = self.clock.now_ns();
+            let clock = self.now_ns();
             // the digits change cells, the clear key and the blank keep theirs
             let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
             let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
@@ -1234,6 +1415,16 @@ impl Model {
                 if saves::reads(when, "card_data") {
                     let data = smartcard::data_of_the_card(self.smartcard.as_mut(), &mut self.card_refused);
                     flags.insert("card_data".into(), Val::Bool(data));
+                }
+                // whether the payload is a PSBT is read from the payload itself, as the card
+                // host of the legacy reads it from the stream it saved (`_show_qr`,
+                // src/hosts/sd.py:155-163): the prompt that offers the code of a PSBT leads
+                // to the menu of its forms, of anything else to the code in Text
+                if saves::reads(when, "payload is a psbt") {
+                    flags.insert(
+                        "payload is a psbt".into(),
+                        Val::Bool(self.payload_is_psbt()),
+                    );
                 }
             }
             if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
@@ -1370,6 +1561,15 @@ impl Model {
         // the files the keystore of the flash keeps follow the row: the row of a save adds
         // one, the row of a delete removes the one chosen (`keep_key_files`)
         self.keep_key_files(&t, value.as_ref());
+        // the entry taken on the menu of the forms is the form of the code of the signed
+        // transaction (`qrfmt` of `_show_qr`, src/hosts/sd.py:165-169,179-184): the value
+        // of the entry, as the menu of the legacy gives it
+        if prev_state == "menu.sd_qr_format" && t.to.as_deref() == Some("alert.tx_signed") {
+            if let Some(format) = value.as_ref().and_then(format_of) {
+                self.sd_qr_format = format;
+                self.psbt_qr = None;
+            }
+        }
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
@@ -1962,6 +2162,7 @@ impl Model {
             }
         }
         self.answer_signed = None;
+        self.release_signed_psbt();
         let under = self.wallet_under.take();
         let back = under.is_some();
         if let Some(under) = under {
@@ -2019,6 +2220,7 @@ impl Model {
             }
         }
         self.host_args.zeroize();
+        self.release_signed_psbt();
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -2624,6 +2826,18 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     }
 }
 
+/// The form of the code of a signed PSBT that an entry of `menu.sd_qr_format` names, by
+/// the value the menu gives the entry: 1 Text, 2 Crypto-psbt, 3 Legacy BCUR, as the menu
+/// of the legacy answers `qrfmt` (src/hosts/sd.py:165-169,179-184).
+fn format_of(value: &J) -> Option<QrFormat> {
+    match value.as_i64()? {
+        1 => Some(QrFormat::Text),
+        2 => Some(QrFormat::CryptoPsbt),
+        3 => Some(QrFormat::LegacyBcur),
+        _ => None,
+    }
+}
+
 // ------------------------------------------------------------------ qr code
 /// QR encoder of the `qrcode` widget rows: the `qrcodegen-no-heap` crate (ISO/IEC 18004),
 /// in byte mode at error correction level M and with mask 0: the code of a payload is the one
@@ -3155,7 +3369,19 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
     // (qralert.py:22) and the message under the code (:23), and the page of the legacy
     // starts under the note: the code stands at 71 without a note and at 94 with one
     // (measured on the simulator, #198)
-    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !snap.note.is_empty() {
+    // The frame of the code of a signed transaction on `alert.tx_signed`
+    // (`Model::signed_psbt_frame`): the code of the row is its text, and the note of the
+    // screen is its note, for the clock of the model as it stands. No frame (nothing was
+    // handed to the alert, or the snapshot is of another screen): the note is the state's.
+    let frame = model
+        .signed_psbt_frame()
+        .filter(|_| snap.state == "alert.tx_signed");
+    let note = frame
+        .as_ref()
+        .map(|f| f.note.as_str())
+        .filter(|note| !note.is_empty())
+        .unwrap_or(snap.note.as_str());
+    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !note.is_empty() {
         jint(&theme["fonts"][theme["styles"]["hint"]["font"].as_str().unwrap_or("roboto_mono_16")], "line_height", 18) + 5
     } else {
         0
@@ -3182,7 +3408,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 let height = (rows * jint(font, "line_height", size)).max(h.max(31));
                 out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
             },
-            ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
+            ("label", "note") => if !note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false) },
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
                 let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
@@ -3306,9 +3532,16 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
                 // in the card colour. A row whose payload is bytes the template names in `hex`
                 // (layout.qrs) takes them from there, as lowercase hex; a variable nothing holds
-                // leaves no code (the placeholder is not encoded)
-                let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
-                let hex = template(qr_row["hex"].as_str().unwrap_or(""), &device, spec);
+                // leaves no code (the placeholder is not encoded). On `alert.tx_signed` with a
+                // transaction handed to it the payload is the frame of its code, text
+                let text = frame.as_ref().map(|f| f.text.clone()).unwrap_or_else(|| {
+                    template(qr_row["text"].as_str().unwrap_or(""), &device, spec)
+                });
+                let hex = if frame.is_some() {
+                    String::new()
+                } else {
+                    template(qr_row["hex"].as_str().unwrap_or(""), &device, spec)
+                };
                 let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
                     match unhex(&hex) {
                         Some(bytes) => bytes,

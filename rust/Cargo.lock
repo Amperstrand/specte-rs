@@ -4227,6 +4227,7 @@ dependencies = [
  "qrcodegen-no-heap",
  "serde",
  "serde_json",
+ "specte-qr-encode",
  "zeroize",
 ]
 

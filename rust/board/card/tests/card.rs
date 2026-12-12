@@ -1,7 +1,9 @@
 //! The card over a block device in memory: what the seam promises, and what a loss of power
 //! can leave. The volumes here are made by `fatfs` itself (`format_volume`): a stand-in in
-//! a test. What a volume made by the DOS tools holds after the device wrote to it is read
-//! by the DOS tools, not by this crate (`rust/board/tools/test_sdcard.py`).
+//! a test. What a volume holds after the device wrote to it is read by the DOS tools of the
+//! host, never by the code under test: here through `rust/board/tools/sdcard.py`, on a
+//! volume the tools made, and end to end on the loopback in
+//! `rust/board/tools/test_sdcard.py`.
 
 use fatfs::{FatType, FileSystem, FormatVolumeOptions, FsOptions};
 use std::io::Seek;
@@ -369,4 +371,270 @@ fn the_stream_reads_and_writes_anywhere() {
     assert_eq!(stream.stream_position().expect("position"), (8 * BLOCK) as u64);
     let written = stream.into_inner();
     assert_eq!(written.data, plain);
+}
+
+/// The card can go where the model goes: `Storage` is `Send`, on the board as on the host.
+#[test]
+fn the_card_is_send() {
+    fn is_send<T: Send>(_: T) {}
+    is_send(Fat::new(Ram::empty(1)));
+    is_send(Fat::new(Ram::empty(70000)));
+}
+
+/// The device fails while the first save of a name is under way, at each of its writes:
+/// the error is said, the name holds no part of the file, and the next save goes in whole.
+#[test]
+fn a_first_save_the_device_fails_leaves_no_file_of_the_name() {
+    let name = "Default.json";
+    let new: Vec<u8> = (0..9000).map(|at| (at % 251) as u8).collect();
+    let mut device = medium().into_device();
+    device.record();
+    let mut writing = Fat::new(device);
+    writing.write(name, &new).expect("written");
+    let device = writing.into_device();
+    let writes = device.log.len();
+    assert!(writes > 8, "{writes}");
+    // the card as it was before that save, with the device failing from each of its writes
+    let before = device.after(0);
+    for fail_from in 1..=writes {
+        let mut told = before.clone();
+        told.fail_from = Some(fail_from as u64);
+        let mut card = Fat::new(told);
+        let shown = card.write(name, &new);
+        assert!(matches!(shown, Err(StorageError::Failed(_))), "fail from {fail_from}: {shown:?}");
+        let mut after = card.into_device();
+        after.fail_from = None;
+        let mut again = Fat::new(after);
+        // whole, or not under the name at all: never a part of it
+        match again.read(name) {
+            Err(StorageError::NotFound) => {}
+            Ok(found) => assert_eq!(found, new, "fail from {fail_from}: the file under the name is whole"),
+            other => panic!("fail from {fail_from}: {other:?}"),
+        }
+        assert_eq!(again.write(name, &new), Ok(()), "fail from {fail_from}: the next save goes in");
+        assert_eq!(again.read(name), Ok(new.clone()), "fail from {fail_from}: the next save is whole");
+    }
+}
+
+/// A slot of a board, as the card knows it: a device behind a door that can be empty. The
+/// calls that reach the device are counted, and the slot can refuse to take its card.
+struct Tray {
+    device: Ram,
+    card: bool,
+    refuse: bool,
+    taken: usize,
+    let_go: usize,
+    reads: usize,
+    writes: usize,
+}
+
+impl Tray {
+    fn new(device: Ram) -> Tray {
+        Tray { device, card: true, refuse: false, taken: 0, let_go: 0, reads: 0, writes: 0 }
+    }
+}
+
+impl BlockDevice for Tray {
+    type Error = Failed;
+
+    fn present(&mut self) -> bool {
+        self.card
+    }
+
+    fn acquire(&mut self) -> Result<(), Self::Error> {
+        self.taken += 1;
+        if self.refuse {
+            Err(Failed(0))
+        } else {
+            Ok(())
+        }
+    }
+
+    fn release(&mut self) {
+        self.let_go += 1;
+    }
+
+    fn block_size(&self) -> u32 {
+        BLOCK as u32
+    }
+
+    fn blocks(&mut self) -> Result<u64, Self::Error> {
+        self.device.blocks()
+    }
+
+    fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error> {
+        self.reads += 1;
+        self.device.read(block, into)
+    }
+
+    fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
+        self.writes += 1;
+        self.device.write(block, from)
+    }
+}
+
+/// A slot without a card in it is a card that is not there: `present` says so, and
+/// everything else is `Absent`, with nothing asked of the device behind it. A slot that
+/// cannot take its card says it failed, and the volume is not read. The card back in the
+/// slot, and taken, the same slot is a card again.
+#[test]
+fn a_slot_without_a_card_is_absent() {
+    // the smallest card of the proof for the board (`firmware/examples/card.rs`): 256 KiB
+    let (ram, of) = volume(512, FormatVolumeOptions::new());
+    assert_eq!(of, FatType::Fat12);
+    let mut tray = Tray::new(ram);
+    tray.card = false;
+    let mut card = Fat::new(tray);
+    assert!(!card.present());
+    assert_eq!(card.list(), Err(StorageError::Absent));
+    assert_eq!(card.exists("Default.json"), Err(StorageError::Absent));
+    assert_eq!(card.read("Default.json"), Err(StorageError::Absent));
+    assert_eq!(card.write("Default.json", b"x"), Err(StorageError::Absent));
+    assert_eq!(card.remove("Default.json"), Err(StorageError::Absent));
+    let mut tray = card.into_device();
+    assert_eq!((tray.taken, tray.let_go, tray.reads, tray.writes), (0, 0, 0, 0), "nothing was asked of the slot");
+
+    tray.card = true;
+    tray.refuse = true;
+    let mut card = Fat::new(tray);
+    assert!(card.present(), "the card is in the slot");
+    assert!(matches!(card.list(), Err(StorageError::Failed(_))));
+    assert!(matches!(card.write("Default.json", b"x"), Err(StorageError::Failed(_))));
+    let mut tray = card.into_device();
+    assert_eq!((tray.taken, tray.let_go, tray.reads, tray.writes), (2, 0, 0, 0), "asked to take the card twice, and let go of none: it holds none");
+
+    tray.refuse = false;
+    let mut card = Fat::new(tray);
+    assert!(card.present());
+    card.write("Default.json", b"x").expect("written");
+    assert_eq!(card.read("Default.json"), Ok(b"x".to_vec()));
+    let tray = card.into_device();
+    // four calls asked the slot to take the card: the two before, which it refused and
+    // held none of, and the two now, which it let go after the call
+    assert_eq!((tray.taken, tray.let_go), (4, 2), "taken before each call, let go after each that took the card");
+}
+
+/// Where the images of a test go: a directory of its own under the temporary directory of
+/// the host.
+fn scratch(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("specte-card-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("a directory for the images");
+    dir
+}
+
+/// One call of `rust/board/tools/sdcard.py`: the DOS tools of the host behind it, and never
+/// the code under test. It needs python3, `mkfs.vfat`, the mtools and `fsck.fat`.
+fn dos(args: &[&str]) -> std::process::Output {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let own = root.join(".venv/bin/python");
+    let python = if own.is_file() { own } else { std::path::PathBuf::from("python3") };
+    std::process::Command::new(python)
+        .arg(root.join("rust/board/tools/sdcard.py"))
+        .args(args)
+        .output()
+        .expect("python3, for rust/board/tools/sdcard.py")
+}
+
+/// What a call of the tools said: for the message of a failure.
+fn said(output: &std::process::Output) -> String {
+    format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr))
+}
+
+fn text(path: &std::path::Path) -> String {
+    path.to_string_lossy().into_owned()
+}
+
+/// The device, as a file of the host.
+fn dumped(device: &Ram, path: &std::path::Path) {
+    std::fs::write(path, &device.data).expect("the image written");
+}
+
+/// A file of the host, as the device.
+fn loaded(path: &std::path::Path) -> Ram {
+    Ram { data: std::fs::read(path).expect("the image read"), ..Ram::default() }
+}
+
+/// What the DOS tools list on an image, in the order of the names.
+fn listed_by_the_tools(image: &std::path::Path) -> Vec<(String, bool, u32)> {
+    let read = dos(&["list", &text(image)]);
+    assert!(read.status.success(), "{}", said(&read));
+    let mut listed: Vec<(String, bool, u32)> = String::from_utf8_lossy(&read.stdout)
+        .lines()
+        .map(|line| {
+            let entry: serde_json::Value = serde_json::from_str(line).expect("one entry per line");
+            (entry["name"].as_str().expect("a name").to_string(), entry["directory"].as_bool().expect("file or directory"), u32::try_from(entry["size"].as_u64().expect("a size")).expect("a size of a file"))
+        })
+        .collect();
+    listed.sort_by(|a, b| a.0.cmp(&b.0));
+    listed
+}
+
+/// The same code the board runs (`no_std` on the host too) on a volume the DOS tools made.
+/// What it writes, the DOS tools read back byte for byte; what they put on the card, it
+/// reads back; and what was written is on the device: a second mount finds it, and a
+/// removal is gone on a third.
+#[test]
+fn the_dos_tools_and_the_card_read_each_other_s_files() {
+    let dir = scratch("dos");
+    let image = dir.join("card.img");
+    let made = dos(&["make", &text(&image), "--size", "8"]);
+    assert!(made.status.success(), "{}", said(&made));
+    let files: [(&str, Vec<u8>); 5] = [
+        ("Default.json", b"{\"descriptor\": \"x\"}".to_vec()),
+        ("one.txt", b"w".to_vec()),
+        ("block.bin", vec![0xA5; BLOCK]),
+        ("over.bin", (0..BLOCK + 1).map(|at| at as u8).collect()),
+        ("bip85-73c5da0a-mnemonic-12-1.txt", (0..9000).map(|at| (at % 7 * 36) as u8).collect()),
+    ];
+    let mut card = Fat::new(loaded(&image));
+    for (name, bytes) in &files {
+        card.write(name, bytes).expect("written");
+    }
+    let mut wanted: Vec<(String, bool, u32)> =
+        files.iter().map(|(name, bytes)| (name.to_string(), false, bytes.len() as u32)).collect();
+    wanted.sort_by(|a, b| a.0.cmp(&b.0));
+    // the second mount: what was written is on the device, not in the card object
+    let mut again = Fat::new(card.into_device());
+    let mut found = listed(&mut again);
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(found, wanted);
+    for (name, bytes) in &files {
+        assert_eq!(again.read(name), Ok(bytes.clone()), "{name}");
+    }
+    // the image of the device, as the DOS tools read it
+    let device = again.into_device();
+    let dump = dir.join("dump.img");
+    dumped(&device, &dump);
+    assert_eq!(listed_by_the_tools(&dump), wanted, "what the DOS tools list is what the card says it wrote");
+    for (name, bytes) in &files {
+        let read = dos(&["cat", &text(&dump), name]);
+        assert!(read.status.success(), "{name}: {}", said(&read));
+        assert_eq!(read.stdout, bytes.as_slice(), "{name}: the bytes the DOS tools read are the bytes written");
+    }
+    let checked = dos(&["fsck", &text(&dump)]);
+    assert!(checked.status.success(), "{}", said(&checked));
+    // a file the DOS tools put on the card, read by the card
+    let of_the_host: Vec<u8> = (0..7000).map(|at| (at % 253) as u8).collect();
+    let file = dir.join("from-host.bin");
+    std::fs::write(&file, &of_the_host).expect("the file of the host");
+    let put = dos(&["put", &text(&dump), "from-host.bin", &text(&file)]);
+    assert!(put.status.success(), "{}", said(&put));
+    let mut card = Fat::new(loaded(&dump));
+    assert_eq!(card.read("from-host.bin"), Ok(of_the_host.clone()));
+    // removed: gone on the next mount, and for the DOS tools
+    card.remove("Default.json").expect("removed");
+    card.remove("one.txt").expect("removed");
+    let last = dir.join("last.img");
+    dumped(&card.into_device(), &last);
+    let mut after = Fat::new(loaded(&last));
+    let mut left = names(&mut after);
+    left.sort();
+    let mut left_wanted: Vec<String> = ["bip85-73c5da0a-mnemonic-12-1.txt", "block.bin", "from-host.bin", "over.bin"].iter().map(|name| name.to_string()).collect();
+    left_wanted.sort();
+    assert_eq!(left, left_wanted);
+    let left_tools = listed_by_the_tools(&last);
+    assert_eq!(left_tools.iter().map(|(name, _, _)| name.clone()).collect::<Vec<_>>(), left_wanted, "what the DOS tools list after the removals");
+    assert_eq!(left_tools.iter().find(|(name, _, _)| name == "from-host.bin").map(|(_, _, size)| *size), Some(of_the_host.len() as u32));
+    let _ = std::fs::remove_dir_all(&dir);
 }
