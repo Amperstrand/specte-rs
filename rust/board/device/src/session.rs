@@ -430,10 +430,10 @@ impl Session {
     }
 
     /// One frame the scanner read, as the camera host of the legacy brings it
-    /// (`QRHost.update`, src/hosts/qr.py:815-878): the text of a code, without the end of
-    /// line the scanner sends. Only the screen of the scan reads one (`qr.scan`); the model
-    /// tells a code in parts from one that is whole, shows how far the parts are, and
-    /// makes a code read whole the request of the host, as over USB and from the card.
+    /// (`QRHost.update`, src/hosts/qr.py:815-878): the text of a code; the end of line the
+    /// scanner sends with it is let go of. Only the screen of the scan reads one (`qr.scan`);
+    /// the model tells a code in parts from one that is whole, shows how far the parts are,
+    /// and makes a code read whole the request of the host, as over USB and from the card.
     /// Answered as a command that shows a screen is: the screen the device came to, then
     /// the acknowledgement. Where the request ends in a signed transaction, the device
     /// shows its code on `alert.tx_signed`: the answer goes to the camera, not to this

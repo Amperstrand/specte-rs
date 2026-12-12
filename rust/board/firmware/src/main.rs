@@ -597,7 +597,7 @@ async fn main(_spawner: Spawner) {
         // The scanner of the camera host has no driver in this build: the rig of #57 wires
         // its reader. Where it is read, a frame it read is handed to the session here,
         // between a line of the console and a look at the touch controller:
-        // `session.scan(frame, &mut out)`, then `console.lines(&out)`, as the lines of a
+        // `session.scan(frame, &mut out)`, then `console.lines(&out).await`, as the lines
         // command go out below. Until then a code reaches the session through the console
         // alone, `{"cmd":"qr","frame":".."}` (`Session::scan`).
         match select(console.rx.read(&mut chunk), ticker.next()).await {
