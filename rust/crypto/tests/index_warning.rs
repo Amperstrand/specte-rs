@@ -418,7 +418,7 @@ fn a_wallet_that_signs_nothing_moves_its_gaps_all_the_same() {
     let review = crypto
         .review(&transaction(&coin, &[&within, &edge]), "regtest")
         .expect("reviewed");
-    assert!(warned(&review, 1).is_empty());
+    assert_eq!(warned(&review, 1), ["Watch-only wallet!"]);
     assert_eq!(
         warned(&review, 2),
         [line(121, 121), "Watch-only wallet!".to_string()]

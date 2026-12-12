@@ -403,7 +403,7 @@ fn screens(
         let found = detected.iter().copied().chain(0..wallets.len()).find_map(|at| {
             places(
                 secp,
-                &wallets[*at].descriptor,
+                &wallets[at].descriptor,
                 &input.bip32_derivation,
                 script,
             )
