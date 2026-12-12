@@ -386,7 +386,7 @@
     "CAP.sd",
     "CAP.smartcard"
    ],
-   "why": "today The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
+   "why": "today The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = \"none\"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`).",
    "acceptance": "The five card stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) pass where a card is, and what they wrote is read back from the card (they pass as soon as the device says a card is present: runs 3 and 4 of 2026-12-10-virtual-board.md), and a journey saves to a card and loads back on the board.",
    "verification": "C over a file image (the loopback), then D with a card the owner names.",
    "tier": "D",
@@ -2976,7 +2976,7 @@
    "id": "backup-to-card",
    "title": "Keep a copy: save the key to a card, and load it back",
    "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
-   "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
+   "today": "The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = \"none\"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`).",
    "blocked_by": [
     "CAP.sd",
     "CAP.smartcard"
@@ -2984,7 +2984,10 @@
    "acceptance": "The five card stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) pass where a card is, and what they wrote is read back from the card (they pass as soon as the device says a card is present: runs 3 and 4 of 2026-12-10-virtual-board.md), and a journey saves to a card and loads back on the board.",
    "verification": "C over a file image (the loopback), then D with a card the owner names.",
    "evidence": [
-    "docs/research/experiments/2026-12-10-virtual-board.md:41",
+    "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60",
+    "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74",
+    "docs/research/experiments/2026-12-12-card-for-the-board/README.md:11",
+    "rust/board/firmware/src/main.rs:244",
     "docs/research/experiments/2026-12-10-virtual-board.md:56"
    ],
    "proven_by": [],
