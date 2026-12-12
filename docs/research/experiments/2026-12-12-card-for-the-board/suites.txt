@@ -25,3 +25,16 @@ ways_back: 13 passed, 0 skipped, 0 failed of 13; card present: {'sd': True}; car
 
 The note of 2026-12-10 had 110 stories (recorded 38, edges 59, wallet_types 4, ways_back 9: its suite/*.log).
 114 here: ways_back_v1.json has 13 stories since 0ed9aed (2026-12-11), 9 before: + ways_back.bip85_qr, ways_back.flash_key_stored, ways_back.xpubs_name_input_back, ways_back.xpubs_type_menu_back.
+
+=== Again on the merged head de05440 (the lane and origin/main f4fbea2), the same script, the label "merged"
+loopback-merged sha256 49a6e0e25f466a6fa48782bce7ebdfc1e7aaa60350bf5c5fb1346cd953656804
+recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'sd': True}; recorded/run.log
+edges: 59 stories, 59 pass, 0 skipped, 0 fail; board: {'sd': True}; edges/run.log
+wallet_types: 4 stories, 4 pass, 0 skipped, 0 fail; board: {'sd': True}; wallet_types/run.log
+ways_back: 13 stories, 13 pass, 0 skipped, 0 fail; board: {'sd': True}; ways_back/run.log
+done merged (some run ended otherwise than well: 0; a console left on a port: none)
+recorded: 38 passed, 0 skipped, 0 failed of 38; card present: {'sd': True}; cards wrong: 0
+edges: 59 passed, 0 skipped, 0 failed of 59; card present: {'sd': True}; cards wrong: 0
+wallet_types: 4 passed, 0 skipped, 0 failed of 4; card present: {'sd': True}; cards wrong: 0
+ways_back: 13 passed, 0 skipped, 0 failed of 13; card present: {'sd': True}; cards wrong: 0
+the ten checks of the cards, as above: 10 ok, 0 not ok

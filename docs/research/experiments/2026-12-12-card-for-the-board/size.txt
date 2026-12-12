@@ -16,3 +16,7 @@ cargo tree -p specte-board --target thumbv7em-none-eabihf -e normal: no line of 
 arm-none-eabi-nm of the firmware: 0 symbols of either.
 
 == on the merged head fe03f68 (origin/main f4fbea2 merged into the lane): the proof for the board, the features of the workspace: 46732 4 278556; the firmware without the wallet 485392 80 7760, with the wallet 1326028 84 8320.
+== the firmware against origin/main f4fbea2 (2026-12-12): the lane at fe03f68 (origin/main merged into it)
+and origin/main itself, built one after the other in the same directory, the same toolchain; text data bss
+the lane:     without the wallet 485392 80 7760 | with the wallet 1326028 84 8320
+origin/main:  without the wallet 485392 80 7760 | with the wallet 1326028 84 8320

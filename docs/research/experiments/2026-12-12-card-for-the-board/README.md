@@ -1,8 +1,11 @@
 # The card of the board in `specte-card`, for `target_os = "none"` (2026-12-12)
 
 Lane `card-board`: issue #136 (what remains in it: `specte-card` for `target_os = "none"`),
-pull request #255. The code measured here is `ff6bc1d`, on `origin/main` `b0b2348`; this note
-and its files were committed after it. Host: ai-legion; toolchain 1.100.1
+pull request #255. The story suites and the mutants ran at `ff6bc1d` (the code of the lane on
+`origin/main` `b0b2348`). `origin/main` then moved to `f4fbea2` (#251, #252, #253, #254) and
+was merged into the lane without a conflict: at `fe03f68` everything else was run again, and
+so were the suites (the section "On the merged head"); this note and its files were committed
+after that. Host: ai-legion; toolchain 1.100.1
 (`rust/board/rust-toolchain.toml`); `arm-none-eabi-size`; the DOS tools (`mkfs.vfat`,
 `mtools`, `fsck.fat`); the tree of the legacy at `fa39eb7` (`SPECTER_LEGACY_ROOT=/root/src/specter-diy`).
 Nothing ran on a board: that is the owner's word alone.
@@ -43,10 +46,13 @@ Nothing ran on a board: that is the owner's word alone.
     everything, and nothing is read or written (`a_slot_without_a_card_is_absent`).
   - A device error is not `std::io`'s on the board: `StreamError` is ours and becomes
     `std::io::Error` on the host. A root directory without a free entry is still a card
-    without room: the error of 0.4.0 (`WriteZero`) is recognised by its type, not by the
-    text of a kind of `std::io`.
+    without room: the error of 0.4.0 (`WriteZero`) is recognised where it is caught, not
+    through the kind of an error of `std::io`. And a directory, which 0.4.0 refuses to
+    `open_file` with the same error as a bad name, is told apart by asking for it as a
+    directory (`open_dir`), where `b0b2348` read the text of a message ("Is a directory").
   - A write of the device that fails where the filesystem does not see it (the last block
-    goes to the device as the stream is dropped) is kept and said: before, it was lost.
+    goes to the device as the stream is dropped) is kept and said (`Tracked`): the code of
+    `b0b2348` did not look there.
 - `rust/board/firmware/examples/card.rs`: the proof for the board, behind the feature
   `card-proof` of the firmware. The firmware does not depend on `specte-card`
   (`cargo tree -p specte-board -e normal` has neither it nor `fatfs`).
@@ -85,9 +91,22 @@ without one.
 | `rust`: `cargo test -p specte-model --test storage` | **13 passed**, 0 failed | `storage-tests.txt` |
 | `rust/board/tools/test_sdcard.py` on the loopback of the head | **11 tests, OK**, none skipped | `test-sdcard.txt` |
 | The proof for the board, `--features card-proof --example card` | links; **46,732** bytes of text, 4 of data, 278,556 of `bss` | `size.txt` |
-| The firmware, `cargo build --release -p specte-board`, and with `--features wallet` | **Not grown**: 485,392 / 80 / 7,760 (text / data / bss) without the wallet and 1,344,956 / 84 / 8,320 with it, on `b0b2348` and at `ff6bc1d` alike | `size.txt` |
+| The firmware, `cargo build --release -p specte-board`, and with `--features wallet` | **Not grown**: 485,392 / 80 / 7,760 (text / data / bss) without the wallet and 1,344,956 / 84 / 8,320 with it, on `b0b2348` and at `ff6bc1d` alike. On `origin/main` `f4fbea2` and at `fe03f68` (the lane with that merged): 485,392 / 80 / 7,760 and 1,326,028 / 84 / 8,320, alike too | `size.txt` |
 | The story suites on the loopback, the real wallet and a card | **114 stories: 114 pass, 0 skipped, 0 fail** (recorded 38, edges 59, wallet_types 4, ways_back 13). The 10 stories that save left the file of the legacy on their card (`verify_run.py`: cards wrong 0). The note of 2026-12-10 had 110: `ways_back_v1.json` gained 4 stories on 2026-12-11 (`0ed9aed`) | `suites.txt` |
 | `mutate_device.sh` (the copy of this directory) | **6 mutants of 6 killed**, by the tests of the crate and by `test_sdcard.py` alike (MD1, MD2, MD3 also by the journey of the card). The five stories pass under every mutant, as on 2026-12-10. The restored run: 13 passed, `test_sdcard` OK, 0 changes in `fat.rs` | `mutants.txt` |
+
+### On the merged head (`fe03f68`: the lane and `origin/main` `f4fbea2`)
+
+What #251, #252, #253 and #254 changed is the wallet, the crypto, `qr-encode` and the tools;
+`rust/board/card` and `rust/board/Cargo.lock` they do not touch. Run again there, in the
+files above (their titles say the commit): the tests of the crate (13 passed), of the whole
+workspace of the board (203 passed in 14 targets, 0 failed), of the model (13 passed),
+`test_sdcard.py` on the loopback built there (11, OK); the proof for the board (46,732 bytes,
+as before); the firmware, against `origin/main` `f4fbea2` built in the same directory just
+before: the same bytes counted (485,392 / 80 / 7,760; 1,326,028 / 84 / 8,320). The story suites ran again there: 114 stories, 114 pass, 0 skipped, 0 fail, the cards right (`suites.txt`, the end).
+
+The mutants were not run again: they change `fat.rs` alone and are judged by the tests of the
+crate (unchanged by the merge), `test_sdcard.py`, the journey of the card and five stories.
 
 ### The four tests that are new (`rust/board/card/tests/card.rs`)
 
@@ -171,6 +190,19 @@ for s in recorded edges wallet_types ways_back; do
 done
 KEEP=/tmp/mutants heavy $E/mutate_device.sh "$PWD"
 ```
+
+## Opportunities seen (for the ledger of obligations: nothing was added to it here)
+
+- The scripts of `2026-12-10-storage` name the spec of a day in a line (`SPEC=8eab8c3…`):
+  the loopback of today says `fa39eb7`, so they run nothing, and a lane has to copy them to
+  change it. `SPEC=${SPEC:-…}` there would end the copies. That is the evidence of another
+  lane: reported, not changed.
+- `fatfs` 0.4.0 is not a release: when it is, the pin is a version, one line of
+  `rust/board/Cargo.toml`.
+- `verify_run.py` and the scripts of that note carry no bit of execution (`Permission
+  denied` when called by their path): called through the interpreter here.
+- The image of the host (`FileBlocks`) and the card of the board differ by the block device
+  alone, as meant: the backend of the slot has nothing else to write than a `BlockDevice`.
 
 ## The second pull request
 
