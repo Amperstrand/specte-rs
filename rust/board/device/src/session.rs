@@ -104,18 +104,23 @@ pub struct Session {
     seq: u64,
     /// A screen was shown that the panel has not been told of yet.
     fresh: bool,
+    /// The frame of an animated code last rendered into `screen`: `(part, total)` only on
+    /// `alert.tx_signed` when the code has more than one part (`total > 1`).
+    shown_frame: Option<(usize, usize)>,
     /// A request of the host begun without a confirm label, waiting for the user.
     host_open: bool,
 }
 
 impl Session {
     pub fn new(model: Model) -> Session {
+        let shown_frame = animated_part(&model);
         let screen = snapshot_widgets(&model.spec, &model, &model.snapshot());
         Session {
             model,
             screen,
             seq: 0,
             fresh: true,
+            shown_frame,
             host_open: false,
         }
     }
@@ -152,6 +157,25 @@ impl Session {
         }
     }
 
+    /// Rebuilds the screen for the panel when an animated code on it has moved to another
+    /// frame by the model's clock, and does nothing otherwise.
+    ///
+    /// Returns `false` on any screen that is not animated and while the current frame is
+    /// already what the panel holds, without rebuilding widgets or drawing. When the frame
+    /// has changed, rebuilds the screen and marks the panel fresh (so `take_screen` returns
+    /// it) without sending a console event or advancing `seq`.
+    pub fn refresh(&mut self) -> bool {
+        let Some(now) = animated_part(&self.model) else {
+            return false;
+        };
+        if self.shown_frame == Some(now) {
+            return false;
+        }
+        let snap = self.model.snapshot();
+        self.render_screen(&snap);
+        true
+    }
+
     /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
     /// stands below the screen comes up (`rows` above zero), what stands above it comes
     /// down. The page that is up moves, and never past its last row. `false` where the
@@ -161,8 +185,8 @@ impl Session {
         if !self.model.scroll(rows) {
             return false;
         }
-        self.fresh = true;
-        self.screen = snapshot_widgets(&self.model.spec, &self.model, &self.model.snapshot());
+        let snap = self.model.snapshot();
+        self.render_screen(&snap);
         true
     }
 
@@ -646,8 +670,13 @@ impl Session {
     /// A screen was shown: the console hears of it, and it is drawn from now on.
     fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         self.told(snap, out);
-        self.fresh = true;
+        self.render_screen(snap);
+    }
+
+    fn render_screen(&mut self, snap: &Snapshot) {
+        self.shown_frame = animated_part(&self.model);
         self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.fresh = true;
     }
 
     /// A screen on the way to another: the console hears of it, the panel does not draw it.
@@ -686,6 +715,13 @@ impl Session {
 pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
     session.start_over();
     reset()
+}
+
+fn animated_part(model: &Model) -> Option<(usize, usize)> {
+    model
+        .signed_psbt_frame()
+        .filter(|frame| frame.total > 1)
+        .map(|frame| (frame.part, frame.total))
 }
 
 fn is_digit(key: &str) -> bool {
@@ -1844,5 +1880,111 @@ mod tests {
         assert!(out[0]["error"].as_str().unwrap().contains("not one a line steps"));
         let out = ask(&mut s, r#"{"cmd":"tick","ms":500}"#).1;
         assert_eq!(out[0]["ok"], false, "the board of nothing has no clock to step");
+    }
+
+    #[test]
+    fn refresh_is_false_on_non_animated_screens() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut s = Session::new(Model::with_clock(
+            Spec::load(),
+            "menu.main",
+            vars,
+            Box::new(clock.clone()),
+        ));
+        s.opening();
+        assert!(s.take_screen().is_some());
+        assert!(!s.refresh(), "menu is not animated");
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "menu stays false when clock advances");
+        assert!(s.take_screen().is_none());
+
+        let (parts, _) = parts_of(24);
+        ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        assert!(s.take_screen().is_some());
+        clock.0.fetch_add(500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "scan screen is not animated");
+
+        for part in &parts {
+            ask(&mut s, &json!({"cmd": "qr", "frame": part}).to_string());
+            let _ = s.take_screen();
+        }
+        assert_eq!(s.model().state, "tx.confirm");
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "review screen is not animated");
+        assert!(s.take_screen().is_none());
+
+        // Recorded example sign answer fits one Text QR frame (total == 1): not animated.
+        ask(&mut s, r#"{"cmd":"click","text":"Confirm"}"#);
+        assert_eq!(s.model().state, "alert.tx_signed");
+        assert!(s.take_screen().is_some());
+        assert_eq!(s.model().signed_psbt_frame().expect("single frame").total, 1);
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "single-frame code is not animated");
+        assert!(s.take_screen().is_none());
+    }
+
+    #[test]
+    fn refresh_advances_animated_alert_only_when_frame_changes() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut model = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars,
+            Box::new(clock.clone()),
+        );
+        // Large enough to require multiple Text QR frames (>858 base64 chars).
+        model.set_signed_psbt(vec![0xAB; 700]);
+        let mut s = Session::new(model);
+        s.opening();
+        let seq0 = s.seq();
+        assert!(s.take_screen().is_some());
+        let f0 = s.model().signed_psbt_frame().expect("frame 0");
+        assert!(f0.total > 1);
+        assert_eq!(f0.part, 1);
+        let qrs0 = s.screen().qrs.clone();
+
+        assert!(!s.refresh());
+        clock.0.fetch_add(499_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "499 ms has not crossed the 500 ms frame boundary");
+        assert!(s.take_screen().is_none());
+
+        clock.0.fetch_add(1_000_000, Ordering::SeqCst);
+        assert!(s.refresh(), "500 ms crosses to part 2");
+        assert_eq!(s.seq(), seq0, "autonomous refresh does not advance seq");
+        assert!(s.take_screen().is_some());
+        assert_eq!(s.model().signed_psbt_frame().expect("frame 1").part, 2);
+        assert_ne!(s.screen().qrs, qrs0, "panel QR modules changed");
+        assert!(!s.refresh(), "same tick does not redraw again");
+        assert!(s.take_screen().is_none());
     }
 }

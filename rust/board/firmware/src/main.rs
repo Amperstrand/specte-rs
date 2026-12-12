@@ -641,6 +641,7 @@ async fn main(_spawner: Spawner) {
         }
         facts.tx_errors += console.tx_errors;
         console.tx_errors = 0;
+        session.refresh();
         // the answer goes out first; then the panel shows what the answer was about
         if session.take_screen().is_some() {
             show(&session, &mut pixels, &mut fb, &mut facts);
