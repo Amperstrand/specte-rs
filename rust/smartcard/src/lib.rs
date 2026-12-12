@@ -8,6 +8,8 @@ extern crate std;
 pub mod apdu;
 pub mod channel;
 pub mod client;
+pub mod data;
+pub mod keystore;
 pub mod virtual_card;
 
 pub use apdu::{
@@ -19,4 +21,6 @@ pub use apdu::{
 };
 pub use channel::{ChannelError, SecureChannel, SessionKeys};
 pub use client::{ClientError, MemoryCardClient, PinState, PinStatus};
+pub use data::{DataError, Parsed, Secrets};
+pub use keystore::CardKeystore;
 pub use virtual_card::VirtualMemoryCard;

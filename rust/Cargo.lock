@@ -4330,10 +4330,13 @@ name = "specte-smartcard"
 version = "0.1.0"
 dependencies = [
  "aes",
+ "bip39 3.0.0",
  "bitcoin_hashes 0.14.101",
  "cbc",
  "secp256k1",
  "serde_json",
+ "specte-crypto",
+ "specte-model",
  "zeroize",
 ]
 
