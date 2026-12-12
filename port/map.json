@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-12T00:31:39+01:00",
-  "stories": 166,
-  "proven_stories": 106,
+  "gate_run": "2026-12-12T06:50:21+01:00",
+  "stories": 169,
+  "proven_stories": 109,
   "rows_by_status": {
-   "done": 102,
-   "no test": 48,
+   "done": 106,
+   "no test": 46,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -48,16 +48,44 @@
    "source": "src/specter.py:475 (Specter.show_about)",
    "rendered": true
   },
+  "alert.account_too_large": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [
+    "xpubs.account_too_large",
+    "xpubs.range_too_large"
+   ],
+   "exercised_by": [
+    "xpubs.account_too_large",
+    "xpubs.range_too_large"
+   ],
+   "source": "src/apps/xpubs/xpubs.py:94-95 (menuitem 2: raise AppError before self.account takes the number typed), :170-173 (menuitem 4: the range is put in order, then raise AppError after the format was chosen and before the card is opened), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-144 (gui.alert(e.NAME, str(e)), then next_fn: the main menu); recorded 2026-12-12 on the legacy simulator for the account number, for the END account with a format chosen and with Back",
+   "rendered": true
+  },
   "alert.bip85_bytes": {
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused"
    ],
    "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte",
+   "rendered": true
+  },
+  "alert.bip85_index": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [
+    "bip85.index_too_large"
+   ],
+   "exercised_by": [
+    "bip85.index_too_large"
+   ],
+   "source": "src/apps/bip85.py:100 (index = int(index): the app checks nothing), :107-108, :146, :150, :166-167 (the derivations, each through derive_entropy); f469-disco/libs/common/embit/src/embit/bip85.py:21-22 (derive_entropy: max(path) >= HARDENED_INDEX raises ValueError); src/specter.py:146-154 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error)",
    "rendered": true
   },
   "alert.bip85_saved": {
@@ -343,11 +371,13 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
     "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
     "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
@@ -360,6 +390,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -380,6 +411,7 @@
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -413,6 +445,7 @@
    "ui": "screen:bip85_mnemonic",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -424,6 +457,7 @@
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -461,11 +495,13 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_wif_title",
     "qr.bip85_wif",
     "ways_back.bip85_wif_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_wif_title",
     "qr.bip85_wif",
     "ways_back.bip85_wif_saved"
@@ -477,11 +513,13 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_xprv_title",
     "qr.bip85_xprv",
     "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_xprv_title",
     "qr.bip85_xprv",
     "ways_back.bip85_xprv_saved"
@@ -502,6 +540,7 @@
    "ui": null,
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -605,11 +644,14 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -773,6 +815,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -872,6 +916,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -974,11 +1019,14 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1141,6 +1189,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -1152,6 +1202,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1242,11 +1293,14 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1380,6 +1434,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -1442,6 +1498,7 @@
    "ui": "screen:mnemonic_new",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1503,11 +1560,14 @@
     "ways_back.rename_done",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1612,6 +1672,8 @@
     "ways_back.rename_done",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -1705,6 +1767,7 @@
     "crawl.016",
     "crawl.017",
     "qr.xpub_account1",
+    "xpubs.account_too_large",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1713,6 +1776,7 @@
     "crawl.017",
     "edge.039",
     "qr.xpub_account1",
+    "xpubs.account_too_large",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:93",
@@ -1723,12 +1787,14 @@
    "ui": "screen:numeric_input",
    "tests": [
     "crawl.002",
-    "crawl.011"
+    "crawl.011",
+    "xpubs.range_too_large"
    ],
    "exercised_by": [
     "crawl.002",
     "crawl.011",
-    "edge.037"
+    "edge.037",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:118",
    "rendered": true
@@ -1738,12 +1804,14 @@
    "ui": "screen:numeric_input",
    "tests": [
     "crawl.002",
-    "crawl.011"
+    "crawl.011",
+    "xpubs.range_too_large"
    ],
    "exercised_by": [
     "crawl.002",
     "crawl.011",
-    "edge.037"
+    "edge.037",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:112",
    "rendered": true
@@ -1752,11 +1820,13 @@
    "rust": "rust/model",
    "ui": "screen:numeric_input",
    "tests": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
     "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
+    "bip85.index_too_large",
     "divergence.bip85_bytes_refused",
     "qr.bip85_entropy32",
     "ways_back.bip85_entropy_saved"
@@ -1769,6 +1839,7 @@
    "ui": "screen:numeric_input",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -1789,6 +1860,7 @@
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -1864,6 +1936,7 @@
    "ui": "screen:pin",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -1967,11 +2040,14 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -2135,6 +2211,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -2146,6 +2224,7 @@
    "ui": "screen:pin",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -2249,11 +2328,14 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -2417,6 +2499,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -3325,6 +3409,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -3367,6 +3453,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -3412,11 +3500,14 @@
   "xpubs.save_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "xpubs.range_too_large"
+   ],
    "exercised_by": [
     "edge.036",
     "edge.037",
-    "edge.055"
+    "edge.055",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
    "rendered": true
@@ -3604,6 +3695,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -3624,6 +3716,7 @@
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.003",
     "crawl.018",
     "crawl.019",
@@ -3657,6 +3750,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3759,11 +3853,14 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -3926,6 +4023,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -3937,6 +4036,7 @@
    "ui": "screen:menu",
    "tests": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -4027,11 +4127,14 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
+    "bip85.index_too_large",
     "crawl.001",
     "crawl.002",
     "crawl.003",
@@ -4165,6 +4268,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -4619,6 +4724,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -4661,6 +4768,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
+    "xpubs.account_too_large",
+    "xpubs.range_too_large",
     "xpubs.single_key",
     "xpubs.wallet_confirm"
    ],
@@ -4706,11 +4815,14 @@
   "xpubs.save_format": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "xpubs.range_too_large"
+   ],
    "exercised_by": [
     "edge.036",
     "edge.037",
-    "edge.055"
+    "edge.055",
+    "xpubs.range_too_large"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
    "rendered": true

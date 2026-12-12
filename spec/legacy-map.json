@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 166,
-  "states": 111,
-  "states_exercised": 79,
-  "transitions": 319,
-  "transitions_exercised": 157,
+  "stories": 169,
+  "states": 113,
+  "states_exercised": 81,
+  "transitions": 330,
+  "transitions_exercised": 160,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 102,
-   "no test": 48,
+   "done": 106,
+   "no test": 46,
    "no ui element": 1
   }
  },
@@ -97,6 +97,7 @@
      "states": [],
      "transitions": [],
      "stories": [
+      "bip85.index_too_large",
       "crawl.005",
       "crawl.013",
       "crawl.019",
@@ -128,7 +129,9 @@
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
       "ways_back.flash_key_stored",
-      "ways_back.mnemonic_saved"
+      "ways_back.mnemonic_saved",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large"
      ]
     },
     "new": {
@@ -165,6 +168,7 @@
      ],
      "states": [
       "alert.bip85_bytes",
+      "alert.bip85_index",
       "alert.bip85_saved",
       "bip85.entropy",
       "bip85.menu",
@@ -184,13 +188,16 @@
       "bip85.entropy: click Save to SD card",
       "bip85.menu: click {{item}}",
       "bip85.menu: click  Back",
+      "bip85.mnemonic: auto None",
       "bip85.mnemonic: click OK",
       "bip85.mnemonic: click Save to SD card",
       "bip85.mnemonic: click Show QR code",
       "bip85.mnemonic: click Use now (load to device)",
       "bip85.qr: click Close",
+      "bip85.wif: auto None",
       "bip85.wif: click Close",
       "bip85.wif: click Save to SD card",
+      "bip85.xprv: auto None",
       "bip85.xprv: click Close",
       "bip85.xprv: click Save to SD card",
       "numeric.bip85_bytes: key ",
@@ -205,6 +212,7 @@
      ],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.003",
       "crawl.018",
       "crawl.019",
@@ -243,6 +251,7 @@
      },
      "port_map": {
       "states:alert.bip85_bytes": "done",
+      "states:alert.bip85_index": "done",
       "states:alert.bip85_saved": "done",
       "states:bip85.entropy": "done",
       "states:bip85.menu": "done",
@@ -294,6 +303,7 @@
      "transitions": [],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.003",
       "crawl.018",
       "crawl.019",
@@ -692,6 +702,7 @@
      "transitions": [],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.001",
       "crawl.002",
       "crawl.003",
@@ -854,6 +865,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -1011,6 +1024,7 @@
      ],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.001",
       "crawl.002",
       "crawl.003",
@@ -1115,6 +1129,8 @@
       "ways_back.rename_done",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -1161,6 +1177,7 @@
      ],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.002",
       "crawl.003",
       "crawl.011",
@@ -1191,6 +1208,8 @@
       "ways_back.bip85_qr",
       "ways_back.bip85_wif_saved",
       "ways_back.bip85_xprv_saved",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key"
      ]
     },
@@ -1230,6 +1249,7 @@
      "transitions": [],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.001",
       "crawl.002",
       "crawl.003",
@@ -1393,6 +1413,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -1579,6 +1601,7 @@
      "states": [],
      "transitions": [],
      "stories": [
+      "bip85.index_too_large",
       "divergence.bip85_bytes_refused",
       "divergence.bip85_wif_title",
       "divergence.bip85_xprv_title",
@@ -2069,6 +2092,7 @@
       "xpubs.save_format"
      ],
      "states": [
+      "alert.account_too_large",
       "alert.xpub_saved",
       "alert.xpub_saved_single",
       "alert.xpubs_saved_all",
@@ -2103,6 +2127,7 @@
       "xpub.show: click  Save to SD",
       "xpubs.create_wallet: click {{type}}",
       "xpubs.create_wallet: click  Back",
+      "xpubs.menu: auto None",
       "xpubs.menu: click Change account number",
       "xpubs.menu: click Enter custom derivation",
       "xpubs.menu: click Export all keys for this account",
@@ -2161,6 +2186,8 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -2175,6 +2202,7 @@
       "pending_widget_types": []
      },
      "port_map": {
+      "states:alert.account_too_large": "done",
       "states:alert.xpub_saved": "no test",
       "states:alert.xpub_saved_single": "done",
       "states:alert.xpubs_saved_all": "no test",
@@ -2188,16 +2216,16 @@
       "states:xpubs.create_wallet": "done",
       "states:xpubs.menu": "done",
       "states:xpubs.menu_more": "done",
-      "states:xpubs.save_format": "no test",
+      "states:xpubs.save_format": "done",
       "menus:xpubs.create_wallet": "done",
       "menus:xpubs.menu": "done",
       "menus:xpubs.menu_more": "done",
-      "menus:xpubs.save_format": "no test"
+      "menus:xpubs.save_format": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 6 no test"
+     "port/map.json: 4 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -2562,6 +2590,7 @@
      ],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.001",
       "crawl.002",
       "crawl.003",
@@ -2724,6 +2753,8 @@
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -2781,6 +2812,7 @@
      ],
      "stories": [
       "bip85.derive_mnemonic",
+      "bip85.index_too_large",
       "crawl.001",
       "crawl.002",
       "crawl.003",
@@ -2914,6 +2946,8 @@
       "ways_back.xpubs_type_menu_back",
       "wipe.cancel",
       "wipe.confirm",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -3296,6 +3330,7 @@
       "xpubs.menu_more"
      ],
      "states": [
+      "alert.account_too_large",
       "alert.xpub_saved",
       "derivation.input",
       "numeric.account",
@@ -3311,6 +3346,7 @@
       "numeric.account: key ",
       "numeric.account_end: key ",
       "numeric.account_start: key ",
+      "xpubs.menu: auto None",
       "xpubs.menu: click Change account number",
       "xpubs.menu: click Enter custom derivation",
       "xpubs.menu: click Export all keys for this account",
@@ -3364,6 +3400,8 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
+      "xpubs.account_too_large",
+      "xpubs.range_too_large",
       "xpubs.single_key",
       "xpubs.wallet_confirm"
      ]
@@ -3378,6 +3416,7 @@
       "pending_widget_types": []
      },
      "port_map": {
+      "states:alert.account_too_large": "done",
       "states:alert.xpub_saved": "no test",
       "states:derivation.input": "done",
       "states:numeric.account": "done",
@@ -3426,7 +3465,8 @@
      "stories": [
       "edge.036",
       "edge.037",
-      "edge.055"
+      "edge.055",
+      "xpubs.range_too_large"
      ]
     },
     "new": {
@@ -3439,13 +3479,12 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:xpubs.save_format": "no test",
-      "menus:xpubs.save_format": "no test"
+      "states:xpubs.save_format": "done",
+      "menus:xpubs.save_format": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
