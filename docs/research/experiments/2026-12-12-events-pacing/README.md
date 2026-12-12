@@ -36,7 +36,9 @@ the verdicts and the traces stay the same, and how much time would it save?
   directories, no seconds of a run before), the real wallet, four loopbacks for the three
   suites and one for `legacy_v1` and `ways_back_v1`. The verdict of every story compared field
   by field (`ok`, steps passed and total, `errors`, `reason`), and every file of the traces
-  compared byte for byte. With `events`, `recorded` on one loopback as well.
+  compared byte for byte. With `events`, `recorded` on one loopback as well. Read a second
+  time on the tree that carries `main` at `e3ea2dd` (#267 merged into the branch, head
+  `c62426d`), with the binary of that tree (sha256 `6799f083…eece`).
 
 ## Result
 
@@ -53,6 +55,12 @@ the verdicts and the traces stay the same, and how much time would it save?
 In both pacings. A skipped story is one that needs a card and finds none. Both kinds of trace
 files are equal, the `.serial.json` and the `.layout.json`. The numbers are in
 `ab-report.json`.
+
+The second read gives the same: the verdicts, and every wall within 0.1 s (`recorded` 86.0 s
+against 49.0 s, `legacy_v1` 422.8 s against 214.8 s, the others as in the table). Every file of
+the traces of the second read is equal to the one of the first: 286 under `quiet`, 362 under
+`events`. The binary of the second read has the change of #267 (a request opened from the card,
+in the model); it shows in nothing of these stories.
 
 **It takes about half the time.**
 
@@ -89,8 +97,10 @@ the union says, the flag through `main`), `test_loopback_line.py` 3 (new). Again
 built before the change, the two tests of the doing pass and the one of the saying fails with
 `KeyError: 'console'`: the loopback was synchronous already, it did not say so.
 
-`tools/test_*.py`: 207 tests in 8 files, OK. `rust/board/tools/test_*.py`: 168 tests in 13 files, OK,
-two skipped for what the host has not (a Python with the legacy's `embit`; the bench host).
+`tools/test_*.py`: 207 tests in 8 files, OK. `rust/board/tools/test_*.py` at `c62426d`: 177 tests
+in 14 files, OK, three skipped for what the host has not: `hwilib` (`test_usb_wire.py`), a Python
+with the legacy's `embit` (`test_qr_evidence.py`), the bench host (`test_vcard.py`).
+`test_sdhost.py` (9 tests) came with #267.
 
 ## What this says
 

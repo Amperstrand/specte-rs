@@ -1998,35 +1998,39 @@
   },
   {
    "id": "IMP-051",
-   "title": "The dev profile compiles the C library of secp256k1 unoptimized: the tests of session_authz take 21.4 s of every gate",
+   "title": "The dev profile of the workspace rust compiles its own crates unoptimized: the tests take 46 to 86 s of every gate",
    "kind": "process-improvement",
    "priority": "P2",
    "category": "gate",
-   "status": "ready",
-   "hypothesis": "rust/Cargo.toml sets no opt-level for the dev profile, so the C code of secp256k1-sys runs unoptimized under the tests of specte-crypto. A [profile.dev.package…] with an opt-level (the crypto crates alone, or every dependency) would take some 17 s from every cargo test of the workspace, for a first build that is longer.",
+   "status": "done",
+   "hypothesis": "Thought at first: the C code of secp256k1-sys, unoptimized under the tests of specte-crypto. Measured on 2026-12-12: a small part alone. With that crate optimized the run keeps 44.1, 46.0 s of 49.3, 47.6; with every dependency optimized and the crates of the workspace left as they are, 25.1, 25.1 s. The time is in the crates of the workspace, compiled at opt-level 0. [profile.dev] opt-level = 1 takes the run to 10 to 18 s, the same tests, for a cold build an eighth to a quarter longer in CPU, an edit rebuilt as before, and debug assertions, overflow checks and debug info those of a debug build still.",
    "evidence": [
-    "2026-12-12: the binary of session_authz (12 tests) 21.39 s at the default dev profile; 4.05 s and 4.23 s with CARGO_PROFILE_DEV_OPT_LEVEL=3, two runs in a target directory of its own (docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 5)",
-    "cargo test -q --no-fail-fast in rust (what the gate runs): warm 45.8 s, cold 64.4 s, at c4a912e",
-    "rust/Cargo.toml sets a profile for release alone"
+    "2026-12-12 at 590ce8e, `cargo test -q --no-fail-fast` in rust (what the gate runs), three warm rounds that alternate: 51.6, 47.1, 45.8 s with the manifest as it is; 12.1, 10.3, 9.6 s with `[profile.dev] opt-level = 1`; 2,746 tests in 31 suites passed in every round (docs/research/experiments/2026-12-12-dev-profile/measurements.json, sweep_at_590ce8e)",
+    "the cause is the crates of the workspace, not the C library of secp256k1: that crate alone at opt-level 3 leaves 44.1, 46.0 s (of 49.3, 47.6); every dependency at 3 leaves 44.2, 44.3 s of CPU (of 94.5, 92.8) with the crates of the workspace at 0; of the 34 binaries of the tests run one by one at a562b2a, session_authz 22.25 s alone (docs/research/experiments/2026-12-12-dev-profile/README.md, tables 2 and 3)",
+    "on four later trees of main (d89c16f, a562b2a, 869749f, ee4522d: 2,818, 2,831, 2,837, 2,863 tests in 37 to 40 suites), warm, seconds of a run with the waits for the slot of the host left out: 54.0, 52.5, 53.9, 60.3, 66.0, 62.6 and 86.1, 82.4 s with the manifest as it is; 12.9, 11.6, 12.5, 11.9, 15.0, 12.9 and 17.5, 18.1 s with the change; all pass, and the counts of the result lines are the same under both (docs/research/experiments/2026-12-12-dev-profile/measurements.json, read_1 to read_4)",
+    "cold, each in a build directory of its own: +47.7, +43.8, +48.9, +38.3, +26.8, +40.3 s of CPU over six reads (+12 to +27 %). The first build of the simulator after a cold build of the tests (`cargo build -q -p specte-sim`, the step of the gate after the tests): 9.4 to 10.2 s of CPU as the manifest is, 34.4 to 35.7 s with the change (docs/research/experiments/2026-12-12-dev-profile/measurements.json, the_criteria_of_the_entry)",
+    "an edit: 1.1 s of CPU for the three units built again after a second edit of rust/model/src/lib.rs, at opt-level 0 and at 1 alike; the build stays incremental (docs/research/experiments/2026-12-12-dev-profile/README.md, what else the setting touches)",
+    "debug assertions, overflow checks and debug info stay those of a debug build: the flags rustc is given say so, and a crate of a check with the profile panics on an overflow of a u8 and on a debug_assert (docs/research/experiments/2026-12-12-dev-profile/README.md, what else the setting touches)",
+    "the image of the firmware is the same bytes: built from one checkout of a562b2a, 1,425,628 bytes and SHA-256 fd551fd599c8… with the change in the tree and without it, the digest the coordinator wrote on #281 for main. The image is built from rust/board, a workspace of its own (docs/research/experiments/2026-12-12-dev-profile/README.md, what else the setting touches)"
    ],
    "affected_components": [
-    "rust/Cargo.toml",
-    "rust/crypto/tests/session_authz.rs"
+    "rust/Cargo.toml ([profile.dev])"
    ],
-   "experiment": "In a copy of the tree, three variants: [profile.dev.package.\"*\"] opt-level = 3; secp256k1-sys alone; the crypto crates. Measure the warm cargo test of the workspace and the cold build of each against the default; land the smallest that takes the time.",
-   "baseline_metric": "cargo test -q --no-fail-fast in rust: warm 45.8 s; the binary of session_authz 21.39 s (2026-12-12, c4a912e)",
+   "experiment": "In a copy of the tree, the variants of the manifest: secp256k1-sys alone at opt-level 3; the crates of the signatures and of the hashes by name; every dependency at 3; the whole dev profile at 1 and at 3, by the environment and by the manifest. The command of the gate cold and warm against the manifest as it is, on five trees of main; the binaries of the tests one by one; an edit; the flags rustc was given; the digest of the image of the firmware. Measured 2026-12-12; the change is in rust/Cargo.toml, the evidence in docs/research/experiments/2026-12-12-dev-profile/.",
+   "baseline_metric": "cargo test -q --no-fail-fast in rust: warm 45.8 s at c4a912e; 86.1 s of a run at ee4522d (2026-12-12)",
    "success_criteria": "cargo test -q --no-fail-fast in rust is 15 s faster warm; the cold build of a checkout is not more than 60 s longer; no test changes",
    "dependencies": [],
    "estimated_effort": "small",
    "risk": "low: a profile of the workspace rust. The image of the board is built from the workspace rust/board, with the profile it names (D4): its digest is compared before landing",
    "owner_approval_required": false,
    "artifacts": [
-    "docs/research/experiments/2026-12-12-events-pacing/baseline.md"
+    "docs/research/experiments/2026-12-12-dev-profile/README.md",
+    "docs/research/experiments/2026-12-12-dev-profile/measurements.json"
    ],
    "related": [
     "IMP-049"
    ],
-   "measured": "2026-12-12: session_authz 21.39 s → 4.05 s with the opt-level of the whole dev profile, set by the environment; the variants of the manifest are not measured yet"
+   "measured": "2026-12-12, five trees of main: warm 46 to 86 s of a run as the manifest is, 10 to 18 s with the change (92.0 to 153.3 s of CPU against 20.6 to 33.1), the same tests. Cold +27 to +49 s of CPU in six reads, under the 60 of the criterion. The first build of the simulator after a cold build +24.3 to +25.8 s of CPU more: a cost the criterion did not contemplate (with it a new build directory pays 52 to 73 s of CPU more, once; over the 60 in 3 of the 4 reads that measured both). The image of the firmware unchanged"
   }
  ]
 }
