@@ -190,6 +190,11 @@ struct Wallet {
     /// Whether one of its keys is the device's, so that the device can sign for it
     /// (what the legacy calls a wallet that is not watch-only).
     signable: bool,
+    /// What an output of the wallet is held against, for each of its branches: the gap
+    /// limit when the wallet comes, and the last index the wallet used and the gap limit
+    /// over it once it signed (`Wallet.gaps` of the legacy, src/apps/wallets/wallet.py:38).
+    /// Kept for the session alone: nothing is stored.
+    gaps: Vec<u32>,
 }
 
 /// The wallet of the device: one key, the wallets made from it or added by the host, on
@@ -659,6 +664,12 @@ fn shown_network(network: Network) -> String {
     }
 }
 
+/// The gaps a wallet of the legacy starts with (`Wallet.__init__`,
+/// src/apps/wallets/wallet.py:38): the gap limit over every branch of its descriptor.
+fn gaps_of(descriptor: &Descriptor) -> Vec<u32> {
+    vec![sign::GAP_LIMIT; descriptor.num_branches()]
+}
+
 /// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
 /// `m/84h/<coin>/0h`, with the account key in the version of the network.
 fn default_wallet(secp: &Secp256k1<All>, key: &Loaded, network: Network) -> Result<Wallet, String> {
@@ -688,10 +699,12 @@ fn default_wallet(secp: &Secp256k1<All>, key: &Loaded, network: Network) -> Resu
     // the descriptor of the default wallet parses: its text is made here
     let descriptor =
         Descriptor::parse_wallet_with(secp, &text).map_err(|_| refused("Unknown error"))?;
+    let gaps = gaps_of(&descriptor);
     Ok(Wallet {
         name: String::from("Default"),
         descriptor,
         signable: true,
+        gaps,
     })
 }
 
@@ -766,10 +779,12 @@ impl Crypto for RealCrypto {
         let signable = self.owns(&parsed)?;
         let name = name.trim();
         let name = if name.is_empty() { "Imported" } else { name };
+        let gaps = gaps_of(&parsed);
         self.wallets.push(Wallet {
             name: String::from(name),
             descriptor: parsed,
             signable,
+            gaps,
         });
         // what was read for the signature was read against the wallets as they were
         self.pending = None;
@@ -891,6 +906,10 @@ impl Crypto for RealCrypto {
             return Err(refused(ANOTHER_TRANSACTION));
         }
         let pending = self.pending.take().expect("read above");
+        // the user confirmed: the gaps of the wallets that spend here move over what they
+        // placed, before anything is signed, as in the legacy (`sign_psbtview`): they move
+        // when no signature is added all the same
+        pending.moves_gaps(&mut self.wallets);
         sign::sign(&self.secp, self.key()?, pending, sighash)
     }
 
