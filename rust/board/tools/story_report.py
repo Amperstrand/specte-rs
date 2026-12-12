@@ -50,7 +50,16 @@ SCREEN_KEYS = ("event", "screen", "template", "title", "message", "note", "popup
 LEAVING = ("confirm", "cancel", "close", "done", "back", "ok", "next", "yes", "no")
 GLYPHS = re.compile("[\ue000-\uf8ff]")
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+PASS, FAIL, SKIP, NO_VERDICT = "PASS", "FAIL", "SKIP", "NO VERDICT"
+NO_VERDICT_MSG = "NO VERDICT: directory has console.log and no journey.json or result.json"
+
+
+def status_class(status: str) -> str:
+    return re.sub(r"\s+", "-", status)
+
+
+def robot_status(status: str) -> str:
+    return SKIP if status == NO_VERDICT else status
 
 
 class UnreadableRunError(ValueError):
@@ -1283,15 +1292,29 @@ def read_console_run(run: Path, title: str | None) -> Story:
             if key != "event":
                 story.ran.append((f"identity.{key}", say(identity[key])))
 
-    chapter = Chapter(name="console", kind="console", doc="steps read directly from console.log", steps=steps)
+    for step in steps:
+        if step.status != FAIL:
+            step.status = NO_VERDICT
+
+    chapter = Chapter(
+        name="console",
+        kind="console",
+        doc="steps read directly from console.log (no verdict recorded)",
+        steps=steps,
+    )
     refused = [s for s in steps if s.status == FAIL]
     if refused:
         chapter.status = FAIL
         chapter.message = "; ".join(s.error or "step failed" for s in refused)
         chapter.error = chapter.message
+    else:
+        chapter.status = NO_VERDICT
+        chapter.message = NO_VERDICT_MSG
     story.chapters = [chapter]
     story.status = chapter.status
-    story.notes.append("No journey.json or result.json was present; steps were cut directly from console.log.")
+    story.notes.append(
+        "No journey.json or result.json was present; steps were cut directly from console.log and carry NO VERDICT."
+    )
     if frames:
         story.notes.append("Frames were placed by rule before leaving taps because console.log has no picture lines.")
     finalize_story(story)
@@ -1342,10 +1365,12 @@ def compute_stats(story: Story) -> dict:
         "steps_pass": sum(1 for s in steps if s.status == PASS),
         "steps_fail": sum(1 for s in steps if s.status == FAIL),
         "steps_skip": sum(1 for s in steps if s.status == SKIP),
+        "steps_no_verdict": sum(1 for s in steps if s.status == NO_VERDICT),
         "chapters_total": len(story.chapters),
         "chapters_pass": sum(1 for c in story.chapters if c.status == PASS),
         "chapters_fail": sum(1 for c in story.chapters if c.status == FAIL),
         "chapters_skip": sum(1 for c in story.chapters if c.status == SKIP),
+        "chapters_no_verdict": sum(1 for c in story.chapters if c.status == NO_VERDICT),
         "journeys_total": len(journeys),
         "journeys_pass": sum(1 for c in journeys if c.status == PASS),
         "journeys_fail": sum(1 for c in journeys if c.status == FAIL),
@@ -1376,9 +1401,19 @@ def failed_summaries(story: Story) -> list[str]:
 
 
 def format_summary_line(story: Story, stats: dict) -> str:
+    if stats["steps_no_verdict"]:
+        if stats["steps_pass"] == 0:
+            step_counts = f"{stats['steps_no_verdict']} NO VERDICT, {stats['steps_fail']} FAIL, {stats['steps_skip']} SKIP"
+        else:
+            step_counts = (
+                f"{stats['steps_pass']} PASS, {stats['steps_fail']} FAIL, "
+                f"{stats['steps_skip']} SKIP, {stats['steps_no_verdict']} NO VERDICT"
+            )
+    else:
+        step_counts = f"{stats['steps_pass']} PASS, {stats['steps_fail']} FAIL, {stats['steps_skip']} SKIP"
     line = (
         f"{story.status}: {story.title} — "
-        f"{stats['steps_total']} steps ({stats['steps_pass']} PASS, {stats['steps_fail']} FAIL, {stats['steps_skip']} SKIP), "
+        f"{stats['steps_total']} steps ({step_counts}), "
         f"{stats['checks_pass']}/{stats['checks_total']} checks, "
         f"{stats['device_frames']} device frames, {stats['host_screens']} host screens"
     )
@@ -1472,7 +1507,15 @@ def build_video(story: Story, out_dir: Path, ffmpeg_bin: str | None = None) -> d
             draw = ImageDraw.Draw(canvas)
             draw.rectangle((0, 0, canvas_w, VIDEO_BAND), fill=(22, 27, 34))
             draw.line((0, VIDEO_BAND - 1, canvas_w, VIDEO_BAND - 1), fill=(48, 54, 61))
-            badge_color = (63, 185, 80) if step.status == PASS else (255, 91, 143) if step.status == FAIL else (255, 179, 71)
+            badge_color = (
+                (63, 185, 80)
+                if step.status == PASS
+                else (255, 91, 143)
+                if step.status == FAIL
+                else (156, 184, 214)
+                if step.status == NO_VERDICT
+                else (255, 179, 71)
+            )
             line1 = f"#{step.n:03d} [{step.status}] {step.action}"
             if len(line1) > (canvas_w // 9):
                 line1 = line1[: max(10, canvas_w // 9 - 3)] + "..."
@@ -1555,10 +1598,12 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
 
     meta = {k: v for k, v in story.ran}
     meta["source"] = story.source.name
+    meta["verdict"] = story.status
     root = TestSuite(
         name=story.title,
         doc="\n".join(story.notes),
         metadata=meta,
+        message=NO_VERDICT_MSG if story.status == NO_VERDICT else "",
         start_time=story.began,
     )
 
@@ -1571,11 +1616,16 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
         for step in chapter.steps:
             st_start = (story.began + timedelta(seconds=step.offset)) if story.began is not None else None
             st_elapsed = timedelta(seconds=step.seconds) if step.seconds is not None else None
-            tc_msg = step.error or ("not run" if step.status == SKIP else "")
+            rstatus = robot_status(step.status)
+            tc_msg = step.error or (
+                NO_VERDICT_MSG
+                if step.status == NO_VERDICT
+                else ("not run" if step.status == SKIP else "")
+            )
             tc = suite.tests.create(
                 name=f"{step.n:03d} [{step.device}] {step.action}",
                 doc=step.timing,
-                status=step.status,
+                status=rstatus,
                 message=tc_msg,
                 start_time=st_start,
                 elapsed_time=st_elapsed,
@@ -1584,7 +1634,7 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
             kw = tc.body.create_keyword(
                 name=step.action,
                 args=kw_args,
-                status=step.status,
+                status=rstatus,
                 start_time=st_start,
                 elapsed_time=st_elapsed,
             )
@@ -1648,7 +1698,7 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
             suite.tests.create(
                 name=f"verdict of {chapter.name}",
                 doc=chapter.doc,
-                status=chapter.status,
+                status=robot_status(chapter.status),
                 message=chapter.message or "",
             )
 
@@ -1690,6 +1740,7 @@ h1{{margin:0;font-size:19px}}
 .PASS{{background:rgba(63,185,80,.18);color:{PALETTE["pass"]};border:1px solid rgba(63,185,80,.45)}}
 .FAIL{{background:rgba(255,91,143,.18);color:{PALETTE["fail"]};border:1px solid rgba(255,91,143,.45)}}
 .SKIP{{background:rgba(255,179,71,.18);color:{PALETTE["warn"]};border:1px solid rgba(255,179,71,.45)}}
+.NO-VERDICT{{background:rgba(156,184,214,.18);color:{PALETTE["code"]};border:1px solid rgba(156,184,214,.45)}}
 .stats{{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}}
 .stat{{background:{PALETTE["bg"]};border:1px solid {PALETTE["border"]};border-radius:6px;padding:6px 12px;font-size:13px}}
 .stat b{{display:block;font-size:11px;color:{PALETTE["muted"]};text-transform:uppercase;letter-spacing:.04em}}
@@ -1749,6 +1800,10 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function statusClass(s) {
+  return String(s ?? '').replace(/\\s+/g, '-');
+}
+
 function renderScreen(scr) {
   if (!scr) return '';
   const btns = (scr.buttons || []).map(b => typeof b === 'object' ? (b.text || '') : String(b)).filter(Boolean);
@@ -1800,7 +1855,7 @@ function renderStep(n) {
   </div>`;
   h += `<div class="card">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="badge ${esc(st.status)}">${esc(st.status)}</span>
+      <span class="badge ${esc(statusClass(st.status))}">${esc(st.status)}</span>
       <h2 style="margin:0">#${st.n} &middot; ${esc(st.action)}</h2>
     </div>
     <div style="margin-top:6px;font-size:12px;color:#8b949e">
@@ -1839,12 +1894,12 @@ function renderChapter(ci) {
   document.querySelectorAll('.step-item').forEach(el => el.classList.remove('selected'));
   let h = `<div class="card">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="badge ${esc(ch.status)}">${esc(ch.status)}</span>
+      <span class="badge ${esc(statusClass(ch.status))}">${esc(ch.status)}</span>
       <h2 style="margin:0">${esc(ch.name)}</h2>
       <span style="font-size:12px;color:#8b949e">${esc(ch.kind)}${ch.seconds !== null ? ' &middot; ' + esc(ch.seconds) + ' s' : ''}</span>
     </div>
     <p style="color:#8b949e;margin:8px 0">${esc(ch.doc)}</p>`;
-  if (ch.message) h += `<div class="err-box">${esc(ch.message)}</div>`;
+  if (ch.message) h += `<div class="${ch.status === 'FAIL' ? 'err-box' : 'note-box'}">${esc(ch.message)}</div>`;
   h += renderChecks(ch.checks);
   if (ch.said && ch.said.length) {
     h += '<details style="margin-top:10px"><summary style="cursor:pointer;color:#8b949e">Recorded fields (' + ch.said.length + ')</summary><dl class="meta-grid">';
@@ -1975,13 +2030,13 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
                 f'<span class="sact" title="{html.escape(st.action)}">{html.escape(st.action)}</span>'
                 f'{media_tag}'
                 f'<span class="sdev">{html.escape(st.device)}</span>'
-                f'<span class="badge {html.escape(st.status)}">{html.escape(st.status)}</span>'
+                f'<span class="badge {html.escape(status_class(st.status))}">{html.escape(st.status)}</span>'
                 f"</div>"
             )
         tree_parts.append(
             f'<div class="chapter" data-status="{html.escape(ch.status)}">'
             f'<div class="chapter-head" onclick="renderChapter({ci})">'
-            f'<span class="badge {html.escape(ch.status)}">{html.escape(ch.status)}</span>'
+            f'<span class="badge {html.escape(status_class(ch.status))}">{html.escape(ch.status)}</span>'
             f'<span class="cname" title="{html.escape(ch.name)}">{html.escape(ch.name)}</span>'
             f'<span class="ckind">{len(ch.steps)} steps</span>'
             f"</div>"
@@ -2017,12 +2072,36 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
             f'{stats["run_steps_pass"]} PASS / {stats["run_steps_fail"]} FAIL / {stats["run_steps_skip"]} SKIP '
             f'({stats["run_steps_total"]} total)</div>'
         )
+    elif story.status == NO_VERDICT:
+        chapters_stat = '<div class="stat"><b>Verdict</b>NO VERDICT (console.log only)</div>'
 
-    fail_banner = ""
+    if stats["steps_no_verdict"]:
+        if stats["steps_pass"] == 0:
+            steps_stat = (
+                f'{stats["steps_no_verdict"]} NO VERDICT / {stats["steps_fail"]} FAIL / '
+                f'{stats["steps_skip"]} SKIP ({stats["steps_total"]} total)'
+            )
+        else:
+            steps_stat = (
+                f'{stats["steps_pass"]} PASS / {stats["steps_fail"]} FAIL / '
+                f'{stats["steps_skip"]} SKIP / {stats["steps_no_verdict"]} NO VERDICT ({stats["steps_total"]} total)'
+            )
+    else:
+        steps_stat = (
+            f'{stats["steps_pass"]} PASS / {stats["steps_fail"]} FAIL / '
+            f'{stats["steps_skip"]} SKIP ({stats["steps_total"]} total)'
+        )
+
+    top_banner = ""
     if story.status == FAIL:
         reasons = failed_summaries(story)
         if reasons:
-            fail_banner = f'<div class="err-box"><b>Failed:</b> {html.escape("; ".join(reasons))}</div>'
+            top_banner = f'<div class="err-box"><b>Failed:</b> {html.escape("; ".join(reasons))}</div>'
+    elif story.status == NO_VERDICT:
+        top_banner = (
+            '<div class="note-box"><b>NO VERDICT:</b> this directory has console.log and no journey.json '
+            'or result.json. Steps and log lines are shown as recorded; this is not a PASS.</div>'
+        )
 
     fail_filter_count = max(stats["steps_fail"], stats["chapters_fail"])
 
@@ -2037,13 +2116,13 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
 <body>
 <div class="top">
   <div class="top-row">
-    <span class="badge {html.escape(story.status)}">{html.escape(story.status)}</span>
+    <span class="badge {html.escape(status_class(story.status))}">{html.escape(story.status)}</span>
     <h1>{html.escape(story.title)}</h1>
   </div>
-  {fail_banner}
+  {top_banner}
   <div class="stats">
     {chapters_stat}
-    <div class="stat"><b>Steps</b>{stats["steps_pass"]} PASS / {stats["steps_fail"]} FAIL / {stats["steps_skip"]} SKIP ({stats["steps_total"]} total)</div>
+    <div class="stat"><b>Steps</b>{steps_stat}</div>
     <div class="stat"><b>Checks</b>{stats["checks_pass"]} PASS / {stats["checks_fail"]} FAIL ({stats["checks_total"]} total)</div>
     <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["host_screens"]} host</div>
     <div class="stat"><b>Duration</b>{html.escape(dur_text)}</div>

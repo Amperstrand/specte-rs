@@ -564,6 +564,76 @@ class StoryReportTests(unittest.TestCase):
             self.assertEqual(robot_res.suite.status, "FAIL")
             self.assertEqual(robot_res.statistics.total.failed, 1)
 
+    def test_console_only_directory_gives_no_verdict_never_pass(self) -> None:
+        m2_dir = sr.ROOT / "docs" / "research" / "experiments" / "2026-12-10-m2-story-suites-on-the-board"
+        self.assertTrue(m2_dir.is_dir())
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "report"
+            rc, out, err = self._run_main([str(m2_dir), "--out", str(out_dir), "--no-video", "--rebot"])
+            self.assertEqual(rc, 1)
+            self.assertEqual(err, "")
+            first_line = out.splitlines()[0]
+            self.assertTrue(first_line.startswith("NO VERDICT: "))
+            self.assertNotIn("PASS", first_line)
+            self.assertIn("2 steps (2 NO VERDICT, 0 FAIL, 0 SKIP)", first_line)
+
+            tl = json.loads((out_dir / "timeline.json").read_text(encoding="utf-8"))
+            self.assertEqual(tl["status"], sr.NO_VERDICT)
+            self.assertEqual(tl["statistics"]["steps_total"], 2)
+            self.assertEqual(tl["statistics"]["steps_pass"], 0)
+            self.assertEqual(tl["statistics"]["steps_fail"], 0)
+            self.assertEqual(tl["statistics"]["steps_no_verdict"], 2)
+            self.assertEqual([s["sent"] for s in tl["steps"]], ["!identity", "!identity"])
+            self.assertTrue(all(len(s["log"]) == 1 for s in tl["steps"]))
+
+            html_text = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<span class="badge NO-VERDICT">NO VERDICT</span>', html_text)
+            self.assertIn("2 NO VERDICT / 0 FAIL / 0 SKIP (2 total)", html_text)
+            self.assertNotIn('<span class="badge PASS">', html_text)
+
+            robot_res = ExecutionResult(out_dir / "output.xml")
+            self.assertEqual(robot_res.suite.status, "SKIP")
+            self.assertNotEqual(robot_res.suite.status, "PASS")
+            self.assertEqual(robot_res.suite.metadata.get("verdict"), sr.NO_VERDICT)
+            self.assertIn(sr.NO_VERDICT, robot_res.suite.message)
+            self.assertEqual(robot_res.statistics.total.passed, 0)
+            self.assertEqual(robot_res.statistics.total.failed, 0)
+            self.assertEqual(robot_res.statistics.total.skipped, 2)
+            self.assertTrue((out_dir / "robot" / "log.html").is_file())
+            self.assertTrue((out_dir / "robot" / "report.html").is_file())
+
+    def test_console_only_with_device_error_is_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td) / "console-err"
+            run.mkdir()
+            (run / "console.log").write_text(
+                "\n".join(
+                    [
+                        "> !identity",
+                        '< {"event": "identity", "board": "loopback"}',
+                        '> {"cmd": "pin", "value": "9999"}',
+                        '< {"cmd": "pin", "error": "wrong pin", "event": "ack", "ok": false, "seq": 2}',
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            rc, out, err = self._run_main([str(run), "--no-video", "--rebot"])
+            self.assertEqual(rc, 1)
+            self.assertEqual(err, "")
+            first_line = out.splitlines()[0]
+            self.assertTrue(first_line.startswith("FAIL: "))
+            self.assertIn("; failed: console: device refused command: wrong pin", first_line)
+
+            tl = json.loads((run / "report" / "timeline.json").read_text(encoding="utf-8"))
+            self.assertEqual(tl["status"], sr.FAIL)
+            self.assertEqual(tl["statistics"]["steps_fail"], 1)
+            self.assertEqual(tl["statistics"]["steps_no_verdict"], 1)
+
+            robot_res = ExecutionResult(run / "report" / "output.xml")
+            self.assertEqual(robot_res.suite.status, "FAIL")
+            self.assertEqual(robot_res.statistics.total.failed, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
