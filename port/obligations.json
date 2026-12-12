@@ -4494,12 +4494,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4301 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3933 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
-   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4301 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3933 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -11024,7 +11024,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11044,7 +11044,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11064,7 +11064,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11084,7 +11084,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11104,7 +11104,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11124,7 +11124,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11144,7 +11144,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11164,7 +11164,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11184,7 +11184,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11204,7 +11204,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11224,7 +11224,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11264,7 +11264,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11284,7 +11284,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11324,7 +11324,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11344,7 +11344,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -11384,7 +11384,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ],
    "kind": "row"
   },
@@ -29149,11 +29149,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4301 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3933 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3636"
+    "rust/model/src/lib.rs:3268"
    ]
   },
   {
@@ -29195,7 +29195,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:4179 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4267 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:4237 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3811 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3899 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3869 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
