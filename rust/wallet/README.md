@@ -14,6 +14,7 @@ extract), and the authorization that stands before it (`signing`). It replaces w
 | Descriptors of the legacy (`derive`, `parse`) | 1357 vectors recorded from the legacy test-suite | pass |
 | Signatures | 515 vectors recorded from the legacy signer (`PSBTView.sign_input`), HWI and BIP-174 PSBT vectors; the bytes of the signatures against the 264 of the legacy vectors and the 13 of the proof of #181, and against the 12 of BIP-174 and HWI, made without the grind (`tests/signature_bytes.rs` of `specte-wallet-vectors`, ledger 12) | pass, except what the ledger lists |
 | Finalizer and extractor | 2 `psbt.finalize` and 2 `psbt.extract` vectors of BIP-174 and HWI (the finalizer vectors cover `sh(multi)` and `sh(wsh(multi))` only, see below); an own regression test for `pkh`; Bitcoin Core v27.1.0 on a private regtest node | pass: 9 forms on all 81 rows (the `pkh` defect, ledger 1, is fixed) |
+| The maps of the answer to a `sign` (`psbt::strip_for_response`) | the 13 signed transactions of the proof of 2026-12-10 (`docs/research/experiments/2026-12-10-usb-wire-protocol/proof/proof.json`), answered by the legacy simulator at `fa39eb7`; the 515 PSBTs of `vectors/legacy/signing.json`, read key by key with the embit of the oracle | pass: 13 of 13 byte for byte (ledger 13) |
 
 Gates at the end of the third run: `cargo test -p specte-wallet -p specte-wallet-vectors` 2335
 passed, 0 failed; (2026-12-07, lane `wallet/signing-stack`, with `signing.rs`: 2,334 vectors
@@ -36,6 +37,21 @@ With the grind of #181 (2026-12-12, lane `wallet/low-r-signing`, ledger 12), on 
 host-test -p specte-device --offline --no-fail-fast` in `rust/board/`); the firmware with the
 wallet links (`cargo build --release -p specte-board --features wallet`: 1,344,124 bytes of
 text, 408 more than without the grind). `tools/gate.sh` was not run by the lane.
+
+With the maps of the legacy's answer to a `sign` (#182, 2026-12-12, lane
+`wallet/strip-signed-psbt`, ledger 13), on `main` at `f4fbea2`: `cargo test --workspace
+--offline --no-fail-fast` in `rust/` passes 2,709 tests, 0 failed, 0 ignored, over 22 test
+binaries and their doc-tests (64 unit tests of `specte-wallet`, 4 of `strip_for_response`; 84
+in `specte-crypto`, 2 of them new in `tests/recorded.rs`; 2,341 in `specte-wallet-vectors`);
+`cargo check -p specte-wallet -p specte-crypto --no-default-features --offline` passes; the
+board host tests pass 199, 0 failed (`cargo host-test --offline --no-fail-fast` in
+`rust/board/`, 165 of them in `specte-device`; two assertions of `device/tests/review.rs`
+took a longer text than the request for a signature and read the signature now); the
+firmware with the wallet links (`cargo build --release -p specte-board --features wallet`:
+1,326,708 bytes of text, 760 more than the same tree without the strip, built side by side
+in one checkout); the unit tests of the tools of the wire pass 19, 1 skipped for want of
+`hwilib` (`test_usb_wire.py`, with a node of Core). `tools/gate.sh` was not run by the
+lane.
 
 **Finalizer vectors: which forms are covered.** Two public finalizer vectors exist, harvested by
 `tools/wallet_vectors/harvest_psbt.py` with repo, commit and path, both compared exact and
@@ -279,6 +295,30 @@ the signatures it uses), which is why each verdict above is taken from the trans
    low R, the same sighash byte). The vectors are not edited: `common::replay` signs the
    three of BIP-174, whose rule compares the bytes, without the grind; the two of HWI verify
    their bytes and pass with the grind.
+13. **The maps of the PSBT the device answers a `sign` with (#182).** The legacy signs
+   through a compressed `PSBTView` and answers what `write_to` writes with
+   `CompressMode.PARTIAL` (`manager.py:1010-1037`): the global map as the host sent it; of
+   every input the witness utxo, the sighash type, the redeem script, the witness script and
+   the signatures; of no output anything. No non-witness utxo is ever answered, on a legacy
+   P2PKH input too: the view reads one without keeping it. Until #182 the crate answered the
+   request as it came with the signatures added, so the answer kept the non-witness utxo, the
+   derivations and the maps of the outputs (the finding `the_maps` of the proof of 2026-12-10,
+   `docs/research/experiments/2026-12-10-usb-wire-protocol`). `psbt::strip_for_response`
+   strips the signed PSBT to those maps and `rust/crypto` answers with it. Held to the
+   legacy: the thirteen transactions of that proof are answered byte for byte as the oracle
+   answered them (356 characters where the crate answered 592;
+   `rust/crypto/tests/recorded.rs`), and the rule was read key by key with the embit of the
+   oracle on the 515 PSBTs of `vectors/legacy/signing.json`: 450 non-witness utxos and 2,650
+   derivations, none answered; 808 witness utxos, 884 sighash types, 583 redeem scripts and
+   509 witness scripts, all answered. **Deviations that stay:** (a) the signatures that were
+   in the request and the final scripts stay, where the legacy's view reads an input without
+   them and answers with the device's signatures alone: they are signatures, not metadata,
+   and a host that adds the answer to its own PSBT loses nothing by them. (b) The global
+   map is written through `bitcoin::Psbt`, in the order of the crate, where the legacy copies
+   it as the host wrote it: the same keys and the same values, another order for a host that
+   sends them in another one. (c) A PSBT whose every input was signed already is answered as
+   it came, where the legacy signs it again and answers without the final scripts it came
+   with.
 
 ## Own modules, and why no crate provides them
 
@@ -290,7 +330,7 @@ Each module opens with its sentence in its own words; this is the list.
 | `path.rs` | a derivation path: text in, numbers out, written the way the device prints it; the error classes of the legacy device (`IndexError` for an empty step, `ValueError` for a non-number) | no crate parses a derivation path with those error classes nor writes it the way the device prints it |
 | `mnemonic.rs` | BIP-39 mnemonic: valid or not, and its 64-byte seed; an invalid mnemonic is a `KeyStoreError` | `bip39` does the work, but no crate returns the class the legacy device reports (unknown words, a wrong word count, a bad checksum) |
 | `network.rs` | `main`, `test`, `signet`, `regtest` as the legacy device names them, with the version bytes and WIF prefixes it checks a key against | no crate names the networks that way together with those bytes; the address of a script comes from `bitcoin::Address` |
-| `psbt.rs` | the signer of `PSBTView.sign_input`, the finalizer on `miniscript`, extract | no crate has the legacy's signer rule (derivation match, then the script-named key) or a finalizer |
+| `psbt.rs` | the signer of `PSBTView.sign_input`, the finalizer on `miniscript`, extract, and the maps of the legacy's answer to a `sign` (`strip_for_response`) | no crate has the legacy's signer rule (derivation match, then the script-named key), a finalizer, or the maps the legacy answers with |
 | `signing.rs` | the review of a PSBT against a policy, and the one-use authorization to sign it | VLS has an approval before `sign_withdrawal`; no crate the wallet is built on has one that reads the wallet's own descriptor |
 | `error.rs` | the one error type with `class()` | the legacy's error classes are the contract of the host, no crate carries them |
 

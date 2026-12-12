@@ -250,12 +250,12 @@ pub fn review(
     ))
 }
 
-/// Signs the transaction that was read, under what the user chose: the PSBT as it was
-/// read, with a signature on every input of the wallets of the device the wallet crate
-/// can sign for, base64. Without a single signature it is the line the legacy has when
-/// it signed nothing. It
-/// is the serialization of the `bitcoin` crate, not the one of the legacy (which strips
-/// what it does not need): the signatures are the same.
+/// Signs the transaction that was read, under what the user chose: the PSBT with a
+/// signature on every input of the wallets of the device the wallet crate can sign for,
+/// with the maps the legacy answers with ([`psbt::strip_for_response`]: no non-witness
+/// UTXO, no derivation, no output map), base64. Without a single signature it is the line
+/// the legacy has when it signed nothing. A PSBT whose every input was signed already is
+/// answered as it came.
 pub fn sign(
     secp: &Secp256k1<All>,
     key: &Loaded,
@@ -321,6 +321,7 @@ pub fn sign(
     if signatures == 0 {
         return Err(refused("We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."));
     }
+    psbt::strip_for_response(&mut current);
     Ok(base64::encode(&psbt::encode(&current)))
 }
 

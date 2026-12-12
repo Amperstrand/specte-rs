@@ -2,7 +2,11 @@
 
 A workspace of its own, nested under `rust/`: these crates are built for
 `thumbv7em-none-eabihf`, the workspace above is built for the host. The parts that
-touch no hardware build for the host as well and are tested there.
+touch no hardware build for the host as well and are tested there. `tools/gate.sh`
+runs those host tests (`specte-card`, `specte-device`, `specte-render`, `--locked`)
+and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf` with and
+without `--features wallet` (#192); a check does not link, so `build_image.py` still
+judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
