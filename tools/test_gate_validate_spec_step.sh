@@ -28,7 +28,7 @@ prologue=$(awk '/^(step "|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '
 step_src=$(step_of "spec integrity + story replay in the spec model")
 [[ -n $prologue && -n $step_src ]] || { echo "test_gate_validate_spec_step: the functions or the step are not in $gate"; exit 2; }
 
-tmp=$(mktemp -d)
+. tools/gate_test_tmp.sh || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/work/.venv/bin" "$tmp/work/build"
 cat > "$tmp/work/.venv/bin/python" <<'EOF'
