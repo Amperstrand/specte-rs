@@ -65,7 +65,7 @@ another device is `20` to `3f`.
 
 ## What the file holds
 
-146 rows, by section, with the number of them:
+133 rows (130 vectors across 13 sections, plus 3 `pubkey_layouts`), by section, with the number of them:
 
 | section | rows | what |
 |---|---|---|
@@ -115,7 +115,7 @@ another device is `20` to `3f`.
   wallet changing to the key of the card.
 - `rust/model/tests/smartcard.rs`: the rows with a stand-in that packs and reads
   (`a_card_that_packs_and_reads_as_the_legacy_does_is_asked_by_the_rows`), and every line the
-  stand-ins refuse with (`the_lines_of_the_refusals_are_the_legacy_s`).
+  stand-ins refuse with (`a_card_that_does_not_answer_gives_the_line_of_the_legacy`).
 
 Three things in the file are a reference and are not answered by a test of the port:
 

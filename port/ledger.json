@@ -1513,6 +1513,38 @@
       "issue": "",
       "about": [],
       "tier": ""
+    },
+    {
+      "id": "smartcard-hexid-form",
+      "what": "Until #276 the fingerprint of a smartcard (`hexid`) hashed the 65-byte uncompressed public key as the card answers it (`rust/board/tools/card_record.py`, `J3R180_HEXID` in `rust/model/src/smartcard.rs`: `bca4e01f` for the J3R180 transcript of 2026-12-10). The legacy hashes the 64 bytes kept by `secp256k1.ec_pubkey_parse` (x then y, each little-endian; `src/keystore/javacard/applets/securechannel.py:57`, `src/keystore/memorycard.py:356-358`), which gives `016149f8` for that card.",
+      "between": [
+        "the legacy MemoryCard.hexid (over ec_pubkey_parse's x_le || y_le)",
+        "the card recorder and J3R180_HEXID of the port (over the 65-byte SEC key)"
+      ],
+      "status": "closed",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "Closed on main: #276 (2e6e251) computes `hexid` over `(x_le || y_le)` in `specte_smartcard::data::hexid`, `rust/board/tools/card_record.py::legacy_hexid`, and `J3R180_HEXID` (`016149f8`), cross-checked against the legacy's own `SecureChannel.get_card_pubkey()` and `MemoryCard.hexid` on its simulator (and both libsecp256k1 field layouts 5x52 and 10x26 verified identical).",
+      "evidence": [
+        {
+          "file": "docs/research/experiments/2026-12-12-smartcard-data/README.md",
+          "find": "The fingerprint: the legacy hashes the key as its `ec_pubkey_parse` keeps it"
+        },
+        {
+          "file": "rust/smartcard/tests/card_data.rs",
+          "test": "the_fingerprint_of_the_card_is_the_one_the_legacy_shows"
+        },
+        {
+          "file": "rust/board/tools/test_card_record.py",
+          "test": "test_the_fingerprint_of_that_card_is_the_one_the_port_shows"
+        }
+      ],
+      "issue": "#137",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "",
+      "closed_by": "#276 (2e6e251): the lane smartcard-data, #137"
     }
   ],
   "runs": [
