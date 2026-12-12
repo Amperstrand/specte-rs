@@ -22,6 +22,9 @@ qrcodegen-no-heap = { version = "=1.8.1" }
 specte-qr-encode = { path = "../qr-encode", default-features = false }
 # Wipes the text of a variable that held a secret when the variable is let go of.
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+# Decodes the base64 of a PSBT the card host shows the code of (`_show_qr`,
+# src/hosts/sd.py:155-163): the one the QR encoders of the workspace decode with.
+base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 
 # `build.rs` writes the part of the spec a build without an operating system embeds.
 [build-dependencies]
