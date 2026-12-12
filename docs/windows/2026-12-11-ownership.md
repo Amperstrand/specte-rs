@@ -464,8 +464,16 @@ as said in section 5. What landed is in section 8.
     4. **14:28Z (given before 14:24Z), relayed by pane `w16:p51`:**
        > it has also been decided to focus on embedded graphics for now and get back to slint or other things later since that should simplify things and speed up development
        - Settles the headline of #279: build on `specte-render` (embedded-graphics) now; Slint is
-         deferred, not dropped. Still awaiting owner digests when steps need them: the port map
-         count in `tools/status.py` (D1) and whether the desktop window keeps Slint as its shell.
+         deferred, not dropped.
+    5. **14:34Z, standing direction, relayed by pane `w16:p51` and quoted on #50 (`7653382828`):**
+       > make sure we are not holding anything back. i would rather sessions make sensible decisions then get stuck. lets keep driving forwards and also look at how we can improve our tooling
+       - Unblocks the items that waited on an owner reply today: D1 drafts/proposals (#242/#243,
+         #215, #213, #180, #270, #260, #266 PR C), open policy/design digests (#277, #149, #144
+         Confirm-before-scroll, #278, #279 remaining items, #59, #176, #216, #157+#158), and
+         issue closures (#124, #224, etc.). Sessions take the sensible decision (starting from
+         recommended defaults), write the decision and reason on the item, pass the full gate, and
+         keep driving forward. Host/bench contention rules still stand. Tooling improvements are
+         being inventoried by `w16:p51`.
   - **Landed by the coordinator since the eighth checkpoint:** #265, refresh `test_identity` FACTS
     and semantic row lookups, #133 (`ea0d6f8`); #264, `no_std` `MemoryCard`/`SecureChannel` APDU
     client and `VirtualMemoryCard`, #137 (`590ce8e`); #268, Legacy BC-UR PSBT decode, camera reader,
@@ -490,10 +498,13 @@ as said in section 5. What landed is in section 8.
       tiny follow-up to `rust/board/tools/usb_wire.py` after #256.
     - *Continue (P0 next):* #201 genuine virtual QR import+export workflow (next slice: scanner input
       and animated export on device/loopback).
-    - *Blocked on owner:* D1 drafts #180 (submodule `f469-disco`), #215, #213, #242 (then #243),
-      #260, #270; decision digests on #277 (`7652763932`), #176 (`7648113564`), #216 (`7648169208`),
-      #157+#158 (`7648169445`/`7648169612`), #59 five questions, #144 Confirm-before-scroll, #149,
-      #278 workspace split, #279 D1 `status.py` / desktop shell; bench/hardware campaign on #39.
+    - *Unblocked by the 14:34Z standing direction (take sensible decision, record reason, gate, land):*
+      #277 one-reading fix (recommended defaults `7652763932`), #242 (then #243), #215, #213,
+      #180, #270, #260, #266 PR C (`serial_board.py`), #149, #144 Confirm-before-scroll, #278,
+      #279 remaining items, #59 open questions, #176, #216, #157+#158, issue closures (#124, #224,
+      #233, #208, #181, #214, #197).
+    - *Blocked on bench/seat contention:* physical SD acceptance campaign on #39 (another campaign
+      holds the board).
     - *Closed as superseded:* #211 (closed at 14:28Z: #181 and #182 are on `main`, #176 stays on its
       own issue).
   - **Firmware of `main` (`6adbeb4e` / `0b49b97`, `--features wallet`, `build_image.py`, toolchain
