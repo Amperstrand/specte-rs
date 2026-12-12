@@ -15,7 +15,8 @@
 //! takes one from the words the `mnemonic` command sends, makes one from the entropy of the
 //! host, and signs what the host asks once the confirmation is tapped. `quit` and
 //! `!reset` end the process where the firmware would start the chip over. What it cannot
-//! do is feel a finger: there are no taps here.
+//! do is feel a finger: there are no taps here. A slide is made for a tool by the `slide`
+//! command (`Session::slide`), through the pointer and the slide of the board.
 //!
 //! `!fb` dumps a framebuffer too, the one the renderer would put on a panel for the screen
 //! shown: the format goes through `decode_frame` and `frame_to_image` of the harness and comes

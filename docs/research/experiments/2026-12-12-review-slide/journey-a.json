@@ -1,0 +1,345 @@
+{
+  "began": "2026-12-12T06:55:38Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "absent",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/review-slide/journey-a/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "c0571e1ad63c9c044adffacbd0cc9f167fe000a0c0dc856be3308c1bc6dc8d28",
+        "confirmations": 1
+      },
+      "seconds": 1.079,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 705,
+            "total_us": 713,
+            "worst_us": 705
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 2,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 16133,
+            "total_us": 16133,
+            "worst_us": 16133
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 1,
+            "total_us": 18,
+            "worst_us": 9
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 95221,
+            "total_us": 95221,
+            "worst_us": 95221
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 98142,
+            "total_us": 98142,
+            "worst_us": 98142
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "slide",
+      "checks": {
+        "no_page_on_the_menu_is_refused": false,
+        "the_menu_is_still_shown": true,
+        "the_first_screen_holds_22_rows": true,
+        "the_first_screen_holds_no_fee_line": true,
+        "more_than_two_screens": false,
+        "the_last_screen_holds_the_fee_line": false,
+        "every_payment_is_read": false,
+        "the_payments_are_read_in_their_order": false,
+        "at_an_end_the_slide_is_refused": false,
+        "a_slide_without_rows_is_refused": false,
+        "the_way_back_moves_its_rows": false,
+        "the_way_back_reads_what_was_read": false,
+        "a_slide_asks_the_host_for_nothing": true,
+        "nothing_was_confirmed": true
+      },
+      "screens": [
+        {
+          "rows": [
+            ")}.00500001 tBIC to",
+            "mcrtig 3 jy553 8c2ecb",
+            "\u201c94yu0 Idwyjq Idmay4",
+            "Fhye6t h6",
+            ").00500002 tBIC to",
+            "\u00bbcrtig dpbabc btkef8",
+            "3x9xps m203ev 88rkm/",
+            "Inqk60 s4",
+            ").00500003 tBIC to",
+            "vcrtig 65xecr 3ux jky",
+            "Jkpkrl 40x6ap u008e4",
+            "3qu4daj w8",
+            ").900500004 tBIC to",
+            "mcrtigq /dwsej rtqfpj",
+            "-q j2\u00e9vy qkussy skv93y",
+            "Ijp98w2 jl",
+            ").00500005 tBIC to",
+            "vcrtig m8zxd/ x2 j899",
+            "[xfuhj k5rn60 3efzcu",
+            "%kscv5 /t",
+            ").00500006 tBIC to",
+            "vcrtig jmrm2t pfmevc"
+          ],
+          "amounts": [
+            [
+              0,
+              "0.00500001"
+            ],
+            [
+              4,
+              "0.00500002"
+            ],
+            [
+              8,
+              "0.00500003"
+            ],
+            [
+              12,
+              "0.00500004"
+            ],
+            [
+              16,
+              "0.00500005"
+            ],
+            [
+              20,
+              "0.00500006"
+            ]
+          ],
+          "picture": "02-slide-00.png"
+        },
+        {
+          "rows": [
+            ")}.00500001 tBIC to",
+            "mcrtig 3 jy553 8c2ecb",
+            "\u201c94yu0 Idwyjq Idmay4",
+            "Fhye6t h6",
+            ").00500002 tBIC to",
+            "\u00bbcrtig dpbabc btkef8",
+            "3x9xps m203ev 88rkm/",
+            "Inqk60 s4",
+            ").00500003 tBIC to",
+            "vcrtig 65xecr 3ux jky",
+            "Jkpkrl 40x6ap u008e4",
+            "3qu4daj w8",
+            ").900500004 tBIC to",
+            "mcrtigq /dwsej rtqfpj",
+            "-q j2\u00e9vy qkussy skv93y",
+            "Ijp98w2 jl",
+            ").00500005 tBIC to",
+            "vcrtig m8zxd/ x2 j899",
+            "[xfuhj k5rn60 3efzcu",
+            "%kscv5 /t",
+            ").00500006 tBIC to",
+            "vcrtig jmrm2t pfmevc"
+          ],
+          "amounts": [
+            [
+              0,
+              "0.00500001"
+            ],
+            [
+              4,
+              "0.00500002"
+            ],
+            [
+              8,
+              "0.00500003"
+            ],
+            [
+              12,
+              "0.00500004"
+            ],
+            [
+              16,
+              "0.00500005"
+            ],
+            [
+              20,
+              "0.00500006"
+            ]
+          ],
+          "picture": "03-slide-back.png"
+        }
+      ],
+      "slides": [
+        {
+          "rows": 3,
+          "ack": {
+            "cmd": "slide",
+            "error": "unknown command",
+            "event": "ack",
+            "ok": false,
+            "seq": 8
+          },
+          "host": []
+        },
+        {
+          "rows": 11,
+          "ack": {
+            "cmd": "slide",
+            "error": "unknown command",
+            "event": "ack",
+            "ok": false,
+            "seq": 10
+          },
+          "host": []
+        },
+        {
+          "rows": 0,
+          "ack": {
+            "cmd": "slide",
+            "error": "unknown command",
+            "event": "ack",
+            "ok": false,
+            "seq": 10
+          },
+          "host": []
+        },
+        {
+          "rows": -11,
+          "ack": {
+            "cmd": "slide",
+            "error": "unknown command",
+            "event": "ack",
+            "ok": false,
+            "seq": 10
+          },
+          "host": []
+        }
+      ],
+      "at_the_end": {
+        "cmd": "slide",
+        "error": "unknown command",
+        "event": "ack",
+        "ok": false,
+        "seq": 10
+      },
+      "fee": 854,
+      "amounts_read": 6,
+      "seconds": 10.14,
+      "ok": false
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "absent",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 9,
+        "total_us": 9,
+        "worst_us": 9
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": false
+}

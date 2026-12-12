@@ -219,8 +219,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - **What the review does not do yet.** The slide moves by whole rows, with no animation
   (unit 11). It was read from pixels on the host and not yet tried on the board's own
   panel: until it is, the firmware wallet is not for funds that matter. The simulator's
-  window and the loopback show the first screen of a page and have no way to scroll (their
-  tools speak `click`). The warning of the legacy on an index too far from the largest one
+  console and the loopback take the `slide` command (`Session::slide`): the journey `slide`
+  of `tools/journey.py` reads a review of 101 rows to its last line on the loopback
+  (`docs/research/experiments/2026-12-12-review-slide/`). No journey ran it on the
+  simulator yet, and no story uses it. The warning of the legacy on an index too far from the largest one
   a wallet used is not ported (the device keeps no count of the indices). `Confirm` is
   there at every position of a page, as in the legacy.
 - A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy
