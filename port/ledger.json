@@ -1736,33 +1736,46 @@
         "the devices of the port",
         "the QR code of the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+      "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
       "evidence": [
         {
           "file": "rust/board/device/src/session.rs",
-          "find": "The screen to draw, once each time one was shown"
+          "test": "refresh_advances_animated_alert_only_when_frame_changes"
         },
         {
-          "file": "rust/board/device/examples/loopback.rs",
-          "find": "if session.take_screen().is_some() {"
+          "file": "rust/board/device/src/session.rs",
+          "test": "refresh_is_false_on_non_animated_screens"
         },
         {
-          "file": "docs/research/experiments/2026-12-12-qr-sign/README.md",
-          "find": "No device of the port draws the next part of an animated code on its own."
+          "file": "rust/board/device/tests/qr_io.rs",
+          "test": "refresh_redraws_crypto_psbt_fountain_without_screen_command"
         },
         {
-          "file": "rust/board/tools/test_qr_sign.py",
-          "test": "test_a_panel_nobody_redraws_is_shown_and_ends_the_journey"
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick"
+        },
+        {
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick"
+        },
+        {
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_stepped_clock_fountain_three_ticks_give_three_distinct_frames_without_screen"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-animated-redraw/README.md",
+          "find": "three dumps 550 ms apart, no `screen` or `tick` asked (PASS)"
         }
       ],
       "issue": "#201",
       "about": [
         "CAP.qr-scanner"
       ],
-      "tier": "B"
+      "tier": "B",
+      "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
     }
   ],
   "runs": [

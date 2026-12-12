@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 371,
-  "open": 363,
+  "not_waived": 370,
+  "open": 362,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 30,
+    "total": 29,
+    "open": 29,
     "in_course": 0,
     "waived": 0
    }
@@ -2871,20 +2871,6 @@
    "claimed": "",
    "kind": "divergence",
    "n": 139
-  },
-  {
-   "title": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
-   "closes": [
-    "DIV.qr-code-drawn-once"
-   ],
-   "why": "between the devices of the port and the QR code of the legacy",
-   "acceptance": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
-   "verification": "as the entry says",
-   "tier": "B",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 140
   }
  ],
  "journeys": [
@@ -17657,34 +17643,6 @@
     "CAP.qr-scanner"
    ],
    "why": "between the model of the port and the camera host of the legacy"
-  },
-  {
-   "id": "DIV.qr-code-drawn-once",
-   "category": "divergence",
-   "title": "A code in parts on the panel is drawn once and never again: no device of the port draws the next part of an animated code on its own, where the legacy draws a frame every `RATE = 500 ms` (src/gui/components/qrcode.py:145-153). The panel is drawn where a screen is shown (`Session::shown`, rust/board/device/src/session.rs) and at no timer, so `alert.tx_signed` keeps its first fragment until something asks the screen again. The journey `qr-sign` asks the screen (`{\"cmd\":\"screen\"}`) before each dump after the first to read the answer; with `--redraw never` the panel shows the same fragment at every dump.",
-   "status": "open",
-   "tier": "B",
-   "executors": [],
-   "acceptance": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust/board/device/src/session.rs:156",
-    "rust/board/device/examples/loopback.rs:95",
-    "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:394 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
-   ],
-   "kind": "finding",
-   "between": [
-    "the devices of the port",
-    "the QR code of the legacy"
-   ],
-   "issue": "#201",
-   "about": [
-    "CAP.qr-scanner"
-   ],
-   "why": "between the devices of the port and the QR code of the legacy"
   }
  ],
  "stories": {
@@ -31431,21 +31389,25 @@
     "the devices of the port",
     "the QR code of the legacy"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "finding",
-   "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+   "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
    "evidence": [
-    "rust/board/device/src/session.rs:156",
-    "rust/board/device/examples/loopback.rs:95",
-    "docs/research/experiments/2026-12-12-qr-sign/README.md:72",
-    "rust/board/tools/test_qr_sign.py:394 (`test_a_panel_nobody_redraws_is_shown_and_ends_the_journey`)"
+    "rust/board/device/src/session.rs:1956 (`refresh_advances_animated_alert_only_when_frame_changes`)",
+    "rust/board/device/src/session.rs:1899 (`refresh_is_false_on_non_animated_screens`)",
+    "rust/board/device/tests/qr_io.rs:361 (`refresh_redraws_crypto_psbt_fountain_without_screen_command`)",
+    "rust/board/tools/test_animated_redraw.py:151 (`test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick`)",
+    "rust/board/tools/test_animated_redraw.py:236 (`test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick`)",
+    "rust/board/tools/test_animated_redraw.py:112 (`test_stepped_clock_fountain_three_ticks_give_three_distinct_frames_without_screen`)",
+    "docs/research/experiments/2026-12-12-animated-redraw/README.md:37"
    ],
    "issue": "#201",
    "about": [
     "CAP.qr-scanner"
    ],
-   "tier": "B"
+   "tier": "B",
+   "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
   }
  ]
 }
