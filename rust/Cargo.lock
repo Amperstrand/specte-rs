@@ -4174,6 +4174,7 @@ dependencies = [
  "qrcodegen-no-heap",
  "serde",
  "serde_json",
+ "zeroize",
 ]
 
 [[package]]

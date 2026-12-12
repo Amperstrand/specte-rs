@@ -18,6 +18,8 @@ serde = { version = "1", default-features = false, features = ["derive"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 # The QR codes of the `qrcode` widget rows: `no_std`, no `unsafe`, no dependency.
 qrcodegen-no-heap = { version = "=1.8.1" }
+# Wipes the text of a variable that held a secret when the variable is let go of.
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
 # `build.rs` writes the part of the spec a build without an operating system embeds.
 [build-dependencies]
