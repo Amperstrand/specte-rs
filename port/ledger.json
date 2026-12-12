@@ -1634,7 +1634,7 @@
     },
     {
       "id": "psbt-input-read-twice",
-      "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated helper (`specte_wallet::psbt::resolve_input` / `specte_crypto::sign`), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on non-SegWit inputs, mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), and negative fees before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
+      "what": "Until #277 step B, the legacy and the port did not read an input of a PSBT alike, and the port's review and signer disagreed on malformed/conflicting UTXOs. Now both review and signing resolve every input through one shared validated reading (`specte_wallet::psbt::spent`, used by `rust/crypto/src/sign.rs`, `rust/wallet/src/signing.rs` and the signer), refusing disagreeing `witness_utxo`/`non_witness_utxo`, `witness_utxo` on inputs that are not SegWit (a P2SH input only when the redeem script the PSBT carries hashes to the script spent), mismatched scripts, wrong `non_witness_utxo` txid (including pre-finalized PSBTs, with the legacy line), negative fees, and sums that do not fit, before the panel; `witness_utxo` alone on SegWit remains as today (shared with legacy).",
       "between": [
         "the legacy: `WalletManager.sign_psbt` with `PSBTView`",
         "the port: the review and the signature of `rust/crypto/src/sign.rs`"

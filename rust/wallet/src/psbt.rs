@@ -238,16 +238,17 @@ pub enum Unread {
 /// the signature refused.
 ///
 /// - A `non_witness_utxo` has to be the transaction the input names, with an output at
-///   the `vout` of the input. The legacy checks it for every input before its
-///   confirmation (`verify` of embit, `psbt.py:279-299`, from `manager.py:895`).
+///   the `vout` of the input; the transaction is asked first. The legacy checks it for
+///   every input before its confirmation (`verify` of embit, `psbt.py:279-299`, from
+///   `manager.py:895`).
 /// - Where the input carries both utxos they have to describe one output, by their value
 ///   and by their script. A PSBT alone cannot say which of the two is the one on chain,
 ///   and neither is preferred: the legacy reads `non_witness_utxo` and does not compare
 ///   (`psbt.py:257-264`), so it shows and signs a request whose two utxos disagree.
 /// - A `witness_utxo` belongs to a SegWit input (BIP-174): an output that pays to a
-///   witness program, or to P2SH whose redeem script is one. On another input it is
-///   refused, alone or next to a `non_witness_utxo` that agrees with it. The legacy shows
-///   the input and signs it.
+///   witness program, or to P2SH whose redeem script the PSBT carries and that hashes to
+///   it. On another input it is refused, alone or next to a `non_witness_utxo` that
+///   agrees with it. The legacy shows the input and signs it.
 /// - A SegWit input that carries its `witness_utxo` alone is read from it, as the legacy
 ///   reads it: nothing in a PSBT says whether the host told the truth about it.
 ///
@@ -258,13 +259,15 @@ pub fn spent(psbt: &Psbt, index: usize) -> Result<&TxOut, Unread> {
     let previous = psbt.unsigned_tx.input.get(index).ok_or(Unread::Missing)?;
     let non_witness = match &input.non_witness_utxo {
         Some(tx) => {
+            // the transaction is named first, as the legacy does: an output of another
+            // transaction is not what the input spends, whatever its `vout`
+            if tx.compute_txid() != previous.previous_output.txid {
+                return Err(Unread::Foreign);
+            }
             let output = tx
                 .output
                 .get(previous.previous_output.vout as usize)
                 .ok_or(Unread::NoOutput)?;
-            if tx.compute_txid() != previous.previous_output.txid {
-                return Err(Unread::Foreign);
-            }
             Some(output)
         }
         None => None,
@@ -290,14 +293,17 @@ pub fn spent(psbt: &Psbt, index: usize) -> Result<&TxOut, Unread> {
 }
 
 /// Whether an input is SegWit: the script it spends pays to a witness program, or to P2SH
-/// whose redeem script is one (a SegWit input wrapped in P2SH).
+/// whose redeem script is one that the PSBT carries and that hashes to the script spent (a
+/// SegWit input wrapped in P2SH). A redeem script that hashes to something else says
+/// nothing about the output spent: any 22 or 34 bytes are a witness program, so the hash
+/// is what makes it the redeem script of this input.
 fn segwit(input: &Input, script: &Script) -> bool {
     script.is_witness_program()
         || (script.is_p2sh()
-            && input
-                .redeem_script
-                .as_deref()
-                .is_some_and(|redeem| redeem.is_witness_program()))
+            && input.redeem_script.as_deref().is_some_and(|redeem| {
+                (redeem.is_p2wpkh() || redeem.is_p2wsh())
+                    && network::p2sh(redeem).as_script() == script
+            }))
 }
 
 /// The scriptPubKey of the output an input spends, once the input is fit to be signed.

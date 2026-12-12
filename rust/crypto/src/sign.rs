@@ -369,8 +369,18 @@ fn amounts(psbt: &Psbt) -> Result<Amounts<'_>, String> {
         .iter()
         .map(|output| u128::from(output.value.to_sat()))
         .sum();
-    let fee = taken
-        .checked_sub(paid)
+    // what is spent and what is paid are shown as one number each, and the totals of the
+    // wallets are sums of parts of what is spent: a request whose sums do not fit is
+    // refused here, with the line of the policy, before its totals could wrap on the panel
+    let fits = |sum: u128| {
+        u64::try_from(sum).map_err(|_| {
+            refused("Invalid PSBT:\n\namount-overflow: an amount of the request does not add up")
+        })
+    };
+    let taken = fits(taken)?;
+    let paid = fits(paid)?;
+    let fee = u128::from(taken)
+        .checked_sub(u128::from(paid))
         .and_then(|fee| u64::try_from(fee).ok())
         .ok_or_else(|| refused("Invalid PSBT:\n\nit pays more than it spends"))?;
     Ok(Amounts { inputs, fee })

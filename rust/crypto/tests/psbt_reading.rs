@@ -1081,6 +1081,179 @@ fn refuses_witness_utxo_on_non_witness_input_before_panel() {
     }
 }
 
+/// A P2SH input was read as SegWit whenever its `redeem_script` was any witness program,
+/// so a host made a `witness_utxo` pass on a bare P2SH input by carrying 22 bytes that
+/// hash to something else, and the panel showed the value the host chose. The redeem
+/// script has to be a witness program of version 0 that hashes to the script spent
+/// (found by the second reader of #290).
+#[test]
+fn refuses_witness_utxo_on_p2sh_whose_redeem_script_is_not_the_one_spent() {
+    let keys = Keys::new();
+    let v1_program = {
+        let mut bytes = vec![0x51, 0x20];
+        bytes.extend_from_slice(&[0xAB; 32]);
+        ScriptBuf::from_bytes(bytes)
+    };
+    let forged: [(&str, ScriptBuf); 3] = [
+        ("a P2WPKH program of another key", external_spk(0x5A)),
+        (
+            "a P2WSH program of another script",
+            network::p2wsh(ScriptBuf::from_bytes(vec![0x51]).as_script()),
+        ),
+        ("a program of version 1", v1_program),
+    ];
+    for (ownership, bad_index) in [
+        (Ownership::Ours, 0usize),
+        (Ownership::ForeignWithOurs, 1usize),
+        (Ownership::ForeignOnly, 0usize),
+    ] {
+        for (name, redeem) in &forged {
+            let mut built = build_psbt(&keys, Scenario::WitnessUtxoOnP2sh, ownership, None);
+            built.psbt.inputs[bad_index].redeem_script = Some(redeem.clone());
+            assert_eq!(
+                psbt::spent(&built.psbt, bad_index),
+                Err(psbt::Unread::NotAWitnessInput),
+                "{name} {ownership:?}"
+            );
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&psbt::encode_base64(&built.psbt), "regtest")
+                .expect_err("refused before panel");
+            assert_eq!(err, not_a_witness_input(bad_index), "{name} {ownership:?}");
+            assert!(crypto.held().is_none(), "{name} {ownership:?}");
+
+            // the same with every input final: the inputs are read before the PSBT is
+            // answered as it came
+            for input in &mut built.psbt.inputs {
+                input.final_script_witness = Some(Witness::from_slice(&[&[0x01][..]]));
+            }
+            let mut crypto = device_with_wallets();
+            let err = crypto
+                .review(&psbt::encode_base64(&built.psbt), "regtest")
+                .expect_err("finalized: refused before panel");
+            assert_eq!(err, not_a_witness_input(bad_index), "{name} {ownership:?} finalized");
+            assert!(crypto.held().is_none(), "{name} {ownership:?} finalized");
+        }
+    }
+}
+
+/// A `witness_utxo` on a SegWit input wrapped in P2SH is read from it when the redeem
+/// script the PSBT carries is a witness program that hashes to the script spent: kept,
+/// as the legacy reads it.
+#[test]
+fn keeps_witness_utxo_on_p2sh_wrapped_segwit_whose_redeem_script_hashes_to_it() {
+    let keys = Keys::new();
+    let wrapped = |built: &mut BuiltPsbt, index: usize, redeem: ScriptBuf| {
+        let input = &mut built.psbt.inputs[index];
+        input.witness_utxo = Some(TxOut {
+            value: Amount::from_sat(10_000),
+            script_pubkey: network::p2sh(redeem.as_script()),
+        });
+        input.redeem_script = Some(redeem);
+    };
+    let shown = [10_000u64, 10_000];
+    for (name, redeem) in [
+        ("P2WPKH", external_spk(0x5B)),
+        (
+            "P2WSH",
+            network::p2wsh(ScriptBuf::from_bytes(vec![0x51]).as_script()),
+        ),
+    ] {
+        let mut built = build_psbt(
+            &keys,
+            Scenario::FeeLiedWitnessOnlyP2wpkh,
+            Ownership::ForeignWithOurs,
+            None,
+        );
+        wrapped(&mut built, 1, redeem);
+        assert_eq!(
+            psbt::spent(&built.psbt, 1).expect("read").value.to_sat(),
+            10_000,
+            "{name}"
+        );
+        let mut crypto = device_with_wallets();
+        let review = crypto
+            .review(&psbt::encode_base64(&built.psbt), "regtest")
+            .expect("shows panel");
+        assert_panel_amounts_and_fee(&review, &shown, 1_000, &format!("wrapped {name}"));
+
+        // the device signs its own input, and leaves this one alone
+        let signed = psbt::decode_base64(&sign_held(&mut crypto, Sighash::Provided).expect("signs input 0"))
+            .expect("psbt");
+        assert!(signed.inputs[1].partial_sigs.is_empty(), "{name}");
+        assert_eq!(
+            verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
+            Committed::SegwitV0 {
+                amount: 10_000,
+                sighash: 0x01
+            },
+            "{name}"
+        );
+    }
+}
+
+/// The sums of what a transaction spends and of what it pays are shown as one number
+/// each. A request whose sums did not fit was shown with totals that wrapped, and
+/// stopped the host tests; it is refused before the panel with the line of the policy,
+/// for a PSBT whose inputs are all final too (found by the second reader of #290).
+#[test]
+fn refuses_before_the_panel_a_request_whose_sums_do_not_fit() {
+    let keys = Keys::new();
+    const PORT_AMOUNT_OVERFLOW: &str =
+        "error: Invalid PSBT:\n\namount-overflow: an amount of the request does not add up";
+    const HUGE: u64 = 10_000_000_000_000_000_000;
+    let paid = |first: u64, second: u64| {
+        vec![
+            TxOut {
+                value: Amount::from_sat(first),
+                script_pubkey: external_spk(0x09),
+            },
+            TxOut {
+                value: Amount::from_sat(second),
+                script_pubkey: external_spk(0x0A),
+            },
+        ]
+    };
+    for (name, what_is_paid, final_too) in [
+        ("the inputs", paid(HUGE - 500, HUGE - 500), false),
+        ("the inputs, finalized", paid(HUGE - 500, HUGE - 500), true),
+        ("the outputs", paid(u64::MAX, 1), false),
+        ("both", paid(u64::MAX, u64::MAX), true),
+    ] {
+        let mut built = build_psbt(
+            &keys,
+            Scenario::FeeLiedWitnessOnlyP2wpkh,
+            Ownership::ForeignWithOurs,
+            None,
+        );
+        // input 0 is the device's: both utxos it carries are raised together, and the
+        // input names the transaction as it is now
+        let input = &mut built.psbt.inputs[0];
+        input.witness_utxo.as_mut().expect("witness_utxo").value = Amount::from_sat(HUGE);
+        let funding = input.non_witness_utxo.as_mut().expect("non_witness_utxo");
+        funding.output[0].value = Amount::from_sat(HUGE);
+        let named = funding.compute_txid();
+        built.psbt.unsigned_tx.input[0].previous_output.txid = named;
+        built.psbt.inputs[1]
+            .witness_utxo
+            .as_mut()
+            .expect("witness_utxo")
+            .value = Amount::from_sat(HUGE);
+        built.psbt.unsigned_tx.output = what_is_paid;
+        if final_too {
+            for input in &mut built.psbt.inputs {
+                input.final_script_witness = Some(Witness::from_slice(&[&[0x01][..]]));
+            }
+        }
+        let mut crypto = device_with_wallets();
+        let err = crypto
+            .review(&psbt::encode_base64(&built.psbt), "regtest")
+            .expect_err("refused before panel");
+        assert_eq!(err, PORT_AMOUNT_OVERFLOW, "the sum of {name} does not fit");
+        assert!(crypto.held().is_none(), "the sum of {name} does not fit");
+    }
+}
+
 /// Category 3a / 3b: `non_witness_utxo` alone is another transaction than the one the
 /// input names, at the same `vout` (P2PKH and P2WPKH). Under #277 default 4, the port
 /// refuses before the panel with the exact legacy line, including when every input is
