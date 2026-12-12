@@ -159,6 +159,7 @@ class Chapter:
     kind: str
     status: str = PASS
     message: str | None = None
+    error: str | None = None
     doc: str = ""
     checks: list[tuple[str, bool]] = field(default_factory=list)
     said: list[tuple[str, str]] = field(default_factory=list)
@@ -188,6 +189,7 @@ class Story:
     notes: list[str] = field(default_factory=list)
     chapters: list[Chapter] = field(default_factory=list)
     status: str = PASS
+    error: str | None = None
     video: dict = field(default_factory=dict)
 
     @property
@@ -240,6 +242,18 @@ def json_event(text: str) -> dict | None:
 
 def clean(text) -> str:
     return re.sub(r"\s+", " ", GLYPHS.sub("", str(text))).strip()
+
+
+def one_line(text: str, limit: int = 120) -> str:
+    lines = [ln.strip() for ln in str(text).splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    first = re.sub(r"\s+", " ", lines[0])
+    truncated = len(lines) > 1
+    if len(first) > limit:
+        first = first[: max(1, limit - 1)].rstrip()
+        truncated = True
+    return (first + "…") if truncated and not first.endswith("…") else first
 
 
 def button_texts(buttons) -> list[str]:
@@ -580,6 +594,7 @@ def between_chapter(previous: str | None, following: str | None, slice_steps: li
     if refused:
         chapter.status = FAIL
         chapter.message = "; ".join(s.error or "step failed" for s in refused)
+        chapter.error = chapter.message
     return chapter
 
 
@@ -893,7 +908,9 @@ def read_journey_run(run: Path, title: str | None) -> Story:
                 parts.append(f"failed checks: {', '.join(failed_checks)}")
             if refused:
                 parts.append("; ".join(s.error or "step failed" for s in refused))
-            chapter.message = "; ".join(parts) or "journey.json marked this journey as failed"
+            base_msg = "; ".join(parts) or "journey.json marked this journey as failed"
+            chapter.error = base_msg
+            chapter.message = base_msg
             if record.get("where"):
                 chapter.message += f" ({record['where']})"
         elif rec_ok is None and not chapter.checks and not chapter.steps:
@@ -952,6 +969,7 @@ def read_journey_run(run: Path, title: str | None) -> Story:
     if missing_pics:
         story.notes.append("Pictures named in journey.json but missing on disk: " + ", ".join(sorted(set(missing_pics))))
     if report.get("error"):
+        story.error = str(report["error"])
         story.notes.append(f"journey.json run error: {report['error']}")
 
     finalize_story(story)
@@ -1178,11 +1196,13 @@ def read_sparrow_run(run: Path, title: str | None) -> Story:
                 chapter.message = "; ".join(
                     [*(s.error or "step failed" for s in failed_steps), *(f"check failed: {k}" for k in failed_checks)]
                 )
+                chapter.error = chapter.message
             else:
                 chapter.status = PASS
         elif stopped_at == step_no:
             chapter.status = FAIL
             chapter.message = err_text or f"stopped at step {step_no}"
+            chapter.error = chapter.message
             if not any(s.status == FAIL for s in chapter.steps):
                 chapter.steps.append(
                     Step(
@@ -1221,6 +1241,7 @@ def read_sparrow_run(run: Path, title: str | None) -> Story:
         "sparrow_card.py does not record per-step timestamps; duration is marked as not in the run directory and video frames are held 1.5 s each."
     )
     if err_text:
+        story.error = str(err_text)
         story.notes.append(f"result.json error (stopped at step {stopped_at}): {err_text}")
 
     finalize_story(story)
@@ -1267,6 +1288,7 @@ def read_console_run(run: Path, title: str | None) -> Story:
     if refused:
         chapter.status = FAIL
         chapter.message = "; ".join(s.error or "step failed" for s in refused)
+        chapter.error = chapter.message
     story.chapters = [chapter]
     story.status = chapter.status
     story.notes.append("No journey.json or result.json was present; steps were cut directly from console.log.")
@@ -1311,6 +1333,8 @@ def compute_stats(story: Story) -> dict:
             for st in ch.steps:
                 all_checks.extend(st.checks)
 
+    journeys = [c for c in story.chapters if c.kind == "journey"]
+    run_steps = [c for c in story.chapters if c.kind == "run step"]
     known_secs = [ch.seconds for ch in story.chapters if ch.seconds is not None]
     duration = round(sum(known_secs), 3) if known_secs else None
     return {
@@ -1322,6 +1346,14 @@ def compute_stats(story: Story) -> dict:
         "chapters_pass": sum(1 for c in story.chapters if c.status == PASS),
         "chapters_fail": sum(1 for c in story.chapters if c.status == FAIL),
         "chapters_skip": sum(1 for c in story.chapters if c.status == SKIP),
+        "journeys_total": len(journeys),
+        "journeys_pass": sum(1 for c in journeys if c.status == PASS),
+        "journeys_fail": sum(1 for c in journeys if c.status == FAIL),
+        "journeys_skip": sum(1 for c in journeys if c.status == SKIP),
+        "run_steps_total": len(run_steps),
+        "run_steps_pass": sum(1 for c in run_steps if c.status == PASS),
+        "run_steps_fail": sum(1 for c in run_steps if c.status == FAIL),
+        "run_steps_skip": sum(1 for c in run_steps if c.status == SKIP),
         "checks_total": len(all_checks),
         "checks_pass": sum(1 for _, ok in all_checks if ok),
         "checks_fail": sum(1 for _, ok in all_checks if not ok),
@@ -1329,6 +1361,32 @@ def compute_stats(story: Story) -> dict:
         "host_screens": sum(len(s.host_screens) for s in steps),
         "duration_seconds": duration,
     }
+
+
+def failed_summaries(story: Story) -> list[str]:
+    out: list[str] = []
+    for ch in story.chapters:
+        if ch.status == FAIL:
+            reason = one_line(ch.error or ch.message or "failed")
+            out.append(f"{ch.name}: {reason}")
+    if not out and story.status == FAIL:
+        reason = one_line(story.error or "marked as failed")
+        out.append(f"run: {reason}")
+    return out
+
+
+def format_summary_line(story: Story, stats: dict) -> str:
+    line = (
+        f"{story.status}: {story.title} — "
+        f"{stats['steps_total']} steps ({stats['steps_pass']} PASS, {stats['steps_fail']} FAIL, {stats['steps_skip']} SKIP), "
+        f"{stats['checks_pass']}/{stats['checks_total']} checks, "
+        f"{stats['device_frames']} device frames, {stats['host_screens']} host screens"
+    )
+    if story.status == FAIL:
+        reasons = failed_summaries(story)
+        if reasons:
+            line += "; failed: " + "; ".join(reasons)
+    return line
 
 
 # --------------------------------------------------------------- inline images
@@ -1586,13 +1644,21 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
                 )
                 ckw.body.create_message(f"{check_name}: {PASS if ok else FAIL}", level="INFO" if ok else "FAIL")
 
-        if not suite.tests:
+        if not suite.tests or (chapter.status == FAIL and not any(t.status == FAIL for t in suite.tests)):
             suite.tests.create(
                 name=f"verdict of {chapter.name}",
                 doc=chapter.doc,
                 status=chapter.status,
                 message=chapter.message or "",
             )
+
+    if story.status == FAIL and root.status != FAIL:
+        root.tests.create(
+            name="verdict of run",
+            doc="top-level run verdict",
+            status=FAIL,
+            message=story.error or "run marked as failed",
+        )
 
     xml_path = out_dir / "output.xml"
     Result(suite=root).save(xml_path)
@@ -1808,6 +1874,12 @@ function setFilter(mode) {
     else if (mode === 'media') show = hasMedia;
     el.style.display = show ? '' : 'none';
   });
+  document.querySelectorAll('.chapter').forEach(chEl => {
+    if (mode === 'all') { chEl.style.display = ''; return; }
+    const hasVisibleStep = Array.from(chEl.querySelectorAll('.step-item')).some(s => s.style.display !== 'none');
+    if (mode === 'fail') chEl.style.display = (chEl.dataset.status === 'FAIL' || hasVisibleStep) ? '' : 'none';
+    else chEl.style.display = hasVisibleStep ? '' : 'none';
+  });
 }
 
 document.addEventListener('keydown', e => {
@@ -1820,9 +1892,14 @@ document.addEventListener('keydown', e => {
   }
 });
 
-if (DATA.steps.length) {
-  const firstFail = DATA.steps.find(s => s.status === 'FAIL');
-  renderStep(firstFail ? firstFail.n : DATA.steps[0].n);
+const firstFailStep = DATA.steps.find(s => s.status === 'FAIL');
+const firstFailChap = DATA.chapters.findIndex(c => c.status === 'FAIL');
+if (firstFailStep) {
+  renderStep(firstFailStep.n);
+} else if (firstFailChap >= 0) {
+  renderChapter(firstFailChap);
+} else if (DATA.steps.length) {
+  renderStep(DATA.steps[0].n);
 } else if (DATA.chapters.length) {
   renderChapter(0);
 }
@@ -1902,7 +1979,7 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
                 f"</div>"
             )
         tree_parts.append(
-            f'<div class="chapter">'
+            f'<div class="chapter" data-status="{html.escape(ch.status)}">'
             f'<div class="chapter-head" onclick="renderChapter({ci})">'
             f'<span class="badge {html.escape(ch.status)}">{html.escape(ch.status)}</span>'
             f'<span class="cname" title="{html.escape(ch.name)}">{html.escape(ch.name)}</span>'
@@ -1927,6 +2004,28 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
         reason = story.video.get("reason", "not generated")
         video_block = f'<div style="margin-top:4px">Video: not written ({html.escape(str(reason))})</div>'
 
+    chapters_stat = ""
+    if stats["journeys_total"]:
+        chapters_stat = (
+            f'<div class="stat"><b>Journeys</b>'
+            f'{stats["journeys_pass"]} PASS / {stats["journeys_fail"]} FAIL / {stats["journeys_skip"]} SKIP '
+            f'({stats["journeys_total"]} total)</div>'
+        )
+    elif stats["run_steps_total"]:
+        chapters_stat = (
+            f'<div class="stat"><b>Run steps</b>'
+            f'{stats["run_steps_pass"]} PASS / {stats["run_steps_fail"]} FAIL / {stats["run_steps_skip"]} SKIP '
+            f'({stats["run_steps_total"]} total)</div>'
+        )
+
+    fail_banner = ""
+    if story.status == FAIL:
+        reasons = failed_summaries(story)
+        if reasons:
+            fail_banner = f'<div class="err-box"><b>Failed:</b> {html.escape("; ".join(reasons))}</div>'
+
+    fail_filter_count = max(stats["steps_fail"], stats["chapters_fail"])
+
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1941,7 +2040,9 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
     <span class="badge {html.escape(story.status)}">{html.escape(story.status)}</span>
     <h1>{html.escape(story.title)}</h1>
   </div>
+  {fail_banner}
   <div class="stats">
+    {chapters_stat}
     <div class="stat"><b>Steps</b>{stats["steps_pass"]} PASS / {stats["steps_fail"]} FAIL / {stats["steps_skip"]} SKIP ({stats["steps_total"]} total)</div>
     <div class="stat"><b>Checks</b>{stats["checks_pass"]} PASS / {stats["checks_fail"]} FAIL ({stats["checks_total"]} total)</div>
     <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["host_screens"]} host</div>
@@ -1965,7 +2066,7 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
   <aside class="tree">
     <div class="filters">
       <button class="active" data-filter="all" onclick="setFilter('all')">All ({stats["steps_total"]})</button>
-      <button data-filter="fail" onclick="setFilter('fail')">Failed ({stats["steps_fail"]})</button>
+      <button data-filter="fail" onclick="setFilter('fail')">Failed ({fail_filter_count})</button>
       <button data-filter="media" onclick="setFilter('media')">With frames</button>
     </div>
     {"".join(tree_parts)}
@@ -2070,12 +2171,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     stats = result["stats"]
     story = result["story"]
-    print(
-        f"{story.status}: {story.title} — "
-        f"{stats['steps_total']} steps ({stats['steps_pass']} PASS, {stats['steps_fail']} FAIL, {stats['steps_skip']} SKIP), "
-        f"{stats['checks_pass']}/{stats['checks_total']} checks, "
-        f"{stats['device_frames']} device frames, {stats['host_screens']} host screens"
-    )
+    print(format_summary_line(story, stats))
     print(f"wrote: {result['out']}")
     if result["rebot"] is not None:
         print(f"rebot rc={result['rebot']['rc']}: {result['rebot']['output']}")

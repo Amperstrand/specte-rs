@@ -501,6 +501,69 @@ class StoryReportTests(unittest.TestCase):
             self.assertIn("console.log", err_l)
             self.assertFalse((bad_log / "report").exists())
 
+    def test_aborted_journey_line_and_page_counters(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td) / "aborted-sd-host"
+            run.mkdir()
+            identity_evt = {"event": "identity", "board": "loopback", "wallet": True}
+            (run / "console.log").write_text(
+                "\n".join(
+                    [
+                        "> !identity",
+                        "< " + json.dumps(identity_evt),
+                        '> {"cmd": "host", "request": "fingerprint"}',
+                        '< {"event": "host", "result": "73c5da0a", "seq": 2}',
+                        '< {"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 2}',
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            (run / "journey.json").write_text(
+                json.dumps(
+                    {
+                        "began": "2026-12-12T10:00:00Z",
+                        "target": "loopback",
+                        "ok": False,
+                        "identity": identity_evt,
+                        "journeys": [
+                            {"name": "identity", "seconds": 0, "checks": {"board": True}, "said": identity_evt, "ok": True},
+                            {"name": "recover", "seconds": 1.2, "checks": {"fingerprint": True}, "said": {"fingerprint": "73c5da0a"}, "ok": True},
+                            {
+                                "name": "sd-host",
+                                "checks": {},
+                                "error": "DosFailed: mtype could not read fingerprint.completed.txt on /tmp/card.img: File not found\nstderr second line",
+                                "where": 'File "journey.py", line 1400',
+                                "ok": False,
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rc, out, err = self._run_main([str(run), "--no-video"])
+            self.assertEqual(rc, 1)
+            self.assertEqual(err, "")
+            first_line = out.splitlines()[0]
+            self.assertTrue(first_line.startswith("FAIL: identity, recover, sd-host on loopback — "))
+            self.assertIn("2 steps (2 PASS, 0 FAIL, 0 SKIP)", first_line)
+            self.assertIn("; failed: sd-host: DosFailed: mtype could not read fingerprint.completed.txt", first_line)
+            self.assertNotIn("stderr second line", first_line)
+            self.assertTrue(first_line.endswith("…"))
+
+            html_text = (run / "report" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("<b>Journeys</b>2 PASS / 1 FAIL / 0 SKIP (3 total)", html_text)
+            self.assertIn("sd-host: DosFailed: mtype could not read fingerprint.completed.txt", html_text)
+
+            tl = json.loads((run / "report" / "timeline.json").read_text(encoding="utf-8"))
+            self.assertEqual(tl["statistics"]["journeys_total"], 3)
+            self.assertEqual(tl["statistics"]["journeys_pass"], 2)
+            self.assertEqual(tl["statistics"]["journeys_fail"], 1)
+
+            robot_res = ExecutionResult(run / "report" / "output.xml")
+            self.assertEqual(robot_res.suite.status, "FAIL")
+            self.assertEqual(robot_res.statistics.total.failed, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
