@@ -30332,7 +30332,7 @@
    "kind": "finding",
    "closes_when": "Closed under the owner's standing direction of 2026-12-12 14:34Z (#50 7653382828) and decision recorded on #277 (7653611054 adopting all five recommended defaults of 7652763932): one validated PSBT input reading serves both review and signing, verified across all 143 rows in `rust/crypto/tests/psbt_reading.rs` with zero review-accepts-then-sign-refuses mismatches.",
    "evidence": [
-    "rust/crypto/tests/psbt_reading.rs:1759 (`all_143_rows_have_zero_review_sign_mismatches_and_exact_counts`)",
+    "rust/crypto/tests/psbt_reading.rs:1758 (`all_143_rows_have_zero_review_sign_mismatches_and_exact_counts`)",
     "docs/research/experiments/2026-12-12-psbt-reading/legacy_probe.out:1",
     "docs/research/experiments/2026-12-12-psbt-reading/README.md:120"
    ],
