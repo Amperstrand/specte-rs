@@ -141,6 +141,7 @@ crawl.027	2	recorded	generate		-
 crawl.028	2	recorded	generate		-
 crawl.029	2	recorded	generate		-
 crawl.032	2	recorded	generate		-
+crawl.037	3	placeholder	storage	memory card	-
 edge.003	2	recorded	generate		-
 edge.003	5	placeholder	wallet_address	Default	-
 edge.003	6	placeholder	wallet_address	Default	-
@@ -159,11 +160,13 @@ edge.007	6	placeholder	storage	memory card	-
 edge.007	6	placeholder	storage.write	73c5da0a-84h-1h-0h.txt	-
 edge.008	2	recorded	generate		-
 edge.008	5	recorded	xpub_export	m/48h/1h/0h/2h	-
+edge.014	3	placeholder	storage	memory card	-
 edge.021	2	recorded	generate		-
 edge.021	7	recorded	bip85	mnemonic	-
 edge.022	2	recorded	generate		-
 edge.023	2	recorded	generate		-
 edge.024	2	recorded	generate		-
+edge.024	4	placeholder	storage	memory card	-
 edge.025	2	recorded	generate		-
 edge.026	2	recorded	generate		-
 edge.027	2	recorded	generate		-

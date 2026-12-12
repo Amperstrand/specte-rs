@@ -1813,7 +1813,7 @@ mod tests {
                 assert!(error.starts_with("too long: "), "{error}");
                 assert_eq!(out[0]["title"], json!("Unknown error"));
             }
-            assert_eq!(s.model().state, "dyn.error", "{why}");
+            assert_eq!(s.model().state, "error", "{why}");
             assert_eq!(s.model().scan_progress(), None, "the scan is over, and its parts with it");
             let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"OK"}"#);
             assert_eq!((out[0]["template"].clone(), out[1]["ok"].clone()), (json!("menu"), json!(true)), "{why}");

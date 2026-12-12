@@ -362,7 +362,7 @@ fn a_wallet_that_refuses_to_sign_is_the_alert_of_the_host() {
     let mut d = scanning(Err(String::from("error: Not enough keys to sign")));
     d.model.scan_frame(legacy::TEXT).expect("the code is read");
     let alert = d.click(CONFIRM);
-    assert_eq!(Device::said(&alert), ("dyn.error".into(), "Host error".into(), "Not enough keys to sign".into()));
+    assert_eq!(Device::said(&alert), ("error".into(), "Host error".into(), "Not enough keys to sign".into()));
     assert!(!d.model.has_signed_psbt(), "no code is made of a refusal");
     assert_eq!(d.click("OK").state, MAIN);
 }
@@ -375,7 +375,7 @@ fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
     let alert = d.model.scan_frame("hello world").expect("the code is read");
     assert_eq!(
         Device::said(&alert),
-        ("dyn.error".into(), "Host error".into(), "Can't find matching app for this request:\n\n b'hello world'".into())
+        ("error".into(), "Host error".into(), "Can't find matching app for this request:\n\n b'hello world'".into())
     );
     // the device recovers: the alert's OK is the menu, and the next scan reads a code
     assert_eq!(d.click("OK").state, MAIN);
@@ -386,7 +386,7 @@ fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
 
 #[test]
 fn a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy() {
-    let host = |message: &str| ("dyn.error".to_string(), "Host error".to_string(), message.to_string());
+    let host = |message: &str| ("error".to_string(), "Host error".to_string(), message.to_string());
 
     // another count of parts: `n != len(self.parts)` (src/hosts/qr.py:962-963, :1031-1032)
     let mut d = scanning(Ok(String::new()));
@@ -469,7 +469,7 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
             alert = Some(d.model.scan_frame(frame).expect("the frame is taken"));
         }
         let alert = alert.expect("a frame");
-        assert_eq!(Device::said(&alert), ("dyn.error".into(), line.split_once(": ").expect("a title").0.into(), line.split_once(": ").unwrap().1.into()), "{what}");
+        assert_eq!(Device::said(&alert), ("error".into(), line.split_once(": ").expect("a title").0.into(), line.split_once(": ").unwrap().1.into()), "{what}");
         assert!(d.read().is_empty(), "{what}: nothing was read by the wallet");
         assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
     }
@@ -560,7 +560,7 @@ fn a_frame_not_taken_says_why() {
         let mut d = scanning(Ok(String::new()));
         d.model.scan_frame(&code.part(0)).expect("the first part");
         let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
-        assert_eq!(Device::said(&alert).0, "dyn.error", "{frame}");
+        assert_eq!(Device::said(&alert).0, "error", "{frame}");
         assert_eq!(alert.title, "Host error", "{frame}");
         assert_eq!(d.model.scan_refused(), Some("conflict"), "{frame}");
         assert_eq!(d.model.scan_progress(), None, "the scan is over, and its parts with it");
@@ -578,7 +578,7 @@ fn a_frame_not_taken_says_why() {
         let mut d = scanning(Ok(String::new()));
         d.model.scan_frame(&code.part(0)).expect("the first part");
         let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
-        assert_eq!(Device::said(&alert).0, "dyn.error", "{frame}");
+        assert_eq!(Device::said(&alert).0, "error", "{frame}");
         assert_eq!(d.model.scan_refused(), Some("unreadable"), "{frame}");
         assert_eq!(d.click("OK").state, MAIN, "{frame}");
     }
@@ -588,7 +588,7 @@ fn a_frame_not_taken_says_why() {
 /// under the title the legacy gives an error it did not expect; the line names the kind
 /// first, and `Model::scan_refused` says it.
 fn beyond(snap: &Snapshot, kind: &str, line: &str) {
-    assert_eq!(Device::said(snap).0, "dyn.error", "{snap:?}");
+    assert_eq!(Device::said(snap).0, "error", "{snap:?}");
     assert_eq!(snap.title, "Unknown error", "{snap:?}");
     assert_eq!(snap.message, format!("{kind}: {line}"));
 }

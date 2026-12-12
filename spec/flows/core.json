@@ -74,6 +74,16 @@
       "then": "device wiped, reboot",
       "source": "src/specter.py:133 (Specter.handle_exception) (shown via gui.alert/gui.error: button_text='OK')"
     },
+    "error": {
+      "screen": "alert",
+      "title": "{{error_title}}",
+      "message": "{{error_message}}",
+      "buttons": [
+        "OK"
+      ],
+      "then": "OK -> the main loop runs the current menu again: the init menu without a key, the main menu, or the settings menu once one of its items is done; the navigation stack is gone",
+      "source": "src/specter.py:125-154 (Specter.handle_exception): an error the legacy expects (BaseError) shows gui.alert(e.NAME, \"%s\" % e) and any other one gui.error(msg), which is Alert(\"Error!\", msg, button_text=\"OK\") (src/gui/async_gui.py:143-147, :159-161). A row enters it with its `error`: the name of the error, \": \", its text, and the model sets `error_title` and `error_message` from them. Recorded 2026-12-11 on the simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert): 'Keystore error' / 'SD card is not present', 'Application error' / 'Please insert SD card', 'Host error' / 'SD card is not inserted', 'Error!' / the traceback"
+    },
     "menu.init": {
       "screen": "menu",
       "menu": "home.init",
@@ -758,6 +768,15 @@
       "from": "menu.main",
       "do": "click",
       "arg": "Open SD card file",
+      "when": "sd_absent",
+      "to": "error",
+      "error": "Host error: SD card is not inserted",
+      "source": "src/specter.py:379-381 (Specter.mainmenu: host.get_data) and src/hosts/sd.py:43-47 (SDHost.get_data -> reset_and_mount), :26-32 (HostError raised before the card is mounted when none is present) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted', OK, the main menu"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Open SD card file",
       "to": "alert.sd_no_files",
       "set": {
         "stack": "clear"
@@ -961,9 +980,9 @@
       "do": "click",
       "arg": "Save to SD card (plaintext)",
       "when": "sd_absent",
-      "error": "Keystore error: SD card is not present",
       "to": "error",
-      "source": "src/keystore/ram.py:397-399 (raise KeyStoreError before the prompt \"Are you sure?\" of :400). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
+      "error": "Keystore error: SD card is not present",
+      "source": "src/keystore/ram.py:397-399 (raise KeyStoreError before the prompt \"Are you sure?\" of :400) -> Specter.handle_exception, src/specter.py:140-144. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Keystore error' / 'SD card is not present', OK, the main menu, and the settings menu when a network was selected before"
     },
     {
       "from": "mnemonic.export",
@@ -1232,6 +1251,40 @@
       "to": "settings",
       "push": "menu.main",
       "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu"
+    },
+    {
+      "from": "error",
+      "do": "click",
+      "arg": "OK",
+      "when": "not mnemonic_loaded",
+      "to": "menu.init",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-154,204-219 (Specter.handle_exception shows the alert and answers `setup`; `setup` runs again and the main loop runs the current menu: `initmenu` while no key is loaded). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Host error' / 'SD card is not inserted' from the menu of the import, OK, the init menu"
+    },
+    {
+      "from": "error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and not settings.is_current",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-154,204-219,328-332 (the alert, then `setup`, then the main loop runs the current menu: `mainmenu`, which `set_mnemonic` makes the current one). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with the traceback of the unexpected error, 'Application error', 'Keystore error' and 'Host error', OK, the main menu each time"
+    },
+    {
+      "from": "error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and settings.is_current",
+      "to": "settings",
+      "push": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-154,204-219,436 (the same, with the settings menu the current one once one of its items is done). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: a network selected, then the recovery phrase in plaintext, 'Keystore error' / 'SD card is not present', OK, the settings menu"
     },
     {
       "from": "alert.qr_settings_confirm_error",

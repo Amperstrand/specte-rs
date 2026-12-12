@@ -856,9 +856,9 @@
       "do": "click",
       "arg": " Save to SD",
       "when": "sd_absent",
-      "error": "Unknown error: SD card is not present",
       "to": "error",
-      "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:76-78), an error the legacy does not expect (Specter.handle_exception, src/specter.py:150-156: its alert \"Error!\" with the traceback). The row carries the message of the exception after \"Unknown error\", as the model writes one the legacy does not catch; the alert of the panel is not recorded. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty. No question where the file is there already: sd.open(filename, \"w\") over it without a word (:302-304)"
+      "error": "Error!: Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n",
+      "source": "src/apps/xpubs/xpubs.py:300-304: the app checks nothing before it opens the card, and SDCard.mount raises RuntimeError(\"SD card is not present\") (src/platform.py:74-77), an error the legacy does not expect: Specter.handle_exception shows its alert 'Error!' with the traceback (src/specter.py:146-154). Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Error!' with this traceback, OK, the main menu. No question where the file is there already: sd.open(filename, \"w\") over it without a word (:302-304)"
     },
     {
       "from": "xpub.show",
@@ -957,7 +957,7 @@
       "when": "xpubs.export == 'account' and sd_absent",
       "error": "Application error: Please insert SD card",
       "to": "error",
-      "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. From the source, not recorded"
+      "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. Recorded 2026-12-11 on the legacy simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert) with its card absent: 'Application error' / 'Please insert SD card', OK, the main menu"
     },
     {
       "from": "xpubs.save_format",

@@ -204,7 +204,7 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
                 let alert = model
                     .act(&Action::Scan("abandon abandon about".into()))
                     .expect("the frame is taken: the scan ends");
-                assert_eq!((alert.state.as_str(), alert.title.as_str()), ("dyn.error", "Host error"), "{name}");
+                assert_eq!((alert.state.as_str(), alert.title.as_str()), ("error", "Host error"), "{name}");
                 assert_eq!(model.scan_refused(), Some("conflict"), "{name}");
                 assert_eq!(model.scan_progress(), None, "{name}: the scan is over, and its parts with it");
                 assert!(!model.in_host_request(), "{name}: nothing reached the wallet");

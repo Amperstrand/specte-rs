@@ -195,7 +195,7 @@ fn a_frame_that_changes_nothing_is_refused_and_the_acknowledgement_says_why() {
 fn a_code_no_app_knows_is_the_alert_of_the_host_and_its_ok_is_the_menu() {
     let (mut session, mut heard) = scanning();
     let out = frame(&mut session, "hello world", &mut heard);
-    assert_eq!(session.model().state, "dyn.error");
+    assert_eq!(session.model().state, "error");
     assert_eq!(said(screens(&out)[0]).1, "Host error");
     let (_, out) = ask(&mut session, &json!({"cmd": "click", "text": "OK"}));
     assert_eq!(ack(&out), ("click", true, &J::Null));

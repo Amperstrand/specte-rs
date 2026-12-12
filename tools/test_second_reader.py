@@ -174,6 +174,22 @@ class SecondReaderTest(unittest.TestCase):
         self.assertTrue(data["triggers"]["unsafe"][0]["in_test"])
         self.assertEqual(data["triggers"]["unsafe"][0]["line"], 10)
 
+    def test_device_crate_is_sensitive_and_its_unwrap_is_named(self):
+        self.write_file(
+            "rust/board/device/src/wallet.rs",
+            "pub fn pick() -> u32 {\n    Some(7).unwrap()\n}\n",
+        )
+        self.write_file("rust/board/device/tests/pick.rs", "#[test]\nfn picks() {}\n")
+        head = self.commit("device")
+        code, raw, err = self.run_cli("--base", self.base, "--head", head, "--cwd", str(self.repo), "--json")
+        self.assertEqual(code, 0, err)
+        data = json.loads(raw)
+        self.assertTrue(data["second_reader_required"])
+        self.assertEqual(data["classified"]["rust/board/device/"], ["rust/board/device/src/wallet.rs", "rust/board/device/tests/pick.rs"])
+        self.assertEqual(len(data["triggers"]["unwrap"]), 1)
+        self.assertEqual((data["triggers"]["unwrap"][0]["file"], data["triggers"]["unwrap"][0]["line"]), ("rust/board/device/src/wallet.rs", 2))
+        self.assertFalse(data["missing_tests"])
+
     def test_cargo_toml_new_deps_and_cargo_lock_and_d1_classification(self):
         self.write_file(
             "rust/crypto/Cargo.toml",

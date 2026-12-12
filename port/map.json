@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-12T06:50:21+01:00",
+  "gate_run": "2026-12-12T20:16:56+01:00",
   "stories": 169,
   "proven_stories": 109,
   "rows_by_status": {
    "done": 106,
-   "no test": 46,
+   "no test": 47,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -836,6 +836,14 @@
     "wallet_type.legacy_custom_derivation"
    ],
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
+   "rendered": true
+  },
+  "error": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/specter.py:125-154 (Specter.handle_exception): an error the legacy expects (BaseError) shows gui.alert(e.NAME, \"%s\" % e) and any other one gui.error(msg), which is Alert(\"Error!\", msg, button_text=\"OK\") (src/gui/async_gui.py:143-147, :159-161). A row enters it with its `error`: the name of the error, \": \", its text, and the model sets `error_title` and `error_message` from them. Recorded 2026-12-11 on the simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert): 'Keystore error' / 'SD card is not present', 'Application error' / 'Please insert SD card', 'Host error' / 'SD card is not inserted', 'Error!' / the traceback",
    "rendered": true
   },
   "host.settings.qr": {

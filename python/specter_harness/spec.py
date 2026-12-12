@@ -528,8 +528,11 @@ class SpecModel:
             self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
             return
         elif target == "error":
-            self._show_error(flags.get("$error", "Unknown error"))
-            return
+            # the alert of an error (Specter.handle_exception, src/specter.py:125-156): the name of
+            # the error is its title, its text its message, and the row that enters carries both
+            # in its `error`. The state is the spec's (`error`), with its button and its rows out
+            title, _, message = flags.pop("$error", "Unknown error").partition(": ")
+            self.vars["error_title"], self.vars["error_message"] = title, message
         elif target == "$self":
             target = self.state
         self.state = target
@@ -556,17 +559,6 @@ class SpecModel:
                                 if s.get("when", "always") == "always" or eval_expr(s["when"], self.vars, {})]
         self.state = self.pipeline_stages.pop(0) if self.pipeline_stages else "tx.confirm"
         self._emit()
-
-    def _show_error(self, message: str) -> None:
-        title, _, rest = message.partition(": ")
-        self.state = "dyn.error"
-        # the states table is shared between the models of one process: each error carries
-        # its own title, setdefault kept the first one for every later error
-        self.states["dyn.error"] = {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
-                                    "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"}
-        self._emit()
-        # legacy: an alert returns the coroutine to the enclosing menu loop
-        self.stack = [s for s in self.stack if s != "dyn.error"]
 
     def _next_stage(self) -> None:
         if self.pipeline_stages:
