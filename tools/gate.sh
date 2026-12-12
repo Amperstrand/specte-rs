@@ -7,10 +7,10 @@
 #   tools/gate.sh legacy     legacy simulator only
 #
 # Every Robot target is judged by its exit status (0) and its LAST summary line
-# ("N tests, N passed, 0 failed", with N >= 1, passed == N, 0 failed and 0 skipped):
-# a run of several suites prints one summary per suite, and an earlier version of this
-# script accepted the first one, which hid a failing suite, and accepted 0 tests,
-# timeouts or non-zero exits (#90, #166).
+# ("N tests, N passed, 0 failed", with N >= 1, N == expect_tests from the dry run of the suites,
+# passed == N, 0 failed and 0 skipped): a run of several suites prints one summary per suite,
+# and an earlier version of this script accepted the first one, which hid a failing suite, and
+# accepted 0 tests, partial runs, timeouts or non-zero exits (#90, #166).
 # validate_spec.py is judged by its own exit status and its own final summary line
 # ("integrity errors: 0, stories failed: 0/M" with M >= 1), not by searching the whole
 # gate log (#166).
@@ -58,12 +58,17 @@ export SPECTER_LEGACY_ROOT="${SPECTER_LEGACY_ROOT:-/root/src/worktrees/specter-d
 step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
 # run_robot NAME TIMEOUT COMMAND... : run Robot and require exit 0 and a final summary with
-# at least one test, all passed, 0 failed and 0 skipped (#166).
+# at least one test, all passed, 0 failed, 0 skipped, and the exact count the dry run of the
+# suites read (expect_tests, #166).
 # What the command said of its shards and of a run that is not whole goes to the log with the
 # failures; where it printed no summary, the log says what it said last (#186).
 run_robot() {
   local name="$1" limit="$2" out status last re='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
   shift 2
+  if ! [[ ${expect_tests:-} =~ ^[1-9][0-9]*$ ]]; then
+    fail "$name (no expected test count from dry run)"
+    return
+  fi
   out=$(timeout "$limit" "$@" 2>&1); status=$?
   printf '%s\n' "$out" | grep -E "FAIL \||SKIP \||tests?,|robot_shards:|shard [0-9]+ of [0-9]+" | tail -12 >> "$LOG"
   last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
@@ -78,11 +83,43 @@ run_robot() {
     fail "$name (0 tests ran: $last)"
   elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then
     fail "$name ($last)"
+  elif [[ ${BASH_REMATCH[1]} -ne $expect_tests ]]; then
+    fail "$name ($last; expected $expect_tests tests from dry run)"
   fi
 }
 
 if [[ "$mode" != all && "$mode" != quick && "$mode" != legacy ]]; then
   fail "unknown mode '$mode': all, quick or legacy"
+else
+  # Every mode runs Robot, so every mode starts with what the suites hold, read once by Robot
+  # itself: the count every target is held against (#166). --output NONE avoids leaving a
+  # device-less output.xml under build/ that tools/manifest.py would refuse.
+  step "the Robot suites in a dry run: the count every target is held against"
+  expect_tests=""
+  dout=$(timeout 120 .venv/bin/robot --dryrun --pythonpath python --output NONE --log NONE --report NONE \
+    tests/robot/generated 2>&1); drc=$?
+  printf '%s\n' "$dout" | grep -E "FAIL \||SKIP \||tests?," | tail -12 >> "$LOG"
+  dlast=$(printf '%s\n' "$dout" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
+  dre='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
+  if [[ $drc -ne 0 ]]; then
+    echo "expected on every target: no count (${dlast:-no summary}; robot ended with status $drc)" | tee -a "$LOG"
+    fail "robot dryrun (exit status $drc)"
+  elif [[ -z $dlast ]]; then
+    echo "expected on every target: no count (no summary; robot ended with status $drc)" | tee -a "$LOG"
+    fail "robot dryrun (no summary line)"
+  elif ! [[ $dlast =~ $dre ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun ($dlast)"
+  elif [[ ${BASH_REMATCH[1]} -lt 1 ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun (0 tests: $dlast)"
+  elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun ($dlast)"
+  else
+    expect_tests="${BASH_REMATCH[1]}"
+    echo "expected on every target: $dlast" | tee -a "$LOG"
+  fi
 fi
 
 if [[ "$mode" == all || "$mode" == quick ]]; then

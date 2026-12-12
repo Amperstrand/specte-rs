@@ -52,7 +52,7 @@ if [[ ${1:-} == *robot_shards.py ]]; then
   "$@" --outputdir "$outdir/shards/shard-0" --output "$outdir/shards/shard-0.xml" "${sources[@]}" \
     > "$outdir/shards/shard-0.txt" 2>&1
   code=$?
-  last=$(grep -E '^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed' "$outdir/shards/shard-0.txt" | tail -1)
+  last=$(grep -E '^[0-9]+ tests?, [0-9]+ passed, [0-9]+ failed' "$outdir/shards/shard-0.txt" | tail -1)
   if [[ -n $last && $code -eq 0 ]]; then
     echo "shard 1 of 1: $last; exit $code; 0.0 s"
     echo "$last"
@@ -187,6 +187,35 @@ if grep -qF "GATE FAILED: robot spec (0 tests ran:" "$work/build/gate.log"; then
   echo "ok   the log of the gate names robot spec 0 tests ran"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name robot spec 0 tests ran"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_OUT="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on spec" quick 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot spec (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the dry-run count mismatch on spec"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the dry-run count mismatch on spec"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_LEGACY="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on legacy_sim" legacy 1 FAIL -spec -rust_sim legacy_sim
+if grep -qF "GATE FAILED: robot legacy_sim (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the dry-run count mismatch on legacy_sim"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the dry-run count mismatch on legacy_sim"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_DRY_EXIT=1 check "dry run fails (exit 1): no target Robot runs" all 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot dryrun (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot spec (no expected test count from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names dryrun exit status 1 and blocks Robot targets"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name dryrun exit status 1"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_DRY="0 tests, 0 passed, 0 failed" check "dry run reports 0 tests: no target Robot runs" quick 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot dryrun (0 tests:" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names dryrun 0 tests"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name dryrun 0 tests"
 fi
 cases=$((cases + 1))
 check "omitted mode defaults to all" "<default>" 0 PASS spec rust_sim legacy_sim
