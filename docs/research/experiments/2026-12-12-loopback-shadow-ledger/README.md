@@ -115,16 +115,18 @@ A reader seeing 169 of 169 stories pass with the real wallet and a card image mi
 
 ## Main movement after the run
 
-The two runs above ran on `origin/main` at `e003f7a` (`e003f7a591d5054683e90ceafc8bb4a6665e4339`). After both runs completed, `origin/main` advanced to `744ac37` (#307 updating `tools/second_reader.py` and #308 setting `[profile.dev] opt-level = 1` in `rust/Cargo.toml` plus docs); neither commit changed any crate source, harness, spec, story, or `rust/board`.
+The two runs above ran on `origin/main` at `e003f7a` (`e003f7a591d5054683e90ceafc8bb4a6665e4339`). After both runs completed, `origin/main` advanced by four pull requests: #307 (`21e4838`, `tools/second_reader.py`), #308 (`744ac37`, `[profile.dev] opt-level = 1` in `rust/Cargo.toml` and docs), #309 (`f8ed08a`: the commands of the host moved from `rust/model/src/lib.rs` to `rust/model/src/host.rs`, the code as it was, the same tests passing) and #310 (`e2c6dfc`, `tools/obligations.py` and its test: what a tier skips is what its latest run skipped). None changes a story, a spec file or what a device answers; #309 moves code and #308 changes how the workspace is optimized for its tests. The runs were not made again on a later `main`: the commit of the run is the one it ran on.
 
-## Blocker to registering this run in `port/ledger.json`
+## Registration in `port/ledger.json`
 
-Adding `C-2026-12-12-loopback-shadow-e003f7a` (`169 pass, 0 skipped`) alongside the historical `C-2026-12-10-loopback-real-wallet` (`92 pass, 5 skipped`: `crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) was tested locally with `tools/obligations.py --write` (exit `0`) and `tools/regen.py --check` (exit `0`), and surfaced two bugs in the ledger tooling when a newer run of a tier passes stories that an earlier historical run of the same tier skipped:
+The run is in `port/ledger.json` as `C-2026-12-12-loopback-shadow-e003f7a`, beside `C-2026-12-10-loopback-real-wallet`, which stays: the ledger of 2026-12-10 remains a record of what was verified that day. Its outcomes are taken from the table above (`stories: passed all, skipped none`), with the four lines the tool must find in this record (`says`); `tools/obligations.py` has no reader for the `result.json` of `loopback_shadow.py`, so the two files beside this record are what the table was read from, by hand.
 
-1. **`tools/test_obligations.py:863-864` (`TheRepository.test_no_run_vouches_for_a_story_its_record_does_not_judge`) fails (exit `1`):**
-   It iterates over every run in `self.ledger["runs"]` (including superseded historical runs) and asserts `self.assertEqual(self.ledger["stories"][k]["tiers"][run["tier"]], "skipped", run["id"])` for every `k` in `run["skipped"]`. Because `C-2026-12-12-loopback-shadow-e003f7a` supersedes the 5 skips of `C-2026-12-10-loopback-real-wallet` with `"pass"`, the test fails with `AssertionError: 'pass' != 'skipped' : C-2026-12-10-loopback-real-wallet`. (Lines `861-862` and `866-868` similarly assume earlier runs of a tier are never superseded by later ones.)
-2. **`tools/obligations.py:881` emits a false `skipped_for["C"]` in `port/obligations.json`:**
-   `skipped_for={run["tier"]: run["why"][sid] for run in vouched if run["outcome"][sid] == "skipped"}` records `"C": "the loopback has no SD card ..."` from the older 2026-12-10 run even though `tiers["C"]` is `"pass"` from the newer 2026-12-12 run, for all five stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`).
+It needed one fix of the tool first (#310): with two runs of one tier, `tools/obligations.py` wrote the skip of the earlier run into `skipped_for` of a story whose verdict at the tier was the later run's pass, and the test of the repository (`tools/test_obligations.py`) compared the verdict of the tier with every run of it.
 
-Because `tools/obligations.py` and `tools/test_obligations.py` are judge/tool files outside this lane's scope, and removing `C-2026-12-10-loopback-real-wallet` from `port/ledger.json` would erase historical verification evidence, registration in `port/ledger.json` is held until a separate infrastructure PR fixes `tools/obligations.py:881` (and `tools/test_obligations.py:861-868`).
+On this tree, after the registration:
+
+- `tools/obligations.py --write`: exit `0`; `tools/obligations.py --check`: exit `0`; `tools/regen.py --check`: exit `0` (6 checks, no gate output in the worktree); `tools/test_obligations.py`: 32 tests OK.
+- The tier C names this run: 169 pass, 0 not run, 0 skipped, 0 failed.
+- The five stories of the card have `skipped_for: {"D": "needs an SD card; the target reports none"}` and nothing of tier C.
+- 371 owed before and after (363 open, 8 in course); no obligation added, removed, waived or closed; 140 work units.
 
