@@ -50,8 +50,9 @@ How to read it:
 
 **What the BSP gives.** `Board::try_new(p: Peripherals, hint)` takes every peripheral the
 HAL hands out and gives back a board whose free pins are USART6 and nothing more
-(`embassy-stm32f469i-disco/src/board.rs:85`, `:48`, `:50`). No consumer calls it *(audit)*:
-each firmware takes the peripherals itself, because the board is more than the BSP knows.
+(`embassy-stm32f469i-disco/src/board.rs:85`, `:48`, `:50`). No consumer calls it, and each
+firmware takes the peripherals itself *(audit)*; the board is more than the BSP knows
+*(inference)*.
 What the BSP lacks *(audit)*: SDIO/SDMMC (its issue #18), an API for the generator of the
 chip, a way to say how the SDRAM is split, a second buffer to swap, a readback of the panel,
 helpers for the two UARTs, and host tests (`test = false` in its manifest).
@@ -103,8 +104,8 @@ Cargo.toml` is empty)*, so a bump is free and brings nothing.
 
 **Today.** `gm65-scanner` owns the protocol of the module, the ladder of the bauds and the
 path a code takes to the host; micronuts uses it on the same board (`Cargo.toml:43`,
-`firmware/src/hardware_impl.rs:153`), and specte-rs since #350 (`rust/board/firmware/src/
-gm65.rs`). Its decoder classifies a payload, and knows Cashu (`decoder.rs:23`); for UR it
+`firmware/src/hardware_impl.rs:153`), and specte-rs with #350, open as this is written
+(`rust/board/firmware/src/gm65.rs`). Its decoder classifies a payload, and knows Cashu (`decoder.rs:23`); for UR it
 looks for `ur:` in lower case only (`decoder.rs:16`), wants four segments (`:136`), and
 keeps its fragments in a vector as long as the fragment says (`:221`), so none of the
 frames the legacy shows for a PSBT is one for it (Amperstrand/gm65-scanner#118).
@@ -174,9 +175,9 @@ consumer that may take MIT code exists.
 **Proposal.** Take it out unchanged and cut it again from `main`: the branch that was set
 aside for it (`amperstrand/specter-wallet-core` at `0d941d8`) is 5,175 lines behind and has
 neither the signing nor BIP-85 *(audit)*. Before a second consumer: a feature for the
-modules that have the shape of the legacy rather than of the standard, a plan for
-`rust-bitcoin` 0.33, and a trial of a crate for SLIP-0132 in place of the one here *(audit:
-the README of the wallet says what each would change)*.
+modules that have the shape of the legacy rather than of the standard, and a trial of a
+crate for SLIP-0132 in place of the one here *(audit)*; the gap of the dependency is the
+README's own (`rust/wallet/README.md:254`).
 
 **Default.** Stays. The port's milestones (#54, #56) do not wait for it, as the mission
 asks.
@@ -200,7 +201,7 @@ exist, and the first consumer has to ask.
 
 **Today.** `rust/board/card` is the only stack of a card among the firmwares *(audit)*: a
 block device (`rust/board/card/src/blocks.rs:15`), a cache of one block, and a FAT volume
-(`fat.rs:112`) that saves through a temporary file and a rename, over `fatfs` 0.4.0. Its
+(`rust/board/card/src/fat.rs:112`) that saves through a temporary file and a rename, over `fatfs` 0.4.0. Its
 tests are of the host (FAT12, 16 and 32, cuts at a power loss, a round trip with the DOS
 tools); none of it ran on a board (#39).
 
@@ -244,24 +245,25 @@ things could be one:
 
 ### 2.8 One crate at two versions
 
-Read in the two lock files (2026-12-13), no line to cite but the files
-(`micronuts/Cargo.lock`, `rust/Cargo.lock` of specte-rs):
+Read in the lock files (2026-12-13), no line to cite but the files
+(`micronuts/Cargo.lock`, `rust/Cargo.lock` and `rust/board/Cargo.lock` of specte-rs):
 
 | Crate | micronuts | specte-rs |
 |---|---|---|
 | `base64` | 0.21.7, 0.22.1, 0.23.1 | 0.21.7, 0.22.1 |
 | `bitcoin_hashes` | 0.14.101, 1.2.0 | 0.14.101, 1.2.0 |
 | `minicbor` | 0.25.1, 2.3.0 | 2.3.1 |
-| `heapless` | 0.8.0, 0.9.3 | one |
-| `ur` | *(audit)* | `=0.5.2` (`rust/qr-encode/Cargo.toml:15`) |
+| `heapless` | 0.8.0, 0.9.3 | one, in the lock of the board only |
+| `ur` | 0.5.2 | `=0.5.2` (`rust/qr-encode/Cargo.toml:15`) |
 
 Each pair costs the image its bytes twice, and two codecs of Base64 in one firmware are
-two places for one bug. The pairs are not chosen by anyone: they are what the crates
+two places for one bug. The pairs are chosen by no one here: they are what the crates
 around them want *(inference: `bitcoin` 0.32 for the 0.14 of the hashes, `ur` 0.5.2 for
-the 1.2)*. So the first step is not an edit of a manifest but the move the wallet's README
-already names, to `rust-bitcoin` 0.33 (`rust/wallet/README.md:235`); until then every
-other version follows. `cargo tree -i <crate>` in each workspace says which dependency
-asks for which.
+the 1.2; `cargo tree -i <crate>` in each workspace says which dependency asks for
+which)*. So the first step is not an edit of a manifest: it is the gap of a dependency
+that the README of the wallet already records, `rust-bitcoin` 0.32.102 refusing the Upub
+(`rust/wallet/README.md:254`), and with it the versions its neighbours want. That a newer
+`rust-bitcoin` closes it is this note's guess, not the README's.
 
 **Default.** Nothing by hand here: a `[patch]` or a pin forced onto a crate that wants
 another version is the kind of local-path patch the mission forbids in what merges.
