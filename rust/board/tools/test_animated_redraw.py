@@ -12,6 +12,9 @@ Tests on the real host device binaries (no model shortcuts, judged from rendered
    zero `tick` commands, both decoders agreeing. (Fails on `main` prior to #303.)
 3. Wall clock on desktop `window` under Xvfb (`--dump DIR`): after `Confirm`, waiting 1.3 s
    with zero `screen` and zero `tick` commands dumps at least three distinct fountain frames.
+4. Loopback turn count (`--count-turns`): while animating on the wall clock for 1.6 s, the
+   loopback wakes at the 500 ms frame boundaries (not 50 Hz) while still advancing the panel;
+   under `--clock=step` on the same animated screen it incurs zero timeout wake-ups.
 """
 
 from __future__ import annotations
@@ -335,6 +338,72 @@ class AutonomousAnimatedRedraw(unittest.TestCase):
             except subprocess.TimeoutExpired:
                 xvfb.kill()
                 xvfb.wait(timeout=5)
+
+    def test_animating_loopback_wakes_at_frame_boundaries_not_50_hz(self) -> None:
+        """How the wake-ups are counted: by the loopback itself. Started with `--count-turns`,
+        it says on its error stream, as it ends, how many turns its loop made and how many of
+        them ended without a line (`timeouts`: the wait for the next frame that ran out)."""
+        def counted(stepped: bool, wait_s: float) -> tuple[dict, str, str]:
+            more = ["--count-turns", *(["--clock=step"] if stepped else [])]
+            port = LoopbackPort("regtest", quiet_seconds=QUIET, more=more, stderr=subprocess.PIPE)
+            proc = port.child
+            out = Path(tempfile.mkdtemp(prefix="animated-turns-"))
+            device = journey.Device(port, out)
+            try:
+                while device.screen is None:
+                    raw = port.readline()
+                    self.assertIsNotNone(raw, "loopback did not send opening screen")
+                    ev = event_of(raw)
+                    if ev is not None and ev.get("event") == "screen":
+                        device.screen = ev
+                scan_crypto_and_confirm(device, self.legacy)
+
+                def panel(name: str) -> str:
+                    header, dump, _ = framebuffer(device.port)
+                    png = out / name
+                    to_image(header, decode_frame(header, dump)).save(png)
+                    decoded = qr_sign.decode_panel(png)
+                    self.assertEqual(decoded["agree"], "agree", decoded)
+                    return decoded["text"]
+
+                before = panel("before.png")
+                time.sleep(wait_s)
+                after = panel("after.png")
+
+                device.log.close()
+                port.close()
+                said = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+                stats = [
+                    ev
+                    for ev in map(event_of, said.splitlines())
+                    if ev is not None and ev.get("event") == "loop_stats"
+                ]
+                self.assertEqual(len(stats), 1, f"the loopback did not say its turns: {said!r}")
+                return stats[0], before, after
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                for stream in (proc.stdout, proc.stderr):
+                    if stream is not None and not stream.closed:
+                        stream.close()
+                shutil.rmtree(out, ignore_errors=True)
+
+        # Wall clock over 1.6 s (three boundaries of 500 ms at least): one wake at each, never
+        # the fifty a second of a fixed 20 ms wait, and the code on the panel moves on.
+        wall_stats, wall_before, wall_after = counted(stepped=False, wait_s=1.6)
+        self.assertNotEqual(wall_before, wall_after, "the panel must move over 1.6 s on the wall clock")
+        self.assertGreaterEqual(wall_stats["timeouts"], 2, wall_stats)
+        self.assertLessEqual(
+            wall_stats["timeouts"],
+            10,
+            f"the animating loopback woke too often (one wake a boundary was wanted): {wall_stats}",
+        )
+
+        # The clock a line steps: nothing is due until a line says so, so no wake at all.
+        step_stats, step_before, step_after = counted(stepped=True, wait_s=0.8)
+        self.assertEqual(step_before, step_after, "a stepped clock does not move without a tick")
+        self.assertEqual(step_stats["timeouts"], 0, step_stats)
 
 
 if __name__ == "__main__":

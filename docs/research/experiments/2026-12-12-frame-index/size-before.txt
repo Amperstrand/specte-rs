@@ -1,0 +1,7 @@
+before: origin/main 401e8681d9755bde9e038acb360fb18f4704f457
+without wallet:
+   text	   data	    bss	    dec	    hex	filename
+ 632584	     80	   9904	 642568	  9ce08	/root/.cargo-target-specte-frame-index/thumbv7em-none-eabihf/release/specte-board
+with wallet:
+   text	   data	    bss	    dec	    hex	filename
+1471260	     84	  10496	1481840	 169c70	/root/.cargo-target-specte-frame-index/thumbv7em-none-eabihf/release/specte-board

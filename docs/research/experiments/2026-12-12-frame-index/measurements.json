@@ -1,0 +1,121 @@
+{
+  "baseline_commit": "401e8681d9755bde9e038acb360fb18f4704f457",
+  "branch": "perf/frame-index",
+  "refresh_100_unchanged_calls_host": {
+    "note": "Host measurements only (ratio, not STM32F469I-DISCO board timing); 788-byte LONG_PSBT_HEX on alert.tx_signed; after measured with --test-threads=1; one run each, host shared with other jobs.",
+    "raw": ["refresh-100-before-dev.txt", "refresh-100-before-release.txt", "refresh-100-after-dev.txt", "refresh-100-after-release.txt"],
+    "release_opt_s_lto": {
+      "Text": {
+        "before_allocs": 300,
+        "after_allocs": 0,
+        "before_total_ns": 21160,
+        "after_total_ns": 2779,
+        "before_ns_per_call": 211.6,
+        "after_ns_per_call": 27.8,
+        "speedup_host_ratio": 7.6,
+        "redraw_allocs_after": 337
+      },
+      "Legacy BCUR": {
+        "before_allocs": 500,
+        "after_allocs": 0,
+        "before_total_ns": 29427,
+        "after_total_ns": 2577,
+        "before_ns_per_call": 294.3,
+        "after_ns_per_call": 25.8,
+        "speedup_host_ratio": 11.4,
+        "redraw_allocs_after": 339
+      },
+      "Crypto-psbt": {
+        "before_allocs": 100,
+        "after_allocs": 0,
+        "before_total_ns": 6114,
+        "after_total_ns": 946,
+        "before_ns_per_call": 61.1,
+        "after_ns_per_call": 9.5,
+        "speedup_host_ratio": 6.4,
+        "redraw_allocs_after": 353
+      }
+    },
+    "dev_unoptimized": {
+      "Text": {
+        "before_allocs": 300,
+        "after_allocs": 0,
+        "before_total_ns": 55976,
+        "after_total_ns": 8934,
+        "before_ns_per_call": 559.8,
+        "after_ns_per_call": 89.3,
+        "speedup_host_ratio": 6.3
+      },
+      "Legacy BCUR": {
+        "before_allocs": 500,
+        "after_allocs": 0,
+        "before_total_ns": 71425,
+        "after_total_ns": 9005,
+        "before_ns_per_call": 714.2,
+        "after_ns_per_call": 90.0,
+        "speedup_host_ratio": 7.9
+      },
+      "Crypto-psbt": {
+        "before_allocs": 100,
+        "after_allocs": 0,
+        "before_total_ns": 21459,
+        "after_total_ns": 9384,
+        "before_ns_per_call": 214.6,
+        "after_ns_per_call": 93.8,
+        "speedup_host_ratio": 2.3
+      }
+    }
+  },
+  "firmware_size_arm_none_eabi_release": {
+    "raw": ["size-before.txt", "size-after.txt"],
+    "plain": {
+      "before": { "text": 632584, "data": 80, "bss": 9904, "dec": 642568 },
+      "after": { "text": 632712, "data": 80, "bss": 9904, "dec": 642696 },
+      "delta": { "text": 128, "data": 0, "bss": 0 }
+    },
+    "wallet": {
+      "before": { "text": 1471260, "data": 84, "bss": 10496, "dec": 1481840 },
+      "after": { "text": 1471500, "data": 84, "bss": 10496, "dec": 1482080 },
+      "delta": { "text": 240, "data": 0, "bss": 0 }
+    }
+  },
+  "loopback_wakeups": {
+    "raw": ["loopback-wakeups-before-wall.json", "loopback-wakeups-before-step.json", "loopback-wakeups-after-wall.json", "loopback-wakeups-after-step.json"],
+    "wall_clock": {
+      "before": {
+        "idle_1s_voluntary": 0,
+        "anim_2s_voluntary": 96,
+        "anim_2s_nonvoluntary": 0,
+        "part_before": "1-4",
+        "part_after": "5-4"
+      },
+      "after": {
+        "idle_1s_voluntary": 0,
+        "anim_2s_voluntary": 4,
+        "anim_2s_nonvoluntary": 1,
+        "count_turns_timeouts": 4,
+        "count_turns_turns": 19,
+        "part_before": "1-4",
+        "part_after": "5-4"
+      }
+    },
+    "stepped_clock": {
+      "before": {
+        "idle_1s_voluntary": 0,
+        "anim_2s_voluntary": 99,
+        "anim_2s_nonvoluntary": 0,
+        "part_before": "1-4",
+        "part_after": "1-4"
+      },
+      "after": {
+        "idle_1s_voluntary": 0,
+        "anim_2s_voluntary": 0,
+        "anim_2s_nonvoluntary": 0,
+        "count_turns_timeouts": 0,
+        "count_turns_turns": 15,
+        "part_before": "1-4",
+        "part_after": "1-4"
+      }
+    }
+  }
+}

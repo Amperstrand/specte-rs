@@ -189,6 +189,14 @@ impl Session {
         self.shown_frame.is_some()
     }
 
+    /// Milliseconds until the next frame of an animated code on the panel is due, or `None`
+    /// while the panel is not showing an animated code. Returns `Some(0)` when the clock has
+    /// already moved past the frame last drawn, so a device that waits wakes at once.
+    pub fn next_frame_in_ms(&self) -> Option<u64> {
+        let shown = self.shown_frame?;
+        self.model.signed_psbt_next_frame_after(shown)
+    }
+
     /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
     /// stands below the screen comes up (`rows` above zero), what stands above it comes
     /// down. The page that is up moves, and never past its last row. `false` where the
@@ -552,9 +560,9 @@ impl Session {
                 let snap = self.model.snapshot();
                 self.shown(&snap, out);
                 let mut fields = json!({ "ms": ms });
-                if let Some(frame) = self.model.signed_psbt_frame() {
-                    fields["part"] = json!(frame.part);
-                    fields["of"] = json!(frame.total);
+                if let Some((part, total)) = self.model.signed_psbt_frame_index() {
+                    fields["part"] = json!(part);
+                    fields["of"] = json!(total);
                 }
                 out.push(said("tick", self.seq, true, None, fields));
             }
@@ -732,9 +740,8 @@ pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
 
 fn animated_part(model: &Model) -> Option<(usize, usize)> {
     model
-        .signed_psbt_frame()
-        .filter(|frame| frame.total > 1)
-        .map(|frame| (frame.part, frame.total))
+        .signed_psbt_frame_index()
+        .filter(|&(_, total)| total > 1)
 }
 
 fn is_digit(key: &str) -> bool {
@@ -2004,7 +2011,74 @@ mod tests {
 
         ask(&mut s, r#"{"cmd":"click","text":"Close"}"#);
         assert!(!s.animating(), "the menu is not a code that moves");
+        assert_eq!(s.next_frame_in_ms(), None);
         clock.0.fetch_add(1_000_000_000, Ordering::SeqCst);
         assert!(!s.refresh(), "and nothing asks for a redraw on it");
+    }
+
+    #[test]
+    fn next_frame_in_ms_tracks_frame_deadline_and_overdue_boundary() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+
+        let s = Session::new(Model::with_clock(
+            Spec::load(),
+            "menu.main",
+            vars.clone(),
+            Box::new(clock.clone()),
+        ));
+        assert_eq!(s.next_frame_in_ms(), None);
+
+        let mut single = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars.clone(),
+            Box::new(clock.clone()),
+        );
+        single.set_signed_psbt(vec![0xAB; 200]);
+        let s_single = Session::new(single);
+        assert!(!s_single.animating());
+        assert_eq!(s_single.next_frame_in_ms(), None);
+
+        let mut model = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars,
+            Box::new(clock.clone()),
+        );
+        model.set_signed_psbt(vec![0xAB; 700]);
+        let mut s = Session::new(model);
+        s.opening();
+        let _ = s.take_screen();
+
+        assert_eq!(s.next_frame_in_ms(), Some(500));
+        clock.0.store(123_400_000, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(377));
+        clock.0.store(499_999_999, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(1));
+
+        // Cross the 500 ms boundary before refresh: overdue -> 0 ms, not 500 ms.
+        clock.0.store(500_000_001, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(0));
+        assert!(s.refresh());
+        let _ = s.take_screen();
+        assert_eq!(s.next_frame_in_ms(), Some(500));
+
+        clock.0.store(750_000_000, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(250));
     }
 }

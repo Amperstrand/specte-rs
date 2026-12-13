@@ -1,0 +1,51 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (/root/.cargo-target-specte-frame-index/x86_64-unknown-linux-gnu/debug/build/specte-device/6ddd1141714812a4/out/specte_device-6ddd1141714812a4)
+
+running 44 tests
+test session::tests::a_command_the_model_refuses_answers_once_and_the_sequence_stays ... ok
+test session::tests::a_pin_command_from_the_harness_is_taken_as_it_is ... ok
+test session::tests::a_click_answers_with_the_new_screen_then_an_acknowledgement ... ok
+test session::tests::a_line_that_is_not_json_is_answered_not_ignored ... ok
+test session::tests::a_request_of_the_host_that_needs_no_screen_is_answered_on_the_line ... ok
+test session::tests::a_bare_value_is_set_as_the_legacy_console_takes_it ... ok
+test session::tests::a_label_turned_down_on_the_panel_is_not_the_label ... ok
+test session::tests::a_confirm_label_no_screen_offers_is_refused_and_the_request_waits ... ok
+test session::tests::a_request_without_a_confirm_label_waits_for_the_user ... ok
+test session::tests::a_request_with_a_confirm_label_is_driven_to_its_end ... ok
+test session::tests::a_slide_command_scrolls_the_page_by_the_rows_it_asks ... ok
+test session::tests::a_slide_asks_the_host_for_nothing_and_confirms_nothing ... ok
+test session::tests::a_request_that_only_the_user_decides_is_answered_when_the_user_is_done ... ok
+test session::tests::a_slide_without_rows_is_refused_and_leaves_the_page_where_it_is ... ok
+test session::tests::a_slide_stops_at_the_end_of_the_page_and_one_more_is_refused ... ok
+test session::tests::a_frame_is_taken_on_the_scan_screen_alone_under_either_name ... ok
+test session::tests::a_tap_on_a_key_of_the_keypad_types_the_digit ... ok
+test session::tests::a_tap_on_next_of_an_empty_pin_submits_the_empty_pin_as_the_legacy_screen_does ... ok
+test session::tests::a_sign_request_confirmed_on_the_panel_shows_no_alert ... ok
+test session::tests::a_tap_on_a_switch_sends_the_toggle_row_of_its_state ... ok
+test session::tests::a_tap_on_next_of_a_pin_screen_submits_the_digits_typed ... ok
+test session::tests::a_tap_on_the_clear_key_starts_the_entry_over ... ok
+test session::tests::a_tap_that_lands_on_nothing_is_silent ... ok
+test session::tests::a_tap_on_a_button_does_what_the_command_does ... ok
+test session::tests::a_tap_on_the_left_arrow_takes_the_last_digit ... ok
+test session::tests::a_switch_the_model_has_no_row_for_is_refused_as_its_command_is ... ok
+test session::tests::fb_dumps_the_framebuffer_between_a_header_and_an_acknowledgement ... ok
+test session::tests::an_empty_line_and_line_noise_are_ignored ... ok
+test session::tests::an_unknown_command_is_refused ... ok
+test session::tests::quit_ends_the_session ... ok
+test session::tests::reset_is_asked_for_and_wipe_starts_the_device_over ... ok
+test session::tests::nothing_scrolls_on_a_screen_without_a_page_and_nothing_is_clicked ... ok
+test session::tests::a_tick_steps_the_clock_of_a_board_whose_clock_a_line_steps ... ok
+test session::tests::fb_that_cannot_be_read_is_an_error_not_an_acknowledgement ... ok
+test session::tests::refresh_advances_animated_alert_only_when_frame_changes ... ok
+test session::tests::the_first_screen_is_the_one_the_model_boots_into ... ok
+test session::tests::screen_is_sent_again_with_the_next_sequence ... ok
+test session::tests::without_a_board_the_status_line_still_comes ... ok
+test session::tests::the_clear_key_as_a_command_starts_the_entry_over_too ... ok
+test session::tests::the_spike_control_lines_say_what_the_board_knows ... ok
+test session::tests::refresh_is_false_on_non_animated_screens ... ok
+test session::tests::next_frame_in_ms_tracks_frame_deadline_and_overdue_boundary ... ok
+test session::tests::the_way_the_model_keeps_is_bounded ... ok
+test session::tests::a_frame_not_taken_says_why_and_ends_the_scan_as_the_host_does ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.22s
+

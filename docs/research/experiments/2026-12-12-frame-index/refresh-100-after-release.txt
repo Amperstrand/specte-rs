@@ -1,0 +1,16 @@
+   Compiling specte-device v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/board/device)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.71s
+     Running tests/refresh_alloc.rs (/root/.cargo-target-specte-frame-index/x86_64-unknown-linux-gnu/release/build/specte-device/4918e187cee8c970/out/refresh_alloc-4918e187cee8c970)
+
+running 2 tests
+test refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw ... refresh_unchanged format=Text calls=100 allocs=0 total_ns=2779 ns_per_call=27.8
+refresh_changed format=Text changed=true allocs=337
+refresh_unchanged format=Legacy BCUR calls=100 allocs=0 total_ns=2577 ns_per_call=25.8
+refresh_changed format=Legacy BCUR changed=true allocs=339
+refresh_unchanged format=Crypto-psbt calls=100 allocs=0 total_ns=946 ns_per_call=9.5
+refresh_changed format=Crypto-psbt changed=true allocs=353
+ok
+test refresh_on_single_frame_code_makes_zero_allocations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

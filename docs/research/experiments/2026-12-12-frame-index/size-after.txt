@@ -1,0 +1,7 @@
+after: perf/frame-index
+without wallet:
+   text	   data	    bss	    dec	    hex	filename
+ 632712	     80	   9904	 642696	  9ce88	/root/.cargo-target-specte-frame-index/thumbv7em-none-eabihf/release/specte-board
+with wallet:
+   text	   data	    bss	    dec	    hex	filename
+1471500	     84	  10496	1482080	 169d60	/root/.cargo-target-specte-frame-index/thumbv7em-none-eabihf/release/specte-board

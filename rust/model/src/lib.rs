@@ -99,6 +99,72 @@ pub struct QrFrame {
     pub total: usize,
 }
 
+/// An armed signed-transaction QR encoder together with whether its whole single-frame
+/// representation fits under [`QR_MAX_SINGLE_LEN`]. Computing `whole` once when armed lets
+/// [`SignedPsbtQr::index_at`] answer `(part, total)` without allocating or formatting a
+/// frame, while [`SignedPsbtQr::frame_at`] builds directly on `index_at` so the index and
+/// the frame share one rule.
+struct SignedPsbtQr {
+    qr: PsbtQr,
+    whole: bool,
+}
+
+impl SignedPsbtQr {
+    fn new(qr: PsbtQr) -> Self {
+        let whole = qr
+            .full(Some(QR_MAX_SINGLE_LEN))
+            .map(Zeroizing::new)
+            .is_some();
+        Self { qr, whole }
+    }
+
+    fn index_at(&self, tick: usize) -> (usize, usize) {
+        if self.whole {
+            return (1, 1);
+        }
+        let total = self.qr.seq_len();
+        if total <= 1 {
+            return (1, 1);
+        }
+        let part = if self.qr.format() == QrFormat::CryptoPsbt {
+            tick.saturating_add(1)
+        } else {
+            tick % total + 1
+        };
+        (part, total)
+    }
+
+    fn frame_at(&self, tick: usize) -> QrFrame {
+        let (part, total) = self.index_at(tick);
+        if total == 1 {
+            let text = if self.whole {
+                self.qr
+                    .full(Some(QR_MAX_SINGLE_LEN))
+                    .unwrap_or_else(|| self.qr.part_at(0))
+            } else {
+                self.qr.part_at(0)
+            };
+            return QrFrame {
+                text,
+                note: String::new(),
+                part,
+                total,
+            };
+        }
+        let note = if self.qr.format() == QrFormat::CryptoPsbt {
+            String::new()
+        } else {
+            format!("Part {part} of {total}.")
+        };
+        QrFrame {
+            text: self.qr.part_at(tick),
+            note,
+            part,
+            total,
+        }
+    }
+}
+
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct State {
     pub screen: Option<String>,
@@ -726,7 +792,7 @@ pub struct Model {
     /// the form of that code: the entry taken on `menu.sd_qr_format`, Text until then
     sd_qr_format: QrFormat,
     /// the encoder of the code, made as `alert.tx_signed` is entered
-    psbt_qr: Option<PsbtQr>,
+    psbt_qr: Option<SignedPsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
 }
@@ -980,13 +1046,47 @@ impl Model {
     /// The same time gives the same frame, and nothing moves on a timer of the model's
     /// own: the screen asks whenever it is drawn.
     pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.frame_at(tick))
+    }
+
+    /// Which part and total of the signed transaction's code `alert.tx_signed` shows now,
+    /// without building the code or its note. `None` wherever [`Model::signed_psbt_frame`]
+    /// is `None`, and the same `(part, total)` whenever it is `Some`.
+    pub fn signed_psbt_frame_index(&self) -> Option<(usize, usize)> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.index_at(tick))
+    }
+
+    /// Milliseconds until the next frame of an animated code on `alert.tx_signed` by the
+    /// model's clock now; `None` off the alert, with no signed transaction, or where one
+    /// frame holds the whole code (`total <= 1`).
+    pub fn signed_psbt_next_frame_ms(&self) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        (qr.index_at(tick).1 > 1).then_some(until_next_ms)
+    }
+
+    /// Milliseconds until the frame after `shown` is due on `alert.tx_signed`, read from a
+    /// single sample of the clock so a boundary crossed between two checks cannot be
+    /// missed: `Some(0)` when the clock is already past `shown`, `None` when not animating.
+    pub fn signed_psbt_next_frame_after(&self, shown: (usize, usize)) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        let now = qr.index_at(tick);
+        if now.1 <= 1 {
+            return None;
+        }
+        Some(if now != shown { 0 } else { until_next_ms })
+    }
+
+    fn signed_psbt_clock(&self) -> Option<(&SignedPsbtQr, usize, u64)> {
         if self.state != "alert.tx_signed" {
             return None;
         }
         let qr = self.psbt_qr.as_ref()?;
         let elapsed_ms = self.now_ns().saturating_sub(self.qr_opened_ns) / 1_000_000;
         let tick = usize::try_from(elapsed_ms / DEFAULT_RATE_MS).unwrap_or(usize::MAX);
-        Some(Self::frame_at(qr, tick))
+        let until_next_ms = DEFAULT_RATE_MS - (elapsed_ms % DEFAULT_RATE_MS);
+        Some((qr, tick, until_next_ms))
     }
 
     /// The code of the signed transaction as the screen the model came to asks for it:
@@ -1010,7 +1110,8 @@ impl Model {
         self.psbt_qr = self
             .signed_psbt
             .as_deref()
-            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok());
+            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok())
+            .map(SignedPsbtQr::new);
         self.qr_opened_ns = self.now_ns();
     }
 
@@ -1020,46 +1121,6 @@ impl Model {
         self.signed_psbt = None;
         self.psbt_qr = None;
         self.sd_qr_format = QrFormat::Text;
-    }
-
-    /// The frame of a code at a tick. Whole where one code holds all, as the legacy shows
-    /// what its encoder gives back (`get_full`) and no part follows: in Text and Legacy
-    /// BCUR that is the text of it under `MAX_SIZE`, in Crypto-psbt never (`get_full` is
-    /// empty there, though a single fragment is the same code at every tick). Otherwise
-    /// the part of the tick: the parts of a text or of a BC-UR code follow each other and
-    /// start over (`idx %= frame_num`), the fountain of Crypto-psbt counts on past the
-    /// length of its sequence and is never whole (`is_infinite`).
-    fn frame_at(qr: &PsbtQr, tick: usize) -> QrFrame {
-        if let Some(text) = qr.full(Some(QR_MAX_SINGLE_LEN)) {
-            return QrFrame {
-                text,
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let total = qr.seq_len();
-        if total <= 1 {
-            return QrFrame {
-                text: qr.part_at(0),
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let fountain = qr.format() == QrFormat::CryptoPsbt;
-        let part = if fountain { tick.saturating_add(1) } else { tick % total + 1 };
-        let note = if fountain {
-            String::new()
-        } else {
-            format!("Part {part} of {total}.")
-        };
-        QrFrame {
-            text: qr.part_at(tick),
-            note,
-            part,
-            total,
-        }
     }
 
     /// Whether the payload is a PSBT, as the card host of the legacy tells one from the
