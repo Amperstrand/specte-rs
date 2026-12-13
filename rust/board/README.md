@@ -246,6 +246,13 @@ bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84
 10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
 nothing gives the model a source: the drawing from bytes is linked, and the order stays
 the clock's.
+With the legacy AEAD seal in `specte-model::seal` (Refs #338, slice S1), built from `b721e65`
+on top of `8f78b28` on 2026-12-13: without the wallet 662,140, 136 and 15,172 (1,434,876 left
+in the flash), with it 1,500,704, 140 and 15,796 (596,308 left). Against `8f78b28` (662,140,
+136 and 15,172; 1,501,024, 140 and 15,796; 1,434,876 and 595,988 left), that is 0 bytes and
+320 bytes less of text and 0 bytes of static memory: nothing in the firmware calls
+`specte_model::seal` yet, so the linker drops the unused module until the keystore slices call
+it.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
