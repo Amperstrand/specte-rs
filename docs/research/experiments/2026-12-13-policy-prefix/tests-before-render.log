@@ -1,0 +1,19 @@
+
+running 1 test
+written /tmp/opencode/policy-prefix/render-before/wallet-info.png
+
+thread 'wallet_policy_labels_draw_the_same_text_as_snapshot_labels' (543745) panicked at render/tests/screens.rs:718:5:
+assertion `left == right` failed
+  left: ["Native Segwit, single key"]
+ right: ["Policy: Native Segwit, single key"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test wallet_policy_labels_draw_the_same_text_as_snapshot_labels ... FAILED
+
+failures:
+
+failures:
+    wallet_policy_labels_draw_the_same_text_as_snapshot_labels
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p specte-render --test screens`

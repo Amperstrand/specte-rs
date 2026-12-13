@@ -1,0 +1,25 @@
+
+running 2 tests
+
+thread 'view_model_tests::label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets' (540955) panicked at model/src/lib.rs:6040:9:
+assertion `left == right` failed
+  left: ["Native Segwit, single key"]
+ right: ["Custom: Native Segwit, single key"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'view_model_tests::wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address' (540956) panicked at model/src/lib.rs:6002:9:
+assertion `left == right` failed
+  left: ["Native Segwit, single key"]
+ right: ["Policy: Native Segwit, single key"]
+test view_model_tests::label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets ... FAILED
+test view_model_tests::wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address ... FAILED
+
+failures:
+
+failures:
+    view_model_tests::label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets
+    view_model_tests::wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p specte-model --lib`
