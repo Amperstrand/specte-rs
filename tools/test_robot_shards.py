@@ -219,7 +219,7 @@ class Reading(unittest.TestCase):
 
     def test_devices_started_with_another_executor_than_the_command_asks_for_are_refused(self):
         self.assertEqual(shards.executor_of(["robot", "--log", "NONE", "--variable", "SPECTER_TARGET:legacy_sim", "x"]), "legacy_sim")
-        self.assertEqual(shards.executor_of(["robot", "--variable=SPECTER_TARGET:rust_sim", "x"]), "rust_sim")
+        self.assertEqual(shards.executor_of(["robot", "--variable=SPECTER_TARGET:serial", "x"]), "serial")
         self.assertEqual(shards.executor_of(["robot", "-v", "SPECTER_TARGET:spec", "x"]), "spec")
         self.assertIsNone(shards.executor_of(["robot", "--variable", "OTHER:1", "x"]))
         self.assertIsNone(shards.executor_of(["robot", "--variable"]))

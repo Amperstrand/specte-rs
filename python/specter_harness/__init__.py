@@ -5,8 +5,9 @@ experience through the same UI-snapshot protocol:
 
   - the legacy MicroPython simulator (via tools/legacy_sim/trace_sim.py, which
     instruments the unmodified legacy tree at runtime)
-  - the Rust simulator (same wire protocol; see docs/ui-snapshot-protocol.md)
-  - the board over the UART test console (TEST_* commands, feature/hil)
+  - the spec model (spec_driver.py)
+  - a firmware over the console of its serial line (serial_board.py): the legacy
+    firmware or the Rust port, on a board or on a loopback served as a console
 
 Nothing in here knows LVGL or MicroPython: it speaks JSON lines and PNGs.
 """

@@ -50,9 +50,10 @@ copy of `rust/`, judged by the tests of the crate itself.
   (`unviable`, `build-timeout`) are counted apart. Results go to `DIR/oresults.jsonl`.
 - `oreport` writes one row per mutant taken: what was replaced, what the stories said of it, which
   tests ran, which was the first to fail (or none), and the counts by file and by operator.
-- `variants` builds `specte-sim` for every mutant the gate stories leave alive (and once for the
-  unmutated model, the control) and runs a Robot suite written outside the repository on `rust_sim`
-  through `SPECTER_RUST_SIM`, in a private network namespace per run, from the scratch directory.
+- `variants` builds the loopback (`specte-device --example loopback`) for every mutant the gate
+  stories leave alive (and once for the unmutated model, the control), serves it behind
+  `rust/board/tools/loopback_console.py`, and runs a Robot suite written outside the repository on
+  `serial` through `SPECTER_BOARD_CONSOLE`, from the scratch directory.
 - `vreport` reads the variant runs: a variant kills a mutant when it `FAIL`s there, differs from its
   result on the unmutated model, and the original story still passes on the mutant. A variant that
   times out, or that never ran, is counted apart and kills nothing.
@@ -97,6 +98,11 @@ MODEL = RUST / "model"
 SRC = MODEL / "src"
 STORIES = "stories"
 PACKAGE = "specte-model"
+LOOPBACK_PACKAGE = "specte-device"
+LOOPBACK_TARGET = "x86_64-unknown-linux-gnu"
+LOOPBACK_REL = Path("target") / LOOPBACK_TARGET / "debug" / "examples" / "loopback"
+BOARD_TOOLS = RUST / "board" / "tools"
+CONSOLE_LOCK = threading.Lock()
 
 # The crate's test, patched in the scratch copy only: one story when SPECTE_MUTANT_STORY is set.
 ANCHOR = "        ran += 1;\n"
@@ -1461,26 +1467,50 @@ def robot_status(outdir: Path) -> dict:
     return out
 
 
-def robot_run(outdir: Path, sim_bin: Path, suite: Path, test: str, timeout: int) -> dict:
-    """A Robot run of `test` on `rust_sim`. It runs in `outdir`: the harness writes its artifacts
-    against the working directory, and nothing of that goes into the checkout."""
+def start_loopback(loopback_bin: Path, base_port: int = 7100) -> tuple:
+    """Serve `loopback_bin` behind rust/board/tools/loopback_console.py; return (console, url)."""
+    if str(BOARD_TOOLS) not in sys.path:
+        sys.path.append(str(BOARD_TOOLS))
+    import loopback_shard
+
+    with CONSOLE_LOCK:
+        return loopback_shard.start_console(loopback_bin, loopback_shard.free_port(base_port), True, None)
+
+
+def stop_loopback(console) -> None:
+    """Stop a console started by `start_loopback`."""
+    if str(BOARD_TOOLS) not in sys.path:
+        sys.path.append(str(BOARD_TOOLS))
+    import loopback_shard
+
+    loopback_shard.stop_console(console)
+
+
+def robot_run(outdir: Path, loopback_bin: Path, suite: Path, test: str, timeout: int) -> dict:
+    """A Robot run of `test` on the loopback (`SPECTER_TARGET:serial`). It runs in `outdir`: the
+    harness writes its artifacts against the working directory, and nothing of that goes into the
+    checkout."""
     outdir = Path(outdir)
     shutil.rmtree(outdir, ignore_errors=True)
     outdir.mkdir(parents=True)
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", SPECTER_RUST_SIM=str(sim_bin))
-    cmd = [
-        str(ROOT / "tools" / "netns-exec"), str(ROOT / ".venv" / "bin" / "robot"), "--pythonpath", str(ROOT / "python"),
-        "--log", "NONE", "--report", "NONE", "--outputdir", str(outdir), "--variable", "SPECTER_TARGET:rust_sim",
-        "--test", test, str(ROOT / "tests" / "robot" / "generated" / "legacy_v1.robot"), str(suite),
-    ]
-    t0 = time.time()
+    console, url = start_loopback(loopback_bin)
     try:
-        subprocess.run(cmd, cwd=outdir, env=env, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return {THE_RUN: ("TIMEOUT", ""), "_s": round(time.time() - t0, 1)}
-    res = robot_status(outdir)
-    res["_s"] = round(time.time() - t0, 1)
-    return res
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", SPECTER_BOARD_CONSOLE=url)
+        cmd = [
+            str(ROOT / ".venv" / "bin" / "robot"), "--pythonpath", str(ROOT / "python"),
+            "--log", "NONE", "--report", "NONE", "--outputdir", str(outdir), "--variable", "SPECTER_TARGET:serial",
+            "--test", test, str(ROOT / "tests" / "robot" / "generated" / "legacy_v1.robot"), str(suite),
+        ]
+        t0 = time.time()
+        try:
+            subprocess.run(cmd, cwd=outdir, env=env, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return {THE_RUN: ("TIMEOUT", ""), "_s": round(time.time() - t0, 1)}
+        res = robot_status(outdir)
+        res["_s"] = round(time.time() - t0, 1)
+        return res
+    finally:
+        stop_loopback(console)
 
 
 def cmd_variants(a: argparse.Namespace) -> int:
@@ -1519,12 +1549,16 @@ def cmd_variants(a: argparse.Namespace) -> int:
                     return
                 m = queue.pop(0)
             apply_mutant(w, files, m)
-            binary = w / "target" / "debug" / "specte-sim"
+            binary = w / LOOPBACK_REL
             if binary.exists():
                 binary.unlink()
             t0 = time.time()
             try:
-                rc, exes, err = build(w / "rust", env, ["build"], "specte-sim")
+                rc, exes, err = build(
+                    w / "rust" / "board", env,
+                    ["build", "--example", "loopback", "--target", LOOPBACK_TARGET],
+                    LOOPBACK_PACKAGE,
+                )
             except subprocess.TimeoutExpired:
                 rc, exes, err = 1, {}, "build timeout"
             rec = {
@@ -1534,7 +1568,7 @@ def cmd_variants(a: argparse.Namespace) -> int:
                 "kind": "" if m is None else m["kind"],
                 "build_s": round(time.time() - t0, 1),
             }
-            if rc != 0 or "specte-sim" not in exes or not binary.exists():
+            if rc != 0 or "loopback" not in exes or not binary.exists():
                 rec.update(build="failed", detail=first_line(err))
             else:
                 res = robot_run(S / "vout" / rec["id"].replace(":", "_"), binary, a.robot, a.test, a.robot_timeout)
@@ -1542,7 +1576,7 @@ def cmd_variants(a: argparse.Namespace) -> int:
             record(rec)
             if m is None and (rec.get("build") != "ok" or rec["tests"].get(a.original, ("?", ""))[0] != "PASS"):
                 stops.append(idx)
-                record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model did not pass the original story on rust_sim in this worker: build {rec.get('build')}, {rec.get('tests') or rec.get('detail')}"})
+                record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model did not pass the original story on loopback in this worker: build {rec.get('build')}, {rec.get('tests') or rec.get('detail')}"})
                 return
 
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:

@@ -20,7 +20,6 @@ from typing import Any, Callable
 from .expectations import snapshot_template
 from .images import ImageDiff, compare_images
 from .legacy_sim import LegacySim
-from .rust_sim import RustSim
 from .serial_board import SerialBoard
 from .spec_driver import SpecBackend
 
@@ -182,14 +181,6 @@ class DeviceSession:
             self._backend = backend
             self.gui = backend.gui
             self.usb = backend.usb
-        elif target == "rust_sim":
-            # the Rust core (rust/sim): no renderer yet, same protocol
-            backend = RustSim(network=network, fresh=fresh, screenshots=screenshots,
-                              log_path=log_path or (self.artifacts / "rust-sim.log"))
-            backend.start()
-            self._backend = backend
-            self.gui = backend.gui
-            self.usb = backend.usb
         elif target == "serial":
             # the legacy firmware on a board, over the trace console of its serial line
             board = SerialBoard(fresh=fresh, screenshots=screenshots,
@@ -199,7 +190,7 @@ class DeviceSession:
             self.gui = board.gui
             self.usb = board.usb
         else:
-            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, rust_sim, serial")
+            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, serial")
 
     # ------------------------------------------------------------------ core
     def close(self) -> None:
@@ -395,7 +386,7 @@ class DeviceSession:
         path = self.artifacts / "screens" / f"{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         backend = self._backend
-        # legacy_sim needs Xvfb; rust_sim renders on demand (screenshots flag only gates the intent)
+        # legacy_sim needs Xvfb; the board dumps its panel on demand (the screenshots flag only gates the intent)
         if backend is None or not hasattr(backend, "capture") or (
                 getattr(backend, "xvfb", None) is None and not getattr(backend, "screenshots", False)):
             raise AssertionError("this target cannot capture screenshots (start it with screenshots=True)")

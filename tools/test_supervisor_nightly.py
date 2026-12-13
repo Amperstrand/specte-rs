@@ -308,8 +308,14 @@ class CloseoutAndProtectedListTests(unittest.TestCase):
         self.assertIn("(spec model, Rust model, loopback, legacy firmware)", text)
         self.assertNotIn("rust_sim", text)
 
-    def test_protected_list_keeps_rust_sim_until_c3(self) -> None:
-        self.assertIn("python/specter_harness/rust_sim.py", sup.NEVER_TOUCH)
+    def test_protected_list_no_longer_names_rust_sim(self) -> None:
+        """C3 (2026-12-13) removed the `rust_sim` target of the harness: the list names no file of it."""
+        self.assertNotIn("python/specter_harness/rust_sim.py", sup.NEVER_TOUCH)
+        self.assertFalse([p for p in sup.NEVER_TOUCH if "rust_sim" in p])
+
+    def test_allowed_prefixes_no_longer_names_wireframes(self) -> None:
+        """wireframes/ is retired from main (PR #372, #50 decision 7680190870 item 2)."""
+        self.assertNotIn("wireframes/", sup.ALLOWED_PREFIXES)
 
 
 if __name__ == "__main__":
