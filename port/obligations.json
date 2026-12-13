@@ -2928,7 +2928,7 @@
    "verification": "C first (the loopback over a file image), then D.",
    "evidence": [
     "rust/crypto/README.md:197",
-    "rust/board/tools/journey.py:1105"
+    "rust/board/tools/journey.py:1156"
    ],
    "proven_by": [],
    "blocked": [
