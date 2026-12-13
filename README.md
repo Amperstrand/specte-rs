@@ -219,8 +219,8 @@ needs the legacy tree at `/root/src/specter-diy` (unix build).
 
 ## Where it stands (2026-12-13)
 
-Numbers from `tools/status.py` and `tools/obligations.py` at `main` `17fbdea`; the last full
-gate on it passed on 2026-12-13 at 03:10:18Z.
+Numbers from `tools/status.py` and `tools/obligations.py` at `main` `541ae52`; the last full
+gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing of #337).
 
 - **The device runs, on a host, end to end.** Every one of the 169 stories passes on the
   loopback with the real wallet (tier C, on `e003f7a`) and on the simulator with the real
