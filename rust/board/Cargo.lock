@@ -970,6 +970,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "gm65-scanner"
+version = "0.2.0"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=bf24ff165150767efe3733a5a3d7ea3baa429a76#bf24ff165150767efe3733a5a3d7ea3baa429a76"
+dependencies = [
+ "bitflags 2.13.2",
+ "embassy-time",
+ "embedded-hal 0.2.7",
+ "embedded-io-async 0.7.0",
+ "maybe-async",
+ "nb 1.1.0",
+]
+
+[[package]]
 name = "hash32"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1137,6 +1150,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1525a2a28c7f4fa0fc98bb91ae755d1e2d1505079e05539e35bc876b5d65ae9"
 dependencies = [
  "regex-automata",
+]
+
+[[package]]
+name = "maybe-async"
+version = "0.2.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "746873a384ad60adc5db74471dfaba74bd278afbdcfd81db93fafcdfc8b5ca0c"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -1640,6 +1664,7 @@ dependencies = [
  "embedded-graphics",
  "embedded-io-async 0.7.0",
  "fatfs",
+ "gm65-scanner",
  "linked_list_allocator",
  "serde_json",
  "specte-card",

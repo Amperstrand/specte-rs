@@ -1,6 +1,6 @@
 [package]
 name = "specte-board"
-description = "specte-rs on the STM32F469I-DISCO board: embassy and the Amperstrand BSP, the spec, the model, the session and the renderer wired to the panel, the touch controller and the console"
+description = "specte-rs on the STM32F469I-DISCO board: embassy and the Amperstrand BSP, the spec, the model, the session and the renderer wired to the panel, the touch controller, the scanner and the console"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -23,6 +23,7 @@ embassy-stm32f469i-disco = { workspace = true }
 embassy-sync = { version = "0.8", default-features = false }
 embassy-time = { workspace = true }
 embedded-graphics = { workspace = true }
+gm65-scanner = { workspace = true }
 embassy-futures = { workspace = true }
 embedded-io-async = { workspace = true }
 linked_list_allocator = { workspace = true }

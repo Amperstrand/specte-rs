@@ -17,6 +17,7 @@ pub mod frame;
 pub mod identity;
 pub mod lines;
 pub mod pointer;
+pub mod scanner;
 pub mod session;
 pub mod slot;
 pub mod tap;
@@ -25,5 +26,6 @@ pub mod wallet;
 pub mod wire;
 
 pub use frame::{Frame, Geometry};
+pub use scanner::{Scanner, ScannerSaid, ScannerTold};
 pub use session::{Board, Flow, Session};
 pub use wallet::WalletMode;
