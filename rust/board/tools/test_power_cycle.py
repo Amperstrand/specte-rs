@@ -351,6 +351,44 @@ class KnownSaysTheDefectAlone(unittest.TestCase):
         self.assertIn("power-cycle", journey.CARD_PROBES)
         self.assertEqual(journey.CARD_PROBES, ("sd-host", "power-cycle"))
 
+    def test_a_known_defect_whose_checks_all_pass_is_stale_and_fails(self) -> None:
+        all_pass = {**dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], True), "asks_for_the_pin": True}
+        record = {"name": "power-cycle", "checks": all_pass, "seconds": 1.2}
+        self.assertFalse(journey.known_defect("power-cycle", record))
+        self.assertTrue(journey.known_is_stale("power-cycle", record))
+        line = journey.judge_probe("power-cycle", record)
+        self.assertNotIn("KNOWN FAIL", line)
+        self.assertNotIn("PASS", line)
+        self.assertIn("KNOWN is stale: the defect of power-cycle is gone, remove its entry", line)
+        self.assertFalse(record["ok"], "a stale KNOWN entry is not a silent PASS")
+        self.assertNotIn("known", record, "a stale KNOWN entry does not count as KNOWN FAIL")
+        self.assertFalse(journey.run_ok({"journeys": [record]}), "the run exits non-zero when KNOWN is stale")
+
+    def test_only_some_of_the_known_checks_failing_stays_known_fail(self) -> None:
+        # four of the five pass, one still fails: stays KNOWN FAIL and does not fail the run
+        checks = {**dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], True), "asks_for_the_pin": True}
+        checks["the_pin_set_before_is_the_one_asked_for"] = False
+        record = {"name": "power-cycle", "checks": checks, "seconds": 1.2}
+        self.assertTrue(journey.known_defect("power-cycle", record))
+        self.assertFalse(journey.known_is_stale("power-cycle", record))
+        line = journey.judge_probe("power-cycle", record)
+        self.assertIn("KNOWN FAIL", line)
+        self.assertNotIn("stale", line)
+        self.assertIn("known", record)
+        self.assertFalse(record["ok"])
+        self.assertTrue(journey.run_ok({"journeys": [record]}), "partial KNOWN FAIL still exits 0")
+
+    def test_loopback_more_gives_card_and_wire_where_needed(self) -> None:
+        import argparse
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            pc = journey.loopback_more(argparse.Namespace(real=True, card=False, probe="power-cycle", out=out))
+            self.assertEqual(pc, ["--wallet=real", f"--sd={out / 'card.img'}"])
+            both = journey.loopback_more(argparse.Namespace(real=True, card=True, probe="usb-sign", out=out))
+            self.assertEqual(both[:2], ["--wallet=real", f"--sd={out / 'card.img'}"])
+            self.assertTrue(both[2].startswith(f"{journey.USB_FLAG}=127.0.0.1:"), both)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

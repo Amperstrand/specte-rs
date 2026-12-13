@@ -624,10 +624,10 @@ class Core:
         first = f"{account}/0/0)"
         return self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
 
-    def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD) -> str:
+    def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD, wallet: str = "registered") -> str:
         """A wallet registered with Core from a code the panel showed: the first receiving
         address Core derives from it."""
-        return self.watch("registered", fingerprint, xpub, path)
+        return self.watch(wallet, fingerprint, xpub, path)
 
     def fund(self, fingerprint: str, xpub: str, path: tuple[int, ...] = ACCOUNT, wallet: str | None = None) -> dict:
         """A wallet that watches an account of the device's key (the registered one when its
@@ -949,7 +949,7 @@ def journey_export(device: Device, words: str) -> dict:
     return record
 
 
-def journey_register(device: Device, core: Core, fingerprint: str, words: str) -> dict:
+def journey_register(device: Device, core: Core, fingerprint: str, words: str, wallet: str = "registered") -> dict:
     """A wallet is registered with Core from the standard account of the device's key
     (m/44h/1h/0h: the master public key the device says over its console, derived here from
     the words too), as wallet software registers one, and with the device from the host,
@@ -964,7 +964,7 @@ def journey_register(device: Device, core: Core, fingerprint: str, words: str) -
     record["code"] = code
     descriptor = f"wpkh([{fingerprint}/{path_text(STANDARD)[2:]}]{code}/{{0,1}}/*)"
     record["descriptor"] = descriptor
-    address = core.register(fingerprint, code)
+    address = core.register(fingerprint, code, wallet=wallet)
     record["address"] = address
     record["checks"] = {
         "the_key_is_derived_here": code == account_of(words, STANDARD)[1],
@@ -989,7 +989,7 @@ def journey_register(device: Device, core: Core, fingerprint: str, words: str) -
     record["said"] = answers[-1] if answers else None
     record["wallets"] = device.host("listwallets")
     record["checks"]["the_device_took_the_wallet"] = record["said"] == "success" and "Registered" in record["wallets"]
-    record["funded"] = core.fund(fingerprint, code, path=ACCOUNT, wallet="registered")
+    record["funded"] = core.fund(fingerprint, code, path=ACCOUNT, wallet=wallet)
     record["signed"] = sign(device, core, record)
     record["checks"]["core_finalized"] = record["signed"]["complete"]
     record["checks"]["core_mempool"] = record["signed"].get("mempool", False)
@@ -1483,7 +1483,7 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     sdcard.make(image)
     record["boot_seconds"] = round(device.fresh(), 3)
     unlock_with(device, words)
-    record["register"] = journey_register(device, core, fingerprint, words)
+    record["register"] = journey_register(device, core, fingerprint, words, wallet="power_cycle")
     checks.update({f"register: {key}": ok for key, ok in record["register"]["checks"].items()})
     record["label"] = host_asking_the_user(device, f"setlabel {name}")
     key = key_of(device)
@@ -1544,7 +1544,7 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     after["wallets"] = wallets_named(device.host("listwallets"))
     after["label"] = device.host("getlabel")
     # the transaction of the wallet registered before the cycle, asked of the device now
-    core.fund(fingerprint, record["register"]["code"], path=ACCOUNT, wallet="registered")
+    core.fund(fingerprint, record["register"]["code"], path=ACCOUNT, wallet="power_cycle")
     try:
         after["signed_for_the_registered_wallet"] = sign(device, core, {}, psbt=core.psbt())
     except JourneyError as error:
@@ -1945,7 +1945,7 @@ def journey_usb_sign(device: Device, core: Core | None, out: Path) -> dict:
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
-    return "error" not in record and "known" not in record and all(checks.values())
+    return "error" not in record and "known" not in record and "stale_known" not in record and all(checks.values())
 
 
 # The journeys that began as probes of the port's defects. Each is among the journeys of a
@@ -1983,8 +1983,9 @@ PROBES = {
 # the journeys that need the card of the run in the slot of the loopback, alone or with `--card`
 CARD_PROBES = ("sd-host", "power-cycle")
 # A journey whose checks on one defect the port still has fail as known: those checks do not
-# count against the run until the day they pass (the output says so); any other check of the
-# journey that fails is a FAIL. The defect is named per journey, with its checks.
+# count against the run while at least one of them fails; any other check of the journey that
+# fails is a FAIL, and when none of the known checks fail the entry is stale and the run fails
+# so a `KNOWN` entry cannot outlive its defect. The defect is named per journey, with its checks.
 KNOWN = {
     "power-cycle": {
         "why": "the port has no storage that keeps a thing over a power cycle: every start is a fresh device "
@@ -2006,6 +2007,56 @@ def known_defect(name: str, record: dict) -> bool:
         return False
     failed = {key for key, value in (record.get("checks") or {}).items() if not value}
     return bool(failed) and failed <= set(known["checks"])
+
+
+def known_is_stale(name: str, record: dict) -> bool:
+    """Whether a journey named in `KNOWN` has none of its known checks failing: the defect is
+    gone, and its `KNOWN` entry must be removed rather than outliving it."""
+    known = KNOWN.get(name)
+    if not known or "error" in record:
+        return False
+    checks = record.get("checks") or {}
+    return bool(known["checks"]) and all(checks.get(key) is True for key in known["checks"])
+
+
+def judge_probe(name: str, record: dict) -> str:
+    """Set `ok` (and `known` or `stale_known`) on a probe record, and return its summary line.
+    When none of the checks of a `KNOWN` entry fail, the record is neither `KNOWN FAIL` nor a
+    silent `PASS`: it fails with a stale-`KNOWN` message so the run exits non-zero."""
+    checks = record.get("checks", {})
+    fixed = f" (a defect the port had, taken by {FIXED[name]})" if name in FIXED else ""
+    failed = [key for key, value in checks.items() if not value]
+    as_known = known_defect(name, record)
+    stale = known_is_stale(name, record)
+    record["ok"] = passed(record) and not stale
+    if record["ok"]:
+        return f"- {name}: PASS in {record.get('seconds', 0)} s{fixed}"
+    if stale and not failed:
+        note = f"KNOWN is stale: the defect of {name} is gone, remove its entry"
+        record["stale_known"] = note
+        return f"- {name}: FAIL in {record.get('seconds', 0)} s: {note}"
+    if as_known:
+        record["known"] = KNOWN[name]["why"]
+        return (
+            f"- {name}: KNOWN FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail "
+            f"(a defect of the port): {', '.join(failed)}"
+        )
+    extra = f" (KNOWN is stale: the defect of {name} is gone, remove its entry)" if stale else ""
+    if stale:
+        record["stale_known"] = f"KNOWN is stale: the defect of {name} is gone, remove its entry"
+    return (
+        f"- {name}: FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail: "
+        f"{', '.join(failed) or record.get('error')}{extra}"
+    )
+
+
+def run_ok(report: dict) -> bool:
+    """Whether a run passed: no error, and every journey that is not a known failure passed."""
+    return "error" not in report and all(
+        j["ok"] for j in report["journeys"] + report.get("probes", []) if "known" not in j
+    )
+
+
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
 
 
@@ -2048,26 +2099,7 @@ def run(args, port) -> dict:
         except Exception as error:  # it goes on record whatever the device does
             record["error"] = f"{type(error).__name__}: {error}"
             record["where"] = traceback.format_exc().strip().splitlines()[-3]
-        record["ok"] = passed(record)
-        checks = record.get("checks", {})
-        fixed = f" (a defect the port had, taken by {FIXED[name]})" if name in FIXED else ""
-        failed = [key for key, value in checks.items() if not value]
-        as_known = known_defect(name, record)
-        if record["ok"]:
-            print(f"- {name}: PASS in {record.get('seconds', 0)} s{fixed}", flush=True)
-        elif as_known:
-            record["known"] = KNOWN[name]["why"]
-            print(
-                f"- {name}: KNOWN FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail "
-                f"(a defect of the port): {', '.join(failed)}",
-                flush=True,
-            )
-        else:
-            print(
-                f"- {name}: FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail: "
-                f"{', '.join(failed) or record.get('error')}",
-                flush=True,
-            )
+        print(judge_probe(name, record), flush=True)
         return record
 
     try:
@@ -2172,7 +2204,7 @@ def run(args, port) -> dict:
             core.stop()
         device.port.close()
         device.log.close()
-        report["ok"] = "error" not in report and all(j["ok"] for j in report["journeys"] + report.get("probes", []) if "known" not in j)
+        report["ok"] = run_ok(report)
         (args.out / "journey.json").write_text(json.dumps(report, indent=2) + "\n")
         print(f"{'PASS' if report['ok'] else 'FAIL'}: journey.json and console.log are in {args.out}", flush=True)
     return report
