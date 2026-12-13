@@ -438,6 +438,15 @@ pub trait Crypto: Send {
     /// refuses (it cannot be read, it is already there, its keys are of another
     /// network) is an `Err`.
     fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String>;
+    /// The line of policy the screen that asks to confirm a wallet shows for the wallet
+    /// the host wants to add (`ConfirmWalletScreen(w.name, w.full_policy, …)`,
+    /// src/apps/wallets/manager.py:681): asked of the wallet that was asked about, after
+    /// [`check_wallet`](Self::check_wallet) took the descriptor. `Ok(None)` where the
+    /// wallet knows nothing of the policy and would not refuse either: the screen keeps
+    /// what its variable holds.
+    fn wallet_policy(&self, _descriptor: &str) -> Result<Option<String>, String> {
+        Ok(None)
+    }
     /// The user confirmed adding a wallet. An empty descriptor is a wallet made on the
     /// device from its own key.
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String>;
@@ -742,6 +751,14 @@ impl Crypto for VectorCrypto {
         // the model only holds the m/44h/1h/0h xpub of the test mnemonic
         self.record(FallbackKind::Rule, "check_wallet", name);
         Ok(!descriptor.contains("/84h/1h/0h]"))
+    }
+
+    fn wallet_policy(&self, _descriptor: &str) -> Result<Option<String>, String> {
+        // the recorded answers hold no policy for a wallet the host wants to add: the one
+        // the spec records for the wallet the test mnemonic makes stands in for it, as on
+        // the screen of an address. It is the rest of the answer of `check_wallet`, whose
+        // line of the journal says the stand-in.
+        Ok(Some(self.policy.clone()))
     }
 
     fn add_wallet(&mut self, name: &str, _descriptor: &str) -> Result<(), String> {

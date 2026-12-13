@@ -1,0 +1,25 @@
+# The console of the loopback with the real wallet, on this branch: the request and the answers as the console shows them
+
+```
+test default_wallet_mode_is_real_and_recorded_is_explicit ... ok
+test session_identity_and_status_reflect_the_wallet_mode ... ok
+> {"cmd":"host","request":"addwallet Savings&wpkh([73c5da0a/44h/1h/0h]<tpub>/0/*)"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":["Policy: Native Segwit, single key"],"message":"","note":"","popup":true,"screen":"ConfirmWalletScreen","seq":1,"template":"wallet_confirm","title":"Add wallet \"Savings\"?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":1}
+> {"cmd":"click","text":"Confirm"}
+< {"buttons":[{"text":"Default","value":"wallet:Default"},{"text":"Savings","value":"wallet:Savings"},{"text":" Back","value":255}],"event":"screen","labels":["YOUR WALLETS"],"message":"","note":"","popup":false,"screen":"Menu","seq":2,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":2}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd":"click","text":"Savings"}
+< {"buttons":[{"text":"","value":null},{"text":"","value":null},{"text":" Settings","value":null},{"text":"Close","value":null}],"event":"screen","labels":["Native Segwit, single key"],"message":"","note":"Receiving address #0","popup":false,"screen":"WalletScreen","seq":3,"template":"wallet_address","title":"    Saving
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd":"click","text":"\uf013 Settings"}
+< {"buttons":[{"text":"Show detailed information","value":3},{"text":"Export wallet descriptor","value":4},{"text":" Change the name","value":1},{"text":" Delete wallet","value":187},{"text":" Back","value":255}],"event":"screen","labels":[],"message":"","note":"What do you want to do?","popup":false,"screen":"Menu","se
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd":"click","text":"Show detailed information"}
+< {"buttons":[{"text":" Back","value":null}],"event":"screen","labels":["Policy: Native Segwit, single key"],"message":"","note":"","popup":false,"screen":"WalletInfoScreen","seq":5,"template":"wallet_info","title":"Savings"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}
+test a_wallet_asked_about_shows_its_policy_over_the_console ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+exit: 0
+```
