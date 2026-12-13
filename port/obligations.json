@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 370,
-  "open": 362,
+  "not_waived": 371,
+  "open": 363,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -19,8 +19,8 @@
     "waived": 0
    },
    "stand-in": {
-    "total": 83,
-    "open": 83,
+    "total": 84,
+    "open": 84,
     "in_course": 0,
     "waived": 0
    },
@@ -69,18 +69,18 @@
   },
   "stories": {
    "total": 169,
-   "on_a_stand_in": 83,
-   "in_the_gate": 65,
+   "on_a_stand_in": 84,
+   "in_the_gate": 66,
    "in_the_nightly": 18,
-   "blind": 28,
+   "blind": 30,
    "comparing": 54,
    "comparing_a_shape": 5,
-   "judged_by_the_story": 44,
-   "judged_elsewhere": 34,
+   "judged_by_the_story": 43,
+   "judged_elsewhere": 36,
    "judged_nowhere": 0,
    "judged_at": {
-    "B": 49,
-    "C": 49,
+    "B": 48,
+    "C": 48,
     "D": 16
    }
   },
@@ -351,7 +351,7 @@
    "closes": [
     "CAP.storage"
    ],
-   "why": "today Every start is a fresh device: after an abrupt stop and a start on the same card the PIN is chosen again, and the wallets and the label of the session are gone; the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and nothing that must not be kept is kept. The journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 5 of its 31 checks today: the PIN set before, the wallet registered, its signature, the name, and the card that keeps the wallet (#338). The behaviour of today is shown; the journey is a proof when `CAP.storage` lands.",
+   "why": "today After an abrupt stop and a start on the same card the words of the key are asked again: nothing of a key is stored (`load_kept` refuses), and nothing that must not be kept is kept. The wallets the host brought and the name of the device are kept on the card, under a folder of the port's own, and are back once the key is loaded (#338, step (a)). The PIN is still chosen anew at every start: the journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 1 of its 31 checks today, the PIN set before not being the one asked for (#338, step (b)). The journey is a proof when that step lands.",
    "acceptance": "A journey resets the device (through hw_worker.py on the board) and finds the key, the wallets and the label as left, with the words never on the wire.",
    "verification": "C first (the loopback over a file image), then D.",
    "tier": "D",
@@ -638,6 +638,26 @@
    "n": 18
   },
   {
+   "title": "3 stories that pass at tier A on `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "closes": [
+    "STANDIN.host.setlabel",
+    "STANDIN.crawl.019",
+    "STANDIN.ways_back.bip85_mnemonic_saved"
+   ],
+   "why": "in the gate `specte-rs/label` is a placeholder",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 19
+  },
+  {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.backup"
@@ -653,7 +673,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 19
+   "n": 20
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -671,15 +691,14 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 21
   },
   {
-   "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
+   "title": "1 story that passes at tier A on `check_wallet`, `storage.write` that no expectation of its can see: make it see it, or say why the other evidence is enough",
    "closes": [
-    "STANDIN.host.addwallet",
-    "STANDIN.host.addwallet_foreign"
+    "STANDIN.host.addwallet"
    ],
-   "why": "in the gate `Legacy` is a placeholder",
+   "why": "in the gate `specte-rs/73c5da0a/regtest/0/descriptor` is a placeholder; `specte-rs/73c5da0a/regtest/0/meta` is a placeholder; `fingerprint` is a recorded; `Legacy` is a placeholder",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
    "verification": "B, then C, then D",
    "tier": "B, C, D",
@@ -690,7 +709,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 22
   },
   {
    "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -712,7 +731,25 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 22
+   "n": 23
+  },
+  {
+   "title": "1 story that passes at tier A on `check_wallet` and compares it: keep the comparison where the answer is computed, with the real wallet",
+   "closes": [
+    "STANDIN.host.addwallet_foreign"
+   ],
+   "why": "in the gate `Foreign` is a placeholder",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 24
   },
   {
    "title": "13 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -742,7 +779,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 23
+   "n": 25
   },
   {
    "title": "1 story that passes at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -760,26 +797,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 24
-  },
-  {
-   "title": "2 stories that pass at tier A on `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
-   "closes": [
-    "STANDIN.crawl.019",
-    "STANDIN.ways_back.bip85_mnemonic_saved"
-   ],
-   "why": "in the gate `bip85-73c5da0a-mnemonic-12-1.txt` is a placeholder; `fingerprint` is a recorded; `mnemonic` is a recorded; `bip85 mnemonic` is a recorded",
-   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
-   "verification": "B, then C, then D",
-   "tier": "B, C, D",
-   "executors": [
-    "rust_sim+wallet",
-    "loopback",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "stand-in",
-   "n": 25
+   "n": 26
   },
   {
    "title": "3 stories that pass at tier A on `saved`, `storage`, `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -799,7 +817,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 26
+   "n": 27
   },
   {
    "title": "3 stories that pass at tier A on `storage` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -819,7 +837,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 27
+   "n": 28
   },
   {
    "title": "1 story that passes at tier A on `storage`, `storage.write` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -837,7 +855,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 28
+   "n": 29
   },
   {
    "title": "8 host commands no story sends: a story for each, judging its answer and its panel",
@@ -863,7 +881,7 @@
    ],
    "claimed": "",
    "kind": "host-command",
-   "n": 29
+   "n": 30
   },
   {
    "title": "the 16 label rows the view model never draws: draw them, or take them out of the template",
@@ -895,7 +913,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 30
+   "n": 31
   },
   {
    "title": "the 2 inputs with no transition behind them: a transition each, and a story that drives it",
@@ -913,7 +931,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 31
+   "n": 32
   },
   {
    "title": "stories for the 1 transition of `boot` no story fires",
@@ -932,7 +950,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 32
+   "n": 33
   },
   {
    "title": "stories for the 1 transition of `alert-pin` no story fires",
@@ -951,7 +969,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 33
+   "n": 34
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-new` no story fires",
@@ -971,7 +989,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 34
+   "n": 35
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-recover` no story fires",
@@ -991,7 +1009,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 35
+   "n": 36
   },
   {
    "title": "stories for the 2 transitions of `modal-mnemonic` no story fires",
@@ -1011,7 +1029,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 36
+   "n": 37
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-imported` no story fires",
@@ -1031,7 +1049,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 37
+   "n": 38
   },
   {
    "title": "stories for the 2 transitions of `alert-key` no story fires",
@@ -1051,7 +1069,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 38
+   "n": 39
   },
   {
    "title": "stories for the 3 transitions of `input-passphrase` no story fires",
@@ -1072,7 +1090,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 39
+   "n": 40
   },
   {
    "title": "stories for the 1 transition of `prompt-mnemonic` no story fires",
@@ -1091,7 +1109,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 40
+   "n": 41
   },
   {
    "title": "stories for the 1 transition of `host-settings-usb` no story fires",
@@ -1110,7 +1128,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 41
+   "n": 42
   },
   {
    "title": "stories for the 1 transition of `error` no story fires",
@@ -1129,7 +1147,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 42
+   "n": 43
   },
   {
    "title": "stories for the 2 transitions of `pin-change-old` no story fires",
@@ -1149,7 +1167,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 43
+   "n": 44
   },
   {
    "title": "stories for the 1 transition of `prompt-reboot` no story fires",
@@ -1168,7 +1186,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 44
+   "n": 45
   },
   {
    "title": "stories for the 2 transitions of `prompt-setlabel` no story fires",
@@ -1188,7 +1206,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 45
+   "n": 46
   },
   {
    "title": "stories for the 2 transitions of `prompt-slip77` no story fires",
@@ -1208,7 +1226,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 46
+   "n": 47
   },
   {
    "title": "stories for the 1 transition of `xpubs-menu` no story fires",
@@ -1227,7 +1245,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 47
+   "n": 48
   },
   {
    "title": "stories for the 1 transition of `numeric-account` no story fires",
@@ -1246,7 +1264,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 48
+   "n": 49
   },
   {
    "title": "stories for the 1 transition of `derivation-input` no story fires",
@@ -1265,7 +1283,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 49
+   "n": 50
   },
   {
    "title": "stories for the 2 transitions of `xpub-show` no story fires",
@@ -1285,7 +1303,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 50
+   "n": 51
   },
   {
    "title": "stories for the 1 transition of `alert-xpub` no story fires",
@@ -1304,7 +1322,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 51
+   "n": 52
   },
   {
    "title": "stories for the 2 transitions of `alert-xpubs` no story fires",
@@ -1324,7 +1342,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 52
+   "n": 53
   },
   {
    "title": "stories for the 1 transition of `bip85-entropy` no story fires",
@@ -1343,7 +1361,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 53
+   "n": 54
   },
   {
    "title": "stories for the 1 transition of `bip85-mnemonic` no story fires",
@@ -1362,7 +1380,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 54
+   "n": 55
   },
   {
    "title": "stories for the 1 transition of `bip85-wif` no story fires",
@@ -1381,7 +1399,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 55
+   "n": 56
   },
   {
    "title": "stories for the 1 transition of `bip85-xprv` no story fires",
@@ -1400,7 +1418,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 56
+   "n": 57
   },
   {
    "title": "stories for the 2 transitions of `prompt-set` no story fires",
@@ -1420,7 +1438,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 57
+   "n": 58
   },
   {
    "title": "stories for the 1 transition of `storage-media` no story fires",
@@ -1439,7 +1457,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 58
+   "n": 59
   },
   {
    "title": "stories for the 1 transition of `storage-name` no story fires",
@@ -1458,7 +1476,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 59
+   "n": 60
   },
   {
    "title": "stories for the 2 transitions of `prompt-file` no story fires",
@@ -1478,7 +1496,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 60
+   "n": 61
   },
   {
    "title": "stories for the 1 transition of `menu-main` no story fires",
@@ -1497,7 +1515,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 61
+   "n": 62
   },
   {
    "title": "stories for the 1 transition of `blinding-key` no story fires",
@@ -1516,7 +1534,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 62
+   "n": 63
   },
   {
    "title": "stories for the 1 transition of `wallet-address` no story fires",
@@ -1535,7 +1553,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 63
+   "n": 64
   },
   {
    "title": "stories for the 1 transition of `wallet-menu` no story fires",
@@ -1554,7 +1572,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 64
+   "n": 65
   },
   {
    "title": "stories for the 1 transition of `alert-wallet` no story fires",
@@ -1573,7 +1591,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 65
+   "n": 66
   },
   {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
@@ -1592,7 +1610,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 66
+   "n": 67
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1613,7 +1631,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 67
+   "n": 68
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1633,7 +1651,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 68
+   "n": 69
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1653,7 +1671,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 69
+   "n": 70
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1672,7 +1690,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 70
+   "n": 71
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -1691,7 +1709,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 71
+   "n": 72
   },
   {
    "title": "stories for the 5 states of `alert` no story reaches",
@@ -1714,7 +1732,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 72
+   "n": 73
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1733,7 +1751,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 73
+   "n": 74
   },
   {
    "title": "stories for the 1 state of `error` no story reaches",
@@ -1752,7 +1770,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 74
+   "n": 75
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1771,7 +1789,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 75
+   "n": 76
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1790,7 +1808,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 76
+   "n": 77
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1814,7 +1832,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 77
+   "n": 78
   },
   {
    "title": "port/map.json: the 47 rows that are `no test`: a story in each row's `tests`",
@@ -1878,7 +1896,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 78
+   "n": 79
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
@@ -1896,7 +1914,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 79
+   "n": 80
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1914,7 +1932,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 80
+   "n": 81
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1932,7 +1950,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 82
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1950,7 +1968,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1971,7 +1989,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 84
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1990,7 +2008,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 85
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -2008,7 +2026,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 86
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -2026,7 +2044,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 87
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -2044,7 +2062,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 88
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -2064,7 +2082,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 89
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -2082,7 +2100,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 90
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -2100,7 +2118,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 91
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2118,7 +2136,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 92
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -2136,7 +2154,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 93
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2154,7 +2172,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 94
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2172,7 +2190,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 95
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2190,7 +2208,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 96
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2208,7 +2226,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 97
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2226,7 +2244,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 98
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2244,7 +2262,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 99
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2262,7 +2280,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 100
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2280,7 +2298,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 101
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2298,7 +2316,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 102
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2316,7 +2334,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 103
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2334,7 +2352,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 104
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2354,7 +2372,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 105
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2372,7 +2390,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 105
+   "n": 106
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2390,7 +2408,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 106
+   "n": 107
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2408,7 +2426,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 107
+   "n": 108
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2426,7 +2444,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 108
+   "n": 109
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2444,7 +2462,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 109
+   "n": 110
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2463,7 +2481,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 110
+   "n": 111
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2477,7 +2495,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 111
+   "n": 112
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2491,7 +2509,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 113
   },
   {
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
@@ -2505,7 +2523,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 114
   },
   {
    "title": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
@@ -2519,7 +2537,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 115
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2533,7 +2551,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 116
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2547,7 +2565,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 117
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2561,7 +2579,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 118
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2575,7 +2593,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 119
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2589,7 +2607,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 120
   },
   {
    "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
@@ -2603,7 +2621,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 121
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2617,7 +2635,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 122
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2631,7 +2649,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 123
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2645,7 +2663,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 124
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2659,7 +2677,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 125
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2673,7 +2691,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 126
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2687,7 +2705,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 127
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2701,7 +2719,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 128
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2715,7 +2733,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 129
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2729,7 +2747,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 130
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2743,7 +2761,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 131
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2757,7 +2775,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 132
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2771,7 +2789,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 133
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2785,7 +2803,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 134
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2799,7 +2817,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 135
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2813,7 +2831,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 136
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2827,7 +2845,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 137
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2841,7 +2859,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 138
   },
   {
    "title": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
@@ -2855,7 +2873,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 138
+   "n": 139
   },
   {
    "title": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
@@ -2869,7 +2887,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 139
+   "n": 140
   }
  ],
  "journeys": [
@@ -2920,7 +2938,7 @@
    "id": "keep",
    "title": "Keep: turn it off and on, and find everything as left",
    "goal": "Set a PIN, make or recover a key, register wallets, set a label, power off and on: the PIN unlocks, and the key, the wallets and the label are there.",
-   "today": "Every start is a fresh device: after an abrupt stop and a start on the same card the PIN is chosen again, and the wallets and the label of the session are gone; the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and nothing that must not be kept is kept. The journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 5 of its 31 checks today: the PIN set before, the wallet registered, its signature, the name, and the card that keeps the wallet (#338). The behaviour of today is shown; the journey is a proof when `CAP.storage` lands.",
+   "today": "After an abrupt stop and a start on the same card the words of the key are asked again: nothing of a key is stored (`load_kept` refuses), and nothing that must not be kept is kept. The wallets the host brought and the name of the device are kept on the card, under a folder of the port's own, and are back once the key is loaded (#338, step (a)). The PIN is still chosen anew at every start: the journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 1 of its 31 checks today, the PIN set before not being the one asked for (#338, step (b)). The journey is a proof when that step lands.",
    "blocked_by": [
     "CAP.storage"
    ],
@@ -2929,7 +2947,8 @@
    "evidence": [
     "rust/crypto/README.md:197",
     "rust/board/tools/journey.py:1156",
-    "rust/board/tools/journey.py:1438"
+    "rust/board/tools/journey.py:1438",
+    "rust/model/src/kept.rs:10"
    ],
    "proven_by": [],
    "blocked": [
@@ -4909,12 +4928,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4031 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4057 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
-   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4031 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4057 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -5339,7 +5358,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -5462,7 +5481,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -5949,6 +5968,82 @@
    "why": "in the gate `mnemonic` is a recorded"
   },
   {
+   "id": "STANDIN.host.setlabel",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: host.setlabel",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/legacy_v1.json:1351",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
+    "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
+    "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
+   ],
+   "story": "host.setlabel",
+   "stands": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
+   "compares": [
+    "getlabel",
+    "setlabel"
+   ],
+   "compares_how": {
+    "getlabel": "value",
+    "setlabel": "value"
+   },
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
+   "judged_elsewhere": {
+    "specte-rs/label": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `specte-rs/label` is a placeholder"
+  },
+  {
    "id": "STANDIN.host.backup",
    "category": "stand-in",
    "title": "a story whose pass rests on a stand-in: host.backup",
@@ -6124,12 +6219,37 @@
    "story": "host.addwallet",
    "stands": [
     [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ],
+    [
+     "recorded",
+     "answer",
+     "fingerprint"
+    ],
+    [
      "rule",
      "check_wallet",
      "Legacy"
     ]
    ],
    "cannot_see": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ],
     [
      "rule",
      "check_wallet",
@@ -6146,29 +6266,68 @@
    },
    "compares_value": [
     [
+     "recorded",
+     "answer",
+     "fingerprint"
+    ],
+    [
      "rule",
      "check_wallet",
      "Legacy"
     ]
    ],
-   "judged": "the story",
+   "judged": "elsewhere",
    "level": [
+    "nothing",
+    "nothing",
+    "value",
     "value"
    ],
    "seen": [
+    "nothing",
+    "nothing",
+    "value",
     "value"
    ],
    "least": [
+    7,
+    7,
+    7,
     5
    ],
    "most": [
+    7,
+    7,
+    7,
     5
    ],
-   "blind": [],
-   "judged_elsewhere": {},
+   "blind": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ]
+   ],
+   "judged_elsewhere": {
+    "specte-rs/73c5da0a/regtest/0/descriptor": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "specte-rs/73c5da0a/regtest/0/meta": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
    "nowhere": [],
    "kind_today": "genuine",
-   "why": "in the gate `Legacy` is a placeholder"
+   "why": "in the gate `specte-rs/73c5da0a/regtest/0/descriptor` is a placeholder; `specte-rs/73c5da0a/regtest/0/meta` is a placeholder; `fingerprint` is a recorded; `Legacy` is a placeholder"
   },
   {
    "id": "STANDIN.host.sign_cancel",
@@ -6672,8 +6831,8 @@
    "blind": [],
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -6743,8 +6902,8 @@
    "blind": [],
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -6814,8 +6973,8 @@
    "blind": [],
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -8149,13 +8308,13 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
@@ -8474,7 +8633,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -8623,13 +8782,13 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -8711,8 +8870,8 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -9068,13 +9227,13 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9217,8 +9376,8 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -9351,8 +9510,8 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -9593,13 +9752,13 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -9730,8 +9889,8 @@
    "blind": [],
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -10363,7 +10522,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -10490,7 +10649,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -10612,7 +10771,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -10728,7 +10887,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-hex-32-0.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -10839,18 +10998,18 @@
    ],
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -11605,7 +11764,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11625,7 +11784,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11645,7 +11804,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11665,7 +11824,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11685,7 +11844,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11705,7 +11864,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11725,7 +11884,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11745,7 +11904,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11765,7 +11924,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11785,7 +11944,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11805,7 +11964,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11845,7 +12004,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11865,7 +12024,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11905,7 +12064,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11925,7 +12084,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -11965,7 +12124,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ],
    "kind": "row"
   },
@@ -18101,7 +18260,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -18217,7 +18376,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -18878,32 +19037,64 @@
   },
   "host.setlabel": {
    "suite": "legacy_v1",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": "pass",
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
    "key_fixture": true,
-   "cannot_see": [],
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
    "compares": [
     "getlabel",
     "setlabel"
    ],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
-   "blind": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/label"
+    ]
+   ],
    "compares_how": {
     "getlabel": "value",
     "setlabel": "value"
    },
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "specte-rs/label": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -19097,6 +19288,21 @@
    },
    "rests_on": [
     [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ],
+    [
+     "recorded",
+     "answer",
+     "fingerprint"
+    ],
+    [
      "rule",
      "check_wallet",
      "Legacy"
@@ -19104,6 +19310,16 @@
    ],
    "key_fixture": false,
    "cannot_see": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ],
     [
      "rule",
      "check_wallet",
@@ -19116,30 +19332,69 @@
    ],
    "compares_value": [
     [
+     "recorded",
+     "answer",
+     "fingerprint"
+    ],
+    [
      "rule",
      "check_wallet",
      "Legacy"
     ]
    ],
-   "judged": "the story",
+   "judged": "elsewhere",
    "level": [
+    "nothing",
+    "nothing",
+    "value",
     "value"
    ],
    "seen": [
+    "nothing",
+    "nothing",
+    "value",
     "value"
    ],
    "least": [
+    7,
+    7,
+    7,
     5
    ],
    "most": [
+    7,
+    7,
+    7,
     5
    ],
-   "blind": [],
+   "blind": [
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/descriptor"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "specte-rs/73c5da0a/regtest/0/meta"
+    ]
+   ],
    "compares_how": {
     "addwallet": "value",
     "listwallets": "value"
    },
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "specte-rs/73c5da0a/regtest/0/descriptor": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "specte-rs/73c5da0a/regtest/0/meta": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -19843,8 +20098,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -19907,8 +20162,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -19971,8 +20226,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -21359,13 +21614,13 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "Default": [
@@ -21726,7 +21981,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -21870,13 +22125,13 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -22497,8 +22752,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -22996,13 +23251,13 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -23303,8 +23558,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -23695,8 +23950,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
@@ -24222,13 +24477,13 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -24653,8 +24908,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -25492,7 +25747,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-mnemonic-12-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -25612,7 +25867,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-wif-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -25727,7 +25982,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-xprv-1.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -25836,7 +26091,7 @@
    "judged_elsewhere": {
     "bip85-73c5da0a-hex-32-0.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "fingerprint": [
@@ -25940,18 +26195,18 @@
    "compares_how": {},
    "judged_elsewhere": {
     "memory card": [
-     "rust/model/tests/storage.rs:253 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:840 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
      "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
-     "rust/board/card/tests/card.rs:164 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
      "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
     ],
     "phrase": [
-     "rust/model/tests/crypto.rs:1530 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
-     "rust/model/tests/crypto.rs:1651 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+     "rust/model/tests/crypto.rs:1543 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1664 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
     ]
    },
    "nowhere": [],
@@ -29925,7 +30180,7 @@
   },
   "commands.getlabel": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 1,
     "B": 1,
@@ -30034,7 +30289,7 @@
   },
   "commands.setlabel": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 1,
     "B": 1,
@@ -30270,11 +30525,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4031 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4057 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:216",
     "rust/crypto/README.md:227",
-    "rust/model/src/lib.rs:3367"
+    "rust/model/src/lib.rs:3393"
    ]
   },
   {
@@ -30316,7 +30571,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3909 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3997 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3967 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3935 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:4023 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3993 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]

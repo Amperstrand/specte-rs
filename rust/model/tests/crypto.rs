@@ -369,7 +369,13 @@ fn a_request_over_the_passphrase_screen_keeps_what_was_typed() {
     let back = model.act(&Action::Click("Confirm".into())).expect("the request is answered");
     assert_eq!(back.state, "input.passphrase");
     model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-    assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
+    // the passphrase typed is what the wallet is asked for. After it the model asks the card
+    // for the wallets of the key that comes of it (`kept`): this wallet answers every key
+    // with the same fingerprint, so the wallet the request added is loaded again
+    assert_eq!(
+        log.so_far().into_iter().filter(|call| call.starts_with("passphrase ")).collect::<Vec<_>>(),
+        ["passphrase correct horse battery staple"]
+    );
 }
 
 /// Back asks the wallet for no passphrase.
@@ -399,7 +405,11 @@ fn a_request_over_the_passphrase_screen_that_shows_more_keeps_what_was_typed() {
     let back = model.act(&Action::Click("Confirm".into())).expect("the request is answered");
     assert_eq!(back.state, "input.passphrase");
     model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-    assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
+    // as above: the passphrase typed, and then the card asked for the wallets of the key
+    assert_eq!(
+        log.so_far().into_iter().filter(|call| call.starts_with("passphrase ")).collect::<Vec<_>>(),
+        ["passphrase correct horse battery staple"]
+    );
 }
 
 /// What is typed on a screen walked to from over the passphrase screen takes nothing from
@@ -595,6 +605,9 @@ fn adding_a_wallet_is_the_wallets_to_decide() {
         [
             format!("check Legacy {DESCRIPTOR}"),
             format!("add Legacy {DESCRIPTOR}"),
+            // the card keeps the wallet, in the folder of the key: the wallet is asked for
+            // the fingerprint of it (`kept`)
+            "answer fingerprint  regtest".to_string(),
             "cancel".to_string()
         ]
     );

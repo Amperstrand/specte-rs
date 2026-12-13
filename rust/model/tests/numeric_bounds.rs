@@ -56,6 +56,9 @@ impl Storage for Told {
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
         self.0.lock().expect("the card").card.list()
     }
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        self.0.lock().expect("the card").card.list_dir(path)
+    }
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
         self.0.lock().expect("the card").card.exists(name)
     }

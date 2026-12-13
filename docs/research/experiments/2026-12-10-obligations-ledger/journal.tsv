@@ -40,6 +40,7 @@ xpubs.wallet_confirm	10	recorded	xpub_export	m/84h/1h/0h	-
 bip85.derive_mnemonic	2	recorded	generate		-
 bip85.derive_mnemonic	8	recorded	bip85	mnemonic	-
 host.setlabel	2	recorded	generate		-
+host.setlabel	6	placeholder	storage.write	specte-rs/label	setlabel
 host.backup	2	recorded	generate		-
 host.backup	4	rule	mnemonic_is_valid		bip39:
 host.backup	5	rule	mnemonic_is_valid		bip39:
@@ -50,6 +51,9 @@ host.signmessage	8	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
 host.getrandom	2	recorded	generate		-
 host.addwallet	5	rule	check_wallet	Legacy	addwallet
 host.addwallet	7	rule	check_wallet	Legacy	addwallet
+host.addwallet	7	recorded	answer	fingerprint	addwallet
+host.addwallet	7	placeholder	storage.write	specte-rs/73c5da0a/regtest/0/descriptor	addwallet
+host.addwallet	7	placeholder	storage.write	specte-rs/73c5da0a/regtest/0/meta	addwallet
 host.sign_cancel	5	recorded	review	psbt	sign
 host.sign_confirm	5	recorded	review	psbt	sign
 host.sign_confirm	5	recorded	sign		sign
