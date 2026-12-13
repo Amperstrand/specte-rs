@@ -20,7 +20,7 @@ target (`docs/parity.md`). Since 2026-12-12 (`docs/coordination/DECISIONS.md`, D
 renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later pass.
 
 Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
-wireframes are derived from it and would be published under the same license.
+screen frames are derived from it and would be published under the same license.
 
 Two documents say where the work is going: `docs/playbook/README.md` is the programme (eleven
 parts, what each owns, what done means, and a status log); `docs/research/mission.md` is the
@@ -171,13 +171,13 @@ test that is their proof, the differences from the legacy, and every row nobody 
      port/map.json         spec row -> Rust module -> proving stories (generated)
      port/ledger.json      invariants, divergences, runs and journeys (the hand-written half of the ledger)
      port/obligations.json what is owed, generated from the tree and the ledger above
-     wireframes/           SVG mockups of every state + gallery (index.html)
      tools/                validators, generators, compiler, crawler, legacy simulator tap, gate, status
      tools/research/       the registry tools, the firmware tracer, story coverage and amplification
      tools/supervisor.py   drives one work unit at a time through an agent; the gates are the only judge
      docs/                 guides (capabilities, workflows, architecture, verification, development),
                           framework, parity, research notes, spike results, agent briefs
      docs/coordination/    the runbook, the decisions in force, the milestones, the generated status
+     docs/images/          real screen frames rendered by specte-render (480x800, from the loopback)
      docs/playbook/        the programme: its parts and their state, a status log, the feasibility and roadmap reports
      docs/research/        the standing research mission, its registry, and the experiments' evidence
 
