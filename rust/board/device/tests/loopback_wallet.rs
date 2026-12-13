@@ -174,6 +174,7 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
     said(&mut session, &mut board, r#"{"cmd":"click","text":"\uf013 Settings"}"#);
     said(&mut session, &mut board, r#"{"cmd":"click","text":"Show detailed information"}"#);
     let info = session.model().snapshot();
+    // the title is the name of the wallet, and the labels are what stands beside it
     assert_eq!(info.state, "wallet.info");
-    assert_eq!(info.labels, ["Savings", "Policy: Native Segwit, single key"]);
+    assert_eq!((info.title.as_str(), info.labels.as_slice()), ("Savings", ["Policy: Native Segwit, single key"].as_slice()));
 }
