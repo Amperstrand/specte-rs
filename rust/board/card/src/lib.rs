@@ -41,8 +41,15 @@ extern crate std;
 
 mod blocks;
 mod fat;
+pub mod nor;
 
 pub use blocks::{BlockDevice, Stream, StreamError};
 #[cfg(not(target_os = "none"))]
 pub use blocks::{FileBlocks, NotAnImage};
 pub use fat::Fat;
+#[cfg(not(target_os = "none"))]
+pub use nor::ImageSectors;
+pub use nor::{
+    format_fat12, open_flash, NorCache, NorError, SectorInfo, Sectors, FLASH_FS_BASE,
+    FLASH_FS_BLOCKS, FLASH_FS_END, FLASH_FS_SIZE, SECTORS,
+};
