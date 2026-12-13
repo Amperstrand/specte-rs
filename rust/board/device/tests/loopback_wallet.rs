@@ -176,5 +176,6 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
     let info = session.model().snapshot();
     // the title is the name of the wallet, and the labels are what stands beside it
     assert_eq!(info.state, "wallet.info");
-    assert_eq!((info.title.as_str(), info.labels.as_slice()), ("Savings", ["Policy: Native Segwit, single key"].as_slice()));
+    assert_eq!(info.title, "Savings");
+    assert_eq!(info.labels, ["Policy: Native Segwit, single key"]);
 }

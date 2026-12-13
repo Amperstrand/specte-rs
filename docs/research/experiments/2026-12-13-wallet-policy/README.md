@@ -25,4 +25,7 @@ file copied in. The request opens `wallet_confirm` and the answer of the console
 
 ## After: this branch
 
-See `console-branch.log`, `tests.md` and `sizes.md`.
+`console-branch.log`: the same request, and the console answers
+`"labels":["Policy: Native Segwit, single key"]`; Confirm answers the host `success`, and
+`wallet.info` of that wallet says the same line. What ran: `tests.md`. The firmware, before
+and after: `sizes.md`.
