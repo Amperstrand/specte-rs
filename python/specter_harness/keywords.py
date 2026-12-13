@@ -150,7 +150,7 @@ class SpecterLibrary:
             # loader): keep waiting for a screen with the expected template and title
             try:
                 ev2 = s.wait_screen(screen=expect.get("screen"), title=expect.get("title"),
-                                    timeout=timeout)
+                                    timeout=timeout, after_seq=ev.get("seq"))
                 errors = check_expectation(ev2, expect)
                 ev = ev2
             except AssertionError:
