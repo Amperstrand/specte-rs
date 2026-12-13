@@ -139,7 +139,10 @@ known() {
 EXPECT=72
 for target in spec rust_sim; do
   check "$target" "every test passed" "$(file good "$GOOD_RUN")" 0 0 "72 tests, 72 passed, 0 failed"
-  check "$target" "one test passed (singular summary)" "$(file one_test '1 test, 1 passed, 0 failed')" 0 0 "1 test, 1 passed, 0 failed"
+  EXPECT=1 check "$target" "one test passed (singular summary, dry run expected 1)" "$(file one_test '1 test, 1 passed, 0 failed')" 0 0 "1 test, 1 passed, 0 failed"
+  check "$target" "1 test passed when dry run expected 72" "$tmp/one_test.out" 0 1 "GATE FAILED: robot $target (1 test, 1 passed, 0 failed; expected 72 tests from dry run)"
+  check "$target" "one suite of the four ran, and the run ended" "$(file one "$ONE_SUITE_RUN")" 0 1 "GATE FAILED: robot $target (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)"
+  check "$target" "more tests ran than dry run expected" "$(file extra '73 tests, 73 passed, 0 failed')" 0 1 "GATE FAILED: robot $target (73 tests, 73 passed, 0 failed; expected 72 tests from dry run)"
   check "$target" "a test failed" "$(file fail "$FAIL_RUN")" 0 1 "GATE FAILED: robot $target"
   check "$target" "robot crashed before a summary" "$(file crash "$CRASH_RUN")" 70 1 "no summary" "GATE FAILED: robot $target (exit status 70)"
   check "$target" "robot exited 0 with no summary line" "$(file nosum 'All done without summary')" 0 1 "no summary" "GATE FAILED: robot $target (no summary line)"
@@ -149,9 +152,17 @@ for target in spec rust_sim; do
   check "$target" "summary has fewer passed than total with 0 failed" "$(file mismatch '72 tests, 70 passed, 0 failed')" 0 1 "GATE FAILED: robot $target"
   HANG=1 check "$target" "the timeout of the step ended Robot after two suites" "$(file two "$TWO_SUITES_RUN")" 0 1 "GATE FAILED: robot $target (exit status 124)"
   check "$target" "Robot ended with status 1 after a summary where every test passed" "$tmp/good.out" 1 1 "GATE FAILED: robot $target (exit status 1)"
+  EXPECT="" check "$target" "dry run gave no count (expect_tests empty)" "$tmp/good.out" 0 1 "GATE FAILED: robot $target (no expected test count from dry run)"
+  cases=$((cases + 1))
+  if [[ ! -e $tmp/asked ]]; then
+    echo "ok   $target, dry run gave no count: robot was not started"
+  else
+    bad=$((bad + 1)); echo "FAIL $target, dry run gave no count: robot was started"
+  fi
+  EXPECT=0 check "$target" "dry run gave 0 count (expect_tests=0)" "$tmp/good.out" 0 1 "GATE FAILED: robot $target (no expected test count from dry run)"
 
   # stale output files: what the run before left in the output directory is gone when robot starts
-  out=$(grep -A1 -- '--outputdir' "$tmp/asked" | tail -1)
+  out=$(run_step "$tmp/good.out" 0 && grep -A1 -- '--outputdir' "$tmp/asked" | tail -1)
   cases=$((cases + 1))
   if [[ -z $out ]]; then
     bad=$((bad + 1)); echo "FAIL $target, the output directory: robot was not asked for one"
@@ -164,9 +175,64 @@ for target in spec rust_sim; do
     fi
     rm -rf "$tmp/work/$out"
   fi
-
-  # what the gate still passes on (needs dry-run expected count, #166)
-  known "$target" "one suite of the four ran, and the run ended" "$(file one "$ONE_SUITE_RUN")" 0
 done
+
+dry_src=$(step_of "the Robot suites in a dry run")
+cases=$((cases + 1))
+if [[ -z $dry_src ]]; then
+  bad=$((bad + 1)); echo "FAIL dryrun step: $gate has no step \"the Robot suites in a dry run\""
+else
+  echo "ok   dryrun step is present in $gate"
+  run_dry() {
+    (
+      cd "$tmp/work" || exit 2
+      export PATH="$tmp/bin:$PATH" LOG="$tmp/gate.log" rc=0 mode=all expect_tests=999
+      export FAKE_ROBOT_OUT="$1" FAKE_ROBOT_EXIT="$2" FAKE_ROBOT_ARGS="$tmp/asked"
+      export FAKE_ROBOT_HANG="${HANG:-}" FAKE_TIMEOUT="${HANG:-}"
+      rm -f "$tmp/asked" "$tmp/dry_expect"
+      printf '== an earlier step\n' > "$LOG"
+      eval "$prologue"
+      eval "$dry_src" > /dev/null
+      printf '%s' "${expect_tests:-}" > "$tmp/dry_expect"
+      exit "$rc"
+    )
+  }
+  check_dry() {
+    local name="$1" out="$2" status="$3" wanted="$4" exp="$5" said was=$bad
+    cases=$((cases + 1))
+    if run_dry "$out" "$status"; then got=0; else got=1; fi
+    HANG=
+    local got_exp
+    got_exp=$(cat "$tmp/dry_expect" 2>/dev/null || true)
+    if [[ $got -ne $wanted ]]; then
+      bad=$((bad + 1)); echo "FAIL dryrun, $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails), it must $([[ $wanted -eq 0 ]] && echo pass || echo fail)"
+    elif [[ $got_exp != "$exp" ]]; then
+      bad=$((bad + 1)); echo "FAIL dryrun, $name: expect_tests='$got_exp', expected '$exp'"
+    else
+      for said in "${@:6}"; do
+        if ! grep -qF -- "$said" "$tmp/gate.log"; then
+          bad=$((bad + 1)); echo "FAIL dryrun, $name: the log of the gate does not say: $said"
+        fi
+      done
+      [[ $bad -eq $was ]] && echo "ok   dryrun, $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails) (expect_tests='${got_exp}')"
+    fi
+  }
+  check_dry "every suite dry-runs cleanly" "$tmp/good.out" 0 0 "72" "expected on every target: 72 tests, 72 passed, 0 failed"
+  cases=$((cases + 1))
+  if grep -qx -- "--dryrun" "$tmp/asked" && grep -A1 -- "--output" "$tmp/asked" | tail -1 | grep -qx -- "NONE"; then
+    echo "ok   dryrun asks robot for --dryrun and --output NONE"
+  else
+    bad=$((bad + 1)); echo "FAIL dryrun did not ask robot for --dryrun and --output NONE"
+  fi
+  check_dry "singular 1 test dry-runs cleanly" "$tmp/one_test.out" 0 0 "1" "expected on every target: 1 test, 1 passed, 0 failed"
+  check_dry "non-zero exit after good summary clears inherited expect_tests" "$tmp/good.out" 1 1 "" "GATE FAILED: robot dryrun (exit status 1)"
+  check_dry "0 tests fails and clears inherited expect_tests" "$tmp/zero.out" 0 1 "" "GATE FAILED: robot dryrun (0 tests:"
+  check_dry "failed test fails" "$tmp/fail.out" 0 1 "" "GATE FAILED: robot dryrun ("
+  check_dry "skipped test (Robot format) fails" "$tmp/skip.out" 0 1 "" "GATE FAILED: robot dryrun ("
+  check_dry "skipped test (shards format) fails" "$tmp/skip_shards.out" 0 1 "" "GATE FAILED: robot dryrun ("
+  check_dry "passed fewer than total fails" "$tmp/mismatch.out" 0 1 "" "GATE FAILED: robot dryrun ("
+  check_dry "no summary fails" "$tmp/nosum.out" 0 1 "" "GATE FAILED: robot dryrun (no summary line)"
+  HANG=1 check_dry "timeout ends dryrun with status 124" "$tmp/two.out" 0 1 "" "GATE FAILED: robot dryrun (exit status 124)"
+fi
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

@@ -1628,14 +1628,13 @@ def journey_qr_sign(
     core: Core | None,
     out: Path,
     formats: tuple[str, ...] | None = None,
-    redraw: str = "ask",
 ) -> dict:
     """The camera as a host, end to end (#294): the wallet shows a PSBT of Core as codes made
     by the encoders of the legacy (Text, Legacy BC-UR, Crypto-psbt), the device reads them
     through the `qr` line, the review is confirmed, the wallet reads the signed transaction
     back from the panel with `zbarimg` and `zxing-cpp` and assembles it without a line of the
     port, the Text answer is the same bytes as `sign` over the console, and Core finalizes,
-    broadcasts and mines it. `redraw`: `ask` (the screen is asked before each dump) or `never`."""
+    broadcasts and mines it."""
     import qr_sign
 
     return qr_sign.run_journey(
@@ -1645,7 +1644,6 @@ def journey_qr_sign(
         TEST_FINGERPRINT,
         TEST_XPUB,
         formats=formats if formats is not None else qr_sign.FORMATS,
-        redraw=redraw,
     )
 
 
@@ -1788,7 +1786,6 @@ def run(args, port) -> dict:
                         core,
                         device.out,
                         formats=(args.qr_format,) if args.qr_format else None,
-                        redraw=args.redraw,
                     )
                 )
                 record["ok"] = passed(record)
@@ -1873,12 +1870,6 @@ def main() -> int:
         choices=("text", "bcur", "crypto"),
         help="with --journey qr-sign: run only one legacy QR format instead of all three",
     )
-    parser.add_argument(
-        "--redraw",
-        choices=("ask", "never"),
-        default="ask",
-        help="with --journey qr-sign: ask the screen before each dump of an animated code (ask), or dump the panel as it is (never)",
-    )
     parser.add_argument("--rpc-port", type=int, default=None, help="explicit localhost RPC port for the private regtest bitcoind")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
     args = parser.parse_args()
@@ -1894,8 +1885,6 @@ def main() -> int:
         parser.error("--journey qr-sign on --loopback needs --real: the answer is signed by the wallet")
     if args.qr_format and args.probe != "qr-sign":
         parser.error("--qr-format is only for --journey qr-sign")
-    if args.redraw != "ask" and args.probe != "qr-sign":
-        parser.error("--redraw is only for --journey qr-sign")
     try:
         self_check()
     except JourneyError as error:

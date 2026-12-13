@@ -619,3 +619,160 @@ fn every_state_of_the_spec_draws_into_one_sheet() {
     );
     assert!(bars > 0);
 }
+
+#[test]
+fn the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file() {
+    // The message of the state is a sentence, a blank line and the file:
+    // "Public keys are saved to the file:\n\n{{file}}". The simulator's own test asserts the
+    // two bands of it in the Slint window (`rust/sim/src/render.rs`), and no test asserted
+    // it of the panel.
+    let alert = picture_with("alert.xpub_saved", &[], &[("file", "73c5da0a-84h-1h-0h.txt")]);
+    save("alert-xpub-saved", &alert.pixels, Size::new(W, H));
+    let label = alert.vm.labels.iter().find(|l| l.wrap).expect("the message label");
+    let color = parse_color(&label.color);
+    let step = specte_render::line_height(label.size as i32);
+    let top = label.y as i32;
+    let lit = |row: i32| {
+        alert.count(color, label.x as i32, top + row * step, (label.x + label.w) as i32, top + (row + 1) * step) > 0
+    };
+    assert_eq!(
+        [lit(0), lit(1), lit(2)],
+        [true, false, true],
+        "alert.xpub_saved: one blank line between the sentence and the file"
+    );
+    // the title ends above where the message begins: the message over its three rows
+    let title = alert.vm.labels.iter().find(|l| !l.wrap && l.text == "Saved!").expect("the title");
+    let drawn = |color: Rgb888, x0: i32, y0: i32, x1: i32, y1: i32| alert.extent(color, x0, y0, x1, y1);
+    let title = drawn(parse_color(&title.color), title.x as i32, title.y as i32, (title.x + title.w) as i32,
+                      (title.y + title.h) as i32).expect("the title is drawn");
+    let message = drawn(color, label.x as i32, top, (label.x + label.w) as i32, top + 3 * step)
+        .expect("the message is drawn");
+    assert!(title.3 < message.1, "the title ends above the message: {title:?} against {message:?}");
+}
+
+#[test]
+fn the_thumb_of_a_page_says_where_the_window_is() {
+    // The page of a review longer than its box: a thumb at the right of the box for the part
+    // of the page that is on the screen, at the top of its way while the window is at the top
+    // and at the bottom of its way while the window is at the end. The simulator's own test
+    // asserts it of the Slint window (`rust/sim/src/render.rs`), and no test asserted it of the
+    // panel, which draws the thumb (`rust/board/render/src/draw.rs`).
+    let lines = (0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect::<Vec<_>>();
+    let mut vars = vars();
+    vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+    vars.insert("page lines".to_string(), Var::List(lines));
+    vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+    let mut model = Model::new(Spec::load(), "tx.confirm", vars);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let page = vm.pages[0].clone();
+    assert!(page.rows.len() > page.shown && page.shown > 0, "{} rows, {} shown", page.rows.len(), page.shown);
+    let start = Picture { state: String::from("tx.confirm"), vm: vm.clone(), pixels: render(&vm) };
+    save("tx-confirm-thumb", &start.pixels, Size::new(W, H));
+    // the column through the middle of the thumb (6 px wide, 8 px right of the box), over the
+    // box and a little beyond it on both sides, so that a thumb drawn out of the box is seen
+    let thumb = parse_color(&page.thumb);
+    let (x, top, bottom) = ((page.x + page.w + 11) as i32, page.y as i32, (page.y + page.h) as i32);
+    let column = |p: &Picture| p.extent(thumb, x, top - 8, x + 1, bottom + 8);
+    let (_, t, _, b) = column(&start).expect("a thumb is drawn beside the page");
+    assert!(
+        t == top && b < bottom - 1,
+        "the thumb at the top of its way while the window is at the top: {t} to {b} in a box of {top} to {bottom}"
+    );
+    assert!(b - t + 1 >= 40, "the thumb is at least 40 px high: {}", b - t + 1);
+    // the thumb stands 8 px right of the box: none of it in the gap
+    let (left, right) = ((page.x + page.w) as i32, (page.x + page.w + 8) as i32);
+    assert_eq!(start.count(thumb, left + 2, t, right, b + 1), 0, "the gap between the box and the thumb");
+
+    assert!(model.scroll(page.rows.len() as i64), "the page scrolls to its end");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert_eq!(vm.pages[0].first, vm.pages[0].rows.len() - vm.pages[0].shown, "the window is at the end of the page");
+    let end = Picture { state: String::from("tx.confirm"), vm: vm.clone(), pixels: render(&vm) };
+    save("tx-confirm-thumb-end", &end.pixels, Size::new(W, H));
+    let (_, t, _, b) = column(&end).expect("the thumb is still drawn");
+    assert!(
+        t > top && b == bottom - 1,
+        "the thumb at the bottom of its way while the window is at the end: {t} to {b} in a box of {top} to {bottom}"
+    );
+}
+
+#[test]
+fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
+    let policy = "Native Segwit, single key";
+    let prefixed = format!("Policy: {policy}");
+
+    let info_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("wallet.name".to_string(), Var::Str("Default".into())),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let info_model = Model::new(Spec::load(), "wallet.info", info_vars);
+    let info_snap = info_model.snapshot();
+    let info_vm = snapshot_widgets(&info_model.spec, &info_model, &info_snap);
+    let info = Picture {
+        state: info_model.state.clone(),
+        pixels: render(&info_vm),
+        vm: info_vm,
+    };
+    let path = save("wallet-info", &info.pixels, Size::new(W, H));
+    eprintln!("written {}", path.display());
+    assert_eq!(info_snap.labels, [prefixed.clone()]);
+    let info_labels: Vec<(i64, &str)> = info.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
+    assert_eq!(info_labels, [(20, "Default"), (75, prefixed.as_str())]);
+    let info_policy = &info.vm.labels[1];
+    assert!(
+        info.count(
+            parse_color(&info_policy.color),
+            info_policy.x as i32,
+            info_policy.y as i32,
+            (info_policy.x + info_policy.w) as i32,
+            (info_policy.y + info_policy.h) as i32,
+        ) > 0
+    );
+
+    let confirm_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("new_wallet_name".to_string(), Var::Str("Savings".into())),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let confirm_model = Model::new(Spec::load(), "wallet.confirm", confirm_vars);
+    let confirm_snap = confirm_model.snapshot();
+    let confirm_vm = snapshot_widgets(&confirm_model.spec, &confirm_model, &confirm_snap);
+    let confirm = Picture {
+        state: confirm_model.state.clone(),
+        pixels: render(&confirm_vm),
+        vm: confirm_vm,
+    };
+    assert_eq!(confirm_snap.labels, [prefixed.clone()]);
+    let confirm_labels: Vec<(i64, &str)> = confirm.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
+    assert_eq!(confirm_labels, [(20, "Add wallet \"Savings\"?"), (75, prefixed.as_str())]);
+    let confirm_policy = &confirm.vm.labels[1];
+    assert!(
+        confirm.count(
+            parse_color(&confirm_policy.color),
+            confirm_policy.x as i32,
+            confirm_policy.y as i32,
+            (confirm_policy.x + confirm_policy.w) as i32,
+            (confirm_policy.y + confirm_policy.h) as i32,
+        ) > 0
+    );
+
+    let addr_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("wallet.name".to_string(), Var::Str("Default".into())),
+        ("branch".to_string(), Var::Str("Receiving".into())),
+        ("index".to_string(), Var::Int(0)),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let addr_model = Model::new(Spec::load(), "wallet.address", addr_vars);
+    let addr_snap = addr_model.snapshot();
+    let addr_vm = snapshot_widgets(&addr_model.spec, &addr_model, &addr_snap);
+    let addr = Picture {
+        state: addr_model.state.clone(),
+        pixels: render(&addr_vm),
+        vm: addr_vm,
+    };
+    assert_eq!(addr_snap.labels, [policy.to_string()]);
+    assert!(addr.vm.labels.iter().any(|l| l.y == 55 && l.text == policy));
+    assert!(addr.vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+    assert!(addr.count(NOTE, 20, 55, 460, 73) > 0);
+}

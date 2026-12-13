@@ -1,0 +1,116 @@
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling pkg-config v0.3.34
+   Compiling serde_core v1.0.229
+   Compiling bitcoin-internals v0.7.0
+   Compiling bitcoin-io v0.1.101
+   Compiling arrayvec v0.7.9
+   Compiling bitcoin-internals v0.6.0
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling xml-rs v0.8.29
+   Compiling wayland-scanner v0.29.5
+   Compiling bitcoin-consensus-encoding v1.3.0
+   Compiling zeroize v1.9.2
+   Compiling hex-conservative v0.2.3
+   Compiling memoffset v0.6.5
+   Compiling memchr v2.8.4
+   Compiling serde_derive v1.0.229
+   Compiling rand_core v0.10.1
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling rand_xoshiro v0.8.1
+   Compiling bitcoin_hashes v1.2.0
+   Compiling bitcoin_hashes v0.14.101
+   Compiling serde_json v1.0.157
+   Compiling wayland-sys v0.29.5
+   Compiling libloading v0.8.9
+   Compiling secp256k1-sys v0.10.1
+   Compiling zmij v1.0.23
+   Compiling minicbor v2.3.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/model)
+   Compiling ur v0.5.2
+   Compiling dlib v0.5.3
+   Compiling lazy_static v1.5.1
+   Compiling bitflags v1.3.2
+   Compiling itoa v1.0.19
+   Compiling base64 v0.22.1
+   Compiling simd-adler32 v0.3.10
+   Compiling specte-qr-encode v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/qr-encode)
+   Compiling nix v0.24.3
+   Compiling hex_lit v0.1.1
+   Compiling wayland-client v0.29.5
+   Compiling adler2 v2.0.1
+   Compiling smallvec v1.16.6
+   Compiling qrcodegen-no-heap v1.8.1
+   Compiling crc32fast v1.5.6
+   Compiling bitcoin v0.32.102
+   Compiling wayland-commons v0.29.5
+   Compiling secp256k1 v0.29.100
+   Compiling az v1.2.1
+   Compiling num-traits v0.2.19
+   Compiling base58ck v0.1.101
+   Compiling getrandom v0.4.4
+   Compiling downcast-rs v1.2.1
+   Compiling rustix v1.1.6
+   Compiling bitcoin-units v0.1.102
+   Compiling base64 v0.21.7
+   Compiling scoped-tls v1.0.1
+   Compiling tinyvec v1.13.3
+   Compiling bech32 v0.11.1
+   Compiling unicode-normalization v0.1.26
+   Compiling miniz_oxide v0.9.1
+   Compiling wayland-protocols v0.29.5
+   Compiling x11-dl v2.21.0
+   Compiling hex-conservative v1.3.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling byteorder v1.5.1
+   Compiling embedded-graphics-core v0.4.1
+   Compiling miniscript v13.2.0
+   Compiling flate2 v1.1.11
+   Compiling float-cmp v0.9.0
+   Compiling bip39 v3.0.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling minifb v0.28.0
+   Compiling log v0.4.35
+   Compiling xcursor v0.3.12
+   Compiling micromath v2.2.0
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling embedded-graphics v0.8.2
+   Compiling wayland-cursor v0.29.5
+   Compiling fatfs v0.4.0 (https://github.com/rafalh/rust-fatfs?rev=38b3a7950bf0e765e34286d1dfe76c519ee347e2#38b3a795)
+   Compiling specte-wallet v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/wallet)
+   Compiling png v0.18.1
+   Compiling raw-window-handle v0.6.2
+   Compiling specte-render v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/board/render)
+   Compiling specte-crypto v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/crypto)
+   Compiling specte-card v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/board/card)
+   Compiling specte-device v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/board/device)
+    Finished `release` profile [optimized + debuginfo] target(s) in 40.47s
+     Running tests/refresh_alloc.rs (/root/.cargo-target-specte-frame-index/x86_64-unknown-linux-gnu/release/build/specte-device/4918e187cee8c970/out/refresh_alloc-4918e187cee8c970)
+
+running 1 test
+refresh_unchanged format=Text calls=100 allocs=300 total_ns=21160 ns_per_call=211.6
+refresh_changed format=Text changed=true allocs=343
+refresh_unchanged format=Legacy BCUR calls=100 allocs=500 total_ns=29427 ns_per_call=294.3
+refresh_changed format=Legacy BCUR changed=true allocs=349
+refresh_unchanged format=Crypto-psbt calls=100 allocs=100 total_ns=6114 ns_per_call=61.1
+refresh_changed format=Crypto-psbt changed=true allocs=355
+
+thread 'refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw' (3893017) panicked at device/tests/refresh_alloc.rs:159:5:
+refresh allocated when the frame had not moved: Text: unchanged_allocs=300, after_redraw_allocs=300; Legacy BCUR: unchanged_allocs=500, after_redraw_allocs=500; Crypto-psbt: unchanged_allocs=100, after_redraw_allocs=100
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw ... FAILED
+
+failures:
+
+failures:
+    refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p specte-device --test refresh_alloc`

@@ -65,6 +65,7 @@ mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
+pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
@@ -96,6 +97,72 @@ pub struct QrFrame {
     pub part: usize,
     /// How many parts there are: `n`, or the length of the sequence of the fountain.
     pub total: usize,
+}
+
+/// An armed signed-transaction QR encoder together with whether its whole single-frame
+/// representation fits under [`QR_MAX_SINGLE_LEN`]. Computing `whole` once when armed lets
+/// [`SignedPsbtQr::index_at`] answer `(part, total)` without allocating or formatting a
+/// frame, while [`SignedPsbtQr::frame_at`] builds directly on `index_at` so the index and
+/// the frame share one rule.
+struct SignedPsbtQr {
+    qr: PsbtQr,
+    whole: bool,
+}
+
+impl SignedPsbtQr {
+    fn new(qr: PsbtQr) -> Self {
+        let whole = qr
+            .full(Some(QR_MAX_SINGLE_LEN))
+            .map(Zeroizing::new)
+            .is_some();
+        Self { qr, whole }
+    }
+
+    fn index_at(&self, tick: usize) -> (usize, usize) {
+        if self.whole {
+            return (1, 1);
+        }
+        let total = self.qr.seq_len();
+        if total <= 1 {
+            return (1, 1);
+        }
+        let part = if self.qr.format() == QrFormat::CryptoPsbt {
+            tick.saturating_add(1)
+        } else {
+            tick % total + 1
+        };
+        (part, total)
+    }
+
+    fn frame_at(&self, tick: usize) -> QrFrame {
+        let (part, total) = self.index_at(tick);
+        if total == 1 {
+            let text = if self.whole {
+                self.qr
+                    .full(Some(QR_MAX_SINGLE_LEN))
+                    .unwrap_or_else(|| self.qr.part_at(0))
+            } else {
+                self.qr.part_at(0)
+            };
+            return QrFrame {
+                text,
+                note: String::new(),
+                part,
+                total,
+            };
+        }
+        let note = if self.qr.format() == QrFormat::CryptoPsbt {
+            String::new()
+        } else {
+            format!("Part {part} of {total}.")
+        };
+        QrFrame {
+            text: self.qr.part_at(tick),
+            note,
+            part,
+            total,
+        }
+    }
 }
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]
@@ -565,6 +632,8 @@ pub enum Action {
     Mnemonic(String),
     Key(String),
     Host { request: String, confirm: Option<String> },
+    /// A frame the camera read, while the device is on its scan screen (`qrhost`).
+    Scan(String),
 }
 
 impl Action {
@@ -577,6 +646,7 @@ impl Action {
             Action::Mnemonic(_) => "mnemonic",
             Action::Key(_) => "key",
             Action::Host { .. } => "host",
+            Action::Scan(_) => "scan",
         }
     }
 }
@@ -670,6 +740,12 @@ pub struct Model {
     /// the form of the code a request of the host was read from, from the scan that read
     /// it until its answer is let go of: the answer goes back as a code in that form
     qr_code: Option<QrFormat>,
+    /// why the last frame of a scan was not taken, from that call to the next, for the
+    /// acknowledgement of the line that brought it (`qrhost`)
+    qr_last_refused: Option<ScanRefused>,
+    /// the frames and the bytes the scan took, from its screen to its end (`qrhost`)
+    qr_frames: usize,
+    qr_fed: usize,
     /// what the smartcard said to the guard of a row that reads the data on it, from the
     /// guard until `act` reads it back (see `smartcard_step`)
     card_refused: Option<SmartcardError>,
@@ -716,7 +792,7 @@ pub struct Model {
     /// the form of that code: the entry taken on `menu.sd_qr_format`, Text until then
     sd_qr_format: QrFormat,
     /// the encoder of the code, made as `alert.tx_signed` is entered
-    psbt_qr: Option<PsbtQr>,
+    psbt_qr: Option<SignedPsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
 }
@@ -872,6 +948,9 @@ impl Model {
             sd_answer: None,
             qr_decoder: PsbtQrDecoder::new(),
             qr_code: None,
+            qr_last_refused: None,
+            qr_frames: 0,
+            qr_fed: 0,
             card_refused: None,
             card_key: None,
             host_args: Zeroizing::new(String::new()),
@@ -968,13 +1047,47 @@ impl Model {
     /// own: the screen asks whenever it is drawn. A clock that jumps ahead by far, or that
     /// starts over, costs one step and not the distance (`CryptoPsbtEncoder::frame`).
     pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.frame_at(tick))
+    }
+
+    /// Which part and total of the signed transaction's code `alert.tx_signed` shows now,
+    /// without building the code or its note. `None` wherever [`Model::signed_psbt_frame`]
+    /// is `None`, and the same `(part, total)` whenever it is `Some`.
+    pub fn signed_psbt_frame_index(&self) -> Option<(usize, usize)> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.index_at(tick))
+    }
+
+    /// Milliseconds until the next frame of an animated code on `alert.tx_signed` by the
+    /// model's clock now; `None` off the alert, with no signed transaction, or where one
+    /// frame holds the whole code (`total <= 1`).
+    pub fn signed_psbt_next_frame_ms(&self) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        (qr.index_at(tick).1 > 1).then_some(until_next_ms)
+    }
+
+    /// Milliseconds until the frame after `shown` is due on `alert.tx_signed`, read from a
+    /// single sample of the clock so a boundary crossed between two checks cannot be
+    /// missed: `Some(0)` when the clock is already past `shown`, `None` when not animating.
+    pub fn signed_psbt_next_frame_after(&self, shown: (usize, usize)) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        let now = qr.index_at(tick);
+        if now.1 <= 1 {
+            return None;
+        }
+        Some(if now != shown { 0 } else { until_next_ms })
+    }
+
+    fn signed_psbt_clock(&self) -> Option<(&SignedPsbtQr, usize, u64)> {
         if self.state != "alert.tx_signed" {
             return None;
         }
         let qr = self.psbt_qr.as_ref()?;
         let elapsed_ms = self.now_ns().saturating_sub(self.qr_opened_ns) / 1_000_000;
         let tick = usize::try_from(elapsed_ms / DEFAULT_RATE_MS).unwrap_or(usize::MAX);
-        Some(Self::frame_at(qr, tick))
+        let until_next_ms = DEFAULT_RATE_MS - (elapsed_ms % DEFAULT_RATE_MS);
+        Some((qr, tick, until_next_ms))
     }
 
     /// The code of the signed transaction as the screen the model came to asks for it:
@@ -998,7 +1111,8 @@ impl Model {
         self.psbt_qr = self
             .signed_psbt
             .as_deref()
-            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok());
+            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok())
+            .map(SignedPsbtQr::new);
         self.qr_opened_ns = self.now_ns();
     }
 
@@ -1008,46 +1122,6 @@ impl Model {
         self.signed_psbt = None;
         self.psbt_qr = None;
         self.sd_qr_format = QrFormat::Text;
-    }
-
-    /// The frame of a code at a tick. Whole where one code holds all, as the legacy shows
-    /// what its encoder gives back (`get_full`) and no part follows: in Text and Legacy
-    /// BCUR that is the text of it under `MAX_SIZE`, in Crypto-psbt never (`get_full` is
-    /// empty there, though a single fragment is the same code at every tick). Otherwise
-    /// the part of the tick: the parts of a text or of a BC-UR code follow each other and
-    /// start over (`idx %= frame_num`), the fountain of Crypto-psbt counts on past the
-    /// length of its sequence and is never whole (`is_infinite`).
-    fn frame_at(qr: &PsbtQr, tick: usize) -> QrFrame {
-        if let Some(text) = qr.full(Some(QR_MAX_SINGLE_LEN)) {
-            return QrFrame {
-                text,
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let total = qr.seq_len();
-        if total <= 1 {
-            return QrFrame {
-                text: qr.part_at(0),
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let fountain = qr.format() == QrFormat::CryptoPsbt;
-        let part = if fountain { tick.saturating_add(1) } else { tick % total + 1 };
-        let note = if fountain {
-            String::new()
-        } else {
-            format!("Part {part} of {total}.")
-        };
-        QrFrame {
-            text: qr.part_at(tick),
-            note,
-            part,
-            total,
-        }
     }
 
     /// Whether the payload is a PSBT, as the card host of the legacy tells one from the
@@ -1234,13 +1308,37 @@ impl Model {
         }).collect()
     }
 
+    /// What a label row of another role shows, as [`labels_of`](Self::labels_of) lists it and
+    /// as [`widgets_of`] draws it: the variable it is named by, where the row has no text of
+    /// its own (the warning of an address beyond the gap limit, the read-out of a progress).
+    /// Where the legacy writes a line of its own around the variable, the row shows that line
+    /// with the variable filled in: the line of the policy is `"Policy: " + policy` on the
+    /// screen that asks to add a wallet and on the one with its details (`add_label`,
+    /// src/apps/wallets/screens.py:129-130), and the policy alone on the address screen (:27).
+    /// The compiled spec carries no text for a label row (`tools/compile_spec.py`), so the text
+    /// of those two rows is kept here as the spec has it (`spec/screens.json`: `wallet_confirm`,
+    /// `wallet_info`); a row that carries a text shows that. A row whose variable is empty, or
+    /// is not a text, shows nothing.
+    fn label_text(&self, spec: &Spec, screen: &str, row: &J) -> Option<String> {
+        let role = row["role"].as_str()?;
+        let Var::Str(value) = self.vars.get(role)? else { return None };
+        if value.is_empty() {
+            return None;
+        }
+        let text = row["text"].as_str().or(match (screen, role) {
+            ("wallet_confirm" | "wallet_info", "policy") => Some("Policy: {{policy}}"),
+            _ => None,
+        });
+        Some(match text {
+            Some(text) => template(text, &self.vars, spec),
+            None => value.clone(),
+        })
+    }
+
     /// The texts a screen shows beside its title, its note and its message: the sections
-    /// of a menu, and what the other label rows of its template show. Such a row shows the
-    /// variable it is named by, as [`widgets_of`] draws it: the line of the policy of a
-    /// wallet, the warning of an address beyond the gap limit, the read-out of a progress.
+    /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
     /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen. A row whose variable is empty, or is not
-    /// a text, shows nothing and says nothing here.
+    /// lists them among the labels of the screen.
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -1266,14 +1364,15 @@ impl Model {
             }
             return out;
         }
-        let rows = st.screen.as_deref().and_then(|t| self.spec.templates.get(t)).and_then(|t| t["widgets"].as_array());
-        for row in rows.into_iter().flatten() {
-            if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
-                continue;
-            }
-            match row["role"].as_str().and_then(|role| self.vars.get(role)) {
-                Some(Var::Str(text)) if !text.is_empty() => out.push(text.clone()),
-                _ => {}
+        if let Some(screen) = st.screen.as_deref() {
+            let rows = self.spec.templates.get(screen).and_then(|t| t["widgets"].as_array());
+            for row in rows.into_iter().flatten() {
+                if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
+                    continue;
+                }
+                if let Some(text) = self.label_text(&self.spec, screen, row) {
+                    out.push(text);
+                }
             }
         }
         out
@@ -1675,6 +1774,11 @@ impl Model {
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
         }
+        // a frame the camera read: the scan makes the code of it, and a code that is whole
+        // is a request of the host (`qrhost`)
+        if let Action::Scan(frame) = action {
+            return self.scan_frame(frame);
+        }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);
             let cur = self.str_var(&buf);
@@ -1755,8 +1859,7 @@ impl Model {
         // of where its screen is left: the scan of the legacy ends with its screen (`scan`,
         // src/hosts/qr.py:767-796; `qrhost`)
         if (prev_state == qrhost::SCAN && t.to.as_deref() != Some("$self")) || t.to.as_deref() == Some(qrhost::SCAN) {
-            self.qr_decoder.reset();
-            self.vars.remove("progress");
+            self.qr_reset_scan();
         }
         self.confirmed = self.confirmation_given(&prev_state, action);
         // the files the keystore of the flash keeps follow the row: the row of a save adds
@@ -3550,11 +3653,10 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
             }
-            ("label", role) => {
-                // a label of another role shows the state variable of its name (the progress read-out);
-                // a number is not a text: the word count is not what the PIN screen calls its words
-                let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
-                if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+            ("label", _) => {
+                if let Some(text) = model.label_text(spec, tpl, w) {
+                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
+                }
             }
             ("page", role) => {
                 // a page shows the lines the wallet read for the request, the variable of its
@@ -5892,6 +5994,95 @@ mod view_model_tests {
                 "Enter your passphrase:",
                 "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
             ]
+        );
+    }
+
+    #[test]
+    fn wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        let prefixed = format!("Policy: {said}");
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(spec, "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+
+        let addr = model.act(&Action::Click("Default".into())).expect("the wallet");
+        assert_eq!(addr.state, "wallet.address");
+        assert_eq!(addr.labels, [said.clone()]);
+        let addr_vm = snapshot_widgets(&model.spec, &model, &addr);
+        assert!(addr_vm.labels.iter().any(|l| l.text == said));
+        assert!(addr_vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+
+        model.act(&Action::Click("\u{F013} Settings".into())).expect("wallet menu");
+        let info = model
+            .act(&Action::Click("Show detailed information".into()))
+            .expect("wallet info");
+        assert_eq!(info.state, "wallet.info");
+        assert_eq!(info.labels, [prefixed.clone()]);
+        let info_vm = snapshot_widgets(&model.spec, &model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", prefixed.as_str()]
+        );
+
+        let back = model.act(&Action::Click("\u{F053} Back".into())).expect("back to address");
+        assert_eq!(back.state, "wallet.address");
+        assert_eq!(back.labels, [said.clone()]);
+
+        let confirm = model
+            .host_begin("addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)")
+            .expect("confirm wallet");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [prefixed.clone()]);
+        let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+        assert_eq!(
+            confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Add wallet \"Savings\"?", prefixed.as_str()]
+        );
+    }
+
+    #[test]
+    fn label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets() {
+        let mut spec = Spec::load();
+        for (tpl, text) in [("wallet_info", "Custom: {{policy}}"), ("wallet_address", "{{policy}}")] {
+            let widgets = spec.templates.get_mut(tpl).unwrap()["widgets"].as_array_mut().unwrap();
+            let row = widgets.iter_mut().find(|w| w["role"].as_str() == Some("policy")).unwrap();
+            row["text"] = J::String(text.into());
+        }
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallet.name".to_string(), Var::Str("Default".into())),
+            ("policy".to_string(), Var::Str("Native Segwit, single key".into())),
+        ]);
+        let info_model = Model::new(spec, "wallet.info", vars);
+        let info = info_model.snapshot();
+        assert_eq!(info.labels, ["Custom: Native Segwit, single key"]);
+        let info_vm = snapshot_widgets(&info_model.spec, &info_model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", "Custom: Native Segwit, single key"]
+        );
+
+        let empty_model = Model::new(
+            Spec::load(),
+            "wallet.info",
+            BTreeMap::from([
+                ("network".to_string(), Var::Str("regtest".into())),
+                ("wallet.name".to_string(), Var::Str("Default".into())),
+            ]),
+        );
+        let empty = empty_model.snapshot();
+        assert!(empty.labels.is_empty());
+        let empty_vm = snapshot_widgets(&empty_model.spec, &empty_model, &empty);
+        assert_eq!(
+            empty_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default"]
         );
     }
 }

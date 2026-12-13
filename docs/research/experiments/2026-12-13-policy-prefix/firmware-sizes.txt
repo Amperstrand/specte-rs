@@ -1,0 +1,10 @@
+The image of the firmware, built at fixed paths as `rust/board/tools/build_image.py` builds it
+(bubblewrap, rustc 1.100.1 of the pin, --locked --offline, opt-level s, lto), before and after.
+The manifests of the four builds are beside this file (`image-<side>-<features>.json`).
+
+features  before bytes  after bytes  difference  before sha256  after sha256
+wallet         1469484      1469804        +320  cf36204f3721b5d707a377811639aecd075f28d0981675ca499d5dae26e3bc53  ad12a70db818d6a480595b4b0e26907762e849cbe42e7b851224eeda80f9f80a
+none            631640       631960        +320  ade1247ecc064e8b75b274588a854022642c31ca40747649e1a5374acb73e5fd  dc345e2cf0a24c2b295db3acfb02601723f884ebcd0ad5270e5f87973d527914
+
+before: commit ea17a912f4ccaf6f3fe94bdb44579b0ac1cb25a7 (origin/main), crc32 wallet 0x06f49727, none 0x256e56f6
+after:  commit ea51bcc43e7b963244eab650bef72943e104f4c9, crc32 wallet 0xf57e1c55, none 0x6d2cba0a

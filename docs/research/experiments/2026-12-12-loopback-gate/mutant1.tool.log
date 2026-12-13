@@ -1,0 +1,27 @@
+file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs
+-----------------------------------------------------------------------------------------------
+recorded.json                 38       38       0       0       38     38      0      0    49.5
+wallet_types_v1.json           4        4       0       0        4      4      0      0     7.7
+ways_back_v1.json             13       13       0       0       13     13      0      0    28.6
+legacy_v1.json                29       29       0       0       29     29      0      0    69.4
+divergences_v1.json            6        6       0       0        6      6      0      0    16.1
+qr_payloads_v1.json           19       11       0       8       19     19      0      8    34.5
+-----------------------------------------------------------------------------------------------
+TOTAL                        109      101       0       8      109    109      0      8   205.9
+; failed: qr.xpub_single_key: step 6 {'action': 'click', 'label': 'Single key'}: message '[<masked>/84h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/0h]<masked>']
+; failed: qr.xpub_native_segwit: step 7 {'action': 'click', 'label': 'Single Native Segwit\nm/84h/1h/0h'}: message '[<masked>/84h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/0h]<masked>']
+; failed: qr.xpub_multisig_native: step 7 {'action': 'click', 'label': 'Multisig Native Segwit\nm/48h/1h/0h/2h'}: message '[<masked>/48h/1h/0h/2h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/2h]<masked>']
+; failed: qr.xpub_taproot: step 7 {'action': 'click', 'label': 'Single Taproot\nm/86h/1h/0h'}: message '[<masked>/86h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/86h/1h/0h]<masked>']
+; failed: qr.xpub_nested_segwit: step 7 {'action': 'click', 'label': 'Single Nested Segwit\nm/49h/1h/0h'}: message '[<masked>/49h/1h/0h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/49h/1h/0h]<masked>']
+; failed: qr.xpub_multisig_nested: step 7 {'action': 'click', 'label': 'Multisig Nested Segwit\nm/48h/1h/0h/1h'}: message '[<masked>/48h/1h/0h/1h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/1h]<masked>']
+; failed: qr.xpub_multisig: step 6 {'action': 'click', 'label': 'Multisig'}: message '[<masked>/48h/1h/0h/2h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/48h/1h/0h/2h]<masked>']
+; failed: qr.xpub_custom: step 8 {'action': 'key', 'value': '\uf00c'}: message '[<masked>/84h/1h/5h/7h]<masked>' not found on screen; texts: ['Your master public key', '[<masked>/84h/1h/5h/7h]<masked>']
+; differs: qr.xpub_single_key: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_native_segwit: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig_native: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_taproot: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_nested_segwit: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig_nested: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_multisig: gate pass on legacy_sim, rust_sim, spec, loopback fail
+; differs: qr.xpub_custom: gate pass on legacy_sim, rust_sim, spec, loopback fail
+total 206.7 s, exit 1

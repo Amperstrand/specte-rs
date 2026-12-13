@@ -1,0 +1,316 @@
+gate run mode=all at=2026-12-12T23:29:55+01:00
+
+== compiled spec is up to date
+rust/model/spec.json up to date
+
+== generated Robot suites are up to date
+
+== port map has no dangling references
+states: 78/114 done
+menus: 19/22 done
+commands: 9/18 done
+port map: 106/154 rows done
+
+== legacy map is what the tree gives
+legacy fa39eb7f9787c59a2a7f47e7970b2f281be606cd: 47 UX items -> ported 7, stubbed 29, specified 5, hardware-only 0, missing 6
+  app     total 7   ported 0 stubbed 4 specified 1 hardware-only 0 missing 2
+  menu    total 17  ported 0 stubbed 12 specified 2 hardware-only 0 missing 3
+  screen  total 23  ported 7 stubbed 13 specified 2 hardware-only 0 missing 1
+  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 106 done, 47 no test, 1 no ui element
+
+== obligations ledger is what the tree gives
+obligations: port/obligations.json and docs/coordination/OBLIGATIONS.md are what the tree gives
+
+== coverage of the spec by the stories (informational)
+stories: 169
+transitions: 160/335 fired (130/188 of the simulator-testable ones = 69.1%, 71 need hardware fixtures)
+states: 86/114 seen (75.4%, 28 hardware-only)
+host commands: 9/18 exercised (18 simulator-testable)
+
+== spec integrity + story replay in the spec model
+spec: 114 states, 335 transitions, 22 menus, 23 screen templates, 18 host commands, 169 stories
+story divergence.bip85_bytes_refused: ok
+story divergence.bip85_wif_title: ok
+story divergence.bip85_xprv_title: ok
+story divergence.storage_delete_cancel: ok
+story divergence.settings_usb_error_with_key: ok
+story divergence.wallet_address_after_info: ok
+story onboarding.new_key: ok
+story onboarding.pin_mismatch: ok
+story onboarding.recover: ok
+story onboarding.recover_wrong_pin: ok
+story settings.navigate: ok
+story settings.change_pin: ok
+story wallets.browse_default: ok
+story wallets.rename: ok
+story xpubs.single_key: ok
+story xpubs.wallet_confirm: ok
+story bip85.derive_mnemonic: ok
+story host.setlabel: ok
+story host.backup: ok
+story host.signmessage: ok
+story host.getrandom: ok
+story host.addwallet: ok
+story host.sign_cancel: ok
+story host.sign_confirm: ok
+story host.addwallet_foreign: ok
+story settings.network_label: ok
+story wipe.cancel: ok
+story wipe.cancel_no_key: ok
+story home.menus_exact: ok
+story wipe.confirm: ok
+story pin.wrong_until_wipe: ok
+story storage.flash_key_deleted: ok
+story xpubs.account_too_large: ok
+story xpubs.range_too_large: ok
+story bip85.index_too_large: ok
+story qr.wallet_export: ok
+story qr.mnemonic_plaintext: ok
+story qr.mnemonic_seedqr: ok
+story qr.mnemonic_compact: ok
+story qr.bip85_mnemonic12: ok
+story qr.bip85_mnemonic18: ok
+story qr.bip85_mnemonic24: ok
+story qr.bip85_wif: ok
+story qr.bip85_xprv: ok
+story qr.bip85_entropy32: ok
+story qr.xpub_single_key: ok
+story qr.xpub_native_segwit: ok
+story qr.xpub_multisig_native: ok
+story qr.xpub_taproot: ok
+story qr.xpub_nested_segwit: ok
+story qr.xpub_multisig_nested: ok
+story qr.xpub_multisig: ok
+story qr.xpub_custom: ok
+story qr.xpub_account1: ok
+story crawl.001: ok
+story crawl.002: ok
+story crawl.003: ok
+story crawl.004: ok
+story crawl.005: ok
+story crawl.006: ok
+story crawl.007: ok
+story crawl.008: ok
+story crawl.009: ok
+story crawl.011: ok
+story crawl.012: ok
+story crawl.013: ok
+story crawl.014: ok
+story crawl.015: ok
+story crawl.016: ok
+story crawl.017: ok
+story crawl.018: ok
+story crawl.019: ok
+story crawl.020: ok
+story crawl.021: ok
+story crawl.022: ok
+story crawl.023: ok
+story crawl.024: ok
+story crawl.025: ok
+story crawl.026: ok
+story crawl.027: ok
+story crawl.028: ok
+story crawl.029: ok
+story crawl.030: ok
+story crawl.031: ok
+story crawl.032: ok
+story crawl.033: ok
+story crawl.034: ok
+story crawl.035: ok
+story crawl.036: ok
+story crawl.037: ok
+story crawl.038: ok
+story crawl.039: ok
+story edge.001: ok
+story edge.002: ok
+story edge.003: ok
+story edge.004: ok
+story edge.005: ok
+story edge.006: ok
+story edge.007: ok
+story edge.008: ok
+story edge.009: ok
+story edge.010: ok
+story edge.011: ok
+story edge.012: ok
+story edge.013: ok
+story edge.014: ok
+story edge.015: ok
+story edge.016: ok
+story edge.017: ok
+story edge.018: ok
+story edge.019: ok
+story edge.020: ok
+story edge.021: ok
+story edge.022: ok
+story edge.023: ok
+story edge.024: ok
+story edge.025: ok
+story edge.026: ok
+story edge.027: ok
+story edge.028: ok
+story edge.029: ok
+story edge.030: ok
+story edge.031: ok
+story edge.032: ok
+story edge.033: ok
+story edge.034: ok
+story edge.035: ok
+story edge.036: ok
+story edge.037: ok
+story edge.039: ok
+story edge.040: ok
+story edge.041: ok
+story edge.042: ok
+story edge.043: ok
+story edge.044: ok
+story edge.045: ok
+story edge.046: ok
+story edge.047: ok
+story edge.048: ok
+story edge.049: ok
+story edge.050: ok
+story edge.051: ok
+story edge.052: ok
+story edge.053: ok
+story edge.054: ok
+story edge.055: ok
+story edge.056: ok
+story edge.057: ok
+story edge.058: ok
+story edge.059: ok
+story edge.060: ok
+story edge.xpub-repeat: ok
+story wallet_type.taproot_recommended: ok
+story wallet_type.nested_segwit_recommended: ok
+story wallet_type.legacy_custom_derivation: ok
+story wallet_type.multisig_no_recommendation: ok
+story ways_back.bip85_mnemonic_saved: ok
+story ways_back.bip85_wif_saved: ok
+story ways_back.bip85_xprv_saved: ok
+story ways_back.bip85_entropy_saved: ok
+story ways_back.mnemonic_saved: ok
+story ways_back.rename_back: ok
+story ways_back.rename_done: ok
+story ways_back.delete_cancel: ok
+story ways_back.delete_confirm: ok
+story ways_back.bip85_qr: ok
+story ways_back.flash_key_stored: ok
+story ways_back.xpubs_name_input_back: ok
+story ways_back.xpubs_type_menu_back: ok
+integrity errors: 0, stories failed: 0/169
+
+== Robot: target=spec
+6 tests, 6 passed, 0 failed
+29 tests, 29 passed, 0 failed
+19 tests, 19 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+13 tests, 13 passed, 0 failed
+109 tests, 109 passed, 0 failed
+109 tests, 109 passed, 0 failed
+
+== Python spec model: the table of what it answers the host is what the tree says
+
+== Rust model replays the stories
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.45s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.47s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+test result: ok. 95 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== rust/board: the host tests of the board workspace (card, device, render)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.87s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.77s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== rust/board: the firmware checks for its target, with and without the wallet
+
+== Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)
+6 tests, 6 passed, 0 failed
+29 tests, 29 passed, 0 failed
+19 tests, 19 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+13 tests, 13 passed, 0 failed
+109 tests, 109 passed, 0 failed
+109 tests, 109 passed, 0 failed
+
+== legacy oracle is what the spec names
+oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree
+
+== Robot: target=legacy_sim (real MicroPython firmware, up to 4 Robots at once, each in a private netns)
+shard 0 of 4: 27 tests, 27 passed, 0 failed; exit 0; 27.6 s
+shard 1 of 4: 28 tests, 28 passed, 0 failed; exit 0; 27.8 s
+shard 2 of 4: 27 tests, 27 passed, 0 failed; exit 0; 27.1 s
+shard 3 of 4: 27 tests, 27 passed, 0 failed; exit 0; 27.6 s
+109 tests, 109 passed, 0 failed
+109 tests, 109 passed, 0 failed
+
+== Loopback: the device application on the host replays what the three executors judged (4 loopbacks at once, the real wallet, a fresh card in each)
+TOTAL                        109      109       0       0      109    109      0      0   207.8
+109 tests, 109 passed, 0 failed
+
+== port map rows are what this gate run proves
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 169, proven on every executor: 109
+states: 114 rows, done 78 (0 of them on a screen the Slint window does not fully draw), exercised 81, never exercised 33
+commands: 18 rows, done 9 (0 of them on a screen the Slint window does not fully draw), exercised 9, never exercised 9
+menus: 22 rows, done 19 (0 of them on a screen the Slint window does not fully draw), exercised 19, never exercised 3
+rows by status: {'done': 106, 'no test': 47, 'no ui element': 1}
+== gate result: PASS

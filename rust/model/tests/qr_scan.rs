@@ -10,7 +10,8 @@
 //! wallet read is what the code said. What is the model's own is checked here: the screen
 //! of the scan, a code read whole in the three forms opening the review as `sign` does,
 //! the parts of a code read as they come, the answer as a code in the form that came in,
-//! the lines of the legacy for what it refuses, and that the device recovers.
+//! the lines of the legacy for what it refuses, that the device recovers, why a frame was
+//! not taken, and what a scan takes at most (#299, carried onto this host).
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -18,7 +19,7 @@ use std::sync::{Arc, Mutex};
 
 use base64::Engine as _;
 use specte_model::*;
-use specte_qr_encode::{PsbtQrDecoder, QrFormat};
+use specte_qr_encode::{Base64Encoder, CryptoPsbtEncoder, LegacyBcurEncoder, PsbtQrDecoder, QrFormat};
 
 mod legacy {
     include!("../../qr-encode/tests/support/legacy_frames.rs");
@@ -530,4 +531,212 @@ fn what_a_scan_read_is_let_go_of_where_its_screen_is_left() {
     d.click(SCAN);
     let part = d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
     assert_eq!(part.labels, [marks(&[false, false, true, false])], "the part read before the cancel is gone");
+}
+
+/// A frame is an action of the model, under the name the spec gives the step (`do: scan`),
+/// and goes where `Model::scan_frame` goes.
+#[test]
+fn a_frame_is_an_action_of_the_model() {
+    let now = Arc::new(AtomicU64::new(0));
+    let mut model = model_on(MAIN, Wallet::new(&Spec::load(), Ok(String::new())), &now);
+    assert_eq!(Action::Scan(legacy::TEXT.into()).kind(), "scan");
+    assert_eq!(model.scan_progress(), None, "no scan is open");
+    assert!(model.act(&Action::Scan(legacy::TEXT.into())).is_err());
+    assert_eq!(model.scan_refused(), Some("no scan"));
+
+    model.act(&Action::Click(SCAN.into())).expect("the scan opens");
+    assert_eq!(model.scan_progress(), Some((0, 0)), "the scan is open, and read nothing");
+    let shown = model.act(&Action::Scan(legacy::TEXT.into())).expect("the code is read");
+    assert_eq!(shown.state, "tx.confirm");
+    assert_eq!(model.scan_refused(), None);
+}
+
+/// A frame not taken says why (`Model::scan_refused`). One that changes nothing is refused
+/// alone, and the scan stays where it is; one of another code (`conflict`) or read wrong
+/// (`unreadable`) ends the scan with the alert of the host, as the legacy's way ends, and
+/// its OK is the menu the scan was opened from.
+#[test]
+fn a_frame_not_taken_says_why() {
+    // the example as a code of Text in parts: the PSBT in base64, a part at a time
+    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let code = Base64Encoder::new(&bytes, 24);
+    let n = code.len();
+    assert!(n > 2);
+
+    // nothing changes: the scan stays open, and what it said stays until the next frame
+    let mut d = scanning(Ok(String::new()));
+    d.model.scan_frame("  \r\n").expect_err("nothing was read");
+    assert_eq!(d.model.scan_refused(), Some("empty"));
+    assert_eq!(d.model.scan_progress(), Some((0, 0)));
+    let part = d.model.scan_frame(&code.part(0)).expect("the first part");
+    assert_eq!(part.state, "qr.scan");
+    assert_eq!(d.model.scan_refused(), None, "a frame taken is no refusal");
+
+    // a frame of another code, while parts are held
+    let of_another_code = [
+        Base64Encoder::new(&bytes, 40).part(0),
+        legacy::TEXT.to_string(),
+        String::from("abandon abandon about"),
+        legacy::LONG_TEXT[2].to_string(),
+    ];
+    for frame in of_another_code {
+        let mut d = scanning(Ok(String::new()));
+        d.model.scan_frame(&code.part(0)).expect("the first part");
+        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
+        assert_eq!(Device::said(&alert).0, "error", "{frame}");
+        assert_eq!(alert.title, "Host error", "{frame}");
+        assert_eq!(d.model.scan_refused(), Some("conflict"), "{frame}");
+        assert_eq!(d.model.scan_progress(), None, "the scan is over, and its parts with it");
+        assert!(d.read().is_empty(), "nothing reached the wallet");
+        assert_eq!(d.click("OK").state, MAIN, "{frame}");
+    }
+
+    // a frame read wrong
+    let wrong = [
+        format!("p1of{n} !!!! not a code"),
+        String::from("p1of0 cHNi"),
+        String::from("UR:CRYPTO-HDKEY/LPADAOCF"),
+    ];
+    for frame in wrong {
+        let mut d = scanning(Ok(String::new()));
+        d.model.scan_frame(&code.part(0)).expect("the first part");
+        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
+        assert_eq!(Device::said(&alert).0, "error", "{frame}");
+        assert_eq!(d.model.scan_refused(), Some("unreadable"), "{frame}");
+        assert_eq!(d.click("OK").state, MAIN, "{frame}");
+    }
+}
+
+/// What a scan ends with when a frame is beyond what it takes: the alert of the host,
+/// under the title the legacy gives an error it did not expect; the line names the kind
+/// first, and `Model::scan_refused` says it.
+fn beyond(snap: &Snapshot, kind: &str, line: &str) {
+    assert_eq!(Device::said(snap).0, "error", "{snap:?}");
+    assert_eq!(snap.title, "Unknown error", "{snap:?}");
+    assert_eq!(snap.message, format!("{kind}: {line}"));
+}
+
+/// A frame of more bytes than the line of the console carries ends the scan and is named.
+/// At the bound itself, a part of 4,000 bytes is a part like any other.
+#[test]
+fn a_frame_beyond_the_bytes_a_scan_takes_ends_the_scan_and_names_it() {
+    // at the bound: a part of 4,000 bytes is read
+    let at = format!("p1of2 {}", "A".repeat(MAX_FRAME_BYTES - 6));
+    assert_eq!(at.len(), MAX_FRAME_BYTES);
+    let mut d = scanning(Ok(String::new()));
+    let part = d.model.scan_frame(&at).expect("the frame at the bound is taken");
+    assert_eq!(part.state, "qr.scan");
+    assert_eq!(d.model.scan_progress(), Some((1, 2)));
+    assert_eq!(d.model.scan_refused(), None);
+
+    // one byte more: the scan ends
+    let long = format!("{at}B");
+    let alert = d.model.scan_frame(&long).expect("the frame is taken: the scan ends");
+    beyond(&alert, "too long", &format!("a frame of {} bytes: {MAX_FRAME_BYTES} at most", long.len()));
+    assert_eq!(d.model.scan_refused(), Some("too long"));
+    assert_eq!(d.model.scan_progress(), None);
+    assert_eq!(d.click("OK").state, MAIN);
+}
+
+/// A code that says it has more parts than a scan takes ends the scan and is named, in
+/// each of the three forms. At the bound itself, a code of 256 parts is read, part by part.
+#[test]
+fn a_code_beyond_the_parts_a_scan_takes_ends_the_scan_and_names_it() {
+    // at the bound: the first of 256 parts
+    let at = Base64Encoder::new(&vec![0u8; 768], 4);
+    assert_eq!(at.len(), MAX_PARTS);
+    let mut d = scanning(Ok(String::new()));
+    let part = d.model.scan_frame(&at.part(0)).expect("the part at the bound is taken");
+    assert_eq!(part.state, "qr.scan");
+    assert_eq!(d.model.scan_progress(), Some((1, MAX_PARTS)));
+    assert_eq!(d.model.scan_refused(), None);
+
+    // one part more, in each of the three forms
+    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let text = Base64Encoder::new(&bytes, 1);
+    let bcur = LegacyBcurEncoder::new(&bytes, 1);
+    let fountain = CryptoPsbtEncoder::new(&bytes, 1).expect("an encoder");
+    let many = [(text.part(0), text.len()), (bcur.part(0), bcur.len()), (fountain.frame(0), fountain.seq_len())];
+    for (frame, total) in many {
+        assert!(total > MAX_PARTS, "{frame}");
+        let mut d = scanning(Ok(String::new()));
+        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
+        beyond(&alert, "too many parts", &format!("a code of {total} parts: {MAX_PARTS} at most"));
+        assert_eq!(d.model.scan_refused(), Some("too many parts"));
+        assert_eq!(d.model.scan_progress(), None, "the scan is over, and its parts with it");
+        assert!(d.read().is_empty(), "nothing reached the wallet");
+        assert_eq!(d.click("OK").state, MAIN);
+    }
+}
+
+/// A scan that took all its frames ends with the next, and names it. At the bound itself,
+/// the 1,024th frame of a scan reads the last part of its code: a part read again is
+/// taken, and counts, as the fountain keeps every fragment it was fed.
+#[test]
+fn a_scan_beyond_its_frames_ends_the_scan_and_names_it() {
+    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let code = Base64Encoder::new(&bytes, 24);
+    let n = code.len();
+    let first = code.part(0);
+
+    // at the bound: the last frame a scan takes reads the last part of its code
+    let mut d = scanning(Ok(String::new()));
+    for _ in 0..(MAX_FRAMES - (n - 1)) {
+        let part = d.model.scan_frame(&first).expect("a part read again is taken, and counts");
+        assert_eq!(part.state, "qr.scan");
+    }
+    assert_eq!(d.model.scan_progress(), Some((1, n)));
+    for at in 1..n {
+        d.model.scan_frame(&code.part(at)).expect("a part of the code");
+    }
+    let whole = d.model.snapshot();
+    assert_eq!(whole.state, "tx.confirm", "the code is whole after {MAX_FRAMES} frames: {} {}", whole.title, whole.message);
+    assert_eq!(d.model.scan_refused(), None);
+
+    // one frame more: the scan ends
+    let mut d = scanning(Ok(String::new()));
+    for _ in 0..MAX_FRAMES {
+        d.model.scan_frame(&first).expect("taken");
+    }
+    assert_eq!(d.model.scan_progress(), Some((1, n)), "the scan is none the worse at its bound");
+    assert_eq!(d.model.scan_refused(), None);
+    let alert = d.model.scan_frame(&code.part(1)).expect("the scan ends");
+    beyond(&alert, "spent", &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"));
+    assert_eq!(d.model.scan_refused(), Some("spent"));
+    assert_eq!(d.model.scan_progress(), None);
+    assert!(d.read().is_empty(), "nothing reached the wallet");
+
+    // the next scan counts from zero
+    d.click("OK");
+    d.click(SCAN);
+    let part = d.model.scan_frame(&first).expect("the next scan takes a frame");
+    assert_eq!((part.state.as_str(), d.model.scan_progress()), ("qr.scan", Some((1, n))));
+}
+
+/// A scan that took all its bytes ends with the next, and names it. At the bound itself,
+/// the frame that brings a scan to its last byte is taken: 262 parts of 4,000 bytes, the
+/// most a frame may be, and one more of what is left.
+#[test]
+fn a_scan_beyond_its_bytes_ends_the_scan_and_names_it() {
+    let first = format!("p1of3 {}", "A".repeat(MAX_FRAME_BYTES - 6));
+    let full = MAX_BYTES / MAX_FRAME_BYTES;
+    let rest = MAX_BYTES - full * MAX_FRAME_BYTES;
+    assert!(rest > 6 && full < MAX_FRAMES);
+
+    // at the bound: the frame that brings the scan to its last byte
+    let mut d = scanning(Ok(String::new()));
+    for _ in 0..full {
+        d.model.scan_frame(&first).expect("taken");
+    }
+    let part = d.model.scan_frame(&format!("p2of3 {}", "A".repeat(rest - 6))).expect("the last byte of a scan is taken");
+    assert_eq!((part.state.as_str(), d.model.scan_progress()), ("qr.scan", Some((2, 3))));
+    assert_eq!(d.model.scan_refused(), None);
+
+    // one byte more: the scan ends
+    let alert = d.model.scan_frame("p3of3 AAAA").expect("the scan ends");
+    beyond(&alert, "spent", &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"));
+    assert_eq!(d.model.scan_refused(), Some("spent"));
+    assert_eq!(d.model.scan_progress(), None);
+    assert!(d.read().is_empty(), "nothing reached the wallet");
+    assert_eq!(d.click("OK").state, MAIN);
 }

@@ -1,0 +1,20 @@
+A trial merge of this branch (da42035) and the head of #317 (effbf8a), made in memory (git merge-tree --write-tree), resolved in a scratch tree outside the workspace by keeping both sides of every hunk, and nothing of it kept in either branch.
+Measured 2026-12-12 23:05Z. Conflicts: four hunks in three files, each two additions at the same place (tools/gate.sh: one paragraph of the header; tools/test_gate_end_to_end.sh: the block of the exports of the stand-ins, the block of the cases; tools/test_gate_tmp_dir.sh: the list of the scripts). The count in the wording of tools/test_gate_tmp_dir.sh and tools/gate_test_tmp.sh was written twelve there.
+
+
+272 cases in the twelve scripts of the union, every script exit 0. And: tools/test_oracle_identity.py 33 tests OK,
+tools/test_manifest.py 59 OK, tools/test_robot_shards.py 19 OK, tools/test_timings.py 7 OK.
+
+tools/test_gate_board_steps.sh|0|18 of 18 cases
+tools/test_gate_cargo_step.sh|0|8 of 8 cases
+tools/test_gate_check_steps.sh|0|12 of 12 cases
+tools/test_gate_end_to_end.sh|0|54 of 54 cases
+tools/test_gate_legacy_map_step.sh|0|5 of 5 cases
+tools/test_gate_legacy_step.sh|0|14 of 14 pass
+tools/test_gate_loopback_step.sh|0|33 of 33 cases
+tools/test_gate_obligations_step.sh|0|6 of 6 cases
+tools/test_gate_oracle_step.sh|0|19 of 19 cases
+tools/test_gate_robot_step.sh|0|48 of 48 cases
+tools/test_gate_sim_build_step.sh|0|8 of 8 cases
+tools/test_gate_tmp_dir.sh|0|37 of 37 cases
+tools/test_gate_validate_spec_step.sh|0|10 of 10 cases

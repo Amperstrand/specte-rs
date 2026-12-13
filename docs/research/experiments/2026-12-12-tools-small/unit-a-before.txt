@@ -1,0 +1,14 @@
+on main (401e8681d9755bde9e038acb360fb18f4704f457), before the change
+the suite rust/board/tools/test_usb_wire.py, run from the root of the worktree with
+SPECTE_LOOPBACK=<built examples/loopback>:
+FAIL: test_the_example_reads_the_flag_the_tool_writes (__main__.TheConsoleTool.test_the_example_reads_the_flag_the_tool_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-tools-small/rust/board/tools/test_usb_wire.py", line 109, in test_the_example_reads_the_flag_the_tool_writes
+    self.assertIn(f'arg.strip_prefix("{loopback_console.USB_FLAG}=")', EXAMPLE.read_text())
+AssertionError: 'arg.strip_prefix("--usb=")' not found in '//! A device that is all console: the session behind standard input and output.\n//!\n//! It reads the lines the harness sends the way the firmware\'s loop reads them (`Li ... (the whole source of loopback.rs, cut here)
+
+----------------------------------------------------------------------
+Ran 20 tests in 201.720s
+
+FAILED (failures=1, skipped=1)

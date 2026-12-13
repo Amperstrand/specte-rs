@@ -1,0 +1,1494 @@
+{
+  "files": [
+    {
+      "file": "divergences_v1.json",
+      "stories": 6,
+      "loopback": {
+        "pass": 6,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 6,
+        "pass": 6,
+        "fail": 0,
+        "skip": 0,
+        "agree": 6,
+        "differ": 0
+      },
+      "seconds": 16.12,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "legacy_v1.json",
+      "stories": 29,
+      "loopback": {
+        "pass": 29,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 29,
+        "pass": 29,
+        "fail": 0,
+        "skip": 0,
+        "agree": 29,
+        "differ": 0
+      },
+      "seconds": 69.46,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "qr_payloads_v1.json",
+      "stories": 19,
+      "loopback": {
+        "pass": 19,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 19,
+        "pass": 19,
+        "fail": 0,
+        "skip": 0,
+        "agree": 19,
+        "differ": 0
+      },
+      "seconds": 36.65,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "recorded.json",
+      "stories": 38,
+      "loopback": {
+        "pass": 38,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 38,
+        "pass": 38,
+        "fail": 0,
+        "skip": 0,
+        "agree": 38,
+        "differ": 0
+      },
+      "seconds": 49.55,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "wallet_types_v1.json",
+      "stories": 4,
+      "loopback": {
+        "pass": 4,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 4,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "agree": 4,
+        "differ": 0
+      },
+      "seconds": 7.84,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "ways_back_v1.json",
+      "stories": 13,
+      "loopback": {
+        "pass": 13,
+        "skip": 0,
+        "fail": 0,
+        "not_judged": 0
+      },
+      "gate": {
+        "in_gate": 13,
+        "pass": 13,
+        "fail": 0,
+        "skip": 0,
+        "agree": 13,
+        "differ": 0
+      },
+      "seconds": 28.74,
+      "pacing": [
+        "events"
+      ],
+      "shard_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "stories": {
+    "divergence.bip85_bytes_refused": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "divergence.bip85_wif_title": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "divergence.bip85_xprv_title": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "divergence.storage_delete_cancel": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "divergence.settings_usb_error_with_key": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "divergence.wallet_address_after_info": {
+      "file": "divergences_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "onboarding.new_key": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "onboarding.pin_mismatch": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "onboarding.recover": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "onboarding.recover_wrong_pin": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "settings.navigate": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "settings.change_pin": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallets.browse_default": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallets.rename": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "xpubs.single_key": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "xpubs.wallet_confirm": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "bip85.derive_mnemonic": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.setlabel": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.backup": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.signmessage": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.getrandom": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.addwallet": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.sign_cancel": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.sign_confirm": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "host.addwallet_foreign": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "settings.network_label": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wipe.cancel": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wipe.cancel_no_key": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "home.menus_exact": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wipe.confirm": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "pin.wrong_until_wipe": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "storage.flash_key_deleted": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "xpubs.account_too_large": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "xpubs.range_too_large": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "bip85.index_too_large": {
+      "file": "legacy_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.wallet_export": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.mnemonic_plaintext": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.mnemonic_seedqr": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.mnemonic_compact": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_mnemonic12": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_mnemonic18": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_mnemonic24": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_wif": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_xprv": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.bip85_entropy32": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_single_key": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_native_segwit": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_multisig_native": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_taproot": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_nested_segwit": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_multisig_nested": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_multisig": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_custom": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "qr.xpub_account1": {
+      "file": "qr_payloads_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.001": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.002": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.003": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.004": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.005": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.006": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.007": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.008": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.009": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.011": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.012": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.013": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.014": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.015": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.016": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.017": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.018": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.019": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.020": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.021": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.022": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.023": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.024": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.025": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.026": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.027": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.028": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.029": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.030": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.031": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.032": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.033": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.034": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.035": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.036": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.037": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.038": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "crawl.039": {
+      "file": "recorded.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallet_type.taproot_recommended": {
+      "file": "wallet_types_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallet_type.nested_segwit_recommended": {
+      "file": "wallet_types_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallet_type.legacy_custom_derivation": {
+      "file": "wallet_types_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "wallet_type.multisig_no_recommendation": {
+      "file": "wallet_types_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.bip85_mnemonic_saved": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.bip85_wif_saved": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.bip85_xprv_saved": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.bip85_entropy_saved": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.mnemonic_saved": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.rename_back": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.rename_done": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.delete_cancel": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.delete_confirm": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.bip85_qr": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.flash_key_stored": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.xpubs_name_input_back": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    },
+    "ways_back.xpubs_type_menu_back": {
+      "file": "ways_back_v1.json",
+      "loopback": "pass",
+      "loopback_reason": "",
+      "gate": "pass",
+      "gate_executors": [
+        "legacy_sim",
+        "rust_sim",
+        "spec"
+      ],
+      "agrees": true
+    }
+  },
+  "failures": [],
+  "disagreements": [],
+  "exit_code": 0,
+  "total_seconds": 209.1,
+  "gate_source": {
+    "source": "robot_xml",
+    "gate_dir": "build",
+    "stories": 109
+  },
+  "pacing": "events",
+  "shards": 4,
+  "sd": "build/loopback-shadow/card.img"
+}

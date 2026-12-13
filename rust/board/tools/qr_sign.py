@@ -19,11 +19,9 @@ The tree of the legacy is read where the other tools read it (`SPECTER_LEGACY_RO
 `/root/src/specter-diy` by default) and never written; where it is not there the journey fails
 saying so. The words are the test mnemonic of the stories: never a real key.
 
-No device of the port draws the next part of an animated code on its own: the panel is drawn
-where a screen is shown (`Session::shown`), and nothing shows it again on a timer. So the
-journey asks the screen (`{"cmd":"screen"}`) before each dump after the first (`--redraw ask`,
-the default). With `--redraw never` the panel is dumped as it is, and a code in parts is never
-whole: that is the evidence of the gap.
+The devices draw the next part of an animated code on their own every 500 ms
+(`Session::refresh`, #303), so the journey dumps the panel as it is without asking for
+the screen between dumps.
 """
 
 from __future__ import annotations
@@ -67,10 +65,6 @@ AMOUNT_LINE_RE = re.compile(r"(\d?)\.(\d{8})\s+t?B[IT]C", re.I)
 RATE_MS = 500
 POLL_S = 0.55
 STALE_DUMPS = 3
-REDRAW_SAID = {
-    "ask": "the journey asks the screen before each dump after the first: no device of the port draws the next part of an animated code on its own",
-    "never": "the journey asks nothing between the dumps",
-}
 
 DECODER_LINEAGE = {
     "text": "python-stdlib-base64",
@@ -693,7 +687,6 @@ def _one_form(
     fingerprint: str,
     xpub: str,
     *,
-    redraw: str,
     frame_interval_s: float,
     poll_interval_s: float,
     max_codes: int,
@@ -833,8 +826,6 @@ def _one_form(
     for at in range(max_dumps):
         if at:
             sleep(poll_interval_s)
-        if at and redraw == "ask":
-            signed_screen = device.command(json.dumps({"cmd": "screen"}))
         picture = device.picture(f"qr-{fmt}-signed-{at + 1:02d}")
         if picture is None:
             raise QrSignError(f"{fmt}: the framebuffer could not be read at dump {at + 1}")
@@ -864,7 +855,7 @@ def _one_form(
         if same + 1 >= STALE_DUMPS:
             raise QrSignError(
                 f"{fmt}: the panel shows the same code ({row['part']}) at {STALE_DUMPS} dumps in a row: "
-                "no device of the port draws the next part of an animated code on its own"
+                "the panel did not advance to the next part of the animated code"
             )
     else:
         raise QrSignError(f"{fmt}: the code of the answer is not whole after {max_dumps} dumps")
@@ -911,7 +902,6 @@ def run_form(
     fingerprint: str,
     xpub: str,
     *,
-    redraw: str = "ask",
     frame_interval_s: float = RATE_MS / 1000,
     poll_interval_s: float = POLL_S,
     max_codes: int = 120,
@@ -924,11 +914,9 @@ def run_form(
     """One signature by the camera, in form `fmt`. The record says what was shown, read and
     judged, and where the journey stopped when it did."""
     began = time.monotonic()
-    if redraw not in REDRAW_SAID:
-        raise QrSignError(f"redraw is one of {sorted(REDRAW_SAID)}, not {redraw!r}")
     files = out_dir / "qr-sign"
     files.mkdir(parents=True, exist_ok=True)
-    form: dict = {"format": fmt, "decoder_lineage": DECODER_LINEAGE[fmt], "redraw": REDRAW_SAID[redraw]}
+    form: dict = {"format": fmt, "decoder_lineage": DECODER_LINEAGE[fmt]}
     checks: dict[str, bool] = {}
     try:
         checks = _one_form(
@@ -941,7 +929,6 @@ def run_form(
             form,
             fingerprint,
             xpub,
-            redraw=redraw,
             frame_interval_s=frame_interval_s,
             poll_interval_s=poll_interval_s,
             max_codes=max_codes,
@@ -971,7 +958,6 @@ def run_journey(
     *,
     formats: tuple[str, ...] = FORMATS,
     legacy_root: Path = LEGACY_ROOT,
-    redraw: str = "ask",
 ) -> dict:
     """The journey `qr-sign`: every form of the legacy, one after the other, each judged by Core.
     A form that stops ends the journey there; what was read is on record."""
@@ -979,7 +965,6 @@ def run_journey(
     record: dict = {
         "name": "qr-sign",
         "formats": list(formats),
-        "redraw": REDRAW_SAID.get(redraw, redraw),
         "checks": {},
         "forms": {},
     }
@@ -1001,7 +986,6 @@ def run_journey(
             out_dir,
             fingerprint,
             xpub,
-            redraw=redraw,
             console=(fmt == "text"),
         )
         record["forms"][fmt] = {key: value for key, value in form.items() if key != "checks"}

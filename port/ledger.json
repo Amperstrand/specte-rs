@@ -1736,33 +1736,46 @@
         "the devices of the port",
         "the QR code of the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "A device of the port draws the next part of an animated code with no command (the firmware, the loopback and the window), and the journey `qr-sign` reads a code in parts from the answer with `--redraw never`.",
+      "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends at the next frame since #325, `Session::next_frame_in_ms`; in #315 it ended every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
       "evidence": [
         {
           "file": "rust/board/device/src/session.rs",
-          "find": "The screen to draw, once each time one was shown"
+          "test": "refresh_advances_animated_alert_only_when_frame_changes"
         },
         {
-          "file": "rust/board/device/examples/loopback.rs",
-          "find": "if session.take_screen().is_some() {"
+          "file": "rust/board/device/src/session.rs",
+          "test": "refresh_is_false_on_non_animated_screens"
         },
         {
-          "file": "docs/research/experiments/2026-12-12-qr-sign/README.md",
-          "find": "No device of the port draws the next part of an animated code on its own."
+          "file": "rust/board/device/tests/qr_io.rs",
+          "test": "refresh_redraws_crypto_psbt_fountain_without_screen_command"
         },
         {
-          "file": "rust/board/tools/test_qr_sign.py",
-          "test": "test_a_panel_nobody_redraws_is_shown_and_ends_the_journey"
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_wall_clock_loopback_three_dumps_550ms_apart_advance_without_screen_or_tick"
+        },
+        {
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_window_wall_clock_dumps_distinct_animated_frames_without_screen_or_tick"
+        },
+        {
+          "file": "rust/board/tools/test_animated_redraw.py",
+          "test": "test_stepped_clock_fountain_three_ticks_give_three_distinct_frames_without_screen"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-animated-redraw/README.md",
+          "find": "three dumps 550 ms apart, no `screen` or `tick` asked (PASS)"
         }
       ],
       "issue": "#201",
       "about": [
         "CAP.qr-scanner"
       ],
-      "tier": "B"
+      "tier": "B",
+      "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
     }
   ],
   "runs": [
@@ -1788,6 +1801,32 @@
         }
       ],
       "record": "docs/research/experiments/2026-12-10-obligations-ledger/README.md"
+    },
+    {
+      "id": "B-2026-12-12-simulator-real-wallet-6187762",
+      "tier": "B",
+      "wallet": "real",
+      "commit": "6187762",
+      "date": "2026-12-12",
+      "on_main": "`origin/main` at `6187762`; the branch that carries the record changes no crate, no harness, no spec and no story",
+      "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record)",
+      "suites": [
+        "legacy_v1",
+        "divergences_v1",
+        "wallet_types_v1",
+        "ways_back_v1",
+        "qr_payloads_v1",
+        "recorded",
+        "recorded_edges",
+        "research"
+      ],
+      "results": [
+        {
+          "file": "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/run1.results.json",
+          "reader": "robot"
+        }
+      ],
+      "record": "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md"
     },
     {
       "id": "C-2026-12-10-loopback-real-wallet",
@@ -1880,6 +1919,48 @@
       ],
       "image": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/image.json",
       "record": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md"
+    },
+    {
+      "id": "C-2026-12-12-loopback-shadow-e003f7a",
+      "tier": "C",
+      "wallet": "real",
+      "commit": "e003f7a",
+      "date": "2026-12-12",
+      "on_main": "`origin/main` at `e003f7a`; the branch that carries the record changes no crate, no harness, no spec and no story",
+      "executor": "the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record",
+      "suites": [
+        "recorded",
+        "recorded_edges",
+        "wallet_types_v1",
+        "ways_back_v1",
+        "legacy_v1",
+        "divergences_v1",
+        "qr_payloads_v1",
+        "research"
+      ],
+      "says": [
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "| **TOTAL** | **169** | **169** | **0** | **0** | **109** | **109** | **0** | **0** | **345.7** | **344.6** |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 1 (`run1.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 347.2 s (sum of file runs 345.7 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Run 2 (`run2.result.json`): 169 of 169 pass, 0 skipped, 0 failed, 0 disagreements; wall time 345.8 s (sum of file runs 344.6 s); exit `0`."
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- Verdicts across Run 1 and Run 2 are identical for all 169 stories."
+        }
+      ],
+      "stories": {
+        "passed": "all",
+        "skipped": {}
+      },
+      "record": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md"
     }
   ],
   "journeys": [
@@ -1964,7 +2045,7 @@
       "id": "backup-to-card",
       "title": "Keep a copy: save the key to a card, and load it back",
       "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
-      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
+      "today": "The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = \"none\"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`).",
       "blocked_by": [
         "CAP.sd",
         "CAP.smartcard"
@@ -1973,8 +2054,20 @@
       "verification": "C over a file image (the loopback), then D with a card the owner names.",
       "evidence": [
         {
-          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
-          "find": "The five skips are the card"
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "- All 5 SD-card stories previously skipped at tier C"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md",
+          "find": "Storage here is a raw FAT image file on the host"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-12-card-for-the-board/README.md",
+          "find": "Nothing ran on a board: that is the owner's word alone."
+        },
+        {
+          "file": "rust/board/firmware/src/main.rs",
+          "find": "\"sd\": self.card.status_sd(slot::detect_present())"
         },
         {
           "file": "docs/research/experiments/2026-12-10-virtual-board.md",

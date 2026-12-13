@@ -1,0 +1,59 @@
+> !identity
+< {"board":"loopback","clock":"step","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "click", "text": "Scan QR code"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":[],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":7,"template":"progress","title":"Scanning..."}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "qr", "frame": "p1of8 cHNidP8BAP1CAgIAAAABoNSguEhGQ0iMRYNidb3PLKG/VCI5qmunK7xaWVHPsEQAAAAAAP3///8RQEtMAAAAAAAWABT8clCiEd7dxw7lonON5fB4FzUc70FLTAAAAAAAFgAU5zuaacY0"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":8,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":1,"seq":8}
+> {"cmd": "qr", "frame": "p2of8 VIVj9McvdqTiEJRh/1tCS0wAAAAAABYAFPFQwTwGoUqzP0bf8DdXyZpmqsQPQ0tMAAAAAAAWABTCh7QCYctVorHCze+NPZsYOItOOkRLTAAAAAAAFgAUh7XU0fsw74wEVcbd7mOQUbNX"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":9,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":2,"seq":9}
+> {"cmd": "qr", "frame": "p3of8 gsNFS0wAAAAAABYAFG9DHdrtyGP7him31e559jPfqOwvRktMAAAAAAAWABRP4wKZxjqk+xuRJcH3SuNorCY4OUdLTAAAAAAAFgAUUyn+uGzvjUyL23JYiRHgjbybu4lIS0wAAAAAABYA"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #00F100 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":10,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":3,"seq":10}
+> {"cmd": "qr", "frame": "p4of8 FDpXOxAhZsMzM5okdGdgsUTD4vy5SUtMAAAAAAAWABTfk4uPqLjzVcPnKW8Yg9eeaEKFm0pLTAAAAAAAFgAUOpyQV0zwu84XwBSwZ+Y4HL53AVVLS0wAAAAAABYAFIccdw0ZlvoaQFUo"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #00F100 #  #00F100 #  #FF9A00 #  #FF9A00 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":11,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":4,"seq":11}
+> {"cmd": "qr", "frame": "p5of8 HnVMahhKL7LcTEtMAAAAAAAWABTwvO+5X5RS1nY5/Yy3auVFljdbeU1LTAAAAAAAFgAU27KOOTFiQaLrXTWRty7nrPXfKK1OS0wAAAAAABYAFPa9+LcU8UKc5RAj94QOQw8pw+6wT0tM"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #FF9A00 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":12,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":5,"seq":12}
+> {"cmd": "qr", "frame": "p6of8 AAAAAAAWABRkBmZrnSH4P4za7K4AORU0KKhgz2CmLwEAAAAAFgAUfSIVg+x/ECOnGIzk6NKDb/lqrBMAAAAAAAEBHwDh9QUAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #FF9A00 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":13,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":6,"seq":13}
+> {"cmd": "qr", "frame": "p7of8 tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACICAoME9zIg8DgtwL68TTbX+qCOPapwfGgEuqKj1wO7Gh2B"}
+< {"buttons":[{"text":"Cancel","value":null}],"event":"screen","labels":["#00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #00F100 #  #FF9A00 # "],"message":"Point scanner to the QR code","note":"","popup":true,"screen":"Progress","seq":14,"template":"progress","title":"Scanning..."}
+< {"cmd":"qr","error":null,"event":"ack","of":8,"ok":true,"part":7,"seq":14}
+> {"cmd": "qr", "frame": "p8of8 GHPF2gpUAACAAQAAgAAAAIABAAAABQAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"TransactionScreen","seq":15,"template":"transaction","title":"Inputs:\n1.00000000 tBTC\nfrom \"Default\""}
+< {"cmd":"qr","complete":true,"error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Close","value":null}],"event":"screen","labels":[],"message":"Scan it with your wallet","note":"","popup":false,"screen":"QRAlert","seq":16,"template":"qr_alert","title":"Transaction is signed!"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "tick", "ms": 500}
+< {"buttons":[{"text":"Close","value":null}],"event":"screen","labels":[],"message":"Scan it with your wallet","note":"","popup":false,"screen":"QRAlert","seq":17,"template":"qr_alert","title":"Transaction is signed!"}
+< {"cmd":"tick","error":null,"event":"ack","ms":500,"of":4,"ok":true,"part":2,"seq":17}
+> {"cmd": "tick", "ms": 500}
+< {"buttons":[{"text":"Close","value":null}],"event":"screen","labels":[],"message":"Scan it with your wallet","note":"","popup":false,"screen":"QRAlert","seq":18,"template":"qr_alert","title":"Transaction is signed!"}
+< {"cmd":"tick","error":null,"event":"ack","ms":500,"of":4,"ok":true,"part":3,"seq":18}
+> {"cmd": "tick", "ms": 500}
+< {"buttons":[{"text":"Close","value":null}],"event":"screen","labels":[],"message":"Scan it with your wallet","note":"","popup":false,"screen":"QRAlert","seq":19,"template":"qr_alert","title":"Transaction is signed!"}
+< {"cmd":"tick","error":null,"event":"ack","ms":500,"of":4,"ok":true,"part":4,"seq":19}
+> {"cmd": "tick", "ms": 500}
+< {"buttons":[{"text":"Close","value":null}],"event":"screen","labels":[],"message":"Scan it with your wallet","note":"","popup":false,"screen":"QRAlert","seq":20,"template":"qr_alert","title":"Transaction is signed!"}
+< {"cmd":"tick","error":null,"event":"ack","ms":500,"of":4,"ok":true,"part":1,"seq":20}

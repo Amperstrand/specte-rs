@@ -1,0 +1,13 @@
+diff --git a/rust/wallet/src/xpub.rs b/rust/wallet/src/xpub.rs
+index 3cbaeaf..7baa2f7 100644
+--- a/rust/wallet/src/xpub.rs
++++ b/rust/wallet/src/xpub.rs
+@@ -119,7 +119,7 @@ pub fn export_with<C: Signing>(
+     legacy_fingerprint: [u8; 4],
+ ) -> Result<XpubExport, Error> {
+     let derivation = derivation.trim_end_matches('/');
+-    let indexes = path::parse(derivation)?;
++    let indexes = path::parse(&format!("{derivation}/0"))?;
+     let xpub = root
+         .derive_private_with(&indexes, secp)?
+         .to_public_with(secp)?;

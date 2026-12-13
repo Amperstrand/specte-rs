@@ -1,0 +1,7 @@
+tools/manifest.py on what a dry run leaves when it writes an output directory (--outputdir build/robot-dryrun), as the bank's gate.sh did. The dry run was made at 2026-12-12 22:39Z and the manifest was run on it at 23:09Z (exit 0: the refusal is written into the manifest, and no suite is):
+
+  "refused": [
+    {"file": "robot-dryrun/output.xml", "why": "its devices were started with the targets none"}
+  ]
+
+That is why the step runs the dry run with --output NONE.

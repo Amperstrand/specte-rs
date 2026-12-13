@@ -12,12 +12,17 @@
 //!   `{"cmd":"host","request":"<command and arguments>","confirm":"<label>"}` (see
 //!   `Session::host`, which the line reaches through `command`).
 //!   A frame the scanner read, as the camera host of the legacy brings it, is
-//!   `{"cmd":"qr","frame":"<the text of the code>"}` (see [`Session::scan`]): what the
-//!   device does with a code it is shown, with the answer shown as a code again.
+//!   `{"cmd":"qr","frame":"<the text of the code>"}`, or the same line under the name the
+//!   spec gives the step, `{"cmd":"scan",..}` (see [`Session::scan`]): what the device does
+//!   with a code it is shown, with the answer shown as a code again. Its acknowledgement
+//!   says what became of the frame (`"part"`, `"of"`, `"complete"`, `"refused"`).
+//!   `{"cmd":"tick","ms":N}` steps the clock of a board whose clock a line steps and sends
+//!   the screen again (see [`Session::tick`]).
 //! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
-//!   with the acknowledgement alone, and the sequence stays where it was. The answer of a
-//!   request of the host is `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
+//!   with the acknowledgement alone, and the sequence stays where it was; so does a frame that
+//!   changes nothing. The answer of a request of the host is
+//!   `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
 //! - `!fb` is the legacy console's framebuffer dump: what the panel shows, run-length coded
 //!   in base64 parts between a header and an acknowledgement (`crate::frame`), decoded by the
 //!   harness with the same code for both firmwares.
@@ -26,6 +31,12 @@
 //!   leaves it as fresh as a wipe would. Before the reset the session is let go of
 //!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
 //!   keeps its bytes over a reset of the chip.
+//!
+//! The panel draws a screen when the device's loop takes it ([`Session::take_screen`]): once
+//! each time one was shown, and again each time the clock has moved an animated code on
+//! `alert.tx_signed` to its next frame, every 500 ms as the legacy draws it
+//! (src/gui/components/qrcode.py:145-153). The device asks [`Session::refresh`] on its turns;
+//! no line says a frame, and `!fb` gives the panel as it is.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted. A slide on
@@ -74,6 +85,12 @@ pub trait Board {
     fn now_ms(&mut self) -> u64 {
         0
     }
+    /// Steps the clock the model asks for ([`Board::now_ms`] is not it: that one runs on)
+    /// by `ms`, for a test that captures an animated code frame by frame. `false` where
+    /// the clock of the board runs on and no line steps it.
+    fn step_clock(&mut self, _ms: u64) -> bool {
+        false
+    }
 }
 
 impl Board for () {
@@ -93,18 +110,23 @@ pub struct Session {
     seq: u64,
     /// A screen was shown that the panel has not been told of yet.
     fresh: bool,
+    /// The frame of an animated code last rendered into `screen`: `(part, total)` only on
+    /// `alert.tx_signed` when the code has more than one part (`total > 1`).
+    shown_frame: Option<(usize, usize)>,
     /// A request of the host begun without a confirm label, waiting for the user.
     host_open: bool,
 }
 
 impl Session {
     pub fn new(model: Model) -> Session {
+        let shown_frame = animated_part(&model);
         let screen = snapshot_widgets(&model.spec, &model, &model.snapshot());
         Session {
             model,
             screen,
             seq: 0,
             fresh: true,
+            shown_frame,
             host_open: false,
         }
     }
@@ -141,6 +163,40 @@ impl Session {
         }
     }
 
+    /// Rebuilds the screen for the panel when an animated code on it has moved to another
+    /// frame by the model's clock, and does nothing otherwise.
+    ///
+    /// Returns `false` on any screen that is not animated and while the current frame is
+    /// already what the panel holds, without rebuilding widgets or drawing. When the frame
+    /// has changed, rebuilds the screen and marks the panel fresh (so `take_screen` returns
+    /// it) without sending a console event or advancing `seq`.
+    pub fn refresh(&mut self) -> bool {
+        let Some(now) = animated_part(&self.model) else {
+            return false;
+        };
+        if self.shown_frame == Some(now) {
+            return false;
+        }
+        let snap = self.model.snapshot();
+        self.render_screen(&snap);
+        true
+    }
+
+    /// Whether the screen on the panel is an animated code, which moves with the clock:
+    /// true from the moment the panel is given such a screen until it is given another. A
+    /// device that waits for its next turn wakes to ask [`Session::refresh`] while it is.
+    pub fn animating(&self) -> bool {
+        self.shown_frame.is_some()
+    }
+
+    /// Milliseconds until the next frame of an animated code on the panel is due, or `None`
+    /// while the panel is not showing an animated code. Returns `Some(0)` when the clock has
+    /// already moved past the frame last drawn, so a device that waits wakes at once.
+    pub fn next_frame_in_ms(&self) -> Option<u64> {
+        let shown = self.shown_frame?;
+        self.model.signed_psbt_next_frame_after(shown)
+    }
+
     /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
     /// stands below the screen comes up (`rows` above zero), what stands above it comes
     /// down. The page that is up moves, and never past its last row. `false` where the
@@ -150,8 +206,8 @@ impl Session {
         if !self.model.scroll(rows) {
             return false;
         }
-        self.fresh = true;
-        self.screen = snapshot_widgets(&self.model.spec, &self.model, &self.model.snapshot());
+        let snap = self.model.snapshot();
+        self.render_screen(&snap);
         true
     }
 
@@ -269,7 +325,7 @@ impl Session {
                 return Flow::Open;
             }
         };
-        self.run(&cmd, out);
+        self.run(&cmd, out, board);
         Flow::Open
     }
 
@@ -391,7 +447,7 @@ impl Session {
     }
 
     /// One command object, as the simulator's `run_command` takes it.
-    fn run(&mut self, cmd: &J, out: &mut Vec<String>) {
+    fn run(&mut self, cmd: &J, out: &mut Vec<String>, board: &mut dyn Board) {
         let kind = cmd["cmd"].as_str().unwrap_or_default().to_string();
         let text = |key: &str| cmd[key].as_str().unwrap_or_default().to_string();
         let result = match kind.as_str() {
@@ -422,7 +478,8 @@ impl Session {
             "screen" => Ok(self.model.snapshot()),
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
-            "qr" => return self.scan(&text("frame"), out),
+            "qr" | "scan" => return self.scan_named(&kind, &text("frame"), out),
+            "tick" => return self.tick(cmd["ms"].as_u64().unwrap_or(0), out, board),
             "slide" => return self.slide(cmd["rows"].as_i64().unwrap_or(0), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
@@ -434,16 +491,82 @@ impl Session {
     /// scanner sends with it is let go of. Only the screen of the scan reads one (`qr.scan`);
     /// the model tells a code in parts from one that is whole, shows how far the parts are,
     /// and makes a code read whole the request of the host, as over USB and from the card.
-    /// Answered as a command that shows a screen is: the screen the device came to, then
-    /// the acknowledgement. Where the request ends in a signed transaction, the device
-    /// shows its code on `alert.tx_signed`: the answer goes to the camera, not to this
-    /// console, so no `host` event is sent.
+    /// Where the request ends in a signed transaction, the device shows its code on
+    /// `alert.tx_signed`: the answer goes to the camera, not to this console, so no `host`
+    /// event is sent.
     ///
-    /// A frame that changes nothing is refused, and the sequence stays: no scan is open,
-    /// the frame is empty, or the model reads no code where the scan was opened from.
+    /// The acknowledgement says what became of the frame: a part read leaves the screen of
+    /// the scan and is said with how far the code is (`"part"`, `"of"`); a code read whole
+    /// shows the first screen of the request it is (`"complete": true`); a frame not taken
+    /// is `"ok": false` with why (`"refused"`: `no scan`, `not in this build`, `empty`,
+    /// `too long`, `too many parts`, `spent`, `conflict`, `unreadable`). A frame that
+    /// changes nothing (no scan is open, nothing to read, or no code read where the scan was
+    /// opened from) is the acknowledgement alone, and the sequence stays. A frame the host
+    /// refuses, or one beyond what a scan takes, ends the scan with the alert of the host,
+    /// as the legacy's way ends (`qrhost` in the model): the alert comes first, and the
+    /// acknowledgement carries the line of the alert.
     pub fn scan(&mut self, frame: &str, out: &mut Vec<String>) {
+        self.scan_named("qr", frame, out);
+    }
+
+    /// [`Session::scan`] under the command name the line used (`qr`, or `scan`, the name the
+    /// spec gives the step).
+    fn scan_named(&mut self, name: &str, frame: &str, out: &mut Vec<String>) {
+        let held = self.model.scan_progress().unwrap_or((0, 0));
         let result = self.model.scan_frame(frame);
-        self.answered("qr", result, out);
+        self.forget();
+        let mut fields = json!({});
+        let mut taken = (true, None);
+        if let Some(kind) = self.model.scan_refused() {
+            fields["refused"] = json!(kind);
+            fields["part"] = json!(held.0);
+            fields["of"] = json!(held.1);
+            taken = (false, result.as_ref().ok().map(|snap| snap.message.clone()));
+        } else {
+            match self.model.scan_progress() {
+                Some((done, total)) => {
+                    fields["part"] = json!(done);
+                    fields["of"] = json!(total);
+                }
+                None => fields["complete"] = json!(true),
+            }
+        }
+        match result {
+            Ok(snap) => {
+                self.came_to(&snap, out);
+                out.push(said(name, self.seq, taken.0, taken.1.as_deref(), fields));
+            }
+            Err(e) => out.push(said(name, self.seq, false, Some(&e), fields)),
+        }
+    }
+
+    /// The clock of the board steps by `ms`, and the screen is sent again: the frame of an
+    /// animated code is a function of the clock (`Model::signed_psbt_frame`), so a test
+    /// reads frame *n* on demand, `tick` then `!fb`, as many times as it asks. The
+    /// acknowledgement says which part of the code the screen shows (`"part"`, `"of"`).
+    /// Refused, with the sequence unchanged, without a number of milliseconds above zero,
+    /// and on a board whose clock runs on.
+    pub fn tick(&mut self, ms: u64, out: &mut Vec<String>, board: &mut dyn Board) {
+        let refused = if ms == 0 {
+            Some("a tick wants ms: above zero")
+        } else if !board.step_clock(ms) {
+            Some("the clock of this board is not one a line steps")
+        } else {
+            None
+        };
+        match refused {
+            Some(why) => out.push(ack("tick", self.seq, false, Some(why))),
+            None => {
+                let snap = self.model.snapshot();
+                self.shown(&snap, out);
+                let mut fields = json!({ "ms": ms });
+                if let Some((part, total)) = self.model.signed_psbt_frame_index() {
+                    fields["part"] = json!(part);
+                    fields["of"] = json!(total);
+                }
+                out.push(said("tick", self.seq, true, None, fields));
+            }
+        }
     }
 
     /// A request of the host, as its USB carrier brings it: the command and its arguments.
@@ -545,25 +668,36 @@ impl Session {
     fn answered(&mut self, kind: &str, result: Result<Snapshot, String>, out: &mut Vec<String>) {
         match result {
             Ok(snap) => {
-                let under = if self.signing_alert_open() {
-                    Some(self.model.close_host_popup())
-                } else {
-                    None
-                };
-                self.forget();
-                self.shown(under.as_ref().unwrap_or(&snap), out);
-                self.finish_host(out);
+                self.came_to(&snap, out);
                 out.push(ack(kind, self.seq, true, None));
             }
             Err(e) => out.push(ack(kind, self.seq, false, Some(&e))),
         }
     }
 
+    /// The model came to a screen: the screen is shown, and the answer of the request of
+    /// the host is sent if this finished it. The acknowledgement is the caller's to say.
+    fn came_to(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        let under = if self.signing_alert_open() {
+            Some(self.model.close_host_popup())
+        } else {
+            None
+        };
+        self.forget();
+        self.shown(under.as_ref().unwrap_or(snap), out);
+        self.finish_host(out);
+    }
+
     /// A screen was shown: the console hears of it, and it is drawn from now on.
     fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         self.told(snap, out);
-        self.fresh = true;
+        self.render_screen(snap);
+    }
+
+    fn render_screen(&mut self, snap: &Snapshot) {
+        self.shown_frame = animated_part(&self.model);
         self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.fresh = true;
     }
 
     /// A screen on the way to another: the console hears of it, the panel does not draw it.
@@ -604,6 +738,12 @@ pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
     reset()
 }
 
+fn animated_part(model: &Model) -> Option<(usize, usize)> {
+    model
+        .signed_psbt_frame_index()
+        .filter(|&(_, total)| total > 1)
+}
+
 fn is_digit(key: &str) -> bool {
     key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
 }
@@ -620,7 +760,14 @@ fn trim(line: &[u8]) -> &[u8] {
 }
 
 fn ack(cmd: &str, seq: u64, ok: bool, error: Option<&str>) -> String {
-    json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq}).to_string()
+    said(cmd, seq, ok, error, J::Null)
+}
+
+/// The acknowledgement of a command, with the fields that are the command's own.
+fn said(cmd: &str, seq: u64, ok: bool, error: Option<&str>, fields: J) -> String {
+    let mut event = json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq});
+    merge(&mut event, fields);
+    event.to_string()
 }
 
 /// The board's fields join the event; anything the board does not say is left out.
@@ -1547,5 +1694,391 @@ mod tests {
         assert!(s.model().host_result.is_none());
         assert_eq!(s.model().state, "tx.confirm", "still on the review");
         assert_eq!(window(&s).0, 44usize.min(last) - 5);
+    }
+
+    /// A board whose clock a line steps (`true`), and one whose clock runs on.
+    struct SteppedClock(bool);
+
+    impl Board for SteppedClock {
+        fn status(&mut self) -> J {
+            J::Null
+        }
+
+        fn identity(&mut self) -> J {
+            J::Null
+        }
+
+        fn step_clock(&mut self, _ms: u64) -> bool {
+            self.0
+        }
+    }
+
+    /// Send one line to a session on a board; the lines that come back, parsed.
+    fn ask_on(s: &mut Session, board: &mut dyn Board, line: &str) -> Vec<J> {
+        let mut out = Vec::new();
+        let _ = s.command(line.as_bytes(), &mut out, board);
+        parsed(out)
+    }
+
+    /// The example sign request of the spec as a code of Text in parts of `len`
+    /// characters, and the answer recorded for it.
+    fn parts_of(len: usize) -> (Vec<String>, String) {
+        let (request, signed) = example_sign();
+        let text = request.strip_prefix("sign ").expect("the request of sign");
+        let chunks: Vec<&str> = text
+            .as_bytes()
+            .chunks(len)
+            .map(|chunk| std::str::from_utf8(chunk).expect("base64 is ASCII"))
+            .collect();
+        let parts = chunks
+            .iter()
+            .enumerate()
+            .map(|(at, chunk)| format!("p{}of{} {chunk}", at + 1, chunks.len()))
+            .collect();
+        (parts, signed)
+    }
+
+    /// A frame is taken on the scan screen alone, under either of its two names. There, a
+    /// part read leaves the screen and is said on the acknowledgement; a code read whole
+    /// shows the review of the request it is; its confirmation shows the alert with the code
+    /// of what was signed, which stays up until the user closes it. No `host` event is
+    /// sent: the answer goes to the camera.
+    #[test]
+    fn a_frame_is_taken_on_the_scan_screen_alone_under_either_name() {
+        let mut s = session("menu.main");
+        s.opening();
+        let (parts, signed) = parts_of(24);
+        let line = |name: &str, frame: &str| json!({"cmd": name, "frame": frame}).to_string();
+        // no scan is open: the acknowledgement alone, under either name
+        for name in ["qr", "scan"] {
+            let (_, out) = ask(&mut s, &line(name, &parts[0]));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0], json!({"event": "ack", "cmd": name, "ok": false, "error": "no scan is open: the scanner reads nothing here", "refused": "no scan", "part": 0, "of": 0, "seq": 1}), "{name}");
+        }
+        assert_eq!(s.seq(), 1, "nothing was shown");
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        assert_eq!(
+            (out[0]["template"].clone(), out[0]["title"].clone(), out[0]["popup"].clone()),
+            (json!("progress"), json!("Scanning..."), json!(true))
+        );
+        let n = parts.len();
+        assert!(n > 2, "the example in parts: {n}");
+        for (at, part) in parts.iter().enumerate().take(n - 1) {
+            let name = if at % 2 == 0 { "scan" } else { "qr" };
+            let (_, out) = ask(&mut s, &line(name, part));
+            assert_eq!(out.len(), 2, "{out:?}");
+            assert_eq!((out[0]["event"].clone(), out[0]["template"].clone()), (json!("screen"), json!("progress")));
+            assert_eq!(
+                out[1],
+                json!({"event": "ack", "cmd": name, "ok": true, "error": null, "seq": out[0]["seq"], "part": at + 1, "of": n}),
+                "part {}",
+                at + 1
+            );
+        }
+        let (_, out) = ask(&mut s, &line("scan", &parts[n - 1]));
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(out[0]["template"], "transaction", "the code is whole: the review");
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "scan", "ok": true, "error": null, "seq": out[0]["seq"], "complete": true})
+        );
+        assert!(s.model().in_host_request());
+
+        // the scan is over with the code: nothing is read any more
+        let (_, out) = ask(&mut s, &line("qr", &parts[0]));
+        assert_eq!((out.len(), out[0]["refused"].clone()), (1, json!("no scan")));
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Confirm"}"#);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!(
+            (out[0]["template"].clone(), out[0]["title"].clone()),
+            (json!("qr_alert"), json!("Transaction is signed!"))
+        );
+        assert_eq!(out.iter().filter(|l| l["event"] == "host").count(), 0, "the answer goes to the camera");
+        assert_eq!(s.model().host_result.as_deref(), Some(signed.as_str()));
+        assert!(s.model().has_signed_psbt(), "the alert shows the code of what was signed");
+        assert_eq!(s.screen().qrs.len(), 1, "the code is on the screen");
+
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Close"}"#);
+        assert_eq!(out[0]["template"], "menu");
+        assert!(!s.model().has_signed_psbt(), "left, the code is nobody's");
+        assert_eq!(s.model().host_result.as_deref(), Some(signed.as_str()), "the answer stays what it was");
+    }
+
+    /// A frame not taken says why on its acknowledgement, with how far the code was. A
+    /// frame that changes nothing (no scan, nothing to read) is the acknowledgement alone,
+    /// and the sequence stays. A frame of another code (`conflict`) or read wrong
+    /// (`unreadable`), and a frame beyond what a scan takes, end the scan with the alert of
+    /// the host, as the legacy's way ends: the alert comes first, the acknowledgement
+    /// carries its line, and its OK is the menu.
+    #[test]
+    fn a_frame_not_taken_says_why_and_ends_the_scan_as_the_host_does() {
+        let (parts, _) = parts_of(24);
+        let (other, _) = parts_of(40);
+        let n = parts.len();
+        let line = |frame: &str| json!({"cmd": "scan", "frame": frame}).to_string();
+
+        // nothing changes: the acknowledgement alone, and the sequence stays
+        let mut s = session("menu.main");
+        s.opening();
+        ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        let out = ask(&mut s, &line(" \r\n")).1;
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(
+            out[0],
+            json!({"event": "ack", "cmd": "scan", "ok": false, "error": "the scanner read nothing", "refused": "empty", "part": 0, "of": 0, "seq": s.seq()})
+        );
+        assert_eq!(s.model().state, "qr.scan");
+
+        // the scan ends with the alert of the host
+        let not_taken = [
+            (other[0].clone(), "conflict"),
+            (format!("p1of{n} !!!! not a code"), "unreadable"),
+            (String::from("UR:CRYPTO-HDKEY/LPADAOCF"), "unreadable"),
+            (String::from("hello world"), "conflict"),
+            ("x".repeat(specte_model::MAX_FRAME_BYTES + 1), "too long"),
+        ];
+        for (frame, why) in not_taken {
+            let mut s = session("menu.main");
+            s.opening();
+            ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+            ask(&mut s, &line(&parts[0]));
+            let seq = s.seq();
+            let (_, out) = ask(&mut s, &line(&frame));
+            assert_eq!(out.len(), 2, "{why}: {out:?}");
+            assert_eq!((out[0]["event"].clone(), out[0]["seq"].clone()), (json!("screen"), json!(seq + 1)));
+            let said = &out[1];
+            assert_eq!(
+                (
+                    said["event"].clone(),
+                    said["cmd"].clone(),
+                    said["ok"].clone(),
+                    said["refused"].clone(),
+                    said["part"].clone(),
+                    said["of"].clone(),
+                    said["seq"].clone(),
+                ),
+                (json!("ack"), json!("scan"), json!(false), json!(why), json!(1), json!(n), json!(seq + 1)),
+                "{why}"
+            );
+            // the acknowledgement carries the line of the alert
+            let error = said["error"].as_str().expect("why");
+            assert_eq!(out[0]["message"].as_str(), Some(error), "the line of the alert: {why}");
+            if why == "too long" {
+                assert!(error.starts_with("too long: "), "{error}");
+                assert_eq!(out[0]["title"], json!("Unknown error"));
+            }
+            assert_eq!(s.model().state, "error", "{why}");
+            assert_eq!(s.model().scan_progress(), None, "the scan is over, and its parts with it");
+            let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"OK"}"#);
+            assert_eq!((out[0]["template"].clone(), out[1]["ok"].clone()), (json!("menu"), json!(true)), "{why}");
+        }
+    }
+
+    /// A tick steps the clock of a board whose clock a line steps, and sends the screen
+    /// again; on any other board it is refused, as it is without a number of milliseconds.
+    #[test]
+    fn a_tick_steps_the_clock_of_a_board_whose_clock_a_line_steps() {
+        let mut s = session("menu.main");
+        s.opening();
+        let mut board = SteppedClock(true);
+        let out = ask_on(&mut s, &mut board, r#"{"cmd":"tick","ms":500}"#);
+        assert_eq!(out.len(), 2, "{out:?}");
+        assert_eq!((out[0]["event"].clone(), out[0]["seq"].clone()), (json!("screen"), json!(2)));
+        assert_eq!(out[1], json!({"event": "ack", "cmd": "tick", "ok": true, "error": null, "seq": 2, "ms": 500}));
+        assert!(s.take_screen().is_some(), "the panel draws the screen again");
+        for line in [r#"{"cmd":"tick","ms":0}"#, r#"{"cmd":"tick"}"#] {
+            let out = ask_on(&mut s, &mut board, line);
+            assert_eq!((out.len(), out[0]["ok"].clone()), (1, json!(false)), "{line}");
+            assert!(out[0]["error"].as_str().unwrap().contains("above zero"));
+        }
+        assert_eq!(s.seq(), 2);
+        let mut s = session("menu.main");
+        let out = ask_on(&mut s, &mut SteppedClock(false), r#"{"cmd":"tick","ms":500}"#);
+        assert_eq!((out.len(), out[0]["ok"].clone()), (1, json!(false)));
+        assert!(out[0]["error"].as_str().unwrap().contains("not one a line steps"));
+        let out = ask(&mut s, r#"{"cmd":"tick","ms":500}"#).1;
+        assert_eq!(out[0]["ok"], false, "the board of nothing has no clock to step");
+    }
+
+    #[test]
+    fn refresh_is_false_on_non_animated_screens() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut s = Session::new(Model::with_clock(
+            Spec::load(),
+            "menu.main",
+            vars,
+            Box::new(clock.clone()),
+        ));
+        s.opening();
+        assert!(s.take_screen().is_some());
+        assert!(!s.refresh(), "menu is not animated");
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "menu stays false when clock advances");
+        assert!(s.take_screen().is_none());
+
+        let (parts, _) = parts_of(24);
+        ask(&mut s, r#"{"cmd":"click","text":"Scan QR code"}"#);
+        assert!(s.take_screen().is_some());
+        clock.0.fetch_add(500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "scan screen is not animated");
+
+        for part in &parts {
+            ask(&mut s, &json!({"cmd": "qr", "frame": part}).to_string());
+            let _ = s.take_screen();
+        }
+        assert_eq!(s.model().state, "tx.confirm");
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "review screen is not animated");
+        assert!(s.take_screen().is_none());
+
+        // Recorded example sign answer fits one Text QR frame (total == 1): not animated.
+        ask(&mut s, r#"{"cmd":"click","text":"Confirm"}"#);
+        assert_eq!(s.model().state, "alert.tx_signed");
+        assert!(s.take_screen().is_some());
+        assert_eq!(s.model().signed_psbt_frame().expect("single frame").total, 1);
+        clock.0.fetch_add(1_500_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "single-frame code is not animated");
+        assert!(!s.animating(), "a code of one frame does not move");
+        assert!(s.take_screen().is_none());
+    }
+
+    #[test]
+    fn refresh_advances_animated_alert_only_when_frame_changes() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        let mut model = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars,
+            Box::new(clock.clone()),
+        );
+        // Large enough to require multiple Text QR frames (>858 base64 chars).
+        model.set_signed_psbt(vec![0xAB; 700]);
+        let mut s = Session::new(model);
+        s.opening();
+        let seq0 = s.seq();
+        assert!(s.take_screen().is_some());
+        let f0 = s.model().signed_psbt_frame().expect("frame 0");
+        assert!(f0.total > 1);
+        assert!(s.animating(), "the panel shows a code that moves with the clock");
+        assert_eq!(f0.part, 1);
+        let qrs0 = s.screen().qrs.clone();
+
+        assert!(!s.refresh());
+        clock.0.fetch_add(499_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "499 ms has not crossed the 500 ms frame boundary");
+        assert!(s.take_screen().is_none());
+
+        clock.0.fetch_add(1_000_000, Ordering::SeqCst);
+        assert!(s.refresh(), "500 ms crosses to part 2");
+        assert_eq!(s.seq(), seq0, "autonomous refresh does not advance seq");
+        assert!(s.take_screen().is_some());
+        assert_eq!(s.model().signed_psbt_frame().expect("frame 1").part, 2);
+        assert_ne!(s.screen().qrs, qrs0, "panel QR modules changed");
+        assert!(!s.refresh(), "same tick does not redraw again");
+        assert!(s.take_screen().is_none());
+
+        ask(&mut s, r#"{"cmd":"click","text":"Close"}"#);
+        assert!(!s.animating(), "the menu is not a code that moves");
+        assert_eq!(s.next_frame_in_ms(), None);
+        clock.0.fetch_add(1_000_000_000, Ordering::SeqCst);
+        assert!(!s.refresh(), "and nothing asks for a redraw on it");
+    }
+
+    #[test]
+    fn next_frame_in_ms_tracks_frame_deadline_and_overdue_boundary() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::sync::Arc;
+
+        #[derive(Clone, Default)]
+        struct ManualClock(Arc<AtomicU64>);
+        impl Clock for ManualClock {
+            fn now_ns(&mut self) -> u64 {
+                self.0.load(Ordering::SeqCst)
+            }
+        }
+
+        let clock = ManualClock::default();
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+
+        let s = Session::new(Model::with_clock(
+            Spec::load(),
+            "menu.main",
+            vars.clone(),
+            Box::new(clock.clone()),
+        ));
+        assert_eq!(s.next_frame_in_ms(), None);
+
+        let mut single = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars.clone(),
+            Box::new(clock.clone()),
+        );
+        single.set_signed_psbt(vec![0xAB; 200]);
+        let s_single = Session::new(single);
+        assert!(!s_single.animating());
+        assert_eq!(s_single.next_frame_in_ms(), None);
+
+        let mut model = Model::with_clock(
+            Spec::load(),
+            "alert.tx_signed",
+            vars,
+            Box::new(clock.clone()),
+        );
+        model.set_signed_psbt(vec![0xAB; 700]);
+        let mut s = Session::new(model);
+        s.opening();
+        let _ = s.take_screen();
+
+        assert_eq!(s.next_frame_in_ms(), Some(500));
+        clock.0.store(123_400_000, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(377));
+        clock.0.store(499_999_999, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(1));
+
+        // Cross the 500 ms boundary before refresh: overdue -> 0 ms, not 500 ms.
+        clock.0.store(500_000_001, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(0));
+        assert!(s.refresh());
+        let _ = s.take_screen();
+        assert_eq!(s.next_frame_in_ms(), Some(500));
+
+        clock.0.store(750_000_000, Ordering::SeqCst);
+        assert_eq!(s.next_frame_in_ms(), Some(250));
     }
 }

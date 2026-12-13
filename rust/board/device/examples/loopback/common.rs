@@ -6,7 +6,9 @@
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
+use std::sync::Arc;
 use std::thread;
 use std::time::Instant;
 
@@ -32,6 +34,7 @@ pub struct Panel {
     spec: String,
     wallet: Option<(&'static str, &'static Stats)>,
     card: &'static str,
+    stepped: Option<Stepped>,
 }
 
 impl Panel {
@@ -40,6 +43,7 @@ impl Panel {
         spec: String,
         wallet: Option<(&'static str, &'static Stats)>,
         card: &'static str,
+        stepped: Option<Stepped>,
     ) -> Panel {
         Panel {
             board,
@@ -48,6 +52,7 @@ impl Panel {
             spec,
             wallet,
             card,
+            stepped,
         }
     }
 
@@ -100,6 +105,7 @@ impl Board for Panel {
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
             "console": "sync",
+            "clock": if self.stepped.is_some() { "step" } else { "wall" },
         })
     }
 
@@ -119,6 +125,16 @@ impl Board for Panel {
 
     fn now_ms(&mut self) -> u64 {
         self.started.elapsed().as_millis() as u64
+    }
+
+    fn step_clock(&mut self, ms: u64) -> bool {
+        match &self.stepped {
+            None => false,
+            Some(clock) => {
+                clock.0.fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
+                true
+            }
+        }
     }
 }
 
@@ -176,6 +192,18 @@ impl Clock for Wallclock {
     }
 }
 
+/// The model's clock where the console steps it (`--clock=step`): it says the time the
+/// `tick` lines made, and never moves on its own, so that the frame of an animated code
+/// is what a test asks for, as long as it asks for nothing else.
+#[derive(Clone, Default)]
+pub struct Stepped(Arc<AtomicU64>);
+
+impl Clock for Stepped {
+    fn now_ns(&mut self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
 pub enum Incoming {
     Console(Vec<u8>),
     Wire {
@@ -202,6 +230,7 @@ pub struct DeviceArgs {
     pub network: String,
     /// the wallet behind the seam: the real one unless `--wallet=recorded` was given
     pub wallet: WalletMode,
+    pub stepped: bool,
     pub image: Option<String>,
     pub fail_from: Option<u64>,
     pub usb: Option<String>,
@@ -218,6 +247,7 @@ impl DeviceArgs {
             eprintln!("{why}");
             std::process::exit(2);
         });
+        let stepped = args.iter().any(|arg| arg == "--clock=step");
         let image = args
             .iter()
             .find_map(|arg| arg.strip_prefix("--sd="))
@@ -238,6 +268,7 @@ impl DeviceArgs {
         Self {
             network,
             wallet,
+            stepped,
             image,
             fail_from,
             usb,
@@ -270,11 +301,13 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     // `--wallet=recorded`
     let real = args.wallet.is_real();
     let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
+    let stepped = args.stepped.then(Stepped::default);
     let panel = Panel::new(
         board,
         spec.legacy_commit.clone(),
         stats.map(|stats| ("host-urandom", stats)),
         storage,
+        stepped.clone(),
     );
     let card: Box<dyn Storage> = match card {
         Some(card) => Box::new(card),
@@ -299,11 +332,15 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         }
         None => Box::new(specte_model::VectorCrypto::new(&spec)),
     };
+    let clock: Box<dyn Clock> = match stepped {
+        Some(clock) => Box::new(clock),
+        None => Box::new(Wallclock),
+    };
     let session = Session::new(Model::with_storage(
         spec,
         "boot",
         vars,
-        Box::new(Wallclock),
+        clock,
         wallet,
         card,
     ));

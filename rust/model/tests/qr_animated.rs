@@ -441,3 +441,141 @@ fn large_forward_and_backward_clock_jumps_do_not_stall_and_stay_decodable() {
         assert!(!at_max.text.is_empty(), "{entry} at u64::MAX");
     }
 }
+
+/// The frame index (`signed_psbt_frame_index`) and next-frame delay (`signed_psbt_next_frame_ms`,
+/// `signed_psbt_next_frame_after`) match the frame built by `signed_psbt_frame` in all three
+/// forms and on both sides of every boundary: single-frame vs multi-frame (including codes
+/// whose `seq_len > 1` at `FRAME_SIZE = 300` yet fit under `MAX_SIZE = 858`), first/middle/last
+/// ticks, wrap-around for Text and Legacy BCUR, fountain continuation past `seq_len` for
+/// Crypto-psbt, sub-millisecond offsets, clock behind alert opening, and off-alert screens.
+#[test]
+fn frame_index_and_next_frame_ms_match_built_frame_across_all_boundaries() {
+    let now = Arc::new(AtomicU64::new(0));
+
+    // Off-alert and bare alert return None for index, frame, and delay.
+    let mut off = on("prompt.sd_saved", legacy::TEXT, &now);
+    off.set_signed_psbt(unhex(legacy::LONG_PSBT_HEX));
+    assert_eq!(off.signed_psbt_frame_index(), None);
+    assert_eq!(off.signed_psbt_frame(), None);
+    assert_eq!(off.signed_psbt_next_frame_ms(), None);
+    assert_eq!(off.signed_psbt_next_frame_after((1, 4)), None);
+
+    let bare = on("alert.tx_signed", "", &now);
+    assert_eq!(bare.signed_psbt_frame_index(), None);
+    assert_eq!(bare.signed_psbt_frame(), None);
+    assert_eq!(bare.signed_psbt_next_frame_ms(), None);
+
+    // Every boundary payload for the three forms:
+    // - Text: 100 B (seq_len=1, whole), 266 B atlas (seq_len=2, whole), 642 B (856 b64 <= 858,
+    //   whole), 643 B (860 b64 > 858, 3 parts), 788 B LONG_PSBT (4 parts).
+    // - Legacy BCUR: 50 B (seq_len=1, whole), 266 B atlas (seq_len=2, whole), 523 B
+    //   (UR:BYTES/ + 848 = 857 <= 858, whole), 524 B (UR:BYTES/ + 850 = 859 > 858, 4 parts),
+    //   788 B LONG_PSBT (6 parts).
+    // - Crypto-psbt: 10 B (fountain of 2), 266 B atlas (fountain of 2), 788 B LONG_PSBT
+    //   (fountain of 4).
+    let cases: [(&str, &str, Vec<u8>, usize); 13] = [
+        ("Text", "short-single-100B", vec![0x11; 100], 1),
+        ("Text", "atlas-whole-266B", unhex(legacy::TEXT_PSBT_HEX), 1),
+        ("Text", "max-single-642B", vec![0x22; 642], 1),
+        ("Text", "min-multi-643B", vec![0x22; 643], 3),
+        ("Text", "long-788B", unhex(legacy::LONG_PSBT_HEX), 4),
+        ("Legacy BCUR", "short-single-50B", vec![0x33; 50], 1),
+        (
+            "Legacy BCUR",
+            "atlas-whole-266B",
+            unhex(legacy::BCUR_PSBT_HEX),
+            1,
+        ),
+        ("Legacy BCUR", "max-single-523B", vec![0x44; 523], 1),
+        ("Legacy BCUR", "min-multi-524B", vec![0x44; 524], 4),
+        ("Legacy BCUR", "long-788B", unhex(legacy::LONG_PSBT_HEX), 6),
+        ("Crypto-psbt", "small-10B", vec![0x55; 10], 2),
+        (
+            "Crypto-psbt",
+            "atlas-266B",
+            unhex(legacy::CRYPTO_PSBT_HEX),
+            2,
+        ),
+        ("Crypto-psbt", "long-788B", unhex(legacy::LONG_PSBT_HEX), 4),
+    ];
+
+    let opened_ms: u64 = 10_000;
+    for (entry, label, payload, expected_total) in cases {
+        at(&now, opened_ms);
+        let model = shown_in(entry, &payload, &now);
+
+        // Clock behind alert opening: clamps to tick 0.
+        now.store((opened_ms - 2_000) * 1_000_000, Ordering::SeqCst);
+        let idx = model.signed_psbt_frame_index().expect(label);
+        let frame = model.signed_psbt_frame().expect(label);
+        assert_eq!(
+            idx,
+            (frame.part, frame.total),
+            "{entry}/{label} behind opening"
+        );
+        assert_eq!(idx, (1, expected_total), "{entry}/{label} total");
+        assert_eq!(
+            model.signed_psbt_next_frame_ms(),
+            (expected_total > 1).then_some(500),
+            "{entry}/{label} behind opening delay"
+        );
+
+        // Ticks: first (0), second (1), middle, last (total - 1), wrap/fountain past sequence.
+        let mut ticks = vec![
+            0usize,
+            1,
+            expected_total / 2,
+            expected_total.saturating_sub(1),
+        ];
+        ticks.push(expected_total);
+        ticks.push(expected_total + 1);
+        ticks.push(expected_total * 2 + 3);
+        ticks.sort_unstable();
+        ticks.dedup();
+
+        // Offsets within each 500 ms tick (in ns), covering exact start, mid-tick, last ms, and
+        // 1 ns before the next boundary.
+        let sub_offsets_ns: [(u64, u64); 5] = [
+            (0, 500),
+            (1_000_000, 499),
+            (250_500_000, 250),
+            (499_000_000, 1),
+            (499_999_999, 1),
+        ];
+
+        for tick in ticks {
+            for (offset_ns, expected_wait_ms) in sub_offsets_ns {
+                let ts_ns = (opened_ms + tick as u64 * 500) * 1_000_000 + offset_ns;
+                now.store(ts_ns, Ordering::SeqCst);
+
+                let idx = model.signed_psbt_frame_index().expect(label);
+                let frame = model.signed_psbt_frame().expect(label);
+                assert_eq!(
+                    idx,
+                    (frame.part, frame.total),
+                    "{entry}/{label} tick={tick} offset_ns={offset_ns}"
+                );
+                assert_eq!(
+                    frame.total, expected_total,
+                    "{entry}/{label} tick={tick} total"
+                );
+                assert_eq!(
+                    model.signed_psbt_next_frame_ms(),
+                    (expected_total > 1).then_some(expected_wait_ms),
+                    "{entry}/{label} tick={tick} offset_ns={offset_ns} next_ms"
+                );
+                assert_eq!(
+                    model.signed_psbt_next_frame_after(idx),
+                    (expected_total > 1).then_some(expected_wait_ms),
+                    "{entry}/{label} tick={tick} offset_ns={offset_ns} after_same"
+                );
+                let stale = (idx.0.wrapping_add(1), idx.1);
+                assert_eq!(
+                    model.signed_psbt_next_frame_after(stale),
+                    (expected_total > 1).then_some(0),
+                    "{entry}/{label} tick={tick} offset_ns={offset_ns} after_stale"
+                );
+            }
+        }
+    }
+}

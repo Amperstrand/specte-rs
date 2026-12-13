@@ -23,14 +23,18 @@ mod common;
 #[path = "loopback/usb.rs"]
 mod usb;
 
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
+use std::time::Duration;
 
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming};
 use specte_device::Flow;
 
+const MIN_WAIT: Duration = Duration::from_millis(5);
+
 fn main() {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
+    let count_turns = raw_args.iter().any(|arg| arg == "--count-turns");
     let image = raw_args
         .iter()
         .find_map(|arg| arg.strip_prefix("--sd="))
@@ -40,6 +44,7 @@ fn main() {
     let (mut panel, mut session) = build_device("loopback", &args);
     let mut out = Vec::new();
     panel.show(&session);
+    session.take_screen();
 
     let stdout = std::io::stdout();
     let mut stdout = stdout.lock();
@@ -58,7 +63,35 @@ fn main() {
     }
 
     let mut waiting: Option<mpsc::Sender<String>> = None;
-    while let Ok(next) = inbox.recv() {
+    let mut turns: u64 = 0;
+    let mut timeouts: u64 = 0;
+    loop {
+        // Wait until the next animated frame is due (with a small floor so clock jitter
+        // never spins); on non-animated screens or a stepped clock, block until a line arrives.
+        let wait_ms = if args.stepped {
+            None
+        } else {
+            session.next_frame_in_ms()
+        };
+        let next = match wait_ms {
+            Some(ms) => inbox.recv_timeout(Duration::from_millis(ms).max(MIN_WAIT)),
+            None => inbox.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        turns += 1;
+        let next = match next {
+            Ok(next) => Some(next),
+            Err(RecvTimeoutError::Timeout) => {
+                timeouts += 1;
+                None
+            }
+            Err(RecvTimeoutError::Disconnected) => break,
+        };
+        if session.refresh() && session.take_screen().is_some() {
+            panel.show(&session);
+        }
+        let Some(next) = next else {
+            continue;
+        };
         let (line, asked) = match next {
             Incoming::Console(line) => (line, None),
             Incoming::Wire { request, reply } => (usb::console_line(&request), Some(reply)),
@@ -80,5 +113,8 @@ fn main() {
             );
             break;
         }
+    }
+    if count_turns {
+        eprintln!("{{\"event\":\"loop_stats\",\"turns\":{turns},\"timeouts\":{timeouts}}}");
     }
 }
