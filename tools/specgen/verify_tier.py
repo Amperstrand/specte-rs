@@ -4,6 +4,7 @@
   .venv/bin/python tools/specgen/verify_tier.py                   # generate a tier, then the ladder
   .venv/bin/python tools/specgen/verify_tier.py --stories spec/stories/generated.json   # a tier that exists
   .venv/bin/python tools/specgen/verify_tier.py --build-sim       # build specte-sim first
+  .venv/bin/python tools/specgen/verify_tier.py --build-loopback  # build the loopback of rust/board first
   .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-<commit>
 
 The ladder; each step writes <out>/<step>.log:
@@ -18,16 +19,22 @@ The ladder; each step writes <out>/<step>.log:
                  notice (tools/specgen/mutate.py); reported, not judged
                  coverage (tools/coverage.py) is taken before the tier and with it
   7. robot       the firmware-replayable stories on the spec model, rust_sim and the firmware
-  8. restore     the tree is put back, whatever happened above
+  8. loopback    the same stories on the device application itself: the loopback of rust/board
+                 (specte-device::Session), the real wallet, a card in every device; reported,
+                 not judged
+  9. restore     the tree is put back, whatever happened above
 
 Exit status: 0 when the stories replay in the Python model and both Rust comparisons are clean;
 1 when a step did not run; 2 when a story does not replay in the Python model or the models
 disagree. What the firmware shows is reported and
 not judged: a difference between the spec model and the firmware is a finding, not a broken tier.
+So is what the loopback shows: its row and its table change neither the exit status nor the verdict.
 
 The ladder refuses a tree in which the files it regenerates carry changes. rust_sim starts the
 specte-sim binary cargo built last into its target directory, whoever built it: the report
 names the binary and says whether a source of the model or the simulator is newer than it.
+The loopback leg starts the loopback example cargo built last, in the same way (SPECTER_LOOPBACK
+names one), and `--build-loopback` builds it first with the command of the gate.
 Run it in the background: the firmware step takes about 13 seconds per story.
 """
 from __future__ import annotations
@@ -37,6 +44,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -52,10 +60,19 @@ REGENERATED = TRACKED + [SUITE]
 STAGED = ["generated_divergences.rs", "snapshot_parity.rs"]
 SELECTION = ["--include", "generated", "--exclude", "spec-only", "--exclude", "model-only"]
 SOURCES = ["rust/model/src", "rust/sim/src", "rust/model/Cargo.toml", "rust/sim/Cargo.toml", "rust/Cargo.toml", "rust/Cargo.lock"]
+LOOPBACK_SOURCES = ["rust/board/device", "rust/board/card", "rust/board/render", "rust/board/Cargo.toml", "rust/board/Cargo.lock",
+                    "rust/model/src", "rust/model/spec.json", "rust/model/build.rs", "rust/model/Cargo.toml",
+                    "rust/wallet/src", "rust/crypto/src", "rust/qr-encode/src", "rust/Cargo.toml", "rust/Cargo.lock"]
+LOOPBACK = Path("x86_64-unknown-linux-gnu") / "debug" / "examples" / "loopback"
 
 
 def stamp() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
+
+
+def skipped(given: str) -> set[str]:
+    """The steps `--skip` names."""
+    return {s.strip() for s in given.split(",") if s.strip()}
 
 
 def run(name: str, cmd: list[str], out: Path, env: dict | None = None, cwd: Path = ROOT) -> int:
@@ -133,6 +150,27 @@ def count(path: Path, pattern: str) -> list[int]:
     return [int(x) for x in m.groups()] if m else []
 
 
+def newer_than(binary: Path, sources: list[str]) -> list[str]:
+    """The files under `sources` that changed after `binary` was built: a directory by its files in
+    Rust, a file by itself."""
+    found = []
+    for s in sources:
+        path = ROOT / s
+        if not path.exists():
+            continue
+        for p in ([path] if path.is_file() else path.rglob("*.rs")):
+            if p.stat().st_mtime > binary.stat().st_mtime:
+                found.append(str(p.relative_to(ROOT)))
+    return found
+
+
+def built(binary: Path, sources: list[str]) -> dict:
+    """What the report says of a binary a leg starts: which one, when it was built, and what changed
+    since (newer_than)."""
+    return {"binary": str(binary), "built": datetime.datetime.fromtimestamp(binary.stat().st_mtime, datetime.timezone.utc)
+            .strftime("%Y-%m-%d %H:%M:%S UTC"), "sources_newer_than_the_binary": newer_than(binary, sources)}
+
+
 def sim_report(out: Path, build: bool) -> dict:
     sys.path.insert(0, str(ROOT / "python"))
     from specter_harness.rust_sim import sim_binary  # noqa: E402
@@ -145,11 +183,161 @@ def sim_report(out: Path, build: bool) -> dict:
         binary = sim_binary()
     except RuntimeError as e:
         return {"error": str(e)}
-    newer = [str(p.relative_to(ROOT)) for s in SOURCES if (ROOT / s).exists()
-             for p in ([ROOT / s] if (ROOT / s).is_file() else (ROOT / s).rglob("*.rs"))
-             if p.stat().st_mtime > binary.stat().st_mtime]
-    return {"binary": str(binary), "built": datetime.datetime.fromtimestamp(binary.stat().st_mtime, datetime.timezone.utc)
-            .strftime("%Y-%m-%d %H:%M:%S UTC"), "sources_newer_than_the_binary": newer}
+    return built(binary, SOURCES)
+
+
+def cargo_target(workspace: Path) -> Path | None:
+    """The directory cargo builds into for `workspace`, as its metadata names it: the one the
+    environment says (CARGO_TARGET_DIR), else the one its configuration says. None when cargo is
+    not there or says nothing."""
+    try:
+        said = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps"], cwd=workspace,
+                              capture_output=True, text=True, timeout=20, check=False).stdout
+        return Path(json.loads(said)["target_directory"])
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+        return None
+
+
+def loopback_binary() -> Path:
+    """The loopback example cargo built last, whoever built it, as sim_binary finds the simulator's.
+
+    The one SPECTER_LOOPBACK names (how the tools of the board name a loopback built already), else
+    the one in a target directory: the default one of rust/board, else the one the environment or
+    cargo's configuration names for it. It is built for the host (x86_64-unknown-linux-gnu)."""
+    named = os.environ.get("SPECTER_LOOPBACK")
+    if named and Path(named).is_file() and os.access(named, os.X_OK):
+        return Path(named)
+    candidates = [ROOT / "rust" / "board" / "target" / LOOPBACK]
+    target = cargo_target(ROOT / "rust" / "board")
+    if target:
+        candidates.append(target / LOOPBACK)
+    for c in candidates:
+        if c.is_file() and os.access(c, os.X_OK):
+            return c
+    raise RuntimeError("specte-device loopback binary not found: build it (cargo build --locked -p specte-device --example loopback "
+                       "--target x86_64-unknown-linux-gnu in rust/board, or --build-loopback) or name one in SPECTER_LOOPBACK")
+
+
+def loopback_report(out: Path, build: bool) -> dict:
+    """What the loopback leg starts, as `sim_report` says it of the simulator.
+
+    With `build`, the example is built first with the command of the gate (tools/gate.sh, the step
+    "Loopback:"): in rust/board, `--locked`, for x86_64-unknown-linux-gnu, and with RUSTUP_TOOLCHAIN
+    taken away so that the pin of rust/board applies. The variable is taken from the environment of
+    the step rather than by `env -u`, which leaves cargo the first word and lets `heavy` give it the
+    shared sccache; as many jobs as cargo is given (CARGO_BUILD_JOBS, else a job a core).
+    `LOOPBACK_SOURCES` is what the example is built from: the seven crates of the path that
+    specte-device and its example link (read from `cargo metadata` in rust/board), and the files
+    that configure them."""
+    if build:
+        heavy = ["heavy"] if subprocess.run(["which", "heavy"], capture_output=True, check=False).returncode == 0 else []
+        rc = run("build-loopback", [*heavy, "cargo", "build", "-q", "--locked", "-p", "specte-device", "--example", "loopback",
+                                    "--target", "x86_64-unknown-linux-gnu"], out,
+                 env={k: v for k, v in os.environ.items() if k != "RUSTUP_TOOLCHAIN"}, cwd=ROOT / "rust" / "board")
+        if rc != 0:
+            return {"error": f"cargo build rc={rc}"}
+    try:
+        binary = loopback_binary()
+    except RuntimeError as e:
+        return {"error": str(e)}
+    return built(binary, LOOPBACK_SOURCES)
+
+
+def replayable(story: dict) -> bool:
+    """Whether the Robot legs run a story of the tier, as SELECTION says: tagged `generated`, and
+    neither `spec-only` nor `model-only`. The firmware-replayable stories."""
+    tags = set(story["tags"])
+    return "generated" in tags and not tags & {"spec-only", "model-only"}
+
+
+def step_and_reason(reason: str) -> dict:
+    """The step a verdict of the loopback speaks of, and what it says of it. The reason the tool gives
+    begins with `step N` when the story stopped at a step (loopback_shadow.loopback_verdict); a
+    story that was not judged has no step."""
+    found = re.match(r"step ([0-9]+) ?(.*)", reason, re.DOTALL)
+    return {"step": int(found.group(1)), "reason": found.group(2)} if found else {"step": None, "reason": reason}
+
+
+def loopback_count(ids: list[str], result: dict, rc: int) -> dict:
+    """What the leg counts of what the tool wrote (`result.json` of loopback_shadow.py). The verdict of
+    a story is the tool's, read from its `loopback` and `loopback_reason`; a story the tool does not
+    name was not judged (a shard that ended without its summary). Nothing is judged here."""
+    judged = result.get("stories", {})
+    res = {"tests": len(ids), "passed": 0, "skipped": 0, "failed": 0, "not_judged": 0, "rc": rc,
+           "shard_exit_codes": [code for run in result.get("files", []) for code in run.get("shard_codes", [])],
+           "not_passed": []}
+    for sid in ids:
+        status = judged.get(sid, {}).get("loopback") or "not_judged"
+        res[{"pass": "passed", "skip": "skipped", "fail": "failed"}.get(status, "not_judged")] += 1
+        if status != "pass":
+            res["not_passed"].append({"id": sid, "status": status,
+                                      **step_and_reason(judged.get(sid, {}).get("loopback_reason") or "not judged by the tool")})
+    return res
+
+
+def loopback_leg(out: Path, stories: list[dict], binary: Path, shards: str = "4") -> dict:
+    """The firmware-replayable stories of the tier on the loopback, as the gate's Loopback step runs the
+    committed stories (tools/gate.sh): a fresh card for the run (sdcard.py make), then
+    rust/board/tools/loopback_shadow.py in a private network namespace, with `--pacing events`. The
+    shards are loopback_shard.run_suite and the verdict of a story loopback_shadow.loopback_verdict:
+    nothing of them is made a second time here. The stories are the tier itself, read before the
+    ladder puts the tree back; `--no-gate` because no gate judged them: the tool's exit status then
+    says only whether a story failed or was not judged. `shards` is how many loopbacks run at once,
+    as the gate's GATE_LOOPBACKS says."""
+    ids = [s["id"] for s in stories if replayable(s)]
+    if not ids:
+        return {"error": "the tier has no firmware-replayable story"}
+    home = out / "loopback"
+    shutil.rmtree(home, ignore_errors=True)
+    home.mkdir(parents=True)
+    card = home / "card.img"
+    made = subprocess.run([PY, "rust/board/tools/sdcard.py", "make", str(card), "--size", "8"], cwd=str(ROOT), capture_output=True,
+                          text=True, check=False)
+    if made.returncode != 0:
+        return {"error": f"no card image: sdcard.py make ended {made.returncode}: {made.stderr.strip()[-200:]}"}
+    cmd = ["tools/netns-exec", PY, "rust/board/tools/loopback_shadow.py", "--loopback", str(binary), "--sd", str(card),
+           "--no-gate", "--stories", str(TIER), "--only", *ids, "--shards", shards, "--pacing", "events", "--out", str(home)]
+    rc = run("loopback", cmd, out)
+    written = home / "result.json"
+    if not written.is_file():
+        said = (out / "loopback.log").read_text().strip().splitlines()[-1:] if (out / "loopback.log").is_file() else []
+        return {"error": f"the tool ended {rc} and wrote no result" + (f": {said[0][-200:]}" if said else "")}
+    return loopback_count(ids, json.loads(written.read_text()), rc)
+
+
+def loopback_start(report: dict, skip: set[str], out: Path, build: bool) -> None:
+    """Whether the loopback leg can run, asked before the ladder touches the tree: the tier is compiled
+    into rust/model/spec.json later, which would be newer than any binary built before it. A leg that
+    cannot run is reported as not run, and is left out like a skipped one only by `--skip loopback`."""
+    if "loopback" in skip:
+        return
+    report["loopback"] = loopback_report(out, build)
+    if "error" in report["loopback"]:
+        print(f"the loopback leg cannot run: {report['loopback']['error']}", flush=True)
+
+
+def loopback_run(report: dict, out: Path, stories: list[dict]) -> None:
+    """The loopback leg, after the Robot legs and before the tree is put back. It is reported and not
+    judged: what goes wrong inside it is written in its row, and is never a step that did not run."""
+    leg = report.get("loopback")
+    if not leg or "error" in leg:
+        return
+    t0 = time.time()
+    try:
+        leg.update(loopback_leg(out, stories, Path(leg["binary"]), os.environ.get("GATE_LOOPBACKS", "4")))
+    except Exception as e:  # noqa: BLE001
+        leg["error"] = f"{type(e).__name__}: {e}"
+    report["steps"]["loopback"] = {"rc": leg.get("rc"), "seconds": round(time.time() - t0), "log": "loopback.log"}
+
+
+def loopback_line(leg: dict) -> str:
+    """The row of the loopback leg in the report: how many of the firmware-replayable stories passed on
+    the device application, or why the leg did not run."""
+    if "error" in leg:
+        return f"not run: {leg['error']}"
+    if "tests" not in leg:
+        return "not run: the ladder ended before this leg"
+    return f"{leg['passed']} of {leg['tests']} passed"
 
 
 def main() -> int:
@@ -157,11 +345,12 @@ def main() -> int:
     ap.add_argument("--stories", help="verify this tier instead of generating one")
     ap.add_argument("--out", help="where the logs and the report go")
     ap.add_argument("--build-sim", action="store_true", help="build specte-sim before the ladder")
+    ap.add_argument("--build-loopback", action="store_true", help="build the loopback example of rust/board before the ladder")
     ap.add_argument("--exact-buttons", action="store_true", help="generate stories that compare the whole button list")
     ap.add_argument("--defects", default="", help="seeded-defect definitions (seeded_defects.py): which mutants the stories kill")
-    ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim")
+    ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim,loopback")
     args = ap.parse_args()
-    skip = {s.strip() for s in args.skip.split(",") if s.strip()}
+    skip = skipped(args.skip)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip()
     out = Path(args.out).resolve() if args.out else ROOT / "build" / "specgen" / f"verify-{commit}"
     out.mkdir(parents=True, exist_ok=True)
@@ -193,6 +382,7 @@ def main() -> int:
         if "error" in report["sim"] and not {"robot-rust_sim"} <= skip:
             print(f"rust_sim cannot run: {report['sim']['error']}")
             skip.add("robot-rust_sim")
+        loopback_start(report, skip, out, args.build_loopback)
 
         if step("coverage-committed", [PY, "tools/coverage.py", "--json"], needed=False) == 0:
             report["coverage"] = {"committed": coverage_of(out / "coverage-committed.log")}
@@ -285,6 +475,7 @@ def main() -> int:
             report["steps"][f"robot-{target}"] = {"rc": rc, "seconds": round(time.time() - t0), "log": f"robot-{target}.log"}
             report.setdefault("robot", {})[target] = robot_result(out / f"robot-{target}")
             print(f"[{stamp()}] robot-{target}: rc={rc} in {time.time() - t0:.0f} s", flush=True)
+        loopback_run(report, out, stories)
     except RuntimeError as e:
         print(f"step {e} did not run")
         ran = False
@@ -339,9 +530,15 @@ def markdown(report: dict) -> str:
                      f"committed stories {m['killed']['committed']}, generated tier {m['killed']['generated']} |")
     for target, res in report.get("robot", {}).items():
         lines.append(f"| Robot {target}, firmware-replayable stories | {res['passed']} of {res['tests']} passed |")
+    leg = report.get("loopback")
+    if leg:
+        lines.append(f"| Loopback, firmware-replayable stories | {loopback_line(leg)} |")
     if sim:
         lines += ["", f"simulator: {sim.get('binary', sim.get('error'))}, built {sim.get('built', '?')}"
                   + (f"; newer than the binary: {', '.join(sim['sources_newer_than_the_binary'])}" if sim.get("sources_newer_than_the_binary") else "")]
+    if leg and leg.get("binary"):
+        lines += [f"loopback: {leg['binary']}, built {leg.get('built', '?')}"
+                  + (f"; newer than the binary: {', '.join(leg['sources_newer_than_the_binary'])}" if leg.get("sources_newer_than_the_binary") else "")]
     lines += ["", f"Verdict: {report['verdict']}.", ""]
     for target, res in report.get("robot", {}).items():
         if res["failures"]:
@@ -349,6 +546,12 @@ def markdown(report: dict) -> str:
                       "| story | failing keyword | what |", "|---|---|---|"]
             lines += [f"| {f['id']} | {f['keyword']} | {f['message'][:150].replace('|', '\\|')} |" for f in res["failures"]]
             lines.append("")
+    if leg and leg.get("not_passed"):
+        lines += [f"## Loopback: {len(leg['not_passed'])} not passed", "",
+                  "| story | step | verdict | reason |", "|---|---|---|---|"]
+        lines += [f"| {s['id']} | {s['step'] if s['step'] is not None else '-'} | {s['status']} | {s['reason'][:150].replace('|', '\\|')} |"
+                  for s in leg["not_passed"]]
+        lines.append("")
     return "\n".join(lines)
 
 
