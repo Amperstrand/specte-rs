@@ -1,0 +1,299 @@
+{
+  "name": "usb-sign",
+  "checks": {
+    "the_wire_says_the_fingerprint_of_the_key": true,
+    "the_console_opens_the_review_with_cancel_and_confirm": true,
+    "nothing_comes_on_the_wire_before_the_user_taps": true,
+    "the_wire_opens_for_a_refused_request_the_review_the_console_opens": true,
+    "a_request_the_user_refuses_answers_the_refusal_of_the_legacy": true,
+    "no_psbt_comes_back_for_a_request_the_user_refuses": true,
+    "the_wire_opens_the_review_the_console_opens": true,
+    "the_review_shows_the_amounts_of_the_outputs": true,
+    "the_review_shows_the_addresses_of_the_outputs": true,
+    "the_signed_transaction_is_the_one_that_was_sent": true,
+    "the_same_bytes_as_over_the_console": true,
+    "core_finalizes_it": true,
+    "core_takes_it_to_its_mempool": true,
+    "core_mines_it": true
+  },
+  "the_port_listens_on": [
+    "127.0.0.1",
+    36747
+  ],
+  "the_wallet_finds_the_device": {
+    "answer": "73c5da0a",
+    "ack_after_ms": 5
+  },
+  "funded": {
+    "wallet": "device2",
+    "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+    "btc": "1.00000000"
+  },
+  "unsigned_psbt_bytes": 335,
+  "unsigned_psbt_sha256": "32015c0e850383b4da173434c001b32c9491097925575015b7bee0b774bc97ee",
+  "outputs": [
+    {
+      "amount": "0.39999859",
+      "address": "bcrt1qku680gt7ypgsy67x9ectw4wg64e9z8rwlg4vvl"
+    },
+    {
+      "amount": "0.10000000",
+      "address": "bcrt1qjr4ukxkhrrmmykdx8w8felvylgzvn05cckn3dt"
+    }
+  ],
+  "the_review_over_the_console": {
+    "screen": {
+      "buttons": [
+        {
+          "text": "Cancel",
+          "value": null
+        },
+        {
+          "text": "Confirm",
+          "value": null
+        }
+      ],
+      "event": "screen",
+      "labels": [],
+      "message": "",
+      "note": "",
+      "popup": true,
+      "screen": "TransactionScreen",
+      "seq": 9,
+      "template": "transaction",
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+    }
+  },
+  "the_refusal": {
+    "screen": {
+      "buttons": [
+        {
+          "text": "Cancel",
+          "value": null
+        },
+        {
+          "text": "Confirm",
+          "value": null
+        }
+      ],
+      "event": "screen",
+      "labels": [],
+      "message": "",
+      "note": "",
+      "popup": true,
+      "screen": "TransactionScreen",
+      "seq": 11,
+      "template": "transaction",
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+    },
+    "picture": "02-usb-sign-refused.png",
+    "the_wire": {
+      "screen": {
+        "buttons": [
+          {
+            "text": "Wallets",
+            "value": "app:wallets"
+          },
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          },
+          {
+            "text": "Deterministic derivation (BIP-85)",
+            "value": "app:bip85"
+          },
+          {
+            "text": "Scan QR code",
+            "value": "host:qr"
+          },
+          {
+            "text": "Open SD card file",
+            "value": "host:sd"
+          },
+          {
+            "text": "Lock device",
+            "value": 2
+          },
+          {
+            "text": "Settings",
+            "value": 3
+          }
+        ],
+        "event": "screen",
+        "labels": [
+          "APPLICATIONS",
+          "COMMUNICATION",
+          "MORE"
+        ],
+        "message": "",
+        "note": "",
+        "popup": false,
+        "screen": "Menu",
+        "seq": 12,
+        "template": "menu",
+        "title": "What do you want to do?"
+      },
+      "picture": "02-wire-refusal.png",
+      "answer": "error: User cancelled",
+      "ack_after_ms": 43
+    }
+  },
+  "the_review": {
+    "screen": {
+      "buttons": [
+        {
+          "text": "Cancel",
+          "value": null
+        },
+        {
+          "text": "Confirm",
+          "value": null
+        }
+      ],
+      "event": "screen",
+      "labels": [],
+      "message": "",
+      "note": "",
+      "popup": true,
+      "screen": "TransactionScreen",
+      "seq": 13,
+      "template": "transaction",
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+    },
+    "picture": "03-usb-sign-review.png"
+  },
+  "the_request": {
+    "screen": {
+      "buttons": [
+        {
+          "text": "Cancel",
+          "value": null
+        },
+        {
+          "text": "Confirm",
+          "value": null
+        }
+      ],
+      "event": "screen",
+      "labels": [],
+      "message": "",
+      "note": "",
+      "popup": true,
+      "screen": "TransactionScreen",
+      "seq": 13,
+      "template": "transaction",
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+    },
+    "picture": "03-wire-request.png",
+    "writes": 8,
+    "bytes": 453,
+    "ack_after_ms": 41
+  },
+  "the_review_read_from_the_pixels": {
+    "rows": [
+      "0.39999859 tBIC to",
+      "bertiq ku680e t/ypgs",
+      "y6/x9e ctw4ug 64e9z8",
+      "ruledy vl",
+      "0.10000000 tBIC to",
+      "bertig jr4ukx khrrmm",
+      "ykdx8u 8felvy lezvnd",
+      "5eckn3 dt",
+      "Fee: 141 satoshi (0.002)"
+    ],
+    "amounts": [
+      "0.39999859",
+      "0.10000000"
+    ],
+    "blocks": [
+      {
+        "amount": "0.39999859",
+        "address_ocr": "bertiq ku680e t/ypgs y6/x9e ctw4ug 64e9z8 ruledy vl"
+      },
+      {
+        "amount": "0.10000000",
+        "address_ocr": "bertig jr4ukx khrrmm ykdx8u 8felvy lezvnd 5eckn3 dt"
+      }
+    ],
+    "address_matches": [
+      {
+        "address": "bcrt1qku680gt7ypgsy67x9ectw4wg64e9z8rwlg4vvl",
+        "read": "bertiq ku680e t/ypgs y6/x9e ctw4ug 64e9z8 ruledy vl",
+        "similarity": 0.773,
+        "next_best": 0.114,
+        "matched": true
+      },
+      {
+        "address": "bcrt1qjr4ukxkhrrmmykdx8w8felvylgzvn05cckn3dt",
+        "read": "bertig jr4ukx khrrmm ykdx8u 8felvy lezvnd 5eckn3 dt",
+        "similarity": 0.841,
+        "next_best": 0.136,
+        "matched": true
+      }
+    ]
+  },
+  "taps": 1,
+  "the_answer": {
+    "screen": {
+      "buttons": [
+        {
+          "text": "Wallets",
+          "value": "app:wallets"
+        },
+        {
+          "text": "Master public keys",
+          "value": "app:xpub"
+        },
+        {
+          "text": "Deterministic derivation (BIP-85)",
+          "value": "app:bip85"
+        },
+        {
+          "text": "Scan QR code",
+          "value": "host:qr"
+        },
+        {
+          "text": "Open SD card file",
+          "value": "host:sd"
+        },
+        {
+          "text": "Lock device",
+          "value": 2
+        },
+        {
+          "text": "Settings",
+          "value": 3
+        }
+      ],
+      "event": "screen",
+      "labels": [
+        "APPLICATIONS",
+        "COMMUNICATION",
+        "MORE"
+      ],
+      "message": "",
+      "note": "",
+      "popup": false,
+      "screen": "Menu",
+      "seq": 14,
+      "template": "menu",
+      "title": "What do you want to do?"
+    },
+    "picture": "03-wire-answer.png",
+    "bytes": 356,
+    "ms": 5719
+  },
+  "signed_psbt_bytes": 266,
+  "signed_psbt_sha256": "e1ad3b31fae40bce5e5aabcbb73c5b38d679305cba1321cfe91d6cf0bde542e8",
+  "signed_over_the_console_sha256": "e1ad3b31fae40bce5e5aabcbb73c5b38d679305cba1321cfe91d6cf0bde542e8",
+  "judged": {
+    "complete": true,
+    "mempool": true,
+    "txid": "0123f1b86fd81adc067f31c69c2f7e74d7b3b42a9d212810581e32921b1a80a6",
+    "confirmations": 1,
+    "blockhash": "248fd384db25d0d2948a76caf6d25c5e785834fab54a42347ea3683539e0bf6b",
+    "blockheight": 105
+  },
+  "seconds": 8.429,
+  "ok": true
+}
