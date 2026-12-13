@@ -430,6 +430,24 @@ mod tests {
             edge as u64 + 1,
             "the distance, by counting on"
         );
+        // the same two frames asked of an encoder that has made none: the one before the
+        // jump is had by counting on, for the jump's worth of steps; the one at the jump
+        // stands a fountain up where it is
+        let inside = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        let _ = inside.frame(edge - 1);
+        assert_eq!(
+            inside.computed(),
+            edge as u64,
+            "the frame before the jump, of a fresh encoder"
+        );
+        let at = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        let at_frame = at.frame(edge);
+        assert_eq!(
+            at.computed(),
+            1,
+            "the frame at the jump, of a fresh encoder"
+        );
+        assert!(at_frame.starts_with("UR:CRYPTO-PSBT/1-"), "{at_frame}");
         let far_frame = near.frame(edge + MAX_FOUNTAIN_JUMP + 1);
         assert_eq!(near.computed(), edge as u64 + 2, "too far ahead: one step");
         assert!(far_frame.starts_with("UR:CRYPTO-PSBT/1-"), "{far_frame}");
