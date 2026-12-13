@@ -1,0 +1,25 @@
+   Compiling specte-device v0.1.0 (/root/src/worktrees/specte-rs-frame-index/rust/board/device)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running tests/refresh_alloc.rs (/root/.cargo-target-specte-frame-index/x86_64-unknown-linux-gnu/debug/build/specte-device/e11bec63ec8cd37c/out/refresh_alloc-e11bec63ec8cd37c)
+
+running 1 test
+refresh_unchanged format=Text calls=100 allocs=300 total_ns=55976 ns_per_call=559.8
+refresh_changed format=Text changed=true allocs=343
+refresh_unchanged format=Legacy BCUR calls=100 allocs=500 total_ns=71425 ns_per_call=714.2
+refresh_changed format=Legacy BCUR changed=true allocs=349
+refresh_unchanged format=Crypto-psbt calls=100 allocs=100 total_ns=21459 ns_per_call=214.6
+refresh_changed format=Crypto-psbt changed=true allocs=355
+
+thread 'refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw' (3887791) panicked at device/tests/refresh_alloc.rs:159:5:
+refresh allocated when the frame had not moved: Text: unchanged_allocs=300, after_redraw_allocs=300; Legacy BCUR: unchanged_allocs=500, after_redraw_allocs=500; Crypto-psbt: unchanged_allocs=100, after_redraw_allocs=100
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw ... FAILED
+
+failures:
+
+failures:
+    refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p specte-device --test refresh_alloc`

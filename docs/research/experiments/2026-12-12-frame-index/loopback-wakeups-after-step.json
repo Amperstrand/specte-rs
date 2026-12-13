@@ -1,0 +1,26 @@
+{
+  "label": "after perf/frame-index",
+  "arguments": [
+    "--clock=step",
+    "--count-turns"
+  ],
+  "binary_sha256": "8f01a71d5e7a9ef332e92084d49b8054f87b962d96a19e68af121b45f846f5e4",
+  "clock": "step",
+  "idle_first_screen": {
+    "seconds": 1.0,
+    "voluntary": 0,
+    "nonvoluntary": 0
+  },
+  "animated_alert_tx_signed": {
+    "seconds": 2.0,
+    "voluntary": 0,
+    "nonvoluntary": 0
+  },
+  "part_before": "1-4",
+  "part_after": "1-4",
+  "loop_stats": {
+    "event": "loop_stats",
+    "turns": 15,
+    "timeouts": 0
+  }
+}
