@@ -11,7 +11,9 @@ use specte_card::{
     open_flash, BlockDevice, Fat, ImageSectors, NorCache, NorError, Sectors, FLASH_FS_BASE,
     FLASH_FS_BLOCKS, FLASH_FS_END, FLASH_FS_SIZE, SECTORS,
 };
-use specte_model::{Storage, StorageError};
+use specte_model::{
+    Attempt, FlashKeyStore, KeyStore, KeystoreError, Opened, RandomBytes, Storage, StorageError,
+};
 
 const BLOCK: usize = 512;
 
@@ -632,5 +634,326 @@ fn fat_write_over_nor_cache_cut_at_every_block_leaves_old_or_new_or_tmp() {
             }
         }
     }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+struct FixedSeq(usize);
+
+impl RandomBytes for FixedSeq {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        for b in bytes.iter_mut() {
+            *b = (self.0 & 0xff) as u8;
+            self.0 += 1;
+        }
+        true
+    }
+}
+
+const TEST_MNEMONIC: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+/// S2+S3 integration: `FlashKeyStore` over `Fat<NorCache<ImageSectors>>` on a 96 KiB NOR image
+/// formats an all-`0xFF` chip as FAT12, writes the four legacy golden files byte for byte,
+/// passes `fsck.fat`, persists PIN attempts across reopen, and leaves no secret bytes after erase.
+#[test]
+fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
+    const GOLDEN_SECRET: &[u8] =
+        include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/secret");
+    const GOLDEN_PIN: &[u8] =
+        include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/pin");
+    const GOLDEN_ENC_SECRET: &[u8] =
+        include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/enc_secret");
+    const GOLDEN_KEY: &[u8] =
+        include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/reckless.abandon");
+
+    let dir = scratch("ks_golden");
+    let img = dir.join("flash.bin");
+
+    // 1. Fresh erased 96 KiB flash -> FAT12 formatted -> Fresh -> set PIN -> save words.
+    let fat = open_flash(ImageSectors::create_erased(&img).expect("create erased")).expect("open");
+    let mut ks = FlashKeyStore::new(fat, FixedSeq(0));
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    assert_eq!(ks.set_pin("1234"), Ok(()));
+    assert_eq!(ks.save_words("abandon", TEST_MNEMONIC), Ok(()));
+
+    let mut fat = ks.into_storage();
+    assert_eq!(fat.read("keystore/secret").unwrap(), GOLDEN_SECRET);
+    assert_eq!(fat.read("keystore/pin").unwrap(), GOLDEN_PIN);
+    assert_eq!(fat.read("keystore/enc_secret").unwrap(), GOLDEN_ENC_SECRET);
+    assert_eq!(fat.read("keystore/reckless.abandon").unwrap(), GOLDEN_KEY);
+    drop(fat);
+
+    // 2. Host DOS fsck.fat validates the 96 KiB FAT12 volume written over NOR.
+    let checked = dos(&["fsck", img.to_str().unwrap()]);
+    assert!(checked.status.success(), "{}", said(&checked));
+
+    // 3. Reopen: Locked(10/10), wrong PIN persists 9/10, reopen sees 9/10, right PIN unlocks.
+    let mut ks2 = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&img).expect("reopen")).expect("open"),
+        FixedSeq(0xA0),
+    );
+    assert_eq!(
+        ks2.open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from("abandon")],
+        })
+    );
+    assert_eq!(ks2.verify("0000"), Ok(Attempt::Wrong { left: 9, max: 10 }));
+    drop(ks2);
+
+    let mut ks3 = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&img).expect("reopen2")).expect("open2"),
+        FixedSeq(0xB0),
+    );
+    assert_eq!(
+        ks3.open(),
+        Ok(Opened::Locked {
+            left: 9,
+            max: 10,
+            files: vec![String::from("abandon")],
+        })
+    );
+    assert_eq!(ks3.verify("1234"), Ok(Attempt::Verified));
+    assert_eq!(ks3.load_words("abandon").unwrap().as_str(), TEST_MNEMONIC);
+
+    // 4. Wipe + NOR erase_all removes all secrets from the 96 KiB image; next boot is Fresh.
+    assert_eq!(ks3.wipe(), Ok(()));
+    let mut cache = ks3.into_storage().into_device();
+    cache.erase_all().expect("erase_all");
+    drop(cache);
+
+    let raw = fs::read(&img).expect("read erased image");
+    assert!(raw.iter().all(|&b| b == 0xFF));
+    assert!(!raw.windows(7).any(|w| w == b"abandon"));
+    assert!(!raw.windows(4).any(|w| w == b"1234"));
+
+    let mut ks4 = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&img).expect("reopen3")).expect("open3"),
+        FixedSeq(0xC0),
+    );
+    assert_eq!(ks4.open(), Ok(Opened::Fresh));
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// S2+S3 integration (test L over NOR flash): power cuts at every NOR erase/program op during
+/// a wrong PIN, a PIN change, and saving a second key never yield `Opened::Fresh` while keys
+/// remain and never yield partial words.
+#[test]
+fn flash_keystore_over_nor_flash_survives_power_cut_during_writes() {
+    let dir = scratch("ks_power_cuts");
+    let base_img = dir.join("base.bin");
+
+    // Seed a valid keystore with PIN "1234" and key "abandon".
+    let mut seed = FlashKeyStore::new(
+        open_flash(ImageSectors::create_erased(&base_img).expect("create")).expect("open"),
+        FixedSeq(0),
+    );
+    assert_eq!(seed.open(), Ok(Opened::Fresh));
+    assert_eq!(seed.set_pin("1234"), Ok(()));
+    assert_eq!(seed.save_words("abandon", TEST_MNEMONIC), Ok(()));
+    drop(seed);
+
+    // 1. Power cut during a wrong PIN attempt.
+    let probe_img = dir.join("probe_wrong.bin");
+    fs::copy(&base_img, &probe_img).unwrap();
+    let mut probe = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&probe_img).unwrap()).unwrap(),
+        FixedSeq(0x10),
+    );
+    assert!(matches!(probe.open(), Ok(Opened::Locked { .. })));
+    assert_eq!(
+        probe.verify("0000"),
+        Ok(Attempt::Wrong { left: 9, max: 10 })
+    );
+    let total_wrong = probe.into_storage().into_device().sectors().ops();
+    assert!(total_wrong >= 2);
+
+    for cut in 1..=total_wrong {
+        let cut_img = dir.join(format!("wrong_{cut}.bin"));
+        fs::copy(&base_img, &cut_img).unwrap();
+        let sectors = ImageSectors::open(&cut_img)
+            .unwrap()
+            .with_fail_from(Some(cut));
+        let mut ks = FlashKeyStore::new(open_flash(sectors).unwrap(), FixedSeq(0x10));
+        assert!(matches!(ks.open(), Ok(Opened::Locked { .. })));
+        let _ = ks.verify("0000");
+        drop(ks);
+
+        let raw_before = fs::read(&cut_img).unwrap();
+        let all_erased = raw_before.iter().all(|&b| b == 0xFF);
+        let mut reopened = FlashKeyStore::new(
+            open_flash(ImageSectors::open(&cut_img).unwrap()).unwrap(),
+            FixedSeq(0x20),
+        );
+        match reopened.open().expect("reopen after wrong-PIN cut") {
+            Opened::Corrupt => {}
+            Opened::Fresh => {
+                // Only permitted when NOR sector erase wiped the entire 96 KiB flash to 0xFF
+                // (so zero bytes of secret, pin, enc_secret, or any key file survive).
+                assert!(
+                    all_erased,
+                    "wrong cut={cut}: Opened::Fresh with non-0xFF bytes remaining on flash"
+                );
+                assert_eq!(reopened.files(), Ok(vec![]));
+                assert_eq!(
+                    reopened.load_words("abandon"),
+                    Err(KeystoreError::PinNotSet)
+                );
+            }
+            Opened::Locked { left, max, .. } => {
+                assert_eq!(max, 10, "wrong cut={cut}: unexpected max={max}");
+                assert!(
+                    left == 9 || left == 10,
+                    "wrong cut={cut}: unexpected left={left}"
+                );
+                assert_eq!(reopened.verify("1234"), Ok(Attempt::Verified));
+                assert_eq!(
+                    reopened.load_words("abandon").unwrap().as_str(),
+                    TEST_MNEMONIC
+                );
+            }
+        }
+    }
+
+    // 2. Power cut during change_pin("1234", "5678").
+    let probe_chg = dir.join("probe_chg.bin");
+    fs::copy(&base_img, &probe_chg).unwrap();
+    let mut probe = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&probe_chg).unwrap()).unwrap(),
+        FixedSeq(0x30),
+    );
+    assert!(matches!(probe.open(), Ok(Opened::Locked { .. })));
+    assert_eq!(probe.change_pin("1234", "5678"), Ok(()));
+    let total_chg = probe.into_storage().into_device().sectors().ops();
+    assert!(total_chg >= 4);
+
+    for cut in 1..=total_chg {
+        let cut_img = dir.join(format!("chg_{cut}.bin"));
+        fs::copy(&base_img, &cut_img).unwrap();
+        let sectors = ImageSectors::open(&cut_img)
+            .unwrap()
+            .with_fail_from(Some(cut));
+        let mut ks = FlashKeyStore::new(open_flash(sectors).unwrap(), FixedSeq(0x30));
+        assert!(matches!(ks.open(), Ok(Opened::Locked { .. })));
+        let _ = ks.change_pin("1234", "5678");
+        drop(ks);
+
+        let raw_before = fs::read(&cut_img).unwrap();
+        let all_erased = raw_before.iter().all(|&b| b == 0xFF);
+        let mut reopened = FlashKeyStore::new(
+            open_flash(ImageSectors::open(&cut_img).unwrap()).unwrap(),
+            FixedSeq(0x40),
+        );
+        match reopened.open().expect("reopen after change_pin cut") {
+            Opened::Corrupt => {}
+            Opened::Fresh => {
+                assert!(
+                    all_erased,
+                    "chg cut={cut}: Opened::Fresh with non-0xFF bytes remaining on flash"
+                );
+                assert_eq!(reopened.files(), Ok(vec![]));
+            }
+            Opened::Locked { .. } => match reopened.verify("1234").expect("try old pin") {
+                Attempt::Verified => {
+                    assert_eq!(
+                        reopened.load_words("abandon").unwrap().as_str(),
+                        TEST_MNEMONIC
+                    );
+                }
+                Attempt::Corrupt => {}
+                Attempt::Wrong { .. } => match reopened.verify("5678").expect("try new pin") {
+                    Attempt::Verified => {
+                        assert_eq!(
+                            reopened.load_words("abandon").unwrap().as_str(),
+                            TEST_MNEMONIC
+                        );
+                    }
+                    Attempt::Corrupt => {
+                        // Q5: new pin written before re-wrapped enc_secret -> cleanly wiped.
+                    }
+                    other => panic!("chg cut={cut}: neither old nor new PIN worked: {other:?}"),
+                },
+                Attempt::Exhausted => panic!("chg cut={cut}: unexpected exhaustion"),
+            },
+        }
+    }
+
+    // 3. Power cut during save_words("second", TEST_MNEMONIC) with non-0xFF data in sector 3:
+    //    even a power cut right after erasing sector 2 MUST yield Opened::Corrupt, never Fresh.
+    let multi_img = dir.join("multi.bin");
+    fs::copy(&base_img, &multi_img).unwrap();
+    let mut pad_fat = open_flash(ImageSectors::open(&multi_img).unwrap()).unwrap();
+    pad_fat
+        .write("padding.bin", &vec![0x5Au8; 16 * 1024])
+        .unwrap();
+    drop(pad_fat);
+
+    let probe_save = dir.join("probe_save.bin");
+    fs::copy(&multi_img, &probe_save).unwrap();
+    let mut probe_v = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&probe_save).unwrap()).unwrap(),
+        FixedSeq(0x50),
+    );
+    assert!(matches!(probe_v.open(), Ok(Opened::Locked { .. })));
+    assert_eq!(probe_v.verify("1234"), Ok(Attempt::Verified));
+    let verify_ops = probe_v.into_storage().into_device().sectors().ops();
+
+    let probe_save2 = dir.join("probe_save2.bin");
+    fs::copy(&multi_img, &probe_save2).unwrap();
+    let mut probe_s = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&probe_save2).unwrap()).unwrap(),
+        FixedSeq(0x50),
+    );
+    assert!(matches!(probe_s.open(), Ok(Opened::Locked { .. })));
+    assert_eq!(probe_s.verify("1234"), Ok(Attempt::Verified));
+    assert_eq!(probe_s.save_words("second", TEST_MNEMONIC), Ok(()));
+    let total_save = probe_s.into_storage().into_device().sectors().ops();
+    assert!(total_save > verify_ops);
+
+    let mut saw_corrupt = false;
+    for cut in (verify_ops + 1)..=total_save {
+        let cut_img = dir.join(format!("save_{cut}.bin"));
+        fs::copy(&multi_img, &cut_img).unwrap();
+        let sectors = ImageSectors::open(&cut_img)
+            .unwrap()
+            .with_fail_from(Some(cut));
+        let mut ks = FlashKeyStore::new(open_flash(sectors).unwrap(), FixedSeq(0x50));
+        assert!(matches!(ks.open(), Ok(Opened::Locked { .. })));
+        assert_eq!(ks.verify("1234"), Ok(Attempt::Verified));
+        let _ = ks.save_words("second", TEST_MNEMONIC);
+        drop(ks);
+
+        let mut reopened = FlashKeyStore::new(
+            open_flash(ImageSectors::open(&cut_img).unwrap()).unwrap(),
+            FixedSeq(0x60),
+        );
+        match reopened.open().expect("reopen after save_words cut") {
+            Opened::Corrupt => saw_corrupt = true,
+            Opened::Locked { .. } => {
+                assert_eq!(reopened.verify("1234"), Ok(Attempt::Verified));
+                assert_eq!(
+                    reopened.load_words("abandon").unwrap().as_str(),
+                    TEST_MNEMONIC,
+                    "save cut={cut}: existing key must stay intact"
+                );
+                match reopened.load_words("second") {
+                    Ok(words) => assert_eq!(words.as_str(), TEST_MNEMONIC),
+                    Err(KeystoreError::NotFound) | Err(KeystoreError::Seal(_)) => {}
+                    other => panic!("save cut={cut}: unexpected load_words(second): {other:?}"),
+                }
+            }
+            Opened::Fresh => panic!(
+                "save cut={cut}: Opened::Fresh forbidden when non-0xFF data remains in sector 3"
+            ),
+        }
+    }
+    assert!(
+        saw_corrupt,
+        "expected at least one power cut to land after sector erase and produce Opened::Corrupt"
+    );
+
     let _ = fs::remove_dir_all(&dir);
 }

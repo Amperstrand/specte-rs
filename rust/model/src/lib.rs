@@ -57,6 +57,7 @@ mod device_spec;
 mod crypto;
 mod host;
 mod kept;
+pub mod keystore;
 mod page;
 pub mod qr;
 mod qrhost;
@@ -67,6 +68,7 @@ mod smartcard;
 mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
@@ -700,6 +702,12 @@ pub trait RandomBytes: Send {
     /// Fills `bytes` with random bytes and returns `true`, or returns `false` when no bytes could
     /// be read.
     fn fill(&mut self, bytes: &mut [u8]) -> bool;
+}
+
+impl RandomBytes for Box<dyn RandomBytes> {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        (**self).fill(bytes)
+    }
 }
 
 // -------------------------------------------------------------------- model
