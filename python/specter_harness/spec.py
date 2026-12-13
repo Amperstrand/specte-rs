@@ -106,6 +106,9 @@ DEFAULT_VARS = {
     "first word": "abandon", "label": "Specter-DIY",
 }
 
+WALLET_VARS = ("wallet.name", "index", "branch", "address", "policy")
+_ABSENT = object()
+
 NETWORK_SHORT_NAMES = {  # embit NETWORKS[net]["name"]: the "Switch network (...)" label
     "main": "Mainnet", "test": "Testnet", "signet": "Signet", "regtest": "Regtest",
     "liquidv1": "Liquid", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
@@ -455,6 +458,8 @@ class SpecModel:
         self.as_popup = False   # screens opened by a host request are popups (legacy show_screen(popup=True))
         self.host_result: str | None = None
         self.error: str | None = None
+        self._wallet_under: dict[str, Any] | None = None
+        self._wallet_under_depth: int | None = None
         self._enter(start)
 
     # ------------------------------------------------------------- rendering
@@ -512,6 +517,33 @@ class SpecModel:
         self.trace.append(snap)
         return snap
 
+    def _keep_wallet_screen(self) -> None:
+        """Keep the wallet variables of the screen under a host popup before the popup writes
+        into them, as the legacy keeps the background screen object (`AsyncGUI.open_popup`,
+        src/gui/async_gui.py:54-60) and the Rust model keeps `WALLET_VARS`
+        (`keep_wallet_screen`, rust/model/src/lib.rs:807, :2562-2564)."""
+        if self._wallet_under is None:
+            self._wallet_under = {key: self.vars.get(key, _ABSENT) for key in WALLET_VARS}
+            self._wallet_under_depth = len(self.stack) - 1
+
+    def _restore_wallet_screen(self) -> None:
+        """Put back the wallet variables kept under a host popup when its `$pop` closes the
+        popup, as the legacy reloads the background screen (`AsyncGUI.close_popup`,
+        src/gui/async_gui.py:62-65, :78-80) and the Rust model restores `WALLET_VARS`
+        (`request_over`, rust/model/src/lib.rs:2540-2553)."""
+        if self._wallet_under is None or self._wallet_under_depth is None:
+            return
+        if len(self.stack) > self._wallet_under_depth:
+            return
+        under = self._wallet_under
+        self._wallet_under = None
+        self._wallet_under_depth = None
+        for key, value in under.items():
+            if value is _ABSENT:
+                self.vars.pop(key, None)
+            else:
+                self.vars[key] = value
+
     def _enter(self, target: str, flags: dict | None = None) -> None:
         """Move to `target` and follow automatic transitions until a visible screen."""
         flags = flags or {}
@@ -524,6 +556,7 @@ class SpecModel:
                 if self.stack:
                     self.stack.pop()
             self.as_popup = False
+            self._restore_wallet_screen()
         elif target == "$pipeline":
             self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
             return
@@ -758,6 +791,8 @@ class SpecModel:
         for key, val in assigns.items():
             if key == "stack" and val == "clear":
                 self.stack = []
+                self._wallet_under = None
+                self._wallet_under_depth = None
                 continue
             if key == "wallet.name" and isinstance(val, str) and val == "$rename_text":
                 old = self.vars.get("wallet.name")
@@ -1074,11 +1109,14 @@ class SpecModel:
                 self.vars["label_new"] = request.split(" ", 1)[1]
                 self.vars["label"] = self.vars["label_new"]
             if first_screen == "wallet.confirm":
+                self._keep_wallet_screen()
                 self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
                 self.vars["wallet.name"] = self.vars["new_wallet_name"]
                 origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
                 if origin and origin.group(1) != "/44h/1h/0h":
                     first_screen = "prompt.wallet_nokey"  # key not ours: warning first
+            elif first_screen == "wallet.address":
+                self._keep_wallet_screen()
             if cmd_id == "sign":
                 self.vars["signed_inputs"] = 0
                 self.vars["num_inputs"] = 1
@@ -1110,6 +1148,7 @@ class SpecModel:
             self._enter("$pop")
             return snap
         if first_screen == "wallet.confirm":
+            self._keep_wallet_screen()
             self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
             self.vars["wallet.name"] = self.vars["new_wallet_name"]
             # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
