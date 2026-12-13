@@ -8310,7 +8310,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8784,7 +8784,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8872,7 +8872,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9229,7 +9229,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -9378,7 +9378,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9512,7 +9512,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9754,7 +9754,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -11000,7 +11000,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -21616,7 +21616,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -22127,7 +22127,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -22754,7 +22754,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -23253,7 +23253,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -23560,7 +23560,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -23952,7 +23952,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -24479,7 +24479,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -26197,7 +26197,7 @@
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
      "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:347 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
