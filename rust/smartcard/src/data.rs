@@ -47,13 +47,15 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::fmt;
 
-use aes::Aes256;
 use bip39::{Language, Mnemonic};
-use bitcoin_hashes::{sha256, Hash, HashEngine};
-use cbc::cipher::{BlockModeEncrypt, KeyIvInit};
 use zeroize::Zeroizing;
 
-use crate::channel::{aes256_cbc_decrypt, ct_eq, hmac_sha256, iso7816_pad, AES_BLOCK, IV_SIZE};
+pub use specte_model::seal::{
+    aead_decrypt, aead_encrypt, compact_to_bytes, decrypt, encrypt, read_compact, tagged_hash,
+    SealError, MAC_SIZE,
+};
+
+use crate::channel::IV_SIZE;
 
 /// `MemoryCard.MAGIC`: the first five bytes of the associated data (memorycard.py:32).
 pub const MAGIC: [u8; 5] = *b"sdiy\x00";
@@ -63,8 +65,6 @@ pub const TAG_ENC: u8 = 0x01;
 pub const TAG_ENTROPY: u8 = 0x02;
 /// The key of the plain form (memorycard.py:170).
 pub const PLAIN_KEY: [u8; 32] = [0xcc; 32];
-/// The size of the MAC: SHA-256 whole (helpers.py:90-91).
-pub const MAC_SIZE: usize = 32;
 /// The fingerprint of the device inside the associated data: `tagged_hash("scid", …)` cut
 /// to four bytes (memorycard.py:166, :177).
 const SCID_SIZE: usize = 4;
@@ -167,141 +167,25 @@ impl fmt::Display for DataError {
     }
 }
 
+impl From<SealError> for DataError {
+    fn from(error: SealError) -> Self {
+        match error {
+            SealError::InvalidHmac => Self::InvalidHmac,
+            SealError::InvalidLength => Self::InvalidLength,
+            SealError::InvalidPadding => Self::InvalidPadding,
+            SealError::EmptyStream => Self::EmptyStream,
+            SealError::Iv => Self::Iv,
+            SealError::BlockSize => Self::BlockSize,
+        }
+    }
+}
+
 /// A source of random bytes, as the legacy's `rng.get_random_bytes` is for the IV of a save
 /// (helpers.py:41): it fills the buffer, and says whether it could. A source that cannot
 /// makes the caller refuse instead of saving under an IV that is not random.
 pub trait Random {
     /// Fills `bytes` with random bytes, and says whether it did.
     fn fill(&self, bytes: &mut [u8]) -> bool;
-}
-
-/// `helpers.tagged_hash` (helpers.py:33-36): `sha256(sha256(tag) + sha256(tag) + data)`.
-pub fn tagged_hash(tag: &str, data: &[u8]) -> [u8; 32] {
-    let hashtag = sha256::Hash::hash(tag.as_bytes()).to_byte_array();
-    let mut engine = sha256::Hash::engine();
-    engine.input(&hashtag);
-    engine.input(&hashtag);
-    engine.input(data);
-    sha256::Hash::from_engine(engine).to_byte_array()
-}
-
-/// `embit.compact.to_bytes` (embit/compact.py:5-18): the length in as few bytes as it takes,
-/// `fc`, `fd`, `fe`, `ff` saying how many follow.
-pub fn compact_to_bytes(len: usize) -> Vec<u8> {
-    let mut order = 0usize;
-    while order < 3 && len >> (8 << order) != 0 {
-        order += 1;
-    }
-    if order == 0 && len < 0xfd {
-        return alloc::vec![len as u8];
-    }
-    let order = order.max(1);
-    let mut out = alloc::vec![0xfc + order as u8];
-    out.extend_from_slice(&(len as u64).to_le_bytes()[..1 << order]);
-    out
-}
-
-/// `embit.compact.read_from` (embit/compact.py:29-41) at the start of `data`: the length,
-/// and how many bytes it took.
-pub fn read_compact(data: &[u8]) -> Result<(usize, usize), DataError> {
-    let first = *data.first().ok_or(DataError::EmptyStream)?;
-    if first < 0xfd {
-        return Ok((first as usize, 1));
-    }
-    let wanted = 1usize << (first - 0xfc);
-    // a stream that runs short gives what it has: the legacy reads the bytes that are there
-    let rest = &data[1..data.len().min(1 + wanted)];
-    let mut value = 0usize;
-    for (i, byte) in rest.iter().enumerate() {
-        value |= (*byte as usize) << (8 * i);
-    }
-    Ok((value, 1 + rest.len()))
-}
-
-/// `helpers.encrypt` (helpers.py:39-49): the IV, then AES-256-CBC of the data with `80` and
-/// zeros to the block.
-pub fn encrypt(plain: &[u8], key: &[u8; 32], iv: &[u8; IV_SIZE]) -> Vec<u8> {
-    let padded = iso7816_pad(plain);
-    let mut buffer = Zeroizing::new(padded.to_vec());
-    let mut aes = cbc::Encryptor::<Aes256>::new(key.into(), iv.into());
-    let (blocks, _) = buffer.as_chunks_mut::<AES_BLOCK>();
-    for block in blocks.iter_mut() {
-        aes.encrypt_block(block.into());
-    }
-    let mut out = Vec::with_capacity(IV_SIZE + buffer.len());
-    out.extend_from_slice(iv);
-    out.extend_from_slice(&buffer);
-    out
-}
-
-/// `helpers.decrypt` (helpers.py:52-67): the first 16 bytes are the IV, the rest is the
-/// ciphertext. The legacy splits what the AES gives back on every `80`, wants nothing but
-/// zeros after the last of them, and joins the rest back: the data ends at its last `80`,
-/// an `80` inside it stays. A block that is all zeros has no `80` to end at, passes as it
-/// is, and comes back empty.
-pub fn decrypt(ct: &[u8], key: &[u8; 32]) -> Result<Zeroizing<Vec<u8>>, DataError> {
-    let iv: [u8; IV_SIZE] = ct[..IV_SIZE.min(ct.len())]
-        .try_into()
-        .map_err(|_| DataError::Iv)?;
-    let rest = &ct[IV_SIZE..];
-    if !rest.len().is_multiple_of(AES_BLOCK) {
-        return Err(DataError::BlockSize);
-    }
-    if rest.is_empty() {
-        return Ok(Zeroizing::new(Vec::new()));
-    }
-    let mut plain = aes256_cbc_decrypt(key, &iv, rest).map_err(|_| DataError::BlockSize)?;
-    let end = plain.iter().rposition(|&byte| byte == 0x80);
-    match end {
-        Some(end) if plain[end + 1..].iter().all(|&byte| byte == 0) => {
-            plain.truncate(end);
-            Ok(plain)
-        }
-        None if plain.iter().all(|&byte| byte == 0) => Ok(Zeroizing::new(Vec::new())),
-        _ => Err(DataError::InvalidPadding),
-    }
-}
-
-/// `helpers.aead_encrypt` (helpers.py:70-82): the compact length of the associated data,
-/// the data, the encryption of the plaintext if there is one (nothing is encrypted, and no
-/// IV is taken, for a plaintext of no byte), and the MAC of it all.
-pub fn aead_encrypt(key: &[u8; 32], adata: &[u8], plaintext: &[u8], iv: &[u8; IV_SIZE]) -> Vec<u8> {
-    let mut data = compact_to_bytes(adata.len());
-    data.extend_from_slice(adata);
-    if !plaintext.is_empty() {
-        let aes_key = Zeroizing::new(tagged_hash("aes", key));
-        data.extend_from_slice(&encrypt(plaintext, &aes_key, iv));
-    }
-    let hmac_key = Zeroizing::new(tagged_hash("hmac", key));
-    data.extend_from_slice(&hmac_sha256(hmac_key.as_ref(), &[&data]));
-    data
-}
-
-/// `helpers.aead_decrypt` (helpers.py:85-106): the associated data and the plaintext.
-pub fn aead_decrypt(
-    data: &[u8],
-    key: &[u8; 32],
-) -> Result<(Zeroizing<Vec<u8>>, Zeroizing<Vec<u8>>), DataError> {
-    // the last 32 bytes are the MAC, the rest is what it is the MAC of; less than 32 bytes
-    // is a MAC that matches nothing
-    let split = data.len().saturating_sub(MAC_SIZE);
-    let (ct, mac) = (&data[..split], &data[split..]);
-    let hmac_key = Zeroizing::new(tagged_hash("hmac", key));
-    if !ct_eq(&hmac_sha256(hmac_key.as_ref(), &[ct]), mac) {
-        return Err(DataError::InvalidHmac);
-    }
-    let (len, used) = read_compact(ct)?;
-    // the stream gives what is left of it, and the length is checked against that
-    let adata = &ct[used..used.saturating_add(len).min(ct.len())];
-    if adata.len() != len {
-        return Err(DataError::InvalidLength);
-    }
-    let rest = &ct[used + adata.len()..];
-    if rest.is_empty() {
-        return Ok((Zeroizing::new(adata.to_vec()), Zeroizing::new(Vec::new())));
-    }
-    let aes_key = Zeroizing::new(tagged_hash("aes", key));
-    Ok((Zeroizing::new(adata.to_vec()), decrypt(rest, &aes_key)?))
 }
 
 /// The records to put on the card: the legacy's object, its keys the names of `KEYS`
@@ -483,6 +367,6 @@ mod tests {
         assert_eq!(compact_to_bytes(65536), [0xfe, 0x00, 0x00, 0x01, 0x00]);
         assert_eq!(read_compact(&[0x09]).unwrap(), (9, 1));
         assert_eq!(read_compact(&[0xfd, 0x01]).unwrap(), (1, 2));
-        assert_eq!(read_compact(&[]), Err(DataError::EmptyStream));
+        assert_eq!(read_compact(&[]), Err(SealError::EmptyStream));
     }
 }
