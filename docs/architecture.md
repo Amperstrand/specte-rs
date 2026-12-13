@@ -123,9 +123,9 @@ default, and the real wallet is its feature `wallet`.
 
 Two more executors stand beside them: the legacy simulator, the real MicroPython firmware
 of specter-diy under instrumentation, which is the oracle; and `specte-sim` (`rust/sim`), the
-Rust navigation with the Slint window, which is the `rust_sim` executor of the nightly run and
-of no gate since 2026-12-13. The gate's three executors are the spec model, the legacy
-simulator and the loopback.
+Rust navigation with the Slint window, the `rust_sim` executor, which is in no gate, in no
+specgen ladder and in no nightly run since 2026-12-13 (started by hand only). The gate's three
+executors are the spec model, the legacy simulator and the loopback.
 
 ## The firmware and the board
 

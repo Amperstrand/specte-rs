@@ -3,7 +3,6 @@
 
   .venv/bin/python tools/specgen/verify_tier.py                   # generate a tier, then the ladder
   .venv/bin/python tools/specgen/verify_tier.py --stories spec/stories/generated.json   # a tier that exists
-  .venv/bin/python tools/specgen/verify_tier.py --build-sim       # build specte-sim first
   .venv/bin/python tools/specgen/verify_tier.py --build-loopback  # build the loopback of rust/board first
   .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-<commit>
 
@@ -18,7 +17,7 @@ The ladder; each step writes <out>/<step>.log:
   6. mutants     with --defects FILE: which seeded defects the committed stories and the tier
                  notice (tools/specgen/mutate.py); reported, not judged
                  coverage (tools/coverage.py) is taken before the tier and with it
-  7. robot       the firmware-replayable stories on the spec model, rust_sim and the firmware
+  7. robot       the firmware-replayable stories on the spec model and the firmware
   8. loopback    the same stories on the device application itself: the loopback of rust/board
                  (specte-device::Session), the real wallet, a card in every device; reported,
                  not judged
@@ -30,11 +29,11 @@ disagree. What the firmware shows is reported and
 not judged: a difference between the spec model and the firmware is a finding, not a broken tier.
 So is what the loopback shows: its row and its table change neither the exit status nor the verdict.
 
-The ladder refuses a tree in which the files it regenerates carry changes. rust_sim starts the
-specte-sim binary cargo built last into its target directory, whoever built it: the report
-names the binary and says whether a source of the model or the simulator is newer than it.
-The loopback leg starts the loopback example cargo built last, in the same way (SPECTER_LOOPBACK
-names one), and `--build-loopback` builds it first with the command of the gate.
+The ladder refuses a tree in which the files it regenerates carry changes. The loopback leg starts
+the loopback example cargo built last into its target directory, whoever built it
+(SPECTER_LOOPBACK names one): the report names the binary and says whether a source of the
+device, of the model or of the board is newer than it, and `--build-loopback` builds it first
+with the command of the gate.
 Run it in the background: the firmware step takes about 13 seconds per story.
 """
 from __future__ import annotations
@@ -59,7 +58,7 @@ TRACKED = ["rust/model/spec.json", "tests/robot/nightly/recorded_edges.robot"]
 REGENERATED = TRACKED + [SUITE]
 STAGED = ["generated_divergences.rs", "snapshot_parity.rs"]
 SELECTION = ["--include", "generated", "--exclude", "spec-only", "--exclude", "model-only"]
-SOURCES = ["rust/model/src", "rust/sim/src", "rust/model/Cargo.toml", "rust/sim/Cargo.toml", "rust/Cargo.toml", "rust/Cargo.lock"]
+ROBOT_TARGETS = ("spec", "legacy_sim")
 LOOPBACK_SOURCES = ["rust/board/device", "rust/board/card", "rust/board/render", "rust/board/Cargo.toml", "rust/board/Cargo.lock",
                     "rust/model/src", "rust/model/spec.json", "rust/model/build.rs", "rust/model/Cargo.toml",
                     "rust/wallet/src", "rust/crypto/src", "rust/qr-encode/src", "rust/Cargo.toml", "rust/Cargo.lock"]
@@ -171,21 +170,6 @@ def built(binary: Path, sources: list[str]) -> dict:
             .strftime("%Y-%m-%d %H:%M:%S UTC"), "sources_newer_than_the_binary": newer_than(binary, sources)}
 
 
-def sim_report(out: Path, build: bool) -> dict:
-    sys.path.insert(0, str(ROOT / "python"))
-    from specter_harness.rust_sim import sim_binary  # noqa: E402
-    if build:
-        heavy = ["heavy"] if subprocess.run(["which", "heavy"], capture_output=True).returncode == 0 else []
-        rc = run("build-sim", [*heavy, "cargo", "build", "-q", "-p", "specte-sim"], out, cwd=ROOT / "rust")
-        if rc != 0:
-            return {"error": f"cargo build rc={rc}"}
-    try:
-        binary = sim_binary()
-    except RuntimeError as e:
-        return {"error": str(e)}
-    return built(binary, SOURCES)
-
-
 def cargo_target(workspace: Path) -> Path | None:
     """The directory cargo builds into for `workspace`, as its metadata names it: the one the
     environment says (CARGO_TARGET_DIR), else the one its configuration says. None when cargo is
@@ -199,7 +183,7 @@ def cargo_target(workspace: Path) -> Path | None:
 
 
 def loopback_binary() -> Path:
-    """The loopback example cargo built last, whoever built it, as sim_binary finds the simulator's.
+    """The loopback example cargo built last, whoever built it.
 
     The one SPECTER_LOOPBACK names (how the tools of the board name a loopback built already), else
     the one in a target directory: the default one of rust/board, else the one the environment or
@@ -219,7 +203,7 @@ def loopback_binary() -> Path:
 
 
 def loopback_report(out: Path, build: bool) -> dict:
-    """What the loopback leg starts, as `sim_report` says it of the simulator.
+    """What the loopback leg starts.
 
     With `build`, the example is built first with the command of the gate (tools/gate.sh, the step
     "Loopback:"): in rust/board, `--locked`, for x86_64-unknown-linux-gnu, and with RUSTUP_TOOLCHAIN
@@ -344,11 +328,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stories", help="verify this tier instead of generating one")
     ap.add_argument("--out", help="where the logs and the report go")
-    ap.add_argument("--build-sim", action="store_true", help="build specte-sim before the ladder")
     ap.add_argument("--build-loopback", action="store_true", help="build the loopback example of rust/board before the ladder")
     ap.add_argument("--exact-buttons", action="store_true", help="generate stories that compare the whole button list")
     ap.add_argument("--defects", default="", help="seeded-defect definitions (seeded_defects.py): which mutants the stories kill")
-    ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim,loopback")
+    ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-legacy_sim,loopback")
     args = ap.parse_args()
     skip = skipped(args.skip)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip()
@@ -378,10 +361,6 @@ def main() -> int:
         return rc
 
     try:
-        report["sim"] = sim_report(out, args.build_sim)
-        if "error" in report["sim"] and not {"robot-rust_sim"} <= skip:
-            print(f"rust_sim cannot run: {report['sim']['error']}")
-            skip.add("robot-rust_sim")
         loopback_start(report, skip, out, args.build_loopback)
 
         if step("coverage-committed", [PY, "tools/coverage.py", "--json"], needed=False) == 0:
@@ -462,7 +441,7 @@ def main() -> int:
             report["coverage"]["tier"] = coverage_of(out / "coverage-tier.log")
 
         jobs = []
-        for target in ("spec", "rust_sim", "legacy_sim"):
+        for target in ROBOT_TARGETS:
             if f"robot-{target}" in skip:
                 continue
             cmd, env = robot_cmd(target, out / f"robot-{target}")
@@ -509,7 +488,7 @@ def main() -> int:
 
 
 def markdown(report: dict) -> str:
-    tier, r, sim = report.get("tier", {}), report.get("rust", {}), report.get("sim", {})
+    tier, r = report.get("tier", {}), report.get("rust", {})
     v = report.get("validate")
     replay = f"{v['integrity_errors']} integrity errors, {v['stories_failed']} of {v['stories']} stories failed" if v else "not run"
     lines = [f"# Generated tier on {report['commit']} ({report['started']} to {report.get('finished', '?')} UTC)", "",
@@ -533,11 +512,8 @@ def markdown(report: dict) -> str:
     leg = report.get("loopback")
     if leg:
         lines.append(f"| Loopback, firmware-replayable stories | {loopback_line(leg)} |")
-    if sim:
-        lines += ["", f"simulator: {sim.get('binary', sim.get('error'))}, built {sim.get('built', '?')}"
-                  + (f"; newer than the binary: {', '.join(sim['sources_newer_than_the_binary'])}" if sim.get("sources_newer_than_the_binary") else "")]
     if leg and leg.get("binary"):
-        lines += [f"loopback: {leg['binary']}, built {leg.get('built', '?')}"
+        lines += ["", f"loopback: {leg['binary']}, built {leg.get('built', '?')}"
                   + (f"; newer than the binary: {', '.join(leg['sources_newer_than_the_binary'])}" if leg.get("sources_newer_than_the_binary") else "")]
     lines += ["", f"Verdict: {report['verdict']}.", ""]
     for target, res in report.get("robot", {}).items():

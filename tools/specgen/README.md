@@ -11,9 +11,9 @@ The findings they produced are in `docs/research/experiments/` (the report
 ## Scripts
 
 Run from the root of the repository, with the virtual environment of the
-repository (`.venv/bin/python`; it has `z3` and Robot). `rust_sim` and
-`legacy_sim` need `tools/netns-exec` and what `tests/robot` needs; `rust_sim`
-starts the `specte-sim` binary that `cargo build -p specte-sim` built.
+repository (`.venv/bin/python`; it has `z3` and Robot). `legacy_sim` and the
+loopback need `tools/netns-exec` and what `tests/robot` needs; the loopback
+starts the `loopback` example built for the host in `rust/board`.
 
 | script | the question it answers | typical call |
 |---|---|---|
@@ -64,8 +64,8 @@ step on the work tree of the moment:
    `tools/coverage.py --json` again, with the tier
 7. with `--defects FILE`: `mutate.py`, which seeded defects the committed
    stories and the tier notice
-8. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
-   on the firmware simulator
+8. Robot on the firmware-replayable stories, on the spec model and on the
+   firmware simulator
 9. the loopback: the same firmware-replayable stories on the device application
    itself (`specte-device::Session`, the real wallet, a card in every device),
    as the gate's step "Loopback:" runs the committed stories: a fresh card
@@ -83,8 +83,9 @@ One command runs the ladder, in the background, and writes `report.md` and
 .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-$(git rev-parse --short HEAD) &
 ```
 
-`--stories FILE` verifies a tier that exists, `--build-sim` builds `specte-sim`
-first, `--skip robot-legacy_sim` leaves a step out, `--defects FILE` adds the
+`--stories FILE` verifies a tier that exists, `--build-loopback` builds the
+loopback example first, `--skip robot-legacy_sim` (or `loopback`, `robot-spec`,
+`generate`) leaves a step out, `--defects FILE` adds the
 seeded-defect measure to the report (how many mutants the committed stories and
 the tier kill). The exit status is 0 when
 every story replays in the Python model and the Rust model agrees at every
@@ -107,7 +108,8 @@ verdict.
 A story's `buttons` expectation is a subset test, so it never reports a button that must
 not be there. With `--exact-buttons` the stories compare the whole list, in order. Between the
 two models that costs nothing (0 of 2,606 steps differ in the Rust model; 43 of 45 on the
-spec model and on rust_sim) and kills 14 of the 15 applicable seeded defects instead of 12.
+spec model and on rust_sim, which the ladder ran until 2026-12-13) and kills 14 of the 15
+applicable seeded defects instead of 12.
 On the firmware simulator no story passes then: the firmware lists the keys of its keyboards
 among the buttons, and 42 of 387 screen checks differ beyond the keys: 32 by two properties
 of the harness's tracer (fixed in pull request #14) and 2 by the first version of
@@ -130,6 +132,6 @@ Three rules, learned the hard way:
   looks like a list of failures. Run it in the background and read the summary
   line and the exit status.
 
-One more, for `rust_sim`: the binary a run starts is the one cargo built last
+One more, for the loopback: the binary a run starts is the one cargo built last
 into the target directory it uses, whoever built it. Build right before the run
-or set `SPECTER_RUST_SIM`.
+(`--build-loopback`) or set `SPECTER_LOOPBACK`.

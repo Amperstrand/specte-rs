@@ -19,7 +19,8 @@ same effect there (predicate abstraction over every guard of the spec), so the
 search does not multiply screens by the values of variables no guard reads.
 
 The stories it writes use only the story vocabulary of tools/gen_robot.py, so
-they replay on every executor (spec, rust_sim, legacy_sim) through the suites.
+they replay on every executor (spec, legacy_sim, and the loopback via
+loopback_shadow.py).
 Tags: no second tag = starts like a committed story and uses only actions the
 legacy harness can replay; "model-only" = uses something only the model accepts;
 "spec-only" = starts from a setup no committed story uses (an initialised device).
