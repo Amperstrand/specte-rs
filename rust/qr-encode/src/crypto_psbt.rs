@@ -11,6 +11,11 @@ use crate::Error;
 pub const CRYPTO_PSBT_TYPE: &str = "crypto-psbt";
 /// `CryptoPSBTEncoder.MAX_PREFIX_LEN` of the legacy (src/qrencoder.py:108).
 pub const MAX_PREFIX_LEN: usize = 22;
+/// The most steps of the fountain one frame of [`CryptoPsbtEncoder::frame`] costs. A
+/// frame asked for further ahead than the fountain reaches in that many, or behind where
+/// it stands, stands a fountain up anew, so that a clock that jumps costs one step and
+/// not the distance.
+pub const MAX_FOUNTAIN_JUMP: usize = 256;
 
 fn encode_cbor_bytes(raw: &[u8]) -> Vec<u8> {
     let len = raw.len();
@@ -51,9 +56,27 @@ pub fn decode_cbor_bytes(cbor: &[u8]) -> Result<&[u8], Error> {
     Ok(&cbor[offset..])
 }
 
+/// The longest CBOR byte string, head included, that holds a PSBT of at most
+/// `max_payload_bytes` bytes: the head is as long as [`encode_cbor_bytes`] writes it.
+pub(crate) fn max_cbor_bytes(max_payload_bytes: usize) -> usize {
+    let header = if max_payload_bytes < 24 {
+        1
+    } else if max_payload_bytes <= 0xFF {
+        2
+    } else if max_payload_bytes <= 0xFFFF {
+        3
+    } else {
+        5
+    };
+    max_payload_bytes.saturating_add(header)
+}
+
 /// The fountain of the message, where it stands, and the frame it made last.
 struct Fountain {
     encoder: ur::Encoder<'static>,
+    /// The index of the code the fountain was stood on: its next part is `origin` plus
+    /// one more than the parts it made.
+    origin: usize,
     /// The index of the last frame made, and the frame.
     last: Option<(usize, String)>,
 }
@@ -74,6 +97,16 @@ impl Drop for Fountain {
 /// fountain where the last frame asked for left it, so that a frame asked for in turn
 /// (the next one, the one just shown again, or one a little ahead) costs a step or none,
 /// where a fountain started again for each frame costs the whole way up to it.
+///
+/// A fountain stands on one index of the code, its origin, and counts on from there. A
+/// frame asked for further ahead than the fountain reaches in [`MAX_FOUNTAIN_JUMP`]
+/// steps, or behind where it stands, stands a fountain up anew instead of counting the
+/// way: on the frame asked for, which gives the first fragment of the code there, unless
+/// that is one of the first frames of the code, where it stands on the first and counts
+/// up to it. The index of the code is where the frames are counted from and is in none of
+/// them, so every frame is one a decoder of the fountain reads, whatever index it was
+/// asked for at: a clock that jumps ahead by years costs one step, and one that starts
+/// over, no more than any other frame.
 pub struct CryptoPsbtEncoder {
     cbor: Vec<u8>,
     max_fragment_len: usize,
@@ -169,7 +202,10 @@ impl CryptoPsbtEncoder {
     }
 
     /// The frame at `idx`: the fragment `idx + 1` of the sequence while there are that
-    /// many, then what the fountain makes of the message from there on.
+    /// many, then what the fountain makes of the message from there on. One fountain step
+    /// for a frame asked for in turn, none for the one just made, and at most
+    /// [`MAX_FOUNTAIN_JUMP`] for any other, which stands a fountain up anew where counting
+    /// on would take more, however far the clock jumped.
     pub fn frame(&self, idx: usize) -> String {
         if self.seq_len == 1 {
             let mut single = ur::encode(&self.cbor, &ur::Type::Custom(CRYPTO_PSBT_TYPE));
@@ -183,21 +219,32 @@ impl CryptoPsbtEncoder {
         {
             return frame.clone();
         }
-        // a frame behind the fountain's next index can't be had by counting on: start over
-        if slot
-            .as_ref()
-            .is_none_or(|f| idx < f.encoder.current_index())
-        {
+        let need_reanchor = match slot.as_ref() {
+            None => true,
+            // behind where a part is already, the fountain cannot go by counting on; and
+            // further ahead than a jump takes, it is stood up on the frame asked for
+            Some(f) => {
+                idx < f.origin || {
+                    let ahead = idx - f.origin;
+                    ahead < f.encoder.current_index()
+                        || ahead - f.encoder.current_index() >= MAX_FOUNTAIN_JUMP
+                }
+            }
+        };
+        if need_reanchor {
+            let origin = if idx < MAX_FOUNTAIN_JUMP { 0 } else { idx };
             let encoder = ur::Encoder::new(&self.cbor, self.max_fragment_len, CRYPTO_PSBT_TYPE)
                 .expect("the message is not empty and a fragment has a length, as `new` checked");
             *slot = Some(Fountain {
                 encoder,
+                origin,
                 last: None,
             });
         }
         let fountain = slot.as_mut().expect("a fountain stands");
+        let target = idx - fountain.origin;
         let mut part = String::new();
-        while fountain.encoder.current_index() <= idx {
+        while fountain.encoder.current_index() <= target {
             part.zeroize();
             part = fountain
                 .encoder
@@ -313,5 +360,168 @@ mod tests {
             0,
             "a single frame makes no fountain step"
         );
+    }
+
+    #[test]
+    fn large_clock_jumps_reanchor_in_constant_steps_and_stay_decodable() {
+        let mut psbt = b"psbt\xff".to_vec();
+        psbt.extend((0..400u32).map(|i| (i.wrapping_mul(13) >> 2) as u8));
+        let enc = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        assert!(enc.seq_len() > 2);
+
+        let _ = enc.frame(0);
+        assert_eq!(enc.computed(), 1);
+
+        let big = 1_000_000_000usize;
+        let f0 = enc.frame(big);
+        assert_eq!(enc.computed(), 2, "huge forward jump costs one step");
+        assert_eq!(enc.frame(big), f0, "same tick hits cache");
+        assert_eq!(enc.computed(), 2);
+
+        let mut dec = crate::PsbtQrDecoder::new();
+        assert_eq!(dec.receive(&f0).unwrap(), None);
+        let mut decoded = None;
+        for step in 1..=enc.seq_len() + 2 {
+            let frame = enc.frame(big + step);
+            if let Some(bytes) = dec.receive(&frame).unwrap() {
+                decoded = Some(bytes);
+                break;
+            }
+        }
+        assert_eq!(decoded, Some(psbt.clone()));
+        assert!(
+            enc.computed() <= (enc.seq_len() + 4) as u64,
+            "only one step per subsequent tick after re-anchor: {}",
+            enc.computed()
+        );
+
+        let before_max = enc.computed();
+        let at_max = enc.frame(usize::MAX);
+        assert_eq!(enc.computed(), before_max + 1, "usize::MAX costs one step");
+        assert!(at_max.starts_with("UR:CRYPTO-PSBT/1-"));
+
+        let before_back = enc.computed();
+        let _ = enc.frame(500_000_000);
+        assert_eq!(
+            enc.computed(),
+            before_back + 1,
+            "large backward jump costs one step"
+        );
+
+        let before_small = enc.computed();
+        let at_5 = enc.frame(5);
+        assert_eq!(
+            enc.computed(),
+            before_small + 6,
+            "a frame from behind: the way up to it from the first"
+        );
+        let fresh = CryptoPsbtEncoder::new(&psbt, 80).expect("fresh encoder");
+        assert_eq!(at_5, fresh.frame(5));
+
+        // the most a frame costs by counting on is MAX_FOUNTAIN_JUMP steps, had for the
+        // frame that far ahead of the first; one further stands a fountain up anew, which
+        // gives the first fragment of the code there
+        let near = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        let _ = near.frame(0);
+        let edge = MAX_FOUNTAIN_JUMP;
+        let _ = near.frame(edge);
+        assert_eq!(
+            near.computed(),
+            edge as u64 + 1,
+            "the distance, by counting on"
+        );
+        // the same two frames asked of an encoder that has made none: the one before the
+        // jump is had by counting on, for the jump's worth of steps; the one at the jump
+        // stands a fountain up where it is
+        let inside = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        let _ = inside.frame(edge - 1);
+        assert_eq!(
+            inside.computed(),
+            edge as u64,
+            "the frame before the jump, of a fresh encoder"
+        );
+        let at = CryptoPsbtEncoder::new(&psbt, 80).expect("an encoder");
+        let at_frame = at.frame(edge);
+        assert_eq!(
+            at.computed(),
+            1,
+            "the frame at the jump, of a fresh encoder"
+        );
+        assert!(at_frame.starts_with("UR:CRYPTO-PSBT/1-"), "{at_frame}");
+        let far_frame = near.frame(edge + MAX_FOUNTAIN_JUMP + 1);
+        assert_eq!(near.computed(), edge as u64 + 2, "too far ahead: one step");
+        assert!(far_frame.starts_with("UR:CRYPTO-PSBT/1-"), "{far_frame}");
+        let _ = near.frame(edge + MAX_FOUNTAIN_JUMP + 2);
+        assert_eq!(
+            near.computed(),
+            edge as u64 + 3,
+            "and on from there: one step"
+        );
+    }
+
+    /// The fountain counts on for as long as it is asked in turn, past any count a
+    /// sequence number was ever held to: no index starts it over but a jump.
+    #[test]
+    fn the_fountain_counts_on_in_turn_without_starting_over() {
+        let mut psbt = b"psbt\xff".to_vec();
+        psbt.extend((0..60u32).map(|i| (i.wrapping_mul(29) >> 1) as u8));
+        let enc = CryptoPsbtEncoder::new(&psbt, 40).expect("an encoder");
+        let seq_len = enc.seq_len();
+        assert!(seq_len > 1);
+        let last = 70_000;
+        let mut frame = String::new();
+        for idx in 0..=last {
+            frame.zeroize();
+            frame = enc.frame(idx);
+        }
+        assert_eq!(
+            enc.computed(),
+            last as u64 + 1,
+            "one step a frame, to the end"
+        );
+        let head = format!("UR:CRYPTO-PSBT/{}-{seq_len}/", last + 1);
+        assert!(frame.starts_with(&head), "{frame}");
+    }
+
+    /// No frame costs more than MAX_FOUNTAIN_JUMP steps of the fountain, wherever the
+    /// clock jumped to, and every one is a frame of the code: asked in turn, far ahead,
+    /// at the last index there is, from behind, and over again.
+    #[test]
+    fn no_frame_costs_more_steps_than_the_jump_whatever_index_it_is_asked_at() {
+        let mut psbt = b"psbt\xff".to_vec();
+        psbt.extend((0..60u32).map(|i| (i.wrapping_mul(29) >> 1) as u8));
+        let enc = CryptoPsbtEncoder::new(&psbt, 4).expect("an encoder");
+        assert!(enc.seq_len() > 2, "a fountain");
+        let mut decoder = crate::PsbtQrDecoder::new();
+        let jump = MAX_FOUNTAIN_JUMP;
+        let asked = [
+            0usize,
+            // the first index a fountain is stood on rather than counted to
+            jump + 1,
+            2,
+            jump - 1,
+            jump,
+            jump + 2,
+            1_000,
+            65_536,
+            1 << 40,
+            usize::MAX - 1,
+            usize::MAX,
+            7,
+            0,
+            // the most a frame costs by counting on
+            jump,
+        ];
+        for &idx in &asked {
+            let before = enc.computed();
+            let frame = enc.frame(idx);
+            let steps = enc.computed() - before;
+            assert!(
+                steps <= MAX_FOUNTAIN_JUMP as u64,
+                "frame {idx}: {steps} steps"
+            );
+            assert!(frame.starts_with("UR:CRYPTO-PSBT/"), "{frame}");
+            decoder.receive(&frame).expect("a frame of the code");
+        }
     }
 }

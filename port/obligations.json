@@ -17507,8 +17507,8 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/qr-encode/src/decoder.rs:26",
-    "rust/model/tests/qr_scan.rs:388 (`a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy`)",
-    "rust/model/tests/qr_scan.rs:449 (`a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said`)"
+    "rust/model/tests/qr_scan.rs:391 (`a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy`)",
+    "rust/model/tests/qr_scan.rs:452 (`a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said`)"
    ],
    "kind": "finding",
    "between": [
@@ -18074,8 +18074,8 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:282",
-    "rust/model/tests/qr_scan.rs:479 (`a_frame_changes_nothing_where_no_scan_is_open`)"
+    "rust/model/src/qrhost.rs:301",
+    "rust/model/tests/qr_scan.rs:558 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "kind": "finding",
    "between": [
@@ -18100,8 +18100,8 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:415",
-    "rust/model/tests/qr_scan.rs:325 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
+    "rust/model/src/qrhost.rs:429",
+    "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "kind": "finding",
    "between": [
@@ -31643,8 +31643,8 @@
    "closes_when": "The scanner host of #57 reads its frames through `PsbtQrDecoder`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here.",
    "evidence": [
     "rust/qr-encode/src/decoder.rs:26",
-    "rust/model/tests/qr_scan.rs:388 (`a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy`)",
-    "rust/model/tests/qr_scan.rs:449 (`a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said`)"
+    "rust/model/tests/qr_scan.rs:391 (`a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy`)",
+    "rust/model/tests/qr_scan.rs:452 (`a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said`)"
    ],
    "issue": "#201",
    "about": [
@@ -32197,8 +32197,8 @@
    "kind": "finding",
    "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:282",
-    "rust/model/tests/qr_scan.rs:479 (`a_frame_changes_nothing_where_no_scan_is_open`)"
+    "rust/model/src/qrhost.rs:301",
+    "rust/model/tests/qr_scan.rs:558 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "issue": "#294",
    "about": [
@@ -32218,8 +32218,8 @@
    "kind": "finding",
    "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:415",
-    "rust/model/tests/qr_scan.rs:325 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
+    "rust/model/src/qrhost.rs:429",
+    "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "issue": "#294",
    "about": [

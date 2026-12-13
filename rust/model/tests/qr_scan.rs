@@ -19,7 +19,10 @@ use std::sync::{Arc, Mutex};
 
 use base64::Engine as _;
 use specte_model::*;
-use specte_qr_encode::{Base64Encoder, CryptoPsbtEncoder, LegacyBcurEncoder, PsbtQrDecoder, QrFormat};
+use specte_qr_encode::{
+    Base64Encoder, CryptoPsbtEncoder, LegacyBcurEncoder, PsbtQrDecoder, QrFormat,
+    DEFAULT_MAX_PAYLOAD_BYTES,
+};
 
 mod legacy {
     include!("../../qr-encode/tests/support/legacy_frames.rs");
@@ -473,6 +476,82 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
         assert!(d.read().is_empty(), "{what}: nothing was read by the wallet");
         assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
     }
+}
+
+/// A count a frame says is read against the limit of the decoder before a part of it is
+/// kept and before the screen is given a mark for each: the legacy makes its list of the
+/// parts as long as the frame says (`self.parts = [None] * n`, src/hosts/qr.py:1008). The
+/// scan ends as for a code beyond what it takes, and the line says the count.
+#[test]
+fn a_frame_that_says_more_parts_than_a_decoder_takes_is_refused_before_a_part_is_kept() {
+    let digest = legacy::LONG_BCUR[0]
+        .split('/')
+        .nth(2)
+        .expect("the digest of the code");
+    let bcur = format!("UR:BYTES/1OF99999999/{digest}/QQQQ");
+    for (what, frame, parts) in [
+        ("a part of Text", "p1of999999 AAAA", 999_999),
+        ("a part of Legacy BC-UR", bcur.as_str(), 99_999_999),
+    ] {
+        let mut d = scanning(Ok(String::new()));
+        let alert = d
+            .model
+            .scan_frame(frame)
+            .expect("the frame is taken: the scan ends");
+        beyond(
+            &alert,
+            "too many parts",
+            &format!("a code of {parts} parts: {MAX_PARTS} at most"),
+        );
+        assert_eq!(d.model.scan_refused(), Some("too many parts"), "{what}");
+        assert_eq!(d.model.scan_progress(), None, "{what}");
+        assert!(
+            d.read().is_empty(),
+            "{what}: nothing was read by the wallet"
+        );
+        assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
+    }
+}
+
+/// A code that decodes to more than the decoder takes, in parts a scan may hold, is
+/// refused by the decoder when its last part comes. The scan ends as one that is spent,
+/// and nothing of the code reaches the wallet.
+#[test]
+fn a_code_of_more_bytes_than_a_decoder_takes_ends_the_scan_and_names_it() {
+    // 300,000 bytes are 400,000 characters of base64: 256 parts (the encoder keeps ten
+    // characters of each for `p<m>of<n> `), each a frame a scan takes, and the scan well
+    // inside the bytes it takes
+    let bytes = vec![0x5A; 300_000];
+    let code = Base64Encoder::new(&bytes, 1_573);
+    assert_eq!(code.len(), MAX_PARTS);
+    let mut d = scanning(Ok(String::new()));
+    for idx in 0..code.len() - 1 {
+        let part = d
+            .model
+            .scan_frame(&code.part(idx))
+            .expect("the part is taken");
+        assert_eq!(part.state, "qr.scan", "part {idx}");
+    }
+    assert_eq!(d.model.scan_progress(), Some((MAX_PARTS - 1, MAX_PARTS)));
+    assert_eq!(d.model.scan_refused(), None);
+
+    let last = code.part(MAX_PARTS - 1);
+    let alert = d
+        .model
+        .scan_frame(&last)
+        .expect("the frame is taken: the scan ends");
+    beyond(
+        &alert,
+        "spent",
+        &format!(
+            "a code of {} bytes: {DEFAULT_MAX_PAYLOAD_BYTES} at most",
+            bytes.len()
+        ),
+    );
+    assert_eq!(d.model.scan_refused(), Some("spent"));
+    assert_eq!(d.model.scan_progress(), None);
+    assert!(d.read().is_empty(), "nothing was read by the wallet");
+    assert_eq!(d.click("OK").state, MAIN);
 }
 
 #[test]
