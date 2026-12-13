@@ -10,7 +10,9 @@ import importlib
 import io
 import json
 import os
+import random
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -286,6 +288,258 @@ class Tool(unittest.TestCase):
                     if isinstance(outcome, RuntimeError):
                         self.assertEqual(status, 2, out.getvalue())
                 self.assertEqual(started[-2:], ["start", "stop"])
+
+    def test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree(self):
+        self.run_tool(no_ask=True)
+        for bad_commit in (None, "", 42):
+            with self.subTest(commit=bad_commit):
+                answer = {"code": "frozen", "application": {"commit": bad_commit},
+                          "binary": {"sha256": self.digest}}
+                out = io.StringIO()
+                with mock.patch.object(oracle_identity, "ask", return_value=answer):
+                    with contextlib.redirect_stdout(out):
+                        status = oracle_identity.main(["--legacy-root", str(self.legacy), "--tree", str(self.tree)])
+                lines = out.getvalue().splitlines()
+                self.assertEqual(status, 2, lines)
+                self.assertIn("oracle.simulator_names: could not be read (the simulator named no commit)", lines)
+                self.assertEqual(lines[-1], "oracle: could not be read: the commit the application the simulator runs names")
+
+    def test_a_simulator_that_names_unknown_commit_differs(self):
+        status, lines = self.run_tool(application="unknown")
+        self.assertEqual(status, 1, lines)
+        self.assertIn("oracle.simulator_names: unknown (frozen application, asked of the simulator)", lines)
+        self.assertTrue(lines[-1].startswith("oracle: DIFFERS:"), lines[-1])
+
+
+FAKE_SIM = '''#!{python}
+import json, os, socket, sys
+
+# A simulator that dies at its start dies before it listens: nothing can connect to it, and
+# what the harness reports is its exit and nothing else.
+if os.environ.get("FAKE_SIM_DIE"):
+    sys.exit(3)
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("127.0.0.1", int(os.environ["FAKE_SIM_PORT"])))
+s.listen(4)
+open(os.environ["FAKE_SIM_STARTED"], "w").write("ran")
+while True:
+    conn, _ = s.accept()
+    buf = b""
+    while True:
+        chunk = conn.recv(4096)
+        if not chunk:
+            break
+        buf += chunk
+        while b"\\n" in buf:
+            line, buf = buf.split(b"\\n", 1)
+            try:
+                cmd = json.loads(line)
+            except ValueError:
+                continue
+            if cmd.get("cmd") == "identity":
+                if not os.environ.get("FAKE_SIM_NO_IDENTITY"):
+                    code = os.environ.get("FAKE_SIM_CODE", "frozen")
+                    commit = None if os.environ.get("FAKE_SIM_NONE_COMMIT") else os.environ.get("FAKE_SIM_COMMIT", "{commit}")
+                    answer = {{"event": "identity", "code": code,
+                              "specter": "frozen" if code == "frozen" else "/x/src/specter.py",
+                              "commit": commit, "boot": {{}}, "sd": "absent"}}
+                    conn.sendall(json.dumps(answer).encode() + b"\\n")
+                conn.sendall(json.dumps({{"event": "ack", "cmd": "identity", "ok": True}}).encode() + b"\\n")
+            elif cmd.get("cmd") == "quit":
+                conn.sendall(b'{{"event": "ack", "cmd": "quit", "ok": true}}\\n')
+                conn.close()
+                sys.exit(0)
+'''
+
+
+def free_port() -> int:
+    """A local port for the fake simulator of one case, outside the range the kernel hands out
+    to the connections of this host (ip_local_port_range): no connection takes it between this
+    question and the bind of the simulator. One that is taken is not returned."""
+    try:
+        low, high = (int(word) for word in Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split()[:2])
+    except (OSError, ValueError):
+        low, high = 32768, 60999
+    span = (1024, low) if low > 2048 else (high + 1, 65536)
+    for _ in range(100):
+        port = random.randrange(*span)
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("0.0.0.0", port))
+            except OSError:
+                continue
+        return port
+    raise RuntimeError(f"no local port free for a fake simulator between {span[0]} and {span[1] - 1}")
+
+
+class RealHarness(unittest.TestCase):
+    """End-to-end checks of tools/oracle_identity.py through the real LegacySim harness
+    against a fake simulator script on a free local port (carried from #166 / #215)."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp(prefix="oracle-real-harness-"))
+        self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
+        self.legacy, self.tree = self.home / "legacy", self.home / "tree"
+        (self.legacy / "bin").mkdir(parents=True)
+        (self.legacy / "src").mkdir()
+        (self.legacy / "src" / "specter.py").write_text("x = 1\n")
+        (self.legacy / "manifests").mkdir()
+        (self.legacy / "f469-disco").mkdir()
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "init")
+        self.head = self.git("rev-parse", "HEAD")
+        self.binary = self.legacy / "bin" / "micropython_unix"
+        self.started = self.legacy / "ran"
+        self.port = free_port()
+        self.sims = []
+        self.write_pins(self.head)
+
+    def git(self, *args):
+        done = subprocess.run(["git", "-C", str(self.legacy), "-c", "user.name=t", "-c", "user.email=t@t",
+                               "-c", "commit.gpgsign=false", *args], check=True, capture_output=True, text=True)
+        return done.stdout.strip()
+
+    def write_pins(self, commit: str):
+        for rel in ("spec/theme.json", "rust/model/spec.json"):
+            path = self.tree / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"legacy_commit": commit}))
+
+    def put_binary(self, older_than: Path | None = None):
+        self.binary.write_text(FAKE_SIM.format(python=sys.executable, commit=self.head))
+        self.binary.chmod(0o755)
+        if older_than is not None:
+            old = older_than.stat().st_mtime - 10
+            os.utime(self.binary, (old, old))
+
+    def identify(self, **env):
+        real_mod = importlib.import_module("specter_harness.legacy_sim")
+        real_cls = real_mod.LegacySim
+        port = self.port
+        sims = self.sims
+
+        class LocalPortSim(real_cls):
+            def __init__(self, *args, **kwargs):
+                kwargs["gui_port"] = port
+                super().__init__(*args, **kwargs)
+                self.qr_port = port
+                sims.append(self)
+
+        surroundings = {"FAKE_SIM_PORT": str(self.port), "FAKE_SIM_STARTED": str(self.started), **env}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, surroundings):
+            if "SPECTER_LEGACY_CODE" not in env:
+                os.environ.pop("SPECTER_LEGACY_CODE", None)
+            with mock.patch.object(real_mod, "LegacySim", LocalPortSim):
+                try:
+                    with contextlib.redirect_stdout(out):
+                        rc = oracle_identity.main(["--legacy-root", str(self.legacy), "--tree", str(self.tree)])
+                finally:
+                    for sim in self.sims:
+                        try:
+                            sim.stop()
+                        except Exception:
+                            pass
+                    self.assertTrue(all(s.proc is None or s.proc.poll() is not None for s in self.sims),
+                                    "a simulator is left running")
+        return rc, out.getvalue()
+
+    def test_real_harness_agrees_and_names_file_digest_and_commit(self):
+        self.put_binary()
+        rc, out = self.identify()
+        digest = hashlib.sha256(self.binary.read_bytes()).hexdigest()
+        self.assertEqual(rc, 0, out)
+        self.assertIn(f"oracle.simulator_names: {self.head} (frozen application, asked of the simulator)", out)
+        self.assertIn(f"oracle.binary: sha256 {digest} ({self.binary}, {self.binary.stat().st_size} bytes, built ", out)
+        self.assertTrue(out.strip().endswith("oracle: agree"), out)
+
+    def test_real_harness_drift_from_spec_fails(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_COMMIT=OTHER)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("oracle: DIFFERS:", out)
+
+    def test_real_harness_source_code_loaded_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_CODE="source")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("carries no frozen application", out)
+
+    def test_real_harness_stale_binary_is_refused_before_start(self):
+        newer = self.legacy / "src" / "git_info.py"
+        newer.write_text("COMMIT = 'x'\n")
+        self.put_binary(older_than=newer)
+        rc, out = self.identify()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("older than a file", out)
+        self.assertFalse(self.started.exists(), "the simulator was started despite stale binary")
+
+    def test_real_harness_missing_binary_is_refused(self):
+        rc, out = self.identify()
+        self.assertEqual(rc, 2, out)
+        self.assertIn(f"legacy simulator binary missing: {self.binary}", out)
+
+    def test_real_harness_simulator_exiting_at_start_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_DIE="1")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("legacy simulator exited with code 3", out)
+
+    def test_real_harness_simulator_without_identity_event_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_NO_IDENTITY="1")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("did not say where it loaded the application from", out)
+
+    def test_real_harness_source_env_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(SPECTER_LEGACY_CODE="source")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("SPECTER_LEGACY_CODE=source", out)
+
+    def test_real_harness_unknown_commit_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_COMMIT="unknown")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("oracle: DIFFERS:", out)
+
+    def test_real_harness_none_commit_is_refused(self):
+        self.put_binary()
+        rc, out = self.identify(FAKE_SIM_NONE_COMMIT="1")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("the simulator named no commit", out)
+
+    def test_real_harness_uncommitted_src_with_backdated_mtime_is_refused(self):
+        self.put_binary()
+        specter = self.legacy / "src" / "specter.py"
+        specter.write_text("x = 2\n")
+        old = self.binary.stat().st_mtime - 10
+        os.utime(specter, (old, old))
+        rc, out = self.identify()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("has changes under src, manifests and f469-disco", out)
+
+    def test_real_harness_non_git_tree_is_refused(self):
+        self.put_binary()
+        shutil.rmtree(self.legacy / ".git")
+        rc, out = self.identify()
+        self.assertEqual(rc, 2, out)
+        self.assertIn("is no git tree", out)
+
+    def test_program_cli_status_is_the_answer(self):
+        self.put_binary()
+        cmd = [sys.executable, str(Path(__file__).resolve().parent / "oracle_identity.py"),
+               "--no-ask", "--legacy-root", str(self.legacy), "--tree", str(self.tree)]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("oracle: agree on what was read", p.stdout)
+        self.write_pins(OTHER)
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("oracle: DIFFERS:", p.stdout)
 
 
 if __name__ == "__main__":

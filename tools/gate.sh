@@ -7,10 +7,10 @@
 #   tools/gate.sh legacy     legacy simulator only
 #
 # Every Robot target is judged by its exit status (0) and its LAST summary line
-# ("N tests, N passed, 0 failed", with N >= 1, passed == N, 0 failed and 0 skipped):
-# a run of several suites prints one summary per suite, and an earlier version of this
-# script accepted the first one, which hid a failing suite, and accepted 0 tests,
-# timeouts or non-zero exits (#90, #166).
+# ("N tests, N passed, 0 failed", with N >= 1, N == expect_tests from the dry run of the suites,
+# passed == N, 0 failed and 0 skipped): a run of several suites prints one summary per suite,
+# and an earlier version of this script accepted the first one, which hid a failing suite, and
+# accepted 0 tests, partial runs, timeouts or non-zero exits (#90, #166).
 # validate_spec.py is judged by its own exit status and its own final summary line
 # ("integrity errors: 0, stories failed: 0/M" with M >= 1), not by searching the whole
 # gate log (#166).
@@ -39,6 +39,13 @@
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
 # exactly once. tools/test_gate_legacy_step.sh tries the step.
+# Before the legacy suite runs, tools/oracle_identity.py asks the simulator which binary and
+# frozen firmware commit it runs and holds them against the spec (#82). The step is judged by
+# the exit status of the tool and by its own answer, held to what the step is for: the file and
+# its digest, the commit of a frozen application asked of the simulator, and the verdict line
+# "oracle: agree" (#166). No legacy suite runs on a simulator that was not identified.
+# tools/test_gate_oracle_step.sh tries the step.
+# A mode that is not all, quick or legacy fails before anything runs (#166).
 # The genuine loopback replays what the three executors judged (#266, #278, #279): the device
 # application of rust/board (specte-device::Session, the real wallet) on the host, a card in
 # every device, on the stories of the generated suites, beside the verdicts of the three
@@ -49,7 +56,7 @@
 # tools/test_gate_loopback_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-mode="${1:-all}"
+mode="${1-all}"
 rc=0
 mkdir -p build
 LOG="$PWD/build/gate.log"
@@ -65,12 +72,17 @@ export SPECTER_LEGACY_ROOT="${SPECTER_LEGACY_ROOT:-/root/src/worktrees/specter-d
 step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
 # run_robot NAME TIMEOUT COMMAND... : run Robot and require exit 0 and a final summary with
-# at least one test, all passed, 0 failed and 0 skipped (#166).
+# at least one test, all passed, 0 failed, 0 skipped, and the exact count the dry run of the
+# suites read (expect_tests, #166).
 # What the command said of its shards and of a run that is not whole goes to the log with the
 # failures; where it printed no summary, the log says what it said last (#186).
 run_robot() {
   local name="$1" limit="$2" out status last re='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
   shift 2
+  if ! [[ ${expect_tests:-} =~ ^[1-9][0-9]*$ ]]; then
+    fail "$name (no expected test count from dry run)"
+    return
+  fi
   out=$(timeout "$limit" "$@" 2>&1); status=$?
   printf '%s\n' "$out" | grep -E "FAIL \||SKIP \||tests?,|robot_shards:|shard [0-9]+ of [0-9]+" | tail -12 >> "$LOG"
   last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
@@ -85,6 +97,8 @@ run_robot() {
     fail "$name (0 tests ran: $last)"
   elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then
     fail "$name ($last)"
+  elif [[ ${BASH_REMATCH[1]} -ne $expect_tests ]]; then
+    fail "$name ($last; expected $expect_tests tests from dry run)"
   fi
 }
 # run_loopback NAME TIMEOUT COMMAND... : run the loopback shadow (rust/board/tools/loopback_shadow.py)
@@ -122,6 +136,42 @@ run_loopback() {
     fail "$name ($ran stories ran, and the gate judged $judged: $last)"
   fi
 }
+
+if [[ "$mode" != all && "$mode" != quick && "$mode" != legacy ]]; then
+  fail "unknown mode '$mode': all, quick or legacy"
+else
+  # Every mode runs Robot, so every mode starts with what the suites hold, read once by Robot
+  # itself: the count every target is held against (#166). --output NONE leaves no output.xml
+  # under build/: tools/manifest.py would refuse a dry run's (no device was started). Only the
+  # tests that did not dry-run cleanly go to the log: a line of the log in the shape of a
+  # summary is a run's, never a dry run's.
+  step "the Robot suites in a dry run: the count every target is held against"
+  expect_tests=""
+  dout=$(timeout 120 .venv/bin/robot --dryrun --pythonpath python --output NONE --log NONE --report NONE \
+    tests/robot/generated 2>&1); drc=$?
+  printf '%s\n' "$dout" | grep -E "FAIL \||SKIP \|" | tail -12 >> "$LOG"
+  dlast=$(printf '%s\n' "$dout" | grep -E "^[0-9]+ tests?, [0-9]+ passed, [0-9]+ (failed|skipped)" | tail -1)
+  dre='^([0-9]+) tests?, ([0-9]+) passed, ([0-9]+) failed$'
+  if [[ $drc -ne 0 ]]; then
+    echo "expected on every target: no count (${dlast:-no summary}; robot ended with status $drc)" | tee -a "$LOG"
+    fail "robot dryrun (exit status $drc)"
+  elif [[ -z $dlast ]]; then
+    echo "expected on every target: no count (no summary; robot ended with status $drc)" | tee -a "$LOG"
+    fail "robot dryrun (no summary line)"
+  elif ! [[ $dlast =~ $dre ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun ($dlast)"
+  elif [[ ${BASH_REMATCH[1]} -lt 1 ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun (0 tests: $dlast)"
+  elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then
+    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"
+    fail "robot dryrun ($dlast)"
+  else
+    expect_tests="${BASH_REMATCH[1]}"
+    echo "expected on every target: $dlast" | tee -a "$LOG"
+  fi
+fi
 
 if [[ "$mode" == all || "$mode" == quick ]]; then
   step "compiled spec is up to date"
@@ -232,11 +282,28 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then
-  # The legacy oracle the gate trusts, said and held against the spec (#82): which commit the spec
-  # names, which the legacy tree and its frozen application name, the digest of the binary.
+  # The legacy oracle the gate trusts, said and held against the spec (#82): which commit the
+  # spec names, which the legacy tree and its frozen application name, the digest of the binary.
+  # Asked once, before a suite runs on the simulator, and written into the log. The answer is
+  # held to what the step is for (#166): the step passes only when the tool ends with status 0,
+  # its answer names the file and its digest, names the commit of a frozen application that it
+  # asked of the simulator, and its verdict line says "oracle: agree".
   step "legacy oracle is what the spec names"
-  tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 10 120 .venv/bin/python \
-    tools/oracle_identity.py | tee -a "$LOG" || fail "oracle identity"
+  legacy_oracle_ok=""
+  iout=$(tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 10 120 .venv/bin/python \
+    tools/oracle_identity.py 2>&1); irc=$?
+  printf '%s\n' "$iout" | tee -a "$LOG"
+  if [[ $irc -ne 0 ]]; then
+    fail "oracle identity (exit status $irc)"
+  elif ! printf '%s\n' "$iout" | grep -qE '^oracle\.binary: sha256 [0-9a-f]{64} \(.+, [0-9]+ bytes, built '; then
+    fail "oracle identity (its answer names no file and no digest)"
+  elif ! printf '%s\n' "$iout" | grep -qE '^oracle\.simulator_names: [0-9a-f]{7,64} \(frozen application, asked of the simulator\)$'; then
+    fail "oracle identity (its answer names no commit of a frozen application, asked of the simulator)"
+  elif [[ $(printf '%s\n' "$iout" | grep -E '^oracle: ') != "oracle: agree" ]]; then
+    fail "oracle identity (its verdict line does not say: oracle: agree)"
+  else
+    legacy_oracle_ok=1
+  fi
   step "Robot: target=legacy_sim (real MicroPython firmware, up to ${GATE_ROBOTS:-4} Robots at once, each in a private netns)"
   # One leg, several Robots at once (#186): the leg was seven tenths of the gate and one Robot
   # waits a second and a half around each story for one simulator. tools/robot_shards.py reads
@@ -248,11 +315,15 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
   # nothing else did, else no line in that shape is printed and the leg is red. The devices of
   # the run must be of the executor the step names: a Robot started without its variable
   # answers from the spec model and passes the whole suite in a second.
-  # GATE_ROBOTS=1 is the leg on one Robot.
-  run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
-    --executor legacy_sim --outputdir build/robot-legacy tests/robot/generated -- \
-    env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
-    .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+  # GATE_ROBOTS=1 is the leg on one Robot. Nothing runs on a simulator that was not identified.
+  if [[ -n ${legacy_oracle_ok:-} ]]; then
+    run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
+      --executor legacy_sim --outputdir build/robot-legacy tests/robot/generated -- \
+      env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
+      .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+  else
+    fail "robot legacy_sim (the oracle was not identified)"
+  fi
 fi
 
 if [[ "$mode" == all ]]; then

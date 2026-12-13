@@ -1,0 +1,11 @@
+The step "legacy oracle is what the spec names", its lines taken from tools/gate.sh as tools/test_gate_oracle_step.sh takes them, run by hand against the real tool on the pristine root, as the gate runs it (tools/netns-exec).
+Measured 2026-12-12 22:59Z on the tree of da42035. SPECTER_LEGACY_ROOT=/root/src/worktrees/specter-diy-oracle-fa39eb7. The legacy suite was not started.
+rc=0 legacy_oracle_ok=1
+
+
+== legacy oracle is what the spec names
+oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree

@@ -113,7 +113,7 @@ run_step() {
   shift
   (
     cd "$tmp/work" || exit 2
-    export LOG="$tmp/gate.log" rc=0 FAKE_ROBOT="$mode" "$@"
+    export LOG="$tmp/gate.log" rc=0 expect_tests="$whole" legacy_oracle_ok=1 FAKE_ROBOT="$mode" "$@"
     : > "$LOG"
     eval "$funcs"
     eval "$run_robot_src"
@@ -163,6 +163,22 @@ check "a Robot ran what it was not dealt" "runall" 1 "run twice"
 check "GATE_ROBOTS=1: the leg on one Robot" "pass" 0 "$whole tests, $whole passed, 0 failed" GATE_ROBOTS=1
 grep -qF "shard 0 of 1:" "$tmp/gate.log" || { bad=$((bad + 1)); echo "FAIL GATE_ROBOTS=1: the leg ran on more than one Robot"; }
 check "the leg lost its variable: every Robot answers from the spec model, and all passes" "pass" 1 "asks for devices of legacy_sim, and the Robots started: spec" STEP_SRC="$step_without"
+check "dry run expected more tests than the union ran" "pass" 1 "expected $((whole + 5)) tests from dry run" expect_tests=$((whole + 5))
+check "dry run expected fewer tests than the union ran" "pass" 1 "expected $((whole - 5)) tests from dry run" expect_tests=$((whole - 5))
+check "dry run gave no count: the leg fails without writing output.xml" "pass" 1 "no expected test count from dry run" expect_tests=
+cases=$((cases + 1))
+if [[ ! -e "$tmp/work/build/robot-legacy/output.xml" ]]; then
+  echo "ok   dry run gave no count: build/robot-legacy/output.xml was not written"
+else
+  bad=$((bad + 1)); echo "FAIL dry run gave no count: build/robot-legacy/output.xml was written"
+fi
+check "the oracle was not identified: the leg fails without writing output.xml" "pass" 1 "the oracle was not identified" legacy_oracle_ok=
+cases=$((cases + 1))
+if [[ ! -e "$tmp/work/build/robot-legacy/output.xml" ]]; then
+  echo "ok   the oracle was not identified: build/robot-legacy/output.xml was not written"
+else
+  bad=$((bad + 1)); echo "FAIL the oracle was not identified: build/robot-legacy/output.xml was written"
+fi
 
 echo "$((cases - bad)) of $cases pass"
 exit $((bad > 0))
