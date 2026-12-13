@@ -242,6 +242,30 @@ things could be one:
 
 **Default.** Nothing moves; the census is this table.
 
+### 2.8 One crate at two versions
+
+Read in the two lock files (2026-12-13), no line to cite but the files
+(`micronuts/Cargo.lock`, `rust/Cargo.lock` of specte-rs):
+
+| Crate | micronuts | specte-rs |
+|---|---|---|
+| `base64` | 0.21.7, 0.22.1, 0.23.1 | 0.21.7, 0.22.1 |
+| `bitcoin_hashes` | 0.14.101, 1.2.0 | 0.14.101, 1.2.0 |
+| `minicbor` | 0.25.1, 2.3.0 | 2.3.1 |
+| `heapless` | 0.8.0, 0.9.3 | one |
+| `ur` | *(audit)* | `=0.5.2` (`rust/qr-encode/Cargo.toml:15`) |
+
+Each pair costs the image its bytes twice, and two codecs of Base64 in one firmware are
+two places for one bug. The pairs are not chosen by anyone: they are what the crates
+around them want *(inference: `bitcoin` 0.32 for the 0.14 of the hashes, `ur` 0.5.2 for
+the 1.2)*. So the first step is not an edit of a manifest but the move the wallet's README
+already names, to `rust-bitcoin` 0.33 (`rust/wallet/README.md:235`); until then every
+other version follows. `cargo tree -i <crate>` in each workspace says which dependency
+asks for which.
+
+**Default.** Nothing by hand here: a `[patch]` or a pin forced onto a crate that wants
+another version is the kind of local-path patch the mission forbids in what merges.
+
 ## 3. Licensing, in one table
 
 | Repository | License | May its code go into an MIT crate? |
