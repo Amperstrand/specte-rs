@@ -61,6 +61,15 @@ device stood in (`legacy_files.CardHost`), and its list, its names, its prompts 
 the expectations. The signature in the file is judged by Core, from the bytes the DOS tools read
 from the image.
 
+A fifteenth, where the card is in the slot (`--card`, or alone with `--probe power-cycle`): a power
+cycle (#334). A key is recovered, a wallet registered, a name given; **the device is stopped
+abruptly** (the process killed where it stands: neither its `quit` nor its `!reset`) and started
+again on the same card image. The panel asks the PIN; before it every request of the host gets
+the refusal and nothing of the key; after it the words again give the same key, and the
+transaction refused before is signed and mined by Core. What the port keeps over the cycle
+(the wallet, the name, a key to load) is asked and fails as known: the port stores nothing. A
+mutant puts an empty card in the slot between the stop and the start.
+
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
 The exit code is 0 when every journey passed (a journey that fails as known does not count).
@@ -92,6 +101,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -614,10 +624,10 @@ class Core:
         first = f"{account}/0/0)"
         return self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
 
-    def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD) -> str:
+    def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD, wallet: str = "registered") -> str:
         """A wallet registered with Core from a code the panel showed: the first receiving
         address Core derives from it."""
-        return self.watch("registered", fingerprint, xpub, path)
+        return self.watch(wallet, fingerprint, xpub, path)
 
     def fund(self, fingerprint: str, xpub: str, path: tuple[int, ...] = ACCOUNT, wallet: str | None = None) -> dict:
         """A wallet that watches an account of the device's key (the registered one when its
@@ -777,6 +787,46 @@ class Device:
             raise JourneyError(f"the device did not come up in {seconds} s")
         return time.monotonic() - began
 
+    def lose_power(self) -> dict:
+        """The device loses its power, as a board does when its supply is cut. Nothing is asked
+        of it (neither its `quit` nor its `!reset`: those it answers, and starts over by its
+        own lines, `Flow::Quit` and `Flow::Reset`): the process of the loopback is killed
+        where it stands, by the handle the port holds of its own child, and waited for. Said:
+        the process, the signal it died of, and that it is gone. A board is not stopped from
+        here, and a port whose child is a wrapper around the device (`cargo` running the
+        example) is refused: the kill would take the wrapper and leave the device standing."""
+        child = getattr(self.port, "child", None)
+        if child is None or child.poll() is not None:
+            raise JourneyError("the device is not a process this port holds: it cannot lose its power here")
+        wrapped = children_of(child.pid)
+        if wrapped:
+            raise JourneyError(
+                f"the child of the port ({child.pid}) wraps the device in {wrapped}: "
+                "give the program itself (SPECTE_LOOPBACK), or the kill takes the wrapper alone"
+            )
+        pid = child.pid
+        self.say(f"! the power is lost: the device's process {pid} is killed where it stands")
+        child.kill()
+        code = child.wait(timeout=10)
+        self.port.close()
+        self.screen = None
+        return {"pid": pid, "signal": -code if code < 0 else None, "returncode": code, "gone": child.poll() is not None}
+
+
+def children_of(pid: int) -> list[int]:
+    """The children of a process, as the kernel lists them; nothing where it lists none."""
+    try:
+        return [int(word) for word in Path(f"/proc/{pid}/task/{pid}/children").read_text().split()]
+    except OSError:
+        return []
+
+
+def image_key(image: Path) -> tuple[int, int]:
+    """What makes a file the file it is to the system (the device it is on and its inode): two
+    paths with the same key are the same file, whoever copied or wrote the other."""
+    info = image.stat()
+    return (info.st_dev, info.st_ino)
+
 
 def pin_and_enter(device: Device, way: str) -> dict:
     """A fresh device up to its key management menu, where a key is made or recovered."""
@@ -801,10 +851,11 @@ def key_of(device: Device) -> dict:
     }
 
 
-def sign(device: Device, core: Core, evidence: dict) -> dict:
+def sign(device: Device, core: Core, evidence: dict, psbt: str | None = None) -> dict:
     """A transaction built by Core for the device's account, signed on the device by tapping
-    `Confirm` as a user would, and judged by Core."""
-    psbt = core.psbt()
+    `Confirm` as a user would, and judged by Core. The transaction is built here, or is the one
+    given (a journey that asked it of the device before, and was refused)."""
+    psbt = psbt if psbt is not None else core.psbt()
     events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt}), 120.0)
     shown = [event for event in events if event.get("event") == "screen"]
     evidence["confirmation"] = shown[-1] if shown else None
@@ -898,7 +949,7 @@ def journey_export(device: Device, words: str) -> dict:
     return record
 
 
-def journey_register(device: Device, core: Core, fingerprint: str, words: str) -> dict:
+def journey_register(device: Device, core: Core, fingerprint: str, words: str, wallet: str = "registered") -> dict:
     """A wallet is registered with Core from the standard account of the device's key
     (m/44h/1h/0h: the master public key the device says over its console, derived here from
     the words too), as wallet software registers one, and with the device from the host,
@@ -913,7 +964,7 @@ def journey_register(device: Device, core: Core, fingerprint: str, words: str) -
     record["code"] = code
     descriptor = f"wpkh([{fingerprint}/{path_text(STANDARD)[2:]}]{code}/{{0,1}}/*)"
     record["descriptor"] = descriptor
-    address = core.register(fingerprint, code)
+    address = core.register(fingerprint, code, wallet=wallet)
     record["address"] = address
     record["checks"] = {
         "the_key_is_derived_here": code == account_of(words, STANDARD)[1],
@@ -938,7 +989,7 @@ def journey_register(device: Device, core: Core, fingerprint: str, words: str) -
     record["said"] = answers[-1] if answers else None
     record["wallets"] = device.host("listwallets")
     record["checks"]["the_device_took_the_wallet"] = record["said"] == "success" and "Registered" in record["wallets"]
-    record["funded"] = core.fund(fingerprint, code, path=ACCOUNT, wallet="registered")
+    record["funded"] = core.fund(fingerprint, code, path=ACCOUNT, wallet=wallet)
     record["signed"] = sign(device, core, record)
     record["checks"]["core_finalized"] = record["signed"]["complete"]
     record["checks"]["core_mempool"] = record["signed"].get("mempool", False)
@@ -1325,6 +1376,223 @@ def journey_again(device: Device, first: str) -> dict:
     return record
 
 
+def wallets_named(answer: str) -> list[str]:
+    """The wallets a `listwallets` answer names; nothing where it names none (a refusal)."""
+    try:
+        named = json.loads(answer)
+    except ValueError:
+        return []
+    return [str(one) for one in named] if isinstance(named, list) else []
+
+
+def refused(answer: str | None, *of_the_key: str) -> bool:
+    """Whether what the device answered a request of the host is its refusal: an answer of an
+    error, and nothing of the key in it."""
+    said = str(answer or "")
+    return said.startswith("error") and not any(secret and secret in said for secret in of_the_key)
+
+
+def words_in(image: Path, words: str) -> bool:
+    """Whether the card holds the phrase of the key in plaintext, as the bytes of the image say
+    (the words in a line, or one under the other)."""
+    held = image.read_bytes().lower()
+    return words.lower().encode() in held or words.lower().replace(" ", "\n").encode() in held
+
+
+def host_asking_the_user(device: Device, request: str, taps_allowed: int = 3) -> str:
+    """A request of the host the device asks the user about (`Confirm`), driven to its answer
+    as a user would. Said: what the device answered."""
+    events, _ = device.ask(json.dumps({"cmd": "host", "request": request}), 60)
+    taps = 0
+    while not any(event.get("event") == "host" for event in events):
+        if taps >= taps_allowed:
+            raise JourneyError(f"{taps_allowed} taps of Confirm, and {request.split()[0]} is still not answered")
+        events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 60)
+        taps += 1
+    return [event["result"] for event in events if event.get("event") == "host"][-1]
+
+
+def asked_while_closed(device: Device, requests: tuple[str, ...]) -> dict:
+    """What a device that has not its PIN yet answers the host: one request after another, each
+    with the screens that opened for it (a panel is written down where one opens, and closed
+    with `Cancel`). Said, per request: the answer, how many screens opened, and the last of them."""
+    asked: dict = {}
+    for request in requests:
+        events, _ = device.ask(json.dumps({"cmd": "host", "request": request}), 30)
+        answers = [event for event in events if event.get("event") == "host"]
+        screens = [event for event in events if event.get("event") == "screen"]
+        said = {"answer": answers[-1].get("result") if answers else None, "screens": len(screens),
+                "last_screen": screens[-1].get("screen") if screens else None}
+        popup = bool(screens) and bool(screens[-1].get("popup"))
+        if popup:
+            said["picture"] = str(device.picture("closed-" + request.split()[0]) or "")
+        # whatever came of it is closed, a tap of Cancel at a time
+        while popup:
+            events, _ = device.ask(json.dumps({"cmd": "click", "text": "Cancel"}), 30)
+            screens = [event for event in events if event.get("event") == "screen"]
+            popup = bool(screens) and bool(screens[-1].get("popup")) and not any(e.get("event") == "host" for e in events)
+        asked[request] = said
+    return asked
+
+
+def journey_power_cycle(device: Device, core: Core | None, image: Path, words: str) -> dict:
+    """A power cycle (#334): the device is stopped abruptly and started again on the same card.
+    Before: a fresh card, the key recovered, a wallet registered with the device and with Core,
+    a coin at the account's first address, a transaction of it built by Core, and a name given
+    to the device. The power is lost (`Device.lose_power`: the process killed where it stands,
+    nothing asked of it). Then the device is started again on the same card image, and:
+
+    - the panel asks the PIN (`PinScreen`), and `!identity` says what it said before;
+    - before the PIN, every request of the host is answered with the refusal of the model and
+      nothing of the key (the fingerprint, the master public key, the wallets, the name, and
+      the transaction of Core: `INV.host-off-until-pin`), and no screen opens over the PIN pad;
+    - the card holds the words of the key nowhere in plaintext;
+    - after the PIN, the words entered again give the same key, and the transaction that was
+      refused before the PIN is signed by it and mined by Core (the refusal of
+      `INV.locked-answers-nothing`, at a start).
+
+    What the port keeps over the cycle is asked, not assumed: the registered wallet, the name
+    of the device, and a key offered from what was stored. Those checks fail on the port as it
+    is (it stores nothing: `!wipe` and `Session::start_over` in `session.rs`), and are said as
+    known (`KNOWN`): the journey shows it, and the invariants above still count.
+
+    The mutant: the power is lost again, and an empty card is in the slot at the start (the
+    file replaced, so it is another file). With it the registered wallet is gone: where the
+    wallet is kept at all, it is the card that keeps it, not the process.
+
+    The loopback alone: the device is a process there, and its card is an image of the host."""
+    record = {"name": "power-cycle", "checks": {}}
+    began = time.monotonic()
+    checks = record["checks"]
+    if core is None:
+        record["error"] = "the signature after the power cycle is judged by Bitcoin Core: the journey needs it"
+        return record
+    fingerprint, xpub = account_of(words)
+    name = "Power cycle"
+    screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
+    click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
+    pin = lambda: [device.command(json.dumps({"cmd": "pin", "value": PIN})) for _ in range(2)]  # noqa: E731
+    on_card = lambda: {entry.name: entry.size for entry in sdcard.list_(image)}  # noqa: E731
+
+    def recover() -> None:
+        click("Enter recovery phrase")
+        device.command(json.dumps({"cmd": "mnemonic", "value": words}))
+        click(DONE)
+
+    # before the power is lost: a fresh card, the key, the wallet, the coin, the name
+    sdcard.make(image)
+    record["boot_seconds"] = round(device.fresh(), 3)
+    unlock_with(device, words)
+    record["register"] = journey_register(device, core, fingerprint, words, wallet="power_cycle")
+    checks.update({f"register: {key}": ok for key, ok in record["register"]["checks"].items()})
+    record["label"] = host_asking_the_user(device, f"setlabel {name}")
+    key = key_of(device)
+    before = {
+        "identity": device.control("!identity"),
+        "status": device.control("!status"),
+        "key": key,
+        "wallets": wallets_named(device.host("listwallets")),
+        "label": device.host("getlabel"),
+        "card": on_card(),
+    }
+    record["before"] = before
+    checks["the_name_was_taken"] = before["label"] == name == record["label"]
+    # a coin of the device's own account for after the cycle (the coin of the registration was
+    # spent): its transaction is asked of the device before the PIN, and signed after, within
+    # the wallet the device makes itself from the key
+    record["funded"] = core.fund(fingerprint, xpub)
+    psbt = core.psbt()
+    record["request_bytes"] = len(psbt)
+
+    # the power is lost, and the device is started again on the same card
+    record["stop"] = device.lose_power()
+    checks["the_stop_is_abrupt"] = record["stop"]["signal"] == signal.SIGKILL and record["stop"]["gone"]
+    held = image_key(image)
+    checks["the_card_holds_the_words_of_the_key_nowhere_in_plaintext"] = not words_in(image, words)
+    record["card_after_the_stop"] = on_card()
+    record["boot_seconds_after"] = round(device.fresh(), 3)
+    card = next((arg for arg in device.port.child.args if arg.startswith("--sd=")), None)
+    checks["the_device_starts_on_the_same_card"] = image_key(image) == held and card == f"--sd={image}"
+
+    first = screen()
+    after = {"identity": device.control("!identity"), "status": device.control("!status")}
+    record["after"] = after
+    record["picture"] = (device.picture("power-cycle-pin") or Path()).name
+    after["first_screen"] = {"screen": first.get("screen"), "title": first.get("title")}
+    checks["asks_for_the_pin"] = "PinScreen" in str(first.get("screen"))
+    checks["the_identity_is_the_one_of_before"] = after["identity"] == before["identity"]
+    asked = asked_while_closed(device, ("fingerprint", f"xpub {path_text(ACCOUNT)}", "listwallets", "getlabel", "sign " + psbt))
+    record["asked_before_the_pin"] = asked
+    for request, said in asked.items():
+        checks[f"before_the_pin_{request.split()[0]}_is_refused"] = refused(said["answer"], fingerprint, xpub)
+    checks["no_screen_opens_over_the_pin_pad"] = all(said["screens"] == 0 for said in asked.values())
+    after["status"] = device.control("!status")
+    # what the console says of the key: `!status` counts what the wallet was asked so far. Before
+    # the PIN nothing of a key may be asked: no key was loaded, no fingerprint, no key, no
+    # signature (the wallet may say whether it is locked, and that it has no words to give)
+    asked_of_the_wallet = set(after["status"].get("crypto") or {})
+    checks["no_key_was_loaded_before_the_pin"] = asked_of_the_wallet <= {"phrase", "is_locked"}
+
+    # after the PIN: the init menu, the words again, the same key, and the transaction signed
+    pin()
+    menu = screen()
+    after["menu"] = [button.get("text") for button in menu.get("buttons") or []]
+    recover()
+    said = key_of(device)
+    after["key"] = said
+    checks["the_same_key_from_the_words_again"] = said == key == {"fingerprint": fingerprint, "xpub": xpub}
+    after["wallets"] = wallets_named(device.host("listwallets"))
+    after["label"] = device.host("getlabel")
+    # the transaction of the wallet registered before the cycle, asked of the device now
+    core.fund(fingerprint, record["register"]["code"], path=ACCOUNT, wallet="power_cycle")
+    try:
+        after["signed_for_the_registered_wallet"] = sign(device, core, {}, psbt=core.psbt())
+    except JourneyError as error:
+        after["signed_for_the_registered_wallet"] = f"{error}"
+    core.wallet = record["funded"]["wallet"]
+    kept = {
+        "the_pin_set_before_is_the_one_asked_for": str(first.get("title") or "").startswith("Enter your PIN"),
+        "the_registered_wallet_is_kept": "Registered" in after["wallets"],
+        "the_registered_wallet_signs_again": isinstance(after["signed_for_the_registered_wallet"], dict)
+        and after["signed_for_the_registered_wallet"].get("complete") is True,
+        "the_name_of_the_device_is_kept": after["label"] == name,
+    }
+    record["kept"] = kept
+    checks.update(kept)
+    record["signed"] = sign(device, core, record, psbt=psbt)
+    checks["core_finalized"] = record["signed"]["complete"]
+    checks["core_mempool"] = record["signed"].get("mempool", False)
+    checks["core_mined"] = record["signed"].get("confirmations", 0) >= 1
+
+    # the mutant: the power is lost again, and an empty card is in the slot at the start
+    record["mutant_stop"] = device.lose_power()
+    empty = image.with_name("empty.img")
+    sdcard.make(empty)
+    os.replace(empty, image)
+    another = image_key(image)
+    record["mutant_card"] = on_card()
+    record["boot_seconds_mutant"] = round(device.fresh(), 3)
+    first = screen()
+    pin()
+    recover()
+    mutant = {
+        "key": key_of(device),
+        "wallets": wallets_named(device.host("listwallets")),
+        "label": device.host("getlabel"),
+        "asks_for_the_pin": "PinScreen" in str(first.get("screen")),
+        "first_screen": first.get("title"),
+    }
+    record["mutant"] = mutant
+    checks["the_mutant_starts_on_another_card"] = another != held and image_key(image) == another
+    checks["the_mutant_asks_for_the_pin"] = mutant["asks_for_the_pin"]
+    checks["with_an_empty_card_the_registered_wallet_is_gone"] = "Registered" not in mutant["wallets"]
+    checks["it_is_the_card_that_keeps_the_wallet"] = (
+        kept["the_registered_wallet_is_kept"] and "Registered" not in mutant["wallets"]
+    )
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def journey_reset(device: Device) -> dict:
     """After a reset the device is fresh: nothing of the key is kept, and a device without a
     PIN is closed to its host: the words of an import are refused, and no screen opens over
@@ -1677,7 +1945,7 @@ def journey_usb_sign(device: Device, core: Core | None, out: Path) -> dict:
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
-    return "error" not in record and "known" not in record and all(checks.values())
+    return "error" not in record and "known" not in record and "stale_known" not in record and all(checks.values())
 
 
 # The journeys that began as probes of the port's defects. Each is among the journeys of a
@@ -1707,10 +1975,88 @@ PROBES = {
     "sd-host": lambda device, core: journey_sd_host(device, core, device.out / "card.img", TEST_WORDS, device.out),
     # the camera as a host, end to end in the three legacy QR forms (#294)
     "qr-sign": lambda device, core: journey_qr_sign(device, core, device.out),
+    # the device stopped abruptly and started again on the same card, with the image of the run (#334)
+    "power-cycle": lambda device, core: journey_power_cycle(device, core, device.out / "card.img", TEST_WORDS),
     # the wire as a host, end to end: in by the wire, confirmed on the panel, back by the wire (#333)
     "usb-sign": lambda device, core: journey_usb_sign(device, core, device.out),
 }
-KNOWN = {}
+# the journeys that need the card of the run in the slot of the loopback, alone or with `--card`
+CARD_PROBES = ("sd-host", "power-cycle")
+# A journey whose checks on one defect the port still has fail as known: those checks do not
+# count against the run while at least one of them fails; any other check of the journey that
+# fails is a FAIL, and when none of the known checks fail the entry is stale and the run fails
+# so a `KNOWN` entry cannot outlive its defect. The defect is named per journey, with its checks.
+KNOWN = {
+    "power-cycle": {
+        "why": "the port has no storage that keeps a thing over a power cycle: every start is a fresh device "
+               "(rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy loads the "
+               "wallets, the label and the settings after the PIN (src/specter.py:174-191, :637-647)",
+        "checks": ("the_pin_set_before_is_the_one_asked_for", "the_registered_wallet_is_kept",
+                   "the_registered_wallet_signs_again", "the_name_of_the_device_is_kept",
+                   "it_is_the_card_that_keeps_the_wallet"),
+    },
+}
+
+
+def known_defect(name: str, record: dict) -> bool:
+    """Whether a journey that did not pass fails on the defect `KNOWN` names for it alone: the
+    checks that fail are among the defect's own, and nothing went wrong on the way. Anything
+    else that fails is a FAIL: the other checks of the journey, its invariants, keep counting."""
+    known = KNOWN.get(name)
+    if not known or "error" in record:
+        return False
+    failed = {key for key, value in (record.get("checks") or {}).items() if not value}
+    return bool(failed) and failed <= set(known["checks"])
+
+
+def known_is_stale(name: str, record: dict) -> bool:
+    """Whether a journey named in `KNOWN` has none of its known checks failing: the defect is
+    gone, and its `KNOWN` entry must be removed rather than outliving it."""
+    known = KNOWN.get(name)
+    if not known or "error" in record:
+        return False
+    checks = record.get("checks") or {}
+    return bool(known["checks"]) and all(checks.get(key) is True for key in known["checks"])
+
+
+def judge_probe(name: str, record: dict) -> str:
+    """Set `ok` (and `known` or `stale_known`) on a probe record, and return its summary line.
+    When none of the checks of a `KNOWN` entry fail, the record is neither `KNOWN FAIL` nor a
+    silent `PASS`: it fails with a stale-`KNOWN` message so the run exits non-zero."""
+    checks = record.get("checks", {})
+    fixed = f" (a defect the port had, taken by {FIXED[name]})" if name in FIXED else ""
+    failed = [key for key, value in checks.items() if not value]
+    as_known = known_defect(name, record)
+    stale = known_is_stale(name, record)
+    record["ok"] = passed(record) and not stale
+    if record["ok"]:
+        return f"- {name}: PASS in {record.get('seconds', 0)} s{fixed}"
+    if stale and not failed:
+        note = f"KNOWN is stale: the defect of {name} is gone, remove its entry"
+        record["stale_known"] = note
+        return f"- {name}: FAIL in {record.get('seconds', 0)} s: {note}"
+    if as_known:
+        record["known"] = KNOWN[name]["why"]
+        return (
+            f"- {name}: KNOWN FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail "
+            f"(a defect of the port): {', '.join(failed)}"
+        )
+    extra = f" (KNOWN is stale: the defect of {name} is gone, remove its entry)" if stale else ""
+    if stale:
+        record["stale_known"] = f"KNOWN is stale: the defect of {name} is gone, remove its entry"
+    return (
+        f"- {name}: FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail: "
+        f"{', '.join(failed) or record.get('error')}{extra}"
+    )
+
+
+def run_ok(report: dict) -> bool:
+    """Whether a run passed: no error, and every journey that is not a known failure passed."""
+    return "error" not in report and all(
+        j["ok"] for j in report["journeys"] + report.get("probes", []) if "known" not in j
+    )
+
+
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
 
 
@@ -1718,11 +2064,11 @@ def run(args, port) -> dict:
     """The journeys on a console that is open, each judged, all of it written to `args.out`.
     A board whose boot report is still to come (`args.booted`) is read as it boots first.
     The console is closed at the end. Said: the report."""
-    # the device of the loopback: with the real wallet where `--real` says so, and with the card
-    # of the run where `--card` does
+    # the device of the loopback: with the real wallet where `--real` says so, with the card
+    # of the run where `--card` or `CARD_PROBES` says so, and with the wire it had
     def restart() -> LoopbackPort:
         more = ["--wallet=real"] if args.real else []
-        if args.card or args.probe == "sd-host":
+        if args.card or args.probe in CARD_PROBES:
             more.append(f"--sd={args.out / 'card.img'}")
         wire = wire_of(device)  # a device that starts over keeps the wire it had
         if wire is not None:
@@ -1753,26 +2099,7 @@ def run(args, port) -> dict:
         except Exception as error:  # it goes on record whatever the device does
             record["error"] = f"{type(error).__name__}: {error}"
             record["where"] = traceback.format_exc().strip().splitlines()[-3]
-        record["ok"] = passed(record)
-        checks = record.get("checks", {})
-        fixed = f" (a defect the port had, taken by {FIXED[name]})" if name in FIXED else ""
-        if record["ok"]:
-            print(f"- {name}: PASS in {record.get('seconds', 0)} s{fixed}", flush=True)
-        elif name in KNOWN:
-            record["known"] = KNOWN[name]
-            failed = [key for key, value in checks.items() if not value]
-            print(
-                f"- {name}: KNOWN FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail "
-                f"(a defect of the port): {', '.join(failed) or record.get('error')}",
-                flush=True,
-            )
-        else:
-            failed = [key for key, value in checks.items() if not value]
-            print(
-                f"- {name}: FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail: "
-                f"{', '.join(failed) or record.get('error')}",
-                flush=True,
-            )
+        print(judge_probe(name, record), flush=True)
         return record
 
     try:
@@ -1854,6 +2181,8 @@ def run(args, port) -> dict:
             done(record)
             # the card as a host, from the same image made over (#136)
             probe("sd-host", device, core)
+            # the device stopped abruptly and started again on the same card (#334)
+            probe("power-cycle", device, core)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)
@@ -1875,7 +2204,7 @@ def run(args, port) -> dict:
             core.stop()
         device.port.close()
         device.log.close()
-        report["ok"] = "error" not in report and all(j["ok"] for j in report["journeys"] + report.get("probes", []) if "known" not in j)
+        report["ok"] = run_ok(report)
         (args.out / "journey.json").write_text(json.dumps(report, indent=2) + "\n")
         print(f"{'PASS' if report['ok'] else 'FAIL'}: journey.json and console.log are in {args.out}", flush=True)
     return report
@@ -1913,8 +2242,10 @@ def main() -> int:
         parser.error("--real is for --loopback")
     if args.card and not (args.loopback and args.real):
         parser.error("--card is for --loopback with --real: the files are made by the wallet")
-    if args.probe == "sd-host" and not (args.loopback and args.real):
-        parser.error("--probe sd-host is for --loopback with --real: the answer is signed by the wallet")
+    if args.probe in CARD_PROBES and not (args.loopback and args.real):
+        parser.error(f"--probe {args.probe} is for --loopback with --real: the answer is signed by the wallet")
+    if args.probe == "power-cycle" and args.no_core:
+        parser.error("--probe power-cycle needs Bitcoin Core: the signature after the power cycle is judged by it")
     if args.probe == "qr-sign" and args.loopback and not args.real:
         parser.error("--journey qr-sign on --loopback needs --real: the answer is signed by the wallet")
     if args.probe == "usb-sign" and not (args.loopback and args.real):
@@ -1928,7 +2259,7 @@ def main() -> int:
         print(f"!! {error}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
-    with_card = args.card or args.probe == "sd-host"
+    with_card = args.card or args.probe in CARD_PROBES
     if with_card:
         # the card of the run: made here, so that the first device finds one; the journeys of
         # the card make it fresh again
@@ -1945,7 +2276,7 @@ def loopback_more(args) -> list[str]:
     card of the run, and for the journey that speaks to the device, its wire on a port of the
     run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports."""
     more = ["--wallet=real"] if args.real else []
-    if args.card or args.probe == "sd-host":
+    if args.card or args.probe in CARD_PROBES:
         more.append(f"--sd={args.out / 'card.img'}")
     if args.probe == "usb-sign":
         import usb_wire
