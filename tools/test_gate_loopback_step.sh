@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # The step "Loopback:" of tools/gate.sh, read from that file and run against a cargo and an
 # interpreter that answer as they are told: does the gate pass where the loopback replayed what
-# the three executors judged and every story passed, and fail for every run that must fail?
-# (#266, #278, #279; the manner of tools/test_gate_sim_build_step.sh)
+# the two Robot executors judged (the spec model and the legacy simulator) and every story
+# passed, and fail for every run that must fail? (#266, #278, #279) The build of the loopback is
+# tried here as the build of the simulator was (#166): the binary the tool is given is the one
+# cargo says it built, and a build that fails fails the step.
 #
 #   tools/test_gate_loopback_step.sh
 #
@@ -186,11 +188,12 @@ fi
 SAID=("; failed: wallet_types.taproot_recommended: step 2 click: the button is not there" "109 tests, 108 passed, 1 failed" "GATE FAILED: loopback (exit status 1)")
 check "a story failed on the loopback: the line of the tool, the counts, and the gate fails" \
   "$(table 109 108 0 1 109 1 '; failed: wallet_types.taproot_recommended: step 2 click: the button is not there')" 1 1 yes
-SAID=("; differs: crawl.003: gate pass on legacy_sim, rust_sim, spec, loopback fail" "GATE FAILED: loopback (exit status 2)")
+SAID=("; differs: crawl.003: gate pass on legacy_sim, spec, loopback fail" "GATE FAILED: loopback (exit status 2)")
 check "the verdicts differ: exit 2, and the story is named in the log" \
-  "$(table 109 108 0 1 109 2 '; differs: crawl.003: gate pass on legacy_sim, rust_sim, spec, loopback fail')" 2 1 yes
-SAID=("not a run: gate output.xml missing under build" "GATE FAILED: loopback (exit status 3)")
-check "not a run: one of the three outputs is missing" "not a run: gate output.xml missing under build" 3 1 yes
+  "$(table 109 108 0 1 109 2 '; differs: crawl.003: gate pass on legacy_sim, spec, loopback fail')" 2 1 yes
+NOT_A_RUN="not a run: gate output.xml missing under build (robot-legacy/output.xml): the gate did not run on spec, legacy_sim"
+SAID=("$NOT_A_RUN" "GATE FAILED: loopback (exit status 3)")
+check "not a run: one of the two outputs is missing" "$NOT_A_RUN" 3 1 yes
 SAID=("GATE FAILED: loopback (109 tests, 108 passed, 1 failed)")
 check "the tool exits 0 but its row says that a story failed" "$(table 109 108 0 1 109 0)" 0 1 yes
 SAID=("GATE FAILED: loopback (109 tests, 108 passed, 1 skipped, 0 failed)")
@@ -227,7 +230,7 @@ check "the build exits 0 naming a missing binary" "$COUT" 0 1 no
 COUT=$(artifact "$nonexec") CEXIT=0
 SAID=("GATE FAILED: cargo build loopback (executable missing or not runnable")
 check "the build exits 0 naming a non-executable binary" "$COUT" 0 1 no
-COUT='{"reason":"compiler-artifact","package_id":"specte-sim","target":{"kind":["bin"],"name":"specte-sim"},"executable":"'"$built"'","fresh":true}' CEXIT=0
+COUT='{"reason":"compiler-artifact","package_id":"specte-render","target":{"kind":["example"],"crate_types":["bin"],"name":"window"},"executable":"'"$built"'","fresh":true}' CEXIT=0
 SAID=("GATE FAILED: cargo build loopback (no executable named in build output)")
 check "the build names a binary of another name" "$COUT" 0 1 no
 unset COUT CEXIT

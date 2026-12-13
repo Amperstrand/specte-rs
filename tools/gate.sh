@@ -3,7 +3,7 @@
 # The supervisor of the unattended phase calls this; agents never run it themselves.
 #
 #   tools/gate.sh            all gates
-#   tools/gate.sh quick      no legacy simulator (compile check, spec model, Rust model, rust_sim)
+#   tools/gate.sh quick      no legacy simulator and no loopback (compile checks, spec model, Rust model, the board workspace)
 #   tools/gate.sh legacy     legacy simulator only
 #
 # Every Robot target is judged by its exit status (0) and its LAST summary line
@@ -14,10 +14,11 @@
 # validate_spec.py is judged by its own exit status and its own final summary line
 # ("integrity errors: 0, stories failed: 0/M" with M >= 1), not by searching the whole
 # gate log (#166).
-# The build of specte-sim is judged by cargo's exit status, error lines, and the
-# executable path reported in its JSON output; on any build failure or missing binary
-# the step fails and Robot does not run on a stale binary, and on success Robot runs
-# that exact binary via SPECTER_RUST_SIM (#166).
+# The gate runs no leg of rust_sim (the Slint simulator, rust/sim) since 2026-12-13: its three
+# executors are the spec model, the legacy simulator and the loopback. The build of the loopback
+# is judged by cargo's exit status, error lines, and the executable path reported in its JSON
+# output; on any build failure or missing binary the step fails and its tool runs no stale
+# binary, and on success the tool is given that exact binary (#166).
 # The Rust suites are judged by the exit status of cargo and by the lines of the
 # output of that one run, kept in build/gate-cargo-test.log: every test target runs,
 # and the log of the whole gate is not searched. An earlier version looked for
@@ -46,13 +47,14 @@
 # "oracle: agree" (#166). No legacy suite runs on a simulator that was not identified.
 # tools/test_gate_oracle_step.sh tries the step.
 # A mode that is not all, quick or legacy fails before anything runs (#166).
-# The genuine loopback replays what the three executors judged (#266, #278, #279): the device
-# application of rust/board (specte-device::Session, the real wallet) on the host, a card in
-# every device, on the stories of the generated suites, beside the verdicts of the three
-# output.xml of this run (rust/board/tools/loopback_shadow.py). The step is judged by the exit
-# status of the tool and by the TOTAL row of its table: every story it ran passed, none was
-# skipped, and it ran as many stories as the gate judged. It runs in mode all only, where the
-# three outputs exist, and its line is counted as a suite of the run by tools/manifest.py.
+# The genuine loopback replays what the two Robot executors judged, the spec model and the
+# legacy simulator (#266, #278, #279): the device application of rust/board
+# (specte-device::Session, the real wallet) on the host, a card in every device, on the stories
+# of the generated suites, beside the verdicts of the two output.xml of this run
+# (rust/board/tools/loopback_shadow.py). The step is judged by the exit status of the tool and by
+# the TOTAL row of its table: every story it ran passed, none was skipped, and it ran as many
+# stories as the gate judged. It runs in mode all only, where the two outputs exist, and its
+# line is counted as a suite of the run by tools/manifest.py.
 # tools/test_gate_loopback_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -256,29 +258,6 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
       fail "firmware check${wallet:+ (wallet)} (exit status $crc)"
     fi
   done
-  step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
-  rm -rf build/robot-rust
-  bout=$(cd rust && cargo build -q -p specte-sim --message-format=json-render-diagnostics 2>&1); brc=$?
-  sim=""
-  if [[ $brc -eq 0 ]]; then
-    sim=$(printf '%s\n' "$bout" | grep -F '"reason":"compiler-artifact"' | grep -F '"name":"specte-sim"' |
-      sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -1)
-  fi
-  if [[ $brc -ne 0 ]] || printf '%s\n' "$bout" | grep -qE "^error"; then
-    if printf '%s\n' "$bout" | grep -qE "^error"; then
-      printf '%s\n' "$bout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
-    else
-      printf '%s\n' "$bout" | grep -vE '^\{|^$' | head -20 | tee -a "$LOG"
-    fi
-    fail "cargo build specte-sim (exit status $brc)"
-  elif [[ -z $sim ]]; then
-    fail "cargo build specte-sim (no executable named in build output)"
-  elif [[ ! -x $sim ]]; then
-    fail "cargo build specte-sim (executable missing or not runnable: $sim)"
-  else
-    run_robot "robot rust_sim" 900 env SPECTER_RUST_SIM="$sim" tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
-      --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated
-  fi
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then
@@ -327,14 +306,14 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
 fi
 
 if [[ "$mode" == all ]]; then
-  step "Loopback: the device application on the host replays what the three executors judged (${GATE_LOOPBACKS:-4} loopbacks at once, the real wallet, a fresh card in each)"
+  step "Loopback: the device application on the host replays what the spec model and the legacy simulator judged (${GATE_LOOPBACKS:-4} loopbacks at once, the real wallet, a fresh card in each)"
   # The genuine loopback is the device application itself (specte-device::Session), built for
   # the host as the tests of rust/board are: the pin of rust/board applies where the directory
   # is, so RUSTUP_TOOLCHAIN is taken away, and --locked is for the lock of that workspace (#268).
-  # The binary is the one cargo says it built, as the build of specte-sim is (#166). The card is
-  # a fresh image for the run. The stories are those of the generated suites (one suite per story
-  # file) and the verdicts are those of the three output.xml of this run, so the step is in mode
-  # all only, where the three exist. GATE_LOOPBACKS is how many loopbacks run at once.
+  # The binary is the one cargo says it built (#166). The card is a fresh image for the run. The
+  # stories are those of the generated suites (one suite per story file) and the verdicts are
+  # those of the two output.xml of this run, the spec model's and the legacy simulator's, so the
+  # step is in mode all only, where the two exist. GATE_LOOPBACKS is how many loopbacks run at once.
   rm -rf build/loopback-shadow
   lout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo build -q --locked -p specte-device --example loopback \
     --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics 2>&1); lrc=$?
@@ -369,7 +348,7 @@ if [[ "$mode" == all ]]; then
         --stories "${lstories[@]}" --shards "${GATE_LOOPBACKS:-4}" --pacing events --out build/loopback-shadow
     fi
   fi
-  # Last, with every executor's output.xml present: the committed port map must be
+  # Last, with the output.xml of every executor of the gate present: the committed port map must be
   # exactly what this gate run proves.
   step "port map rows are what this gate run proves"
   .venv/bin/python tools/gen_port_map.py --check | tee -a "$LOG" || fail "gen_port_map --check"

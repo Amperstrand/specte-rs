@@ -11,7 +11,9 @@ A gate leaves `build/gate.log`, `build/robot-*/output.xml`, `build/gate-cargo-te
 `build/gate-board-host-test.log`, `build/gate-board-check.log` and
 `build/gate-board-check-wallet.log`. Its step of the loopback (since 2026-12-12) leaves
 `build/gate-loopback.log` and `build/loopback-shadow/` beside them: the record of that step is
-its one line in `gate.log`, and those files are read no further.
+its one line in `gate.log`, and those files are read no further. Since 2026-12-13 the gate runs
+two Robot executors, the spec model and the legacy simulator: a `robot-rust/output.xml` under
+`build/` is what a gate of an earlier tree left, and is named under `not_of_this_run`.
 `rust/board/tools/build_image.py` leaves `image.json`. The journeys leave `journey.json`, the
 table of the host `commands.json`, `hw_worker.py` `board.json`, and a run of the story suites
 (`tools/run_stories.py`) a log whose last line is its summary. Each says part of what another

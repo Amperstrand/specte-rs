@@ -22,10 +22,11 @@ import regen  # noqa: E402
 
 def write_gate_evidence(
     root: Path,
-    folders: tuple[str, ...] = ("spec", "rust", "legacy"),
+    folders: tuple[str, ...] = ("spec", "legacy"),
     loopback: bool = True,
 ) -> None:
-    """What a gate run leaves under build/: the Robot outputs of the executors and the result of the loopback."""
+    """What a gate run leaves under build/: the Robot outputs of its two executors (the spec model
+    and the legacy simulator) and the result of the loopback."""
     for folder in folders:
         path = root / "build" / f"robot-{folder}" / "output.xml"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -116,11 +117,12 @@ class RegenTest(unittest.TestCase):
         self.assertIn("port/map.json", out)
 
     def test_require_port_map_refuses_when_gate_evidence_missing(self) -> None:
-        write_gate_evidence(self.root, folders=("spec", "rust"))
+        write_gate_evidence(self.root, folders=("spec",))
         rc, out, err, called = self.run_cli(["--write", "--require-port-map"])
         self.assertEqual(rc, 2)
         self.assertEqual(called, [])
         self.assertIn("build/robot-legacy/output.xml", err)
+        self.assertNotIn("robot-rust", err)
         self.assertIn("tools/gate.sh all", err)
         self.assertEqual((out + err).count(regen.CHAIN_ORDER), 1)
 

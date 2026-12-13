@@ -1443,15 +1443,15 @@
     },
     {
       "id": "crate-replay-weaker",
-      "what": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
+      "what": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
       "between": [
         "the replay of the crate",
-        "rust_sim in the gate"
+        "the loopback in the gate"
       ],
       "status": "open",
       "registry": "is a weaker oracle than the gate's rust_sim run",
       "kind": "oracle",
-      "closes_when": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
+      "closes_when": "The 369 viable mutants are judged through the loopback of the gate, and the baseline is read as the mutation score of the gate.",
       "evidence": [],
       "issue": "",
       "about": [],

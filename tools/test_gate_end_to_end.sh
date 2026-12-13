@@ -22,6 +22,10 @@
 # rust/board/tools/loopback_shadow.py are answered by the interpreter above, as a case tells
 # them to, and the build of the loopback is answered by cargo. tools/test_gate_loopback_step.sh
 # tries the step alone, with more cases.
+#
+# The gate runs no leg of rust_sim since 2026-12-13: its executors are the spec model, the legacy
+# simulator and the loopback. Every case says that Robot was not asked for that target, and the
+# stand-in of cargo refuses a build, as no step of the gate builds one.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -101,14 +105,11 @@ case " $* " in
   *" --example loopback "*) printf '%s\n' "$FAKE_CARGO_LOOPBACK"; exit "${FAKE_CARGO_LOOPBACK_EXIT:-0}" ;;
   *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
   *" check "*) printf '%s\n' "${FAKE_CARGO_CHECK:-}"; exit "${FAKE_CARGO_CHECK_EXIT:-0}" ;;
-  *" build "*) printf '%s\n' "$FAKE_CARGO_BUILD"; exit "${FAKE_CARGO_BUILD_EXIT:-0}" ;;
 esac
 echo "cargo: not asked for this: $*" >&2
 exit 2
 EOF
 chmod +x "$work/.venv/bin/python" "$work/.venv/bin/robot" "$tmp/bin/cargo" "$work/tools/netns-exec"
-printf '#!/bin/sh\necho stand-in for the simulator the build made\n' > "$work/target/debug/specte-sim"
-chmod +x "$work/target/debug/specte-sim"
 printf '#!/bin/sh\necho stand-in for the loopback the build made\n' > "$work/target/debug/loopback"
 chmod +x "$work/target/debug/loopback"
 # two suites and their story files: the step of the loopback takes its stories from the suites
@@ -125,7 +126,6 @@ export FAKE_ROBOT_LEGACY_EXIT=0 FAKE_ROBOT_DRY_EXIT=0
 export FAKE_VALIDATE_OUT='spec: 108 states, 272 transitions, 22 menus, 23 screen templates, 18 host commands, 130 stories
 integrity errors: 0, stories failed: 0/130' FAKE_VALIDATE_EXIT=0
 export FAKE_CARGO_TEST=$'test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\ntest result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s' FAKE_CARGO_TEST_EXIT=0
-export FAKE_CARGO_BUILD="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-sim\",\"target\":{\"kind\":[\"bin\"],\"name\":\"specte-sim\"},\"executable\":\"$work/target/debug/specte-sim\",\"fresh\":true}" FAKE_CARGO_BUILD_EXIT=0
 export FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
 oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
 oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
@@ -193,38 +193,44 @@ check() {  # check NAME MODE STATUS-WANTED RESULT-WANTED [TARGET | -TARGET]...
     echo "ok   $name: $last, status $got"
   fi
 }
-check "mode all, every stand-in answers well" all 0 PASS spec rust_sim legacy_sim
-check "mode quick, every stand-in answers well" quick 0 PASS spec rust_sim -legacy_sim
-check "mode legacy, every stand-in answers well" legacy 0 PASS -spec -rust_sim legacy_sim
-FAKE_ROBOT_LEGACY=${SUITES}$'\n72 tests, 71 passed, 1 failed' check "a story fails on legacy_sim" all 1 FAIL spec rust_sim legacy_sim
+check "mode all, every stand-in answers well" all 0 PASS spec legacy_sim
+check "mode quick, every stand-in answers well" quick 0 PASS spec -legacy_sim
+check "mode legacy, every stand-in answers well" legacy 0 PASS -spec legacy_sim
+FAKE_ROBOT_LEGACY=${SUITES}$'\n72 tests, 71 passed, 1 failed' check "a story fails on legacy_sim" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: robot legacy_sim" "$work/build/gate.log"; then
   echo "ok   the log of the gate names the step that failed"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name the step that failed"
 fi
 cases=$((cases + 1))
-FAKE_VALIDATE_EXIT=1 check "false green refused: validate_spec exits 1 after good summary" quick 1 FAIL spec rust_sim -legacy_sim
+FAKE_VALIDATE_EXIT=1 check "false green refused: validate_spec exits 1 after good summary" quick 1 FAIL spec -rust_sim -legacy_sim
 if grep -qF "GATE FAILED: validate_spec (exit status 1)" "$work/build/gate.log"; then
   echo "ok   the log of the gate names validate_spec exit status 1"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name validate_spec exit status 1"
 fi
 cases=$((cases + 1))
-FAKE_CARGO_BUILD="" FAKE_CARGO_BUILD_EXIT=137 check "false green refused: specte-sim build killed (exit 137) does not run rust_sim" quick 1 FAIL spec -rust_sim -legacy_sim
-if grep -qF "GATE FAILED: cargo build specte-sim (exit status 137)" "$work/build/gate.log"; then
-  echo "ok   the log of the gate names cargo build specte-sim exit status 137"
-else
-  bad=$((bad + 1)); echo "FAIL the log of the gate does not name cargo build specte-sim exit status 137"
-fi
+# the gate runs no leg of rust_sim: in every mode nothing builds specte-sim, no Robot runs on
+# that target, its output directory is asked of no one, and its log has no heading for it
+for mode in all quick legacy; do
+  run_gate "$mode"
+  cases=$((cases + 1))
+  if ! grep -qF "specte-sim" "$tmp/cargo.asked" && ! grep -qF "SPECTER_TARGET:rust_sim" "$tmp/robot.asked" \
+      && ! grep -qF "robot-rust" "$tmp/robot.asked" && ! grep -qF "== Robot: target=rust_sim" "$work/build/gate.log"; then
+    echo "ok   mode $mode asks for no build of specte-sim and no Robot run on rust_sim"
+  else
+    bad=$((bad + 1)); echo "FAIL mode $mode builds specte-sim or runs Robot on rust_sim"
+  fi
+done
 cases=$((cases + 1))
-FAKE_ROBOT_OUT="0 tests, 0 passed, 0 failed" check "false green refused: Robot reports 0 tests" quick 1 FAIL spec rust_sim -legacy_sim
+FAKE_ROBOT_OUT="0 tests, 0 passed, 0 failed" check "false green refused: Robot reports 0 tests" quick 1 FAIL spec -rust_sim -legacy_sim
 if grep -qF "GATE FAILED: robot spec (0 tests ran:" "$work/build/gate.log"; then
   echo "ok   the log of the gate names robot spec 0 tests ran"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name robot spec 0 tests ran"
 fi
 cases=$((cases + 1))
-FAKE_ROBOT_OUT="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on spec" quick 1 FAIL spec rust_sim -legacy_sim
+FAKE_ROBOT_OUT="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on spec" quick 1 FAIL spec -rust_sim -legacy_sim
 if grep -qF "GATE FAILED: robot spec (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)" "$work/build/gate.log"; then
   echo "ok   the log of the gate names the dry-run count mismatch on spec"
 else
@@ -281,14 +287,14 @@ FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (ru
 oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
 oracle.simulator_names: not asked
 oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
-oracle: agree on what was read (the simulator was not asked)' check "false green refused: oracle identity --no-ask output blocks legacy_sim" all 1 FAIL spec rust_sim -legacy_sim
+oracle: agree on what was read (the simulator was not asked)' check "false green refused: oracle identity --no-ask output blocks legacy_sim" all 1 FAIL spec -rust_sim -legacy_sim
 if grep -qF "GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator)" "$work/build/gate.log"; then
   echo "ok   the log of the gate refuses --no-ask output from oracle identity"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate did not refuse --no-ask output from oracle identity"
 fi
 cases=$((cases + 1))
-check "omitted mode defaults to all" "<default>" 0 PASS spec rust_sim legacy_sim
+check "omitted mode defaults to all" "<default>" 0 PASS spec -rust_sim legacy_sim
 for bad_mode in bogus "" --help; do
   label=${bad_mode:-<empty>}
   check "unknown mode '$label' fails before anything runs" "$bad_mode" 1 FAIL -spec -rust_sim -legacy_sim
@@ -301,7 +307,7 @@ for bad_mode in bogus "" --help; do
   cases=$((cases + 1))
 done
 # the step of the loopback: in mode all, and in no other mode
-check "mode all runs the loopback, every stand-in answers well" all 0 PASS spec rust_sim legacy_sim
+check "mode all runs the loopback, every stand-in answers well" all 0 PASS spec -rust_sim legacy_sim
 if awk '/^== Loopback: /{p = 1} /^== port map rows/{p = 0} p' "$work/build/gate.log" | grep -qxF "72 tests, 72 passed, 0 failed" \
     && grep -qF "loopback_shadow.py --loopback $work/target/debug/loopback" "$tmp/py.asked" \
     && grep -qF -- "--gate-dir build --stories spec/stories/recorded.json spec/stories/wallet_types_v1.json" "$tmp/py.asked"; then
@@ -309,55 +315,55 @@ if awk '/^== Loopback: /{p = 1} /^== port map rows/{p = 0} p' "$work/build/gate.
 else
   bad=$((bad + 1)); echo "FAIL mode all: the step of the loopback did not run as it must"
 fi
-check "mode quick does not run the loopback" quick 0 PASS spec rust_sim -legacy_sim
+check "mode quick does not run the loopback" quick 0 PASS spec -rust_sim -legacy_sim
 if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
-  bad=$((bad + 1)); echo "FAIL mode quick runs the loopback, where the verdicts of the three executors are not all there"
+  bad=$((bad + 1)); echo "FAIL mode quick runs the loopback, where the verdicts of the two Robot executors are not all there"
 else
   cases=$((cases + 1)); echo "ok   mode quick does not ask the loopback"
 fi
 check "mode legacy does not run the loopback" legacy 0 PASS -spec -rust_sim legacy_sim
 if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
-  bad=$((bad + 1)); echo "FAIL mode legacy runs the loopback, where the verdicts of the three executors are not all there"
+  bad=$((bad + 1)); echo "FAIL mode legacy runs the loopback, where the verdicts of the two Robot executors are not all there"
 else
   cases=$((cases + 1)); echo "ok   mode legacy does not ask the loopback"
 fi
-FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" FAKE_LOOPBACK_EXIT=1 check "a story fails on the loopback" all 1 FAIL spec rust_sim legacy_sim
+FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" FAKE_LOOPBACK_EXIT=1 check "a story fails on the loopback" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (exit status 1)" "$work/build/gate.log" && grep -qF "; failed: crawl.003: step 3 click: Next is not a button" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names the step that failed and the story that failed in it"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name the loopback step and the story"
 fi
-FAKE_LOOPBACK_EXIT=2 check "the verdicts of the loopback differ from those of the executors" all 1 FAIL spec rust_sim legacy_sim
+FAKE_LOOPBACK_EXIT=2 check "the verdicts of the loopback differ from those of the executors" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (exit status 2)" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names loopback exit status 2"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback exit status 2"
 fi
-FAKE_LOOPBACK_OUT="not a run: gate output.xml missing under build" FAKE_LOOPBACK_EXIT=3 check "the loopback has no run of the three executors to stand beside" all 1 FAIL spec rust_sim legacy_sim
+FAKE_LOOPBACK_OUT="not a run: gate output.xml missing under build" FAKE_LOOPBACK_EXIT=3 check "the loopback has no run of the two Robot executors to stand beside" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (exit status 3)" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names loopback exit status 3"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback exit status 3"
 fi
-FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" check "false green refused: the tool of the loopback exits 0 but its row says a story failed" all 1 FAIL spec rust_sim legacy_sim
+FAKE_LOOPBACK_OUT="$FAILED_LOOPBACK" check "false green refused: the tool of the loopback exits 0 but its row says a story failed" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (72 tests, 71 passed, 1 failed)" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names the counts of the loopback"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name the counts of the loopback"
 fi
-FAKE_LOOPBACK_OUT="" check "false green refused: the tool of the loopback exits 0 and prints no table" all 1 FAIL spec rust_sim legacy_sim
+FAKE_LOOPBACK_OUT="" check "false green refused: the tool of the loopback exits 0 and prints no table" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (no summary row" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names loopback no summary row"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name loopback no summary row"
 fi
-FAKE_CARGO_LOOPBACK="" FAKE_CARGO_LOOPBACK_EXIT=137 check "false green refused: the build of the loopback is killed (exit 137)" all 1 FAIL spec rust_sim legacy_sim
+FAKE_CARGO_LOOPBACK="" FAKE_CARGO_LOOPBACK_EXIT=137 check "false green refused: the build of the loopback is killed (exit 137)" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: cargo build loopback (exit status 137)" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names cargo build loopback exit status 137"
 else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name cargo build loopback exit status 137"
 fi
-FAKE_CARD_EXIT=1 check "false green refused: the card of the loopback is not made" all 1 FAIL spec rust_sim legacy_sim
+FAKE_CARD_EXIT=1 check "false green refused: the card of the loopback is not made" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: loopback (no card image: sdcard.py make)" "$work/build/gate.log"; then
   cases=$((cases + 1)); echo "ok   the log of the gate names the card that was not made"
 else

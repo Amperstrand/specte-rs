@@ -730,7 +730,7 @@ def closeout(args, reason: str) -> None:
             f"## State\n\norigin/main:\n```\n{head}```\n"
             f"Full gate: run `tools/status.py` in the repo (last run per target).\n\n"
             f"## Validation\n\nEvery green unit passed the full gate in its worktree before the fast-forward push "
-            f"(spec model, Rust model, rust_sim, legacy firmware) and the validator again after rebase.\n\n"
+            f"(spec model, Rust model, legacy firmware, loopback) and the validator again after rebase.\n\n"
             f"## Blockers\n\n- {reason}\n\n"
             f"## Next\n\nRemaining queue at closeout:\n{head_q}\n"
             f"First steps: `.venv/bin/python tools/status.py`; inspect red branches with "

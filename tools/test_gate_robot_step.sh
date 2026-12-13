@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The Robot steps of tools/gate.sh ("Robot: target=spec" and "... = rust_sim"), read from that
+# The Robot step of tools/gate.sh that runs one Robot ("Robot: target=spec"), read from that
 # file and run against a robot that is not there: does every run that must fail fail the gate,
-# and does a run where every test passed pass it? (#166)
+# and does a run where every test passed pass it? (#166) The gate runs no step for a target
+# rust_sim since 2026-12-13, and this says so.
 #
 #   tools/test_gate_robot_step.sh
 #   KNOWN=1 tools/test_gate_robot_step.sh
@@ -34,9 +35,6 @@ prologue=$(awk '/^(step "|if \[\[ "\$mode")/{exit} {print}' "$gate" | grep -vE '
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/work/.venv/bin" "$tmp/work/tools" "$tmp/work/build" "$tmp/work/rust"
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$tmp/work/tools/netns-exec"   # without the namespace
-printf '#!/bin/sh\necho stand-in for specte-sim\n' > "$tmp/specte-sim"
-chmod +x "$tmp/specte-sim"
-printf '%s\n' '{"reason":"compiler-artifact","package_id":"specte-sim","target":{"kind":["bin"],"name":"specte-sim"},"executable":"'"$tmp/specte-sim"'","fresh":true}' > "$tmp/cargo.out"
 cat > "$tmp/work/.venv/bin/robot" <<'EOF'
 #!/usr/bin/env bash
 # the run a step is given: what it was asked, what it found, what Robot printed, how Robot ended
@@ -55,8 +53,8 @@ exit "${FAKE_ROBOT_EXIT:-0}"
 EOF
 cat > "$tmp/bin/cargo" <<'EOF'
 #!/usr/bin/env bash
-cat "${FAKE_CARGO_OUT:-/dev/null}"
-exit "${FAKE_CARGO_EXIT:-0}"
+echo "cargo: the Robot steps of the gate build nothing; asked for: $*" >&2
+exit 2
 EOF
 cat > "$tmp/bin/timeout" <<'EOF'
 #!/usr/bin/env bash
@@ -78,15 +76,15 @@ ZERO_RUN='0 tests, 0 passed, 0 failed'
 ONE_SUITE_RUN='6 tests, 6 passed, 0 failed'
 
 # run_step OUTPUT-FILE EXIT : the status of the gate after that Robot step alone ran on that
-# run. The step is given what the gate has there: the count of the dry run (EXPECT), the binary
-# a build step named (sim). With HANG set, robot sleeps and the timeout of the step ends it.
+# run. The step is given what the gate has there: the count of the dry run (EXPECT). With HANG
+# set, robot sleeps and the timeout of the step ends it.
 run_step() {
   (
     cd "$tmp/work" || exit 2
     export PATH="$tmp/bin:$PATH" LOG="$tmp/gate.log" rc=0 mode=all
-    export expect_tests="$EXPECT" sim="$tmp/specte-sim"
+    export expect_tests="$EXPECT"
     export FAKE_ROBOT_OUT="$1" FAKE_ROBOT_EXIT="$2" FAKE_ROBOT_ARGS="$tmp/asked"
-    export FAKE_ROBOT_FOUND="$tmp/found" FAKE_ROBOT_SAW="$tmp/saw" FAKE_CARGO_OUT="$tmp/cargo.out" FAKE_CARGO_EXIT="${FAKE_CARGO_EXIT:-0}"
+    export FAKE_ROBOT_FOUND="$tmp/found" FAKE_ROBOT_SAW="$tmp/saw"
     export FAKE_ROBOT_HANG="${HANG:-}" FAKE_TIMEOUT="${HANG:-}"
     rm -f "$tmp/asked" "$tmp/found" "$tmp/saw"
     printf '== an earlier step\n' > "$LOG"
@@ -137,7 +135,7 @@ known() {
 }
 
 EXPECT=72
-for target in spec rust_sim; do
+for target in spec; do
   check "$target" "every test passed" "$(file good "$GOOD_RUN")" 0 0 "72 tests, 72 passed, 0 failed"
   EXPECT=1 check "$target" "one test passed (singular summary, dry run expected 1)" "$(file one_test '1 test, 1 passed, 0 failed')" 0 0 "1 test, 1 passed, 0 failed"
   check "$target" "1 test passed when dry run expected 72" "$tmp/one_test.out" 0 1 "GATE FAILED: robot $target (1 test, 1 passed, 0 failed; expected 72 tests from dry run)"
@@ -176,6 +174,15 @@ for target in spec rust_sim; do
     rm -rf "$tmp/work/$out"
   fi
 done
+
+# the gate runs no leg of rust_sim: there is no step for it, and the word is in none of the steps
+cases=$((cases + 1))
+named=$(grep -nE 'SPECTER_TARGET:rust_sim|SPECTER_RUST_SIM|specte-sim' "$gate" | grep -vE '^[0-9]+:[[:space:]]*#')
+if [[ -z $(step_of "Robot: target=rust_sim") && -z $named ]]; then
+  echo "ok   the gate has no step for rust_sim and names it in no step"
+else
+  bad=$((bad + 1)); echo "FAIL the gate has a step for rust_sim, or a step names it: ${named:-$(step_of "Robot: target=rust_sim")}"
+fi
 
 dry_src=$(step_of "the Robot suites in a dry run")
 cases=$((cases + 1))

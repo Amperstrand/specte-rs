@@ -15,7 +15,7 @@ Without a mode flag, --check is the default.
 
 Port map evidence:
   port/map.json is proven only by a full gate run (tools/gate.sh all), which
-  writes build/robot-{spec,rust,legacy}/output.xml and build/loopback-shadow/result.json.
+  writes build/robot-{spec,legacy}/output.xml and build/loopback-shadow/result.json.
   In default --write mode, if one of them is absent, tools/gen_port_map.py is skipped with a warning
   and the rest of the chain runs. Pass --require-port-map (e.g. in the gate
   worktree after tools/gate.sh all) to refuse with exit code 2 when gate
@@ -44,7 +44,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 GATE_EVIDENCE: tuple[str, ...] = (
     "build/robot-spec/output.xml",
-    "build/robot-rust/output.xml",
     "build/robot-legacy/output.xml",
     "build/loopback-shadow/result.json",
 )
@@ -67,7 +66,7 @@ class ChainLink:
 CHAIN: tuple[ChainLink, ...] = (
     ChainLink("spec", "rust/model/spec.json", "tools/compile_spec.py", (), "tools/compile_spec.py", ("--check",)),
     ChainLink("robot", "tests/robot/", "tools/gen_robot.py", (), "tools/gen_robot.py", ("--check",)),
-    ChainLink("gate run", "build/robot-{spec,rust,legacy}/output.xml, build/loopback-shadow/result.json"),
+    ChainLink("gate run", "build/robot-{spec,legacy}/output.xml, build/loopback-shadow/result.json"),
     ChainLink(
         "port map", "port/map.json", "tools/gen_port_map.py", (),
         "tools/port_map.py", ("--check",), "tools/gen_port_map.py", ("--check",), needs_gate=True,
