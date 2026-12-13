@@ -36,7 +36,7 @@
           "test": "a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing"
         },
         {
-          "file": "rust/model/src/lib.rs",
+          "file": "rust/model/src/tests/confirmation.rs",
           "test": "nothing_is_signed_where_the_screen_shows_no_row_of_the_review"
         }
       ],
@@ -61,15 +61,15 @@
       ],
       "proof": [
         {
-          "file": "rust/model/src/lib.rs",
+          "file": "rust/model/src/tests/confirmation.rs",
           "test": "a_confirmation_names_the_transaction_that_was_reviewed"
         },
         {
-          "file": "rust/model/src/lib.rs",
+          "file": "rust/model/src/tests/confirmation.rs",
           "test": "a_confirmation_does_not_outlive_the_action_that_gave_it"
         },
         {
-          "file": "rust/model/src/lib.rs",
+          "file": "rust/model/src/tests/confirmation.rs",
           "test": "nothing_is_signed_where_the_confirmation_names_another_transaction"
         },
         {
