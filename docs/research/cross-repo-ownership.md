@@ -42,7 +42,7 @@ How to read it:
 | The wallet core | `rust/wallet` of specte-rs, portable already | `specte-wallet`, re-cut from `main` | feature-gate the modules of the legacy's shape | stays until #54 and #56 are done |
 | Drawing on the 480x800 panel | three copies: `specte-render`, `micronuts-app`, the example of the scanner crate | a `no_std` drawing crate (canvas, text, a painter of codes) | none before a second consumer | nothing moves |
 | The card (SD, FAT) | `rust/board/card` of specte-rs, the only one | `specte-card`, on the traits of `embedded-storage` | adopt the traits, keep the tests of the power loss | nothing moves before a run on a board (#39) |
-| Hardware-in-the-loop runs | each repository's own scripts | not read whole here (section 2.7) | a census of the scripts and the boards they want | nothing moves |
+| Hardware-in-the-loop runs | each repository's own scripts, four ways to flash and three to say "no board" | a test stays with its firmware; the seat, the word and the record could be one | adopt `77 BLOCKED` and the manifest | nothing moves |
 
 ## 2. Capability by capability
 
@@ -212,14 +212,35 @@ tests nothing.
 **Default.** Nothing moves before a run on a board: a stack of a card that never held a
 card is not something to share yet.
 
-### 2.7 Testing against hardware and simulators
+### 2.7 Testing against hardware
 
-Not read whole: the audit of this lane was stopped by the quota of the provider, and only
-this was seen *(audit)*: the BSP has `run_hil.sh`, the scanner crate has its bench and its
-HIL suites (`Makefile`, `tests/`), specte-rs has the journeys and the loopback, and
-micronuts has a reader on a serial port. The first step is a census: which script wants
-which board, which cable and which seat, and what each one prints when the board is not
-there.
+**A census, not an audit** (2026-12-13: the head of each script, and nothing run):
+
+| Repository | What runs on a board | How it finds the board | What it says when the board is not there |
+|---|---|---|---|
+| the async BSP | `run_hil.sh`: 26 tests through probe-rs, 4 suites of examples over RTT, 2 suites over USB CDC (`run_hil.sh:5-7`) | a USB serial port, which `--find` looks for | exit code 2, "prerequisites missing" (`run_hil.sh:20`) |
+| gm65-scanner | `make test-sync` and `test-async` (`Makefile:59`, `:66`): flash, then a test of the protocol over the CDC port; `make test-device` (`:75`): build, flash, test, a report; `make test-qr-loopback` (`:80`): a display shows a code in front of the module, and the image of the wallet is put back after | the helpers of its example, which have a step to recover the USB of the host (`make recover`, `Makefile:113`) | a step that fails; no code of its own was seen |
+| micronuts | `scripts/test_hw_qr_scanin.sh`: the one step by hand is to aim the scanner at a code; `test_hw_swap_gate.sh`, `test_hw_nvs_keyset.sh` beside it | the CDC device | exit code 77, `BLOCKED` |
+| microfips | a daemon of the bench (`scripts/run_lab_daemon.sh`) and a registry of devices (`device-registry.json`), with `labgrid/` | its registry | not read |
+| specte-rs | the journeys of the board (`rust/board/tools/journey.py`), the queue of firmwares (`hw_worker.py:386`, `--as`: "the signed name of the hold"), and a manifest of a run (`tools/manifest.py`) | a seat of the bench, asked by name (#39) | "not run", never a pass (`docs/coordination/OBLIGATIONS.md:78`) |
+
+**What the census says** *(inference)*: four repositories put the same image on the same
+board four ways (probe-rs, st-flash, the helpers of the example, labgrid), and say "no
+board" three ways (2, 77, "not run"). The policy of the host says the one who holds a seat
+is the coordinator of labgrid on `ai-legion`; two repositories keep a registry of devices
+of their own.
+
+**Proposal.** Not a framework of tests: a test stays with the firmware it tests. Three
+things could be one:
+
+1. the seat, asked of the coordinator of labgrid by name, never of a registry of a
+   repository;
+2. the answer when the board is not there: one code and one word (the `77 BLOCKED` of
+   micronuts is the best of the three, because a tool can tell it from a failure);
+3. the record of a run: the manifest of specte-rs says what ran, on which board, which
+   image and by which digest; a run on a board is evidence in a ledger only with those.
+
+**Default.** Nothing moves; the census is this table.
 
 ## 3. Licensing, in one table
 
@@ -250,8 +271,9 @@ crate of section 2.3 has to be born in a permissive repository.
 
 Read-only; nothing ran on a board; the lines marked *(audit)* come from audits that wrote
 down a path and not always a line. The three simulators of the smartcard were compared
-through what the audits read of them, not run against each other. The audit of the
-hardware-in-the-loop testing is missing (section 2.7). The private-key audit of
+through what the audits read of them, not run against each other. The runs on hardware are
+a census of the heads of scripts, not an audit: none of them was run, and what microfips
+says when its board is absent was not read (section 2.7). The private-key audit of
 `seedkeeperport-study` was not opened: it is not this note's to read.
 
 ## Steal these five
@@ -279,4 +301,4 @@ hardware-in-the-loop testing is missing (section 2.7). The private-key audit of
 - Who is the second consumer of the wallet core, and does it want `rust-bitcoin` 0.33?
 - Is a crate for the APDU wanted before a second consumer exists, with the GPL repositories
   beside it?
-- Who makes the census of the hardware-in-the-loop scripts (section 2.7), and on which seat?
+- Which code and which word says "no board" everywhere, and who adopts it first?
