@@ -90,6 +90,13 @@ impl Storage for Card {
         entries.extend(held.card.list().expect("listed"));
         Ok(entries)
     }
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        let mut held = self.0.lock().expect("the card");
+        if let Some(how) = held.fail.get("list_dir") {
+            return Err(how.clone());
+        }
+        held.card.list_dir(path)
+    }
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
         let mut held = self.0.lock().expect("the card");
         if let Some(how) = held.fail.get("exists") {

@@ -101,6 +101,12 @@ impl Storage for Told {
         }
         self.held.lock().expect("the card").card.list()
     }
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        if self.corrupt {
+            return Err(StorageError::Corrupt);
+        }
+        self.held.lock().expect("the card").card.list_dir(path)
+    }
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
         if self.corrupt {
             return Err(StorageError::Corrupt);

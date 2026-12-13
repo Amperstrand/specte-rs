@@ -88,6 +88,16 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
 /// under the name: `a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`, in the
 /// tests of the crate, puts the device back as it was after each block of a save.
 ///
+/// **A file in a folder of the card.** A name of the seam that is a path (`folder/file`)
+/// is read, looked for and removed where it is: `fatfs` walks the path from the root. A
+/// write makes the folders of the path that are not on the card, one by one from the root,
+/// and then writes as it writes a file of the root, in that folder: the promise above is
+/// the same there, and its temporary file (`label.tmp` in `specte-rs/`) and its windows
+/// are the same. A write that fails after the folders were made leaves them on the card,
+/// empty; a reader of the port finds nothing in them. The port keeps under one folder of
+/// its own at the root (`specte-rs/`), and writes, reads and removes nothing in a folder
+/// of the legacy's.
+///
 /// **A directory without room.** The root directory of FAT12 and FAT16 has a fixed count of
 /// entries, and a file takes two to four of them (`fatfs` writes its long name and a short
 /// one): it is full long before the clusters are. A save that does not go in is a card
@@ -178,12 +188,14 @@ impl<B: BlockDevice> Fat<B> {
         }
     }
 
-    /// The entries of the root of the card, as `os.ilistdir` gives them to the legacy
+    /// The entries of a folder of the card, as `os.ilistdir` gives them to the legacy
     /// (`SDHost.select_file`, src/hosts/sd.py:71-78): a name, file or directory, and the
     /// size of a file. The name of the volume is not an entry.
-    fn entries<D: BlockDevice>(fs: &FileSystem<Stream<D>>) -> FatResult<Vec<Entry>> {
+    fn entries<'a, D: BlockDevice, TP: fatfs::TimeProvider, OCC: fatfs::OemCpConverter>(
+        dir: &fatfs::Dir<'a, Stream<D>, TP, OCC>,
+    ) -> FatResult<Vec<Entry>> {
         let mut entries = Vec::new();
-        for found in fs.root_dir().iter() {
+        for found in dir.iter() {
             let entry = found?;
             let name = entry.file_name();
             if entry.is_dir() && matches!(name.as_str(), "." | "..") {
@@ -216,10 +228,15 @@ impl<B: BlockDevice> Fat<B> {
     }
 
     /// The save of a file: written under its temporary name, whole, then put under its
-    /// name (see what a loss of power can leave).
-    fn save<D: BlockDevice>(fs: &FileSystem<Stream<D>>, name: &str, data: &[u8]) -> FatResult<()> {
+    /// name (see what a loss of power can leave). `folder` is the root (`""`) or the
+    /// folders of the path of the file, whose ones that are not on the card are made.
+    fn save<D: BlockDevice>(
+        fs: &FileSystem<Stream<D>>,
+        folder: &str,
+        name: &str,
+        data: &[u8],
+    ) -> FatResult<()> {
         let temp = Self::temporary(name);
-        let root = fs.root_dir();
         // no room is said before anything is written: the new file needs a cluster for
         // every cluster of its size, and the old one is on the card meanwhile
         let stats = fs.stats()?;
@@ -227,24 +244,53 @@ impl<B: BlockDevice> Fat<B> {
         if stats.free_clusters() < needed {
             return Err(fatfs::Error::NotEnoughSpace);
         }
+        let dir = Self::folder(fs, folder)?;
         // what a loss of power left of an earlier save of this name
-        let _ = root.remove(&temp);
+        let _ = dir.remove(&temp);
         // The root directory of FAT12 and FAT16 has a fixed count of entries, and a file
         // takes two to four of them: with too few free, `fatfs` takes the directory for
         // ended and writes past it, where nothing takes the write (`WriteZero`). The file
         // does not go in: that is a card without room. Nothing was removed before this
         // point: a file the card holds stays as it is (the doc comment of the crate says
         // what the legacy does there).
-        let mut file = root.create_file(&temp).map_err(directory_full)?;
+        let mut file = dir.create_file(&temp).map_err(directory_full)?;
         file.truncate()?;
         let written = file.write_all(data).and_then(|()| file.flush());
         drop(file);
         written?;
         // the old file goes, then the new one takes its name
-        if is_file(&root, name)? {
-            root.remove(name)?;
+        if is_file(&dir, name)? {
+            dir.remove(name)?;
         }
-        root.rename(&temp, &root, name)
+        dir.rename(&temp, &dir, name)
+    }
+
+    /// The folder of a path, walked from the root: one that is not on the card is made
+    /// (`create_dir` opens one that is there and makes one that is not), and a file of
+    /// that name answers `InvalidInput`. `fatfs` makes none between two others by itself.
+    fn folder<'a, D: BlockDevice, TP: fatfs::TimeProvider, OCC: fatfs::OemCpConverter>(
+        fs: &'a FileSystem<Stream<D>, TP, OCC>,
+        folder: &str,
+    ) -> FatResult<fatfs::Dir<'a, Stream<D>, TP, OCC>> {
+        let mut dir = fs.root_dir();
+        if !folder.is_empty() {
+            for part in folder.split('/') {
+                dir = dir.create_dir(part)?;
+            }
+        }
+        Ok(dir)
+    }
+
+    /// A name of the seam as the folder of a path and the file in it: the root (`""`) and
+    /// the name where the name is bare. `Failed` where the name is not a path of a file
+    /// of the card: nothing in it, or nothing before, after or between its `/`.
+    fn split(name: &str) -> Result<(&str, &str), StorageError> {
+        let (folder, file) = name.rsplit_once('/').unwrap_or(("", name));
+        let no_part = |folder: &str| !folder.is_empty() && folder.split('/').any(|part| part.is_empty());
+        if name.starts_with('/') || file.is_empty() || no_part(folder) {
+            return Err(StorageError::Failed(String::from("not a path of a file of the card")));
+        }
+        Ok((folder, file))
     }
 }
 
@@ -284,7 +330,12 @@ impl<B: BlockDevice + Send> Storage for Fat<B> {
     }
 
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
-        self.mounted(|fs| Self::entries(fs))
+        self.mounted(|fs| Self::entries(&fs.root_dir()))
+    }
+
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        // a file of that path is not a folder: `fatfs` answers `InvalidInput`, and it stays
+        self.mounted(|fs| Self::entries(&fs.root_dir().open_dir(path)?))
     }
 
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
@@ -310,7 +361,12 @@ impl<B: BlockDevice + Send> Storage for Fat<B> {
     }
 
     fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
-        self.mounted(|fs| Self::save(fs, name, data))
+        // as for every call: a card that is not there says so before anything of the name
+        if !self.device.present() {
+            return Err(StorageError::Absent);
+        }
+        let (folder, file) = Self::split(name)?;
+        self.mounted(|fs| Self::save(fs, folder, file, data))
     }
 
     fn remove(&mut self, name: &str) -> Result<(), StorageError> {

@@ -1,7 +1,9 @@
 //! The card behind the device: what the model asks for when a file is saved to it.
 //!
 //! The legacy has one place for everything it saves: the SD card (`SDCard`,
-//! src/platform.py:55-104), mounted raw at `/sd`. The model writes no file of its own.
+//! src/platform.py:55-104), mounted raw at `/sd`. The model writes no file of the legacy's:
+//! the files it writes of its own are under the folder of the port at the root of the card
+//! (`specte-rs/…`, see `kept`), and none of them is a secret.
 //! Everything that reaches the card or asks whether it is there goes through [`Storage`],
 //! beside [`crate::Crypto`]: the same model runs with a card that is a file image on a host
 //! (`rust/board/card`), with the card slot of a board, with no card at all ([`AbsentCard`]),
@@ -11,6 +13,7 @@
 //! error that says why ([`StorageError`]), and the model shows the error the legacy shows.
 
 use alloc::collections::BTreeMap;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
@@ -101,24 +104,40 @@ pub struct Entry {
 /// builds it (`/sd/` and the name, src/platform.py:87-91). A card that is FAT matches
 /// them without regard to the case of ASCII letters, as FAT does.
 ///
+/// What the port keeps of its own is under the folder of the port (`specte-rs/…`, see
+/// `kept`), and is named by a **path of the card**: `folder/file`, the folders separated
+/// by one `/`, none of them empty, and none at either end. A bare name behaves exactly as
+/// it did before the seam took a path, and no file in a folder of the legacy's is named by
+/// one.
+///
 /// A `Send` card: the simulator shares one model between its threads.
 pub trait Storage: Send {
     /// Whether a card is in the device (`SDCard.is_present`, src/platform.py:62-70). Says
     /// nothing of whether it can be used: that is for the other calls to answer.
     fn present(&mut self) -> bool;
     /// The root of the card: files and directories, without `.` and `..`. An empty list
-    /// for a card that holds nothing.
+    /// for a card that holds nothing. A file kept under a folder of the port is not an
+    /// entry of its own: the folder is.
     fn list(&mut self) -> Result<Vec<Entry>, StorageError>;
+    /// A folder of the card, by a path: what it holds directly, files and folders, without
+    /// `.` and `..` and whatever lies deeper. [`StorageError::NotFound`] where no folder of
+    /// that path is on the card; a file of that path is no folder, and answers
+    /// [`StorageError::Failed`].
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError>;
     /// Whether a file of that name is on the card (`SDCard.file_exists`,
     /// src/platform.py:93-94). `Err` where the card cannot be read.
     fn exists(&mut self, name: &str) -> Result<bool, StorageError>;
-    /// The whole of a file of the root.
+    /// The whole of a file: of the root, or of its folder where `name` is a path.
     fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError>;
-    /// A file of the root with these bytes and no others (see the promise of the trait).
-    /// A file that is there is replaced; a directory of that name is not, and answers
-    /// [`StorageError::Failed`].
+    /// A file with these bytes and no others (see the promise of the trait), of the root
+    /// or, where `name` is a path, of its folder: the folders of the path that are not on
+    /// the card are made for it. A file that is there is replaced; a directory of that
+    /// name is not, and answers [`StorageError::Failed`], as does a name that is not a
+    /// path of a file.
     fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError>;
-    /// A file of the root, gone. [`StorageError::NotFound`] where there is none.
+    /// A file, gone: of the root or of its folder. A folder that is empty goes too, and
+    /// one that is not answers [`StorageError::Failed`]. [`StorageError::NotFound`] where
+    /// there is none.
     fn remove(&mut self, name: &str) -> Result<(), StorageError>;
     /// The answers so far that no filesystem took, one line each (see [`Fallback`]);
     /// empty behind a card that is a filesystem. `std` only: a device does not carry the
@@ -146,10 +165,14 @@ fn noted(kind: FallbackKind, asked: &'static str, what: &str) -> Fallback {
 /// the model asks whether a card is there, and one line per write (`asked` is
 /// `storage.write`), so a story that saves through it passes through one stand-in more,
 /// never a silent success.
+///
+/// A path is kept as it is given, whole. A folder is nothing of its own here: it is what
+/// the paths of the files say, it shows in a listing where a folder of FAT would, and it
+/// is gone with the last file under it.
 #[derive(Clone, Debug, Default)]
 pub struct MemoryCard {
-    /// The files, by their name as FAT would match it: the name as it was written, and
-    /// its bytes.
+    /// The files, by their name as FAT would match it: the name as it was written (a path
+    /// of the card as it was written, `/` included), and its bytes.
     files: BTreeMap<String, (String, Vec<u8>)>,
     /// Whether the journal already has the line of this card. `std` only.
     #[cfg(feature = "std")]
@@ -169,6 +192,34 @@ impl MemoryCard {
     fn key(name: &str) -> String {
         name.to_ascii_lowercase()
     }
+
+    /// What lies directly under a folder of the card: the files whose key is the key of
+    /// the folder and a name, and a folder for each name that follows it in the key of a
+    /// longer path. The root is the empty path. `None` where no file of the card is under
+    /// the folder: a folder is nothing of its own here. The files come first, by their
+    /// key, and the folders after, by theirs.
+    fn under(&self, folder: &str) -> Option<Vec<Entry>> {
+        let head = Self::key(folder);
+        let head = if head.is_empty() { head } else { format!("{head}/") };
+        let mut entries: Vec<Entry> = Vec::new();
+        let mut folders: BTreeMap<String, ()> = BTreeMap::new();
+        for (name, data) in self.files.values() {
+            // the key is the name as FAT matches it: as long as the name, letter for letter
+            let key = Self::key(name);
+            let Some(under) = key.strip_prefix(head.as_str()) else { continue };
+            match under.find('/') {
+                None => entries.push(Entry { name: name[head.len()..].to_string(), directory: false, size: data.len() as u32 }),
+                Some(end) => {
+                    folders.entry(name[head.len()..head.len() + end].to_string()).or_insert(());
+                }
+            }
+        }
+        if !head.is_empty() && entries.is_empty() && folders.is_empty() {
+            return None;
+        }
+        entries.extend(folders.into_keys().map(|name| Entry { name, directory: true, size: 0 }));
+        Some(entries)
+    }
 }
 
 impl Storage for MemoryCard {
@@ -181,11 +232,15 @@ impl Storage for MemoryCard {
     }
 
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
-        Ok(self
-            .files
-            .values()
-            .map(|(name, data)| Entry { name: name.clone(), directory: false, size: data.len() as u32 })
-            .collect())
+        Ok(self.under("").unwrap_or_default())
+    }
+
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        if self.files.contains_key(&Self::key(path)) {
+            // as a card that is FAT answers for a file where a folder should be
+            return Err(StorageError::Failed(String::from("a file of the card has that path")));
+        }
+        self.under(path).ok_or(StorageError::NotFound)
     }
 
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
@@ -200,9 +255,10 @@ impl Storage for MemoryCard {
     }
 
     fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
-        if name.is_empty() || name.contains('/') {
-            // what no filesystem of the legacy's card takes either
-            return Err(StorageError::Failed(String::from("not a name of a file of the root")));
+        // what no filesystem takes either: no name at all, or a path with nothing in one
+        // of its places
+        if name.split('/').any(|part| part.is_empty()) {
+            return Err(StorageError::Failed(String::from("not a path of a file of the card")));
         }
         // the one step a reader can see: the file is the new one or the old one
         self.files.insert(Self::key(name), (name.to_string(), data.to_vec()));
@@ -212,6 +268,7 @@ impl Storage for MemoryCard {
     }
 
     fn remove(&mut self, name: &str) -> Result<(), StorageError> {
+        // a file, gone; a folder goes with its last file, and is nothing to remove here
         self.files
             .remove(&Self::key(name))
             .map(|_| ())
@@ -258,6 +315,10 @@ impl Storage for AbsentCard {
     }
 
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
+        Err(StorageError::Absent)
+    }
+
+    fn list_dir(&mut self, _path: &str) -> Result<Vec<Entry>, StorageError> {
         Err(StorageError::Absent)
     }
 
@@ -309,7 +370,37 @@ mod tests {
         assert_eq!(card.read("Default.json"), Ok(b"{}".to_vec()));
         assert_eq!(card.remove("Default.json"), Ok(()));
         assert_eq!(card.remove("Default.json"), Err(StorageError::NotFound));
-        for not_a_name in ["", "dir/file.txt", "/file.txt"] {
+        // a path of the card is kept as it is, under folders that are made for it; the
+        // root shows the folder, as a card that is FAT would, and not the files in it
+        card.write("specte-rs/label", b"Power cycle").expect("a path is kept");
+        card.write("specte-rs/73c5da0a/regtest/0/descriptor", b"wpkh(x)").expect("a path is kept");
+        assert_eq!(card.read("SPECTE-RS/73C5DA0A/REGTEST/0/DESCRIPTOR"), Ok(b"wpkh(x)".to_vec()), "FAT ignores the case, in a path too");
+        assert_eq!(card.exists("specte-rs/label"), Ok(true));
+        assert_eq!(card.exists("specte-rs/73c5da0a/regtest/1/descriptor"), Ok(false));
+        assert_eq!(card.list(), Ok(vec![Entry { name: String::from("specte-rs"), directory: true, size: 0 }]));
+        assert_eq!(
+            card.list_dir("specte-rs"),
+            Ok(vec![
+                Entry { name: String::from("label"), directory: false, size: 11 },
+                Entry { name: String::from("73c5da0a"), directory: true, size: 0 },
+            ])
+        );
+        assert_eq!(
+            card.list_dir("specte-rs/73c5da0a/regtest"),
+            Ok(vec![Entry { name: String::from("0"), directory: true, size: 0 }])
+        );
+        assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest/0"), Ok(vec![Entry { name: String::from("descriptor"), directory: false, size: 7 }]));
+        assert_eq!(card.list_dir("specte-rs/nowhere"), Err(StorageError::NotFound), "a folder no file is under is not there");
+        assert_eq!(card.list_dir("specte-rs/label"), Err(StorageError::Failed(String::from("a file of the card has that path"))), "and a file is no folder");
+        // a folder goes with its last file, and is nothing to remove here
+        assert_eq!(card.remove("specte-rs"), Err(StorageError::NotFound));
+        assert_eq!(card.remove("specte-rs/label"), Ok(()));
+        assert_eq!(card.list_dir("specte-rs").expect("the folder is still there").iter().map(|entry| entry.name.clone()).collect::<Vec<_>>(), ["73c5da0a"]);
+        card.remove("specte-rs/73c5da0a/regtest/0/descriptor").expect("removed");
+        assert_eq!(card.list(), Ok(vec![]), "and gone with the last of them");
+        // what is not a path of a file of the card: no name, a path with nothing before
+        // or after a `/`
+        for not_a_name in ["", "/file.txt", "dir/", "dir//file.txt"] {
             assert!(matches!(card.write(not_a_name, b"x"), Err(StorageError::Failed(_))), "{not_a_name:?}");
         }
     }
@@ -320,6 +411,7 @@ mod tests {
         let mut card = AbsentCard::new();
         assert!(!card.present());
         assert_eq!(card.list(), Err(StorageError::Absent));
+        assert_eq!(card.list_dir("specte-rs"), Err(StorageError::Absent));
         assert_eq!(card.exists("a.txt"), Err(StorageError::Absent));
         assert_eq!(card.read("a.txt"), Err(StorageError::Absent));
         assert_eq!(card.write("a.txt", b"a"), Err(StorageError::Absent));

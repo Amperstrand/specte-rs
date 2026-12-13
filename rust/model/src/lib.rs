@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod host;
+mod kept;
 mod page;
 mod qrhost;
 mod saves;
@@ -786,6 +787,9 @@ pub struct Model {
     /// and disables them when the device is locked (`lock`, :629-635); until then nothing
     /// of the host reaches an app.
     host_closed: bool,
+    /// what the model holds of what the card keeps for the key of the device: the wallets
+    /// the host brought and the name of the device (`kept`)
+    kept: kept::Kept,
     /// the transaction that was signed, as the code of `alert.tx_signed` shows it
     /// ([`Model::set_signed_psbt`])
     signed_psbt: Option<Zeroizing<Vec<u8>>>,
@@ -962,6 +966,7 @@ impl Model {
             wallet_under: None,
             typed_on: BTreeSet::new(),
             host_closed: Model::waits_for_pin(start),
+            kept: kept::Kept::default(),
             signed_psbt: None,
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
@@ -1845,6 +1850,7 @@ impl Model {
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
+        let was_closed = self.host_closed;
         // what the smartcard says to a guard is said to this action alone
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
@@ -1890,6 +1896,18 @@ impl Model {
         let asked = self.smartcard_step(&t, refused);
         if asked == Asked::Answered {
             self.apply_set(&t.set, &flags);
+        }
+        // the device opens to its host with this row: the name the card keeps for it is its
+        // name from here, and the key that came with the row makes the wallets the card keeps
+        // for it the device's; the name the host asked for is final: the card keeps it (`kept`)
+        if was_closed && !self.host_closed {
+            self.kept_label_loads();
+        }
+        if self.kept_key_is_new() && asked == Asked::Answered {
+            self.kept_wallets_load();
+        }
+        if asked == Asked::Answered && Model::kept_label_final(&t.set) {
+            self.kept_label_stored();
         }
         // the screen of a wallet's address shows what the wallet derives for the index it is at
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
@@ -2319,6 +2337,7 @@ impl Model {
             self.crypto.load_mnemonic(&self.str_var("payload"))?;
             self.set("mnemonic_loaded", Var::Bool(true));
             self.set("wallets", Var::List(vec![String::from("Default")]));
+            self.kept_key_came();
         }
         // the passphrase of the settings derives the key again from the words that are
         // loaded, as the legacy does (`set_mnemonic(password=pwd)` and `init_apps`,
@@ -2331,6 +2350,7 @@ impl Model {
             let another = self.crypto.set_passphrase(&typed)?;
             if another {
                 self.set("wallets", Var::List(vec![String::from("Default")]));
+                self.kept_key_came();
             }
         }
         // the user locks the device: the wallet keeps the key and refuses everything for
@@ -2375,6 +2395,7 @@ impl Model {
             if op["value"].as_bool() != Some(true) {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
+                self.kept_key_left();
                 self.forget_secrets();
                 continue;
             }
@@ -2400,6 +2421,7 @@ impl Model {
                     self.crypto.load_mnemonic(&words)?;
                 }
             }
+            self.kept_key_came();
         }
         // both Confirm rows of the screen: the host's request, and a wallet made on the
         // device from its own key, which carries no descriptor
@@ -2407,6 +2429,8 @@ impl Model {
             if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
                 let (_, descriptor) = if self.in_host_request { self.host_wallet() } else { (String::new(), String::new()) };
                 self.crypto.add_wallet(&name, &descriptor)?;
+                // and the card keeps it, for the next start of the device (`kept`)
+                self.kept_wallet_stored(&name, &descriptor);
             }
         }
         Ok(())
@@ -2781,6 +2805,7 @@ impl Model {
                         }
                         if old != new {
                             self.crypto.rename_wallet(&old, &new);
+                            self.kept_wallet_renamed(&old, &new);
                         }
                     }
                     self.set(key, var);
@@ -2804,6 +2829,7 @@ impl Model {
                         l.retain(|w| *w != name);
                     }
                     self.crypto.remove_wallet(&name);
+                    self.kept_wallet_removed(&name);
                 }
                 "wallet_append" => {
                     let name = self.str_var(key);
