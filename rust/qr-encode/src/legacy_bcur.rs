@@ -216,7 +216,10 @@ fn five_bits_to_bytes(values: &[u8; 8], lin: usize, outarr: &mut [u8; 5]) -> usi
 /// `Err` is what the legacy raises there, and its host answers `Unknown error`.
 pub fn decode_legacy_bcur_stream(code: &[u8]) -> Result<Vec<u8>, Error> {
     if code.len() > DEFAULT_MAX_TOTAL_INPUT_BYTES {
-        return Err(Error::PayloadTooLarge);
+        return Err(Error::PayloadTooLarge {
+            bytes: code.len(),
+            max: DEFAULT_MAX_TOTAL_INPUT_BYTES,
+        });
     }
     let refused = Error::InvalidLegacyBcur;
     let mut out = Zeroizing::new(Vec::new());
@@ -281,7 +284,10 @@ pub fn decode_legacy_bcur_stream(code: &[u8]) -> Result<Vec<u8>, Error> {
             }
         }
         if out.len() > DEFAULT_MAX_PAYLOAD_BYTES {
-            return Err(Error::PayloadTooLarge);
+            return Err(Error::PayloadTooLarge {
+                bytes: out.len(),
+                max: DEFAULT_MAX_PAYLOAD_BYTES,
+            });
         }
         if l < 8 {
             break;
@@ -316,13 +322,15 @@ pub(crate) fn decode_legacy_bcur_payload(
         .saturating_mul(8)
         .div_ceil(5)
         .saturating_add(6);
-    if payload
+    let chars = payload
         .bytes()
         .filter(|&b| b != b'\r' && b != b'\n')
-        .count()
-        > max_chars
-    {
-        return Err(Error::PayloadTooLarge);
+        .count();
+    if chars > max_chars {
+        return Err(Error::PayloadTooLarge {
+            bytes: chars.saturating_mul(5) / 8,
+            max: max_cbor_bytes(max_payload_bytes),
+        });
     }
     let cbor = Zeroizing::new(decode_bech32_raw(payload)?);
     if let Some(expected) = expected_digest {
@@ -351,7 +359,10 @@ pub(crate) fn decode_legacy_bcur_payload(
         return Err(Error::InvalidLegacyBcur);
     }
     if cbor_len > max_payload_bytes {
-        return Err(Error::PayloadTooLarge);
+        return Err(Error::PayloadTooLarge {
+            bytes: cbor_len,
+            max: max_payload_bytes,
+        });
     }
     Ok(cbor[offset..].to_vec())
 }
@@ -644,18 +655,25 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
     }
 
     // what PsbtQrDecoder holds a frame against
-    if parts
+    if let Some(bytes) = parts
         .iter()
-        .any(|part| part.trim().len() > DEFAULT_MAX_FRAME_BYTES)
+        .map(|part| part.trim().len())
+        .find(|&len| len > DEFAULT_MAX_FRAME_BYTES)
     {
-        return Err(Error::FrameTooLarge);
+        return Err(Error::FrameTooLarge {
+            bytes,
+            max: DEFAULT_MAX_FRAME_BYTES,
+        });
     }
     let bytes = parts
         .iter()
         .map(|part| part.trim().len())
         .fold(0, usize::saturating_add);
     if bytes > DEFAULT_MAX_TOTAL_INPUT_BYTES {
-        return Err(Error::PayloadTooLarge);
+        return Err(Error::PayloadTooLarge {
+            bytes,
+            max: DEFAULT_MAX_TOTAL_INPUT_BYTES,
+        });
     }
 
     if parts.len() == 1 {
@@ -697,7 +715,10 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
         }
         let (i, n) = parse_of(of_part)?;
         if n > DEFAULT_MAX_PARTS {
-            return Err(Error::TooManyParts);
+            return Err(Error::TooManyParts {
+                parts: n,
+                max: DEFAULT_MAX_PARTS,
+            });
         }
         if n > parts.len() {
             return Err(Error::InvalidLegacyBcur);

@@ -80,8 +80,20 @@ fn declared_fragment_counts_and_progress_allocations_are_bounded() {
     assert_eq!(dec.limits(), DecoderLimits::DEFAULT);
     assert_eq!(DEFAULT_MAX_PARTS, 256);
 
-    assert_eq!(dec.receive("p1of257 AAAA"), Err(Error::TooManyParts));
-    assert_eq!(dec.receive("p1of999999 AAAA"), Err(Error::TooManyParts));
+    assert_eq!(
+        dec.receive("p1of257 AAAA"),
+        Err(Error::TooManyParts {
+            parts: 257,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
+    assert_eq!(
+        dec.receive("p1of999999 AAAA"),
+        Err(Error::TooManyParts {
+            parts: 999_999,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
     assert_eq!(dec.format(), None);
     assert!(dec.parts_read().is_empty());
 
@@ -97,11 +109,17 @@ fn declared_fragment_counts_and_progress_allocations_are_bounded() {
     let mut dec = PsbtQrDecoder::new();
     assert_eq!(
         dec.receive(&format!("UR:BYTES/1OF257/{digest}/QQQQ")),
-        Err(Error::TooManyParts)
+        Err(Error::TooManyParts {
+            parts: 257,
+            max: DEFAULT_MAX_PARTS
+        })
     );
     assert_eq!(
         dec.receive(&format!("UR:BYTES/1OF999999999/{digest}/QQQQ")),
-        Err(Error::TooManyParts)
+        Err(Error::TooManyParts {
+            parts: 999_999_999,
+            max: DEFAULT_MAX_PARTS
+        })
     );
     assert_eq!(dec.format(), None);
     assert!(dec.parts_read().is_empty());
@@ -111,7 +129,13 @@ fn declared_fragment_counts_and_progress_allocations_are_bounded() {
         format!("UR:BYTES/2OF257/{digest}/QQQQ"),
     ];
     let refs: Vec<&str> = bcur_huge_parts.iter().map(String::as_str).collect();
-    assert_eq!(decode_legacy_bcur(&refs), Err(Error::TooManyParts));
+    assert_eq!(
+        decode_legacy_bcur(&refs),
+        Err(Error::TooManyParts {
+            parts: 257,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
 
     let adversarial_ur = craft_ur_fountain_frame(
         1_000_001,
@@ -122,9 +146,21 @@ fn declared_fragment_counts_and_progress_allocations_are_bounded() {
         0x1122_3344,
         b"abcd",
     );
-    assert_eq!(dec.receive(&adversarial_ur), Err(Error::TooManyParts));
+    assert_eq!(
+        dec.receive(&adversarial_ur),
+        Err(Error::TooManyParts {
+            parts: 1_000_000,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
     let just_over_ur = craft_ur_fountain_frame(1, 257, 1, 257, 1028, 0x1122_3344, b"abcd");
-    assert_eq!(dec.receive(&just_over_ur), Err(Error::TooManyParts));
+    assert_eq!(
+        dec.receive(&just_over_ur),
+        Err(Error::TooManyParts {
+            parts: 257,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
     assert_eq!(dec.format(), None);
     assert!(dec.parts_read().is_empty());
 }
@@ -137,11 +173,26 @@ fn custom_max_parts_enforced_across_all_three_formats() {
     };
     let mut dec = PsbtQrDecoder::with_limits(limits);
 
-    assert_eq!(dec.receive(legacy::LONG_TEXT[0]), Err(Error::TooManyParts));
-    assert_eq!(dec.receive(legacy::LONG_BCUR[0]), Err(Error::TooManyParts));
+    assert_eq!(
+        dec.receive(legacy::LONG_TEXT[0]),
+        Err(Error::TooManyParts {
+            parts: 4,
+            max: limits.max_parts
+        })
+    );
+    assert_eq!(
+        dec.receive(legacy::LONG_BCUR[0]),
+        Err(Error::TooManyParts {
+            parts: 6,
+            max: limits.max_parts
+        })
+    );
     assert_eq!(
         dec.receive(legacy::LONG_CRYPTO[0]),
-        Err(Error::TooManyParts)
+        Err(Error::TooManyParts {
+            parts: 4,
+            max: limits.max_parts
+        })
     );
     assert_eq!(dec.format(), None);
     assert!(dec.parts_read().is_empty());
@@ -167,10 +218,19 @@ fn custom_max_parts_enforced_across_all_three_formats() {
 #[test]
 fn frame_size_total_input_and_payload_size_limits_are_enforced() {
     let oversized_frame = "A".repeat(DEFAULT_MAX_FRAME_BYTES + 1);
-    assert_eq!(decode_psbt_qr(&oversized_frame), Err(Error::FrameTooLarge));
+    assert_eq!(
+        decode_psbt_qr(&oversized_frame),
+        Err(Error::FrameTooLarge {
+            bytes: DEFAULT_MAX_FRAME_BYTES + 1,
+            max: DEFAULT_MAX_FRAME_BYTES
+        })
+    );
     assert_eq!(
         decode_legacy_bcur(&[&oversized_frame]),
-        Err(Error::FrameTooLarge)
+        Err(Error::FrameTooLarge {
+            bytes: DEFAULT_MAX_FRAME_BYTES + 1,
+            max: DEFAULT_MAX_FRAME_BYTES
+        })
     );
 
     let tight = DecoderLimits {
@@ -182,13 +242,25 @@ fn frame_size_total_input_and_payload_size_limits_are_enforced() {
 
     let mut dec = PsbtQrDecoder::with_limits(tight);
     let long_frame = format!("p1of2 {}", "A".repeat(120));
-    assert_eq!(dec.receive(&long_frame), Err(Error::FrameTooLarge));
+    assert_eq!(
+        dec.receive(&long_frame),
+        Err(Error::FrameTooLarge {
+            bytes: long_frame.len(),
+            max: tight.max_frame_bytes
+        })
+    );
     assert_eq!(dec.format(), None);
 
     let big_psbt = synthetic_psbt(81);
     let b64_single = STANDARD.encode(&big_psbt);
     assert!(b64_single.len() <= tight.max_frame_bytes);
-    assert_eq!(dec.receive(&b64_single), Err(Error::PayloadTooLarge));
+    assert_eq!(
+        dec.receive(&b64_single),
+        Err(Error::PayloadTooLarge {
+            bytes: big_psbt.len(),
+            max: tight.max_payload_bytes
+        })
+    );
     assert_eq!(dec.format(), None);
 
     let b64_multi = Base64Encoder::new(&big_psbt, 60);
@@ -205,7 +277,13 @@ fn frame_size_total_input_and_payload_size_limits_are_enforced() {
             }
         }
     }
-    assert_eq!(err, Some(Error::PayloadTooLarge));
+    assert_eq!(
+        err,
+        Some(Error::PayloadTooLarge {
+            bytes: big_psbt.len(),
+            max: tight.max_payload_bytes
+        })
+    );
     assert_eq!(dec.format(), None);
 
     let bcur_big = LegacyBcurEncoder::new(&big_psbt, 1000).full(None).unwrap();
@@ -215,27 +293,36 @@ fn frame_size_total_input_and_payload_size_limits_are_enforced() {
         max_payload_bytes: 80,
         ..DecoderLimits::DEFAULT
     });
-    assert_eq!(dec_bcur.receive(&bcur_big), Err(Error::PayloadTooLarge));
+    assert_eq!(
+        dec_bcur.receive(&bcur_big),
+        Err(Error::PayloadTooLarge { bytes: 86, max: 82 })
+    );
     assert_eq!(dec_bcur.format(), None);
 
     let ur_big_single = CryptoPsbtEncoder::new(&big_psbt, 1000).unwrap().frame(0);
     assert_eq!(
         dec_bcur.receive(&ur_big_single),
-        Err(Error::PayloadTooLarge)
+        Err(Error::PayloadTooLarge {
+            bytes: ur_big_single["UR:CRYPTO-PSBT/".len()..].len() / 2,
+            max: 82,
+        })
     );
 
     let ur_big_multi = CryptoPsbtEncoder::new(&big_psbt, 45).unwrap();
     assert!(ur_big_multi.seq_len() >= 2);
     assert_eq!(
         dec_bcur.receive(&ur_big_multi.frame(0)),
-        Err(Error::PayloadTooLarge)
+        Err(Error::PayloadTooLarge { bytes: 83, max: 82 })
     );
     assert_eq!(dec_bcur.format(), None);
 
     let inflated_msg_len = craft_ur_fountain_frame(1, 2, 1, 2, 500_000, 0x1122_3344, b"abcd");
     assert_eq!(
         PsbtQrDecoder::new().receive(&inflated_msg_len),
-        Err(Error::PayloadTooLarge)
+        Err(Error::PayloadTooLarge {
+            bytes: 500_000,
+            max: DEFAULT_MAX_PAYLOAD_BYTES + 5
+        })
     );
 
     // a frame that cannot complete is held like any other, as the fountain of `ur` holds it
@@ -251,7 +338,13 @@ fn frame_size_total_input_and_payload_size_limits_are_enforced() {
     let part1 = format!("p1of3 {}", "A".repeat(70));
     let part2 = format!("p2of3 {}", "B".repeat(70));
     assert_eq!(dec_total.receive(&part1), Ok(None));
-    assert_eq!(dec_total.receive(&part2), Err(Error::PayloadTooLarge));
+    assert_eq!(
+        dec_total.receive(&part2),
+        Err(Error::PayloadTooLarge {
+            bytes: part1.len() + part2.len(),
+            max: 130
+        })
+    );
     assert_eq!(dec_total.progress(), (1, 3));
 
     dec_total.reset();
@@ -268,7 +361,10 @@ fn legacy_bcur_stream_enforces_payload_and_input_limits() {
     let over_input = vec![b'Q'; DEFAULT_MAX_TOTAL_INPUT_BYTES + 1];
     assert_eq!(
         decode_legacy_bcur_stream(&over_input),
-        Err(Error::PayloadTooLarge)
+        Err(Error::PayloadTooLarge {
+            bytes: DEFAULT_MAX_TOTAL_INPUT_BYTES + 1,
+            max: DEFAULT_MAX_TOTAL_INPUT_BYTES,
+        })
     );
 
     let over_payload = synthetic_psbt(DEFAULT_MAX_PAYLOAD_BYTES + 1);
@@ -278,7 +374,10 @@ fn legacy_bcur_stream_enforces_payload_and_input_limits() {
     let raw_code = &encoded["UR:BYTES/".len()..];
     assert_eq!(
         decode_legacy_bcur_stream(raw_code.as_bytes()),
-        Err(Error::PayloadTooLarge)
+        Err(Error::PayloadTooLarge {
+            bytes: DEFAULT_MAX_PAYLOAD_BYTES + 1,
+            max: DEFAULT_MAX_PAYLOAD_BYTES
+        })
     );
 }
 
@@ -298,7 +397,13 @@ fn fountain_processing_enforces_max_fountain_frames_without_losing_state_on_bad_
     assert_eq!(dec.progress(), (1, enc.seq_len()));
 
     let too_many = craft_ur_fountain_frame(1, 257, 1, 257, 300, 0x1122_3344, b"abcd");
-    assert_eq!(dec.receive(&too_many), Err(Error::TooManyParts));
+    assert_eq!(
+        dec.receive(&too_many),
+        Err(Error::TooManyParts {
+            parts: 257,
+            max: DEFAULT_MAX_PARTS
+        })
+    );
     assert_eq!(dec.receive(legacy::LONG_CRYPTO[0]), Err(Error::UrDecode));
     assert_eq!(dec.progress(), (1, enc.seq_len()));
     assert_eq!(dec.receive(&enc.frame(1)), Ok(None));
@@ -306,7 +411,7 @@ fn fountain_processing_enforces_max_fountain_frames_without_losing_state_on_bad_
     assert_eq!(dec.receive(&enc.frame(3)), Ok(None));
     assert_eq!(
         dec.receive(&enc.frame(4)),
-        Err(Error::TooManyFountainFrames)
+        Err(Error::TooManyFountainFrames { frames: 4, max: 4 })
     );
 
     dec.reset();
@@ -323,6 +428,9 @@ fn fountain_processing_enforces_max_fountain_frames_without_losing_state_on_bad_
     }
     assert_eq!(
         default_dec.receive(&frame0),
-        Err(Error::TooManyFountainFrames)
+        Err(Error::TooManyFountainFrames {
+            frames: DEFAULT_MAX_FOUNTAIN_FRAMES,
+            max: DEFAULT_MAX_FOUNTAIN_FRAMES,
+        })
     );
 }

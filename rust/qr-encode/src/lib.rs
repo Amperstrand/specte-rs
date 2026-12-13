@@ -39,10 +39,30 @@ pub enum Error {
     InvalidBase64,
     FormatMismatch,
     UnsupportedUrType,
-    FrameTooLarge,
-    TooManyParts,
-    PayloadTooLarge,
-    TooManyFountainFrames,
+    /// A frame longer than the [`DecoderLimits::max_frame_bytes`] it was held against.
+    FrameTooLarge {
+        bytes: usize,
+        max: usize,
+    },
+    /// A code that says it has more parts than the [`DecoderLimits::max_parts`] it was held
+    /// against.
+    TooManyParts {
+        parts: usize,
+        max: usize,
+    },
+    /// A code of more bytes than the limit it was held against: what it says of itself
+    /// before it is decoded, what it decoded to, or what a stream was fed
+    /// ([`DecoderLimits::max_payload_bytes`], [`DecoderLimits::max_total_input_bytes`]).
+    PayloadTooLarge {
+        bytes: usize,
+        max: usize,
+    },
+    /// A fountain that holds all the frames it is given ([`DecoderLimits::max_fountain_frames`]),
+    /// so the frame in hand is one more than it takes.
+    TooManyFountainFrames {
+        frames: usize,
+        max: usize,
+    },
 }
 
 impl core::fmt::Display for Error {
@@ -57,10 +77,18 @@ impl core::fmt::Display for Error {
             Self::InvalidBase64 => write!(f, "invalid base64 QR payload"),
             Self::FormatMismatch => write!(f, "QR frame format mismatch"),
             Self::UnsupportedUrType => write!(f, "unsupported UR type"),
-            Self::FrameTooLarge => write!(f, "QR frame exceeds maximum length"),
-            Self::TooManyParts => write!(f, "QR code declares too many parts"),
-            Self::PayloadTooLarge => write!(f, "QR payload exceeds maximum size"),
-            Self::TooManyFountainFrames => write!(f, "QR fountain scan exceeded maximum frames"),
+            Self::FrameTooLarge { bytes, max } => {
+                write!(f, "a frame of {bytes} bytes: {max} at most")
+            }
+            Self::TooManyParts { parts, max } => {
+                write!(f, "a code of {parts} parts: {max} at most")
+            }
+            Self::PayloadTooLarge { bytes, max } => {
+                write!(f, "a code of {bytes} bytes: {max} at most")
+            }
+            Self::TooManyFountainFrames { frames, max } => {
+                write!(f, "a fountain of {frames} frames: {max} at most")
+            }
         }
     }
 }

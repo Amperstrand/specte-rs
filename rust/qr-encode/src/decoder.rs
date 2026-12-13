@@ -374,14 +374,17 @@ impl PsbtQrDecoder {
             return Err(Error::EmptyPayload);
         }
         if frame.len() > self.limits.max_frame_bytes {
-            return Err(Error::FrameTooLarge);
+            return Err(Error::FrameTooLarge {
+                bytes: frame.len(),
+                max: self.limits.max_frame_bytes,
+            });
         }
-        if self
-            .total_input_bytes
-            .checked_add(frame.len())
-            .is_none_or(|n| n > self.limits.max_total_input_bytes)
-        {
-            return Err(Error::PayloadTooLarge);
+        let fed = self.total_input_bytes.saturating_add(frame.len());
+        if fed > self.limits.max_total_input_bytes {
+            return Err(Error::PayloadTooLarge {
+                bytes: fed,
+                max: self.limits.max_total_input_bytes,
+            });
         }
         match strip_prefix_ascii_ci(frame, "UR:") {
             Some(after) => match strip_prefix_ascii_ci(after, "BYTES/") {
@@ -466,9 +469,13 @@ impl PsbtQrDecoder {
     ) -> Result<Option<Vec<u8>>, Error> {
         match decoded {
             Ok(mut bytes) if bytes.len() > self.limits.max_payload_bytes => {
+                let said = Error::PayloadTooLarge {
+                    bytes: bytes.len(),
+                    max: self.limits.max_payload_bytes,
+                };
                 bytes.zeroize();
                 self.reset();
-                Err(Error::PayloadTooLarge)
+                Err(said)
             }
             Ok(bytes) if !bytes.is_empty() => {
                 self.state = State::Done { format, total };
@@ -539,7 +546,10 @@ impl PsbtQrDecoder {
             }
         };
         if total > self.limits.max_parts {
-            return Err(Error::TooManyParts);
+            return Err(Error::TooManyParts {
+                parts: total,
+                max: self.limits.max_parts,
+            });
         }
         if total == 1 {
             if !matches!(self.state, State::Empty) {
@@ -590,8 +600,12 @@ impl PsbtQrDecoder {
     /// [`DecoderLimits::max_payload_bytes`] bytes or fewer.
     fn decode_base64_bounded(&self, code: &str) -> Result<Vec<u8>, Error> {
         // four characters of base64 are three bytes, and one or two of padding
-        if (code.len() / 4).saturating_mul(3) > self.limits.max_payload_bytes.saturating_add(2) {
-            return Err(Error::PayloadTooLarge);
+        let most = (code.len() / 4).saturating_mul(3);
+        if most > self.limits.max_payload_bytes.saturating_add(2) {
+            return Err(Error::PayloadTooLarge {
+                bytes: most,
+                max: self.limits.max_payload_bytes,
+            });
         }
         STANDARD
             .decode(code.as_bytes())
@@ -616,7 +630,10 @@ impl PsbtQrDecoder {
             return self.whole(decoded, QrFormat::Text);
         };
         if total > self.limits.max_parts {
-            return Err(Error::TooManyParts);
+            return Err(Error::TooManyParts {
+                parts: total,
+                max: self.limits.max_parts,
+            });
         }
         if !is_base64(chunk) {
             return Err(Error::InvalidBase64);
@@ -662,7 +679,10 @@ impl PsbtQrDecoder {
             // Bytewords write two characters for a byte, and four bytes of a checksum after
             // the data: nothing longer than that decodes to what a code may hold
             if after.len() / 2 > max_cbor_bytes(self.limits.max_payload_bytes).saturating_add(4) {
-                return Err(Error::PayloadTooLarge);
+                return Err(Error::PayloadTooLarge {
+                    bytes: after.len() / 2,
+                    max: max_cbor_bytes(self.limits.max_payload_bytes),
+                });
             }
             let decoded =
                 ur::decode(frame)
@@ -681,7 +701,10 @@ impl PsbtQrDecoder {
             return Err(Error::FormatMismatch);
         }
         if self.fountain_frames >= self.limits.max_fountain_frames {
-            return Err(Error::TooManyFountainFrames);
+            return Err(Error::TooManyFountainFrames {
+                frames: self.fountain_frames,
+                max: self.limits.max_fountain_frames,
+            });
         }
         // read once for what it says of its code, before the fountain of `ur` is given it
         let (kind, part_cbor) = ur::decode(frame).map_err(|_| Error::UrDecode)?;
@@ -691,10 +714,16 @@ impl PsbtQrDecoder {
         }
         let (seq_count, msg_len) = fountain_part_sizes(&part_cbor)?;
         if seq_count > self.limits.max_parts {
-            return Err(Error::TooManyParts);
+            return Err(Error::TooManyParts {
+                parts: seq_count,
+                max: self.limits.max_parts,
+            });
         }
         if msg_len > max_cbor_bytes(self.limits.max_payload_bytes) {
-            return Err(Error::PayloadTooLarge);
+            return Err(Error::PayloadTooLarge {
+                bytes: msg_len,
+                max: max_cbor_bytes(self.limits.max_payload_bytes),
+            });
         }
         let first = matches!(self.state, State::Empty);
         if first {

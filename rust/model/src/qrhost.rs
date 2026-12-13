@@ -17,7 +17,7 @@
 //! | the request | what was read, to `process_host_request(stream, popup=False)` (src/specter.py:385), as any request of a host |
 //! | the answer | what is neither `True`, `False` nor `None` goes to `send_data` (:387): a signed transaction as a code, in the form the request came in (src/hosts/qr.py:1091-1099) |
 //! | a frame the host refuses | the scan is over and the alert of the host says its line (`update_loop`, src/hosts/core.py:111-124; `host_exception_handler`, src/specter.py:193-202) |
-//! | a frame beyond what a scan takes | the legacy raises for the one bound it has, a frame longer than its buffer (`READ_BUFFER_LEN`, src/hosts/qr.py:840-841), and its way ends as above; the parts of a code, the frames and the bytes of a scan are bounded here, and end the scan the same way |
+//! | a frame beyond what a scan takes | the legacy raises for the one bound it has, a frame longer than its buffer (`READ_BUFFER_LEN`, src/hosts/qr.py:840-841), and its way ends as above; the frames and the bytes of a scan are bounded here, the parts of a code and what it decodes to by the decoder (`DecoderLimits`, `specte-qr-encode`), and all end the scan the same way |
 //!
 //! A frame not taken says why ([`ScanRefused`]): one that changes nothing is refused alone,
 //! one the host refuses or that is beyond a bound ends the scan.
@@ -36,7 +36,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use base64::Engine as _;
-use specte_qr_encode::{Error, PsbtQrDecoder, QrFormat};
+use specte_qr_encode::{Error, PsbtQrDecoder, QrFormat, DEFAULT_MAX_PARTS};
 
 use crate::{python_bytes, sdhost, Model, Snapshot, Var};
 
@@ -50,10 +50,11 @@ pub(crate) const SCAN: &str = "qr.scan";
 /// most: what is longer than the line is dropped by the carrier before the model sees it.
 pub const MAX_FRAME_BYTES: usize = 4000;
 
-/// The parts a code may say it has. The encoders of the legacy make a part of 300
-/// characters (`FRAME_SIZE`, src/gui/components/qrcode.py:27), so 256 parts hold a code
-/// of 76,800 characters: a PSBT of 57 kilobytes in base64.
-pub const MAX_PARTS: usize = 256;
+/// The parts a code may say it has: the number the decoder holds a code to
+/// ([`DEFAULT_MAX_PARTS`], which says why it is 256). A code that says it has more is
+/// refused by the decoder before any of it is kept, and ends the scan as a frame beyond
+/// what a scan takes does.
+pub const MAX_PARTS: usize = DEFAULT_MAX_PARTS;
 
 /// The frames one scan takes, and how many bytes of them. A frame that was taken stays in
 /// the fountain of Crypto-psbt until the scan is over (`ur::Decoder` keeps every fragment
@@ -156,6 +157,24 @@ fn blame(frame: &str, held: usize) -> ScanRefused {
         return ScanRefused::Conflict;
     }
     ScanRefused::Unreadable
+}
+
+/// The bound of the host a limit of the decoder stands for. The decoder holds a frame
+/// against its limits (`DecoderLimits`, `specte-qr-encode`) before it keeps anything of
+/// it, and says what it saw and the limit; a frame so refused ends the scan as a frame
+/// beyond what a scan takes does, by the kind of the bound. A frame longer than
+/// [`MAX_FRAME_BYTES`] and a scan of more than [`MAX_FRAMES`] frames or [`MAX_BYTES`]
+/// bytes is refused by the host before the decoder sees it; a code that decodes to more
+/// than the decoder takes, inside what a scan may hold, is refused by the decoder.
+fn beyond(said: &Error) -> Option<ScanRefused> {
+    match said {
+        Error::FrameTooLarge { .. } => Some(ScanRefused::TooLong),
+        Error::TooManyParts { .. } => Some(ScanRefused::TooManyParts),
+        Error::PayloadTooLarge { .. } | Error::TooManyFountainFrames { .. } => {
+            Some(ScanRefused::Spent)
+        }
+        _ => None,
+    }
 }
 
 /// Whether a frame is a code in parts, as the legacy tells it before anything is read
@@ -271,8 +290,8 @@ impl Model {
     /// refuses, and a frame beyond what a scan takes ([`MAX_FRAME_BYTES`], [`MAX_PARTS`],
     /// [`MAX_FRAMES`], [`MAX_BYTES`]), ends the scan with the alert of the host, which says
     /// the line; the line of a bound names its kind first, and
-    /// [`Model::scan_refused`] says it for every frame not taken. `Ok` is the screen the
-    /// device came to.
+    /// [`Model::scan_refused`] says it for every frame not taken, a frame the decoder holds
+    /// against a limit of its own included. `Ok` is the screen the device came to.
     pub fn scan_frame(&mut self, frame: &str) -> Result<Snapshot, String> {
         self.qr_last_refused = None;
         if self.state != SCAN {
@@ -311,21 +330,16 @@ impl Model {
             // the PSBT of the code, as the apps of the legacy read it: in base64
             Ok(Some(bytes)) => read(self, &base64::engine::general_purpose::STANDARD.encode(&bytes)),
             Ok(None) => {
-                // how many parts the code says it has is known once a part of it is kept:
-                // more than a scan takes is let go of there, before the read-out of the
-                // screen makes a mark for each part of the code
-                let (_, total) = self.qr_decoder.progress();
-                if total > MAX_PARTS {
-                    let said = format!("a code of {total} parts: {MAX_PARTS} at most");
-                    return Ok(self.scan_over(ScanRefused::TooManyParts, &said));
-                }
                 self.set("progress", Var::Str(read_out(&self.qr_decoder)));
                 Ok(self.emit())
             }
-            Err(said) => {
-                self.qr_last_refused = Some(blame(frame, held));
-                Ok(self.qr_alert(&refused(frame, said, held)))
-            }
+            Err(said) => match beyond(&said) {
+                Some(kind) => Ok(self.scan_over(kind, &said.to_string())),
+                None => {
+                    self.qr_last_refused = Some(blame(frame, held));
+                    Ok(self.qr_alert(&refused(frame, said, held)))
+                }
+            },
         }
     }
 
@@ -432,5 +446,56 @@ impl Model {
     /// wiped.
     pub(crate) fn qr_forget(&mut self) {
         self.qr_code = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each limit of the decoder is the kind of the bound of the host it stands for, and
+    /// what the decoder said is the line of the alert.
+    #[test]
+    fn the_limits_of_the_decoder_are_the_bounds_of_the_host() {
+        let cases = [
+            (
+                Error::FrameTooLarge {
+                    bytes: 4_001,
+                    max: 4_000,
+                },
+                ScanRefused::TooLong,
+                "too long: a frame of 4001 bytes: 4000 at most",
+            ),
+            (
+                Error::TooManyParts {
+                    parts: 356,
+                    max: 256,
+                },
+                ScanRefused::TooManyParts,
+                "too many parts: a code of 356 parts: 256 at most",
+            ),
+            (
+                Error::PayloadTooLarge {
+                    bytes: 300_000,
+                    max: 262_144,
+                },
+                ScanRefused::Spent,
+                "spent: a code of 300000 bytes: 262144 at most",
+            ),
+            (
+                Error::TooManyFountainFrames {
+                    frames: 1_024,
+                    max: 1_024,
+                },
+                ScanRefused::Spent,
+                "spent: a fountain of 1024 frames: 1024 at most",
+            ),
+        ];
+        for (said, kind, line) in cases {
+            assert_eq!(beyond(&said), Some(kind));
+            assert_eq!(format!("{}: {said}", kind.kind()), line);
+        }
+        assert_eq!(beyond(&Error::InvalidBase64), None);
+        assert_eq!(beyond(&Error::UrDecode), None);
     }
 }

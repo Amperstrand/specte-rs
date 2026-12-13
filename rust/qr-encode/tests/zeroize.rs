@@ -213,7 +213,13 @@ fn decoder_wipes_oversized_payload_and_parts_on_limit_error() {
     }
     Freed::disarm();
 
-    assert_eq!(last_err, Some(Error::PayloadTooLarge));
+    assert_eq!(
+        last_err,
+        Some(Error::PayloadTooLarge {
+            bytes: psbt.len(),
+            max: 100
+        })
+    );
     assert_eq!(Freed::evicted(), 0);
     assert!(
         Freed::holding()[0].is_empty(),
