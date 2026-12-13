@@ -1,8 +1,11 @@
 # 2026-12-13: the wallets the host brings and the name of the device are kept on the card (#338, step (a))
 
-Branch `model/storage-keep`, commits `4bacaeb` and `5ae2bea`, from `origin/main` `5b336b4`.
-The lane's session wrote this record; every number below is from a file in this folder or
-from a command named here.
+Branch `model/storage-keep`, commits `4bacaeb` and `5ae2bea`, from `origin/main` `5b336b4`;
+`fcfcf32` (#339) was merged in before the pull request (`87f1f92`). The lane's session wrote
+this record; every number below is from a file in this folder or from a command named here.
+The journeys, the card read by the DOS tools and the test suites were taken again on the
+merged build; the mutants and the sizes of the firmware were measured before the merge, on
+`5ae2bea`, and are said to be.
 
 ## What changed
 
@@ -45,9 +48,9 @@ lane, the loopback built through `heavy`:
 | | checks | fail | the checks that fail |
 |---|---|---|---|
 | `5b336b4` (`docs/research/experiments/2026-12-13-power-cycle/journey.json`) | 31 | 5 | the PIN, the wallet is kept, the wallet signs again, the name is kept, it is the card that keeps |
-| `5ae2bea` (this folder) | 31 | 1 | `the_pin_set_before_is_the_one_asked_for` |
+| `87f1f92`, the head of the pull request (this folder) | 31 | 1 | `the_pin_set_before_is_the_one_asked_for` |
 
-`power-cycle: KNOWN FAIL in 3.925 s, 1 of 31 checks fail`, and the run exits 0. The four
+`power-cycle: KNOWN FAIL in 5.773 s, 1 of 31 checks fail`, and the run exits 0. The four
 checks that stood for what the card keeps pass: `the_registered_wallet_is_kept`,
 `the_registered_wallet_signs_again` (the signature is judged by Core, which mines the
 transaction), `the_name_of_the_device_is_kept`, `it_is_the_card_that_keeps_the_wallet` (the
@@ -87,22 +90,24 @@ Before the PIN, the host is answered `error: Device is locked` to `fingerprint`,
   `spec/stories/legacy_v1.json`, two take a wallet from the host (`host.addwallet`,
   `host.addwallet_foreign`), and neither loads a key again afterwards, so no story reaches
   the load that follows an add.
-- Mutants: `mutants.md` (seven, each caught).
-- Firmware: `firmware-sizes.md` (+9,896 bytes of image with the wallet, +32 bytes of static
-  RAM).
+- Mutants: `mutants.md` (seven, each caught), run on `5ae2bea`.
+- Firmware: `firmware-sizes.md` (the figures of the head of the pull request beside
+  `origin/main`).
 
 ## What ran, and what did not
 
-Ran, on `5ae2bea`:
+Ran, on `87f1f92` (the head of the pull request), and before the merge on `5ae2bea`:
 
 - `cargo test -p specte-model -p specte-crypto --locked --no-fail-fast`: 26 binaries,
-  400 passed, 0 failed.
+  401 passed, 0 failed (400 before `fcfcf32`, which brings one test).
 - `cargo host-test --locked --no-fail-fast` in `rust/board`: 19 binaries, 251 passed,
   0 failed.
 - `cargo check -p specte-board --locked` (the target of the board, `thumbv7em-none-eabihf`).
 - `test_power_cycle.py` (24), `test_usb_sign.py` (22), `test_qr_sign.py` (14),
-  `test_loopback_console.py` (14), `test_sdhost.py` (9, run as a script): OK.
-- The journeys above.
+  `test_loopback_console.py` (14): OK on both builds; `test_sdhost.py` (9, run as a script)
+  on `5ae2bea`.
+- The journeys above, and the card of the DOS tools.
+- `tools/obligations.py --check` and `tools/regen.py --check`: OK (six checks).
 
 Not run:
 

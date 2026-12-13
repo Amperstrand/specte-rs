@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-13T09:29:54Z",
+  "began": "2026-12-13T09:41:56Z",
   "target": "loopback",
   "journeys": [
     {
@@ -74,23 +74,23 @@
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "5fc1bb6dc05823acac41a513dfc7468db8d8f629c7a515c35f16d21cb80e7087",
+        "txid": "da42b8818effe6186a4a1706f18480262bf897e91a1b2703b159b1cd9174669a",
         "confirmations": 1
       },
-      "seconds": 1.12,
+      "seconds": 1.304,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 695,
-            "total_us": 704,
-            "worst_us": 695
+            "last_us": 692,
+            "total_us": 700,
+            "worst_us": 692
           },
           "cancel": {
             "calls": 1,
-            "last_us": 0,
-            "total_us": 0,
-            "worst_us": 0
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
           },
           "is_locked": {
             "calls": 3,
@@ -100,27 +100,27 @@
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 18668,
-            "total_us": 18668,
-            "worst_us": 18668
+            "last_us": 15471,
+            "total_us": 15471,
+            "worst_us": 15471
           },
           "phrase": {
             "calls": 6,
             "last_us": 1,
-            "total_us": 19,
-            "worst_us": 11
+            "total_us": 16,
+            "worst_us": 5
           },
           "review": {
             "calls": 1,
-            "last_us": 89348,
-            "total_us": 89348,
-            "worst_us": 89348
+            "last_us": 89495,
+            "total_us": 89495,
+            "worst_us": 89495
           },
           "sign": {
             "calls": 1,
-            "last_us": 92608,
-            "total_us": 92608,
-            "worst_us": 92608
+            "last_us": 88681,
+            "total_us": 88681,
+            "worst_us": 88681
           }
         },
         "event": "status",
@@ -174,7 +174,7 @@
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "6c8d840ce9c7e4b40527e9b5f78ad05e97025675782ab68824bf37d5e9c2659c",
+        "txid": "4501b6844fa7f3d1e1dc5c91bd976db15ecad1e522c2d20ab22f04283624ecd7",
         "confirmations": 1
       },
       "files": [
@@ -189,7 +189,7 @@
         "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
         "picture": "03-sd-host-no-files.png"
       },
-      "seconds": 1.809,
+      "seconds": 1.781,
       "ok": true
     }
   ],
@@ -211,9 +211,9 @@
     "crypto": {
       "phrase": {
         "calls": 1,
-        "last_us": 11,
-        "total_us": 11,
-        "worst_us": 11
+        "last_us": 5,
+        "total_us": 5,
+        "worst_us": 5
       }
     },
     "event": "status",

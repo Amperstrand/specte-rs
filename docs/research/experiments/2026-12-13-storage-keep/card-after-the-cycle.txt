@@ -4,10 +4,11 @@
 # device on a new card, the PIN, the recovery phrase, addwallet ... Confirm, setlabel ... Confirm; then stopped
 # where the journey stops it: the process of the device killed where it stands (SIGKILL), no quit, no reset,
 # unmounted by nobody. What the device answered, and how it died: card-said.json next to this file.
+# The loopback is the one built from the head of the pull request.
 
 $ mdir -/ -i card.img ::/
  Volume in drive : is SPECTE     
- Volume Serial Number is 6C14-8758
+ Volume Serial Number is 9279-CB56
 Directory for ::/
 
 SPECTE~1     <DIR>     1980-00-00   0:00  specte-rs
@@ -56,9 +57,7 @@ wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMX
 
 $ mtype -i card.img ::/specte-rs/73c5da0a/regtest/0/meta
 {"name": "Registered"}
-
-$ fsck.fat -v card.img | tail -3
-     65536 sectors total
+$ fsck.fat -v card.img | tail -2
 Checking for unused clusters.
 /tmp/opencode/storage-keep/card-evidence/card.img: 8 files, 7/16343 clusters
 

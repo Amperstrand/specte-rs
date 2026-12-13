@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-13T09:30:02Z",
+  "began": "2026-12-13T09:42:04Z",
   "target": "loopback",
   "journeys": [
     {
@@ -74,17 +74,17 @@
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "e9ab672f77fcb294f086f701c8ef6a70399fe4c90b5df4bea4ec5563f4115a89",
+        "txid": "5f587d07daf0397c7222e962e29c5fde035d8e44fbcba29db22d612eafdae6c8",
         "confirmations": 1
       },
-      "seconds": 1.033,
+      "seconds": 1.145,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 682,
-            "total_us": 690,
-            "worst_us": 682
+            "last_us": 769,
+            "total_us": 779,
+            "worst_us": 769
           },
           "cancel": {
             "calls": 1,
@@ -94,33 +94,33 @@
           },
           "is_locked": {
             "calls": 3,
-            "last_us": 1,
-            "total_us": 1,
+            "last_us": 0,
+            "total_us": 2,
             "worst_us": 1
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 16589,
-            "total_us": 16589,
-            "worst_us": 16589
+            "last_us": 15862,
+            "total_us": 15862,
+            "worst_us": 15862
           },
           "phrase": {
             "calls": 6,
             "last_us": 1,
-            "total_us": 17,
-            "worst_us": 7
+            "total_us": 13,
+            "worst_us": 4
           },
           "review": {
             "calls": 1,
-            "last_us": 89424,
-            "total_us": 89424,
-            "worst_us": 89424
+            "last_us": 91873,
+            "total_us": 91873,
+            "worst_us": 91873
           },
           "sign": {
             "calls": 1,
-            "last_us": 87851,
-            "total_us": 87851,
-            "worst_us": 87851
+            "last_us": 89846,
+            "total_us": 89846,
+            "worst_us": 89846
           }
         },
         "event": "status",
@@ -139,7 +139,7 @@
         "the_code_is_the_origin_and_the_slip132_form": true,
         "the_device_says_the_same": true
       },
-      "seconds": 0.124,
+      "seconds": 0.123,
       "ok": true
     },
     {
@@ -202,7 +202,7 @@
         "ckcc-73c5da0a-0-all.json",
         "specter-diy-73c5da0a-0-all.txt"
       ],
-      "seconds": 1.168,
+      "seconds": 1.203,
       "ok": true
     },
     {
@@ -265,7 +265,7 @@
         "ckcc-73c5da0a-0-all.json",
         "specter-diy-73c5da0a-0-all.txt"
       ],
-      "seconds": 1.168,
+      "seconds": 1.203,
       "ok": true
     },
     {
@@ -311,7 +311,7 @@
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "6244bbe27d40fc0b5bda6bec630bd939b2a77beb8ddb5e42c264d1bb535d9303",
+        "txid": "beeb86ea574a32de0c9d49e38953f240764115b82cc662bbc77a2b9676afa578",
         "confirmations": 1
       },
       "files": [
@@ -326,7 +326,7 @@
         "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
         "picture": "04-sd-host-no-files.png"
       },
-      "seconds": 1.661,
+      "seconds": 1.72,
       "ok": true
     },
     {
@@ -364,7 +364,7 @@
         "with_an_empty_card_the_registered_wallet_is_gone": true,
         "it_is_the_card_that_keeps_the_wallet": true
       },
-      "boot_seconds": 0.027,
+      "boot_seconds": 0.028,
       "register": {
         "name": "register",
         "code": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
@@ -418,10 +418,10 @@
         "signed": {
           "complete": true,
           "mempool": true,
-          "txid": "57e0ee96974a789b8d282786dbc0ba568977e9776cfa9c0e916096ac73f60cb5",
+          "txid": "04fc177474d019a19f2e1decd2dfb5fc1e4a40b6d13c919f421aa31c88ea8521",
           "confirmations": 1
         },
-        "seconds": 1.177
+        "seconds": 1.007
       },
       "label": "Power cycle",
       "before": {
@@ -442,15 +442,15 @@
           "crypto": {
             "add_wallet": {
               "calls": 1,
-              "last_us": 3095,
-              "total_us": 3095,
-              "worst_us": 3095
+              "last_us": 2687,
+              "total_us": 2687,
+              "worst_us": 2687
             },
             "answer": {
               "calls": 4,
-              "last_us": 703,
-              "total_us": 1435,
-              "worst_us": 718
+              "last_us": 687,
+              "total_us": 1396,
+              "worst_us": 693
             },
             "cancel": {
               "calls": 3,
@@ -460,39 +460,39 @@
             },
             "check_wallet": {
               "calls": 1,
-              "last_us": 2706,
-              "total_us": 2706,
-              "worst_us": 2706
+              "last_us": 2708,
+              "total_us": 2708,
+              "worst_us": 2708
             },
             "is_locked": {
               "calls": 7,
-              "last_us": 1,
-              "total_us": 5,
+              "last_us": 0,
+              "total_us": 6,
               "worst_us": 1
             },
             "load_mnemonic": {
               "calls": 1,
-              "last_us": 16343,
-              "total_us": 16343,
-              "worst_us": 16343
+              "last_us": 15804,
+              "total_us": 15804,
+              "worst_us": 15804
             },
             "phrase": {
               "calls": 10,
-              "last_us": 1,
-              "total_us": 24,
-              "worst_us": 9
+              "last_us": 2,
+              "total_us": 16,
+              "worst_us": 4
             },
             "review": {
               "calls": 1,
-              "last_us": 101577,
-              "total_us": 101577,
-              "worst_us": 101577
+              "last_us": 88870,
+              "total_us": 88870,
+              "worst_us": 88870
             },
             "sign": {
               "calls": 1,
-              "last_us": 90331,
-              "total_us": 90331,
-              "worst_us": 90331
+              "last_us": 88024,
+              "total_us": 88024,
+              "worst_us": 88024
             }
           },
           "event": "status",
@@ -521,7 +521,7 @@
       },
       "request_bytes": 448,
       "stop": {
-        "pid": 3594435,
+        "pid": 3663683,
         "signal": 9,
         "returncode": -9,
         "gone": true
@@ -529,7 +529,7 @@
       "card_after_the_stop": {
         "specte-rs": 0
       },
-      "boot_seconds_after": 0.028,
+      "boot_seconds_after": 0.027,
       "after": {
         "identity": {
           "board": "loopback",
@@ -549,8 +549,8 @@
             "phrase": {
               "calls": 2,
               "last_us": 2,
-              "total_us": 11,
-              "worst_us": 9
+              "total_us": 6,
+              "worst_us": 4
             }
           },
           "event": "status",
@@ -582,7 +582,7 @@
         "signed_for_the_registered_wallet": {
           "complete": true,
           "mempool": true,
-          "txid": "b3637f7e950ace49038bec089bb0b8ef40c9b42493decbc15f66146eb4bb6a2d",
+          "txid": "6112984b6093caed0ab8dec304d772ad711c4417273157d974cb18e8b4f41148",
           "confirmations": 1
         }
       },
@@ -608,7 +608,7 @@
           "screens": 0,
           "last_screen": null
         },
-        "sign cHNidP8BAHECAAAAAXm/HAPM0yYbZMZJKssxqvigVMw7r1skMM0DHqVveX3mAAAAAAD9////AnNZYgIAAAAAFgAUs8QZFUX6Z8G4P9JOG/5bqjywzbiAlpgAAAAAABYAFONwLXrvikjBdV1kvH9uefpC/epqAAAAAAABAHECAAAAAeRqd6n9WoIxyImnzc02C+Rz5YwLzKqmI94LnFUgXB+CAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFMrzvV9u5uY5xjSimxGxr0QQ1ifYawAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=": {
+        "sign cHNidP8BAHECAAAAAV4yDOX5TgUoNDbEVPMnrwHwRNu2iqHRAa/yokqWDTxGAAAAAAD9////AoCWmAAAAAAAFgAUPcsNkzrKOJegmOc9xcdFWSUCUN9zWWICAAAAABYAFEIekpfoQsko4jaN1Ug8CnonaU06AAAAAAABAHECAAAAAaZSVNFJ9Q14FBJV4mqjZGGqPqgM9fsHedXi+4YvxnZkAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFBckZ0etpk9l+t48ADq1/JLNQ/mCEwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=": {
           "answer": "error: Device is locked",
           "screens": 0,
           "last_screen": null
@@ -647,11 +647,11 @@
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "1d210f30962216f3e427c7f00129309dbb4a4d67f598815dc035a8d84307f451",
+        "txid": "834cb7ab992ad3c6914f5c98120e23e1dbc7f9dac8295f4630731563f11af07f",
         "confirmations": 1
       },
       "mutant_stop": {
-        "pid": 3594578,
+        "pid": 3663788,
         "signal": 9,
         "returncode": -9,
         "gone": true
@@ -670,7 +670,7 @@
         "asks_for_the_pin": true,
         "first_screen": "Choose your PIN code"
       },
-      "seconds": 3.524,
+      "seconds": 3.459,
       "ok": false,
       "known": "the port keeps no verifier of the PIN: a start asks for a PIN to be set anew (rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy asks for the one set before (`unlock`, src/specter.py:174-191, :637-647). The wallets the host brought and the name of the device are the card's since #338, step (a) (rust/model/src/kept.rs); the settings of the legacy are not kept"
     },
@@ -710,7 +710,7 @@
           "picture": "12-exportm-49h-1h-0h.png"
         }
       ],
-      "seconds": 0.438,
+      "seconds": 0.422,
       "ok": true
     },
     {
@@ -727,7 +727,7 @@
       "code": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
       "said": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "derived": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
-      "seconds": 0.221,
+      "seconds": 0.215,
       "ok": true
     },
     {
@@ -753,7 +753,7 @@
         "fingerprint": "6090b661",
         "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
       },
-      "seconds": 0.127,
+      "seconds": 0.125,
       "ok": true
     },
     {
@@ -809,10 +809,10 @@
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "195f6e6b1b81502445d57402fc4185233c9e9beb8465360e3d9ce06beaed4e45",
+        "txid": "151fae42c5c67a159b937b4aea8252671b30b6617f7bd66e6f6e032e6fca5f6a",
         "confirmations": 1
       },
-      "seconds": 1.115,
+      "seconds": 1.162,
       "ok": true
     },
     {
@@ -835,13 +835,13 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "boot_seconds": 0.027,
+      "boot_seconds": 0.026,
       "seconds": 0.069,
       "ok": true
     },
     {
       "name": "reset",
-      "boot_seconds": 0.027,
+      "boot_seconds": 0.026,
       "first_screen": "PinScreen",
       "said": {
         "fingerprint": "error: Device is locked"
@@ -857,66 +857,67 @@
         "the_words_of_the_host_are_refused_without_a_pin": true,
         "no_screen_opens_over_the_pin_pad": true
       },
-      "seconds": 0.041,
+      "seconds": 0.04,
       "ok": true
     },
     {
       "name": "generate",
       "picture": "16-recovery-phrase.png",
       "words": [
-        "rude",
-        "garage",
-        "winner",
-        "despair",
-        "off",
-        "click",
-        "indoor",
-        "food",
-        "kitchen",
-        "slot",
-        "border",
-        "habit"
+        "bubble",
+        "repeat",
+        "orchard",
+        "hungry",
+        "chief",
+        "dog",
+        "law",
+        "fiber",
+        "imitate",
+        "hurdle",
+        "zero",
+        "style"
       ],
       "read": [
-        "rude",
-        "garage",
-        "winner",
-        "despair",
-        "off",
-        "click",
-        "indoor",
-        "food",
-        "kitchen",
-        "slot",
-        "border",
-        "habit"
+        "bubble",
+        "repeat",
+        "orchard",
+        "hungry",
+        "chief",
+        "dog",
+        "law",
+        "fiber",
+        "imitate",
+        "hurdle",
+        "zero",
+        "style"
       ],
       "whole": [
         "phrase",
         "write",
         "never",
-        "rude",
-        "garage",
-        "winner",
-        "despair",
-        "click",
-        "indoor",
-        "food",
-        "kitchen",
-        "slot",
-        "border",
-        "habit"
+        "bubble",
+        "repeat",
+        "orchard",
+        "hungry",
+        "chief",
+        "dog",
+        "law",
+        "fiber",
+        "imitate",
+        "hurdle",
+        "zero",
+        "style"
       ],
       "settled_by_the_checksum": [],
       "export": {
         "name": "export",
-        "code": "[67afea8d/84h/1h/0h]vpub5YCXFs7MAGtrthQbzULUqMAChXiiM2xq3r3QuqrMN8zS3XKvFmGzQX8iqMNCTEBNC66mgZxtkDUwZnZ7k6ELgPL5RHWGFwU9DRRRHWUGs6A",
+        "code": "[313d0c1a/84h/1h/0h]vpub5YaWpwweMo22wapgYaXt9z3rBtBhJMjCeS661nG9pKeN36XoeXcFZLmCY32kshRMBK92L5J2rYnAkonQxyWn33wx1NJBgiP2AefWH347iTY",
         "picture": "17-export.png",
         "checks": {
           "the_code_is_the_origin_and_the_slip132_form": true,
           "the_device_says_the_same": true
         },
-        "seconds": 0.12
+        "seconds": 0.144
       },
       "checks": {
         "the_words_on_the_panel_are_read": true,
@@ -928,12 +929,12 @@
         "core_mined": true
       },
       "said": {
-        "fingerprint": "67afea8d",
-        "xpub": "tpubDCEgPSGsAuwGs5yh7NtpTSgaNb7GDfStRhg9qBhGU4W5u1d5qJTCo67q7oN9yYSSoGsHo6ftCe262YGraLucAJ9aDZeR7HmMLq97pcQCQbS"
+        "fingerprint": "313d0c1a",
+        "xpub": "tpubDCcfxX7ANS4SuyPmfV6Dn5aDrwaFAzDG2Hipw874vFA1tapyE4nTwukJpV2iQ1gRnVuYSc12JyKKDZW9oEC3WxmSoeSLY4gEJ4PCpGcwtB7"
       },
       "funded": {
         "wallet": "device5",
-        "address": "bcrt1q0wz9xx5psz77y6xdc95rkpcq0yl2nt50qrslfp",
+        "address": "bcrt1qzw2gxfcw2eq5a2tgkfqnkh6tlvj43sfwldgssz",
         "btc": "0.50000000"
       },
       "confirmation": {
@@ -963,23 +964,23 @@
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "a42cc7a336f6018ec008e6c8b52edca2f879532195ea49c84a057e59bb225311",
+        "txid": "45cab1db429b61c6562a2545633245ae5b87d68d0dc911ee81259c1470dbe100",
         "confirmations": 1
       },
-      "seconds": 2.439,
+      "seconds": 2.399,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 4,
-            "last_us": 697,
-            "total_us": 1401,
-            "worst_us": 697
+            "last_us": 1089,
+            "total_us": 1810,
+            "worst_us": 1089
           },
           "cancel": {
             "calls": 1,
-            "last_us": 0,
-            "total_us": 0,
-            "worst_us": 0
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
           },
           "generate": {
             "calls": 1,
@@ -990,38 +991,38 @@
           "is_locked": {
             "calls": 4,
             "last_us": 1,
-            "total_us": 3,
+            "total_us": 2,
             "worst_us": 1
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 16251,
-            "total_us": 16251,
-            "worst_us": 16251
+            "last_us": 15545,
+            "total_us": 15545,
+            "worst_us": 15545
           },
           "phrase": {
             "calls": 10,
             "last_us": 1,
-            "total_us": 26,
-            "worst_us": 11
+            "total_us": 20,
+            "worst_us": 5
           },
           "review": {
             "calls": 1,
-            "last_us": 91683,
-            "total_us": 91683,
-            "worst_us": 91683
+            "last_us": 91421,
+            "total_us": 91421,
+            "worst_us": 91421
           },
           "sign": {
             "calls": 1,
-            "last_us": 91520,
-            "total_us": 91520,
-            "worst_us": 91520
+            "last_us": 91391,
+            "total_us": 91391,
+            "worst_us": 91391
           },
           "xpub_export": {
             "calls": 1,
-            "last_us": 807,
-            "total_us": 807,
-            "worst_us": 807
+            "last_us": 823,
+            "total_us": 823,
+            "worst_us": 823
           }
         },
         "event": "status",
@@ -1035,13 +1036,13 @@
     {
       "name": "again",
       "said": {
-        "fingerprint": "2acaf7e9",
-        "xpub": "tpubDD7FDbLE6T4vC9Pt8PXf3LfYoDX2f734jAuTK9fyhUaMdj6WapJpmaT2a2Lf4Td6nTfCw2EJoiVE8Csw7t6hG3VykkSSZj4m4h7vFMRdAwA"
+        "fingerprint": "5675d7b6",
+        "xpub": "tpubDD4i5C9yjm9CxwW1MDBGtaqYVBvZ3RUk4LwXkRQEqT8bexWBZK2Ygh9BtKC7yaVuEu89V5uA5kv8icYQbkLED7B7HpwoouUh1V2QHdA8oeV"
       },
       "checks": {
         "another_key": true
       },
-      "seconds": 0.097,
+      "seconds": 0.102,
       "ok": true
     },
     {
@@ -1058,7 +1059,7 @@
           "the_code_is_the_origin_and_the_slip132_form": true,
           "the_device_says_the_same": true
         },
-        "seconds": 0.125
+        "seconds": 0.126
       },
       "checks": {
         "the_fingerprint_is_derived_here": true,
@@ -1066,7 +1067,7 @@
         "export: the_code_is_the_origin_and_the_slip132_form": true,
         "export: the_device_says_the_same": true
       },
-      "seconds": 0.24,
+      "seconds": 0.25,
       "ok": true
     }
   ],
@@ -1088,9 +1089,9 @@
     "crypto": {
       "phrase": {
         "calls": 1,
-        "last_us": 7,
-        "total_us": 7,
-        "worst_us": 7
+        "last_us": 4,
+        "total_us": 4,
+        "worst_us": 4
       }
     },
     "event": "status",
