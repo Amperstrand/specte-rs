@@ -13,10 +13,10 @@ and prove it on SeedSigner.
 ## Read-only inputs
 
 - `/root/rewrite/specte-rs/spec/` (screens, menus, flows, stories, theme), `tools/`
-  (`validate_spec.py`, `gen_robot.py`, `extract_inventory.py`, `render_wireframes.py`),
-  `python/specter_harness/` (keyword library and target drivers), `tools/legacy_sim/trace_sim.py`
-  (the wire protocol). Another lane is actively editing this tree: read only, copy nothing
-  verbatim without attribution, never write there.
+  (`validate_spec.py`, `gen_robot.py`, `extract_inventory.py`), `docs/images/` (real screen frames
+  rendered by `specte-render`, since #343), `python/specter_harness/` (keyword library and target
+  drivers), `tools/legacy_sim/trace_sim.py` (the wire protocol). Another lane is actively editing
+  this tree: read only, copy nothing verbatim without attribution, never write there.
 - `/root/rewrite/specte-rs/docs/playbook/reasoning.md` and `README.md`: the method as written.
 - SeedSigner: external repository. Clone read-only into `/tmp/opencode/seedsigner-pilot/` with
   `gh repo clone SeedSigner/SeedSigner`. No issues, pull requests or comments there, ever.

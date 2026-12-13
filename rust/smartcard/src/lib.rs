@@ -19,8 +19,11 @@ pub use apdu::{
     ERR_WRONG_LENGTH, ERR_WRONG_PIN, GET_PUBKEY, GET_RANDOM_CLEAR, OPEN_SECURE_CHANNEL, SECURE_MSG,
     SELECT, SW_APPLET_NOT_FOUND, SW_OK,
 };
-pub use channel::{ChannelError, SecureChannel, SessionKeys};
+pub use channel::{ct_eq, ChannelError, SecureChannel, SessionKeys};
 pub use client::{ClientError, MemoryCardClient, PinState, PinStatus};
-pub use data::{DataError, Parsed, Secrets};
+pub use data::{
+    aead_decrypt, aead_encrypt, decrypt, encrypt, tagged_hash, DataError, Parsed, SealError,
+    Secrets,
+};
 pub use keystore::CardKeystore;
 pub use virtual_card::VirtualMemoryCard;

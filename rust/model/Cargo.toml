@@ -11,7 +11,7 @@ publish.workspace = true
 # `std` (the default: the simulator and the tests) lets the model read the clock of the host.
 # Without it the crate is `no_std` (`alloc` only) and the caller hands the model its clock.
 default = ["std"]
-std = ["serde/std", "serde_json/std", "specte-qr-encode/std"]
+std = ["serde/std", "serde_json/std", "specte-qr-encode/std", "bitcoin_hashes/std"]
 
 [dependencies]
 serde = { version = "1", default-features = false, features = ["derive"] }
@@ -25,6 +25,11 @@ zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 # Decodes the base64 of a PSBT the card host shows the code of (`_show_qr`,
 # src/hosts/sd.py:155-163): the one the QR encoders of the workspace decode with.
 base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
+# The seal of the legacy for data at rest (`src/helpers.py:33-106`): AES-256-CBC,
+# HMAC-SHA256 and `tagged_hash`, `no_std`. The versions `specte-smartcard` builds against.
+bitcoin_hashes = { version = "=0.14.101", default-features = false }
+aes = { version = "=0.9.3", default-features = false, features = ["zeroize"] }
+cbc = { version = "=0.2.1", default-features = false, features = ["zeroize"] }
 
 # `build.rs` writes the part of the spec a build without an operating system embeds.
 [build-dependencies]
