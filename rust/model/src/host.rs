@@ -266,14 +266,23 @@ impl Model {
                         Err(_) => Some(String::new()),
                     },
                 };
-                screen.ok().map(|screen| {
-                    self.keep_wallet_screen();
-                    self.set("wallet.name", Var::Str(name));
-                    if let Some(policy) = policy {
-                        self.set("policy", Var::Str(policy));
+                // A wallet that refuses the check refuses the request: the host is answered
+                // with its refusal (a locked device says so: `INV.locked-answers-nothing`),
+                // never left waiting for an answer that does not come.
+                match screen {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
                     }
-                    self.open_host(screen)
-                })
+                    Ok(screen) => {
+                        self.keep_wallet_screen();
+                        self.set("wallet.name", Var::Str(name));
+                        if let Some(policy) = policy {
+                            self.set("policy", Var::Str(policy));
+                        }
+                        Some(self.open_host(screen))
+                    }
+                }
             }
             Some("mnemonic.imported") => {
                 // the legacy reads the first line of the request as the words of a mnemonic
