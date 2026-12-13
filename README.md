@@ -98,7 +98,7 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 |---|---|---|
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
 | `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
-| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites, in the nightly run; not in the gate since 2026-12-13 |
+| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | by hand only; in no gate, no nightly run and no ladder since 2026-12-13 |
 | `loopback` | `rust/board/device/examples/loopback.rs`: the device application itself on a host, the real wallet, a card in each | the same stories, on four loopbacks at once (`rust/board/tools/loopback_shadow.py`) |
 | `serial` | the STM32F469I-DISCO board over its console (`tools/run_stories.py`, `rust/board/tools/journey.py`) | by hand, when the owner runs the board; not in the gate |
 
