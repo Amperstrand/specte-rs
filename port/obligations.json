@@ -4931,7 +4931,7 @@
     "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:218",
     "rust/crypto/README.md:229",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
@@ -11764,7 +11764,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11784,7 +11784,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11804,7 +11804,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11824,7 +11824,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11844,7 +11844,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11864,7 +11864,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11884,7 +11884,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11904,7 +11904,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11924,7 +11924,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11944,7 +11944,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -11964,7 +11964,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -12004,7 +12004,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -12024,7 +12024,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -12064,7 +12064,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -12084,7 +12084,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -12124,7 +12124,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ],
    "kind": "row"
   },
@@ -18104,7 +18104,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/crypto.rs:880",
-    "rust/model/src/lib.rs:2142",
+    "rust/model/src/lib.rs:2160",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -30531,7 +30531,7 @@
    "sources": [
     "rust/crypto/README.md:218",
     "rust/crypto/README.md:229",
-    "rust/model/src/lib.rs:3357"
+    "rust/model/src/lib.rs:3361"
    ]
   },
   {
@@ -32271,7 +32271,7 @@
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/crypto.rs:880",
-    "rust/model/src/lib.rs:2142",
+    "rust/model/src/lib.rs:2160",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",

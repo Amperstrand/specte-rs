@@ -191,7 +191,8 @@ lane of the documentation. Nothing ran on a board.
 | `tools/validate_spec.py`, `tools/coverage.py`, `tools/regen.py --check`, `tools/obligations.py --check` | all pass |
 
 The panels of `docs/workflows.md` were taken on that tree. Two things came out of the run
-besides the passes: the panel draws no name of a file in `Select a file` (#341), and the
+besides the passes: the panel drew no name of a file in `Select a file` (#341; it draws them
+since 2026-12-13, `docs/research/experiments/2026-12-13-sd-select-file/`), and the
 tests of the tools are not in the gate (#342).
 
 ## Reading a claim in a report

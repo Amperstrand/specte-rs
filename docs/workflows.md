@@ -88,10 +88,10 @@ with a board and a card in its slot.
 
    <img src="images/sd-list.png" alt="The list of the card" width="240">
 
-   On `main` `541ae52` the panel draws the three headers and `Cancel`, and **not the name
-   of the file**: the gap under `.PSBT FILES` is where its button should be. The device has
-   the button (the console lists `sparrow.psbt`), and a tap there opens the review. That is
-   a defect of the panel, #341.
+   Every file is a button under the header of its kind, and a kind with no file on the card
+   says so (`.JSON FILES - NO FILES`). The frame was read from the loopback on 2026-12-13
+   with the card of this step (`docs/research/experiments/2026-12-13-sd-select-file/`).
+   Until #341 the panel drew the headers and `Cancel`, and no file.
 
    The file picked, the review, `Confirm`:
 

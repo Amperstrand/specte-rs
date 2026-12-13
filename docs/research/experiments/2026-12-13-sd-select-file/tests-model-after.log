@@ -1,0 +1,554 @@
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/model)
+warning: constant `TEXT_PSBT_HEX` is never used
+  --> model/tests/../../qr-encode/tests/support/legacy_frames.rs:42:11
+   |
+42 | pub const TEXT_PSBT_HEX: &str = "70736274ff010071020000000147fccf114dcd12609cd0ad095572685e3d3a808c833fae0740c51a69df9a2405010000000...
+   |           ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `DECODED` is never used
+  --> model/tests/../../qr-encode/tests/support/legacy_frames.rs:78:11
+   |
+78 | pub const DECODED: [(&str, &str); 10] = [
+   |           ^^^^^^^
+
+warning: `specte-model` (test "qr_scan") generated 2 warnings
+warning: constant `REFUSAL` is never used
+ --> model/tests/support/commands.rs:9:11
+  |
+9 | pub const REFUSAL: &str = "error: Device is locked";
+  |           ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `OTHER_WORDS` is never used
+  --> model/tests/support/commands.rs:14:11
+   |
+14 | pub const OTHER_WORDS: &str = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
+   |           ^^^^^^^^^^^
+
+warning: constant `FINGERPRINT` is never used
+  --> model/tests/support/commands.rs:15:11
+   |
+15 | pub const FINGERPRINT: &str = "73c5da0a";
+   |           ^^^^^^^^^^^
+
+warning: constant `XPUB` is never used
+  --> model/tests/support/commands.rs:16:11
+   |
+16 | pub const XPUB: &str = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXp...
+   |           ^^^^
+
+warning: constant `SIGN` is never used
+  --> model/tests/support/commands.rs:21:11
+   |
+21 | pub const SIGN: &str = "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493d...
+   |           ^^^^
+
+warning: multiple variants are never constructed
+  --> model/tests/support/commands.rs:27:5
+   |
+25 | pub enum Place {
+   |          ----- variants in this enum
+26 |     /// The first start: no PIN is set, the screen asks for one.
+27 |     NoPin,
+   |     ^^^^^
+28 |     /// A start with a PIN set: the device is locked.
+29 |     PinSetLocked,
+   |     ^^^^^^^^^^^^
+30 |     /// The PIN was entered, the device has no key (the init menu).
+31 |     EnteredNoKey,
+   |     ^^^^^^^^^^^^
+...
+35 |     Locked,
+   |     ^^^^^^
+36 |     /// The PIN was entered again after the lock.
+37 |     UnlockedAgain,
+   |     ^^^^^^^^^^^^^
+38 |     /// On the way to the export of the key: the keystore is locked and asks for the PIN.
+39 |     ExportPin,
+   |     ^^^^^^^^^
+40 |     /// The device was wiped and started over.
+41 |     AfterReset,
+   |     ^^^^^^^^^^
+   |
+   = note: `Place` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: constant `PLACES` is never used
+  --> model/tests/support/commands.rs:44:11
+   |
+44 | pub const PLACES: [Place; 8] = [
+   |           ^^^^^^
+
+warning: constant `CLOSED` is never used
+  --> model/tests/support/commands.rs:58:11
+   |
+58 | pub const CLOSED: [Place; 5] = [
+   |           ^^^^^^
+
+warning: function `commands` is never used
+  --> model/tests/support/commands.rs:92:8
+   |
+92 | pub fn commands(first_address: &str) -> Vec<(&'static str, String)> {
+   |        ^^^^^^^^
+
+warning: function `go` is never used
+   --> model/tests/support/commands.rs:120:8
+    |
+120 | pub fn go(cmd: &str) -> &'static str {
+    |        ^^
+
+warning: function `leave` is never used
+   --> model/tests/support/commands.rs:128:8
+    |
+128 | pub fn leave(cmd: &str) -> &'static str {
+    |        ^^^^^
+
+warning: function `asked` is never used
+   --> model/tests/support/commands.rs:245:8
+    |
+245 | pub fn asked(
+    |        ^^^^^
+
+warning: enum `Place` is never used
+  --> model/tests/support/commands.rs:25:10
+   |
+25 | pub enum Place {
+   |          ^^^^^
+
+warning: function `slug` is never used
+  --> model/tests/support/commands.rs:66:8
+   |
+66 | pub fn slug(place: Place) -> &'static str {
+   |        ^^^^
+
+warning: function `state_of` is never used
+  --> model/tests/support/commands.rs:80:8
+   |
+80 | pub fn state_of(place: Place) -> &'static str {
+   |        ^^^^^^^^
+
+warning: function `booted` is never used
+   --> model/tests/support/commands.rs:138:8
+    |
+138 | pub fn booted(
+    |        ^^^^^^
+
+warning: function `typed` is never used
+   --> model/tests/support/commands.rs:168:4
+    |
+168 | fn typed(model: &mut specte_model::Model, words: &str) {
+    |    ^^^^^
+
+warning: function `to_card_switch` is never used
+   --> model/tests/support/commands.rs:176:8
+    |
+176 | pub fn to_card_switch(model: &mut specte_model::Model) {
+    |        ^^^^^^^^^^^^^^
+
+warning: function `with_key` is never used
+   --> model/tests/support/commands.rs:188:4
+    |
+188 | fn with_key(model: &mut specte_model::Model) {
+    |    ^^^^^^^^
+
+warning: function `at` is never used
+   --> model/tests/support/commands.rs:197:8
+    |
+197 | pub fn at(
+    |        ^^
+
+warning: `specte-model` (test "smartcard") generated 12 warnings
+warning: `specte-model` (test "kept") generated 19 warnings (11 duplicates)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.14s
+     Running unittests src/lib.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/f8e03fbd7af574e5/out/specte_model-f8e03fbd7af574e5)
+
+running 101 tests
+test crypto::tests::a_request_is_shown_as_python_shows_bytes ... ok
+test crypto::tests::a_request_to_verify_an_address_is_read_to_its_index ... ok
+test crypto::tests::a_text_is_printed_as_micropython_prints_it ... ok
+test crypto::tests::an_index_is_read_as_micropython_reads_it ... ok
+test crypto::tests::the_flags_of_a_review_are_what_its_screens_ask ... ok
+test crypto::tests::what_is_not_an_index_says_so_as_micropython_does ... ok
+test page::tests::a_line_break_in_a_line_starts_a_row_and_each_row_keeps_the_line_s_warning ... ok
+test page::tests::a_line_that_fits_is_one_row_and_the_rest_follow_its_last_space ... ok
+test page::tests::a_line_without_a_space_is_cut_anywhere_and_spaces_leave_no_empty_row ... ok
+test page::tests::a_number_sign_that_opens_no_colour_is_a_character ... ok
+test page::tests::the_window_never_passes_the_last_row ... ok
+test qrhost::tests::the_limits_of_the_decoder_are_the_bounds_of_the_host ... ok
+test page::tests::the_mark_of_a_warning_stays_out_of_the_row_and_colours_it ... ok
+test saves::tests::a_guard_is_read_for_the_flags_of_the_card ... ok
+test saves::tests::the_errors_are_the_legacy_s_lines ... ok
+test saves::tests::what_the_wallet_answers_is_shown_as_the_legacy_would ... ok
+test smartcard::tests::a_transcript_says_what_it_lacks ... ok
+test smartcard::tests::hex_is_read_two_characters_at_a_time ... ok
+test smartcard::tests::the_lines_of_the_refusals_are_the_legacy_s ... ok
+test storage::tests::the_absent_card_answers_nothing ... ok
+test storage::tests::the_errors_say_what_they_are ... ok
+test storage::tests::the_memory_card_keeps_whole_files ... ok
+test storage::tests::the_stand_in_cards_say_what_they_are ... ok
+test crypto::tests::every_way_a_key_comes_is_taken ... ok
+test crypto::tests::the_vectors_answer_what_the_tables_answered ... ok
+test crypto::tests::only_the_recorded_account_is_ours ... ok
+test crypto::tests::the_recorded_wallet_counts_the_words ... ok
+test tests::confirmation::a_confirmation_names_the_transaction_that_was_reviewed ... ok
+test tests::confirmation::a_confirmation_says_where_the_user_stood ... ok
+test tests::guards::a_comparison_of_two_values_of_a_kind_compares_and_no_other_operator_holds ... ok
+test tests::guards::a_guard_that_is_no_expression_holds ... ok
+test tests::confirmation::nothing_is_signed_where_the_confirmation_names_another_transaction ... ok
+test tests::confirmation::nothing_is_signed_where_the_screen_is_not_the_review ... ok
+test tests::confirmation::nothing_is_signed_where_the_screen_shows_no_row_of_the_review ... ok
+test device_spec::tests::the_firmware_embeds_the_whole_spec_minus_the_stories ... ok
+test tests::host_requests::a_host_set_mnemonic_is_refused_as_what_no_app_knows ... ok
+test device_spec::tests::the_comments_of_the_reader_are_not_in_the_part ... ok
+test device_spec::tests::the_part_is_a_fraction_of_the_whole ... ok
+test tests::host_requests::a_request_backed_out_of_leaves_the_label_of_the_device_alone ... ok
+test tests::confirmation::nothing_is_signed_where_no_confirmation_names_the_transaction ... ok
+test tests::host_requests::a_request_is_named_as_the_host_of_the_legacy_names_it ... ok
+test tests::host_requests::a_request_made_again_reports_its_own_popup ... ok
+test tests::host_requests::a_signature_backed_out_of_over_usb_shows_the_screen_under_it_once ... ok
+test tests::host_requests::a_signature_asked_over_usb_leaves_no_alert_on_the_screen ... ok
+test device_spec::tests::the_stories_and_the_notes_back_in_are_the_whole_spec_again ... ok
+test tests::confirmation::nothing_is_signed_where_a_page_of_the_review_is_not_a_list ... ok
+test tests::host_requests::a_label_that_is_nothing_is_refused_before_any_screen ... ok
+test tests::input_screens::a_submitted_pin_does_not_stay_in_the_entry ... ok
+test tests::confirmation::a_confirmation_does_not_outlive_the_action_that_gave_it ... ok
+test tests::input_screens::the_back_key_of_the_derivation_keypad_is_the_back_of_its_row ... ok
+test tests::host_requests::words_that_make_no_key_are_refused_as_the_legacy_refuses_them ... ok
+test tests::keypad_order::shuffle_keys_from_bytes_matches_hand_computed_order_and_rejects_tail_bytes ... ok
+test tests::host_requests::the_flags_of_a_review_do_not_outlive_its_request ... ok
+test tests::keypad_order::shuffle_keys_keeps_the_keys_and_follows_the_seed ... ok
+test tests::input_screens::the_keys_of_the_derivation_keypad_follow_the_legacy_screen ... ok
+test tests::input_screens::the_left_arrow_of_a_numeric_keypad_takes_the_last_digit ... ok
+test tests::keypad_order::the_random_source_is_asked_again_at_every_showing_of_the_pad ... ok
+test tests::keypad_order::the_keypad_order_comes_from_the_random_source_and_not_the_clock ... ok
+test tests::host_requests::a_count_of_bytes_the_app_refuses_is_refused_before_any_screen ... ok
+test tests::host_requests::a_message_request_the_app_refuses_is_refused_before_any_screen ... ok
+test tests::menus::repeated_wallet_menu_items_draw_buttons_from_the_snapshot ... ok
+test tests::keypad_order::the_keypad_order_comes_from_the_clock_of_the_model ... ok
+test tests::qr_codes::qr_encoder_draws_the_standard_patterns ... ok
+test tests::menus::a_section_title_is_uppercased_for_ascii_only ... ok
+test tests::qr_codes::qr_encoder_draws_the_whole_code_of_a_psbt ... ok
+test tests::qr_codes::qr_encoder_draws_whole_codes_of_versions_2_7_and_10 ... ok
+test tests::input_screens::the_keys_of_the_keypads_are_taken_by_their_screens_only ... ok
+test tests::input_screens::what_is_typed_on_an_input_screen_is_shown_in_its_text_area ... ok
+test tests::model::wipe_clears_transient_secret_vars ... ok
+test tests::wallet_screens::a_wallet_asked_about_shows_its_policy_on_the_screen_of_confirmation ... ok
+test tests::keypad_order::a_failing_random_source_falls_back_to_the_clock_order ... ok
+test tests::wallet_screens::wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address ... ok
+test tests::wallet_screens::the_stories_of_an_address_expect_the_line_of_the_policy ... ok
+test tests::wallet_screens::wallet_address_qr_code ... ok
+test tests::widgets::backup_prompt_lists_the_words_of_the_request ... ok
+test tests::wallet_screens::the_recorded_answers_say_the_policy_the_spec_records ... ok
+test tests::model::the_model_can_be_shared_between_threads ... ok
+test tests::widgets::exit_dialog_mbox_and_its_buttons ... ok
+test tests::input_screens::the_entry_is_kept_by_the_row_that_stays_and_emptied_for_the_next_screen ... ok
+test tests::widgets::mnemonic_new_switch_follows_the_toggled_variable ... ok
+test tests::widgets::pin_screen_masked_area_and_shuffled_keypad ... ok
+test tests::widgets::numeric_input_text_area_and_keypad ... ok
+test tests::input_screens::an_input_screen_starts_empty_when_it_is_entered_again ... ok
+test tests::widgets::label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets ... ok
+test tests::widgets::progress_screen_arc_and_read_out ... ok
+test tests::widgets::label_row_reads_text_from_compiled_spec_for_any_template_and_keeps_role_var_for_bare_placeholder ... ok
+test tests::widgets::the_kth_box_is_counted_as_the_boxes_stand ... ok
+test tests::widgets::pin_screen_with_cancel_shows_the_button_pair ... ok
+test tests::widgets::mnemonic_new_table_switch_and_buttons ... ok
+test tests::xpub_screen::the_forms_of_the_key_of_the_stories_are_the_same_in_the_flows_and_in_the_test_mnemonic ... ok
+test tests::widgets::the_derivation_keypad_draws_in_four_columns ... ok
+test tests::widgets::switch_without_toggle_row_is_off_and_untappable ... ok
+test tests::xpub_screen::xpub_screen_without_a_slip132_form_has_no_switch_for_it ... ok
+test tests::widgets::the_backup_prompt_is_a_prompt_with_the_table_under_its_message ... ok
+test tests::xpub_screen::xpub_screen_four_positions_of_the_switches ... ok
+test tests::xpub_screen::xpub_screen_code_follows_the_key_of_the_model ... ok
+test tests::widgets::message_and_note_labels_keep_their_blank_lines ... ok
+test tests::xpub_screen::xpub_screen_qr_switches_and_captions ... ok
+test tests::menus::a_click_that_names_no_button_of_the_screen_is_refused ... ok
+test tests::menus::a_click_on_an_entry_of_a_templated_menu_is_that_entry ... ok
+test device_spec::tests::every_story_plays_the_same_on_the_part ... ok
+
+test result: ok. 101 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/crypto.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/849ef6465cfc5045/out/crypto-849ef6465cfc5045)
+
+running 62 tests
+test a_locked_device_shows_nothing_of_the_host_until_the_pin ... ok
+test a_key_the_wallet_cannot_load_is_not_loaded ... ok
+test a_passphrase_the_wallet_refuses_is_refused ... ok
+test a_master_public_key_screen_shows_the_key_of_the_derivation ... ok
+test a_cancelled_request_signs_nothing ... ok
+test a_descriptor_is_known_by_its_markers ... ok
+test a_refused_derivation_leaves_no_code_on_the_screen ... ok
+test a_refused_request_shows_nothing ... ok
+test a_long_page_is_scrolled_by_rows_and_never_loses_a_line ... ok
+test a_request_over_the_passphrase_screen_keeps_what_was_typed ... ok
+test a_request_over_an_open_one_brings_the_screen_under_it_back ... ok
+test a_request_over_the_address_screen_leaves_it_as_it_was ... ok
+test a_request_over_the_passphrase_screen_that_shows_more_keeps_what_was_typed ... ok
+test a_request_to_verify_an_address_is_known_by_its_payload ... ok
+test a_new_key_is_asked_for_with_the_count_of_words_the_screen_shows ... ok
+test a_return_to_the_screen_of_a_new_key_makes_no_new_key ... ok
+test a_screen_walked_to_from_over_the_passphrase_screen_takes_nothing_from_it ... ok
+test a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it ... ok
+test a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it ... ok
+test a_wallet_the_host_sends_without_a_name_is_imported ... ok
+test a_request_over_a_request_and_over_a_screen_without_a_wallet ... ok
+test a_wallet_without_the_phrase_refuses_the_way_to_the_export ... ok
+test an_already_signed_transaction_is_warned_about ... ok
+test a_way_out_of_the_popup_is_the_device_s_own ... ok
+test a_mnemonic_table_shows_the_words_of_its_own_screen ... ok
+test a_wipe_unloads_the_wallet ... ok
+test a_signature_that_fails_ends_the_request_every_way ... ok
+test an_answer_without_a_screen_comes_from_the_wallet ... ok
+test a_request_told_by_its_payload_is_read_the_same ... ok
+test a_wallet_made_on_the_device_reaches_the_wallet_too ... ok
+test a_request_to_show_an_address_opens_the_screen_of_the_wallet ... ok
+test an_import_reads_the_first_line_of_the_request ... ok
+test back_on_the_passphrase_screen_asks_for_nothing ... ok
+test nothing_typed_is_the_key_of_the_words_alone_again ... ok
+test only_sign_all_is_there_while_an_input_keeps_the_default_type ... ok
+test the_bare_word_backup_is_the_request_of_no_app ... ok
+test a_key_reaches_the_wallet_by_where_it_comes_from ... ok
+test the_backup_of_the_legacy_loads_the_words_of_its_request ... ok
+test adding_a_wallet_is_the_wallets_to_decide ... ok
+test the_confirmation_of_the_recorded_answers_keeps_the_title_of_the_spec ... ok
+test the_confirmation_shows_what_the_wallet_read ... ok
+test the_passphrase_of_the_settings_derives_the_key_again ... ok
+test the_blinding_key_is_asked_for_on_its_prompt ... ok
+test the_recorded_wallet_answers_where_no_wallet_is_given ... ok
+test the_sighash_choice_is_forgotten_with_its_request ... ok
+test renaming_and_deleting_a_wallet_reach_the_wallet ... ok
+test the_address_screen_shows_what_the_wallet_derives ... ok
+test the_export_shows_the_words_of_the_wallet_however_it_is_reached ... ok
+test the_prompt_of_a_message_signature_shows_the_message ... ok
+test the_same_key_again_keeps_the_wallets ... ok
+test the_warnings_come_in_order_and_nothing_is_signed_before_the_end ... ok
+test the_address_screen_lists_the_line_of_the_policy ... ok
+test the_recorded_answers_keep_the_screen_of_the_tables ... ok
+test the_wipe_ends_the_lock ... ok
+test an_import_loads_what_its_screen_showed ... ok
+test the_typed_words_reach_the_wallet ... ok
+test wallet_names_are_quoted_as_json_quotes_them ... ok
+test what_the_wallet_read_does_not_outlive_the_request ... ok
+test what_the_wallet_refuses_to_sign_is_not_signed ... ok
+test words_that_make_no_key_get_no_prompt ... ok
+test the_popup_of_a_request_to_add_a_wallet_leaves_the_wallet_of_the_device ... ok
+test with_a_key_of_the_device_no_table_shows_the_test_vector ... ok
+
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/errors.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/e946dc6d9274fdd8/out/errors-e946dc6d9274fdd8)
+
+running 5 tests
+test the_state_and_its_rows_in_the_spec ... ok
+test ok_goes_where_the_main_loop_goes ... ok
+test the_rows_carry_what_the_legacy_showed ... ok
+test every_row_into_error_shows_the_name_the_text_and_ok ... ok
+test every_recorded_way_replays_in_the_model ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/kept.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/3b3502fa0dfa0a77/out/kept-3b3502fa0dfa0a77)
+
+running 9 tests
+test a_folder_without_its_two_files_is_dropped_alone ... ok
+test a_wallet_the_host_brings_is_kept_on_the_card_under_the_folder_of_the_port ... ok
+test every_byte_written_to_the_card_in_one_way_is_listed ... ok
+test a_wallet_is_kept_under_the_fingerprint_of_its_key_and_the_network_of_the_device ... ok
+test the_name_of_the_device_is_kept_on_the_card_and_is_answered_after_a_start ... ok
+test an_empty_card_a_corrupt_card_and_no_card_load_nothing_and_say_nothing ... ok
+test the_device_started_again_on_the_same_card_lists_the_wallet_and_the_wallet_has_it ... ok
+test a_rename_and_a_removal_follow_the_wallet_on_the_card ... ok
+test a_card_that_does_not_take_what_is_kept_changes_nothing_and_shows_nothing ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/key_files.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/1ef0ef30c7cf58e2/out/key_files-1ef0ef30c7cf58e2)
+
+running 10 tests
+test a_click_that_names_no_file_takes_no_row ... ok
+test a_wipe_takes_the_files_with_it ... ok
+test done_with_nothing_typed_saves_no_file ... ok
+test the_delete_removes_the_file_chosen ... ok
+test no_file_saved ... ok
+test the_files_are_in_the_order_of_the_legacy ... ok
+test the_same_name_again_is_one_file ... ok
+test the_file_saved_is_on_the_list_under_its_name ... ok
+test the_screen_draws_the_files_and_the_line_of_the_legacy ... ok
+test the_way_back_from_the_delete_shows_the_storage_menu_once ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/no_byte_left.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/be5c6a4eca55bd60/out/no_byte_left-be5c6a4eca55bd60)
+
+running 8 tests
+test a_variable_let_go_of_leaves_its_text_as_zeros_where_it_was ... ok
+test freed::tests::a_dump_that_lets_a_kept_block_go_says_so ... ok
+test freed::tests::a_long_block_is_compared_whole ... ok
+test freed::tests::the_dump_keeps_what_a_thread_lets_go_as_it_was ... ok
+test the_wipe_lets_go_of_the_secrets_the_model_held_wiped ... ok
+test the_pin_an_action_gives_is_not_left_behind_by_the_row ... ok
+test a_model_let_go_of_leaves_nothing_of_what_its_variables_held ... ok
+test the_words_typed_on_the_recover_screen_leave_with_the_model ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/numeric_bounds.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/c73e0e3a81296241/out/numeric_bounds-c73e0e3a81296241)
+
+running 5 tests
+test the_bound_is_read_from_what_was_typed_never_from_a_cut_of_it ... ok
+test an_account_from_2_to_the_31_on_is_refused_right_after_done ... ok
+test the_entry_of_the_index_is_emptied_on_the_way_to_the_count_of_bytes ... ok
+test a_range_is_refused_on_select_a_format_by_either_format_and_by_back ... ok
+test an_index_of_bip85_from_2_to_the_31_on_is_refused_for_every_entry ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/qr_animated.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/c9536042dd19567e/out/qr_animated-c9536042dd19567e)
+
+running 12 tests
+test the_same_time_gives_the_same_frame ... ok
+test a_clock_behind_the_opening_shows_the_first_part ... ok
+test the_parts_follow_the_clock_every_half_second_and_start_over ... ok
+test an_alert_no_transaction_was_handed_to_is_as_it_was ... ok
+test over_usb_no_code_is_made ... ok
+test the_fountain_of_crypto_psbt_counts_on ... ok
+test the_screen_says_which_part_it_shows ... ok
+test the_alert_shows_the_signed_transaction_as_the_legacy_did_in_three_forms ... ok
+test large_forward_and_backward_clock_jumps_do_not_stall_and_stay_decodable ... ok
+test the_transaction_is_let_go_of_with_the_alert ... ok
+test a_psbt_on_the_card_leads_to_the_menu_of_forms_and_anything_else_to_the_code ... ok
+test frame_index_and_next_frame_ms_match_built_frame_across_all_boundaries ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/qr_scan.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/f7d73c43989dff09/out/qr_scan-f7d73c43989dff09)
+
+running 18 tests
+test a_frame_is_an_action_of_the_model ... ok
+test a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy ... ok
+test a_frame_beyond_the_bytes_a_scan_takes_ends_the_scan_and_names_it ... ok
+test a_scan_beyond_its_bytes_ends_the_scan_and_names_it ... ok
+test a_code_of_more_bytes_than_a_decoder_takes_ends_the_scan_and_names_it ... ok
+test a_wallet_that_refuses_to_sign_is_the_alert_of_the_host ... ok
+test the_scan_opens_over_the_main_menu_as_the_legacy_opens_it ... ok
+test a_frame_that_says_more_parts_than_a_decoder_takes_is_refused_before_a_part_is_kept ... ok
+test a_frame_changes_nothing_where_no_scan_is_open ... ok
+test what_a_scan_read_is_let_go_of_where_its_screen_is_left ... ok
+test a_scan_beyond_its_frames_ends_the_scan_and_names_it ... ok
+test a_code_beyond_the_parts_a_scan_takes_ends_the_scan_and_names_it ... ok
+test the_parts_of_a_code_are_read_as_they_come_and_the_screen_says_how_far_they_are ... ok
+test a_code_in_one_frame_is_the_request_as_it_is_and_opens_the_review_as_sign_does ... ok
+test the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in ... ok
+test a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said ... ok
+test a_frame_not_taken_says_why ... ok
+test a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/sdhost.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/a0fc0ac70dee61af/out/sdhost-a0fc0ac70dee61af)
+
+running 17 tests
+test a_request_the_user_backs_out_of_writes_nothing ... ok
+test cancel_on_the_list_comes_back_and_nothing_happens ... ok
+test a_file_gone_since_the_list_is_no_matching_file ... ok
+test the_list_is_the_one_the_legacy_makes ... ok
+test names_are_cut_where_the_legacy_cuts_them_and_an_empty_section_says_so ... ok
+test a_psbt_on_the_card_is_signed_on_the_device_and_written_next_to_itself ... ok
+test an_answer_that_needs_no_screen_is_written_at_once ... ok
+test a_file_that_is_there_already_is_asked_about ... ok
+test the_prompt_offers_the_code_of_what_was_saved ... ok
+test an_error_of_an_app_is_the_alert_of_the_host ... ok
+test the_import_menu_keeps_its_alert ... ok
+test the_word_of_the_command_is_not_doubled_and_an_uppercase_psbt_is_completed ... ok
+test the_way_over_usb_shows_its_alert_and_writes_nothing ... ok
+test a_card_without_a_file_is_the_alert_and_no_card_is_an_error_of_the_host ... ok
+test what_the_wallet_refuses_is_the_alert_of_the_host_and_nothing_is_written ... ok
+test the_view_model_draws_every_file_button_and_every_header_whole ... ok
+test a_card_that_fails_at_the_save_shows_the_error_and_no_success ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/session_authz.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/ac6811948a93bc59/out/session_authz-ac6811948a93bc59)
+
+running 16 tests
+test a_pin_set_at_the_start_opens_the_device_only_when_it_is_entered ... ok
+test a_wipe_closes_the_device_as_at_its_first_start ... ok
+test lock_device_closes_the_device_until_the_pin_is_entered_again ... ok
+test a_request_still_open_is_over_when_the_next_one_arrives ... ok
+test a_start_with_attempts_spent_shows_its_warning_with_the_device_closed ... ok
+test a_wrong_old_pin_in_a_pin_change_locks_nothing ... ok
+test the_device_is_closed_to_its_host_until_the_pin_is_set ... ok
+test the_device_is_not_locked_under_an_open_request ... ok
+test a_request_the_user_backs_out_of_changes_nothing ... ok
+test the_way_to_another_smartcard_closes_the_device_until_the_pin ... ok
+test in_the_open_places_the_host_is_answered ... ok
+test the_way_to_the_export_closes_the_device_until_the_pin ... ok
+test nothing_is_asked_of_the_wallet_while_the_device_is_closed ... ok
+test a_model_that_starts_past_the_pin_is_open_and_one_on_its_screens_is_closed ... ok
+test every_command_is_refused_while_the_device_is_closed_and_no_screen_opens ... ok
+test the_device_is_closed_in_the_five_places_and_open_in_the_three_others ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/smartcard.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/bbbf87c77e551570/out/smartcard-bbbf87c77e551570)
+
+running 7 tests
+test a_transcript_without_the_applet_is_a_card_that_cannot_be_selected ... ok
+test the_way_to_another_smartcard_still_closes_the_device_without_asking_the_card ... ok
+test the_recorded_card_is_the_card_of_the_transcript_and_nothing_more ... ok
+test a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet ... ok
+test without_a_card_no_row_of_the_smartcard_ends_on_a_success ... ok
+test a_card_that_packs_and_reads_as_the_legacy_does_is_asked_by_the_rows ... ok
+test a_card_that_does_not_answer_gives_the_line_of_the_legacy ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/storage.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/255f705a05887b70/out/storage-255f705a05887b70)
+
+running 13 tests
+test the_card_is_asked_only_where_a_guard_reads_it ... ok
+test bip85_saved_alert_switches_between_mnemonic_and_data_including_overwrite ... ok
+test a_range_of_accounts ... ok
+test the_flag_of_the_card_is_the_card_s_only_where_the_row_saves ... ok
+test the_way_back_after_the_question_shows_the_screen_under_once ... ok
+test the_mnemonic_in_plaintext_is_the_first_word ... ok
+test a_file_that_is_there_already_is_asked_about ... ok
+test without_a_card_the_legacy_refuses_as_it_does ... ok
+test the_ways_of_a_range_with_files_there ... ok
+test a_card_that_fails_shows_no_success ... ok
+test a_range_too_large_is_refused_by_the_card ... ok
+test the_saves_write_the_files_of_the_legacy ... ok
+test what_the_legacy_refuses_writes_nothing ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/stories.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/8667920633e69d4e/out/stories-8667920633e69d4e)
+
+running 1 test
+test stories_replay_in_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/ways_back.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/1ec008a7a8b82120/out/ways_back-1ec008a7a8b82120)
+
+running 10 tests
+test the_seven_rows_push_nothing ... ok
+test cancel_on_the_warning_of_the_plaintext_save_leaves_the_export_under_it ... ok
+test the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once ... ok
+test the_way_back_from_an_alert_of_a_save_in_plaintext_shows_the_recovery_phrase_once ... ok
+test the_way_back_from_the_prompt_of_the_delete_shows_the_list_once ... ok
+test the_way_back_from_the_creation_of_a_wallet_shows_the_menu_of_the_keys_once ... ok
+test the_way_back_from_an_alert_of_the_storage_shows_the_storage_menu_once ... ok
+test the_way_back_from_the_qr_alert_of_bip85_shows_the_menu_once ... ok
+test the_way_back_from_the_name_screen_of_a_wallet_shows_the_list_once ... ok
+test the_way_back_from_an_alert_of_a_save_of_bip85_shows_the_menu_once ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests specte_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
