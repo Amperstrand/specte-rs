@@ -1,0 +1,226 @@
+# Development: how to build, run and work on the tree
+
+Read at `main` `17fbdea`, on 2026-12-13. The rules of a session are in `AGENTS.md`; how a
+lane starts, lands and ends is in `docs/coordination/README.md`. This page is the part in
+between: the commands.
+
+## Before the first command
+
+```
+uv venv .venv --python /usr/bin/python3 && uv pip install --python .venv/bin/python -r requirements.txt
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py
+```
+
+The toolchain of `rust/board` is pinned in its `rust-toolchain.toml` and rustup installs it
+where that directory is. The tools and the tests of the board need, on the host:
+
+| tool | used for |
+|---|---|
+| `mkfs.vfat`, `mtools`, `fsck.fat` | the card: an image in a file, made and read back by `rust/board/tools/sdcard.py` |
+| `zbarimg` (and `zxing-cpp` for a second decoder) | reading the code on the panel |
+| `tesseract` | reading the words a key is made of |
+| `bitcoind`, `bitcoin-cli` | the private node of regtest that judges a signature |
+| `Xvfb`, `xdotool`, `import` | the window without a display, and Sparrow |
+| `arm-none-eabi-size` | the size of the firmware |
+| `bwrap` (or docker) | the image of the firmware, built the same way on every host |
+
+The legacy tree is read, never changed: `SPECTER_LEGACY_ROOT` names a checkout of
+specter-diy at the commit the spec names (`/root/src/specter-diy` on the lab host).
+
+## A target directory of your own
+
+On the lab host `~/.cargo/config.toml` points every cargo build at one shared directory,
+`/root/.cargo-target`. **A lane never builds there.** In every shell that runs cargo, or a
+tool that runs it for you (`journey.py`, `loopback_console.py`, the `test_*.py` of the
+board), set:
+
+```
+export CARGO_TARGET_DIR=$PWD/build/cargo-target
+```
+
+`build/` is not committed. Heavy jobs go one at a time, through `heavy`: `heavy cargo ..`
+queues behind the lock of the host and uses the shared `sccache` for the crates of the
+registry. A `heavy` inside a heavy job does not queue again.
+
+## Build and test
+
+```
+cd rust       && heavy cargo test --locked --offline
+cd rust/board && heavy cargo host-test --locked --offline
+```
+
+`cargo host-test` is `cargo test --target x86_64-unknown-linux-gnu` in `rust/board`, whose
+default target is the board's. On `main` `17fbdea` the first runs 2,880 tests in 42 targets
+and the second 246 in 18 targets (2026-12-13, both by hand).
+
+The firmware:
+
+```
+cd rust/board && heavy cargo check --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
+cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
+arm-none-eabi-size build/cargo-target/thumbv7em-none-eabihf/release/specte-board
+```
+
+Without `--features wallet` the firmware carries the recorded answers: an image for the
+board is built with the feature. If `RUSTUP_TOOLCHAIN` is set in your environment, take it
+away in `rust/board` as the gate does (`env -u RUSTUP_TOOLCHAIN cargo ..`), or another
+toolchain stands in for the pin.
+
+## Run the desktop window
+
+```
+cd rust/board && heavy cargo host-run -p specte-device --example window -- regtest --scale 1
+```
+
+A window of 480 by 800 (`--scale` 1, 2 or 4); the mouse is the finger. `--dump <dir>`
+writes the frames as PNG files, which is how the evidence pictures are made. `regtest` is
+the network.
+
+The window has the console as well (`framebuffer window with console`): a line on its
+standard input is taken like a line on the console of the board, so the tools of the tree
+(`console.py`, `fb.py`) can drive a window too; and when the standard input ends, the
+window closes.
+
+## Run the loopback
+
+The loopback is the device with no hardware: its console is its standard input and output,
+a line at a time.
+
+```
+cd rust/board && heavy cargo build -p specte-device --example loopback --target x86_64-unknown-linux-gnu
+export SPECTE_LOOPBACK=$PWD/build/cargo-target/x86_64-unknown-linux-gnu/debug/examples/loopback
+printf '!identity\n' | $SPECTE_LOOPBACK regtest
+```
+
+```
+specte-device loopback: a device that is all console; console up
+{"buttons":[{"text":"Next ..","value":null}],"event":"screen", .. "note":"Remember these words,they will
+ stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose
+ your PIN code", ..}
+{"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom",
+ "event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+ "storage":"absent","version":"0.1.0","wallet":true}
+```
+
+`!identity` says what the device is. `"crypto":"specte-wallet"` and `"wallet":true` are the
+real wallet; `"crypto":"recorded"` is the stand-in, chosen with `--wallet=recorded`. The
+other flags:
+
+| flag | what it gives |
+|---|---|
+| `--sd=<image>` | a card: a raw FAT image in a file (`sdcard.py make`); what the device saves is written into the image |
+| `--sd-fail=<n>` | a card that fails from its n-th write on, for the screens of an error |
+| `--clock=step` | a clock that stands still until `{"cmd":"tick","ms":N}`: the frame of an animated code on demand |
+| `--usb=<host:port>` | the wire of Specter-DIY on this address, as the legacy simulator has it on `127.0.0.1:8789` |
+| `--count-turns` | counts the turns of the loop of the run |
+
+The word after the flags is the network: `regtest` (the default), `test` or `main`.
+
+### A session, line by line
+
+What the device answers, as it answered on 2026-12-13. The words are the public test vector
+of the stories (`abandon` eleven times and `about`; fingerprint `73c5da0a`). **A real secret
+is never typed into any build of this tree.**
+
+```
+{"cmd":"pin","value":"1234"}      -> "Choose your PIN code", then "Confirm your PIN code"
+{"cmd":"pin","value":"1234"}      -> the menu without a key: Generate new key, Enter recovery
+                                    phrase, Import recovery phrase, Load key, Device settings
+{"cmd":"click","text":"Enter recovery phrase"}
+                                  -> "Enter your recovery phrase": fix, Back, Next word, Done
+{"cmd":"mnemonic","value":"abandon ... about"}
+                                  -> the words are taken; the screen waits for Done
+{"cmd":"click","text":"Done"}     -> the menu with a key: Wallets, Master public keys,
+                                    Deterministic derivation (BIP-85), Scan QR code,
+                                    Open SD card file, Lock device, Settings
+{"cmd":"host","request":"fingerprint"}
+                                  -> {"event":"host","result":"73c5da0a"}
+{"cmd":"host","request":"listwallets"}
+                                  -> {"event":"host","result":"[\"Default\"]"}
+```
+
+Every command is followed by its acknowledgement,
+`{"event":"ack","cmd":..,"ok":true,"seq":N}`. A command the device refuses answers with the
+acknowledgement alone, `ok` false and the reason in `error`: above, the first `mnemonic`
+sent while the device still asked for the PIN was answered `no transition for "mnemonic" in
+state "pin.setup.confirm"`. A line that names a button the screen does not show is refused
+the same way, where a tap on the panel would have hit another button.
+
+The other lines are in `docs/architecture.md`, "The console line". `{"cmd":"screen"}`
+returns the screen as it is; `!status` says the screen and whether a card is present
+(`"sd"`); `!fb` sends the pixels of the panel.
+
+## The tools over a console
+
+All of them take `--port <console>` for a board and `--loopback` for the device of the host.
+
+| tool | what it does |
+|---|---|
+| `rust/board/tools/console.py` | sends the lines you give it, prints what comes back |
+| `rust/board/tools/fb.py --out <png>` | the picture of the panel from one `!fb` dump; `--against` puts it next to a reference |
+| `rust/board/tools/commands.py --loopback --real` | asks every request the host can make, and writes what the device answers |
+| `rust/board/tools/loopback_console.py` | serves a loopback as a console on `socket://127.0.0.1:7100`, so that the story tool runs against it without a board |
+| `rust/board/tools/loopback_shadow.py` | every story on several loopbacks at once, each with a card of its own (what the gate runs) |
+| `rust/board/tools/journey.py` | the journeys: what a user does, judged from the host (`docs/verification.md`) |
+| `rust/board/tools/sdcard.py` | `make`, `list`, `cat`, `put`, `get`, `fsck` on the image of a card, with the DOS tools of the host and never with the code under test |
+| `rust/board/tools/build_image.py` | the image of the firmware, built the same way on every host; `--check` says whether this host can |
+| `rust/board/tools/story_report.py <run dir>` | a report of a run of `journey.py` or `sparrow_card.py`, picture by picture |
+
+The story suites on a loopback, as the board target of the harness:
+
+```
+rust/board/tools/loopback_console.py --port 7100 &          # builds the loopback if SPECTE_LOOPBACK names none
+.venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7100 \
+    --spec fa39eb7f9787c59a2a7f47e7970b2f281be606cd --wipe --pacing events
+```
+
+`--spec` names the legacy commit the device compiled in (the `spec` of its `!identity`). The
+tool compares the identity of the device with it before it sends anything, and refuses
+otherwise: with the exit code 2 and `--image or --spec is missing`, nothing was sent to any
+board. `--image` is the other thing it compares with: the legacy bundle a legacy board has
+to run.
+
+## The card image
+
+```
+.venv/bin/python rust/board/tools/sdcard.py make build/card.img --size 8
+.venv/bin/python rust/board/tools/sdcard.py put build/card.img psbt.txt request.txt
+.venv/bin/python rust/board/tools/sdcard.py list build/card.img
+.venv/bin/python rust/board/tools/sdcard.py fsck build/card.img
+```
+
+Then `$SPECTE_LOOPBACK regtest --sd=$PWD/build/card.img`. A file is a request of the host
+when its name ends in `.psbt`, `.txt` or `.json`; `Open SD card file` on the device lists
+them.
+
+## The journeys
+
+```
+cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py --loopback --real --out build/journey
+```
+
+The run starts a `bitcoind` of its own on a free port and stops it. `--card` adds the two
+journeys of the card; `--probe <name>` runs one; `--journey qr-sign` the signature by the
+camera (`docs/workflows.md`). On a board the same tool takes `--port`, `--booted` and
+`--image`, and the board is the owner's to run.
+
+## Evidence, the ledger, and a pull request
+
+- Evidence goes under `docs/research/experiments/<date>-<name>/`, with the commit it was made
+  at and what did not run. A picture of a frame is never edited: a new picture is taken.
+- Before a pull request: `tools/regen.py --check` holds the chain (spec, suites, gate run,
+  port map, legacy map, ledger) in step. A pull request that moves what the ledger reads
+  writes the ledger again with `tools/obligations.py --write`, in the same pull request.
+- The pull request says what was tested and what was not. The gate is the coordinator's
+  (`tools/land.sh`); the merge is behind the claim of the integration point (#50).
+
+## Traps
+
+- A build that takes minutes and fills a directory you did not choose: `CARGO_TARGET_DIR` is
+  not set in that shell.
+- `cargo run --example loopback` without `--target x86_64-unknown-linux-gnu` builds the
+  example for the board and has nothing to run: use `cargo host-run`, or name the target.
+- A test of the board that fails on a tool it cannot find: see the table above.
+- Two runs of `loopback_shadow.py` on one host take each other's consoles: give the second
+  its own `--base-port`.
+- A number quoted from a page: it is stale. Ask the tool.
