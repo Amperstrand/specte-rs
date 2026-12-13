@@ -246,14 +246,19 @@ class ADeviceWithoutItsPin(unittest.TestCase):
         self.assertFalse(checks["no_screen_opens_over_the_pin_pad"])
 
     def test_what_the_console_says_of_the_wallet_before_the_pin(self) -> None:
-        def loaded(crypto: dict) -> bool:
-            return set(crypto) <= {"phrase", "is_locked"}
-
-        self.assertTrue(loaded({}))
-        self.assertTrue(loaded({"phrase": {"calls": 2}, "is_locked": {"calls": 7}}))
-        self.assertFalse(loaded({"load_mnemonic": {"calls": 1}}), "a key was loaded")
-        self.assertFalse(loaded({"fingerprint": {"calls": 1}}), "the key was asked for its fingerprint")
-        self.assertFalse(loaded({"sign": {"calls": 1}}), "something was signed")
+        self.assertTrue(journey.no_key_asked_before_the_pin({}))
+        self.assertTrue(journey.no_key_asked_before_the_pin({"is_locked": {"calls": 7}}))
+        self.assertFalse(journey.no_key_asked_before_the_pin({"phrase": {"calls": 1}}), "phrase asked before the PIN")
+        self.assertFalse(
+            journey.no_key_asked_before_the_pin({"phrase": {"calls": 2}, "is_locked": {"calls": 7}}),
+            "phrase asked before the PIN",
+        )
+        self.assertFalse(journey.no_key_asked_before_the_pin({"load_mnemonic": {"calls": 1}}), "a key was loaded")
+        self.assertFalse(
+            journey.no_key_asked_before_the_pin({"fingerprint": {"calls": 1}}),
+            "the key was asked for its fingerprint",
+        )
+        self.assertFalse(journey.no_key_asked_before_the_pin({"sign": {"calls": 1}}), "something was signed")
 
 
 class TheWallets(unittest.TestCase):

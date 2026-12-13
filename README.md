@@ -246,9 +246,8 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
 - **Not done.** Nothing is kept over a power cycle. On the board, the card and the camera
   have no run: the firmware reads codes through the scanner of the rig since #57 (its part
   of the software, tested on the host), and it has no driver for USB (milestone 4, #57, is
-  the scanner rig). `Open SD card file` draws no name of a file on the panel (#341).
-  Taproot, Liquid and `set_mnemonic` are not in this build (D14). The device flow sets no
-  fee limit (#289).
+  the scanner rig). Taproot, Liquid and `set_mnemonic` are not in this build (D14). The device
+  flow sets no fee limit (#289).
 - **Next, in order.**
   1. Milestone 2 (#54): both story suites on the board, from the image of `main` with the
      wallet. It needs a card in the slot (#39).

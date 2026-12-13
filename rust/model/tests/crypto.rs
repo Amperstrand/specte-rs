@@ -2733,3 +2733,112 @@ fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
     model.act(&Action::Key("\u{F00C}".into())).expect("the index");
     assert_eq!(model.phrase_for("bip85.mnemonic"), "");
 }
+
+#[test]
+fn drawing_screens_without_a_word_table_never_asks_the_wallet_for_the_phrase() {
+    fn calls_of_phrase(log: &Log) -> usize {
+        log.so_far()
+            .iter()
+            .filter(|entry| entry.as_str() == "phrase")
+            .count()
+    }
+    fn draw(model: &mut Model, log: &Log, state: &str) -> (usize, Vec<String>) {
+        let before = calls_of_phrase(log);
+        model.state = state.to_string();
+        let snap = model.snapshot();
+        let vm = snapshot_widgets(&model.spec, &model, &snap);
+        let labels: Vec<String> = vm.labels.iter().map(|l| l.text.clone()).collect();
+        (calls_of_phrase(log) - before, labels)
+    }
+    fn lists(labels: &[String], words: &[&str]) -> bool {
+        words.iter().all(|word| labels.iter().any(|label| label == *word))
+    }
+
+    let made: String = "zoo ".repeat(11) + "vote";
+    let wallet_words: Vec<&str> = made.split_whitespace().collect();
+    let own_words: Vec<&str> = WORDS.split_whitespace().collect();
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.made = made.clone();
+    let (mut model, log) = model_at("menu.main", fake);
+
+    let with_words = [
+        "bip85.mnemonic",
+        "mnemonic.export",
+        "mnemonic.imported",
+        "mnemonic.new",
+        "mnemonic.recover",
+        "prompt.backup",
+    ];
+    let mut states: Vec<String> = model.spec.states.keys().cloned().collect();
+    states.sort();
+    let without_words: Vec<String> = states
+        .iter()
+        .filter(|state| !with_words.contains(&state.as_str()))
+        .cloned()
+        .collect();
+    for screen in [
+        "pin.setup.choose",
+        "pin.enter",
+        "menu.init",
+        "menu.main",
+        "wallets.list",
+        "wallet.address",
+        "settings",
+        "tx.confirm",
+        "prompt.mnemonic_warning",
+        "prompt.setlabel",
+    ] {
+        assert!(
+            without_words.iter().any(|state| state == screen),
+            "{screen} is a state of the spec"
+        );
+    }
+    assert_eq!(states.len(), without_words.len() + with_words.len());
+
+    for state in &without_words {
+        let (asked, _) = draw(&mut model, &log, state);
+        assert_eq!(
+            asked,
+            0,
+            "drawing {state} asks the wallet for no phrase: {asked} calls"
+        );
+    }
+    assert_eq!(calls_of_phrase(&log), 0);
+
+    for (state, name) in [
+        ("bip85.mnemonic", "bip85 value"),
+        ("mnemonic.imported", "import words"),
+        ("mnemonic.new", "new key words"),
+        ("mnemonic.recover", "recover_text"),
+        ("prompt.backup", "mnemonic"),
+    ] {
+        model
+            .vars
+            .insert(name.to_string(), Var::Str(WORDS.into()));
+        model.vars.insert("words".to_string(), Var::Int(12));
+        let (asked, labels) = draw(&mut model, &log, state);
+        assert_eq!(
+            asked,
+            0,
+            "drawing {state} asks the wallet for no phrase: its words are its own"
+        );
+        assert!(lists(&labels, &own_words), "{state} draws the words of its own");
+    }
+    assert_eq!(calls_of_phrase(&log), 0);
+
+    for _ in 0..2 {
+        let (asked, labels) = draw(&mut model, &log, "mnemonic.export");
+        assert_eq!(
+            asked,
+            1,
+            "drawing mnemonic.export asks the wallet for its phrase once"
+        );
+        assert!(lists(&labels, &wallet_words), "the export draws the words of the wallet");
+    }
+    assert_eq!(
+        calls_of_phrase(&log),
+        2,
+        "in all: the two draws of the export, and nothing else"
+    );
+}

@@ -1,0 +1,52 @@
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/model)
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.27s
+     Running tests/sdhost.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/a0fc0ac70dee61af/out/sdhost-a0fc0ac70dee61af)
+
+running 1 test
+test the_view_model_draws_every_file_button_and_every_header_whole ... FAILED
+
+failures:
+
+---- the_view_model_draws_every_file_button_and_every_header_whole stdout ----
+
+thread 'the_view_model_draws_every_file_button_and_every_header_whole' (3795290) panicked at model/tests/sdhost.rs:365:5:
+assertion `left == right` failed: the title and all three section headers whole
+  left: ["Select a file", ".PSBT FILES", ".TXT FILES", ".JSON FILES"]
+ right: ["Select a file", ".PSBT FILES", ".TXT FILES", ".JSON FILES - NO FILES"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_view_model_draws_every_file_button_and_every_header_whole
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p specte-model --test sdhost`
+error: 1 target failed:
+    `-p specte-model --test sdhost`
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/model)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.33s
+     Running unittests src/lib.rs (/root/.cargo-target-specte-sd-select-file/debug/build/specte-model/f8e03fbd7af574e5/out/specte_model-f8e03fbd7af574e5)
+
+running 1 test
+test tests::menus::repeated_wallet_menu_items_draw_buttons_from_the_snapshot ... FAILED
+
+failures:
+
+---- tests::menus::repeated_wallet_menu_items_draw_buttons_from_the_snapshot stdout ----
+
+thread 'tests::menus::repeated_wallet_menu_items_draw_buttons_from_the_snapshot' (3795748) panicked at model/src/tests/menus.rs:243:5:
+assertion `left == right` failed
+  left: ["Back"]
+ right: ["Default", "Savings", "Watched (watch-only)", "Back"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::menus::repeated_wallet_menu_items_draw_buttons_from_the_snapshot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p specte-model --lib`
+error: 1 target failed:
+    `-p specte-model --lib`

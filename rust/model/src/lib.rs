@@ -220,6 +220,12 @@ pub struct Menu {
     pub back: Option<J>,
 }
 
+enum MenuRow {
+    Section(String),
+    Button(Button),
+    Spacer,
+}
+
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct Transition {
     pub from: String,
@@ -1260,47 +1266,75 @@ impl Model {
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
     }
 
+    fn menu_rows(&self, spec: &Spec, menu: &Menu) -> Vec<MenuRow> {
+        let mut out = vec![];
+        for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
+            if let Some(s) = &it.section {
+                if !self.card_section_without_files_after(menu, nth) {
+                    out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
+                }
+                continue;
+            }
+            if let Some(rep) = &it.repeat {
+                if rep == "key files" {
+                    let files = self.key_files();
+                    if files.is_empty() {
+                        if let Some(line) = &it.empty_section {
+                            out.push(MenuRow::Section(template(line, &self.vars, spec).to_ascii_uppercase()));
+                        }
+                    } else {
+                        for name in files {
+                            let value = Self::key_file(&name);
+                            out.push(MenuRow::Button(Button { text: name, value: Some(J::from(value)) }));
+                        }
+                    }
+                    continue;
+                }
+                if let Some((extension, _)) = self.files_section(menu, nth) {
+                    let buttons = self.card_buttons(extension);
+                    if buttons.is_empty() {
+                        if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
+                            out.push(MenuRow::Section(line.to_ascii_uppercase()));
+                        }
+                    } else {
+                        out.extend(buttons.into_iter().map(MenuRow::Button));
+                    }
+                    continue;
+                }
+                let watchonly = rep == "watchonly";
+                for w in match self.vars.get("wallets") {
+                    Some(Var::List(l)) => l.clone(),
+                    _ => vec![],
+                } {
+                    if watchonly == w.ends_with(" (watch-only)") {
+                        out.push(MenuRow::Button(Button {
+                            text: w.clone(),
+                            value: Some(J::from(format!("wallet:{}", w.trim_end_matches(" (watch-only)")))),
+                        }));
+                    }
+                }
+                continue;
+            }
+            if let Some(label) = &it.label {
+                out.push(MenuRow::Button(Button {
+                    text: template(label, &self.vars, spec),
+                    value: it.value.clone(),
+                }));
+            } else {
+                out.push(MenuRow::Spacer);
+            }
+        }
+        out
+    }
+
     /// The buttons of a state: menu entries (with the back button) or the explicit list.
     pub fn buttons_of(&self, st: &State) -> Vec<Button> {
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
-            let mut out = vec![];
-            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
-                if let Some(rep) = &it.repeat {
-                    if rep == "key files" {
-                        // the files the keystore saved on the flash, as `load_files` lists them
-                        for name in self.key_files() {
-                            out.push(Button {
-                                text: name.clone(),
-                                value: Some(J::from(Self::key_file(&name))),
-                            });
-                        }
-                        continue;
-                    }
-                    if let Some((extension, _)) = self.files_section(menu, nth) {
-                        // the files of the card the legacy lets the user choose from, as
-                        // its list shows them, one section per extension (`select_file`,
-                        // src/hosts/sd.py:85-99; `sdhost`)
-                        out.extend(self.card_buttons(extension));
-                        continue;
-                    }
-                    let watchonly = rep == "watchonly";
-                    for w in match self.vars.get("wallets") {
-                        Some(Var::List(l)) => l.clone(),
-                        _ => vec![],
-                    } {
-                        // the model stores plain names: every wallet is "ours" unless flagged
-                        if watchonly == w.ends_with(" (watch-only)") {
-                            out.push(Button { text: w.clone(), value: Some(J::from(format!("wallet:{}", w.trim_end_matches(" (watch-only)")))) });
-                        }
-                    }
-                    continue;
-                }
-                if it.section.is_some() {
-                    continue;
-                }
-                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars, &self.spec), value: it.value.clone() });
-            }
+            let mut out: Vec<Button> = self.menu_rows(&self.spec, menu).into_iter().filter_map(|row| match row {
+                MenuRow::Button(button) => Some(button),
+                MenuRow::Section(_) | MenuRow::Spacer => None,
+            }).collect();
             if let Some(back) = &menu.back {
                 let label = back.get("label").and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string();
                 out.push(Button { text: label, value: back.get("value").cloned() });
@@ -1344,26 +1378,10 @@ impl Model {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
-            for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
-                if let Some(s) = it.section {
-                    // a section of the files of the card that has none is the line that says so,
-                    // and no title (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
-                    if !self.card_section_without_files_after(menu, nth) {
-                        out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
-                    }
-                } else if it.repeat.as_deref() == Some("key files") && self.key_files().is_empty() {
-                    // no file saved: the line of the legacy that says so (`load_files`,
-                    // src/keystore/flash.py:281)
-                    if let Some(line) = &it.empty_section {
-                        out.push(template(line, &self.vars, &self.spec).to_ascii_uppercase());
-                    }
-                } else if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
-                    // no file of one kind on the card: the line of the legacy that says so
-                    // (`select_file`, src/hosts/sd.py:91-92; `sdhost`)
-                    out.push(line.to_ascii_uppercase());
-                }
-            }
-            return out;
+            return self.menu_rows(&self.spec, menu).into_iter().filter_map(|row| match row {
+                MenuRow::Section(text) => Some(text),
+                MenuRow::Button(_) | MenuRow::Spacer => None,
+            }).collect();
         }
         if let Some(screen) = st.screen.as_deref() {
             let rows = self.spec.templates.get(screen).and_then(|t| t["widgets"].as_array());
@@ -2630,16 +2648,19 @@ impl Model {
         self.spec.test_vector("phrase").unwrap_or_default().to_string()
     }
 
-    /// The phrase a mnemonic table shows on a state: what the user typed on a state that
-    /// takes a mnemonic; on the export of the key what the wallet holds for the device,
-    /// asked of it each time; on the screen of a new key what the wallet made for it while
-    /// the screen is up; on an import, and on the backup request of the legacy, the words
-    /// the host sent, as they were sent; on any other table a phrase a row took from the
-    /// harness. Where nothing is there to show, the test vector, the key of the model
-    /// device, for the wallet of the recorded answers; where the wallet holds the words of
-    /// a key, no words at all, never another key's; and none either where it refuses the
-    /// export of its words.
+    /// The phrase a mnemonic table shows on a state: nothing for any state whose screen has no
+    /// word table (the wallet is not asked); what the user typed on a state that takes a
+    /// mnemonic; on the export of the key what the wallet holds for the device, asked of it
+    /// each time; on the screen of a new key what the wallet made for it while the screen is
+    /// up; on an import, and on the backup request of the legacy, the words the host sent, as
+    /// they were sent; on any other table a phrase a row took from the harness. Where nothing
+    /// is there to show, the test vector, the key of the model device, for the wallet of the
+    /// recorded answers; where the wallet holds the words of a key, no words at all, never
+    /// another key's; and none either where it refuses the export of its words.
     pub fn phrase_for(&self, state: &str) -> String {
+        if !shows_word_table(&self.spec, state) {
+            return String::new();
+        }
         let recorded = self.recorded_phrase();
         if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
             return self.str_var("recover_text");
@@ -3163,6 +3184,19 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
 /// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
 const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
 
+fn shows_word_table(spec: &Spec, state: &str) -> bool {
+    let Some(tpl) = spec.states.get(state).and_then(|st| st.screen.as_deref()) else {
+        return false;
+    };
+    let Some(widgets) = spec.templates.get(tpl).and_then(|t| t["widgets"].as_array()) else {
+        return false;
+    };
+    widgets.iter().any(|w| {
+        w["type"].as_str() == Some("table")
+            && (w["optional"].as_bool() != Some(true) || OPTIONAL_TABLE_ON.contains(&state))
+    })
+}
+
 /// The states whose page lists the lines a request read: the confirmation of a
 /// transaction, where the TransactionScreen of the legacy fills its pages with what the
 /// wallet read (transaction.py:32-37, 56-99). A prompt has a page as well, and it holds the
@@ -3220,43 +3254,29 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         }
         let button_color = s(colors, "button");
         let text_button = s(colors, "text_button");
-        for it in model.menu_items(menu) {
-            if it.section.is_some() {
-                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_ascii_uppercase();
-                push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
-                y += jint(layout, "section_title_pitch", 45);
-                continue;
-            }
-            if it.repeat.as_deref() == Some("key files") {
-                // the saved key files, one button each; where there is none, the line of the legacy
-                let files = model.key_files();
-                if files.is_empty() {
-                    if let Some(line) = &it.empty_section {
-                        let text = template(line, &model.vars, spec).to_ascii_uppercase();
-                        push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
-                        y += jint(layout, "section_title_pitch", 45);
-                    }
-                } else {
-                    for name in &files {
-                        out.buttons.push(BtnVm {
-                            x: pad,
-                            y,
-                            w: width,
-                            h: bh,
-                            text: name.clone(),
-                            color: button_color.clone(),
-                            text_color: text_button.clone(),
-                            enabled: true,
-                        });
-                        y += pitch;
-                    }
+        for row in model.menu_rows(spec, menu) {
+            match row {
+                MenuRow::Section(text) => {
+                    push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
+                    y += jint(layout, "section_title_pitch", 45);
                 }
-                continue;
+                MenuRow::Button(button) => {
+                    out.buttons.push(BtnVm {
+                        x: pad,
+                        y,
+                        w: width,
+                        h: bh,
+                        text: plain(&button.text),
+                        color: button_color.clone(),
+                        text_color: text_button.clone(),
+                        enabled: true,
+                    });
+                    y += pitch;
+                }
+                MenuRow::Spacer => {
+                    y += jint(layout, "menu_spacer", 40);
+                }
             }
-            let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };
-            let text = plain(&template(label, &model.vars, spec));
-            out.buttons.push(BtnVm { x: pad, y, w: width, h: bh, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
-            y += pitch;
         }
         if menu.back.is_some() {
             let text = plain(&menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string());

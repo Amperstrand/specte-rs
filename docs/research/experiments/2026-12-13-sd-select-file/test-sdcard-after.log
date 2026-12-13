@@ -1,0 +1,41 @@
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./root/src/worktrees/specte-rs-sd-select-file/rust/board/tools/test_sdcard.py:399: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  loop = unlocked(f"--sd={image}")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/root/src/worktrees/specte-rs-sd-select-file/rust/board/tools/test_sdcard.py:399: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  loop = unlocked(f"--sd={image}")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./root/src/worktrees/specte-rs-sd-select-file/rust/board/tools/test_sdcard.py:372: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  loop = unlocked()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/root/src/worktrees/specte-rs-sd-select-file/rust/board/tools/test_sdcard.py:372: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  loop = unlocked()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 11 tests in 5.498s
+
+OK

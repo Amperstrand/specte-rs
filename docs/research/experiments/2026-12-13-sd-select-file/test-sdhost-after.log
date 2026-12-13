@@ -1,0 +1,12 @@
+.<frozen importlib._bootstrap_external>:753: ResourceWarning: unclosed file <_io.FileIO name=5 mode='rb' closefd=True>
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......
+----------------------------------------------------------------------
+Ran 9 tests in 0.817s
+
+OK
