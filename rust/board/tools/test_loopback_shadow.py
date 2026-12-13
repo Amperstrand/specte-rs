@@ -202,6 +202,101 @@ class TheVerdicts(unittest.TestCase):
                     self.assertEqual(rc, 3)
                     self.assertFalse(out.exists(), f"{label} must not write anything")
 
+    def test_no_gate_judges_the_stories_alone(self) -> None:
+        """A tier no gate judged (the ladder of tools/specgen): nothing beside the run, and the exit status says what failed."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            judged = {
+                "stories": {
+                    "s.001": {"ok": True},
+                    "s.002": {"ok": False, "failed_step": 3, "action": {"do": "click"}, "errors": ["expected 'Settings'"]},
+                },
+                "passed": 1, "failed": 1, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [1])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--no-gate", "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 1)
+            self.assertIn("; failed: s.002: step 3 {'do': 'click'}: expected 'Settings'", buf.getvalue())
+            self.assertNotIn("; differs:", buf.getvalue())
+            result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["gate_source"], {"source": "none", "stories": 0})
+            self.assertEqual(result["stories"]["s.001"], {"file": "recorded.json", "loopback": "pass", "loopback_reason": "",
+                                                          "gate": None, "gate_executors": [], "agrees": None})
+
+    def test_no_gate_exits_0_when_nothing_failed(self) -> None:
+        """A story the loopback skipped is not a failure here: no gate says it passed there."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            judged = {
+                "stories": {"s.001": {"ok": True}, "s.002": {"ok": "skip", "skipped_at": 2, "reason": "needs sd"}},
+                "passed": 1, "failed": 0, "skipped": 1, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [0])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--no-gate", "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["stories"]["s.002"]["loopback"], "skip")
+            self.assertEqual(result["stories"]["s.002"]["loopback_reason"], "step 2 needs sd")
+
+    def test_no_gate_goes_with_neither_a_gate_dir_nor_a_port_map(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            for beside in (["--gate-dir", str(tmp / "gate")], ["--port-map", str(tmp / "map.json")]):
+                with self.subTest(beside=beside[0]), contextlib.redirect_stderr(io.StringIO()), \
+                        mock.patch.object(shadow.ls, "run_suite", side_effect=AssertionError("a shard ran")):
+                    with self.assertRaises(SystemExit) as ended:
+                        shadow.main(["--loopback", str(loopback), "--sd", str(sd), "--no-gate", *beside,
+                                     "--stories", str(stories), "--out", str(out)])
+                    self.assertEqual(ended.exception.code, 2)
+            self.assertFalse(out.exists())
+
+    def test_only_runs_the_stories_named(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {"spec": {"s.001": "PASS"}, "rust": {"s.001": "PASS"}, "legacy": {"s.001": "PASS"}})
+            judged = {"stories": {"s.001": {"ok": True}}, "passed": 1, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": ["events"]}
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.0, [0])) as ran, \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--only", "s.001", "--out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertEqual(ran.call_args.args[3], ["s.001"])
+            self.assertEqual(list(json.loads((out / "result.json").read_text(encoding="utf-8"))["stories"]), ["s.001"])
+
+    def test_only_naming_a_story_of_no_file_is_not_a_run(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {"spec": {}, "rust": {}, "legacy": {}})
+            with mock.patch.object(shadow.ls, "run_suite", side_effect=AssertionError("a shard ran")), \
+                    contextlib.redirect_stderr(io.StringIO()) as said:
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--only", "s.001", "gen.404", "--out", str(out),
+                ])
+            self.assertEqual(rc, 3)
+            self.assertIn("not a run: --only names stories that are in none of the files: gen.404", said.getvalue())
+            self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

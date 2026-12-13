@@ -29,7 +29,7 @@ starts the `specte-sim` binary that `cargo build -p specte-sim` built.
 | `button_diff.py` | Where the firmware's buttons differ from the whole list the model shows, and in what class | `button_diff.py --tier build/specgen/exact-buttons.json --traces build/specgen/verify-first/robot-legacy_sim/traces/legacy_sim` |
 | `rust/generated_divergences.rs` | Does the Rust model meet the expectations of the generated stories, at every step | `verify_tier.py` stages it in `rust/model/tests/` and runs it |
 | `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field: after every step, and while a host request that opened a screen is open | the same |
-| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists; `--stories <tier file>` runs a tier built already, and the ladder reads from the stories whether their buttons are whole lists) |
+| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists; `--stories <tier file>` runs a tier built already, and the ladder reads from the stories whether their buttons are whole lists; `--build-loopback` builds the loopback example first) |
 
 The explorer writes stories in the vocabulary of `tools/gen_robot.py`, so they
 replay on every executor through the generated suites. Their tags say what they
@@ -66,7 +66,15 @@ step on the work tree of the moment:
    stories and the tier notice
 8. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
    on the firmware simulator
-9. the tree is put back
+9. the loopback: the same firmware-replayable stories on the device application
+   itself (`specte-device::Session`, the real wallet, a card in every device),
+   as the gate's step "Loopback:" runs the committed stories: a fresh card
+   (`rust/board/tools/sdcard.py make`), then `rust/board/tools/loopback_shadow.py`
+   in a private network namespace, its shards and its verdict of a story being
+   those of the tools of the board (`loopback_shard.run_suite`,
+   `loopback_verdict`). The stories are the tier itself, with no verdict of a
+   gate beside them (`--no-gate`). Reported and not judged, like the firmware
+10. the tree is put back
 
 One command runs the ladder, in the background, and writes `report.md` and
 `report.json`:
@@ -83,6 +91,18 @@ every story replays in the Python model and the Rust model agrees at every
 step, 2 when they disagree, 1 when a step did not run. What the firmware shows
 is reported and not judged: about 11 minutes wall clock (measured: 10 min 41 s
 on `352ce53`), the firmware step being the longest.
+
+The loopback leg starts the loopback example cargo built last for the host:
+the one `SPECTER_LOOPBACK` names, else the one in the target directory the
+environment or cargo's configuration names for `rust/board`. The report says
+which binary that is, and whether a source of the device, of the model or of the
+board is newer than it; `--build-loopback` builds it first with the command of
+the gate, and `--skip loopback` leaves the leg out. Its row is
+`| Loopback, firmware-replayable stories | N of M passed |`, or `not run` and
+why when no binary is there; a story that fails, is skipped or is not judged is
+in a table under `## Loopback: K not passed`, with its step and the reason the
+tool gives. The row and the table change neither the exit status nor the
+verdict.
 
 A story's `buttons` expectation is a subset test, so it never reports a button that must
 not be there. With `--exact-buttons` the stories compare the whole list, in order. Between the
