@@ -329,16 +329,15 @@ class TheCardOfTheLoopback(unittest.TestCase):
         loop = unlocked(f"--sd={image}")
         try:
             shown = TO["single key"](loop)
-            # the port's today, not the legacy's: the legacy shows `Error!` for an error it
-            # did not expect, and has no "the card is full" (#354)
-            self.assertEqual((shown["title"], shown["message"]), ("Unknown error", "the card is full"), "a new file does not go in")
+            # the legacy has no "the card is full": `open()` raises in it, an error it did not
+            # expect, and the reason stays as the last line of its traceback would
+            self.assertEqual((shown["title"], shown["message"]), ("Error!", "Something unexpected happened...\n\nthe card is full"), "a new file does not go in")
             loop.click("OK")
             self.assertTrue(card_drives.main_menu(loop.screen()), "OK on the error returns to the main menu")
             prompt = TO["wallet"](loop)
             self.assertEqual(prompt["title"], "Overwrite?")
             alert = loop.click("Confirm")
-            # as above: the port's today (#354)
-            self.assertEqual((alert["title"], alert["message"]), ("Unknown error", "the card is full"), "the replacement does not go in either")
+            self.assertEqual((alert["title"], alert["message"]), ("Error!", "Something unexpected happened...\n\nthe card is full"), "the replacement does not go in either")
             # the way back from here shows the export of the wallet twice: an eighth stale
             # push, on main (#188), which is not of this test
         finally:
@@ -354,8 +353,8 @@ class TheCardOfTheLoopback(unittest.TestCase):
         error it did not expect is its alert titled `Error!`, with "Something unexpected
         happened..." and the traceback; an error of its own is titled by its class. It never
         shows the title `Unknown error` on the panel: that is its answer to the host
-        (`src/hosts/usb.py`). The saves the port does not yet answer that way are in the test
-        after this one, and in #354."""
+        (`src/hosts/usb.py`), and the port shows that answer as the legacy shows the error
+        (#354)."""
         loop = unlocked()
         try:
             self.assertEqual(loop.control("!identity")["storage"], "absent")
@@ -367,32 +366,22 @@ class TheCardOfTheLoopback(unittest.TestCase):
             ("single key", "Error!"),
             ("account", "Application error"),
             ("mnemonic in plaintext", "Keystore error"),
+            ("BIP-85 mnemonic", "Error!"),
+            ("BIP-85 WIF", "Error!"),
         ):
             loop = unlocked()
             try:
                 shown = TO[save](loop)
                 self.assertEqual(shown["title"], title, save)
                 if title == "Error!":
-                    # the save of the single key fails in the mount: an error the legacy did
-                    # not expect, as the row of the spec has it (`spec/flows/keys.json`)
+                    # the save fails in the mount: an error the legacy did not expect, as the
+                    # row of the spec has it for the single key (`spec/flows/keys.json`) and as
+                    # the port shows every line it answers its host with `Unknown error`
                     self.assertTrue(shown["message"].startswith("Something unexpected happened..."), save)
-                    self.assertIn("RuntimeError: SD card is not present", shown["message"], save)
-            finally:
-                loop.close()
-
-    @unittest.expectedFailure
-    def test_the_bip85_saves_without_a_card_show_the_error_of_the_legacy(self):
-        """The two saves of BIP-85 fail in the mount as the single key's does
-        (`src/apps/bip85.py`: `with platform.sdcard as sd`): the legacy shows `Error!`.
-
-        **An expected failure, and strict.** The port shows `Unknown error` there today, with
-        the flows of the spec, which carry no error for these two transitions: #354. The day
-        they carry it this test passes without being expected to, and unittest says so: the
-        decorator goes then, and the two saves join the table of the test before it."""
-        for save in ("BIP-85 mnemonic", "BIP-85 WIF"):
-            loop = unlocked()
-            try:
-                self.assertEqual(TO[save](loop)["title"], "Error!", save)
+                    if save == "single key":
+                        self.assertIn("RuntimeError: SD card is not present", shown["message"], save)
+                    else:
+                        self.assertTrue(shown["message"].endswith("SD card is not present"), save)
             finally:
                 loop.close()
 
@@ -405,9 +394,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         before = image.read_bytes()
         first = True
         # the card is there: the check of the apps lets every save by, and each fails in the
-        # mount. **What the assertions hold is the port's today, not the legacy:** the legacy
-        # shows `Error!` for an error it did not expect, here too; the port shows `Unknown
-        # error` until the flows of the spec carry it (#354)
+        # mount: an error the legacy did not expect, its alert `Error!` (#354)
         for save in ("wallet", "single key", "account", "BIP-85 mnemonic", "mnemonic"):
             loop = unlocked(f"--sd={image}")
             try:
@@ -415,7 +402,8 @@ class TheCardOfTheLoopback(unittest.TestCase):
                     self.assertIs(loop.control("!status")["sd"], True, "the card is in the slot")
                     first = False
                 shown = TO[save](loop)
-                self.assertEqual(shown["title"], "Unknown error", save)
+                self.assertEqual(shown["title"], "Error!", save)
+                self.assertTrue(shown["message"].startswith("Something unexpected happened..."), save)
             finally:
                 loop.close()
         self.assertEqual(image.read_bytes(), before, "nothing was written to the card")
@@ -436,8 +424,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         loop = unlocked(f"--sd={image}")
         try:
             shown = TO["wallet"](loop)
-            # the port's today: the legacy shows `Error!` (#354)
-            self.assertEqual(shown["title"], "Unknown error")
+            self.assertEqual(shown["title"], "Error!")
         finally:
             loop.close()
         self.assertEqual([entry.name for entry in sdcard.list_(image)], ["filler.bin"])
@@ -457,8 +444,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
             prompt = TO["wallet"](loop)
             self.assertEqual(prompt["title"], "Overwrite?")
             shown = loop.click("Confirm")
-            # the port's today: the legacy shows `Error!` (#354)
-            self.assertEqual(shown["title"], "Unknown error")
+            self.assertEqual(shown["title"], "Error!")
         finally:
             loop.close()
         self.assertEqual(sdcard.cat(image, "Default.json"), b"old", "the old file is as it was")

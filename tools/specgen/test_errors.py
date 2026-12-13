@@ -196,6 +196,17 @@ class TheRowsIntoError(unittest.TestCase):
         model.act(click("OK"))
         self.assertEqual((model.state, model.stack), ("settings", ["menu.main"]), "the settings menu, over the main menu")
 
+    def test_an_unexpected_error_shows_error_bang_on_the_panel(self):
+        model = SpecModel(load_spec(), start="menu.main", variables={"mnemonic_loaded": True, "network": "regtest"})
+        model._enter("error", {"$error": "Unknown error: SD card is not inserted"})
+        snap = model.trace[-1]
+        self.assertEqual((snap["template"], snap["title"], snap["message"]),
+                         ("alert", "Error!", "Something unexpected happened...\n\nSD card is not inserted"))
+        model._enter("error", {"$error": "Host error: SD card is not inserted"})
+        snap = model.trace[-1]
+        self.assertEqual((snap["template"], snap["title"], snap["message"]),
+                         ("alert", "Host error", "SD card is not inserted"))
+
 
 class TheRuleOfTheFlowTables(unittest.TestCase):
     """The rule, read from the flow tables: a row added later is judged with the others."""

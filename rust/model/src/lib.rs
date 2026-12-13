@@ -1427,13 +1427,21 @@ impl Model {
         } else if target == "$self" {
             target = self.state.clone();
         } else if target == "error" {
-            // the alert of an error (`Specter.handle_exception`, src/specter.py:125-154): the name of
+            // the alert of an error (`Specter.handle_exception`, src/specter.py:125-156): the name of
             // the error is its title and its text its message, and the row that enters carries both
-            // in its `error`. The state is the spec's (`error`), with its button and its rows out
+            // in its `error`. The state is the spec's (`error`), with its button and its rows out.
+            // A line titled `Unknown error` is what the legacy answers its host for an error it did
+            // not expect (src/hosts/usb.py:174-177); on its panel that error is the alert `Error!`,
+            // with "Something unexpected happened..." and, for its traceback, the reason
             let text = error.unwrap_or("Unknown error");
             let (title, message) = text.split_once(": ").unwrap_or((text, ""));
-            self.set("error_title", Var::Str(title.to_string()));
-            self.set("error_message", Var::Str(message.to_string()));
+            let (title, message) = if title == "Unknown error" {
+                (String::from("Error!"), format!("Something unexpected happened...\n\n{message}"))
+            } else {
+                (title.to_string(), message.to_string())
+            };
+            self.set("error_title", Var::Str(title));
+            self.set("error_message", Var::Str(message));
         }
         self.state = target;
         // automatic transitions (boot)
