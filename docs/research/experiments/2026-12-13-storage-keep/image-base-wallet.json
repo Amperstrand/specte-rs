@@ -1,6 +1,6 @@
 {
-  "commit": "5b336b445ffaee08b4215d8c7465f07b40df0f41",
-  "tree": "2703d437f0837764aaaa28708a9de949c1f072fa",
+  "commit": "fcfcf32febcf43156340b74afaafe6375c650132",
+  "tree": "3da35911b3a812cb4d455c8ee75482cd919131c0",
   "differs": [],
   "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "lock": "24f9dd000da1ee253af95964d08b63835d0f37a9caee1326a1e54ef5baf283a9",
@@ -10,15 +10,15 @@
   ],
   "target": "thumbv7em-none-eabihf",
   "image": {
-    "bytes": 1470268,
-    "crc32": "0x5c09c30a",
-    "sha256": "e3fd4acba814b41c03fe9eed7b24aabe8941ebc730edc1e563efbee9478b61fc"
+    "bytes": 1471860,
+    "crc32": "0x2a59d9af",
+    "sha256": "7b0edd447cb98ed5bc5b15245e93c1af46587bd06ecc047907a9eb27da20d12f"
   },
   "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
   "objcopy": "GNU objcopy (2.42-1ubuntu1+23) 2.42",
   "elf": {
-    "bytes": 15335352,
-    "sha256": "ad0842c4888d1d096ed09c2042be6bbfaea17406708329a7e82e7efa657e4989"
+    "bytes": 15337792,
+    "sha256": "c5ea3d18c3dc762f0e642b5f8cc14e0400cc146a5ba22993c9545548b15a8d71"
   },
   "box": "bwrap",
   "container": null,
@@ -32,6 +32,6 @@
       "thumbv7em-none-eabihf"
     ]
   },
-  "built": "2026-12-13T09:29:43Z",
-  "seconds": 19.0
+  "built": "2026-12-13T09:46:20Z",
+  "seconds": 18.7
 }
