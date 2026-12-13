@@ -225,3 +225,29 @@ fn a_section_title_is_uppercased_for_ascii_only() {
         vm.labels
     );
 }
+
+#[test]
+fn repeated_wallet_menu_items_draw_buttons_from_the_snapshot() {
+    let (mut model, _) = vm_of("wallets.list");
+    model.set(
+        "wallets",
+        Var::List(vec![
+            "Default".into(),
+            "Savings".into(),
+            "Watched (watch-only)".into(),
+        ]),
+    );
+    let snap = model.snapshot();
+    let vm = snapshot_widgets(&model.spec, &model, &snap);
+    let drawn_buttons: Vec<&str> = vm.buttons.iter().map(|b| b.text.as_str()).collect();
+    assert_eq!(
+        drawn_buttons,
+        ["Default", "Savings", "Watched (watch-only)", "Back"]
+    );
+    assert_eq!(
+        drawn_buttons,
+        snap.buttons.iter().map(|b| plain(&b.text)).collect::<Vec<_>>()
+    );
+    assert!(vm.labels.iter().any(|l| l.text == "YOUR WALLETS"));
+    assert_eq!(vm.buttons.last().unwrap().y, 700);
+}

@@ -12,7 +12,7 @@ use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::DrawTarget;
 use embedded_graphics::primitives::Rectangle;
 use embedded_graphics::Pixel;
-use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Spec, Var};
+use specte_model::{snapshot_widgets, Action, MemoryCard, Model, ScreenWidgets, Spec, Storage, Var};
 use specte_render::{draw, parse_color, present, Canvas, TOP_BAR};
 
 const W: u32 = 480;
@@ -775,4 +775,54 @@ fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
     assert!(addr.vm.labels.iter().any(|l| l.y == 55 && l.text == policy));
     assert!(addr.vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
     assert!(addr.count(NOTE, 20, 55, 460, 73) > 0);
+}
+
+#[test]
+fn sd_select_file_draws_file_buttons_and_full_empty_section_header() {
+    let mut card = MemoryCard::default();
+    card.write("sparrow.psbt", b"cHNidP8B").unwrap();
+    card.write("fingerprint.txt", b"fingerprint").unwrap();
+    card.write("notes.md", b"ignored").unwrap();
+    let mut vars = vars();
+    vars.insert("mnemonic_loaded".to_string(), Var::Bool(true));
+    vars.insert("wallets".to_string(), Var::List(vec!["Default".into()]));
+    let mut model = Model::new(Spec::load(), "menu.main", vars);
+    model.set_card(Box::new(card));
+    let snap = model.act(&Action::Click("Open SD card file".into())).unwrap();
+    assert_eq!(snap.state, "sd.select_file");
+    let vm = snapshot_widgets(&model.spec, &model, &snap);
+    let pic = Picture {
+        state: model.state.clone(),
+        pixels: render(&vm),
+        vm,
+    };
+    save("sd-select-file", &pic.pixels, Size::new(W, H));
+
+    for name in ["sparrow.psbt", "fingerprint.txt", "Cancel"] {
+        let btn = pic
+            .vm
+            .buttons
+            .iter()
+            .find(|b| b.text == name)
+            .unwrap_or_else(|| panic!("missing button {name}"));
+        assert!(
+            pic.count(BUTTON, btn.x as i32, btn.y as i32, (btn.x + btn.w) as i32, (btn.y + btn.h) as i32) > 10_000,
+            "{name} button fill"
+        );
+        assert!(
+            pic.count(TEXT, btn.x as i32, btn.y as i32, (btn.x + btn.w) as i32, (btn.y + btn.h) as i32) > 100,
+            "{name} button text"
+        );
+    }
+
+    let empty = pic
+        .vm
+        .labels
+        .iter()
+        .find(|l| l.text == ".JSON FILES - NO FILES")
+        .expect("full empty section header");
+    let (l, _, r, _) = pic
+        .extent(NOTE, empty.x as i32, empty.y as i32, (empty.x + empty.w) as i32, (empty.y + empty.h) as i32)
+        .expect("empty section header drawn");
+    assert!(r - l > 180, "full header width drawn: {} px ({l}..={r})", r - l);
 }
