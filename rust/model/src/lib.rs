@@ -62,6 +62,7 @@ pub mod qr;
 mod qrhost;
 mod saves;
 mod sdhost;
+pub mod seal;
 mod smartcard;
 mod storage;
 

@@ -1,14 +1,12 @@
 use alloc::vec::Vec;
 use core::fmt;
 
-use aes::Aes256;
-use bitcoin_hashes::{sha256, Hash, HashEngine, Hmac, HmacEngine};
-use cbc::cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit};
+use bitcoin_hashes::{sha256, Hash, HashEngine};
 use secp256k1::{ecdsa::Signature, Message, PublicKey, Scalar, Secp256k1, SecretKey};
 use zeroize::{Zeroize, Zeroizing};
 
-pub const AES_BLOCK: usize = 16;
-pub const IV_SIZE: usize = 16;
+pub use specte_model::seal::{ct_eq, hmac_sha256, iso7816_pad, AES_BLOCK, IV_SIZE};
+
 pub const MAC_SIZE: usize = 14;
 pub const MAX_IV: u32 = 1 << 16;
 
@@ -64,17 +62,6 @@ impl Drop for SessionKeys {
     }
 }
 
-pub fn ct_eq(a: &[u8], b: &[u8]) -> bool {
-    if a.len() != b.len() {
-        return false;
-    }
-    let mut diff = 0u8;
-    for (&x, &y) in a.iter().zip(b.iter()) {
-        diff |= x ^ y;
-    }
-    diff == 0
-}
-
 pub fn ecdh_x(
     secp: &Secp256k1<secp256k1::All>,
     privkey: &SecretKey,
@@ -116,30 +103,11 @@ pub fn derive_keys(master_secret: &[u8; 32]) -> SessionKeys {
     }
 }
 
-/// HMAC-SHA256 of the parts, whole.
-pub fn hmac_sha256(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
-    let mut engine = HmacEngine::<sha256::Hash>::new(key);
-    for part in parts {
-        engine.input(part);
-    }
-    Hmac::<sha256::Hash>::from_engine(engine).to_byte_array()
-}
-
 pub fn hmac_sha256_trunc14(key: &[u8; 32], parts: &[&[u8]]) -> [u8; MAC_SIZE] {
     let full = hmac_sha256(key, parts);
     let mut out = [0u8; MAC_SIZE];
     out.copy_from_slice(&full[..MAC_SIZE]);
     out
-}
-
-pub fn iso7816_pad(data: &[u8]) -> Zeroizing<Vec<u8>> {
-    let rem = (data.len() + 1) % AES_BLOCK;
-    let pad_zeros = if rem == 0 { 0 } else { AES_BLOCK - rem };
-    let mut buf = Zeroizing::new(Vec::with_capacity(data.len() + 1 + pad_zeros));
-    buf.extend_from_slice(data);
-    buf.push(0x80);
-    buf.resize(data.len() + 1 + pad_zeros, 0x00);
-    buf
 }
 
 pub fn iso7816_unpad(padded: &[u8]) -> Result<Zeroizing<Vec<u8>>, ChannelError> {
@@ -163,19 +131,8 @@ pub fn aes256_cbc_encrypt(
     iv: &[u8; IV_SIZE],
     padded_plaintext: &[u8],
 ) -> Result<Vec<u8>, ChannelError> {
-    if padded_plaintext.is_empty() || !padded_plaintext.len().is_multiple_of(AES_BLOCK) {
-        return Err(ChannelError::InvalidCiphertextLength);
-    }
-    let mut buf = padded_plaintext.to_vec();
-    let mut enc = cbc::Encryptor::<Aes256>::new(key.into(), iv.into());
-    let (blocks, rem) = buf.as_chunks_mut::<AES_BLOCK>();
-    if !rem.is_empty() {
-        return Err(ChannelError::InvalidCiphertextLength);
-    }
-    for b in blocks.iter_mut() {
-        enc.encrypt_block(b.into());
-    }
-    Ok(buf)
+    specte_model::seal::aes256_cbc_encrypt(key, iv, padded_plaintext)
+        .map_err(|_| ChannelError::InvalidCiphertextLength)
 }
 
 pub fn aes256_cbc_decrypt(
@@ -183,19 +140,8 @@ pub fn aes256_cbc_decrypt(
     iv: &[u8; IV_SIZE],
     ciphertext: &[u8],
 ) -> Result<Zeroizing<Vec<u8>>, ChannelError> {
-    if ciphertext.is_empty() || !ciphertext.len().is_multiple_of(AES_BLOCK) {
-        return Err(ChannelError::InvalidCiphertextLength);
-    }
-    let mut buf = Zeroizing::new(ciphertext.to_vec());
-    let mut dec = cbc::Decryptor::<Aes256>::new(key.into(), iv.into());
-    let (blocks, rem) = buf.as_chunks_mut::<AES_BLOCK>();
-    if !rem.is_empty() {
-        return Err(ChannelError::InvalidCiphertextLength);
-    }
-    for b in blocks.iter_mut() {
-        dec.decrypt_block(b.into());
-    }
-    Ok(buf)
+    specte_model::seal::aes256_cbc_decrypt(key, iv, ciphertext)
+        .map_err(|_| ChannelError::InvalidCiphertextLength)
 }
 
 pub fn iv_bytes(counter: u32) -> [u8; IV_SIZE] {
