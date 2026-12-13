@@ -4,7 +4,10 @@ A port of Specter-DIY to Rust, driven by behaviour captured as data: stories in
 `spec/stories/*.json` describe the legacy firmware, a spec model (`spec/`), the legacy
 simulator and the Rust model (`rust/`) replay them, and generated Robot suites
 (`tests/robot/`) run the same stories on every executor. `README.md` explains the executors,
-`docs/framework.md` the method, `docs/research/` the research behind it.
+`docs/framework.md` the method, `docs/research/` the research behind it. What runs today is
+in `docs/capabilities.md` (what a user can do, and where), `docs/workflows.md` (the quick
+start, Sparrow by the card, signing by QR), `docs/architecture.md`, `docs/verification.md`
+and `docs/development.md`.
 
 ## Start of every session
 
@@ -101,6 +104,16 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   infrastructure worktree.
 - Generated files are regenerated, never edited by hand: `rust/model/spec.json`,
   `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+- A page that says what runs is changed with the code it describes. A pull request that
+  changes what a user can do, what a command takes or what is proven changes, in the same
+  pull request, the page that says so: `README.md` ("Where it stands"),
+  `docs/capabilities.md`, `docs/workflows.md`, `docs/architecture.md`,
+  `docs/verification.md`, `docs/development.md`, and the README of the crate it touches. A
+  number in those pages is dated, names the commit it was read at, and comes from the tool
+  that computes it (`tools/status.py`, `tools/obligations.py`, `tools/timings.py`), never
+  from another page. A report under `docs/research/experiments/` is not rewritten: it says
+  what was true at its commit. A page that says of something stale that it runs is a defect
+  to fix in the pull request that made it stale, or an issue on this repository.
 - Another lane's worktree, branch or running unit is not touched. Nothing a session runs
   kills a process it did not start.
 - Heavy jobs run one at a time, through `heavy` on the host. Nothing inside a heavy job

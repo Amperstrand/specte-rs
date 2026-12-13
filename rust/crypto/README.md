@@ -18,7 +18,8 @@ the device shows when its own menu fails; it is not on the wire).
 
 The crate builds without an operating system. The firmware links it behind the feature
 `wallet` of `specte-board`, the simulator behind its feature `wallet` and
-`SPECTER_WALLET=real`, and the loopback example with `--wallet=real`.
+`SPECTER_WALLET=real`, and the loopback example has it by default (`--wallet=recorded`
+puts the recorded answers back behind the seam; #292).
 
 ## What is verified, and against what
 
@@ -211,8 +212,9 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   only, src/specter.py:243-247), and a closed device answers the line of a locked device
   where the legacy answers nothing at all: the issue #149.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
-  are refused. The firmware has none yet: on the board a key is recovered from words or
-  imported from the host.
+  are refused. The firmware gives it the generator of the chip
+  (`rust/board/firmware/src/entropy.rs`; the README of the board, "Random numbers"), and
+  the loopback and the window read `/dev/urandom` on the host.
 - **The transaction is shown whole, and read to its end by a slide.** The two pages are
   cut into rows of the width of the page by the model (`page lines` and `page2 lines`,
   `rust/model/src/page.rs`); the renderer of the board and the simulator's window draw a

@@ -14,8 +14,16 @@ Beside the milestones: the tooling of decision D7 (#58).
 
 ## In course
 
-Milestone 1. Its issues: #51 (a passphrase does not change the key), #52 (a click that names
-no button), #53 (the proof run).
+Milestone 2. Its issue: #54.
+
+Milestone 1 is met. Its three issues are closed: #51 (a passphrase does not change the key),
+#52 (a click that names no button) and #53 (the proof run, closed on 2026-12-10). The proof run
+is `docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`: twelve of twelve journeys
+pass on the board, on the image of `main` at `cd4e6de` with the wallet.
+
+On #54 a first run is made (`docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md`,
+2026-12-10: 101 stories in three suites, 96 pass, 0 fail, 5 skipped because no card was in the
+slot). What the milestone still needs is on the issue.
 
 ## How a lane claims its work
 

@@ -9,7 +9,7 @@ apart by using them. That is a behavioural contract, not a pixel contract.
 |---|---|---|
 | Behaviour (hard gate) | same screens in the same situations, same texts verbatim, same buttons, same flows, same host protocol answers, same error messages | the Robot suites assert snapshots on every target (spec model, legacy firmware, Rust port) |
 | Look and feel (soft gate) | same theme tokens: colors, font sizes, spacing, roles, symbol usage | `spec/theme.json` is the single token table; each renderer maps tokens to toolkit styles; reviewed on screenshots, never diffed pixel by pixel |
-| Rendering (free choice) | which toolkit draws the screen | none: Slint first, embedded-graphics as the second backend, the legacy LVGL 6 as the reference look |
+| Rendering (free choice) | which toolkit draws the screen | none: `embedded-graphics` (`specte-render`) is the one renderer since 2026-12-12 (D11); Slint is deferred to a later pass; the legacy LVGL 6 is the reference look |
 
 A pixel may differ; a text, a button or a missing step may not.
 
@@ -30,9 +30,13 @@ the renderer only decides how it looks.
 
 Consequences:
 
-- Switching Slint to embedded-graphics (or back) touches no core code and no
-  test: each backend is a small crate implementing "UI model + tokens -> screen".
-- A toolkit can be chosen per board (Slint needs more RAM and a allocator;
+- A renderer is a small crate implementing "UI model + tokens -> screen", so
+  changing it touches no core code and no test. `specte-render`
+  (`rust/board/render`, embedded-graphics) draws for the firmware, the desktop
+  window and the loopback, from the pixels of the same framebuffer (`!fb`);
+  `rust/sim` keeps the Slint window of the first Rust executor (D11, 2026-12-12:
+  embedded-graphics is the one renderer, Slint is deferred, not dropped).
+- A toolkit can be chosen per board (Slint needs more RAM and an allocator;
   embedded-graphics runs on the smallest MCUs) while the UX stays identical.
 - Legacy quirks that are behaviour (an always visible "Load key", "OK" on error
   alerts, the exact wording of a prompt) live in the spec and therefore in every

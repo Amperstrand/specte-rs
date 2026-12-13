@@ -1,0 +1,65 @@
+# A card of the lane, as the DOS tools of the host read it (mdir, mtype, fsck.fat), never the code of the port.
+#
+# The first half of the journey of the power cycle, driven by hand through rust/board/tools/journey.py: a fresh
+# device on a new card, the PIN, the recovery phrase, addwallet ... Confirm, setlabel ... Confirm; then stopped
+# where the journey stops it: the process of the device killed where it stands (SIGKILL), no quit, no reset,
+# unmounted by nobody. What the device answered, and how it died: card-said.json next to this file.
+# The loopback is the one built from the head of the pull request.
+
+$ mdir -/ -i card.img ::/
+ Volume in drive : is SPECTE     
+ Volume Serial Number is 9279-CB56
+Directory for ::/
+
+SPECTE~1     <DIR>     1980-00-00   0:00  specte-rs
+        1 file                    0 bytes
+
+Directory for ::/specte-rs
+
+.            <DIR>     1980-00-00   0:00 
+..           <DIR>     1980-00-00   0:00 
+73C5DA0A     <DIR>     1980-00-00   0:00  73c5da0a
+LABEL               11 1980-00-00   0:00  label
+        4 files                  11 bytes
+
+Directory for ::/specte-rs/73c5da0a
+
+.            <DIR>     1980-00-00   0:00 
+..           <DIR>     1980-00-00   0:00 
+REGTEST      <DIR>     1980-00-00   0:00  regtest
+        3 files                   0 bytes
+
+Directory for ::/specte-rs/73c5da0a/regtest
+
+.            <DIR>     1980-00-00   0:00 
+..           <DIR>     1980-00-00   0:00 
+0            <DIR>     1980-00-00   0:00  0
+        3 files                   0 bytes
+
+Directory for ::/specte-rs/73c5da0a/regtest/0
+
+.            <DIR>     1980-00-00   0:00 
+..           <DIR>     1980-00-00   0:00 
+DESCRI~1           141 1980-00-00   0:00  descriptor
+META                22 1980-00-00   0:00  meta
+        4 files                 163 bytes
+
+Total files listed:
+       15 files                 174 bytes
+                         33 456 128 bytes free
+
+
+$ mtype -i card.img ::/specte-rs/label
+Power cycle
+
+$ mtype -i card.img ::/specte-rs/73c5da0a/regtest/0/descriptor
+wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)
+
+$ mtype -i card.img ::/specte-rs/73c5da0a/regtest/0/meta
+{"name": "Registered"}
+$ fsck.fat -v card.img | tail -2
+Checking for unused clusters.
+/tmp/opencode/storage-keep/card-evidence/card.img: 8 files, 7/16343 clusters
+
+# The words of the test mnemonic in the image, in UTF-8 and in UTF-16LE:
+utf-8: 0, utf-16le: 0; image: 33554432 bytes

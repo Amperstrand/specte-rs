@@ -221,6 +221,8 @@ class DeviceSession:
                     raise
                 return {"ok": True, "cmd": cmd.get("cmd"), "rebooted": True}
             if ack.get("ok"):
+                if self.target == "legacy_sim" and isinstance(ack.get("seq"), int) and getattr(self, "_action_marker", None) is not None:
+                    self._action_marker = max(self._action_marker, ack["seq"])
                 return ack
             err = str(ack.get("error"))
             transient = retry_until_ready and ("no button with text" in err or "not a" in err
@@ -228,6 +230,8 @@ class DeviceSession:
             if not transient or time.monotonic() > deadline:
                 raise AssertionError(f"device rejected command {cmd}: {err}")
             time.sleep(0.1)
+            if getattr(self, "_action_marker", None) is not None:
+                self._mark()
 
     def _marker(self) -> int:
         """seq of the last screen event consumed so far (new screens have seq > marker)."""
@@ -311,8 +315,12 @@ class DeviceSession:
 
     # ---------------------------------------------------------- observation
     def wait_screen(self, screen: str | None = None, title: str | None = None, popup: bool | None = None,
-                    timeout: float = 10.0) -> dict:
-        marker = self._marker_after_action()
+                    timeout: float = 10.0, after_seq: int | None = None) -> dict:
+        if after_seq is None:
+            marker = self._marker_after_action()
+        else:
+            self._action_marker = None
+            marker = after_seq
 
         def pred(ev):
             if screen and snapshot_template(ev) != screen:

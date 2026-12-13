@@ -1962,7 +1962,7 @@
   },
   {
    "id": "IMP-050",
-   "title": "The console of the harness reads 4096 bytes and waits 0.5 s for them, and sleeps 0.3 s to close",
+   "title": "The console of the harness waits 0.5 s for what it reads: with events a step costs 0.485 s; tested at 10 ms, it costs what the device costs",
    "kind": "process-improvement",
    "priority": "P2",
    "category": "test-quality",
@@ -1972,11 +1972,30 @@
     "2026-12-12, through BoardConsole over the console of the loopback: open, boot and wipe 506 ms; every command 500.4 to 500.6 ms; close 300.1 ms; the same with the debug and the release example (docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 2)",
     "pyserial alone over the same socket: read(4096) with the timeout of BoardConsole 500.6 ms; read_until(b\"\\n\") 0.23 ms; read(1), then what is waiting, 0.04 ms; close() 300.1 ms",
     "python/specter_harness/serial_board.py: BoardConsole.__init__ (timeout=0.5), _read_console (ser.read(4096)); serial/urlhandler/rfc2217.py, close(): time.sleep(0.3) after the thread is joined",
-    "2026-12-12, with --pacing events and nothing else waited for: a step 0.485 s, a story 0.57 s to begin and end (docs/research/experiments/2026-12-12-events-pacing/README.md)"
+    "2026-12-12, with --pacing events and nothing else waited for: a step 0.485 s, a story 0.57 s to begin and end (docs/research/experiments/2026-12-12-events-pacing/README.md)",
+    "2026-12-12, tools/test_serial_board.py over a socket of the host: on the file of main an answer 0.5006 s and a hundred answers 50.37 s; with timeout=0.01 an answer 10.1 ms at the median",
+    "2026-12-12, the port alone with the reader of main: an answer 500.5 / 20.1 / 10.1 / 5.1 ms at a timeout of 0.5 / 0.02 / 0.01 / 0.005 s; 2.05 MB in 0.02 s at every timeout; a reader when nothing comes 0.06 / 0.45 / 0.68 / 1.40 % of a core",
+    "2026-12-12, the loopback, one binary (main at e003f7a), the file of main against timeout=0.01, with events and with quiet: the verdicts are the same and every trace is equal byte for byte (181 stories a pacing, 362 files of traces a pacing)",
+    "2026-12-12, with events: the line of a story seconds = 0.57 + 0.485 × steps before, seconds = 0.08 + 0.004 × steps after; the three suites 383.0 → 10.6 story-seconds; with quiet: seconds = 0.94 + 0.970 × steps before, seconds = 0.21 + 0.776 × steps after; 745.8 → 542.1 story-seconds (docs/research/experiments/2026-12-12-console-read/README.md)",
+    "2026-12-12, tools/test_serial_board.py over a socket of the host: on the file of main an answer 0.5006 s and a hundred answers 50.37 s; with timeout=0.01 an answer 10.1 ms at the median",
+    "2026-12-12, the port alone with the reader of main: an answer 500.5 / 20.1 / 10.1 / 5.1 ms at a timeout of 0.5 / 0.02 / 0.01 / 0.005 s; 2.05 MB in 0.02 s at every timeout; a reader when nothing comes 0.06 / 0.45 / 0.68 / 1.40 % of a core",
+    "2026-12-12, the loopback, one binary (main at e003f7a), the file of main against timeout=0.01, with events and with quiet: the verdicts are the same and every trace is equal byte for byte (181 stories a pacing, 362 files of traces a pacing)",
+    "2026-12-12, with events: the line of a story seconds = 0.57 + 0.485 × steps before, seconds = 0.08 + 0.004 × steps after; the three suites 383.0 → 10.6 story-seconds; with quiet: seconds = 0.94 + 0.970 × steps before, seconds = 0.21 + 0.776 × steps after; 745.8 → 542.1 story-seconds (docs/research/experiments/2026-12-12-console-read/README.md)",
+    "2026-12-12, the run of tier C (loopback_shadow.py: every story file, a card in every device, events): 169 of 169 stories pass on both sides, the verdicts the same and every trace equal byte for byte (338 files); the whole run 345.3 → 28.7 s",
+    "2026-12-12, tools/test_serial_board.py over a socket of the host: on the file of main an answer 0.5006 s and a hundred answers 50.37 s; with timeout=0.01 an answer 10.1 ms at the median",
+    "2026-12-12, the port alone with the reader of main: an answer 500.5 / 20.1 / 10.1 / 5.1 ms at a timeout of 0.5 / 0.02 / 0.01 / 0.005 s; 2.05 MB in 0.02 s at every timeout; a reader when nothing comes 0.06 / 0.45 / 0.68 / 1.40 % of a core",
+    "2026-12-12, the loopback, one binary (main at e003f7a), the file of main against timeout=0.01, with events and with quiet: the verdicts are the same and every trace is equal byte for byte (181 stories a pacing, 362 files of traces a pacing)",
+    "2026-12-12, with events: the line of a story seconds = 0.57 + 0.485 × steps before, seconds = 0.08 + 0.004 × steps after; the three suites 383.0 → 10.6 story-seconds; with quiet: seconds = 0.94 + 0.970 × steps before, seconds = 0.21 + 0.776 × steps after; 745.8 → 542.1 story-seconds (docs/research/experiments/2026-12-12-console-read/README.md)",
+    "2026-12-12, the run of tier C (loopback_shadow.py: every story file, a card in every device, events): 169 of 169 stories pass on both sides, the verdicts the same and every trace equal byte for byte (338 files); the whole run 345.3 → 28.7 s",
+    "2026-12-12, tools/test_serial_board.py over a socket of the host: on the file of main an answer 0.5006 s and a hundred answers 50.37 s; with timeout=0.01 an answer 10.1 ms at the median",
+    "2026-12-12, the port alone with the reader of main: an answer 500.5 / 20.1 / 10.1 / 5.1 ms at a timeout of 0.5 / 0.02 / 0.01 / 0.005 s; 2.05 MB in 0.02 s at every timeout; a reader when nothing comes 0.06 / 0.45 / 0.68 / 1.40 % of a core",
+    "2026-12-12, the loopback, one binary (main at e003f7a), the file of main against timeout=0.01, with events and with quiet: the verdicts are the same and every trace is equal byte for byte (181 stories a pacing, 362 files of traces a pacing)",
+    "2026-12-12, with events: the line of a story seconds = 0.57 + 0.485 × steps before, seconds = 0.08 + 0.004 × steps after; the three suites 383.0 → 10.6 story-seconds; with quiet: seconds = 0.94 + 0.970 × steps before, seconds = 0.21 + 0.776 × steps after; 745.8 → 542.1 story-seconds (docs/research/experiments/2026-12-12-console-read/README.md)",
+    "2026-12-12, the run of tier C (loopback_shadow.py: every story file, a card in every device, events): 169 of 169 stories pass on both sides, the verdicts the same and every trace equal byte for byte (338 files); the whole run 345.3 → 28.7 s"
    ],
    "affected_components": [
-    "python/specter_harness/serial_board.py (BoardConsole)",
-    "tools/test_serial_board.py (to be written: the console over a socket server of the test)"
+    "python/specter_harness/serial_board.py (BoardConsole.__init__: the timeout of the port)",
+    "tools/test_serial_board.py (new: the console over a socket server of the test)"
    ],
    "experiment": "In an infrastructure worktree: a read timeout of 0.005 to 0.02 s with the lines assembled over reads and a close without the sleep where the next connection is not the server's to see; the three suites on the loopback with both pacings; then a run on the board by the owner, whose console is a serial server: its bytes may come apart.",
    "baseline_metric": "a command 500.5 ms and a close 300.1 ms through BoardConsole over the console of the loopback; with --pacing events a step 0.485 s (2026-12-12; docs/research/experiments/2026-12-12-events-pacing/baseline.md, section 2)",
@@ -1988,13 +2007,14 @@
    "risk": "medium: a read that returns early must not split a line or drop a byte, and the board's console is slower than the loopback's; the default must not change before a run on the board says it holds",
    "owner_approval_required": true,
    "artifacts": [
-    "docs/research/experiments/2026-12-12-events-pacing/baseline.md",
-    "docs/research/experiments/2026-12-12-events-pacing/README.md"
+    "docs/research/experiments/2026-12-12-console-read/README.md",
+    "docs/research/experiments/2026-12-12-events-pacing/README.md",
+    "docs/research/experiments/2026-12-12-events-pacing/baseline.md"
    ],
    "related": [
     "IMP-049"
    ],
-   "measured": "2026-12-12: nothing changed; the cost is located (the read timeout of BoardConsole and the sleep of pyserial's close) and its share measured: 0.485 s of a step of 0.485 s once nothing is waited for"
+   "measured": "2026-12-12: in an infrastructure worktree, one constant (`timeout=0.01` in BoardConsole.__init__; the reader as it was). An answer over the console of the loopback 10.1 ms at the median (was 500.5); with events a step 0.004 s (was 0.485), the three suites 10.6 story-seconds (was 383.0); the verdicts and the traces the same, with quiet as well, and over every story with a card in every device (the run of tier C: 169 of 169 on both sides, the whole run 345 → 29 s); 14 unit tests over a socket of the host. The close sleeps 0.3 s as before (pyserial's handler of sockets, once a console). Not merged: the owner's word (D1). Nothing ran on a board. The risk of this entry asks that the default not change before a run on the board: the pull request waits for that run, or for the word to merge without it (D10)."
   },
   {
    "id": "IMP-051",

@@ -110,7 +110,12 @@ class BoardConsole(GuiChannel):
         import serial
 
         self.url = url
-        self.ser = serial.serial_for_url(url, baudrate=115200, timeout=0.5)
+        # The timeout of the port is what an answer costs: a read of pyserial waits for every byte
+        # it is asked for, or for the timeout. At half a second a command was answered half a
+        # second late, however quickly the device had answered (IMP-050). At a hundredth a line is
+        # in hand 10 ms after it came; one that comes in pieces is joined by _read_console, and the
+        # reader looks at `stop` as often.
+        self.ser = serial.serial_for_url(url, baudrate=115200, timeout=0.01)
         self.timeout = timeout
         self._stop = threading.Event()
         self._lock = threading.Lock()
