@@ -328,7 +328,7 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/lock.rs",
           "test": "a_locked_device_answers_nothing_until_it_is_unlocked"
         },
         {
@@ -580,11 +580,11 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "words_are_a_key_or_not_before_any_prompt"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "an_invalid_mnemonic_is_refused"
         }
       ]
@@ -604,7 +604,7 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "a_new_key_needs_a_source_and_a_count_of_bip39"
         }
       ]
@@ -624,15 +624,15 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "unload_forgets_everything"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "nothing_is_kept"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/keys.rs",
           "test": "without_a_key_nothing_of_the_key_is_answered"
         }
       ]
@@ -652,19 +652,19 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/addresses.rs",
           "test": "showaddr_answers_the_address_of_the_key_at_the_path"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/addresses.rs",
           "test": "verify_address_finds_the_wallet_at_the_index"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/addresses.rs",
           "test": "showaddr_refuses_what_the_legacy_refuses"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/addresses.rs",
           "test": "the_address_screen_shows_what_the_legacy_shows"
         }
       ]
@@ -684,7 +684,7 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/wallets.rs",
           "test": "a_wallet_the_host_adds_is_checked"
         }
       ]
@@ -704,11 +704,11 @@
       ],
       "proof": [
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/host_requests.rs",
           "test": "getrandom_answers_hex_within_the_limits"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/tests/host_requests.rs",
           "test": "the_requests_outside_the_table_are_refused"
         }
       ]
@@ -2152,7 +2152,7 @@
     "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`. The lines of the card (`storage`, `storage.write`, `saved`; #196) cite the tests of #136, a branch that is not on main yet: the ledger reads an entry when a journal holds its call, and not before, so the ledger of a tree without them is what it was.",
     "wallet_address": [
       {
-        "file": "rust/crypto/src/lib.rs",
+        "file": "rust/crypto/src/tests/addresses.rs",
         "test": "the_address_screen_shows_what_the_legacy_shows"
       },
       {
@@ -2160,7 +2160,7 @@
         "check": "the_first_address_is_derived_here"
       },
       {
-        "file": "rust/crypto/src/lib.rs",
+        "file": "rust/crypto/src/tests/addresses.rs",
         "test": "showaddr_answers_the_address_of_the_key_at_the_path"
       },
       {
@@ -2186,7 +2186,7 @@
     ],
     "check_wallet": [
       {
-        "file": "rust/crypto/src/lib.rs",
+        "file": "rust/crypto/src/tests/wallets.rs",
         "test": "a_wallet_the_host_adds_is_checked"
       },
       {
@@ -2196,7 +2196,7 @@
     ],
     "mnemonic_is_valid": [
       {
-        "file": "rust/crypto/src/lib.rs",
+        "file": "rust/crypto/src/tests/keys.rs",
         "test": "an_invalid_mnemonic_is_refused"
       },
       {
@@ -2346,7 +2346,7 @@
     ],
     "saved": [
       {
-        "file": "rust/crypto/src/lib.rs",
+        "file": "rust/crypto/src/tests/files_of_the_legacy.rs",
         "test": "the_files_are_the_legacy_s"
       },
       {
