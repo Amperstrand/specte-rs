@@ -192,7 +192,8 @@ driver**.
 
 ## What does not work yet
 
-- Over a power cycle (since #345, `60b3502`, 2026-12-13): the wallets the host brought and
+- Over a power cycle (since #345, `60b3502`, 2026-12-13; a wallet made on the device since
+  #374, `abdb52d`, 2026-12-13): the wallets the host brought, a wallet made on the device and
   the label are kept on the card and are back once the words are given again. **The key and
   the PIN are not kept**: at every boot the words are asked, and a PIN is chosen anew
   (`CAP.storage`: #338, steps (b) and (c)).
