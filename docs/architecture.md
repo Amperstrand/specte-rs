@@ -142,8 +142,15 @@ embassy) uses it so (`rust/board/README.md`, "The board, as the firmware uses it
 - **Image**: the CRC unit of the chip reads the image it is part of at boot
   (`image.rs`), checked against a software model first; `!identity` then says the bytes and
   the CRC of the image it runs, and whether the unit agreed (`image_unit`).
-- **Not in the firmware**: a USB device driver, and a driver for the QR scanner (the rig
-  of #57). A code reaches the session by the `qr` line of the console until then.
+- **Scanner**: a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through
+  `gm65-scanner`, the crate of the organization for the module (`gm65.rs`), at the commit
+  the workspace names. Its ladder of the bauds finds the module in a task of its own, so
+  that a board without the rig boots as it did, and reads from then on without end. What
+  becomes of a frame is the device's and is tested on the host (`specte_device::scanner`):
+  the session gets it where a scan is open, as it gets the frame of the `qr` line. Nothing
+  of it has run on a board: the rig is #57.
+- **Not in the firmware**: a USB device driver. A code reaches the session by the scanner
+  where it reads, and by the `qr` line of the console.
 
 The wallet firmware links only with the small tables of the crypto stack and at
 `opt-level = "s"`, the profile of the board: 2 MiB of flash is the limit

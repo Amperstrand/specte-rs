@@ -47,6 +47,13 @@ png = { version = "=0.18.1" }
 # same code on both), without `chrono` (no clock on a device) and without a log level
 # (its messages are compiled out).
 fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e34286d1dfe76c519ee347e2", default-features = false, features = ["alloc", "lfn", "unicode"] }
+# The scanner of the camera host (#57), a GM65 on USART6: the crate of the organization for
+# the module, at one exact commit. It owns the protocol the legacy board speaks to the
+# module (`specter-diy`), the ladder of the bauds that finds a module which is not where
+# the host listens, and the read path that lets the responses a command leaked go of a
+# frame. `async` alone, over the embassy UART of the firmware; what becomes of a frame is
+# `specte_device::scanner`, tested on the host (the README of the board says the rest).
+gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "bf24ff165150767efe3733a5a3d7ea3baa429a76", default-features = false, features = ["async"] }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
 # `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the
