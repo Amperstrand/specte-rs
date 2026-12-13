@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 372,
-  "open": 364,
+  "not_waived": 371,
+  "open": 363,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 30,
+    "total": 29,
+    "open": 29,
     "in_course": 0,
     "waived": 0
    }
@@ -2610,20 +2610,6 @@
    "n": 120
   },
   {
-   "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
-   "closes": [
-    "DIV.import-answer"
-   ],
-   "why": "between the Rust model and the USB host of the legacy",
-   "acceptance": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
-   "verification": "as the entry says",
-   "tier": "A",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 121
-  },
-  {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
    "closes": [
     "DIV.nothing-stored"
@@ -2635,7 +2621,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 121
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2649,7 +2635,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 122
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2663,7 +2649,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 123
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2677,7 +2663,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 124
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2691,7 +2677,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 125
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2705,7 +2691,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 126
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2719,7 +2705,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 127
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2733,7 +2719,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 128
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2747,7 +2733,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 129
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2761,7 +2747,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 130
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2775,7 +2761,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 131
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2789,7 +2775,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 132
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2803,7 +2789,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 133
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2817,7 +2803,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 134
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2831,7 +2817,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 135
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2845,7 +2831,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 136
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2859,7 +2845,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 138
+   "n": 137
   },
   {
    "title": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
@@ -2873,7 +2859,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 139
+   "n": 138
   },
   {
    "title": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
@@ -2887,7 +2873,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 140
+   "n": 139
   },
   {
    "title": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:878-892; `show_xpub` asks it, rust/model/src/lib.rs:2133). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
@@ -2901,7 +2887,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 141
+   "n": 140
   }
  ],
  "journeys": [
@@ -17655,29 +17641,6 @@
    "why": "between the wallets app of the legacy and the Rust model"
   },
   {
-   "id": "DIV.import-answer",
-   "category": "divergence",
-   "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
-   "status": "open",
-   "tier": "A",
-   "executors": [],
-   "acceptance": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "issue #150"
-   ],
-   "kind": "finding",
-   "between": [
-    "the Rust model",
-    "the USB host of the legacy"
-   ],
-   "issue": "#150",
-   "about": [],
-   "why": "between the Rust model and the USB host of the legacy"
-  },
-  {
    "id": "DIV.nothing-stored",
    "category": "divergence",
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -31806,17 +31769,19 @@
   },
   {
    "id": "import-answer",
-   "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
+   "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing until #352 (#150).",
    "between": [
     "the Rust model",
     "the USB host of the legacy"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "finding",
-   "closes_when": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
+   "closes_when": "Closed as accepted, the second way of its condition (the decision on #321): the spec and the two models answer `success` on a confirmed import (spec/flows/host.json:224), and the USB host of the legacy answers `error: User cancelled` because `maybe_import_mnemonic` sets the mnemonic and returns nothing (src/specter.py:674-677, src/hosts/usb.py:77-81): the legacy loses the answer. The Python model answers `success` since #352.",
+   "closed_by": "coordinator w16:p4R (2026-12-13, D9 #50 7653382828, the decision on #321 in comment 7673066468: the difference is recorded as accepted)",
    "evidence": [
-    "issue #150"
+    "spec/flows/host.json:220",
+    "tools/specgen/test_request_end.py:80 (`test_confirmed_import_ends_the_request_with_no_popup_and_success`)"
    ],
    "issue": "#150",
    "about": [],

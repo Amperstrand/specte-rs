@@ -1223,16 +1223,26 @@
     },
     {
       "id": "import-answer",
-      "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
+      "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing until #352 (#150).",
       "between": [
         "the Rust model",
         "the USB host of the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
-      "evidence": [],
+      "closes_when": "Closed as accepted, the second way of its condition (the decision on #321): the spec and the two models answer `success` on a confirmed import (spec/flows/host.json:224), and the USB host of the legacy answers `error: User cancelled` because `maybe_import_mnemonic` sets the mnemonic and returns nothing (src/specter.py:674-677, src/hosts/usb.py:77-81): the legacy loses the answer. The Python model answers `success` since #352.",
+      "closed_by": "coordinator w16:p4R (2026-12-13, D9 #50 7653382828, the decision on #321 in comment 7673066468: the difference is recorded as accepted)",
+      "evidence": [
+        {
+          "file": "spec/flows/host.json",
+          "find": "\"id\": \"import_mnemonic\""
+        },
+        {
+          "file": "tools/specgen/test_request_end.py",
+          "test": "test_confirmed_import_ends_the_request_with_no_popup_and_success"
+        }
+      ],
       "issue": "#150",
       "about": [],
       "tier": "A"
