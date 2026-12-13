@@ -351,7 +351,7 @@
    "closes": [
     "CAP.storage"
    ],
-   "why": "today Every start is a fresh device: after an abrupt stop and a start on the same card the PIN is chosen again, and the wallets and the label of the session are gone; the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and nothing that must not be kept is kept. The journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 5 of its 31 checks today: the PIN set before, the wallet registered, its signature, the name, and the card that keeps the wallet (#338). The behaviour of today is shown; the journey is a proof when `CAP.storage` lands.",
+   "why": "today After an abrupt stop and a start on the same card the words of the key are asked again: nothing of a key is stored (`load_kept` refuses), and nothing that must not be kept is kept. The wallets the host brought and the name of the device are kept on the card, under a folder of the port's own, and are back once the key is loaded (#338, step (a)). The PIN is still chosen anew at every start: the journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 1 of its 31 checks today, the PIN set before not being the one asked for (#338, step (b)). The journey is a proof when that step lands.",
    "acceptance": "A journey resets the device (through hw_worker.py on the board) and finds the key, the wallets and the label as left, with the words never on the wire.",
    "verification": "C first (the loopback over a file image), then D.",
    "tier": "D",
@@ -2938,7 +2938,7 @@
    "id": "keep",
    "title": "Keep: turn it off and on, and find everything as left",
    "goal": "Set a PIN, make or recover a key, register wallets, set a label, power off and on: the PIN unlocks, and the key, the wallets and the label are there.",
-   "today": "Every start is a fresh device: after an abrupt stop and a start on the same card the PIN is chosen again, and the wallets and the label of the session are gone; the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and nothing that must not be kept is kept. The journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 5 of its 31 checks today: the PIN set before, the wallet registered, its signature, the name, and the card that keeps the wallet (#338). The behaviour of today is shown; the journey is a proof when `CAP.storage` lands.",
+   "today": "After an abrupt stop and a start on the same card the words of the key are asked again: nothing of a key is stored (`load_kept` refuses), and nothing that must not be kept is kept. The wallets the host brought and the name of the device are kept on the card, under a folder of the port's own, and are back once the key is loaded (#338, step (a)). The PIN is still chosen anew at every start: the journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 1 of its 31 checks today, the PIN set before not being the one asked for (#338, step (b)). The journey is a proof when that step lands.",
    "blocked_by": [
     "CAP.storage"
    ],
@@ -2947,7 +2947,8 @@
    "evidence": [
     "rust/crypto/README.md:197",
     "rust/board/tools/journey.py:1156",
-    "rust/board/tools/journey.py:1438"
+    "rust/board/tools/journey.py:1438",
+    "rust/model/src/kept.rs:10"
    ],
    "proven_by": [],
    "blocked": [
