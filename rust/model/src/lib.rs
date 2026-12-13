@@ -1314,6 +1314,22 @@ impl Model {
     /// On the legacy each of them is a label of its own (`add_label`), and its simulator
     /// lists them among the labels of the screen. A row whose variable is empty, or is not
     /// a text, shows nothing and says nothing here.
+    fn label_text(&self, spec: &Spec, screen: &str, row: &J) -> Option<String> {
+        let role = row["role"].as_str()?;
+        let value = match self.vars.get(role) {
+            Some(Var::Str(text)) if !text.is_empty() => text,
+            _ => return None,
+        };
+        let pattern = row["text"].as_str().or(match (screen, role) {
+            ("wallet_confirm" | "wallet_info", "policy") => Some("Policy: {{policy}}"),
+            _ => None,
+        });
+        match pattern {
+            Some(text) => Some(template(text, &self.vars, spec)),
+            None => Some(value.clone()),
+        }
+    }
+
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -1339,14 +1355,15 @@ impl Model {
             }
             return out;
         }
-        let rows = st.screen.as_deref().and_then(|t| self.spec.templates.get(t)).and_then(|t| t["widgets"].as_array());
-        for row in rows.into_iter().flatten() {
-            if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
-                continue;
-            }
-            match row["role"].as_str().and_then(|role| self.vars.get(role)) {
-                Some(Var::Str(text)) if !text.is_empty() => out.push(text.clone()),
-                _ => {}
+        if let Some(screen) = st.screen.as_deref() {
+            let rows = self.spec.templates.get(screen).and_then(|t| t["widgets"].as_array());
+            for row in rows.into_iter().flatten() {
+                if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
+                    continue;
+                }
+                if let Some(text) = self.label_text(&self.spec, screen, row) {
+                    out.push(text);
+                }
             }
         }
         out
@@ -3627,11 +3644,10 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
             }
-            ("label", role) => {
-                // a label of another role shows the state variable of its name (the progress read-out);
-                // a number is not a text: the word count is not what the PIN screen calls its words
-                let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
-                if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+            ("label", _) => {
+                if let Some(text) = model.label_text(spec, tpl, w) {
+                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
+                }
             }
             ("page", role) => {
                 // a page shows the lines the wallet read for the request, the variable of its
@@ -5969,6 +5985,95 @@ mod view_model_tests {
                 "Enter your passphrase:",
                 "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
             ]
+        );
+    }
+
+    #[test]
+    fn wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        let prefixed = format!("Policy: {said}");
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(spec, "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+
+        let addr = model.act(&Action::Click("Default".into())).expect("the wallet");
+        assert_eq!(addr.state, "wallet.address");
+        assert_eq!(addr.labels, [said.clone()]);
+        let addr_vm = snapshot_widgets(&model.spec, &model, &addr);
+        assert!(addr_vm.labels.iter().any(|l| l.text == said));
+        assert!(addr_vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+
+        model.act(&Action::Click("\u{F013} Settings".into())).expect("wallet menu");
+        let info = model
+            .act(&Action::Click("Show detailed information".into()))
+            .expect("wallet info");
+        assert_eq!(info.state, "wallet.info");
+        assert_eq!(info.labels, [prefixed.clone()]);
+        let info_vm = snapshot_widgets(&model.spec, &model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", prefixed.as_str()]
+        );
+
+        let back = model.act(&Action::Click("\u{F053} Back".into())).expect("back to address");
+        assert_eq!(back.state, "wallet.address");
+        assert_eq!(back.labels, [said.clone()]);
+
+        let confirm = model
+            .host_begin("addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)")
+            .expect("confirm wallet");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [prefixed.clone()]);
+        let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+        assert_eq!(
+            confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Add wallet \"Savings\"?", prefixed.as_str()]
+        );
+    }
+
+    #[test]
+    fn label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets() {
+        let mut spec = Spec::load();
+        for (tpl, text) in [("wallet_info", "Custom: {{policy}}"), ("wallet_address", "{{policy}}")] {
+            let widgets = spec.templates.get_mut(tpl).unwrap()["widgets"].as_array_mut().unwrap();
+            let row = widgets.iter_mut().find(|w| w["role"].as_str() == Some("policy")).unwrap();
+            row["text"] = J::String(text.into());
+        }
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallet.name".to_string(), Var::Str("Default".into())),
+            ("policy".to_string(), Var::Str("Native Segwit, single key".into())),
+        ]);
+        let info_model = Model::new(spec, "wallet.info", vars);
+        let info = info_model.snapshot();
+        assert_eq!(info.labels, ["Custom: Native Segwit, single key"]);
+        let info_vm = snapshot_widgets(&info_model.spec, &info_model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", "Custom: Native Segwit, single key"]
+        );
+
+        let empty_model = Model::new(
+            Spec::load(),
+            "wallet.info",
+            BTreeMap::from([
+                ("network".to_string(), Var::Str("regtest".into())),
+                ("wallet.name".to_string(), Var::Str("Default".into())),
+            ]),
+        );
+        let empty = empty_model.snapshot();
+        assert!(empty.labels.is_empty());
+        let empty_vm = snapshot_widgets(&empty_model.spec, &empty_model, &empty);
+        assert_eq!(
+            empty_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default"]
         );
     }
 }
