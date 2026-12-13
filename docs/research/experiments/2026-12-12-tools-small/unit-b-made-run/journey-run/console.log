@@ -1,0 +1,25 @@
+< specte-device boot banner
+> !identity
+< {"event": "identity", "board": "loopback", "crypto": "specte-wallet", "entropy": "host-urandom", "renderer": "embedded-graphics", "version": "0.1.0", "wallet": true}
+> {"cmd": "pin", "value": "1234"}
+< {"cmd": "pin", "error": null, "event": "ack", "ok": true, "seq": 2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event": "host", "result": "73c5da0a", "seq": 4}
+< {"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 4}
+> {"cmd": "host", "request": "sign cHNidP8="}
+< {"event": "screen", "screen": "TransactionScreen", "template": "transaction", "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"", "message": "", "note": "", "popup": true, "seq": 5, "buttons": [{"text": "Cancel", "value": null}, {"text": "Confirm", "value": null}], "labels": []}
+< {"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 5}
+! framebuffer captured
+> {"cmd": "click", "text": "Confirm"}
+< {"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}
+< {"event": "host", "result": "cHNidP8signed=", "seq": 6}
+< {"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 6}
+> {"cmd": "click", "text": "Single key"}
+< {"event": "screen", "screen": "XPubScreen", "template": "xpub", "title": "Your master public key", "message": "", "note": "", "popup": false, "seq": 7, "buttons": [{"text": "Close", "value": null}], "labels": []}
+< {"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 7}
+> {"cmd": "click", "text": "Close"}
+< {"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}
+< {"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 8}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event": "host", "result": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M", "seq": 8}
+< {"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 8}

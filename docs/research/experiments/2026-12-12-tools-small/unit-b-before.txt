@@ -1,0 +1,14 @@
+the three new tests of test_story_report.py run against the story_report.py of main (401e868),
+in a scratch copy (git show origin/main:rust/board/tools/story_report.py):
+
+test_the_band_of_the_video_names_the_wallet (test_story_report.TheOriginOfAFrame.test_the_band_of_the_video_names_the_wallet) ... FAIL
+test_the_run_of_qr_sign_left_on_disk_is_read_as_it_was_taken (test_story_report.TheOriginOfAFrame.test_the_run_of_qr_sign_left_on_disk_is_read_as_it_was_taken) ... ERROR
+test_two_of_the_device_and_one_of_the_wallet (test_story_report.TheOriginOfAFrame.test_two_of_the_device_and_one_of_the_wallet) ... ERROR
+ERROR: test_the_run_of_qr_sign_left_on_disk_is_read_as_it_was_taken (test_story_report.TheOriginOfAFrame.test_the_run_of_qr_sign_left_on_disk_is_read_as_it_was_taken)
+AttributeError: module 'story_report' has no attribute 'origin_of'
+ERROR: test_two_of_the_device_and_one_of_the_wallet (test_story_report.TheOriginOfAFrame.test_two_of_the_device_and_one_of_the_wallet)
+KeyError: 'wallet_frames'
+FAIL: test_the_band_of_the_video_names_the_wallet (test_story_report.TheOriginOfAFrame.test_the_band_of_the_video_names_the_wallet)
+AssertionError: Regex didn't match: '\\| the wallet \\| 02-wallet-text' not found in 'export | device | 02-wallet-text-code-01.png | 0.40s'
+Ran 3 tests in 0.437s
+FAILED (failures=1, errors=2)
