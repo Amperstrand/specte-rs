@@ -21,7 +21,7 @@
 //! | the name of the device | `specte-rs/label` | the name, and no end of line |
 //!
 //! `<n>` is the number after the highest one there, and `0` where there is none, as the
-//! legacy numbers the folders of its wallets (`add_wallet`, manager.py:780-784); at a load
+//! legacy numbers the folders of its wallets (`add_wallet`, manager.py:780-791); at a load
 //! the folders whose name is a number are taken in numeric order (`load_wallets`,
 //! manager.py:726-739).
 //!
@@ -56,6 +56,7 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 
 use serde_json::Value as J;

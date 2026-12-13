@@ -1988,12 +1988,12 @@ CARD_PROBES = ("sd-host", "power-cycle")
 # so a `KNOWN` entry cannot outlive its defect. The defect is named per journey, with its checks.
 KNOWN = {
     "power-cycle": {
-        "why": "the port has no storage that keeps a thing over a power cycle: every start is a fresh device "
-               "(rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy loads the "
-               "wallets, the label and the settings after the PIN (src/specter.py:174-191, :637-647)",
-        "checks": ("the_pin_set_before_is_the_one_asked_for", "the_registered_wallet_is_kept",
-                   "the_registered_wallet_signs_again", "the_name_of_the_device_is_kept",
-                   "it_is_the_card_that_keeps_the_wallet"),
+        "why": "the port keeps no verifier of the PIN: a start asks for a PIN to be set anew "
+               "(rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy asks "
+               "for the one set before (`unlock`, src/specter.py:174-191, :637-647). The wallets the host "
+               "brought and the name of the device are the card's since #338, step (a) "
+               "(rust/model/src/kept.rs); the settings of the legacy are not kept",
+        "checks": ("the_pin_set_before_is_the_one_asked_for",),
     },
 }
 

@@ -365,7 +365,8 @@ class KnownSaysTheDefectAlone(unittest.TestCase):
         self.assertFalse(journey.run_ok({"journeys": [record]}), "the run exits non-zero when KNOWN is stale")
 
     def test_only_some_of_the_known_checks_failing_stays_known_fail(self) -> None:
-        # four of the five pass, one still fails: stays KNOWN FAIL and does not fail the run
+        # the checks that fail are among the known ones (the PIN since #338, step (a), kept
+        # the rest): stays KNOWN FAIL and does not fail the run
         checks = {**dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], True), "asks_for_the_pin": True}
         checks["the_pin_set_before_is_the_one_asked_for"] = False
         record = {"name": "power-cycle", "checks": checks, "seconds": 1.2}
