@@ -2648,16 +2648,19 @@ impl Model {
         self.spec.test_vector("phrase").unwrap_or_default().to_string()
     }
 
-    /// The phrase a mnemonic table shows on a state: what the user typed on a state that
-    /// takes a mnemonic; on the export of the key what the wallet holds for the device,
-    /// asked of it each time; on the screen of a new key what the wallet made for it while
-    /// the screen is up; on an import, and on the backup request of the legacy, the words
-    /// the host sent, as they were sent; on any other table a phrase a row took from the
-    /// harness. Where nothing is there to show, the test vector, the key of the model
-    /// device, for the wallet of the recorded answers; where the wallet holds the words of
-    /// a key, no words at all, never another key's; and none either where it refuses the
-    /// export of its words.
+    /// The phrase a mnemonic table shows on a state: nothing for any state whose screen has no
+    /// word table (the wallet is not asked); what the user typed on a state that takes a
+    /// mnemonic; on the export of the key what the wallet holds for the device, asked of it
+    /// each time; on the screen of a new key what the wallet made for it while the screen is
+    /// up; on an import, and on the backup request of the legacy, the words the host sent, as
+    /// they were sent; on any other table a phrase a row took from the harness. Where nothing
+    /// is there to show, the test vector, the key of the model device, for the wallet of the
+    /// recorded answers; where the wallet holds the words of a key, no words at all, never
+    /// another key's; and none either where it refuses the export of its words.
     pub fn phrase_for(&self, state: &str) -> String {
+        if !shows_word_table(&self.spec, state) {
+            return String::new();
+        }
         let recorded = self.recorded_phrase();
         if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
             return self.str_var("recover_text");
@@ -3180,6 +3183,19 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
 /// mnemonic 30 under the message of its prompt (`MnemonicTable(scr)`,
 /// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
 const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
+
+fn shows_word_table(spec: &Spec, state: &str) -> bool {
+    let Some(tpl) = spec.states.get(state).and_then(|st| st.screen.as_deref()) else {
+        return false;
+    };
+    let Some(widgets) = spec.templates.get(tpl).and_then(|t| t["widgets"].as_array()) else {
+        return false;
+    };
+    widgets.iter().any(|w| {
+        w["type"].as_str() == Some("table")
+            && (w["optional"].as_bool() != Some(true) || OPTIONAL_TABLE_ON.contains(&state))
+    })
+}
 
 /// The states whose page lists the lines a request read: the confirmation of a
 /// transaction, where the TransactionScreen of the legacy fills its pages with what the
