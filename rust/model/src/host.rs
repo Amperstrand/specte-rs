@@ -266,7 +266,7 @@ impl Model {
                         Err(_) => Some(String::new()),
                     },
                 };
-                screen.map(|screen| {
+                screen.ok().map(|screen| {
                     self.keep_wallet_screen();
                     self.set("wallet.name", Var::Str(name));
                     if let Some(policy) = policy {
