@@ -58,7 +58,7 @@ fn alert_screen(title: &str, message: &str) -> (String, String, String) {
     if title == "Unknown error" {
         screen("error", "Error!", &format!("Something unexpected happened...\n\n{message}"))
     } else {
-        alert_screen(title, message)
+        screen("error", title, message)
     }
 }
 
