@@ -165,7 +165,7 @@ The rules are in the module docs of `specte_device::session` and in `rust/board/
 | `{"cmd":"tick","ms":N}` | steps a clock that stands still (`--clock=step`) |
 | `!status`, `!identity` | what the device has (a card or not) and what it is (wallet, entropy, storage, clock) |
 | `!fb` | the pixels of the panel |
-| `!reset`, `!wipe` | the device starts over, as `quit` does. Nothing is stored, so `!wipe` has nothing to erase: it forgets the session the one way it can, by starting over, and says `wiping` as the legacy board does |
+| `!reset`, `!wipe` | the device starts over, as `quit` does. Nothing of a key is stored, so `!wipe` has no key to erase: it forgets the session the one way it can, by starting over, and says `wiping` as the legacy board does. What the card keeps (since #345: the wallets the host brought, the label) it leaves, as the legacy's wipe leaves the files of its card |
 
 A command answers with the screen it led to (`{"event":"screen",..}`) and then
 `{"event":"ack","cmd":..,"ok":true}`; one the model refuses answers with the

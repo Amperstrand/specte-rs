@@ -191,7 +191,10 @@ driver**.
 
 ## What does not work yet
 
-- Nothing is kept over a power cycle: at every boot the device is new (`CAP.storage`).
+- Over a power cycle (since #345, `60b3502`, 2026-12-13): the wallets the host brought and
+  the label are kept on the card and are back once the words are given again. **The key and
+  the PIN are not kept**: at every boot the words are asked, and a PIN is chosen anew
+  (`CAP.storage`: #338, steps (b) and (c)).
 - On the board: the card and the camera have no run recorded, and no hand has tapped the
   panel since 2026-12-10. See `docs/capabilities.md` for every row.
 - Not in this build: taproot, Liquid, `set_mnemonic` (D14).

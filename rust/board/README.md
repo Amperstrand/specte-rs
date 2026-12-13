@@ -366,8 +366,10 @@ thing it carries is the first screen. The rules are in the module docs of
   journey `slide` of `tools/journey.py` reads a review longer than two screens to its last
   line with it (`docs/research/experiments/2026-12-12-review-slide/`).
 
-The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
-the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
+The device comes up with no PIN set, on network `regtest` (a constant in
+the firmware). It stores nothing of a key, so a reset starts it over as far as the key goes;
+since #345 the card keeps the wallets the host brought and the label, and they are back once
+the words are given again (#338). With the feature `wallet`
 a key made on the device ("Generate new key") comes from the generator of the chip; without
 it the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
@@ -707,7 +709,8 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
 mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
 judged: the key does not change on this image (defect 5, taken by #51 on `main`: not run on
-the board since). The device keeps nothing over a power cycle:
-every boot is a fresh device. The wallet firmware of `main` links at `opt-level = "s"` and
+the board since). The device keeps no key and no PIN over a power
+cycle: every boot asks for the words again (the wallets the host brought and the label are
+kept on the card since #345). The wallet firmware of `main` links at `opt-level = "s"` and
 at `2`, not at `3` (Build and test); `"s"` is the board's profile since 2026-12-09: the
 owner's decision (#45).

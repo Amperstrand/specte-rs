@@ -2,7 +2,9 @@
 
 Read at `main` `541ae52`, on 2026-12-13. Each row says what a user does, and what proves
 it; the last column says what is built but not proven, so that a pass is not read for more
-than it is. The numbers are those of `tools/status.py` at that commit.
+than it is. The numbers are those of `tools/status.py` at that commit. The row of a power
+cycle and the limit of persistence were read again at `main` `60b3502` (2026-12-13, after
+#336 and #345): the page says so where it does.
 
 ## How to read "proven"
 
@@ -29,7 +31,7 @@ report under `docs/research/experiments/`.
 | Locks the device (`Lock device`) and unlocks it again | the journey `session`, on the board (2026-12-10) | |
 | Wipes, or resets: the device starts over | the stories `wipe.cancel`, `wipe.confirm`; `!wipe` and `!reset` on the console | |
 | Is answered nothing by the host before the PIN | the table of `tools/host_session_matrix.py` (a step of the gate); `rust/board/device/tests/session_authz.rs` | `INV.host-off-until-pin` is in course: two differences from the legacy stay open on #149, each a decision for the owner |
-| Keeps a key, wallets and a label over a power cycle | nothing: **every boot is a fresh device**. Nothing is stored (`load_kept` refuses) | `CAP.storage` is open; the journey of #334 is in course |
+| Keeps a key, wallets and a label over a power cycle | **the wallets the host brought and the label**, since #345 (read again at `60b3502`, 2026-12-13): kept on the card, under a folder of the port's own, and back once the words are given again; the journey `power-cycle` (#336) on the loopback: 30 of its 31 checks. **The key and the PIN are not kept**: nothing of a key is stored (`load_kept` refuses), and the words are asked at every start | `CAP.storage` stays open for the PIN set before (#338, step (b): the one check that fails) and for the key at rest (step (c): the owner's word); nothing of this ran on a board |
 
 ## Keys
 
@@ -92,7 +94,8 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
 - **The smart card**: `specte-smartcard` holds the data format of the legacy applet, a
   keystore and a virtual card, all built and tested. No host boots with it: a user reaches
   none of it (`CAP.smartcard` in course, `DIV.smartcard-keystore-not-legacy`, #137).
-- **Persistence**: no key, wallet or setting survives a boot (`CAP.storage`).
+- **Persistence**: since #345 the wallets the host brought and the label survive a boot
+  (kept on the card); **no key and no PIN does** (`CAP.storage`: #338, steps (b) and (c)).
 - **A fee limit**: none (#289).
 - **Mainnet**: the records are of regtest (the journeys, the stories, the proof of the
   wire); nothing has run on mainnet.
