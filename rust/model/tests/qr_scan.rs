@@ -472,7 +472,8 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
             alert = Some(d.model.scan_frame(frame).expect("the frame is taken"));
         }
         let alert = alert.expect("a frame");
-        assert_eq!(Device::said(&alert), ("error".into(), line.split_once(": ").expect("a title").0.into(), line.split_once(": ").unwrap().1.into()), "{what}");
+        let (_, said) = line.split_once(": ").expect("a title");
+        assert_eq!(Device::said(&alert), ("error".into(), "Error!".into(), format!("Something unexpected happened...\n\n{said}")), "{what}");
         assert!(d.read().is_empty(), "{what}: nothing was read by the wallet");
         assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
     }
@@ -668,8 +669,8 @@ fn a_frame_not_taken_says_why() {
 /// first, and `Model::scan_refused` says it.
 fn beyond(snap: &Snapshot, kind: &str, line: &str) {
     assert_eq!(Device::said(snap).0, "error", "{snap:?}");
-    assert_eq!(snap.title, "Unknown error", "{snap:?}");
-    assert_eq!(snap.message, format!("{kind}: {line}"));
+    assert_eq!(snap.title, "Error!", "{snap:?}");
+    assert_eq!(snap.message, format!("Something unexpected happened...\n\n{kind}: {line}"));
 }
 
 /// A frame of more bytes than the line of the console carries ends the scan and is named.

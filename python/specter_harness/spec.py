@@ -611,8 +611,13 @@ class SpecModel:
         elif target == "error":
             # the alert of an error (Specter.handle_exception, src/specter.py:125-156): the name of
             # the error is its title, its text its message, and the row that enters carries both
-            # in its `error`. The state is the spec's (`error`), with its button and its rows out
+            # in its `error`. The state is the spec's (`error`), with its button and its rows out.
+            # A line titled `Unknown error` is what the legacy answers its host for an error it did
+            # not expect (src/hosts/usb.py:174-177); on its panel that error is the alert `Error!`,
+            # with "Something unexpected happened..." and, for its traceback, the reason
             title, _, message = flags.pop("$error", "Unknown error").partition(": ")
+            if title == "Unknown error":
+                title, message = "Error!", "Something unexpected happened...\n\n" + message
             self.vars["error_title"], self.vars["error_message"] = title, message
         elif target == "$self":
             target = self.state
