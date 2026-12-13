@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-13T07:11:27Z",
+  "began": "2026-12-13T07:22:58Z",
   "target": "loopback",
   "journeys": [
     {
@@ -68,23 +68,23 @@
         "template": "transaction",
         "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
       },
-      "confirmation_picture": "docs/research/experiments/2026-12-13-usb-sign/loopback-usb-sign/01-confirmation.png",
+      "confirmation_picture": "/tmp/opencode/usb-sign-mine/01-confirmation.png",
       "taps": 2,
       "signed_bytes": 356,
       "signed": {
         "complete": true,
         "mempool": true,
-        "txid": "60212b28ba5c2c5c23ee9a69706cd145bbd2044702a0b8492ecff8dfb147218e",
+        "txid": "5077e29463ce1b780ab1d9956d0348fb0df711033b8298000725ee44f4c688b0",
         "confirmations": 1
       },
-      "seconds": 1.788,
+      "seconds": 2.281,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 1031,
-            "total_us": 1040,
-            "worst_us": 1031
+            "last_us": 989,
+            "total_us": 1001,
+            "worst_us": 989
           },
           "cancel": {
             "calls": 1,
@@ -94,33 +94,33 @@
           },
           "is_locked": {
             "calls": 3,
-            "last_us": 0,
-            "total_us": 1,
+            "last_us": 1,
+            "total_us": 3,
             "worst_us": 1
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 217268,
-            "total_us": 217268,
-            "worst_us": 217268
+            "last_us": 87998,
+            "total_us": 87998,
+            "worst_us": 87998
           },
           "phrase": {
             "calls": 6,
-            "last_us": 1,
-            "total_us": 623,
-            "worst_us": 611
+            "last_us": 2,
+            "total_us": 3804,
+            "worst_us": 3785
           },
           "review": {
             "calls": 1,
-            "last_us": 99285,
-            "total_us": 99285,
-            "worst_us": 99285
+            "last_us": 352226,
+            "total_us": 352226,
+            "worst_us": 352226
           },
           "sign": {
             "calls": 1,
-            "last_us": 120274,
-            "total_us": 120274,
-            "worst_us": 120274
+            "last_us": 103697,
+            "total_us": 103697,
+            "worst_us": 103697
           }
         },
         "event": "status",
@@ -151,7 +151,7 @@
       },
       "the_port_listens_on": [
         "127.0.0.1",
-        47093
+        36747
       ],
       "the_wallet_finds_the_device": {
         "answer": "73c5da0a",
@@ -163,15 +163,15 @@
         "btc": "1.00000000"
       },
       "unsigned_psbt_bytes": 335,
-      "unsigned_psbt_sha256": "2e2cdbccaea3c96863fd93a236b2ef6f3b81a48b45948cdb8b86b3a6d63bb761",
+      "unsigned_psbt_sha256": "32015c0e850383b4da173434c001b32c9491097925575015b7bee0b774bc97ee",
       "outputs": [
         {
-          "amount": "0.10000000",
-          "address": "bcrt1qgzjsrgjtx0ff6h08n24pf224snwftjlz773qk9"
+          "amount": "0.39999859",
+          "address": "bcrt1qku680gt7ypgsy67x9ectw4wg64e9z8rwlg4vvl"
         },
         {
-          "amount": "0.39999859",
-          "address": "bcrt1q6uva8r08uud6aymfngem2xh2xnhvg4k478lf0g"
+          "amount": "0.10000000",
+          "address": "bcrt1qjr4ukxkhrrmmykdx8w8felvylgzvn05cckn3dt"
         }
       ],
       "the_review_over_the_console": {
@@ -268,7 +268,7 @@
           },
           "picture": "02-wire-refusal.png",
           "answer": "error: User cancelled",
-          "ack_after_ms": 41
+          "ack_after_ms": 43
         }
       },
       "the_review": {
@@ -324,43 +324,43 @@
       },
       "the_review_read_from_the_pixels": {
         "rows": [
-          "0.10000000 tBIC to",
-          "bertlq gzjsrg jtxOff",
-          "6hO8n2 4pf224 snuft j",
-          "1z773q k9",
           "0.39999859 tBIC to",
-          "bertiq 6buva8r O8uud6",
-          "aymfng em2xh2 xnhve4",
-          "k4/81f 09",
+          "bertiq ku680e t/ypgs",
+          "y6/x9e ctw4ug 64e9z8",
+          "ruledy vl",
+          "0.10000000 tBIC to",
+          "bertig jr4ukx khrrmm",
+          "ykdx8u 8felvy lezvnd",
+          "5eckn3 dt",
           "Fee: 141 satoshi (0.002)"
         ],
         "amounts": [
-          "0.10000000",
-          "0.39999859"
+          "0.39999859",
+          "0.10000000"
         ],
         "blocks": [
           {
-            "amount": "0.10000000",
-            "address_ocr": "bertlq gzjsrg jtxOff 6hO8n2 4pf224 snuft j 1z773q k9"
+            "amount": "0.39999859",
+            "address_ocr": "bertiq ku680e t/ypgs y6/x9e ctw4ug 64e9z8 ruledy vl"
           },
           {
-            "amount": "0.39999859",
-            "address_ocr": "bertiq 6buva8r O8uud6 aymfng em2xh2 xnhve4 k4/81f 09"
+            "amount": "0.10000000",
+            "address_ocr": "bertig jr4ukx khrrmm ykdx8u 8felvy lezvnd 5eckn3 dt"
           }
         ],
         "address_matches": [
           {
-            "address": "bcrt1qgzjsrgjtx0ff6h08n24pf224snwftjlz773qk9",
-            "read": "bertlq gzjsrg jtxOff 6hO8n2 4pf224 snuft j 1z773q k9",
-            "similarity": 0.864,
-            "next_best": 0.159,
+            "address": "bcrt1qku680gt7ypgsy67x9ectw4wg64e9z8rwlg4vvl",
+            "read": "bertiq ku680e t/ypgs y6/x9e ctw4ug 64e9z8 ruledy vl",
+            "similarity": 0.773,
+            "next_best": 0.114,
             "matched": true
           },
           {
-            "address": "bcrt1q6uva8r08uud6aymfngem2xh2xnhvg4k478lf0g",
-            "read": "bertiq 6buva8r O8uud6 aymfng em2xh2 xnhve4 k4/81f 09",
-            "similarity": 0.818,
-            "next_best": 0.159,
+            "address": "bcrt1qjr4ukxkhrrmmykdx8w8felvylgzvn05cckn3dt",
+            "read": "bertig jr4ukx khrrmm ykdx8u 8felvy lezvnd 5eckn3 dt",
+            "similarity": 0.841,
+            "next_best": 0.136,
             "matched": true
           }
         ]
@@ -414,20 +414,20 @@
         },
         "picture": "03-wire-answer.png",
         "bytes": 356,
-        "ms": 4023
+        "ms": 5719
       },
       "signed_psbt_bytes": 266,
-      "signed_psbt_sha256": "52ae1fa678fa9d288b763ec7dfa129dc3c4241136e6a647ccbac7d1652009452",
-      "signed_over_the_console_sha256": "52ae1fa678fa9d288b763ec7dfa129dc3c4241136e6a647ccbac7d1652009452",
+      "signed_psbt_sha256": "e1ad3b31fae40bce5e5aabcbb73c5b38d679305cba1321cfe91d6cf0bde542e8",
+      "signed_over_the_console_sha256": "e1ad3b31fae40bce5e5aabcbb73c5b38d679305cba1321cfe91d6cf0bde542e8",
       "judged": {
         "complete": true,
         "mempool": true,
-        "txid": "dc61c1a540d31c47016c750c76e37fc3435b73d82fdaa7513fa81b318ff53c5b",
+        "txid": "0123f1b86fd81adc067f31c69c2f7e74d7b3b42a9d212810581e32921b1a80a6",
         "confirmations": 1,
-        "blockhash": "25b9eb1a79cc6d1fa6149995a7a043901ce25ab5a4d44fbaabf66d03695f91e2",
+        "blockhash": "248fd384db25d0d2948a76caf6d25c5e785834fab54a42347ea3683539e0bf6b",
         "blockheight": 105
       },
-      "seconds": 6.571,
+      "seconds": 8.429,
       "ok": true
     }
   ],
@@ -449,9 +449,9 @@
     "crypto": {
       "phrase": {
         "calls": 1,
-        "last_us": 611,
-        "total_us": 611,
-        "worst_us": 611
+        "last_us": 3785,
+        "total_us": 3785,
+        "worst_us": 3785
       }
     },
     "event": "status",
