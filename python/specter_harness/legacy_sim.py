@@ -203,7 +203,7 @@ class GuiChannel(LineChannel):
 
     def wait_screen(self, predicate=None, timeout: float | None = None, after_seq: int | None = None) -> dict | None:
         """Consume events until a screen event satisfies predicate and has seq > after_seq."""
-        deadline = time.monotonic() + (timeout or self.timeout)
+        deadline = time.monotonic() + (self.timeout if timeout is None else timeout)
         skipped: list[dict] = []
         while True:
             remaining = deadline - time.monotonic()
