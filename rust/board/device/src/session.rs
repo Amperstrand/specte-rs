@@ -1866,8 +1866,8 @@ mod tests {
             let error = said["error"].as_str().expect("why");
             assert_eq!(out[0]["message"].as_str(), Some(error), "the line of the alert: {why}");
             if why == "too long" {
-                assert!(error.starts_with("too long: "), "{error}");
-                assert_eq!(out[0]["title"], json!("Unknown error"));
+                assert!(error.starts_with("Something unexpected happened...\n\ntoo long: "), "{error}");
+                assert_eq!(out[0]["title"], json!("Error!"));
             }
             assert_eq!(s.model().state, "error", "{why}");
             assert_eq!(s.model().scan_progress(), None, "the scan is over, and its parts with it");

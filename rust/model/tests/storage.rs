@@ -260,7 +260,7 @@ fn without_a_card_the_legacy_refuses_as_it_does() {
     let spec = Spec::load();
     for (id, save, title, message) in [
         ("crawl.013", "Save to SD card", "Wallet error", "SD card is not present"),
-        ("crawl.019", "Save to SD card", "Unknown error", "SD card is not present"),
+        ("crawl.019", "Save to SD card", "Error!", "Something unexpected happened...\n\nSD card is not present"),
         (
             "crawl.020",
             SAVE_KEY,
@@ -268,12 +268,13 @@ fn without_a_card_the_legacy_refuses_as_it_does() {
             "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \"specter.py\", line 132, in handle_exception\n  File \"specter.py\", line 212, in main\n  File \"specter.py\", line 377, in mainmenu\n  File \"apps/xpubs/xpubs.py\", line 137, in menu\n  File \"apps/xpubs/xpubs.py\", line 302, in show_xpub\n  File \"platform.py\", line 110, in __enter__\n  File \"platform.py\", line 77, in mount\nRuntimeError: SD card is not present\n",
         ),
         ("edge.036", "Specter-DIY (plaintext)", "Application error", "Please insert SD card"),
-        ("divergence.bip85_wif_title", "Save to SD card", "Unknown error", "SD card is not present"),
+        ("divergence.bip85_wif_title", "Save to SD card", "Error!", "Something unexpected happened...\n\nSD card is not present"),
     ] {
         let mut model = model_without_card(&spec, "boot");
         up_to(&mut model, &steps_of(&spec, id), save);
         let shown = click(&mut model, save);
-        // the alert of the error of the legacy: its class for the title, its message under
+        // the alert of the error of the legacy: its class for the title, its message under;
+        // an error it did not expect is the alert `Error!` (test_sdcard.py, #354)
         // the alert of the legacy: the class of the error for the title, what the error says
         // for the message (`gui.alert(e.NAME, "%s" % e)`)
         assert_eq!((model.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("error", title, message), "{id}");
@@ -662,7 +663,11 @@ fn what_the_legacy_refuses_writes_nothing() {
     // the count, and no mutant makes it grow
     let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(2000, StorageError::NoRoom), "0", "2147483647");
     let shown = click(&mut model, "Cold Card (json)");
-    assert_eq!(error(&model, &shown), ("error", "Unknown error", "the card is full"), "not Application error: Account number too large");
+    assert_eq!(
+        error(&model, &shown),
+        ("error", "Error!", "Something unexpected happened...\n\nthe card is full"),
+        "not Application error: Account number too large"
+    );
     assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files are the first 1024 accounts, and no more");
     assert!(held.names().contains(&"ckcc-73c5da0a-1023-all.json".to_string()) && !held.names().contains(&"ckcc-73c5da0a-1024-all.json".to_string()));
     click(&mut model, "OK");

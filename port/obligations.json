@@ -4928,12 +4928,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4013 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4021 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:218",
     "rust/crypto/README.md:229",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
-   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4013 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4021 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -8309,8 +8309,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8783,8 +8783,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -8871,8 +8871,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9228,8 +9228,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -9377,8 +9377,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9511,8 +9511,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -9753,8 +9753,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -10999,8 +10999,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -11764,7 +11764,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11784,7 +11784,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11804,7 +11804,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11824,7 +11824,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11844,7 +11844,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11864,7 +11864,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11884,7 +11884,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11904,7 +11904,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11924,7 +11924,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11944,7 +11944,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -11964,7 +11964,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -12004,7 +12004,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -12024,7 +12024,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -12064,7 +12064,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -12084,7 +12084,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -12124,7 +12124,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ],
    "kind": "row"
   },
@@ -18052,7 +18052,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/qrhost.rs:301",
-    "rust/model/tests/qr_scan.rs:558 (`a_frame_changes_nothing_where_no_scan_is_open`)"
+    "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "kind": "finding",
    "between": [
@@ -18104,7 +18104,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/crypto.rs:880",
-    "rust/model/src/lib.rs:2134",
+    "rust/model/src/lib.rs:2142",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -21617,8 +21617,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "Default.json": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -22128,8 +22128,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -22755,8 +22755,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -23254,8 +23254,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "73c5da0a-84h-1h-0h.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -23561,8 +23561,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -23953,8 +23953,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ]
    },
    "nowhere": [],
@@ -24480,8 +24480,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "specter-diy-73c5da0a-0-all.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -26198,8 +26198,8 @@
    "judged_elsewhere": {
     "memory card": [
      "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
-     "rust/model/tests/storage.rs:846 (`the_card_is_asked_only_where_a_guard_reads_it`)",
-     "rust/board/tools/test_sdcard.py:350 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
     ],
     "abandon.txt": [
      "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
@@ -30527,11 +30527,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4013 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:4021 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:218",
     "rust/crypto/README.md:229",
-    "rust/model/src/lib.rs:3349"
+    "rust/model/src/lib.rs:3357"
    ]
   },
   {
@@ -30573,7 +30573,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3891 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3979 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3949 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3899 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3987 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3957 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1332 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:71"
    ]
@@ -32202,7 +32202,7 @@
    "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/qrhost.rs:301",
-    "rust/model/tests/qr_scan.rs:558 (`a_frame_changes_nothing_where_no_scan_is_open`)"
+    "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "issue": "#294",
    "about": [
@@ -32271,7 +32271,7 @@
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/crypto.rs:880",
-    "rust/model/src/lib.rs:2134",
+    "rust/model/src/lib.rs:2142",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",

@@ -51,6 +51,17 @@ fn screen(state: &str, title: &str, message: &str) -> (String, String, String) {
     (state.into(), title.into(), message.into())
 }
 
+/// The screen of an error for a line of the port: the title and the message it names; for the
+/// line the legacy answers its host with (`Unknown error`), the alert it gives an error it did
+/// not expect (`handle_exception`, src/specter.py:149-154): `Error!`, and the reason.
+fn alert_screen(title: &str, message: &str) -> (String, String, String) {
+    if title == "Unknown error" {
+        screen("error", "Error!", &format!("Something unexpected happened...\n\n{message}"))
+    } else {
+        screen("error", title, message)
+    }
+}
+
 /// The lines the journal has of the smartcard.
 fn lines_of_the_card(model: &Model) -> Vec<(&'static str, &'static str, String)> {
     model
@@ -218,7 +229,7 @@ fn without_a_card_no_row_of_the_smartcard_ends_on_a_success() {
     // the applet raises, written as the legacy shows one it did not expect
     let mut model = at_the_card(None);
     tap(&mut model, INFO);
-    assert_eq!(shown(&model), screen("error", "Unknown error", "Card is not present"));
+    assert_eq!(shown(&model), alert_screen("Unknown error", "Card is not present"));
     // the journal says the card was a stand-in: once, when the model asked whether one is in
     assert_eq!(lines_of_the_card(&model), [("placeholder", "smartcard", String::from("no card"))]);
 }
@@ -259,7 +270,7 @@ fn the_recorded_card_is_the_card_of_the_transcript_and_nothing_more() {
     assert_eq!(model.str_var("card hexid"), J3R180_HEXID, "the menu shows the fingerprint of the card");
 
     // what was not recorded is refused with the line that says so
-    let unrecorded = screen("error", "Unknown error", "the transcript of the card holds no answer for this call");
+    let unrecorded = alert_screen("Unknown error", "the transcript of the card holds no answer for this call");
     let mut model = fresh();
     tap(&mut model, SAVE);
     assert_eq!(shown(&model), unrecorded, "save asks what the card holds first");
@@ -319,7 +330,7 @@ fn a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet() {
     tap(&mut model, "Continue");
     assert_eq!(model.state, "prompt.card_encrypt");
     tap(&mut model, "Encrypt");
-    assert_eq!(shown(&model), screen("error", "Unknown error", "the port makes no data for this save"));
+    assert_eq!(shown(&model), alert_screen("Unknown error", "the port makes no data for this save"));
     assert_eq!(card.held(), b"a key".to_vec(), "nothing was written");
     assert!(card.writes().is_empty(), "and nothing was asked of the card");
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "no success was set");
@@ -340,7 +351,7 @@ fn a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet() {
     assert_eq!(shown(&model), screen("error", "Keystore error", "Key is not saved"));
     let mut model = at_the_card(Some(Box::new(Told::holding(b"a key"))));
     tap(&mut model, LOAD);
-    assert_eq!(shown(&model), screen("error", "Unknown error", "the port cannot read what the card holds yet"), "and the alert that loads the key is never reached");
+    assert_eq!(shown(&model), alert_screen("Unknown error", "the port cannot read what the card holds yet"), "and the alert that loads the key is never reached");
 
     // info: the fingerprint the legacy shows, on the screen of the spec
     let mut model = at_the_card(Some(Box::new(Told::holding(b"a key"))));
@@ -360,11 +371,11 @@ fn a_card_that_does_not_answer_gives_the_line_of_the_legacy() {
         for row in [LOAD, INFO] {
             let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").taken(fails.clone()))));
             tap(&mut model, row);
-            assert_eq!(shown(&model), screen("error", title, message), "{row}, the card {fails:?}");
+            assert_eq!(shown(&model), alert_screen(title, message), "{row}, the card {fails:?}");
         }
         let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").taken(fails.clone()))));
         tap(&mut model, SAVE);
-        assert_eq!(shown(&model), screen("error", title, message), "save, the card {fails:?}");
+        assert_eq!(shown(&model), alert_screen(title, message), "save, the card {fails:?}");
         assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "nothing of the row was set");
     }
 }
@@ -438,7 +449,7 @@ fn a_card_that_packs_and_reads_as_the_legacy_does_is_asked_by_the_rows() {
             "the card is asked for the words only at the save"
         );
         tap(&mut model, "Encrypt");
-        assert_eq!(shown(&model), screen("error", title, message));
+        assert_eq!(shown(&model), alert_screen(title, message));
         assert_eq!(
             model.vars.get("key_saved"),
             Some(&Var::Bool(false)),
@@ -483,6 +494,6 @@ fn a_card_that_packs_and_reads_as_the_legacy_does_is_asked_by_the_rows() {
     ] {
         let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").reading(said))));
         tap(&mut model, LOAD);
-        assert_eq!(shown(&model), screen("error", title, message));
+        assert_eq!(shown(&model), alert_screen(title, message));
     }
 }
