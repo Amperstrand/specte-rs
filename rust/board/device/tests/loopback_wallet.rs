@@ -179,3 +179,131 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
     assert_eq!(info.title, "Savings");
     assert_eq!(info.labels, ["Policy: Native Segwit, single key"]);
 }
+
+#[test]
+fn fresh_start_and_non_table_screens_never_ask_the_real_wallet_for_phrase() {
+    const PIN: &str = "1234";
+    let spec = Spec::load();
+    let words = spec
+        .test_vector("phrase")
+        .expect("spec keeps test phrase")
+        .to_string();
+    let expected_words: Vec<&str> = words.split_whitespace().collect();
+
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".to_string()));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+
+    let stats: &'static Stats = Box::leak(Box::default());
+    let real = RealCrypto::with_entropy(Network::Regtest, Box::new(StubEntropy));
+    let wallet: Box<dyn specte_model::Crypto> =
+        Box::new(TimedCrypto::new(Box::new(real), Box::new(|| 0), stats));
+    let mut session = Session::new(Model::with_crypto(
+        spec,
+        "boot",
+        vars,
+        Box::new(FixedClock),
+        wallet,
+    ));
+    let mut board = TestBoard {
+        mode: WalletMode::Real,
+        stats: Some(stats),
+    };
+
+    let run = |session: &mut Session, board: &mut TestBoard, line: &str| -> Vec<J> {
+        let mut out = Vec::new();
+        session.command(line.as_bytes(), &mut out, board);
+        out.into_iter()
+            .map(|raw| serde_json::from_str(&raw).expect("valid json event"))
+            .collect()
+    };
+    let command = |session: &mut Session, board: &mut TestBoard, cmd: J| -> Vec<J> {
+        run(session, board, &cmd.to_string())
+    };
+    let status = |session: &mut Session, board: &mut TestBoard| -> J {
+        run(session, board, "!status")
+            .pop()
+            .expect("status event")
+    };
+    let phrase_calls = |st: &J| -> u64 { st["crypto"]["phrase"]["calls"].as_u64().unwrap_or(0) };
+    let click = |session: &mut Session, board: &mut TestBoard, text: &str| {
+        command(session, board, json!({"cmd": "click", "text": text}));
+    };
+    let pin = |session: &mut Session, board: &mut TestBoard| {
+        command(session, board, json!({"cmd": "pin", "value": PIN}));
+    };
+
+    run(&mut session, &mut board, r#"{"cmd":"screen"}"#);
+    command(
+        &mut session,
+        &mut board,
+        json!({"cmd": "host", "request": "fingerprint"}),
+    );
+    let before_pin = status(&mut session, &mut board);
+    let asked_before_pin: Vec<&str> = before_pin["crypto"]
+        .as_object()
+        .expect("crypto object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert!(
+        asked_before_pin.iter().all(|k| *k == "is_locked"),
+        "before the PIN only is_locked may be asked; got {asked_before_pin:?}"
+    );
+    assert_eq!(phrase_calls(&before_pin), 0);
+
+    pin(&mut session, &mut board);
+    pin(&mut session, &mut board);
+    click(&mut session, &mut board, "Enter recovery phrase");
+    command(
+        &mut session,
+        &mut board,
+        json!({"cmd": "mnemonic", "value": words}),
+    );
+    click(&mut session, &mut board, "\u{f00c} Done");
+    let at_menu = status(&mut session, &mut board);
+    assert_eq!(at_menu["crypto"]["load_mnemonic"]["calls"].as_u64(), Some(1));
+    assert_eq!(
+        phrase_calls(&at_menu),
+        0,
+        "at main menu before any tap: {at_menu}"
+    );
+
+    click(&mut session, &mut board, "Wallets");
+    click(&mut session, &mut board, "Default");
+    click(&mut session, &mut board, "Close");
+    click(&mut session, &mut board, "\u{f053} Back");
+    click(&mut session, &mut board, "Settings");
+    click(&mut session, &mut board, "Show recovery phrase");
+    let before_export_confirm = status(&mut session, &mut board);
+    assert_eq!(
+        phrase_calls(&before_export_confirm),
+        0,
+        "walking menus, wallet address, settings and warning must not call phrase: {before_export_confirm}"
+    );
+
+    click(&mut session, &mut board, "Confirm");
+    let at_export_pin = status(&mut session, &mut board);
+    assert_eq!(
+        phrase_calls(&at_export_pin),
+        1,
+        "only the wallet_before pre-check on Confirm should call phrase, not drawing pin.enter: {at_export_pin}"
+    );
+
+    pin(&mut session, &mut board);
+    let at_export = status(&mut session, &mut board);
+    assert_eq!(
+        phrase_calls(&at_export),
+        2,
+        "drawing mnemonic.export calls phrase once: {at_export}"
+    );
+    let shown_words: Vec<&str> = session
+        .screen()
+        .labels
+        .iter()
+        .filter(|l| l.w == 180)
+        .map(|l| l.text.as_str())
+        .collect();
+    assert_eq!(shown_words, expected_words);
+}
