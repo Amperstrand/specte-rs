@@ -1435,6 +1435,10 @@ def asked_while_closed(device: Device, requests: tuple[str, ...]) -> dict:
     return asked
 
 
+def no_key_asked_before_the_pin(crypto: dict) -> bool:
+    return set(crypto) <= {"is_locked"}
+
+
 def journey_power_cycle(device: Device, core: Core | None, image: Path, words: str) -> dict:
     """A power cycle (#334): the device is stopped abruptly and started again on the same card.
     Before: a fresh card, the key recovered, a wallet registered with the device and with Core,
@@ -1529,9 +1533,8 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     after["status"] = device.control("!status")
     # what the console says of the key: `!status` counts what the wallet was asked so far. Before
     # the PIN nothing of a key may be asked: no key was loaded, no fingerprint, no key, no
-    # signature (the wallet may say whether it is locked, and that it has no words to give)
-    asked_of_the_wallet = set(after["status"].get("crypto") or {})
-    checks["no_key_was_loaded_before_the_pin"] = asked_of_the_wallet <= {"phrase", "is_locked"}
+    # signature, and no phrase (#356; the wallet may say at most whether it is locked)
+    checks["no_key_was_loaded_before_the_pin"] = no_key_asked_before_the_pin(after["status"].get("crypto") or {})
 
     # after the PIN: the init menu, the words again, the same key, and the transaction signed
     pin()

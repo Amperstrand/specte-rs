@@ -1,0 +1,75 @@
+{
+  "label": "after",
+  "loopback": "the loopback built from the change on ac92a26",
+  "places": {
+    "before the PIN, on the opening screen": {
+      "screen": "PinScreen",
+      "template": "pin",
+      "calls": {}
+    },
+    "before the PIN, after a screen command and four requests of the host": {
+      "screen": "PinScreen",
+      "template": "pin",
+      "calls": {}
+    },
+    "at the first menu, before any tap": {
+      "screen": "Menu",
+      "template": "menu",
+      "calls": {
+        "load_mnemonic": 1
+      }
+    },
+    "after one tap": {
+      "screen": "Menu",
+      "template": "menu",
+      "calls": {
+        "load_mnemonic": 1
+      }
+    },
+    "on the address of the wallet": {
+      "screen": "WalletScreen",
+      "template": "wallet_address",
+      "calls": {
+        "load_mnemonic": 1,
+        "wallet_address": 1
+      }
+    },
+    "on the settings": {
+      "screen": "Menu",
+      "template": "menu",
+      "calls": {
+        "load_mnemonic": 1,
+        "wallet_address": 1
+      }
+    },
+    "on the warning of the export": {
+      "screen": "Prompt",
+      "template": "prompt",
+      "calls": {
+        "load_mnemonic": 1,
+        "wallet_address": 1
+      }
+    },
+    "on the PIN pad of the way to the export": {
+      "screen": "PinScreen",
+      "template": "pin",
+      "calls": {
+        "load_mnemonic": 1,
+        "lock": 1,
+        "phrase": 1,
+        "wallet_address": 1
+      }
+    },
+    "on the export of the key": {
+      "screen": "ExportMnemonicScreen",
+      "template": "mnemonic_export",
+      "calls": {
+        "load_mnemonic": 1,
+        "lock": 1,
+        "phrase": 2,
+        "unlock": 1,
+        "wallet_address": 1
+      }
+    }
+  }
+}
