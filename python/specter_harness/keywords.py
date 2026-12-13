@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 
 from robot.api import logger
@@ -35,6 +36,39 @@ from robot.libraries.BuiltIn import BuiltIn
 from .device import DeviceSession, button_texts, screen_summary
 from .expectations import check_expectation, snapshot_buttons, snapshot_template
 from .spec import SYMBOL_ALIASES, normalize_label
+
+HOST_SCREENS_AT_MOST = 3
+HOST_SCREEN_SLICE = 0.1
+HOST_SCREEN_GRACE = 0.5
+
+
+class HostAnswer:
+    """What the keyword can read of the answer to a request of the host while the request is open.
+
+    The channels of the two simulators keep every line they receive (`raw_log`). The
+    acknowledgement of the request is read before the keyword confirms anything, so a line
+    logged after `begin()` is the answer. A target whose channel keeps no such log is known by
+    `readable` False: the spec model makes its answer when the keyword is done, and the
+    board's console sends the answer before it acknowledges the tap that finishes the
+    request (python/specter_harness/serial_board.py:187-188)."""
+
+    def __init__(self, session: DeviceSession):
+        self._usb = session.usb
+        self.log: list | None = None
+        self._before = 0
+
+    @property
+    def readable(self) -> bool:
+        return self.log is not None
+
+    def begin(self) -> None:
+        usb = self._usb
+        channel = usb.ensure() if hasattr(usb, "ensure") else usb
+        self.log = getattr(channel, "raw_log", None)
+        self._before = len(self.log) if self.log is not None else 0
+
+    def arrived(self) -> bool:
+        return self.log is not None and len(self.log) > self._before
 
 
 def _b64(psbt: str) -> bytes:
@@ -195,7 +229,17 @@ class SpecterLibrary:
                                  title_prefix: str | None = None, response: str | None = None,
                                  response_regex: str | None = None, response_psbt_sigs_like: str | None = None,
                                  timeout: float = 30.0) -> str:
-        """Send a USB command, check the popup it opens, tap `button`, check the answer.
+        """Send a USB command, check the popup it opens, tap `button` at each screen it shows, check the answer.
+
+        A request the device answers on more than one screen (a wallet whose key is not the
+        device's: the warning, then the confirmation of the wallet) gets `button` on each of
+        them, `HOST_SCREENS_AT_MOST` times at most, and only while the request is still open:
+        the host has no answer and the device shows a popup that carries `button`. Where the
+        first tap ends the request nothing more is tapped. On a target whose answer the
+        keyword cannot read, the next screen is awaited `HOST_SCREEN_GRACE` seconds after a
+        tap; where the target answers a command before acknowledging it (the spec model), not
+        at all. Else it is awaited as long as `timeout`, looked at every `HOST_SCREEN_SLICE`
+        seconds, and no longer once the answer has come.
 
         `response_psbt_sigs_like` compares the partial signatures of the answer
         with a base64 PSBT vector (what the legacy integration tests check)."""
@@ -203,14 +247,37 @@ class SpecterLibrary:
         expect = {k: v for k, v in dict(screen=screen, title=title, message=message, note=note,
                                         title_prefix=title_prefix).items() if v is not None}
         seen: dict = {}
+        answer = HostAnswer(s)
+
+        def next_screen(after: dict) -> dict | None:
+            """The popup the request shows after a tap on `after`, or None when the request is over."""
+            if self.target == "spec":
+                slice_, limit = 0.0, 0.0
+            else:
+                slice_, limit = HOST_SCREEN_SLICE, timeout if answer.readable else HOST_SCREEN_GRACE
+            deadline = time.monotonic() + limit
+            while True:
+                try:
+                    return s.wait_screen(popup=True, timeout=slice_, after_seq=after["seq"])
+                except AssertionError:
+                    if answer.arrived() or time.monotonic() >= deadline:
+                        return None
 
         def confirm() -> None:
+            answer.begin()
             ev = s.wait_screen(timeout=timeout, popup=True)
             seen["ev"] = ev
             errors = check_expectation(ev, expect)
             if errors:
                 raise AssertionError("popup mismatch:\n  - " + "\n  - ".join(errors))
-            s.click(SYMBOL_ALIASES.get(button, button))
+            label = SYMBOL_ALIASES.get(button, button)
+            for taps in range(1, HOST_SCREENS_AT_MOST + 1):
+                s.click(label)
+                if taps == HOST_SCREENS_AT_MOST:
+                    return
+                ev = next_screen(ev)
+                if ev is None or normalize_label(label) not in [normalize_label(t) for t in button_texts(ev)]:
+                    return
 
         resp = s.host_query(request, confirm=confirm if (expect or button) else None)
         got = resp.decode("utf-8", "replace")
