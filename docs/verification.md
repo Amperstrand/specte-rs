@@ -18,7 +18,7 @@ screen (`docs/parity.md`).
         |
         +--> spec          the Python interpreter of the spec      (python/specter_harness/spec.py)
         +--> legacy_sim    the real MicroPython firmware           the oracle
-        +--> rust_sim      specte-sim: the Rust model, Slint       the nightly run; no gate leg since 2026-12-13
+        +--> rust_sim      specte-sim: the Rust model, Slint       by hand only; in no gate, nightly run or ladder since 2026-12-13
         +--> loopback      the device application on a host        the real wallet, a card in each
         +--> serial        the board                               by hand, owner-gated
 ```
@@ -51,8 +51,8 @@ a lane never runs it on its own work. In mode `all` it takes sixteen steps, in t
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
 
-The gate runs no leg of `rust_sim` since 2026-12-13: the simulator (`rust/sim`) is still in the
-tree, and still the executor of the nightly run. Steps 13 and 14 are left out in mode `quick`,
+The gate runs no leg of `rust_sim` since 2026-12-13, and the nightly run and the specgen ladder
+none either: the simulator (`rust/sim`) is still in the tree, started by hand only. Steps 13 and 14 are left out in mode `quick`,
 and 15 and 16 with them. The last full gate
 on the tree of `main` passed on 2026-12-13 at 07:53:44Z, on the tree of `541ae52` (the
 landing of #337): 2,882 cargo tests in 42 targets in `rust/`, 247 in 18 targets in

@@ -5,7 +5,8 @@
   python3 tools/research/amplify_story.py --story wallets.rename --json          # the same, machine-readable
   python3 tools/research/amplify_story.py --story wallets.rename --robot OUT.robot
                                                                                   # a Robot suite of the variants, written OUTSIDE the
-                                                                                  # repository; run it on rust_sim and legacy_sim
+                                                                                  # repository; run it on the spec model and legacy_sim
+                                                                                  # (or replay stories on the loopback)
 
 One operator changes the step list of the story at one point. Four operators, each chosen by the kind of
 step and by the spec, not by a hand-written variant:
@@ -22,8 +23,8 @@ not meet is replaced by the one generated from the model's snapshot (screen, but
 state's own title is a literal); a click on a button the screen does not show, or that the model refuses, is
 retied on the button at the same position among the buttons; a host answer is the model's. Where no repair
 exists the variant ends with a generated assertion on its stopping screen. The repaired variants are then run
-as Robot tests on rust_sim and legacy_sim by the caller: the legacy simulator is the oracle ("keep only
-variants the legacy simulator accepts").
+on the loopback (via loopback_shadow.py) and as Robot tests on legacy_sim by the caller: the legacy simulator
+is the oracle ("keep only variants the legacy simulator accepts").
 
 Nothing is written except where --robot says, and no device is started. tools/coverage.py, tools/gen_robot.py
 and python/specter_harness/ are imported, never changed.

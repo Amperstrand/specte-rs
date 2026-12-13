@@ -79,6 +79,8 @@ AGENT_TIMEOUT = 1500      # one agent run, seconds
 GATE_TIMEOUT = 2400       # one full gate, seconds
 MAX_ATTEMPTS = 3
 PARK_FILE = OUT / "park_until"   # ISO instant: no dispatches before it (provider usage limit)
+LOOPBACK_BIN = Path("x86_64-unknown-linux-gnu") / "debug" / "examples" / "loopback"
+NIGHTLY_STORIES = ("spec/stories/recorded_edges.json", "spec/stories/research.json")
 
 
 def utc() -> str:
@@ -486,10 +488,115 @@ def run_agent(brief: str, wt: Path, log_path: Path, title: str) -> int:
             return -9
 
 
+def loopback_binary(wt: Path) -> Path:
+    """The loopback example built by tools/gate.sh in `wt` (same lookup as verify_tier.loopback_binary)."""
+    named = os.environ.get("SPECTER_LOOPBACK")
+    if named and Path(named).is_file() and os.access(named, os.X_OK):
+        return Path(named)
+    candidates: list[Path] = []
+    try:
+        env = {k: v for k, v in os.environ.items() if k != "RUSTUP_TOOLCHAIN"}
+        said = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps"],
+                              cwd=wt / "rust" / "board", env=env,
+                              capture_output=True, text=True, timeout=20, check=False).stdout
+        target = json.loads(said).get("target_directory")
+        if target:
+            candidates.append(Path(target) / LOOPBACK_BIN)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    candidates.append(wt / "rust" / "board" / "target" / LOOPBACK_BIN)
+    for c in candidates:
+        if c.is_file() and os.access(c, os.X_OK):
+            return c
+    raise RuntimeError("specte-device loopback binary not found in worktree")
+
+
+def _parse_robot_summary(stdout: str) -> tuple[int, int, int, int] | None:
+    matches = re.findall(r"^(\d+) tests?, (\d+) passed, (\d+) failed(?:, (\d+) skipped)?$", stdout, re.M)
+    if not matches:
+        return None
+    total, passed, failed, skipped = matches[-1]
+    return int(total), int(passed), int(failed), int(skipped or 0)
+
+
+def _parse_loopback_total(stdout: str) -> tuple[int, int, int, int] | None:
+    """The TOTAL row of the tool's table, read by the names of its columns as tools/gate.sh reads
+    it: (stories, lb_pass, lb_skip, lb_fail; lb_fail counts what was not judged). None when the
+    table is not there."""
+    cols: dict[str, int] = {}
+    for line in stdout.splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and parts[0] == "file" and "stories" in parts:
+            cols = {name: i for i, name in enumerate(parts)}
+        elif cols and parts and parts[0] == "TOTAL":
+            try:
+                ran, passed, skipped, failed = (int(parts[c]) for c in
+                                                (cols["stories"], cols["lb_pass"], cols["lb_skip"], cols["lb_fail"]))
+            except (KeyError, IndexError, ValueError):
+                return None
+            return ran, passed, skipped, failed
+    return None
+
+
+def _nightly_spec(wt: Path) -> tuple[bool, str]:
+    shutil.rmtree(wt / "build" / "robot-nightly-spec", ignore_errors=True)
+    try:
+        r = sh([".venv/bin/robot", "--pythonpath", "python", "--log", "NONE", "--report", "NONE",
+                "--outputdir", "build/robot-nightly-spec", "--variable", "SPECTER_TARGET:spec",
+                "tests/robot/nightly"], wt, 300)
+    except subprocess.TimeoutExpired:
+        return False, "nightly spec timed out"
+    counts = _parse_robot_summary(r.stdout)
+    if counts is None:
+        return False, f"nightly spec: no summary (rc={r.returncode})"
+    total, passed, failed, skipped = counts
+    text = f"nightly spec: {total} tests, {passed} passed, {failed} failed" + (f", {skipped} skipped" if skipped else "")
+    ok = r.returncode == 0 and total >= 1 and passed == total and failed == 0 and skipped == 0
+    return ok, text
+
+
+def _nightly_loopback(wt: Path) -> tuple[bool, str]:
+    """The nightly stories on the loopback, with no verdict of the gate beside them (--no-gate:
+    the gate judges the generated suites, not these files). Judged as the gate's step "Loopback:"
+    judges its run: the exit status of the tool, then its TOTAL row: at least one story ran,
+    every story it ran passed, none was skipped or failed."""
+    try:
+        lb = loopback_binary(wt)
+    except RuntimeError as e:
+        return False, f"nightly loopback: {e}"
+    nightly_out = wt / "build" / "loopback-nightly"
+    shutil.rmtree(nightly_out, ignore_errors=True)
+    nightly_out.mkdir(parents=True, exist_ok=True)
+    card_rel = "build/loopback-nightly/sd.img"
+    try:
+        card = sh([".venv/bin/python", "rust/board/tools/sdcard.py", "make", card_rel, "--size", "8"], wt, 120)
+    except subprocess.TimeoutExpired:
+        return False, "nightly loopback: sdcard.py make timed out"
+    if card.returncode != 0:
+        return False, f"nightly loopback: sdcard.py make rc={card.returncode}"
+    shards = os.environ.get("GATE_LOOPBACKS", "4")
+    try:
+        r = sh(["tools/netns-exec", ".venv/bin/python", "rust/board/tools/loopback_shadow.py",
+                "--loopback", str(lb), "--sd", card_rel, "--no-gate",
+                "--stories", *NIGHTLY_STORIES, "--shards", shards,
+                "--pacing", "events", "--out", "build/loopback-nightly"], wt, 900)
+    except subprocess.TimeoutExpired:
+        return False, "nightly loopback timed out"
+    counts = _parse_loopback_total(r.stdout)
+    if counts is None:
+        return False, f"nightly loopback: no summary (rc={r.returncode})"
+    ran, passed, skipped, failed = counts
+    text = (f"nightly loopback: {ran} tests, {passed} passed"
+            + (f", {skipped} skipped" if skipped else "")
+            + f", {failed} failed")
+    ok = r.returncode == 0 and ran >= 1 and passed == ran and skipped == 0 and failed == 0
+    return ok, text
+
+
 def gate(wt: Path) -> tuple[bool, str, list[str]]:
-    """The full gate in the worktree, then the edge stories on rust_sim: the gate
-    suite keeps one story per screen, the nightly tier guards the rest of the
-    paths. Returns (pass, summary lines, names of failed gates)."""
+    """The full gate in the worktree, then the nightly stories on the spec model and
+    on the loopback: the gate suite keeps one story per screen, the nightly tier
+    guards the rest of the paths. Returns (pass, summary lines, names of failed gates)."""
     try:
         r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -499,19 +606,19 @@ def gate(wt: Path) -> tuple[bool, str, list[str]]:
     summary = " | ".join(lines[-8:])
     fails = [l.replace("GATE FAILED:", "").strip() for l in lines if l.startswith("GATE FAILED")]
     if ok:
-        failed = -1
-        try:
-            r = sh(["tools/netns-exec", ".venv/bin/robot", "--pythonpath", "python", "--log", "NONE", "--report", "NONE",
-                    "--outputdir", "build/robot-nightly-rust", "--variable", "SPECTER_TARGET:rust_sim",
-                    "tests/robot/nightly"], wt, 900)
-            m = re.findall(r"^(\d+) tests, (\d+) passed, (\d+) failed", r.stdout, re.M)
-            failed = int(m[-1][2]) if m else -1
-            summary += " | " + (m[-1] and f"nightly rust_sim: {m[-1][0]} tests, {m[-1][1]} passed, {m[-1][2]} failed" or "nightly rust_sim: no summary")
-        except subprocess.TimeoutExpired:
-            summary += " | nightly rust_sim timed out"
-        if failed != 0:
-            return False, summary, fails + ["nightly rust_sim"]
+        spec_ok, spec_summary = _nightly_spec(wt)
+        summary += " | " + spec_summary
+        if not spec_ok:
+            fails.append("nightly spec")
+        lb_ok, lb_summary = _nightly_loopback(wt)
+        summary += " | " + lb_summary
+        if not lb_ok:
+            fails.append("nightly loopback")
+        if not (spec_ok and lb_ok):
+            return False, summary, fails
     return ok, summary, fails
+
+
 def integrate(wt: Path, msg_if_dirty: str) -> tuple[bool, str]:
     """Rebase the worktree HEAD onto origin/main and push it as a fast-forward to main."""
     try:
@@ -730,7 +837,7 @@ def closeout(args, reason: str) -> None:
             f"## State\n\norigin/main:\n```\n{head}```\n"
             f"Full gate: run `tools/status.py` in the repo (last run per target).\n\n"
             f"## Validation\n\nEvery green unit passed the full gate in its worktree before the fast-forward push "
-            f"(spec model, Rust model, legacy firmware, loopback) and the validator again after rebase.\n\n"
+            f"(spec model, Rust model, loopback, legacy firmware) and the validator again after rebase.\n\n"
             f"## Blockers\n\n- {reason}\n\n"
             f"## Next\n\nRemaining queue at closeout:\n{head_q}\n"
             f"First steps: `.venv/bin/python tools/status.py`; inspect red branches with "

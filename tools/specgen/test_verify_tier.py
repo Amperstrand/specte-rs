@@ -10,6 +10,7 @@ loopback_shadow.loopback_verdict.
 """
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import json
@@ -288,20 +289,22 @@ class TheLegInTheLadder(unittest.TestCase):
 
     def test_the_report_names_the_binary_and_what_changed_since(self) -> None:
         rep = report({"binary": "/built/loopback", "built": "2026-12-13 17:57:02 UTC", "sources_newer_than_the_binary": ["rust/board/device/src/session.rs"]})
-        self.assertIn("loopback: /built/loopback, built 2026-12-13 17:57:02 UTC; newer than the binary: rust/board/device/src/session.rs",
-                      vt.markdown(rep))
+        said = vt.markdown(rep)
+        self.assertIn("\n\nloopback: /built/loopback, built 2026-12-13 17:57:02 UTC; newer than the binary: rust/board/device/src/session.rs",
+                      said)
+        self.assertNotIn("simulator:", said)
 
 
 class Skipped(unittest.TestCase):
     """`--skip loopback` leaves the leg out, as `--skip robot-legacy_sim` leaves a Robot leg out."""
 
     def test_the_flag_names_the_leg(self) -> None:
-        self.assertEqual(vt.skipped("robot-rust_sim, loopback"), {"robot-rust_sim", "loopback"})
+        self.assertEqual(vt.skipped("robot-legacy_sim, loopback"), {"robot-legacy_sim", "loopback"})
 
     def test_a_skipped_leg_is_not_asked_for_a_binary_and_is_not_in_the_report(self) -> None:
         rep = {"steps": {}}
         with mock.patch.object(vt, "loopback_report", side_effect=AssertionError("the binary of a skipped leg was looked for")):
-            vt.loopback_start(rep, vt.skipped("robot-rust_sim,loopback"), Path("/out"), True)
+            vt.loopback_start(rep, vt.skipped("robot-legacy_sim,loopback"), Path("/out"), True)
             vt.loopback_run(rep, Path("/out"), STORIES)
         self.assertNotIn("loopback", rep)
         self.assertNotIn("loopback", rep["steps"])
@@ -317,7 +320,7 @@ class Skipped(unittest.TestCase):
             tier.write_text(json.dumps({"stories": STORIES}), encoding="utf-8")
             said = mock.Mock(return_value=mock.Mock(stdout="", returncode=0))
             with mock.patch.object(vt, "ROOT", root), mock.patch.object(vt, "TIER", root / "spec" / "stories" / "generated.json"), \
-                    mock.patch.object(vt, "sim_report", return_value={}), mock.patch.object(vt, "loopback_report", asked), \
+                    mock.patch.object(vt, "loopback_report", asked), \
                     mock.patch.object(vt, "run", side_effect=RuntimeError("the first step")), \
                     mock.patch.object(vt.subprocess, "run", said), mock.patch.dict(os.environ, {}, clear=True), \
                     mock.patch.object(sys, "argv", ["verify_tier.py", "--stories", str(tier), "--out", str(root / "out"), "--skip", skip]), \
@@ -340,6 +343,109 @@ class Skipped(unittest.TestCase):
         looked.assert_called_once()
         self.assertEqual(rep["loopback"], {"error": "specte-device loopback binary not found"})
         self.assertIn("| Loopback, firmware-replayable stories | not run: specte-device loopback binary not found |", said)
+
+
+class NoRustSim(unittest.TestCase):
+    """The ladder runs spec, legacy_sim and the loopback; rust_sim is neither imported nor invoked."""
+
+    def test_no_sim_report_or_rust_sim_import(self) -> None:
+        self.assertFalse(hasattr(vt, "sim_report"))
+        self.assertFalse(hasattr(vt, "SOURCES"))
+        self.assertEqual(vt.ROBOT_TARGETS, ("spec", "legacy_sim"))
+        tree = ast.parse(Path(vt.__file__).read_text(encoding="utf-8"))
+        imports = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imports.extend(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imports.append(node.module)
+        self.assertFalse(any("rust_sim" in mod for mod in imports))
+        self.assertNotIn("rust_sim", Path(vt.__file__).read_text(encoding="utf-8"))
+
+    def test_cli_rejects_build_sim_and_skip_help_lists_current_legs(self) -> None:
+        err = io.StringIO()
+        with mock.patch.object(sys, "argv", ["verify_tier.py", "--build-sim"]), \
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            vt.main()
+        self.assertNotEqual(cm.exception.code, 0)
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"COLUMNS": "200"}), \
+                mock.patch.object(sys, "argv", ["verify_tier.py", "--help"]), \
+                contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+            vt.main()
+        self.assertEqual(cm.exception.code, 0)
+        self.assertIn("generate,robot-spec,robot-legacy_sim,loopback", out.getvalue())
+        self.assertNotIn("rust_sim", out.getvalue())
+        self.assertNotIn("--build-sim", out.getvalue())
+
+    def test_ladder_runs_spec_legacy_sim_and_loopback_only(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tier = root / "elsewhere" / "tier.json"
+            tier.parent.mkdir(parents=True)
+            tier_stories = [{**s, "steps": []} for s in STORIES]
+            tier.write_text(json.dumps({"stories": tier_stories}), encoding="utf-8")
+            (root / "rust" / "model" / "tests").mkdir(parents=True)
+            (root / "tools" / "specgen" / "rust").mkdir(parents=True)
+            (root / "build" / "specgen").mkdir(parents=True)
+            for name in vt.STAGED:
+                (root / "tools" / "specgen" / "rust" / name).write_text("// test\n", encoding="utf-8")
+
+            def fake_run(name: str, cmd: list[str], out: Path, env: dict | None = None, cwd: Path = vt.ROOT) -> int:
+                if name == "validate":
+                    (out / "validate.log").write_text("integrity errors: 0, stories failed: 0/5\n", encoding="utf-8")
+                elif name == "rust":
+                    (root / "build" / "specgen" / "rust-divergences.txt").write_text(
+                        "5 stories, 40 steps, 0 refused actions, 0 differing\n", encoding="utf-8")
+                    (root / "build" / "specgen" / "snapshot-parity.txt").write_text(
+                        "5 stories, 45 snapshots, 0 refused actions, 0 differing fields in 0 stories\n"
+                        "by field: none\n"
+                        "during host requests: 0 frames, 0 differing fields in 0 stories\n", encoding="utf-8")
+                return 0
+
+            robot_cmds: list[list[str]] = []
+
+            class FakeProc:
+                def __init__(self, cmd: list[str], **kwargs) -> None:
+                    robot_cmds.append(cmd)
+                    outdir = Path(cmd[cmd.index("--outputdir") + 1])
+                    outdir.mkdir(parents=True, exist_ok=True)
+                    (outdir / "output.xml").write_text(
+                        '<robot><suite><test name="gen.001"><status status="PASS"/></test></suite></robot>',
+                        encoding="utf-8",
+                    )
+
+                def wait(self) -> int:
+                    return 0
+
+            git_ok = mock.Mock(return_value=mock.Mock(stdout="", returncode=0))
+            lb_info = {"binary": "/built/loopback", "built": "2026-12-13 20:00:00 UTC", "sources_newer_than_the_binary": []}
+            with mock.patch.object(vt, "ROOT", root), mock.patch.object(vt, "TIER", root / "spec" / "stories" / "generated.json"), \
+                    mock.patch.object(vt, "run", fake_run), \
+                    mock.patch.object(vt, "loopback_report", return_value=dict(lb_info)), \
+                    mock.patch.object(vt, "loopback_leg", return_value=mixed()) as lb_leg, \
+                    mock.patch.object(vt.subprocess, "run", git_ok), \
+                    mock.patch.object(vt.subprocess, "Popen", FakeProc), \
+                    mock.patch.dict(os.environ, {}, clear=True), \
+                    mock.patch.object(sys, "argv", ["verify_tier.py", "--stories", str(tier), "--out", str(root / "out")]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                code = vt.main()
+
+            rep = json.loads((root / "out" / "report.json").read_text(encoding="utf-8"))
+            md = (root / "out" / "report.md").read_text(encoding="utf-8")
+            self.assertEqual(code, 0)
+            self.assertEqual(set(rep["robot"]), {"spec", "legacy_sim"})
+            self.assertNotIn("rust_sim", rep["robot"])
+            self.assertNotIn("sim", rep)
+            self.assertEqual(len(robot_cmds), 2)
+            self.assertFalse(any("rust_sim" in arg for cmd in robot_cmds for arg in cmd))
+            lb_leg.assert_called_once()
+            self.assertIn("| Robot spec, firmware-replayable stories | 1 of 1 passed |", md)
+            self.assertIn("| Robot legacy_sim, firmware-replayable stories | 1 of 1 passed |", md)
+            self.assertIn("| Loopback, firmware-replayable stories | 1 of 3 passed |", md)
+            self.assertIn("loopback: /built/loopback, built 2026-12-13 20:00:00 UTC", md)
+            self.assertNotIn("simulator:", md)
+            self.assertNotIn("rust_sim", md)
 
 
 if __name__ == "__main__":

@@ -159,17 +159,19 @@ those files; `directory` in each says where they were.
 ## The nightly tier
 
 The gate keeps one story per screen; the other recorded paths exist only in the nightly tier
-(`tests/robot/nightly`), which `tools/gate.sh` does not run and a change to a file that judges
-the work runs by hand before its merge. The three invocations are those of the gate with
-`tests/robot/nightly` in place of `tests/robot/generated` (each writes under `build/`, as the
-gate's do). Judge each by its last summary line (60 tests on 2026-12-10) and by the executor its
-output names (`tools/manifest.py build` says it under `executors`): a run without
-`--variable SPECTER_TARGET:legacy_sim` is a run on the spec model, which passes the 60 in a
-second; and every option must come before the path, because Robot takes what follows a path
-for a path:
+(`tests/robot/nightly`, from `spec/stories/recorded_edges.json` and `spec/stories/research.json`),
+which `tools/gate.sh` does not run and a change to a file that judges the work runs by hand before
+its merge. The three executors are those of the gate: the spec model, the loopback, and the legacy
+simulator (each writes under `build/`, as the gate's do). Judge each Robot leg by its last summary
+line (60 tests on 2026-12-10) and by the executor its output names (`tools/manifest.py build` says
+it under `executors`), and the loopback leg by its exit status and `TOTAL` row, as the gate's step
+"Loopback:" judges it: at least one story ran, every story it ran passed, none was skipped or
+failed. A Robot run without `--variable SPECTER_TARGET:legacy_sim` is a run on the spec model,
+which passes the 60 in a second; and every option must come before the path, because Robot takes
+what follows a path for a path:
 
-    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-spec tests/robot/nightly
-    tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-rust --variable SPECTER_TARGET:rust_sim tests/robot/nightly
+    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-spec --variable SPECTER_TARGET:spec tests/robot/nightly
+    mkdir -p build/loopback-nightly && .venv/bin/python rust/board/tools/sdcard.py make build/loopback-nightly/sd.img --size 8 && tools/netns-exec .venv/bin/python rust/board/tools/loopback_shadow.py --loopback <loopback binary> --sd build/loopback-nightly/sd.img --no-gate --stories spec/stories/recorded_edges.json spec/stories/research.json --shards 4 --pacing events --out build/loopback-nightly
     env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-legacy --variable SPECTER_TARGET:legacy_sim tests/robot/nightly
 
 The third is the leg on one Robot, as the gate ran it before #186; it still runs. On several
