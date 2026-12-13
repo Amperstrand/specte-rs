@@ -94,9 +94,9 @@ A journey is what a user does with the device, start to finish. What blocks one 
 | Spend by QR: scan the PSBT, sign, show the signed PSBT | With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads. | The wallet decodes a PSBT in Legacy BC-UR as the legacy decodes it, and the board has no scanner: the journey is not one of the twelve. | `CAP.qr-scanner`, `INV.review-read-whole` | no journey of the board tools takes it |
 | Keep a copy: save the key to a card, and load it back | From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back. | The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = "none"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`). | `CAP.sd`, `CAP.smartcard` | no journey of the board tools takes it |
 | Recover: bring a key back from words, with a passphrase | Recover a key from 12 or 24 words, with and without a passphrase, and find the same fingerprint, xpubs and addresses as before. | Twelve of twelve journeys pass on the board on the image of `cd4e6de` (M1, 2026-12-10): `recover`, `passphrase` and `words24` among them, the fingerprint and the xpub judged by the host's own derivation and a transaction mined; on `66d823a` the day before the passphrase journey said KNOWN FAIL (report 5). | nothing | 3 of 3 named pass on `cd4e6de` |
-- spend: rust/crypto/README.md:216; rust/crypto/README.md:227; rust/board/README.md:705; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
-- keep: rust/crypto/README.md:197; rust/board/tools/journey.py:1105
-- spend-qr: rust/crypto/README.md:236
+- spend: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/board/README.md:707; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
+- keep: rust/crypto/README.md:198; rust/board/tools/journey.py:1105
+- spend-qr: rust/crypto/README.md:238
 - backup-to-card: docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60; docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74; docs/research/experiments/2026-12-12-card-for-the-board/README.md:11; rust/board/firmware/src/main.rs:244; docs/research/experiments/2026-12-10-virtual-board.md:56
 - recover: docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35; docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md:50
 
@@ -476,29 +476,29 @@ The invariants and their proofs. A proof is a test function the tree has, at the
 
 The sources of the invariants:
 
-- `INV.review-read-whole`: rust/crypto/README.md:216; rust/crypto/README.md:227; rust/model/src/lib.rs:3371
-- `INV.confirmation-names-the-reviewed-transaction`: rust/crypto/README.md:70
-- `INV.host-off-until-pin`: rust/crypto/README.md:160
+- `INV.review-read-whole`: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/model/src/lib.rs:3371
+- `INV.confirmation-names-the-reviewed-transaction`: rust/crypto/README.md:71
+- `INV.host-off-until-pin`: rust/crypto/README.md:161
 - `INV.entropy-whole-or-none`: rust/board/device/src/entropy.rs:11
 - `INV.no-byte-left`: rust/crypto/src/lib.rs:7
 - `INV.framebuffer-inside-sdram`: rust/board/device/src/frame.rs:113
 - `INV.identity-refused-when-the-unit-disagrees`: rust/board/device/src/identity.rs:142
-- `INV.locked-answers-nothing`: rust/crypto/README.md:195
-- `INV.confirm-bound-to-bytes`: rust/crypto/README.md:54
-- `INV.signs-its-own-inputs`: rust/crypto/README.md:195
-- `INV.nothing-of-its-own-nothing-signed`: rust/crypto/README.md:195
-- `INV.change-not-diverted`: rust/crypto/README.md:195
-- `INV.sighash-and-fee-by-policy`: rust/crypto/README.md:195
-- `INV.request-read-whole-or-refused`: rust/crypto/README.md:195
-- `INV.review-reads-the-request`: rust/crypto/README.md:195
-- `INV.message-bound-to-key-and-text`: rust/crypto/README.md:195
-- `INV.words-are-a-key-first`: rust/crypto/README.md:195
-- `INV.key-needs-entropy-and-word-count`: rust/crypto/README.md:195
-- `INV.nothing-kept`: rust/crypto/README.md:195
-- `INV.address-is-the-key-s`: rust/crypto/README.md:195
-- `INV.wallet-added-is-checked`: rust/crypto/README.md:195
-- `INV.random-within-limits`: rust/crypto/README.md:195
-- `INV.signature-is-the-legacy-s`: rust/crypto/README.md:195
+- `INV.locked-answers-nothing`: rust/crypto/README.md:196
+- `INV.confirm-bound-to-bytes`: rust/crypto/README.md:55
+- `INV.signs-its-own-inputs`: rust/crypto/README.md:196
+- `INV.nothing-of-its-own-nothing-signed`: rust/crypto/README.md:196
+- `INV.change-not-diverted`: rust/crypto/README.md:196
+- `INV.sighash-and-fee-by-policy`: rust/crypto/README.md:196
+- `INV.request-read-whole-or-refused`: rust/crypto/README.md:196
+- `INV.review-reads-the-request`: rust/crypto/README.md:196
+- `INV.message-bound-to-key-and-text`: rust/crypto/README.md:196
+- `INV.words-are-a-key-first`: rust/crypto/README.md:196
+- `INV.key-needs-entropy-and-word-count`: rust/crypto/README.md:196
+- `INV.nothing-kept`: rust/crypto/README.md:196
+- `INV.address-is-the-key-s`: rust/crypto/README.md:196
+- `INV.wallet-added-is-checked`: rust/crypto/README.md:196
+- `INV.random-within-limits`: rust/crypto/README.md:196
+- `INV.signature-is-the-legacy-s`: rust/crypto/README.md:196
 - `INV.console-line-bounded`: rust/board/device/src/lines.rs:17
 - `INV.tap-is-a-command`: rust/board/device/src/session.rs:41
 - `INV.a-request-needs-its-panel`: rust/board/device/src/session.rs:574
@@ -904,17 +904,17 @@ In course: nothing.
 
 | id | between | finding or decision | closes when | evidence |
 |---|---|---|---|---|
-| `DIV.review-index-warning` | between the legacy TransactionScreen and the review of the port | The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices. | The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144). | rust/crypto/README.md:233 |
+| `DIV.review-index-warning` | between the legacy TransactionScreen and the review of the port | The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices. | The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144). | rust/crypto/README.md:235 |
 | `DIV.review-slide-not-felt-by-the-tools` | between the board, where a slide of the finger scrolls and the simulator's window and the loopback, whose tools speak `click` | On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review. | A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144). | rust/board/device/src/session.rs:1614 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`) |
-| `DIV.bcur-under-the-word` | between the wallet crate of the port and the wallets app of the legacy | `sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`). | The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here. | rust/crypto/README.md:240 |
+| `DIV.bcur-under-the-word` | between the wallet crate of the port and the wallets app of the legacy | `sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`). | The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here. | rust/crypto/README.md:242 |
 | `DIV.qr-reader-not-legacy` | between the reader of codes of the port and the camera host of the legacy | The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read. | The scanner host of #57 reads its frames through `PsbtQrDecoder`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here. | rust/qr-encode/src/decoder.rs:26 |
-| `DIV.error-text-of-a-parsing` | between the wallet crate of the port and the legacy | A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds. | The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner. | rust/crypto/README.md:243 |
-| `DIV.no-alert-after-a-failed-signature` | between the legacy and the model of the port | A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. | The alert is recorded from the legacy and ported, or the difference is accepted by the owner. | rust/crypto/README.md:249 |
-| `DIV.other-import-forms` | between the import of the legacy and both models of the port | The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88). | Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner. | rust/crypto/README.md:200 |
+| `DIV.error-text-of-a-parsing` | between the wallet crate of the port and the legacy | A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds. | The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner. | rust/crypto/README.md:245 |
+| `DIV.no-alert-after-a-failed-signature` | between the legacy and the model of the port | A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. | The alert is recorded from the legacy and ported, or the difference is accepted by the owner. | rust/crypto/README.md:251 |
+| `DIV.other-import-forms` | between the import of the legacy and both models of the port | The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88). | Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner. | rust/crypto/README.md:201 |
 | `DIV.exports-by-file` | between the hosts of the legacy and both models of the port | Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88). | A story sends the request and judges the file the legacy answers, or the refusal is recorded as a decision of the owner. | issue #88 |
 | `DIV.ur-prefix` | between the wallets app of the legacy and the Rust model | The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88). | The Rust model claims what the legacy claims, with a story on a request that begins with `UR:` and is not `UR:BYTES/`. | issue #88 |
 | `DIV.import-answer` | between the Rust model and the USB host of the legacy | The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150). | The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150). | issue #150 |
-| `DIV.nothing-stored` | between the storage of the legacy and the port | Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device. | The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed. | rust/crypto/README.md:197 |
+| `DIV.nothing-stored` | between the storage of the legacy and the port | Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device. | The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed. | rust/crypto/README.md:198 |
 | `DIV.row-title-unreached` | between the legacy launcher and the Rust model | The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title. | Decided: a way to press a label in the launcher, or the row marked hardware-only (a finger can); then a story fires it, or it is waived with that reason. | docs/research/registry.json:1646 |
 | `DIV.amplified-variants` | between tools/research/amplify_story.py and the gate | Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests? | The owner says yes: they are committed and generated; or no: the tool and its output are said to be outside the gate. | docs/research/registry.json:1888 |
 | `DIV.mnemonic-spaces` | between rust/wallet/src/mnemonic.rs and the embit of the legacy | `specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree). | Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted. | rust/wallet/src/mnemonic.rs:23 |

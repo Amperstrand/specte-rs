@@ -12,7 +12,8 @@ judges the image and its flash size.
 |---|---|---|
 | `specte-device` | board, tested on the host | what the device does with a touch and with a line from the harness, and the session behind both (the model, the screen last shown, the sequence number): no board, no transport, no toolkit |
 | `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
-| `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller and the console |
+| `specte-card` | board, tested on the host | the card behind the `Storage` seam of the model: a FAT volume (`fatfs`) over a block device, an image in a file on the host and the slot of the board in the firmware |
+| `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card and the console |
 
 ## Build and test
 
@@ -122,10 +123,11 @@ never the port. Both story suites run with the real wallet and a card on the hos
 skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs`
 (`rafalh/rust-fatfs` 0.4.0, at the commit the workspace names) over a block device
 (`rust/board/card`), built `no_std` for the host and for `target_os = "none"` alike since
-2026-12-12. The firmware does not use it yet: the slot of the board has no backend (#172).
-What links for the board is kept proven by hand:
-`cargo build --release -p specte-board --features card-proof --example card`
-(`docs/research/experiments/2026-12-12-card-for-the-board/`).
+2026-12-12 (`docs/research/experiments/2026-12-12-card-for-the-board/`). The firmware uses
+it since its slot had its driver (`firmware/src/slot.rs`;
+`docs/research/experiments/2026-12-12-card-slot/`): `main.rs` starts the slot at boot, and
+a card that answers is the storage of the model (`specte_card::Fat`), with `AbsentCard`
+where there is none. Built and tested on the host; nothing of it has run on a board.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
