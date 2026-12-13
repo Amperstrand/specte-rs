@@ -250,16 +250,28 @@ impl Model {
                 // whether one of the keys is the device's is the wallet's to say; the wallet
                 // of the device is written over only where a popup opens
                 let screen = match self.crypto.check_wallet(&name, &descriptor) {
-                    Err(refused) => {
-                        self.host_result = Some(refused);
-                        None
-                    }
-                    Ok(true) => Some("wallet.confirm"),
-                    Ok(false) => Some("prompt.wallet_nokey"),
+                    Err(refused) => Err(refused),
+                    Ok(mine) => Ok(if mine { "wallet.confirm" } else { "prompt.wallet_nokey" }),
+                };
+                // the line of the policy is the wallet's too: the legacy asks the wallet it
+                // was asked about (`confirm_new_wallet`,
+                // src/apps/wallets/manager.py:671-681), and the screen of confirmation shows
+                // it, also where the warning that no key is the device's comes first. Where
+                // the wallet knows none, the model keeps what it holds; where it refuses,
+                // no line of another wallet stands in for this one
+                let policy = match screen.as_ref() {
+                    Err(_) => None,
+                    Ok(_) => match self.crypto.wallet_policy(&descriptor) {
+                        Ok(policy) => policy,
+                        Err(_) => Some(String::new()),
+                    },
                 };
                 screen.map(|screen| {
                     self.keep_wallet_screen();
                     self.set("wallet.name", Var::Str(name));
+                    if let Some(policy) = policy {
+                        self.set("policy", Var::Str(policy));
+                    }
                     self.open_host(screen)
                 })
             }

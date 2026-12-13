@@ -768,6 +768,13 @@ impl Crypto for RealCrypto {
         self.owns(&parsed)
     }
 
+    fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
+        // the wallet the host was asked about says its own line, as the screen of one of
+        // its addresses does (`address_screen`)
+        self.unlocked()?;
+        Ok(Some(self.checked(descriptor)?.policy()))
+    }
+
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {
         self.unlocked()?;
         if descriptor.is_empty() {
@@ -1603,6 +1610,32 @@ mod tests {
             said(crypto.answer("sign", "cHNidP8B", "")),
             err("error: Can't find matching app for this request:\n\n b'sign cHNidP8B'")
         );
+    }
+
+    /// The line of policy the screen of confirmation shows is the one of the wallet the
+    /// host asked about (`confirm_new_wallet`, src/apps/wallets/manager.py:671-681:
+    /// `ConfirmWalletScreen(w.name, w.full_policy, …)`), read from its descriptor before
+    /// the wallet is the device's: the line `Descriptor::policy` gives, the one the screen
+    /// of an address of that wallet says once it is added. A descriptor the device refuses
+    /// for the check is refused for its line too, with the same line.
+    #[test]
+    fn the_policy_of_a_wallet_asked_about_is_its_own() {
+        let mut crypto = loaded(Network::Regtest);
+        let native = format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)");
+        let root = crypto.answer("xpub", "m", "regtest").expect("root");
+        let old = format!("pkh({root}/0/*)");
+        assert_eq!(crypto.wallet_policy(&native), Ok(Some(String::from("Native Segwit, single key"))));
+        assert_eq!(crypto.wallet_policy(&old), Ok(Some(String::from("Legacy, single key"))));
+        // refused as the check refuses it
+        assert_eq!(crypto.wallet_policy("wpkh(").unwrap_err(), "error: Can't parse descriptor");
+        crypto.add_wallet("Legacy", &old).expect("added");
+        assert_eq!(
+            crypto.wallet_policy(&old).unwrap_err(),
+            "error: Wallet with this descriptor already exists"
+        );
+        // the wallet, once added, says the same line on the screen of its address
+        let shown = crypto.wallet_address("Legacy", 0, 0, "regtest").expect("the wallet").expect("the place");
+        assert_eq!(shown.policy, "Legacy, single key");
     }
 
     /// The wallets the host adds: the descriptor has to parse, to be new, to be of the

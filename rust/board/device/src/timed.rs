@@ -100,6 +100,7 @@ pub enum Method {
     ShowAddress,
     Slip77,
     CheckWallet,
+    WalletPolicy,
     AddWallet,
     RenameWallet,
     RemoveWallet,
@@ -133,6 +134,7 @@ impl Method {
             Method::ShowAddress => "show_address",
             Method::Slip77 => "slip77",
             Method::CheckWallet => "check_wallet",
+            Method::WalletPolicy => "wallet_policy",
             Method::AddWallet => "add_wallet",
             Method::RenameWallet => "rename_wallet",
             Method::RemoveWallet => "remove_wallet",
@@ -197,6 +199,7 @@ pub struct Stats {
     show_address: Stat,
     slip77: Stat,
     check_wallet: Stat,
+    wallet_policy: Stat,
     add_wallet: Stat,
     rename_wallet: Stat,
     remove_wallet: Stat,
@@ -253,6 +256,7 @@ impl Stats {
             Method::ShowAddress => &self.show_address,
             Method::Slip77 => &self.slip77,
             Method::CheckWallet => &self.check_wallet,
+            Method::WalletPolicy => &self.wallet_policy,
             Method::AddWallet => &self.add_wallet,
             Method::RenameWallet => &self.rename_wallet,
             Method::RemoveWallet => &self.remove_wallet,
@@ -360,6 +364,10 @@ impl Crypto for TimedCrypto {
         self.timed(Method::CheckWallet, |wallet| {
             wallet.check_wallet(name, descriptor)
         })
+    }
+
+    fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
+        self.timed(Method::WalletPolicy, |wallet| wallet.wallet_policy(descriptor))
     }
 
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {
