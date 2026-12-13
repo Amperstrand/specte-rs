@@ -6042,6 +6042,53 @@ mod view_model_tests {
         );
     }
 
+    /// A wallet the host asks about says its line of policy before the screen that asks to
+    /// confirm it opens (`confirm_new_wallet`, src/apps/wallets/manager.py:671-681): with
+    /// the recorded answers it is the policy the spec records for the wallet the test
+    /// mnemonic makes, and no screen of an address has to come first for it to be there.
+    /// A wallet whose keys are not the device's shows the warning first, and its line on
+    /// the screen of confirmation that follows. What the screen under the request said of
+    /// its own wallet is back when the request is over.
+    #[test]
+    fn a_wallet_asked_about_shows_its_policy_on_the_screen_of_confirmation() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(spec, "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+        assert_eq!(model.str_var("policy"), "");
+        // the line of the wallet the screen under is at, as its screen of address left it
+        model.set("policy", Var::Str("Earlier".into()));
+
+        let confirm = model
+            .host_begin("addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)")
+            .expect("confirm wallet");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [format!("Policy: {said}")]);
+        let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+        assert_eq!(
+            confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Add wallet \"Savings\"?", format!("Policy: {said}").as_str()]
+        );
+        model.act(&Action::Click("Confirm".into())).expect("added");
+        assert_eq!((model.state.as_str(), model.str_var("policy").as_str()), ("wallets.list", "Earlier"));
+
+        // the keys are not the device's: the warning comes first, then the same screen
+        let warned = model
+            .host_begin("addwallet Watch&wpkh([73c5da0a/84h/1h/0h]tpubDC5/0/*)")
+            .expect("no key of the device");
+        assert_eq!(warned.state, "prompt.wallet_nokey");
+        let confirm = model.act(&Action::Click("Confirm".into())).expect("the screen of confirmation");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [format!("Policy: {said}")]);
+    }
+
     #[test]
     fn label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets() {
         let mut spec = Spec::load();
