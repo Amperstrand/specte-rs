@@ -1,8 +1,8 @@
 # The panel draws the files of the card in `Select a file` (#341)
 
 Date: 2026-12-13. Lane `sd-select-file`, branch `model/sd-select-file`, from `origin/main`
-`6b9cdfa`, merged with `ac92a26` on the way. By hand, from the session; this lane did not run
-`tools/gate.sh`. Nothing ran on a board.
+`6b9cdfa`, merged with `ac92a26` and `3bcef92` on the way (the head of the code: `53d2177`). By
+hand, from the session; this lane did not run `tools/gate.sh`. Nothing ran on a board.
 
 ## What the issue showed
 
@@ -102,6 +102,12 @@ review (`transaction`, `Inputs:`), `fingerprint.txt` the prompt `Success!`.
 
 ## On the head, by hand
 
+The logs in this directory are of the run at `53d2177`, after the merge of `3bcef92` (#369: the
+tests of `Session` moved to files of their own; nothing of the model, of the renderer or of the
+example changed). The same checks gave the same results at `97bb919`, before that merge, and the
+frame of the three-file card read again at `53d2177` is `after/after-three-files.png`, to the
+byte.
+
 | check | result |
 |---|---|
 | `cargo test -p specte-model --locked --no-fail-fast` in `rust/` | exit 0: 294 tests in 15 targets, none failed (`tests-model-after.log`) |
@@ -114,6 +120,13 @@ review (`transaction`, `Inputs:`), `fingerprint.txt` the prompt `Success!`.
 | `tools/regen.py --check`, `tools/obligations.py --check` | exit 0 after `tools/obligations.py --write` wrote the ledger again: the change moved lines of `rust/model/src/lib.rs` that the ledger cites; no obligation closed, none added |
 
 ## Not done here
+
+Seen and left alone, a question of the spec (D1), not of this unit: the compiler folds the
+entry `specterdiy<hexid>.<name> files on the SD card` of `storage.select_file` into `wallets`
+(`rust/model/src/sdhost.rs:240` says where), so with that keystore the device lists the wallets
+under `SD card`. The panel drew a gap there and draws those buttons now, as for any menu.
+`SDKeyStore` is read in the `when` of three entries of that menu and set nowhere in the compiled
+spec: no story reaches it.
 
 - The size of the image of the firmware was not measured: the firmware was checked for its
   target, not built for size.

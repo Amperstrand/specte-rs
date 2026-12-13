@@ -14,7 +14,7 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: `specte-device` (test "loopback_wallet") generated 1 warning (run `cargo fix --test "loopback_wallet" -p specte-device` to apply 1 suggestion)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.38s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.45s
      Running unittests src/lib.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-card/f253b41fba369090/out/specte_card-f253b41fba369090)
 
 running 0 tests
@@ -39,57 +39,59 @@ test a_path_of_the_seam_is_a_file_in_a_folder_of_the_card ... ok
 test the_dos_tools_and_the_card_read_each_other_s_files ... ok
 test a_root_directory_that_is_full_is_a_card_without_room ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
 
      Running unittests src/lib.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/1bcd3072191adb7b/out/specte_device-1bcd3072191adb7b)
 
 running 166 tests
-test entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word ... ok
-test entropy::tests::a_word_of_zeroes_is_not_entropy ... ok
 test entropy::tests::a_word_that_is_ready_and_not_zeroes_is_entropy ... ok
-test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... ok
-test entropy::tests::an_error_is_refused_before_its_word ... ok
-test entropy::tests::an_error_that_comes_after_the_word_refuses_it ... ok
-test entropy::tests::asked_while_it_is_asked_it_refuses ... ok
 test entropy::tests::nothing_asked_is_nothing_refused ... ok
-test entropy::tests::the_first_word_after_the_start_is_not_given_out ... ok
+test entropy::tests::a_word_of_zeroes_is_not_entropy ... ok
+test entropy::tests::an_error_that_comes_after_the_word_refuses_it ... ok
+test entropy::tests::an_error_is_refused_before_its_word ... ok
+test entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word ... ok
 test frame::tests::a_framebuffer_inside_the_sdram_is_read_whole_and_only_it ... ok
-test frame::tests::a_frame_is_never_empty_on_the_wire ... ok
-test frame::tests::a_framebuffer_outside_the_sdram_is_an_error_whatever_side ... ok
 test frame::tests::a_geometry_of_numbers_too_big_is_refused_not_wrapped ... ok
-test frame::tests::a_run_may_cross_the_end_of_a_row ... ok
+test entropy::tests::asked_while_it_is_asked_it_refuses ... ok
+test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... ok
+test entropy::tests::the_first_word_after_the_start_is_not_given_out ... ok
+test frame::tests::a_framebuffer_outside_the_sdram_is_an_error_whatever_side ... ok
 test frame::tests::nothing_of_a_framebuffer_outside_the_sdram_is_read ... ok
-test frame::tests::a_part_holds_whole_records_and_one_more_when_full ... ok
 test frame::tests::the_framebuffer_of_the_board_is_inside_the_sdram_whole ... ok
-test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ... ok
-test frame::tests::what_cannot_be_read_is_refused_in_words ... ok
-test frame::tests::the_lines_are_a_header_then_parts_from_1_and_the_pixels_come_back ... ok
-test identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure ... ok
-test identity::tests::a_unit_that_agrees_with_the_model_says_its_image ... ok
-test identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes ... ok
+test frame::tests::a_run_may_cross_the_end_of_a_row ... ok
 test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ... ok
 test entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time ... ok
+test identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes ... ok
 test identity::tests::the_crc_is_the_one_of_the_manual ... ok
+test identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure ... ok
+test identity::tests::a_unit_that_agrees_with_the_model_says_its_image ... ok
+test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ... ok
+test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ... ok
 test identity::tests::the_identity_is_said_in_hex ... ok
 test identity::tests::the_image_ends_where_the_initial_values_do ... ok
 test identity::tests::the_image_is_read_as_the_file_lays_it_out ... ok
-test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ... ok
 test identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds ... ok
 test lines::tests::a_bare_cr_is_dropped ... ok
 test lines::tests::a_cleared_line_buffer_starts_over ... ok
-test lines::tests::a_dropped_line_lets_the_next_one_through_intact ... ok
 test lines::tests::a_line_arriving_byte_by_byte_is_one_line ... ok
+test lines::tests::a_dropped_line_lets_the_next_one_through_intact ... ok
+test frame::tests::a_frame_is_never_empty_on_the_wire ... ok
+test frame::tests::what_cannot_be_read_is_refused_in_words ... ok
 test lines::tests::a_line_buffer_formats_and_fits ... ok
+test lines::tests::a_line_buffer_never_cuts_inside_a_character ... ok
 test lines::tests::a_line_buffer_leaves_out_what_does_not_fit_whole_pieces ... ok
+test lines::tests::a_line_exactly_the_size_of_the_buffer_fits ... ok
+test lines::tests::a_line_too_long_is_dropped_whole_and_counted ... ok
 test lines::tests::a_line_without_its_end_is_kept_until_it_comes ... ok
+test frame::tests::the_lines_are_a_header_then_parts_from_1_and_the_pixels_come_back ... ok
 test lines::tests::an_empty_line_is_an_empty_line ... ok
 test lines::tests::crlf_reads_the_same_as_lf ... ok
 test lines::tests::newline_ends_a_line ... ok
 test lines::tests::the_bytes_of_a_line_do_not_stay_in_the_reader ... ok
+test lines::tests::the_debug_of_a_reader_does_not_show_what_it_received ... ok
 test lines::tests::wipe_forgets_the_line_under_way_too ... ok
 test pointer::tests::a_finger_coming_down_is_one_down_event ... ok
-test lines::tests::the_debug_of_a_reader_does_not_show_what_it_received ... ok
-test lines::tests::a_line_buffer_never_cuts_inside_a_character ... ok
+test frame::tests::a_part_holds_whole_records_and_one_more_when_full ... ok
 test pointer::tests::a_finger_going_sideways_scrolls_nothing ... ok
 test pointer::tests::a_finger_far_enough_away_moves_and_takes_the_new_place ... ok
 test pointer::tests::a_finger_that_is_not_on_the_panel_comes_down_goes_whole_rows_and_leaves ... ok
@@ -97,7 +99,6 @@ test pointer::tests::a_finger_that_leaves_or_comes_down_scrolls_nothing_and_take
 test pointer::tests::a_move_cancels_the_tap ... ok
 test pointer::tests::a_second_tap_is_a_new_down ... ok
 test pointer::tests::a_slide_counts_its_way_in_rows ... ok
-test frame::tests::base64_is_the_standard_one_at_every_length ... ok
 test pointer::tests::a_threshold_below_one_still_debounces ... ok
 test pointer::tests::a_tremble_of_the_first_sample_does_not_count_as_a_move ... ok
 test pointer::tests::a_trembling_finger_does_not_move ... ok
@@ -111,42 +112,41 @@ test pointer::tests::the_way_back_is_counted_from_where_the_finger_turns ... ok
 test pointer::tests::what_is_left_of_a_way_is_forgotten_at_an_end_of_the_page ... ok
 test pointer::tests::what_is_left_of_a_way_is_forgotten_where_the_page_does_not_move ... ok
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ... ok
-test lines::tests::a_line_exactly_the_size_of_the_buffer_fits ... ok
-test lines::tests::a_line_too_long_is_dropped_whole_and_counted ... ok
+test frame::tests::base64_is_the_standard_one_at_every_length ... ok
 test frame::tests::a_run_counts_its_length_and_changes_shape_twice ... ok
-test session::tests::a_request_of_the_host_that_needs_no_screen_is_answered_on_the_line ... ok
-test session::tests::a_pin_command_from_the_harness_is_taken_as_it_is ... ok
-test session::tests::a_line_that_is_not_json_is_answered_not_ignored ... ok
-test session::tests::a_click_answers_with_the_new_screen_then_an_acknowledgement ... ok
-test session::tests::a_bare_value_is_set_as_the_legacy_console_takes_it ... ok
-test session::tests::a_command_the_model_refuses_answers_once_and_the_sequence_stays ... ok
-test session::tests::a_label_turned_down_on_the_panel_is_not_the_label ... ok
-test session::tests::a_confirm_label_no_screen_offers_is_refused_and_the_request_waits ... ok
-test session::tests::a_request_without_a_confirm_label_waits_for_the_user ... ok
-test session::tests::a_request_with_a_confirm_label_is_driven_to_its_end ... ok
-test session::tests::a_slide_command_scrolls_the_page_by_the_rows_it_asks ... ok
-test session::tests::a_slide_asks_the_host_for_nothing_and_confirms_nothing ... ok
-test session::tests::a_request_that_only_the_user_decides_is_answered_when_the_user_is_done ... ok
-test session::tests::a_slide_without_rows_is_refused_and_leaves_the_page_where_it_is ... ok
-test session::tests::a_slide_stops_at_the_end_of_the_page_and_one_more_is_refused ... ok
-test session::tests::a_frame_is_taken_on_the_scan_screen_alone_under_either_name ... ok
-test session::tests::a_sign_request_confirmed_on_the_panel_shows_no_alert ... ok
-test session::tests::a_switch_the_model_has_no_row_for_is_refused_as_its_command_is ... ok
-test session::tests::a_tap_on_a_switch_sends_the_toggle_row_of_its_state ... ok
-test session::tests::a_tap_on_a_key_of_the_keypad_types_the_digit ... ok
-test session::tests::a_tap_on_the_clear_key_starts_the_entry_over ... ok
-test session::tests::a_tap_on_next_of_an_empty_pin_submits_the_empty_pin_as_the_legacy_screen_does ... ok
-test session::tests::a_tap_on_a_button_does_what_the_command_does ... ok
-test session::tests::a_tap_on_next_of_a_pin_screen_submits_the_digits_typed ... ok
-test session::tests::a_tap_that_lands_on_nothing_is_silent ... ok
-test session::tests::a_tap_on_the_left_arrow_takes_the_last_digit ... ok
-test session::tests::an_empty_line_and_line_noise_are_ignored ... ok
-test session::tests::an_unknown_command_is_refused ... ok
-test session::tests::nothing_scrolls_on_a_screen_without_a_page_and_nothing_is_clicked ... ok
-test session::tests::quit_ends_the_session ... ok
-test session::tests::fb_dumps_the_framebuffer_between_a_header_and_an_acknowledgement ... ok
-test session::tests::reset_is_asked_for_and_wipe_starts_the_device_over ... ok
-test session::tests::refresh_advances_animated_alert_only_when_frame_changes ... ok
+test session::tests::host_requests::a_label_turned_down_on_the_panel_is_not_the_label ... ok
+test session::tests::protocol::a_bare_value_is_set_as_the_legacy_console_takes_it ... ok
+test session::tests::host_requests::a_request_of_the_host_that_needs_no_screen_is_answered_on_the_line ... ok
+test session::tests::host_requests::a_request_without_a_confirm_label_waits_for_the_user ... ok
+test session::tests::host_requests::a_confirm_label_no_screen_offers_is_refused_and_the_request_waits ... ok
+test session::tests::animation::refresh_advances_animated_alert_only_when_frame_changes ... ok
+test session::tests::host_requests::a_request_with_a_confirm_label_is_driven_to_its_end ... ok
+test session::tests::host_requests::a_sign_request_confirmed_on_the_panel_shows_no_alert ... ok
+test session::tests::host_requests::a_request_that_only_the_user_decides_is_answered_when_the_user_is_done ... ok
+test session::tests::protocol::a_command_the_model_refuses_answers_once_and_the_sequence_stays ... ok
+test session::tests::animation::refresh_is_false_on_non_animated_screens ... ok
+test session::tests::protocol::a_line_that_is_not_json_is_answered_not_ignored ... ok
+test session::tests::protocol::a_pin_command_from_the_harness_is_taken_as_it_is ... ok
+test session::tests::protocol::an_empty_line_and_line_noise_are_ignored ... ok
+test session::tests::protocol::a_click_answers_with_the_new_screen_then_an_acknowledgement ... ok
+test session::tests::animation::a_tick_steps_the_clock_of_a_board_whose_clock_a_line_steps ... ok
+test session::tests::protocol::quit_ends_the_session ... ok
+test session::tests::protocol::the_first_screen_is_the_one_the_model_boots_into ... ok
+test session::tests::animation::next_frame_in_ms_tracks_frame_deadline_and_overdue_boundary ... ok
+test session::tests::protocol::an_unknown_command_is_refused ... ok
+test session::tests::protocol::screen_is_sent_again_with_the_next_sequence ... ok
+test session::tests::slide::a_slide_asks_the_host_for_nothing_and_confirms_nothing ... ok
+test session::tests::slide::a_slide_command_scrolls_the_page_by_the_rows_it_asks ... ok
+test session::tests::slide::a_slide_stops_at_the_end_of_the_page_and_one_more_is_refused ... ok
+test session::tests::slide::a_slide_without_rows_is_refused_and_leaves_the_page_where_it_is ... ok
+test session::tests::slide::nothing_scrolls_on_a_screen_without_a_page_and_nothing_is_clicked ... ok
+test session::tests::spike::fb_dumps_the_framebuffer_between_a_header_and_an_acknowledgement ... ok
+test session::tests::spike::reset_is_asked_for_and_wipe_starts_the_device_over ... ok
+test session::tests::spike::without_a_board_the_status_line_still_comes ... ok
+test session::tests::tap::a_tap_on_a_key_of_the_keypad_types_the_digit ... ok
+test session::tests::spike::the_spike_control_lines_say_what_the_board_knows ... ok
+test session::tests::protocol::the_way_the_model_keeps_is_bounded ... ok
+test session::tests::scan::a_frame_is_taken_on_the_scan_screen_alone_under_either_name ... ok
 test slot::tests::bad_block_length_and_out_of_range_fail_without_sending_request ... ok
 test slot::tests::concurrent_thread_acts_as_interrupt_worker ... ok
 test slot::tests::driver_error_propagates_and_failed_write_never_reports_ok ... ok
@@ -155,7 +155,7 @@ test slot::tests::no_card_answers_before_any_request ... ok
 test slot::tests::probe_distinguishes_ready_absent_and_did_not_answer ... ok
 test slot::tests::request_is_answered_across_handshake ... ok
 test slot::tests::running_request_that_times_out_discards_late_reply_and_does_not_answer_next_call ... ok
-test session::tests::screen_is_sent_again_with_the_next_sequence ... ok
+test session::tests::tap::a_tap_on_a_switch_sends_the_toggle_row_of_its_state ... ok
 test slot::tests::two_calls_produce_two_distinct_requests ... ok
 test slot::tests::unanswered_request_times_out_and_cancels_cleanly ... ok
 test tap::tests::a_button_takes_the_tap_before_what_lies_under_it ... ok
@@ -173,52 +173,52 @@ test wire::tests::a_carriage_return_ends_a_command_that_holds_line_feeds ... ok
 test wire::tests::a_command_is_ready_when_its_end_comes_and_an_empty_read_gives_nothing ... ok
 test wire::tests::a_command_of_the_limit_is_taken_and_one_byte_more_is_not ... ok
 test wire::tests::a_command_over_the_limit_in_one_read_is_said_once ... ok
+test session::tests::tap::a_tap_on_next_of_an_empty_pin_submits_the_empty_pin_as_the_legacy_screen_does ... ok
+test session::tests::spike::fb_that_cannot_be_read_is_an_error_not_an_acknowledgement ... ok
 test wire::tests::a_command_over_the_limit_is_said_at_the_limit_and_dropped_to_its_end ... ok
 test wire::tests::a_doubled_end_starts_over ... ok
+test session::tests::tap::a_tap_on_the_clear_key_starts_the_entry_over ... ok
 test wire::tests::a_long_command_is_kept_whole_across_reads ... ok
-test wire::tests::a_read_is_at_most_64_bytes ... ok
 test wire::tests::a_read_without_an_end_is_kept_and_no_command_is_ready ... ok
 test wire::tests::a_stream_is_sent_in_pieces_of_32_bytes_then_an_empty_line ... ok
-test wire::tests::a_stream_of_32_bytes_is_one_piece_and_an_empty_line ... ok
+test session::tests::tap::a_tap_on_next_of_a_pin_screen_submits_the_digits_typed ... ok
 test wire::tests::a_stream_shorter_than_a_piece_is_one_write_and_an_empty_line ... ok
+test wire::tests::a_stream_of_32_bytes_is_one_piece_and_an_empty_line ... ok
 test wire::tests::an_answer_is_success_a_line_of_error_or_a_stream ... ok
+test wire::tests::carriage_return_ends_a_command ... ok
 test wire::tests::an_empty_command_is_ready_and_empty ... ok
 test wire::tests::an_end_that_comes_in_two_reads_ends_two_commands ... ok
 test wire::tests::carriage_return_and_line_feed_end_one_command_together ... ok
-test wire::tests::carriage_return_ends_a_command ... ok
 test wire::tests::find_and_after_last_say_where_a_part_is ... ok
 test wire::tests::line_feed_ends_a_command ... ok
 test wire::tests::nothing_read_gives_no_command ... ok
 test wire::tests::only_the_first_command_of_a_read_is_kept ... ok
-test wire::tests::respond_writes_the_data_then_the_end_of_a_line ... ok
 test wire::tests::the_acknowledgement_is_ack_and_the_end_of_a_line ... ok
 test wire::tests::the_empty_command_is_answered_with_an_empty_line ... ok
 test wire::tests::the_end_of_a_dropped_command_starts_over_with_what_follows ... ok
 test wire::tests::the_ends_are_looked_for_in_the_order_of_the_legacy ... ok
-test session::tests::the_first_screen_is_the_one_the_model_boots_into ... ok
 test wire::tests::three_carriage_returns_start_over_and_end_an_empty_command ... ok
 test wire::tests::what_follows_a_doubled_end_is_kept_when_it_has_no_end_yet ... ok
+test wire::tests::respond_writes_the_data_then_the_end_of_a_line ... ok
 test wire::tests::what_follows_a_dropped_command_is_under_the_limit_too ... ok
-test session::tests::a_tick_steps_the_clock_of_a_board_whose_clock_a_line_steps ... ok
+test wire::tests::a_read_is_at_most_64_bytes ... ok
 test wire::tests::the_legacy_receiver_keeps_a_command_of_any_length ... ok
-test session::tests::the_clear_key_as_a_command_starts_the_entry_over_too ... ok
-test session::tests::fb_that_cannot_be_read_is_an_error_not_an_acknowledgement ... ok
-test session::tests::the_spike_control_lines_say_what_the_board_knows ... ok
-test session::tests::refresh_is_false_on_non_animated_screens ... ok
-test session::tests::without_a_board_the_status_line_still_comes ... ok
-test session::tests::next_frame_in_ms_tracks_frame_deadline_and_overdue_boundary ... ok
-test session::tests::the_way_the_model_keeps_is_bounded ... ok
-test session::tests::a_frame_not_taken_says_why_and_ends_the_scan_as_the_host_does ... ok
+test session::tests::tap::the_clear_key_as_a_command_starts_the_entry_over_too ... ok
+test session::tests::tap::a_tap_that_lands_on_nothing_is_silent ... ok
+test session::tests::tap::a_tap_on_the_left_arrow_takes_the_last_digit ... ok
+test session::tests::tap::a_tap_on_a_button_does_what_the_command_does ... ok
+test session::tests::tap::a_switch_the_model_has_no_row_for_is_refused_as_its_command_is ... ok
 test slot::tests::status_and_identity_report_sd_true_only_when_card_present_and_answered ... ok
+test session::tests::scan::a_frame_not_taken_says_why_and_ends_the_scan_as_the_host_does ... ok
 
-test result: ok. 166 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 166 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
 
      Running tests/entropy_whole_or_none.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/15abe0130a3945fa/out/entropy_whole_or_none-15abe0130a3945fa)
 
 running 4 tests
 test a_key_is_not_made_from_a_generator_that_gives_no_word ... ok
-test a_key_is_not_made_from_a_generator_that_reports_an_error ... ok
 test a_key_is_not_made_from_a_word_of_zeroes ... ok
+test a_key_is_not_made_from_a_generator_that_reports_an_error ... ok
 test after_a_fill_that_stopped_the_next_key_comes_from_fresh_words_alone ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -230,7 +230,7 @@ test with_no_card_the_device_is_a_fresh_one_at_each_start ... ok
 test a_card_that_holds_nothing_of_the_port_costs_no_question_to_the_wallet ... ok
 test the_wallet_and_the_name_are_back_after_the_device_is_started_again_on_the_same_card ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
 
      Running tests/loopback_wallet.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/59e55045636bd11d/out/loopback_wallet-59e55045636bd11d)
 
@@ -239,7 +239,7 @@ test default_wallet_mode_is_real_and_recorded_is_explicit ... ok
 test session_identity_and_status_reflect_the_wallet_mode ... ok
 test a_wallet_asked_about_shows_its_policy_over_the_console ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
      Running tests/no_byte_left.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/21c9f0cbbed6d95b/out/no_byte_left-21c9f0cbbed6d95b)
 
@@ -247,10 +247,10 @@ running 5 tests
 test freed::tests::a_dump_that_lets_a_kept_block_go_says_so ... ok
 test freed::tests::the_dump_keeps_what_a_thread_lets_go_as_it_was ... ok
 test freed::tests::a_long_block_is_compared_whole ... ok
-test the_wipe_lets_the_key_go_wiped ... ok
 test the_chip_resets_only_after_the_session_is_let_go_of ... ok
+test the_wipe_lets_the_key_go_wiped ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
 
      Running tests/qr_io.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/fac1adac96bd293b/out/qr_io-fac1adac96bd293b)
 
@@ -259,7 +259,7 @@ test the_psbt_of_this_test_for_the_tools ... ok
 test refresh_redraws_crypto_psbt_fountain_without_screen_command ... ok
 test a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_by_frame ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
 
      Running tests/refresh_alloc.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/f2a58a1bf6dde9fa/out/refresh_alloc-f2a58a1bf6dde9fa)
 
@@ -267,7 +267,7 @@ running 2 tests
 test refresh_on_single_frame_code_makes_zero_allocations ... ok
 test refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
      Running tests/review.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/ed905bb5ec1832e5/out/review-ed905bb5ec1832e5)
 
@@ -277,39 +277,39 @@ test a_false_change_claim_is_refused_before_there_is_a_confirmation ... ok
 test unknown_inputs_are_warned_about_as_the_legacy_warns ... ok
 test a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing ... ok
 test an_input_of_no_wallet_is_asked_about_named_and_warned_about ... ok
-test an_output_that_may_be_change_is_shown_as_a_payment_and_says_so ... ok
 test a_confirmation_is_bound_to_the_transaction_that_was_reviewed ... ok
-test inputs_of_two_wallets_of_the_device_are_named_and_warned_about ... ok
+test an_output_that_may_be_change_is_shown_as_a_payment_and_says_so ... ok
+test the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing ... ok
 test a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line ... ok
 test the_confirmation_answers_the_host_only_after_confirm ... ok
-test the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing ... ok
+test inputs_of_two_wallets_of_the_device_are_named_and_warned_about ... ok
 test a_transaction_read_from_a_code_is_reviewed_and_signed_as_one_read_over_usb ... ok
 
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
 
      Running tests/scan.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/2a12d6b6c8a59dc2/out/scan-2a12d6b6c8a59dc2)
 
 running 4 tests
-test the_parts_of_a_code_are_shown_as_they_come_and_the_last_reads_the_code_whole ... ok
 test a_code_no_app_knows_is_the_alert_of_the_host_and_its_ok_is_the_menu ... ok
+test the_parts_of_a_code_are_shown_as_they_come_and_the_last_reads_the_code_whole ... ok
 test a_frame_that_changes_nothing_is_refused_and_the_acknowledgement_says_why ... ok
 test a_frame_reaches_the_scan_and_its_code_opens_the_review_whose_answer_is_a_code_on_the_panel ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 
      Running tests/scanner.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/89f687a121a90ee8/out/scanner-89f687a121a90ee8)
 
 running 8 tests
-test a_code_too_long_for_the_reader_and_an_error_of_its_uart_are_counted_and_the_scan_stays ... ok
 test the_parts_of_a_code_come_from_the_scanner_as_they_do_from_the_console ... ok
-test what_is_not_the_text_of_a_code_is_not_read ... ok
 test the_console_the_status_and_the_identity_say_what_the_scanner_is ... ok
-test a_frame_read_where_no_scan_is_open_changes_nothing_says_nothing_and_is_counted ... ok
+test a_code_too_long_for_the_reader_and_an_error_of_its_uart_are_counted_and_the_scan_stays ... ok
+test what_is_not_the_text_of_a_code_is_not_read ... ok
 test what_the_board_keeps_is_what_the_scanner_had_said ... ok
+test a_frame_read_where_no_scan_is_open_changes_nothing_says_nothing_and_is_counted ... ok
 test the_three_forms_of_the_legacy_are_read_from_the_scanner ... ok
 test a_frame_the_scanner_read_is_what_the_qr_line_brings_and_its_line_comes_first ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
 
      Running tests/session_authz.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/c45e848f9eeb3f32/out/session_authz-c45e848f9eeb3f32)
 
@@ -318,14 +318,14 @@ test a_locked_device_answers_the_refusal_until_the_pin_is_entered ... ok
 test a_request_open_refuses_the_next_and_the_wipe_is_a_reset ... ok
 test from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
 
      Running tests/stories.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/794cf6fcadf082cb/out/stories-794cf6fcadf082cb)
 
 running 1 test
 test stories_replay_through_the_session_line_by_line ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.59s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.29s
 
      Running tests/wire.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-device/7c804dc14af84376/out/wire-7c804dc14af84376)
 
@@ -338,19 +338,19 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-render/7ca47ec6639c4742/out/specte_render-7ca47ec6639c4742)
 
 running 15 tests
-test draw::tests::a_colour_of_the_theme_is_read_and_nothing_else_is ... ok
 test draw::tests::a_percent_is_an_alpha ... ok
-test png::tests::a_buffer_that_is_not_the_picture_is_refused ... ok
-test png::tests::the_file_is_a_png_of_eight_bit_rgb ... ok
+test draw::tests::a_colour_of_the_theme_is_read_and_nothing_else_is ... ok
 test text::tests::a_transparent_label_leaves_the_colour_under_it ... ok
-test draw::tests::an_arc_starts_at_three_o_clock_and_sweeps_clockwise ... ok
-test text::tests::a_line_that_does_not_wrap_is_cut_with_three_dots ... ok
-test text::tests::an_explicit_line_break_ends_the_line ... ok
 test text::tests::char_wrap_breaks_anywhere_and_one_character_always_fits ... ok
-test text::tests::the_tallest_font_that_fits_the_theme_size ... ok
+test text::tests::an_explicit_line_break_ends_the_line ... ok
 test text::tests::the_font_size_decides_the_font_and_the_line_box_its_place ... ok
 test text::tests::shapes_stand_in_for_the_glyphs_the_fonts_lack ... ok
+test text::tests::a_line_that_does_not_wrap_is_cut_with_three_dots ... ok
+test text::tests::the_tallest_font_that_fits_the_theme_size ... ok
 test text::tests::word_wrap_breaks_at_spaces ... ok
+test draw::tests::an_arc_starts_at_three_o_clock_and_sweeps_clockwise ... ok
+test png::tests::the_file_is_a_png_of_eight_bit_rgb ... ok
+test png::tests::a_buffer_that_is_not_the_picture_is_refused ... ok
 test png::tests::the_file_is_the_picture_it_was_given ... ok
 test png::tests::a_screen_takes_a_fraction_of_its_pixels ... ok
 
@@ -359,23 +359,23 @@ test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/screens.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-render/ac33d974da22723f/out/screens-ac33d974da22723f)
 
 running 15 tests
-test present_hands_the_panel_every_pixel_in_its_order ... ok
 test a_button_that_cannot_be_pressed_is_half_transparent ... ok
+test present_hands_the_panel_every_pixel_in_its_order ... ok
 test the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file ... ok
-test a_wrapping_label_stays_inside_its_width ... ok
 test sd_select_file_draws_file_buttons_and_full_empty_section_header ... ok
-test the_first_screen_of_a_new_device ... ok
+test a_wrapping_label_stays_inside_its_width ... ok
 test the_digits_typed_show_as_dots_centred_in_the_entry ... ok
+test the_first_screen_of_a_new_device ... ok
+test toggle_transcribe_sets_the_modules_apart ... ok
 test a_screen_of_a_code_draws_its_title_and_its_note ... ok
 test a_qr_code_and_a_switch ... ok
-test wallet_policy_labels_draw_the_same_text_as_snapshot_labels ... ok
-test toggle_transcribe_sets_the_modules_apart ... ok
-test a_message_keeps_its_blank_lines_as_the_legacy_draws_them ... ok
 test the_spinner_and_the_exit_dialog_where_the_simulator_asserts_them ... ok
+test wallet_policy_labels_draw_the_same_text_as_snapshot_labels ... ok
+test a_message_keeps_its_blank_lines_as_the_legacy_draws_them ... ok
 test the_thumb_of_a_page_says_where_the_window_is ... ok
 test every_state_of_the_spec_draws_into_one_sheet ... ok
 
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.39s
 
    Doc-tests specte_card
 
