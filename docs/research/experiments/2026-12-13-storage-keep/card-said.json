@@ -1,0 +1,14 @@
+{
+ "boot_seconds": 0.027,
+ "label_before": "Specter-DIY",
+ "add": "success",
+ "label_set": "Power cycle",
+ "wallets": "[\"Default\", \"Registered\"]",
+ "label": "Power cycle",
+ "stop": {
+  "pid": 3611491,
+  "signal": 9,
+  "returncode": -9,
+  "gone": true
+ }
+}

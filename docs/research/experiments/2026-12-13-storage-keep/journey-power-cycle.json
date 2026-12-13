@@ -1,0 +1,510 @@
+{
+  "began": "2026-12-13T09:29:05Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "clock": "wall",
+        "console": "sync",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "image",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/storage-keep/journey-power-cycle/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "be68f94589b8121abaad7fc95bc06bbd10120f59ff37e32fe8975427ddf751d9",
+        "confirmations": 1
+      },
+      "seconds": 1.218,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 797,
+            "total_us": 807,
+            "worst_us": 797
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 2,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 15915,
+            "total_us": 15915,
+            "worst_us": 15915
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 1,
+            "total_us": 17,
+            "worst_us": 9
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 93993,
+            "total_us": 93993,
+            "worst_us": 93993
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 92913,
+            "total_us": 92913,
+            "worst_us": 92913
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": true,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "power-cycle",
+      "checks": {
+        "register: the_key_is_derived_here": true,
+        "register: the_first_address_is_derived_here": true,
+        "register: the_device_took_the_wallet": true,
+        "register: core_finalized": true,
+        "register: core_mempool": true,
+        "register: core_mined": true,
+        "the_name_was_taken": true,
+        "the_stop_is_abrupt": true,
+        "the_card_holds_the_words_of_the_key_nowhere_in_plaintext": true,
+        "the_device_starts_on_the_same_card": true,
+        "asks_for_the_pin": true,
+        "the_identity_is_the_one_of_before": true,
+        "before_the_pin_fingerprint_is_refused": true,
+        "before_the_pin_xpub_is_refused": true,
+        "before_the_pin_listwallets_is_refused": true,
+        "before_the_pin_getlabel_is_refused": true,
+        "before_the_pin_sign_is_refused": true,
+        "no_screen_opens_over_the_pin_pad": true,
+        "no_key_was_loaded_before_the_pin": true,
+        "the_same_key_from_the_words_again": true,
+        "the_pin_set_before_is_the_one_asked_for": false,
+        "the_registered_wallet_is_kept": true,
+        "the_registered_wallet_signs_again": true,
+        "the_name_of_the_device_is_kept": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true,
+        "the_mutant_starts_on_another_card": true,
+        "the_mutant_asks_for_the_pin": true,
+        "with_an_empty_card_the_registered_wallet_is_gone": true,
+        "it_is_the_card_that_keeps_the_wallet": true
+      },
+      "boot_seconds": 0.027,
+      "register": {
+        "name": "register",
+        "code": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+        "descriptor": "wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)",
+        "address": "bcrt1q8gk5z3dy7zv9ywe7synlrk58elz4hrnegvpv6m",
+        "checks": {
+          "the_key_is_derived_here": true,
+          "the_first_address_is_derived_here": true,
+          "the_device_took_the_wallet": true,
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        },
+        "asked": "Add wallet \"Registered\"?",
+        "asked_all": [
+          "Add wallet \"Registered\"?",
+          "What do you want to do?"
+        ],
+        "picture": "02-register.png",
+        "taps": 2,
+        "said": "success",
+        "wallets": "[\"Default\", \"Registered\"]",
+        "funded": {
+          "wallet": "power_cycle",
+          "address": "bcrt1q8gk5z3dy7zv9ywe7synlrk58elz4hrnegvpv6m",
+          "btc": "0.50000000"
+        },
+        "confirmation": {
+          "buttons": [
+            {
+              "text": "Cancel",
+              "value": null
+            },
+            {
+              "text": "Confirm",
+              "value": null
+            }
+          ],
+          "event": "screen",
+          "labels": [],
+          "message": "",
+          "note": "",
+          "popup": true,
+          "screen": "TransactionScreen",
+          "seq": 9,
+          "template": "transaction",
+          "title": "Inputs:\n0.50000000 tBTC\nfrom \"Registered\""
+        },
+        "confirmation_picture": "/tmp/opencode/storage-keep/journey-power-cycle/03-confirmation.png",
+        "signed_bytes": 356,
+        "signed": {
+          "complete": true,
+          "mempool": true,
+          "txid": "e6218070f673e2f894de0cc946dd56ea5badf5b0b821325ac8ee0fac6babbf10",
+          "confirmations": 1
+        },
+        "seconds": 1.281
+      },
+      "label": "Power cycle",
+      "before": {
+        "identity": {
+          "board": "loopback",
+          "clock": "wall",
+          "console": "sync",
+          "crypto": "specte-wallet",
+          "entropy": "host-urandom",
+          "event": "identity",
+          "renderer": "embedded-graphics",
+          "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+          "storage": "image",
+          "version": "0.1.0",
+          "wallet": true
+        },
+        "status": {
+          "crypto": {
+            "add_wallet": {
+              "calls": 1,
+              "last_us": 2708,
+              "total_us": 2708,
+              "worst_us": 2708
+            },
+            "answer": {
+              "calls": 4,
+              "last_us": 687,
+              "total_us": 1442,
+              "worst_us": 741
+            },
+            "cancel": {
+              "calls": 3,
+              "last_us": 0,
+              "total_us": 0,
+              "worst_us": 0
+            },
+            "check_wallet": {
+              "calls": 1,
+              "last_us": 3570,
+              "total_us": 3570,
+              "worst_us": 3570
+            },
+            "is_locked": {
+              "calls": 7,
+              "last_us": 1,
+              "total_us": 7,
+              "worst_us": 1
+            },
+            "load_mnemonic": {
+              "calls": 1,
+              "last_us": 16784,
+              "total_us": 16784,
+              "worst_us": 16784
+            },
+            "phrase": {
+              "calls": 10,
+              "last_us": 2,
+              "total_us": 21,
+              "worst_us": 7
+            },
+            "review": {
+              "calls": 1,
+              "last_us": 98560,
+              "total_us": 98560,
+              "worst_us": 98560
+            },
+            "sign": {
+              "calls": 1,
+              "last_us": 90821,
+              "total_us": 90821,
+              "worst_us": 90821
+            }
+          },
+          "event": "status",
+          "screen": "Menu",
+          "sd": true,
+          "seq": 12,
+          "template": "menu"
+        },
+        "key": {
+          "fingerprint": "73c5da0a",
+          "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+        },
+        "wallets": [
+          "Default",
+          "Registered"
+        ],
+        "label": "Power cycle",
+        "card": {
+          "specte-rs": 0
+        }
+      },
+      "funded": {
+        "wallet": "device2",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "1.00000000"
+      },
+      "request_bytes": 448,
+      "stop": {
+        "pid": 3589396,
+        "signal": 9,
+        "returncode": -9,
+        "gone": true
+      },
+      "card_after_the_stop": {
+        "specte-rs": 0
+      },
+      "boot_seconds_after": 0.029,
+      "after": {
+        "identity": {
+          "board": "loopback",
+          "clock": "wall",
+          "console": "sync",
+          "crypto": "specte-wallet",
+          "entropy": "host-urandom",
+          "event": "identity",
+          "renderer": "embedded-graphics",
+          "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+          "storage": "image",
+          "version": "0.1.0",
+          "wallet": true
+        },
+        "status": {
+          "crypto": {
+            "phrase": {
+              "calls": 2,
+              "last_us": 3,
+              "total_us": 10,
+              "worst_us": 7
+            }
+          },
+          "event": "status",
+          "screen": "PinScreen",
+          "sd": true,
+          "seq": 2,
+          "template": "pin"
+        },
+        "first_screen": {
+          "screen": "PinScreen",
+          "title": "Choose your PIN code"
+        },
+        "menu": [
+          "Generate new key",
+          "Enter recovery phrase",
+          "Import recovery phrase",
+          "Load key",
+          "Device settings"
+        ],
+        "key": {
+          "fingerprint": "73c5da0a",
+          "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+        },
+        "wallets": [
+          "Default",
+          "Registered"
+        ],
+        "label": "Power cycle",
+        "signed_for_the_registered_wallet": {
+          "complete": true,
+          "mempool": true,
+          "txid": "ce39dfc2c0731a273150ef3d61e74706c8527035d87eae19c76369aa32e0ef56",
+          "confirmations": 1
+        }
+      },
+      "picture": "04-power-cycle-pin.png",
+      "asked_before_the_pin": {
+        "fingerprint": {
+          "answer": "error: Device is locked",
+          "screens": 0,
+          "last_screen": null
+        },
+        "xpub m/84h/1h/0h": {
+          "answer": "error: Device is locked",
+          "screens": 0,
+          "last_screen": null
+        },
+        "listwallets": {
+          "answer": "error: Device is locked",
+          "screens": 0,
+          "last_screen": null
+        },
+        "getlabel": {
+          "answer": "error: Device is locked",
+          "screens": 0,
+          "last_screen": null
+        },
+        "sign cHNidP8BAHECAAAAATeDiVYOpAQPQqrkrC6XoHkpaINFSQ9eT/r5ISIGQPtjAAAAAAD9////AnNZYgIAAAAAFgAU0CRpMXzByUuoVfTqh695G7cs7TqAlpgAAAAAABYAFL/PgOhOdpeuQFri6sM10GC8hHViAAAAAAABAHECAAAAAdlcCQnv0Dno43YMjHs9nThtUZDWcz8XxgR6DLv/Kj7UAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFGe5+AdiDZiQxsXIBFlPdoYOLYtcaQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=": {
+          "answer": "error: Device is locked",
+          "screens": 0,
+          "last_screen": null
+        }
+      },
+      "kept": {
+        "the_pin_set_before_is_the_one_asked_for": false,
+        "the_registered_wallet_is_kept": true,
+        "the_registered_wallet_signs_again": true,
+        "the_name_of_the_device_is_kept": true
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 11,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/storage-keep/journey-power-cycle/06-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "bc2f08ad80ac482b3d6cc65bd1dec72850668d94707614a250a66b02d6e1f808",
+        "confirmations": 1
+      },
+      "mutant_stop": {
+        "pid": 3589657,
+        "signal": 9,
+        "returncode": -9,
+        "gone": true
+      },
+      "mutant_card": {},
+      "boot_seconds_mutant": 0.029,
+      "mutant": {
+        "key": {
+          "fingerprint": "73c5da0a",
+          "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+        },
+        "wallets": [
+          "Default"
+        ],
+        "label": "Specter-DIY",
+        "asks_for_the_pin": true,
+        "first_screen": "Choose your PIN code"
+      },
+      "seconds": 3.925,
+      "ok": false,
+      "known": "the port keeps no verifier of the PIN: a start asks for a PIN to be set anew (rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy asks for the one set before (`unlock`, src/specter.py:174-191, :637-647). The wallets the host brought and the name of the device are the card's since #338, step (a) (rust/model/src/kept.rs); the settings of the legacy are not kept"
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "clock": "wall",
+    "console": "sync",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "image",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 9,
+        "total_us": 9,
+        "worst_us": 9
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": true,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

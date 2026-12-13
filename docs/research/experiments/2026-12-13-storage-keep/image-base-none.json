@@ -1,0 +1,35 @@
+{
+  "commit": "5b336b445ffaee08b4215d8c7465f07b40df0f41",
+  "tree": "2703d437f0837764aaaa28708a9de949c1f072fa",
+  "differs": [],
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "lock": "24f9dd000da1ee253af95964d08b63835d0f37a9caee1326a1e54ef5baf283a9",
+  "crate": "specte-board",
+  "features": [],
+  "target": "thumbv7em-none-eabihf",
+  "image": {
+    "bytes": 632040,
+    "crc32": "0xc47c5f56",
+    "sha256": "6aaa0756c9d95a327fa8b88d0ed129c9d4663ad1891c3a901e2297511d522dac"
+  },
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "objcopy": "GNU objcopy (2.42-1ubuntu1+23) 2.42",
+  "elf": {
+    "bytes": 5881032,
+    "sha256": "8951d279dcb2c828f557331473e5bdef5ceed5bd535f9506ba7aad5459f7f36b"
+  },
+  "box": "bwrap",
+  "container": null,
+  "pin": {
+    "channel": "1.100.1",
+    "components": [
+      "rust-src",
+      "rustfmt"
+    ],
+    "targets": [
+      "thumbv7em-none-eabihf"
+    ]
+  },
+  "built": "2026-12-13T09:29:54Z",
+  "seconds": 10.1
+}
