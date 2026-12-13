@@ -972,7 +972,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=bf24ff165150767efe3733a5a3d7ea3baa429a76#bf24ff165150767efe3733a5a3d7ea3baa429a76"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=5a163a6a07b43651326dc80ebcd0335cf2fae497#5a163a6a07b43651326dc80ebcd0335cf2fae497"
 dependencies = [
  "bitflags 2.13.2",
  "embassy-time",

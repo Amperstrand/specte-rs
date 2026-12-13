@@ -148,18 +148,24 @@ the console brings one, after `{"event":"scanner","frame":N,"bytes":M}` (the fra
 since the boot). Where no scan is open it changes nothing and says nothing, and `!status`
 counts it. A code longer than the reader holds (2,048 bytes; the codes this firmware shows
 go to 2,331) is let go of, the console says `{"event":"scanner","lost":"too long"}`, and the
-task makes the reader anew over the UART. What the device does with a frame is tested on the
-host (`device/tests/scanner.rs`): the frames of the legacy, read as the module sends them,
-come to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
+crate lets it go (Amperstrand/gm65-scanner#120, the commit the workspace names) and the
+reader reads on. What the device does with a frame is tested on the host
+(`device/tests/scanner.rs`): the frames of the legacy, read as the module sends them, come
+to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
 owner's to place (#57, #39).
 
 The scanner costs the image 15,360 bytes of the flash and 7,260 of the static memory with
 the recorded answers, 15,160 and 7,268 with the wallet (2026-12-13, at `99af8f1` and with
 the scanner on top of it, built as above: 644,572, 80 and 9,936 against 659,876, 136 and
 17,196; 1,483,760, 84 and 10,552 against 1,498,864, 140 and 17,820; 1,437,140 and 598,148
-left in the flash). The ladder of the boot goes on the heap
-for as long as it runs (some 5 KB): a task keeps what its state machine holds for as long
-as the device runs, and the ladder's is as large as the buffer of the reader twice over.
+left in the flash). With the crate at the commit of #120 and without the arm that made the
+reader anew, the flash grows by 104 bytes with the recorded answers and 328 with the wallet,
+and the static memory of the task is 2,056 bytes smaller (2026-12-13, at `ae118ae` against
+the same with the change, built the same way: 662,148, 136 and 17,228 against 662,252, 136
+and 15,172; 1,500,744, 140 and 17,852 against 1,501,072, 140 and 15,796; 1,434,764 and
+595,940 left in the flash). The ladder of the boot goes on the heap for as long as it runs
+(some 5 KB): a task keeps what its state machine holds for as long as the device runs, and
+the ladder's is as large as the buffer of the reader twice over.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
