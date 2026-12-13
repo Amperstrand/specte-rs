@@ -448,12 +448,22 @@ fn frame_index_and_next_frame_ms_match_built_frame_across_all_boundaries() {
         ("Text", "min-multi-643B", vec![0x22; 643], 3),
         ("Text", "long-788B", unhex(legacy::LONG_PSBT_HEX), 4),
         ("Legacy BCUR", "short-single-50B", vec![0x33; 50], 1),
-        ("Legacy BCUR", "atlas-whole-266B", unhex(legacy::BCUR_PSBT_HEX), 1),
+        (
+            "Legacy BCUR",
+            "atlas-whole-266B",
+            unhex(legacy::BCUR_PSBT_HEX),
+            1,
+        ),
         ("Legacy BCUR", "max-single-523B", vec![0x44; 523], 1),
         ("Legacy BCUR", "min-multi-524B", vec![0x44; 524], 4),
         ("Legacy BCUR", "long-788B", unhex(legacy::LONG_PSBT_HEX), 6),
         ("Crypto-psbt", "small-10B", vec![0x55; 10], 2),
-        ("Crypto-psbt", "atlas-266B", unhex(legacy::CRYPTO_PSBT_HEX), 2),
+        (
+            "Crypto-psbt",
+            "atlas-266B",
+            unhex(legacy::CRYPTO_PSBT_HEX),
+            2,
+        ),
         ("Crypto-psbt", "long-788B", unhex(legacy::LONG_PSBT_HEX), 4),
     ];
 
@@ -466,7 +476,11 @@ fn frame_index_and_next_frame_ms_match_built_frame_across_all_boundaries() {
         now.store((opened_ms - 2_000) * 1_000_000, Ordering::SeqCst);
         let idx = model.signed_psbt_frame_index().expect(label);
         let frame = model.signed_psbt_frame().expect(label);
-        assert_eq!(idx, (frame.part, frame.total), "{entry}/{label} behind opening");
+        assert_eq!(
+            idx,
+            (frame.part, frame.total),
+            "{entry}/{label} behind opening"
+        );
         assert_eq!(idx, (1, expected_total), "{entry}/{label} total");
         assert_eq!(
             model.signed_psbt_next_frame_ms(),
@@ -475,7 +489,12 @@ fn frame_index_and_next_frame_ms_match_built_frame_across_all_boundaries() {
         );
 
         // Ticks: first (0), second (1), middle, last (total - 1), wrap/fountain past sequence.
-        let mut ticks = vec![0usize, 1, expected_total / 2, expected_total.saturating_sub(1)];
+        let mut ticks = vec![
+            0usize,
+            1,
+            expected_total / 2,
+            expected_total.saturating_sub(1),
+        ];
         ticks.push(expected_total);
         ticks.push(expected_total + 1);
         ticks.push(expected_total * 2 + 3);

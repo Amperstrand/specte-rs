@@ -65,9 +65,7 @@ impl Clock for ManualClock {
 fn unhex(text: &str) -> Vec<u8> {
     text.as_bytes()
         .chunks(2)
-        .map(|pair| {
-            u8::from_str_radix(std::str::from_utf8(pair).expect("utf8"), 16).expect("hex")
-        })
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).expect("utf8"), 16).expect("hex"))
         .collect()
 }
 
@@ -86,11 +84,17 @@ fn session_for(format_entry: &str, payload: Vec<u8>) -> (Session, ManualClock) {
     );
     model.set_signed_psbt(payload);
     assert_eq!(
-        model.act(&Action::Click("Confirm".into())).expect("menu").state,
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("menu")
+            .state,
         "menu.sd_qr_format"
     );
     assert_eq!(
-        model.act(&Action::Click(format_entry.into())).expect("alert").state,
+        model
+            .act(&Action::Click(format_entry.into()))
+            .expect("alert")
+            .state,
         "alert.tx_signed"
     );
     let mut session = Session::new(model);
@@ -139,9 +143,7 @@ fn refresh_between_frames_makes_zero_allocations_and_allocates_on_redraw() {
 
         clock.0.fetch_add(500_000_000, Ordering::SeqCst);
         let (changed, redraw_allocs) = count_allocs(|| session.refresh());
-        eprintln!(
-            "refresh_changed format={format_entry} changed={changed} allocs={redraw_allocs}"
-        );
+        eprintln!("refresh_changed format={format_entry} changed={changed} allocs={redraw_allocs}");
         assert!(changed, "{format_entry}: crossing 500 ms must redraw");
         assert!(
             redraw_allocs > 0,
@@ -186,7 +188,10 @@ fn refresh_on_single_frame_code_makes_zero_allocations() {
             }
             changed
         });
-        assert!(!any_change, "{format_entry}: single-frame code must not redraw");
+        assert!(
+            !any_change,
+            "{format_entry}: single-frame code must not redraw"
+        );
         assert_eq!(
             allocs, 0,
             "{format_entry}: single-frame refresh allocated {allocs} times"

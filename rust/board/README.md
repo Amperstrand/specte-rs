@@ -73,6 +73,10 @@ the recorded answers behind the seam and `!identity` says `"crypto": "recorded"`
 `--clock=step` makes the clock of the model one that stands still until a `tick` line
 steps it, for a capture of an animated code frame by frame (`!identity` then says
 `"clock": "step"`; `rust/board/tools/test_stepped_clock.py`).
+`--count-turns` makes the loopback say on its error stream, as it ends, how many turns its
+loop made and how many ended without a line (`{"event":"loop_stats","turns":N,"timeouts":M}`):
+it is how `rust/board/tools/test_animated_redraw.py` counts the wake-ups of a loopback that
+shows an animated code (#266).
 `rust/board/tools/loopback_console.py` serves that loopback to the story tool as a console
 (`tools/run_stories.py --target serial --console socket://…`), with the real wallet by
 default (`--real` stays accepted; `--recorded` passes `--wallet=recorded`): both story suites
@@ -317,7 +321,11 @@ thing it carries is the first screen. The rules are in the module docs of
   draw the next part of an animated code by themselves, every 500 ms as the legacy draws it
   (`Session::refresh`, asked on each turn of the loop of the device; #303;
   `rust/board/tools/test_animated_redraw.py`). No event says a frame: `!fb` gives the panel
-  as it is.
+  as it is. Which frame the clock gives is asked of the model without building the code
+  (`Model::signed_psbt_frame_index`; #266), so a turn between two frames allocates nothing,
+  and the loopback's wait for a line ends when the next frame is due
+  (`Session::next_frame_in_ms`), not every 20 ms: with nothing to animate, or with
+  `--clock=step`, it sleeps until a line comes.
 - `!fb` sends what the display controller scans out, in the format of the legacy firmware's
   trace console: a header with the geometry as the controller's registers have it, the pixels
   run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
