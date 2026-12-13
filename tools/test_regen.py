@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -19,11 +20,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import regen  # noqa: E402
 
 
-def write_gate_evidence(root: Path, folders: tuple[str, ...] = ("spec", "rust", "legacy")) -> None:
+def write_gate_evidence(
+    root: Path,
+    folders: tuple[str, ...] = ("spec", "rust", "legacy"),
+    loopback: bool = True,
+) -> None:
+    """What a gate run leaves under build/: the Robot outputs of the executors and the result of the loopback."""
     for folder in folders:
         path = root / "build" / f"robot-{folder}" / "output.xml"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("<robot></robot>\n", encoding="utf-8")
+    if loopback:
+        path = root / "build" / "loopback-shadow" / "result.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"exit_code": 0, "stories": {}}), encoding="utf-8")
 
 
 class RegenTest(unittest.TestCase):
@@ -113,6 +123,14 @@ class RegenTest(unittest.TestCase):
         self.assertIn("build/robot-legacy/output.xml", err)
         self.assertIn("tools/gate.sh all", err)
         self.assertEqual((out + err).count(regen.CHAIN_ORDER), 1)
+
+    def test_require_port_map_refuses_when_the_loopback_result_is_missing(self) -> None:
+        write_gate_evidence(self.root, loopback=False)
+        rc, out, err, called = self.run_cli(["--write", "--require-port-map"])
+        self.assertEqual(rc, 2)
+        self.assertEqual(called, [])
+        self.assertIn("build/loopback-shadow/result.json", err)
+        self.assertIn("tools/gate.sh all", err)
 
     def test_check_require_port_map_refuses_when_gate_evidence_missing(self) -> None:
         rc, out, err, called = self.run_cli(["--check", "--require-port-map"])

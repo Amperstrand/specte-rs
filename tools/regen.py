@@ -15,8 +15,8 @@ Without a mode flag, --check is the default.
 
 Port map evidence:
   port/map.json is proven only by a full gate run (tools/gate.sh all), which
-  writes build/robot-{spec,rust,legacy}/output.xml. In default --write mode,
-  if those files are absent, tools/gen_port_map.py is skipped with a warning
+  writes build/robot-{spec,rust,legacy}/output.xml and build/loopback-shadow/result.json.
+  In default --write mode, if one of them is absent, tools/gen_port_map.py is skipped with a warning
   and the rest of the chain runs. Pass --require-port-map (e.g. in the gate
   worktree after tools/gate.sh all) to refuse with exit code 2 when gate
   evidence is absent, or --skip-port-map to leave port/map.json untouched even
@@ -46,6 +46,7 @@ GATE_EVIDENCE: tuple[str, ...] = (
     "build/robot-spec/output.xml",
     "build/robot-rust/output.xml",
     "build/robot-legacy/output.xml",
+    "build/loopback-shadow/result.json",
 )
 
 
@@ -66,7 +67,7 @@ class ChainLink:
 CHAIN: tuple[ChainLink, ...] = (
     ChainLink("spec", "rust/model/spec.json", "tools/compile_spec.py", (), "tools/compile_spec.py", ("--check",)),
     ChainLink("robot", "tests/robot/", "tools/gen_robot.py", (), "tools/gen_robot.py", ("--check",)),
-    ChainLink("gate run", "build/robot-{spec,rust,legacy}/output.xml"),
+    ChainLink("gate run", "build/robot-{spec,rust,legacy}/output.xml, build/loopback-shadow/result.json"),
     ChainLink(
         "port map", "port/map.json", "tools/gen_port_map.py", (),
         "tools/port_map.py", ("--check",), "tools/gen_port_map.py", ("--check",), needs_gate=True,
@@ -153,7 +154,7 @@ def build_plan(
     gate_present = not missing
     if require_port_map and not gate_present:
         raise Refused(
-            "gate evidence build/robot-{spec,rust,legacy}/output.xml is absent "
+            "gate evidence under build/ is absent "
             f"(missing: {', '.join(missing)}); run `tools/gate.sh all` first so "
             "port/map.json can be proven and checked.",
             code=2,
@@ -172,7 +173,7 @@ def build_plan(
                     continue
                 if not gate_present:
                     notes.append(
-                        "skipping tools/gen_port_map.py: gate evidence build/robot-{spec,rust,legacy}/output.xml "
+                        "skipping tools/gen_port_map.py: gate evidence under build/ "
                         f"is absent (missing: {', '.join(missing)}). Continuing with legacy_map and obligations. "
                         "If stories or states changed, run `tools/gate.sh all` in the gate worktree and re-run "
                         "`tools/regen.py --write --require-port-map` to update port/map.json."
@@ -280,7 +281,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     mode.add_argument("--write", action="store_true", help="run generators in canonical order, then run all checks")
     ap.add_argument("--dry-run", action="store_true", help="print the exact commands that would run without executing them")
     port_map = ap.add_mutually_exclusive_group()
-    port_map.add_argument("--require-port-map", action="store_true", help="refuse with exit code 2 if build/robot-{spec,rust,legacy}/output.xml is absent")
+    port_map.add_argument("--require-port-map", action="store_true", help="refuse with exit code 2 if a file of the gate evidence under build/ is absent")
     port_map.add_argument("--skip-port-map", action="store_true", help="skip tools/gen_port_map.py even if gate evidence exists under build/")
     ap.add_argument("--journal", action="store_true", help="forward --journal to tools/obligations.py during --write (runs cargo test)")
     ap.add_argument("--accept-additions", action="store_true", help="forward --accept-additions to tools/obligations.py during --write (never implicit)")
