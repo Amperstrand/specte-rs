@@ -1307,29 +1307,37 @@ impl Model {
         }).collect()
     }
 
-    /// The texts a screen shows beside its title, its note and its message: the sections
-    /// of a menu, and what the other label rows of its template show. Such a row shows the
-    /// variable it is named by, as [`widgets_of`] draws it: the line of the policy of a
-    /// wallet, the warning of an address beyond the gap limit, the read-out of a progress.
-    /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen. A row whose variable is empty, or is not
-    /// a text, shows nothing and says nothing here.
+    /// What a label row of another role shows, as [`labels_of`](Self::labels_of) lists it and
+    /// as [`widgets_of`] draws it: the variable it is named by, where the row has no text of
+    /// its own (the warning of an address beyond the gap limit, the read-out of a progress).
+    /// Where the legacy writes a line of its own around the variable, the row shows that line
+    /// with the variable filled in: the line of the policy is `"Policy: " + policy` on the
+    /// screen that asks to add a wallet and on the one with its details (`add_label`,
+    /// src/apps/wallets/screens.py:129-130), and the policy alone on the address screen (:27).
+    /// The compiled spec carries no text for a label row (`tools/compile_spec.py`), so the text
+    /// of those two rows is kept here as the spec has it (`spec/screens.json`: `wallet_confirm`,
+    /// `wallet_info`); a row that carries a text shows that. A row whose variable is empty, or
+    /// is not a text, shows nothing.
     fn label_text(&self, spec: &Spec, screen: &str, row: &J) -> Option<String> {
         let role = row["role"].as_str()?;
-        let value = match self.vars.get(role) {
-            Some(Var::Str(text)) if !text.is_empty() => text,
-            _ => return None,
-        };
-        let pattern = row["text"].as_str().or(match (screen, role) {
+        let Var::Str(value) = self.vars.get(role)? else { return None };
+        if value.is_empty() {
+            return None;
+        }
+        let text = row["text"].as_str().or(match (screen, role) {
             ("wallet_confirm" | "wallet_info", "policy") => Some("Policy: {{policy}}"),
             _ => None,
         });
-        match pattern {
-            Some(text) => Some(template(text, &self.vars, spec)),
-            None => Some(value.clone()),
-        }
+        Some(match text {
+            Some(text) => template(text, &self.vars, spec),
+            None => value.clone(),
+        })
     }
 
+    /// The texts a screen shows beside its title, its note and its message: the sections
+    /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
+    /// On the legacy each of them is a label of its own (`add_label`), and its simulator
+    /// lists them among the labels of the screen.
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
