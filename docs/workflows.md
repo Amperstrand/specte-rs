@@ -163,7 +163,8 @@ cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py
 
 Two decoders (`zbarimg` and `zxing-cpp`) read each code from the pixels of the panel and
 have to agree, and a private Bitcoin Core has to mine what was signed. **On the board this
-does not run yet**: the firmware has no driver for the scanner (the rig is #57, milestone 4).
+does not run yet**: the firmware reads codes through the scanner of the rig since #57 (that
+part of the software, tested on the host), and the rig is not on the bench (milestone 4).
 
 ## By the wire
 

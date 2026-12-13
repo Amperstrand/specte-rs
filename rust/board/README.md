@@ -10,10 +10,10 @@ judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
-| `specte-device` | board, tested on the host | what the device does with a touch and with a line from the harness, and the session behind both (the model, the screen last shown, the sequence number): no board, no transport, no toolkit |
+| `specte-device` | board, tested on the host | what the device does with a touch, with a line from the harness and with a frame the scanner read, and the session behind them (the model, the screen last shown, the sequence number): no board, no transport, no toolkit |
 | `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
 | `specte-card` | board, tested on the host | the card behind the `Storage` seam of the model: a FAT volume (`fatfs`) over a block device, an image in a file on the host and the slot of the board in the firmware |
-| `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card and the console |
+| `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card, the scanner and the console |
 
 ## Build and test
 
@@ -128,6 +128,38 @@ it since its slot had its driver (`firmware/src/slot.rs`;
 `docs/research/experiments/2026-12-12-card-slot/`): `main.rs` starts the slot at boot, and
 a card that answers is the storage of the model (`specte_card::Fat`), with `AbsentCard`
 where there is none. Built and tested on the host; nothing of it has run on a board.
+
+The firmware reads codes through the scanner of the camera host (#57, the half that is
+software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
+0.2.0, the crate of the organization for the module, at the commit the workspace names
+(`firmware/src/gm65.rs`). `main.rs` starts its task as soon as the console is up. The task
+waits half a second for the module, runs the ladder of the crate (115200, then the 9600 of
+the factory settings, then the 57600 an M3Y keeps, and back to 115200), and reads from then
+on in the continuous policy without the buzzer. The ladder runs apart from the boot: where
+nothing is where the scanner would be it takes what its timeouts allow, about seven seconds
+(three bauds, two seconds each; not measured on a board), and the device is up before the
+scanner has said anything. The console says `scanner: USART6 at 115200, waiting for the
+module to answer` at boot, then what the scanner is: `scanner: GM65, reading`,
+`scanner: absent (nothing answered where the scanner would be)`, or `scanner: not reading
+(<what went wrong>)`. `!status` and `!identity` say the same (`specte_device::scanner`).
+
+A frame the scanner read where a scan is open is handed to the session as the `qr` line of
+the console brings one, after `{"event":"scanner","frame":N,"bytes":M}` (the frame's number
+since the boot). Where no scan is open it changes nothing and says nothing, and `!status`
+counts it. A code longer than the reader holds (2,048 bytes; the codes this firmware shows
+go to 2,331) is let go of, the console says `{"event":"scanner","lost":"too long"}`, and the
+task makes the reader anew over the UART. What the device does with a frame is tested on the
+host (`device/tests/scanner.rs`): the frames of the legacy, read as the module sends them,
+come to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
+owner's to place (#57, #39).
+
+The scanner costs the image 15,360 bytes of the flash and 7,260 of the static memory with
+the recorded answers, 15,160 and 7,268 with the wallet (2026-12-13, at `99af8f1` and with
+the scanner on top of it, built as above: 644,572, 80 and 9,936 against 659,876, 136 and
+17,196; 1,483,760, 84 and 10,552 against 1,498,864, 140 and 17,820; 1,437,140 and 598,148
+left in the flash). The ladder of the boot goes on the heap
+for as long as it runs (some 5 KB): a task keeps what its state machine holds for as long
+as the device runs, and the ladder's is as large as the buffer of the reader twice over.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
@@ -302,9 +334,10 @@ thing it carries is the first screen. The rules are in the module docs of
   frame at a time with the legacy's marks on the screen, and a code read whole opens the
   review as the `host` command does, as screens and not popups. The answer of a signing
   request is the code on `alert.tx_signed`, in the form that came in: no `host` event is
-  sent. The firmware has no driver for the scanner yet (the rig of #57 wires the reader);
-  the line is how a code reaches the session until then. The same line is taken under the
-  name the spec gives the step, `{"cmd":"scan",..}`. Its acknowledgement says what became of
+  sent. The scanner of the camera host reads codes into the same place since #57 (above);
+  this line is how a code reaches the session from a host and from the tests. The same line
+  is taken under the name the spec gives the step, `{"cmd":"scan",..}`. Its acknowledgement
+  says what became of
   the frame: a part read with `part` and `of`, a code read whole with `complete`, and a
   frame not taken with `ok` false, `refused` and why (`no scan`, `not in this build`,
   `empty`, `too long`, `too many parts`, `spent`, `conflict`, `unreadable`), the line, and
@@ -337,7 +370,8 @@ thing it carries is the first screen. The rules are in the module docs of
   firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
   `crypto` (`specte-wallet` or `recorded`), `clock` (`step` where `--clock=step` made it
   one a line steps, else `wall`), `renderer`, `entropy` (said once, at boot:
-  `stm32-rng`, or why the generator gave no word then), `profile`, and `image`: `bytes` and
+  `stm32-rng`, or why the generator gave no word then), `scanner` (whether the module
+  reads codes, as `sd` says whether the card answers), `profile`, and `image`: `bytes` and
   `crc32` of the image as the unit read it, `image_ms` how long that took, and `image_unit`, whether
   with the software model (`specte_device::identity`) on the example of the reference
   manual. When the board cannot say which image it runs, `image` is an `error` and carries
@@ -348,7 +382,9 @@ thing it carries is the first screen. The rules are in the module docs of
   from an image file: a board whose `image.crc32` equals it runs that file.
 - `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
   and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
-  `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
+  `rx_errors`, `tx_errors`, `sd`, `scanner` (`reading`, `model`, `error`, and the frames:
+  `read`, `handed`, `no_scan`, `unreadable`, `too_long`, `uart_errors`), and `crypto`: for
+  every method of the wallet that was
   called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
   (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
