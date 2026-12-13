@@ -1,6 +1,6 @@
 # Workflows: what a user does with the device
 
-Read at `main` `17fbdea`, on 2026-12-13. Everything here runs on a computer, on the device
+Read at `main` `541ae52`, on 2026-12-13. Everything here runs on a computer, on the device
 application of this tree, in regtest, with the public test vector of the stories. The
 pictures are the panel as the renderer drew it on a loopback that day, taken with
 `rust/board/tools/fb.py` and by `journey.py --journey qr-sign`, and never edited: they are
@@ -88,7 +88,7 @@ with a board and a card in its slot.
 
    <img src="images/sd-list.png" alt="The list of the card" width="240">
 
-   On `main` `17fbdea` the panel draws the three headers and `Cancel`, and **not the name
+   On `main` `541ae52` the panel draws the three headers and `Cancel`, and **not the name
    of the file**: the gap under `.PSBT FILES` is where its button should be. The device has
    the button (the console lists `sparrow.psbt`), and a tap there opens the review. That is
    a defect of the panel, #341.
@@ -170,8 +170,24 @@ does not run yet**: the firmware has no driver for the scanner (the rig is #57, 
 The loopback answers the USB host of the legacy on a socket (`--usb=<host:port>`), with the
 line of the legacy byte for byte: thirteen transactions were answered as the oracle answers
 them on 2026-12-10 (`docs/research/experiments/2026-12-10-usb-wire-protocol/proof/proof.json`).
-The journey of a signature by the wire is in course (#333), and the firmware has no USB
-device driver.
+
+A signature end to end by the wire is a journey since #333
+(`docs/research/experiments/2026-12-13-usb-sign/`, 2026-12-13, 14 of 14 checks). A wallet on
+the wire asks the device to sign a transaction; the user reads the review on the panel,
+refuses it once and then confirms it; the wallet reads the signed transaction back from the
+wire; Core accepts it and mines it. Nothing comes on the wire before the user taps, a
+request the user refuses gets the refusal of the legacy and no PSBT, and what comes back
+is the same bytes as `sign` over the console gives.
+
+```
+cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py \
+    --loopback --real --journey usb-sign --out build/usb-sign
+```
+
+What that does not show: no wallet application drove the wire (the journey plays the wallet
+in the form the client of the legacy writes), the wire is a port of the loopback and not a
+cable, the transaction pays outputs of one key, and **the firmware has no USB device
+driver**.
 
 ## What does not work yet
 

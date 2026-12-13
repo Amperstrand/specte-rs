@@ -1,0 +1,15 @@
+# The console of the loopback with the real wallet, on main (17fbdea): the test of this unit, run there
+
+main's tree with the one test file of this unit copied in: red.
+```
+> {"cmd":"host","request":"addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"ConfirmWalletScreen","seq":1,"template":"wallet_confirm","title":"Add wallet \"Savings\"?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":1}
+thread 'a_wallet_asked_about_shows_its_policy_over_the_console' (2103723) panicked at device/tests/loopback_wallet.rs:168:5:
+assertion `left == right` failed
+  left: []
+ right: ["Policy: Native Segwit, single key"]
+test a_wallet_asked_about_shows_its_policy_over_the_console ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+exit: 101
+```

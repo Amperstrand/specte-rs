@@ -1,6 +1,6 @@
 # Development: how to build, run and work on the tree
 
-Read at `main` `17fbdea`, on 2026-12-13. The rules of a session are in `AGENTS.md`; how a
+Read at `main` `541ae52`, on 2026-12-13. The rules of a session are in `AGENTS.md`; how a
 lane starts, lands and ends is in `docs/coordination/README.md`. This page is the part in
 between: the commands.
 
@@ -50,8 +50,8 @@ cd rust/board && heavy cargo host-test --locked --offline
 ```
 
 `cargo host-test` is `cargo test --target x86_64-unknown-linux-gnu` in `rust/board`, whose
-default target is the board's. On `main` `17fbdea` the first runs 2,880 tests in 42 targets
-and the second 246 in 18 targets (2026-12-13, both by hand).
+default target is the board's. On `main` `541ae52` the first runs 2,882 tests in 42 targets
+and the second 247 in 18 targets (2026-12-13, both by hand).
 
 The firmware:
 
@@ -201,8 +201,8 @@ cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py
 
 The run starts a `bitcoind` of its own on a free port and stops it. `--card` adds the two
 journeys of the card; `--probe <name>` runs one; `--journey qr-sign` the signature by the
-camera (`docs/workflows.md`). On a board the same tool takes `--port`, `--booted` and
-`--image`, and the board is the owner's to run.
+camera and `--journey usb-sign` the signature by the wire (`docs/workflows.md`). On a board
+the same tool takes `--port`, `--booted` and `--image`, and the board is the owner's to run.
 
 ## Evidence, the ledger, and a pull request
 

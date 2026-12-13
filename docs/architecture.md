@@ -1,6 +1,6 @@
 # Architecture: what is built, and how the parts meet
 
-Where each thing lives at `main` `17fbdea` (2026-12-13), read from the manifests and the
+Where each thing lives at `main` `541ae52` (2026-12-13), read from the manifests and the
 sources of the tree. The method that produced it is `docs/framework.md`; what "the same
 device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
 

@@ -1,6 +1,6 @@
 # Verification: what proves what, and where
 
-Read at `main` `17fbdea`, on 2026-12-13. The numbers are those of `tools/status.py` and
+Read at `main` `541ae52`, on 2026-12-13. The numbers are those of `tools/status.py` and
 `tools/obligations.py` at that commit; they are dated, and those tools are not.
 
 ## The rule
@@ -23,7 +23,7 @@ screen (`docs/parity.md`).
         +--> serial        the board                               by hand, owner-gated
 ```
 
-At `17fbdea` there are 169 stories: 53 hand-written, 57 recorded by the crawler from the
+At `541ae52` there are 169 stories: 53 hand-written, 57 recorded by the crawler from the
 legacy firmware, and 59 edge stories that make the nightly suite
 (`tests/robot/nightly/`), which is not part of the gate.
 
@@ -53,15 +53,16 @@ a lane never runs it on its own work. In mode `all` it takes seventeen steps, in
 | 17 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
 
 Steps 14 and 15 are left out in mode `quick`, and 16 and 17 with them. The last full gate
-on `main` passed on 2026-12-13 at 03:10:18Z, on `17fbdea` (#50): 2,880 cargo tests in 42
-targets in `rust/`, 246 in 18 targets in `rust/board/`. What a run cost in time is read by
+on the tree of `main` passed on 2026-12-13 at 07:53:44Z, on the tree of `541ae52` (the
+landing of #337): 2,882 cargo tests in 42 targets in `rust/`, 247 in 18 targets in
+`rust/board/`, and 109 of 109 stories on each of the four executors. What a run cost in time is read by
 `tools/timings.py`.
 
 ## The four tiers
 
 One suite, four places where it runs. Each tier answers a question the one before could not.
 
-| tier | where | what it answers | at `17fbdea` |
+| tier | where | what it answers | at `541ae52` |
 |---|---|---|---|
 | A | the gate: the spec model, the legacy simulator and `specte-sim` | are the screens, the texts and the steps those of the legacy? | 109 of 169 stories proven; 60 are not proven at tier A. 83 stories pass at tier A through a stand-in beyond the key fixture (the recorded answers of the spec): 65 in the gate, 18 in the nightly suite |
 | B | `specte-sim` with the real wallet (`--features wallet`, `SPECTER_WALLET=real`) | does the Rust wallet compute what the story compares? | 169 of 169, on `6187762` (2026-12-12) |
@@ -96,6 +97,7 @@ Core in regtest mines what the device signed.
 | `--probe slide` | a review longer than two screens, slid by the console and read from the framebuffer |
 | `--probe sd-host` | the card as a host: the file list, the review, the signed file read back with the DOS tools |
 | `--journey qr-sign` | a signature by the camera, in the three code forms of the legacy |
+| `--journey usb-sign` | a signature by the wire: a PSBT in, the review on the panel (refused once, then confirmed), the signed transaction back on the wire, and Core mining it |
 
 Twelve of twelve passed on the board on 2026-12-10 (tier D, milestone 1).
 
@@ -106,7 +108,7 @@ What is owed is written down, and read from the tree:
 - `port/ledger.json` is the hand-written half: 28 security invariants with the test that is
   their proof, 38 divergences from the legacy (29 open), the runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
-  `docs/coordination/OBLIGATIONS.md`. At `17fbdea`: 370 owed (362 open, 8 in course), none
+  `docs/coordination/OBLIGATIONS.md`. At `541ae52`: 370 owed (362 open, 8 in course), none
   waived, in 139 work units. By kind: 99 transitions, 83 stand-ins, 48 rows of the port map,
   40 items of the legacy, 33 states, 29 divergences, 19 renderer rows, 8 host commands,
   6 invariants, 5 capabilities.
@@ -119,7 +121,7 @@ obligation.
 
 ## Where the stories do not reach
 
-Read from `tools/coverage.py` at `17fbdea`:
+Read from `tools/coverage.py` at `541ae52`:
 
 - **Transitions**: 160 of 335 fired by a story. 71 need hardware fixtures (a card in the
   slot, a scanner, a finger); of the 188 a simulator can reach, 130 are fired (69.1 %).
@@ -172,22 +174,24 @@ and `docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md`.
 
 ## A run by hand on 2026-12-13
 
-On `17fbdea`, on the host of the lab, in a worktree of its own, by the lane of the
-documentation. Nothing ran on a board.
+On the tree of `main` `541ae52`, on the host of the lab, in a worktree of its own, by the
+lane of the documentation. Nothing ran on a board.
 
 | what | result |
 |---|---|
-| `cargo test` in `rust/` (the step 10 of the gate) | 2,880 passed in 42 targets, none failed |
-| `cargo test` in `rust/board/` (step 11) | 246 passed in 18 targets, none failed |
-| the firmware (step 12), and the image with the wallet built in release | both checks pass; the image: 1,471,612 bytes of text, 84 of data, 10,496 of `bss` (`arm-none-eabi-size`, on that host) |
-| the journeys on the loopback, with the real wallet | twelve of twelve pass; fourteen of fourteen with `--card` |
+| `cargo test` in `rust/` (the step 10 of the gate) | 2,882 passed in 42 targets, none failed |
+| `cargo test` in `rust/board/` (step 11) | 247 passed in 18 targets, none failed |
+| the firmware (step 12) | checked for its target with and without the wallet: both pass |
+| the journeys on the loopback, with the real wallet | twelve of twelve pass; fourteen of fourteen with `--card`; `--probe sd-host` passes |
 | `--journey qr-sign` | pass, 0 of 52 checks fail |
+| `--journey usb-sign` | pass, 14 of 14 checks |
 | the suite `recorded` of the harness against a loopback served as a console (`tools/run_stories.py --target serial --console socket://.. --spec <the legacy commit>`) | 38 of 38 stories, 253 steps |
-| the tests of the tools (`rust/board/tools/test_*.py`) | 185 of 186 pass, in the 17 files that need neither a board nor a second host; `test_sdcard.py` fails one, #342. Not run: `test_hw_worker.py`, `test_second_host.py`, `test_vcard.py`, `test_build_image.py` |
+| the tests of the tools (`rust/board/tools/test_*.py`) | 207 of 208 pass, in the 18 files that need neither a board nor a second host; `test_sdcard.py` fails one, #342. Not run: `test_hw_worker.py`, `test_second_host.py`, `test_vcard.py`, `test_build_image.py` |
 | `tools/validate_spec.py`, `tools/coverage.py`, `tools/regen.py --check`, `tools/obligations.py --check` | all pass |
 
-Two things came out of it besides the passes: the panel draws no name of a file in
-`Select a file` (#341), and the tests of the tools are not in the gate (#342).
+The panels of `docs/workflows.md` were taken on that tree. Two things came out of the run
+besides the passes: the panel draws no name of a file in `Select a file` (#341), and the
+tests of the tools are not in the gate (#342).
 
 ## Reading a claim in a report
 

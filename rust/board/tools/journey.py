@@ -1647,6 +1647,33 @@ def journey_qr_sign(
     )
 
 
+def wire_of(device: Device) -> str | None:
+    """The address of the device's wire, `HOST:PORT`: the one its loopback was started with
+    (`--usb=`, `rust/board/README.md`, "The wire of Specter-DIY on a port"), read from the
+    command it runs with. None for a device that has no wire on a port: a board."""
+    port = device.port
+    argv = getattr(getattr(port, "child", None), "args", None) or []
+    found = next((arg for arg in argv if isinstance(arg, str) and arg.startswith(USB_FLAG + "=")), None)
+    return found.split("=", 1)[1] if found else None
+
+
+def journey_usb_sign(device: Device, core: Core | None, out: Path) -> dict:
+    """The wire as a host, end to end (#333): a PSBT of Core goes in by the wire of the
+    device in the framing of the legacy, the user refuses it once and then confirms it on the
+    panel (tapped on the console, as the other journeys tap), the signed transaction is read
+    back from the wire to its end of a line, Core finalizes, broadcasts and mines it, and it
+    is the same bytes as `sign` over the console gives."""
+    import usb_sign
+
+    wire = wire_of(device)
+    if wire is None:
+        raise JourneyError("--journey usb-sign is for the loopback with its wire on a port: the device "
+                           "was not started with --usb=<host>:<port>")
+    return usb_sign.run_journey(
+        device, core, out, usb_sign.address_of(wire), TEST_FINGERPRINT, TEST_XPUB
+    )
+
+
 def passed(record: dict) -> bool:
     """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
     checks = record.get("checks") or {}
@@ -1680,6 +1707,8 @@ PROBES = {
     "sd-host": lambda device, core: journey_sd_host(device, core, device.out / "card.img", TEST_WORDS, device.out),
     # the camera as a host, end to end in the three legacy QR forms (#294)
     "qr-sign": lambda device, core: journey_qr_sign(device, core, device.out),
+    # the wire as a host, end to end: in by the wire, confirmed on the panel, back by the wire (#333)
+    "usb-sign": lambda device, core: journey_usb_sign(device, core, device.out),
 }
 KNOWN = {}
 FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
@@ -1695,6 +1724,9 @@ def run(args, port) -> dict:
         more = ["--wallet=real"] if args.real else []
         if args.card or args.probe == "sd-host":
             more.append(f"--sd={args.out / 'card.img'}")
+        wire = wire_of(device)  # a device that starts over keeps the wire it had
+        if wire is not None:
+            more.append(f"--usb={wire}")
         return LoopbackPort("regtest", more=more)
 
     device = Device(port, args.out, restart if args.loopback else None)
@@ -1777,8 +1809,8 @@ def run(args, port) -> dict:
 
         if args.probe:
             # one of the journeys that began as probes, after the recovered key; the run ends there
-            if args.probe == "qr-sign":
-                record = {"name": "qr-sign", "checks": {}}
+            if args.probe in ("qr-sign", "usb-sign"):
+                record = {"name": args.probe, "checks": {}}
                 report["journeys"].append(record)
                 record.update(
                     journey_qr_sign(
@@ -1787,11 +1819,13 @@ def run(args, port) -> dict:
                         device.out,
                         formats=(args.qr_format,) if args.qr_format else None,
                     )
+                    if args.probe == "qr-sign"
+                    else journey_usb_sign(device, core, device.out)
                 )
                 record["ok"] = passed(record)
                 failed = [key for key, value in record["checks"].items() if not value]
                 print(
-                    f"- qr-sign: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s, "
+                    f"- {args.probe}: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s, "
                     f"{len(failed)} of {len(record['checks'])} checks fail: "
                     f"{', '.join(failed) or record.get('error') or 'none'}",
                     flush=True,
@@ -1883,6 +1917,9 @@ def main() -> int:
         parser.error("--probe sd-host is for --loopback with --real: the answer is signed by the wallet")
     if args.probe == "qr-sign" and args.loopback and not args.real:
         parser.error("--journey qr-sign on --loopback needs --real: the answer is signed by the wallet")
+    if args.probe == "usb-sign" and not (args.loopback and args.real):
+        parser.error("--journey usb-sign is for --loopback with --real: the device's wire is the port its "
+                     "loopback listens on, and the answer is signed by the wallet")
     if args.qr_format and args.probe != "qr-sign":
         parser.error("--qr-format is only for --journey qr-sign")
     try:
@@ -1896,11 +1933,25 @@ def main() -> int:
         # the card of the run: made here, so that the first device finds one; the journeys of
         # the card make it fresh again
         sdcard.make(args.out / "card.img")
-    more = ["--wallet=real"] if args.real else None
-    if with_card:
-        more = [*(more or []), f"--sd={args.out / 'card.img'}"]
-    port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
+    port = LoopbackPort("regtest", more=loopback_more(args)) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1
+
+
+USB_FLAG = "--usb"
+
+
+def loopback_more(args) -> list[str]:
+    """What the loopback of the run is started with, after its network: the real wallet, the
+    card of the run, and for the journey that speaks to the device, its wire on a port of the
+    run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports."""
+    more = ["--wallet=real"] if args.real else []
+    if args.card or args.probe == "sd-host":
+        more.append(f"--sd={args.out / 'card.img'}")
+    if args.probe == "usb-sign":
+        import usb_wire
+
+        more.append(f"{USB_FLAG}=127.0.0.1:{usb_wire.a_free_port()[1]}")
+    return more
 
 
 if __name__ == "__main__":
