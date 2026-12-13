@@ -1,0 +1,8 @@
+- identity: PASS in 0 s
+- recover: PASS in 1.73 s
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- sd-host: PASS in 2.564 s
+PASS: journey.json and console.log are in /tmp/opencode/sd-select-file/journey-sd-host-head2

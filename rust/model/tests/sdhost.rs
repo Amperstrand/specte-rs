@@ -352,6 +352,65 @@ fn names_are_cut_where_the_legacy_cuts_them_and_an_empty_section_says_so() {
     assert_eq!(texts(&snap), [whole, "abcdefghijklmnopqr...wxyz0123.txt", CANCEL]);
 }
 
+#[test]
+fn the_view_model_draws_every_file_button_and_every_header_whole() {
+    let spec = Spec::load();
+    let card = Card::holding(&[("sparrow.psbt", "x"), ("fingerprint.txt", "x"), ("notes.md", "x")]);
+    let mut model = model_on("menu.main", Wallet::new(&spec), card);
+    let snap = open(&mut model);
+    assert_eq!(snap.state, "sd.select_file");
+    let vm = snapshot_widgets(&model.spec, &model, &snap);
+
+    let drawn_labels: Vec<&str> = vm.labels.iter().map(|l| l.text.as_str()).collect();
+    assert_eq!(
+        drawn_labels,
+        ["Select a file", ".PSBT FILES", ".TXT FILES", ".JSON FILES - NO FILES"],
+        "the title and all three section headers whole"
+    );
+    assert_eq!(&drawn_labels[1..], snap.labels.as_slice());
+
+    let drawn_buttons: Vec<&str> = vm.buttons.iter().map(|b| b.text.as_str()).collect();
+    assert_eq!(
+        drawn_buttons,
+        ["sparrow.psbt", "fingerprint.txt", CANCEL],
+        "one button per listed file with the name the snapshot has, and Cancel"
+    );
+    assert_eq!(drawn_buttons, texts(&snap));
+
+    let label_y = |text: &str| vm.labels.iter().find(|l| l.text == text).expect(text).y;
+    let button_y = |text: &str| vm.buttons.iter().find(|b| b.text == text).expect(text).y;
+    assert!(label_y("Select a file") < label_y(".PSBT FILES"));
+    assert!(label_y(".PSBT FILES") < button_y("sparrow.psbt"));
+    assert!(button_y("sparrow.psbt") < label_y(".TXT FILES"));
+    assert!(label_y(".TXT FILES") < button_y("fingerprint.txt"));
+    assert!(button_y("fingerprint.txt") < label_y(".JSON FILES - NO FILES"));
+    assert!(label_y(".JSON FILES - NO FILES") < button_y(CANCEL));
+    assert_eq!(button_y(CANCEL), 700, "Cancel stays at the foot of the screen");
+
+    let card = Card::holding(&[("sparrow.psbt", "x")]);
+    let mut model = model_on("menu.main", Wallet::new(&spec), card);
+    let snap = open(&mut model);
+    let vm = snapshot_widgets(&model.spec, &model, &snap);
+    assert_eq!(
+        vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+        ["Select a file", ".PSBT FILES", ".TXT FILES - NO FILES", ".JSON FILES - NO FILES"]
+    );
+    assert_eq!(
+        vm.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(),
+        ["sparrow.psbt", CANCEL]
+    );
+
+    let long = "abcdefghijklmnopqrstuvwxyz0123456789.txt";
+    let card = Card::holding(&[("sparrow.psbt", "x"), (long, "x")]);
+    let mut model = model_on("menu.main", Wallet::new(&spec), card);
+    let snap = open(&mut model);
+    let vm = snapshot_widgets(&model.spec, &model, &snap);
+    assert_eq!(
+        vm.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(),
+        ["sparrow.psbt", "abcdefghijklmnopqr...23456789.txt", CANCEL]
+    );
+}
+
 /// A card without a file of the kinds the legacy lists is the alert of the spec, with
 /// the way back gone (`HostError`, src/hosts/sd.py:80-82; an exception unwinds to the main
 /// loop of the legacy, src/specter.py:204-218). No card at all, or one that cannot be

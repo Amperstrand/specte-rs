@@ -1,0 +1,226 @@
+{
+  "began": "2026-12-13T20:59:53Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "clock": "wall",
+        "console": "sync",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "storage": "image",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/sd-select-file/journey-sd-host-head2/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "7c8d3403d9232006d7124a4dc0d4392947cc26fe44b79373b70f71de4710dc50",
+        "confirmations": 1
+      },
+      "seconds": 1.73,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 743,
+            "total_us": 756,
+            "worst_us": 743
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 0,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 20367,
+            "total_us": 20367,
+            "worst_us": 20367
+          },
+          "phrase": {
+            "calls": 6,
+            "last_us": 2,
+            "total_us": 22,
+            "worst_us": 11
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 127522,
+            "total_us": 127522,
+            "worst_us": 127522
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 112636,
+            "total_us": 112636,
+            "worst_us": 112636
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": true,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "sd-host",
+      "checks": {
+        "the_device_says_a_card_is_there": true,
+        "the_storage_behind_the_seam_is_an_image": true,
+        "the_list_is_the_one_the_legacy_makes_of_the_card": true,
+        "cancel_on_the_list_writes_nothing": true,
+        "the_answer_is_written_at_once_as_the_legacy_names_and_tells_of_it": true,
+        "a_file_that_is_there_already_is_asked_about_and_cancel_leaves_it": true,
+        "confirm_writes_over_it_and_tells_of_the_write": true,
+        "the_file_opens_as_a_request_reviewed_on_the_device": true,
+        "the_answer_is_written_next_to_the_request_as_the_legacy_names_and_tells_of_it": true,
+        "the_prompt_offers_the_code_of_the_psbt": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true,
+        "the_card_is_the_legacy_s_after_the_same_taps": true,
+        "the_volume_is_clean": true,
+        "a_card_without_a_file_is_the_error_of_the_legacy": true
+      },
+      "list": {
+        "title": "Select a file",
+        "labels": [
+          ".PSBT FILES",
+          ".TXT FILES",
+          ".JSON FILES - NO FILES"
+        ],
+        "buttons": [
+          "sparrow.psbt",
+          "fingerprint.txt",
+          "Cancel"
+        ]
+      },
+      "request_the_legacy_makes": 453,
+      "review": {
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+        "popup": false,
+        "picture": "02-sd-host-review.png"
+      },
+      "judged": {
+        "complete": true,
+        "mempool": true,
+        "txid": "35df48c09a4005fb8f549b6a60fd53bdcbe2a22b40433250f8bc409231531645",
+        "confirmations": 1
+      },
+      "files": [
+        "fingerprint.completed.73c5da0a.txt",
+        "fingerprint.txt",
+        "notes.md",
+        "sparrow.psbt",
+        "sparrow.signed.73c5da0a.psbt"
+      ],
+      "alert": {
+        "title": "Host error",
+        "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
+        "picture": "03-sd-host-no-files.png"
+      },
+      "seconds": 2.564,
+      "ok": true
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "clock": "wall",
+    "console": "sync",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+    "storage": "image",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 11,
+        "total_us": 11,
+        "worst_us": 11
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": true,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

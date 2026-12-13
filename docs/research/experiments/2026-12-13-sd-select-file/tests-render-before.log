@@ -1,0 +1,23 @@
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/model)
+   Compiling specte-render v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/board/render)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running tests/screens.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-render/5b208b8e39894e68/out/screens-5b208b8e39894e68)
+
+running 1 test
+test sd_select_file_draws_file_buttons_and_full_empty_section_header ... FAILED
+
+failures:
+
+---- sd_select_file_draws_file_buttons_and_full_empty_section_header stdout ----
+
+thread 'sd_select_file_draws_file_buttons_and_full_empty_section_header' (3796280) panicked at render/tests/screens.rs:807:32:
+missing button sparrow.psbt
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sd_select_file_draws_file_buttons_and_full_empty_section_header
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p specte-render --test screens`

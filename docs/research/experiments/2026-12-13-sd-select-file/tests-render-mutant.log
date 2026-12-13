@@ -1,0 +1,34 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling zeroize v1.9.2
+   Compiling bitflags v2.13.2
+   Compiling specte-qr-encode v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/qr-encode)
+   Compiling png v0.18.1
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.157
+   Compiling serde_derive v1.0.229
+   Compiling specte-model v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/model)
+   Compiling specte-render v0.1.0 (/root/src/worktrees/specte-rs-sd-select-file/rust/board/render)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.45s
+     Running tests/screens.rs (/root/.cargo-target-specte-sd-select-file/x86_64-unknown-linux-gnu/debug/build/specte-render/5b208b8e39894e68/out/screens-5b208b8e39894e68)
+
+running 1 test
+test sd_select_file_draws_file_buttons_and_full_empty_section_header ... FAILED
+
+failures:
+
+---- sd_select_file_draws_file_buttons_and_full_empty_section_header stdout ----
+
+thread 'sd_select_file_draws_file_buttons_and_full_empty_section_header' (3742790) panicked at render/tests/screens.rs:807:32:
+missing button sparrow.psbt
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sd_select_file_draws_file_buttons_and_full_empty_section_header
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p specte-render --test screens`
