@@ -132,7 +132,7 @@ On the simulator's engine (#278, #279, #317):
 > Way (a): the loopback becomes the only engine and rust/sim is deleted; the two Rust workspaces
 > stay as they are.
 
-This authorizes landing retirement C3 (`python/specter_harness/{__init__,device,keywords}.py`,
+This authorizes landing retirement C3 (`python/specter_harness/{__init__,device,keywords,serial_board}.py`,
 deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/ab_report.py`)
 and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
 D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
