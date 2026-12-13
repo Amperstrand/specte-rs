@@ -12,8 +12,8 @@ nothing in this note was created in any repository.
      (4 statecharts, 246 transitions, 18 host commands), `stories/legacy_v1.json` (15 stories as
      `expect` / `action` steps), `legacy/inventory.json` (77 modules), `legacy/strings.json` (914 strings);
    - `validate_spec.py` (integrity + story replay through the spec model: "the TDD anchor"),
-     `gen_robot.py` (stories -> Robot suites, generated, never hand-edited), `render_wireframes.py`
-     (one SVG per screen state, HTML gallery, Mermaid state diagram);
+     `gen_robot.py` (stories -> Robot suites, generated, never hand-edited), and `docs/images/`
+     (real screen frames rendered by `specte-render`, since #343);
    - `legacy_sim/trace_sim.py`: runs the **unmodified** legacy simulator and injects a structured
      snapshot protocol at runtime (screen id, title, note, button labels, widget boxes over TCP 8787);
    - `python/specter_harness`: one Robot vocabulary (`start_device`, `click_button`, `enter_pin`,
