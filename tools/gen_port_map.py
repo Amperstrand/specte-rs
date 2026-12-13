@@ -9,8 +9,9 @@
 What a story exercises comes from its replay through the spec model and from its host
 requests, with the same attribution tools/legacy_map.py uses. Whether it proves anything
 comes from the last gate run: a story counts for a row only when it passed on the spec
-model, on rust_sim and on legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written
-by tools/gate.sh). A story that only replays in the model is listed under `exercised_by`.
+model, on the loopback and on legacy_sim (build/robot-{spec,legacy}/output.xml and
+build/loopback-shadow/result.json, written by tools/gate.sh). A story that only replays in
+the model is listed under `exercised_by`.
 
 So a row that `tools/port_map.py` counts as done names a Rust module, a UI element and a
 story that passed on every executor. Without the gate outputs the tool refuses to write:
@@ -36,12 +37,19 @@ from port_map import MAP, row_status  # noqa: E402
 from specter_harness.spec import load_spec  # noqa: E402
 from status import RENDERED_WIDGET_TYPES  # noqa: E402
 
-EXECUTORS = (("spec", "spec"), ("rust", "rust_sim"), ("legacy", "legacy_sim"))
+EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
+LOOPBACK = "build/loopback-shadow/result.json"  # the step `Loopback:` of the gate: the device application itself
+PROVERS = ("spec", "loopback", "legacy_sim")
 RUST_MODULE = "rust/model"  # the interpreter of the spec; feature crates do not exist yet
 
 
 def gate_results() -> dict[str, set[str]] | None:
-    """Story -> executors it passed in the last gate run; None when a run is missing."""
+    """Story -> executors it passed in the last gate run; None when a run is missing.
+
+    The loopback is the device application on the host (`specte-device::Session`, the real
+    wallet, a card in every device); its verdict of a story is in the result of the step
+    `Loopback:` of the gate. rust_sim still runs in the gate and proves nothing here.
+    """
     per: dict[str, set[str]] = {}
     for folder, name in EXECUTORS:
         f = ROOT / "build" / f"robot-{folder}" / "output.xml"
@@ -51,6 +59,12 @@ def gate_results() -> dict[str, set[str]] | None:
             st = t.find("status")
             if st is not None and st.get("status") == "PASS":
                 per.setdefault(t.get("name"), set()).add(name)
+    f = ROOT / LOOPBACK
+    if not f.exists():
+        return None
+    for sid, v in json.loads(f.read_text(encoding="utf-8")).get("stories", {}).items():
+        if v.get("loopback") == "pass":
+            per.setdefault(sid, set()).add("loopback")
     return per
 
 
@@ -105,7 +119,7 @@ def build(replay_only: bool = False) -> dict:
                         stories_of_command.setdefault(c, []).append(story["id"])
 
     results = None if replay_only else gate_results()
-    proven = {sid for sid, ex in (results or {}).items() if len(ex) == len(EXECUTORS)}
+    proven = {sid for sid, ex in (results or {}).items() if set(PROVERS) <= ex}
 
     def row(ui, exercised, source, **extra) -> dict:
         exercised = sorted(set(exercised))
@@ -140,9 +154,9 @@ def build(replay_only: bool = False) -> dict:
         + [("commands", i, e) for i, e in commands.items()]
     by_status = Counter(row_status(e, story_ids) for _, _, e in rows)
     evidence = {
-        "proof": ("last gate run: a story proves a row only when it passed on the spec model, rust_sim and "
-                  "legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); "
-                  "gate_run is when that run started"
+        "proof": ("last gate run: a story proves a row only when it passed on the spec model, on the loopback and "
+                  "on legacy_sim (build/robot-{spec,legacy}/output.xml and build/loopback-shadow/result.json, "
+                  "written by tools/gate.sh); gate_run is when that run started"
                   if results else "none: no gate outputs under build/, so no story proves anything"),
         "gate_run": gate_run_at() or "unknown",
         "stories": len(story_ids),
