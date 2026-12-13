@@ -3,10 +3,11 @@
 //!
 //! The crate owns the protocol, the ladder of the bauds that finds a module which is not
 //! where the host listens (115200, then the 9600 of its factory settings, then the 57600
-//! an M3Y keeps), and the read path that lets the responses a command leaked go of a
-//! frame. The firmware owns what is of the board alone: the UART with its pins, the task
-//! the ladder runs in, and the hand-over of every frame to what the device does with it
-//! (`specte_device::scanner`, tested on the host).
+//! an M3Y keeps), and the read path, which lets the responses a command leaked go of a
+//! frame and a code too long for the reader go of itself. The firmware owns what is of the
+//! board alone: the UART with its pins, the task the ladder runs in, and the hand-over of
+//! every frame to what the device does with it (`specte_device::scanner`, tested on the
+//! host).
 //!
 //! The ladder runs apart from the boot, in [`task`]: it takes seconds, about seven when
 //! nothing is where the scanner would be, and a board without the rig boots as it did.
@@ -26,7 +27,7 @@ use embedded_io_async::{ErrorType, Read, Write};
 use gm65_scanner::driver::BaudSwitch;
 use gm65_scanner::{
     init_scanner_multi_baud, Gm65ScannerAsync, ScanPolicy, ScannerDriver, ScannerError,
-    ScannerModel, ScannerState,
+    ScannerModel,
 };
 use specte_device::ScannerSaid;
 
@@ -56,7 +57,7 @@ pub enum News {
     Said(ScannerSaid),
     /// A frame the scanner read, without the end of line the module sends with it.
     Frame(Vec<u8>),
-    /// A code longer than the reader holds was let go of: the reader was started again.
+    /// A code longer than the reader holds was let go of: the reader reads on.
     TooLong,
     /// An error of the UART of the scanner: the driver reads on.
     UartError,
@@ -122,8 +123,8 @@ fn went_wrong(error: ScannerError) -> &'static str {
 /// with on this board: continuous, the aim light on while it reads, the buzzer off.
 ///
 /// The one who calls it puts it on the heap: its state machine is as large as the buffer
-/// of the reader several times over, it runs for seconds at the boot and after a code too
-/// long, and a task keeps what it holds for as long as the device runs.
+/// of the reader several times over, it runs for seconds at the boot, and a task keeps what
+/// it holds for as long as the device runs.
 async fn bring_up(
     uart: BufferedUart<'static>,
 ) -> (ScannerSaid, Option<Gm65ScannerAsync<BaudUart>>) {
@@ -162,25 +163,17 @@ pub async fn task(uart: BufferedUart<'static>) {
         return;
     };
     loop {
+        let overflows = scanning.overflows();
         match scanning.read_scan().await {
             Some(frame) => {
                 let _ = news.try_send(News::Frame(frame));
             }
-            // A code longer than the buffer of the reader fills it, and from then the
-            // driver of the crate reads nothing more: `ScannerCore::handle_scan_byte`
-            // refuses every byte while the buffer is full and nothing clears it. The
-            // reader is made anew over the same UART, which drains what is left of the
-            // code and starts reading again. The crate is asked to let such a code go of
-            // itself (Amperstrand/gm65-scanner#119); then this arm goes.
-            None if scanning.state() == ScannerState::Error(ScannerError::BufferOverflow) => {
+            // A code longer than the buffer of the reader: the crate lets the rest of it
+            // go and reads on (Amperstrand/gm65-scanner#120); the scan stays open as it
+            // was. The count of the crate says that it was this and not an error of the
+            // UART, which the driver answers the same way.
+            None if scanning.overflows() != overflows => {
                 let _ = news.try_send(News::TooLong);
-                let (uart, ..) = scanning.into_parts();
-                let (said, again) = Box::pin(bring_up(uart.0)).await;
-                let _ = news.send(News::Said(said)).await;
-                let Some(again) = again else {
-                    return;
-                };
-                scanning = again;
             }
             // an error of the UART: the driver reads on, and so does the task
             None => {
