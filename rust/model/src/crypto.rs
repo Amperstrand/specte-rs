@@ -447,6 +447,14 @@ pub trait Crypto: Send {
     fn wallet_policy(&self, _descriptor: &str) -> Result<Option<String>, String> {
         Ok(None)
     }
+    fn device_wallet_descriptor(
+        &self,
+        _wallet_type: &str,
+        _derivation: &str,
+        _network: &str,
+    ) -> Result<Option<String>, String> {
+        Ok(None)
+    }
     /// The user confirmed adding a wallet. An empty descriptor is a wallet made on the
     /// device from its own key.
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String>;
@@ -753,12 +761,40 @@ impl Crypto for VectorCrypto {
         Ok(!descriptor.contains("/84h/1h/0h]"))
     }
 
-    fn wallet_policy(&self, _descriptor: &str) -> Result<Option<String>, String> {
-        // the recorded answers hold no policy for a wallet the host wants to add: the one
-        // the spec records for the wallet the test mnemonic makes stands in for it, as on
-        // the screen of an address. It is the rest of the answer of `check_wallet`, whose
-        // line of the journal says the stand-in.
-        Ok(Some(self.policy.clone()))
+    fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
+        let policy = if descriptor.starts_with("pkh(") {
+            String::from("Legacy, single key")
+        } else if descriptor.starts_with("sh(wpkh(") {
+            String::from("Nested Segwit, single key")
+        } else if descriptor.starts_with("wpkh(") {
+            String::from("Native Segwit, single key")
+        } else {
+            self.policy.clone()
+        };
+        Ok(Some(policy))
+    }
+
+    fn device_wallet_descriptor(
+        &self,
+        wallet_type: &str,
+        derivation: &str,
+        _network: &str,
+    ) -> Result<Option<String>, String> {
+        let origin = format!(
+            "[{}{}]",
+            self.examples.get("fingerprint").map(String::as_str).unwrap_or_default(),
+            derivation.trim_end_matches('/').trim_start_matches('m'),
+        );
+        let xpub = self.examples.get("xpub").map(String::as_str).unwrap_or_default();
+        let key_expr = format!("{origin}{xpub}/{{0,1}}/*");
+        let descriptor = match wallet_type {
+            "Native Segwit" => format!("wpkh({key_expr})"),
+            "Nested Segwit" => format!("sh(wpkh({key_expr}))"),
+            "Legacy" => format!("pkh({key_expr})"),
+            "Taproot" => format!("tr({key_expr})"),
+            _ => return Ok(None),
+        };
+        Ok(Some(descriptor))
     }
 
     fn add_wallet(&mut self, name: &str, _descriptor: &str) -> Result<(), String> {
