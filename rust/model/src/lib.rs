@@ -1044,8 +1044,7 @@ impl Model {
     /// [`DEFAULT_RATE_MS`], counted from the moment the alert was entered, as the QR code
     /// of the legacy animates (`RATE`, `animate`, src/gui/components/qrcode.py:26,145-153).
     /// The same time gives the same frame, and nothing moves on a timer of the model's
-    /// own: the screen asks whenever it is drawn. A clock that jumps ahead by far, or that
-    /// starts over, costs one step and not the distance (`CryptoPsbtEncoder::frame`).
+    /// own: the screen asks whenever it is drawn.
     pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
         let (qr, tick, _) = self.signed_psbt_clock()?;
         Some(qr.frame_at(tick))
