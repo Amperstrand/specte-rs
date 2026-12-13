@@ -717,6 +717,7 @@ class SpecModel:
         self._gate(t)
         self._apply_set(t.get("set"), action, flags)
         self._keep_key_files(t, action)
+        self._keep_saved_file(t)
         self.host_result = self._host_result_from(t.get("host_result"))
         target = t["to"]
         if target == "$next":
@@ -792,6 +793,129 @@ class SpecModel:
         else:
             return
         self.vars["key files"] = sorted(files)
+
+    def _int_var(self, name: str) -> int:
+        """Read a model variable as an integer, defaulting to 0 when unset or non-numeric."""
+        value = self.vars.get(name)
+        if isinstance(value, bool):
+            return 0
+        if isinstance(value, int):
+            return value
+        if isinstance(value, str):
+            try:
+                return int(value)
+            except ValueError:
+                return 0
+        return 0
+
+    def _fingerprint(self) -> str:
+        """The device fingerprint held by the spec (`story_meta["test_mnemonic"]["fingerprint"]`),
+        or empty when absent."""
+        meta = self.spec.get("story_meta") or {}
+        tm = meta.get("test_mnemonic") or {}
+        fp = tm.get("fingerprint")
+        return str(fp).lower() if fp else ""
+
+    def _first_word(self) -> str:
+        """The first word of the recovery phrase for plaintext SD export (src/keystore/ram.py:402):
+        the loaded mnemonic when held, else `first word`, else the spec's test mnemonic phrase."""
+        mnemonic = self.vars.get("mnemonic")
+        if isinstance(mnemonic, str) and mnemonic.strip() and mnemonic != "derived mnemonic":
+            return mnemonic.split()[0]
+        held = self.vars.get("first word")
+        if isinstance(held, str) and held.strip():
+            return held.strip().split()[0]
+        meta = self.spec.get("story_meta") or {}
+        tm = meta.get("test_mnemonic") or {}
+        phrase = tm.get("phrase")
+        if isinstance(phrase, str) and phrase.strip():
+            return phrase.split()[0]
+        return ""
+
+    def _saved_file(self, t: dict) -> str | None:
+        """The file name a save row writes on the SD card, as the legacy names it:
+        wallet descriptor (src/apps/wallets/wallet.py:92), single key (src/apps/xpubs/xpubs.py:282,301),
+        one account or a range of accounts (src/apps/xpubs/xpubs.py:132-135,145-148,170-206,390-404),
+        BIP-85 mnemonic and data (src/apps/bip85.py:119-121,147-151,169,177), and plaintext mnemonic
+        (src/keystore/ram.py:402,409)."""
+        src = t["from"]
+        target = t["to"]
+        arg = t.get("arg") or ""
+        if (src == "wallet.export" and target in ("alert.wallet_exported", "prompt.overwrite_sd")) or (
+            src == "prompt.overwrite_sd" and target == "alert.wallet_exported"
+        ):
+            name = self._variable_text("wallet.name") or "wallet"
+            return f"{name}.json"
+        if src == "xpub.show" and target == "alert.xpub_saved_single":
+            derivation = template(self._variable_text("derivation"), self.vars).rstrip("/")
+            tail = derivation[2:] if derivation.startswith("m/") else derivation
+            return f"{self._fingerprint()}-{tail.replace('/', '-')}.txt"
+        if src == "xpubs.save_format" and target in (
+            "alert.xpub_saved",
+            "alert.xpubs_saved_all",
+            "alert.xpubs_saved_all_cc",
+            "prompt.xpubs_overwrite_sd",
+        ):
+            if arg == "Specter-DIY (plaintext)":
+                prefix, ext = "specter-diy", "txt"
+            elif arg == "Cold Card (json)":
+                prefix, ext = "ckcc", "json"
+            else:
+                prefix, ext = "None", "json"
+            fp = self._fingerprint()
+            if self._variable_text("xpubs.export") == "range" or prefix == "None":
+                a, b = self._int_var("from_account"), self._int_var("to_account")
+                lo, hi = (a, b) if a <= b else (b, a)
+                if prefix == "specter-diy":
+                    return f"{prefix}-{fp}-{lo}-{hi}.txt"
+                acct = lo if target == "prompt.xpubs_overwrite_sd" else hi
+                return f"{prefix}-{fp}-{acct}-all.{ext}"
+            return f"{prefix}-{fp}-{self._int_var('account')}-all.{ext}"
+        if src == "prompt.xpubs_overwrite_sd" and target in (
+            "alert.xpub_saved",
+            "alert.xpubs_saved_all",
+            "alert.xpubs_saved_all_cc",
+        ):
+            if self._variable_text("file"):
+                return None
+            fmt = self._variable_text("format")
+            if not fmt:
+                return None
+            fp = self._fingerprint()
+            ext = "txt" if fmt == "specter-diy" else "json"
+            if self._variable_text("xpubs.export") == "range":
+                a, b = self._int_var("from_account"), self._int_var("to_account")
+                lo, hi = (a, b) if a <= b else (b, a)
+                if fmt == "specter-diy":
+                    return f"{fmt}-{fp}-{lo}-{hi}.txt"
+                return f"{fmt}-{fp}-{hi}-all.{ext}"
+            return f"{fmt}-{fp}-{self._int_var('account')}-all.{ext}"
+        if (src == "bip85.mnemonic" and target in ("alert.bip85_saved", "prompt.bip85_overwrite_sd")) or (
+            src == "prompt.bip85_overwrite_sd" and target == "alert.bip85_saved"
+        ):
+            return f"bip85-{self._fingerprint()}-mnemonic-{self._int_var('n')}-{self._int_var('index')}.txt"
+        if src in ("bip85.wif", "bip85.xprv", "bip85.entropy") and target == "alert.bip85_saved":
+            if src == "bip85.wif":
+                what = "wif"
+            elif src == "bip85.xprv":
+                what = "xprv"
+            else:
+                what = f"hex-{self._int_var('bytes')}"
+            return f"bip85-{self._fingerprint()}-{what}-{self._int_var('index')}.txt"
+        if (src == "prompt.mnemonic_sd_warning" and target in ("alert.mnemonic_saved", "prompt.mnemonic_overwrite_sd")) or (
+            src == "prompt.mnemonic_overwrite_sd" and target == "alert.mnemonic_saved"
+        ):
+            first = self._first_word()
+            self.vars["first word"] = first
+            return f"{first}.txt" if first else ""
+        return None
+
+    def _keep_saved_file(self, t: dict) -> None:
+        """Set `file` (and `first word` for plaintext mnemonic export) before a save alert or
+        overwrite prompt renders, so every `{{file}}` message names the file the legacy writes."""
+        name = self._saved_file(t)
+        if name is not None:
+            self.vars["file"] = name
 
     def _value_of(self, val: Any, action: dict, flags: dict) -> Any:
         if isinstance(val, str):
