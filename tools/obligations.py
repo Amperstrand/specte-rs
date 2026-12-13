@@ -24,10 +24,10 @@ a decision to take. Each is taken from what the tree says, never from what a not
   legacy-item     spec/legacy-map.json: an item stubbed, specified or missing
   divergence      port/ledger.json: an open finding or decision of docs/research/registry.json
 
-What a pass proves is read through four tiers (A: the characterization gate, on recorded
-answers; B: the simulator with the real wallet; C: the firmware compiled and the device crate
-on the host; D: the board), for every story and every port-map row, from the runs the tree has
-a record of.
+What a pass proves is read through four tiers (A: the characterization gate: the spec model,
+the loopback and the legacy simulator; B: the simulator with the real wallet; C: the firmware
+compiled and the device crate on the host; D: the board), for every story and every port-map
+row, from the runs the tree has a record of.
 
 A stand-in an answer went through is judged where the story expected something of it, at the
 step the journal names: by value (a `response` expectation), by its signatures
@@ -122,32 +122,32 @@ CATEGORIES = OrderedDict([
         verification="B, then C, then D")),
     ("host-command", dict(
         label="a host command no story sends",
-        executors=["spec", "rust_sim", "legacy_sim", "rust_sim+wallet"],
+        executors=["spec", "loopback", "legacy_sim", "rust_sim+wallet"],
         acceptance="a story sends the command and judges its answer and its panel",
         verification="A for the shape of the answer and the panel, B for the value")),
     ("renderer", dict(
         label="an interaction or a row the view model does not have",
-        executors=["rust_sim", "board"],
+        executors=["loopback", "board"],
         acceptance="the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-        verification="A for the view model and the pixels of the Slint window, D for the panel")),
+        verification="A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel")),
     ("transition", dict(
         label="a transition of the spec no story fires",
-        executors=["spec", "rust_sim", "legacy_sim", "board"],
+        executors=["spec", "loopback", "legacy_sim", "board"],
         acceptance="a story fires the transition and judges the screen it leads to",
         verification="A; D too when the transition needs a peripheral")),
     ("state", dict(
         label="a state of the spec no story reaches",
-        executors=["spec", "rust_sim", "legacy_sim", "board"],
+        executors=["spec", "loopback", "legacy_sim", "board"],
         acceptance="a story reaches the state and judges what it shows",
         verification="A; D too when the state needs a peripheral")),
     ("port-map-row", dict(
         label="a row of the port map no story proves",
-        executors=["spec", "rust_sim", "legacy_sim"],
+        executors=["spec", "loopback", "legacy_sim"],
         acceptance="port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
         verification="A")),
     ("legacy-item", dict(
         label="an item of the legacy map stubbed, specified or missing",
-        executors=["spec", "rust_sim", "legacy_sim"],
+        executors=["spec", "loopback", "legacy_sim"],
         acceptance="every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
         verification="A")),
     ("divergence", dict(
@@ -161,9 +161,10 @@ CATEGORY_TIER = {"invariant": "", "capability": "D", "stand-in": "B, C, D", "hos
 
 TIERS = OrderedDict([
     ("A", dict(name="the characterization gate",
-               executors="the spec model, rust_sim (the recorded answers), legacy_sim",
+               executors="the spec model, the loopback (the device application on the host, the real wallet), legacy_sim",
                command="tools/gate.sh",
-               rests_on="recorded expectations and recorded answers: a pass says the port behaves as the legacy did, not that it computes")),
+               rests_on="recorded expectations and recorded answers on the spec model and on the legacy simulator; on the "
+                        "loopback the real wallet computes: a pass says the port behaves as the legacy did")),
     ("B", dict(name="the simulator with the real wallet",
                executors="rust_sim built with the feature `wallet`, SPECTER_WALLET=real",
                command="cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly",
@@ -1418,14 +1419,15 @@ def render(ledger: OrderedDict) -> str:
     L += ["", "`synthetic` is what every story uses for its input (the test mnemonic, the PIN 1234, regtest) and is not owed. "
           "The key fixture (`generate` in the journal: the words of the new-mnemonic screen are the test vector's) is a test "
           "input too, and is not counted as a stand-in here.", "",
-          "The journal of the stand-ins is taken in the gate, where the simulator answers with the recorded answers: it says "
-          "of every story what its pass went through. A story that has a `response` expectation on a command it asks through "
-          "a stand-in compares what the simulator answered with what the legacy answered: in the gate that is a recorded "
-          "answer against itself, and at tiers B, C and D it is the computed answer against the legacy's. A story with a "
+          "The journal of the stand-ins is the crate's replay of the Rust model with the recorded answers: it says "
+          "of every story what its pass went through where those answers are given. A story that has a `response` expectation "
+          "on a command it asks through a stand-in compares what the executor answered with what the legacy answered: on the "
+          "spec model of the gate that is a recorded answer against itself; on the loopback of the gate, which runs the real "
+          "wallet, and at tiers B, C and D it is the computed answer against the legacy's. A story with a "
           "placeholder and no such expectation proves the screens and nothing of the value. A `response_psbt_sigs_like` expectation "
           "compares the partial signatures of a signed PSBT; when the answer is the placeholder `SIGNED-PSBT-PLACEHOLDER` the "
-          f"comparison is skipped with a warning (`{ledger['keywords_at']}`): in the gate "
-          "nothing is compared of " + (", ".join(f"`{x}`" for x in by_signature) or "any story")
+          f"comparison is skipped with a warning (`{ledger['keywords_at']}`): where the executor answers the "
+          "placeholder, nothing is compared of " + (", ".join(f"`{x}`" for x in by_signature) or "any story")
           + ". What a run compared is in what its record counted, under the runs.", ""]
     L += table(["tier", "name", "executors", "what a pass rests on", "command", "stories it vouches for"],
                [[k, v["name"], v["executors"], v["rests_on"], v["command"],
@@ -1684,8 +1686,9 @@ def render(ledger: OrderedDict) -> str:
                          + ("answer the same on every request the two were asked: the feature `wallet` alone changes nothing the host "
                             "is answered." if not n else f"answer differently on {n} requests: {', '.join(b['feature_alone_changes'])}."))
         judged_real = [m for m in sim["measured"].values() if m["wallet"] == "real" and m["not_judged"]]
-        L += ["", "What this says. The gate builds its simulator without the feature `wallet` (`tools/gate.sh`: `cargo build -p "
-              "specte-sim`), and it answers with the recorded table: the verdicts above are what a pass of tier A rests on. A pass "
+        L += ["", "What this says. Until 2026-12-13 the gate built its simulator without the feature `wallet`; it answered "
+              "with the recorded table, and a pass of its leg `rust_sim` rested on that. The gate runs that leg no more: its "
+              "executors are the spec model, the legacy simulator and the loopback. A pass "
               "at tier B rests on the binary built with `wallet` and on `SPECTER_WALLET=real` in the environment of the run."
               + (" Not judged by the probe, as the device said them: "
                  + "; ".join(f"{m['words']} words: {', '.join(f'`{x}`' for x in m['not_judged'])}" for m in judged_real)

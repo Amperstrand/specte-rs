@@ -24,6 +24,11 @@ A leg that ran on several Robots at once (`tools/robot_shards.py`, the legacy si
 #186) leaves one output for them all: its seconds are those of the leg, and the share of a
 keyword is of the sum of the stories, which ran at once.
 
+The gate runs two Robot executors since 2026-12-13, the spec model and the legacy simulator: it
+runs no leg of rust_sim, and a `robot-rust/output.xml` that a gate of an earlier tree left under
+`build/` is read no further. Held against a record that still has `rust_sim`, a record says that
+it `is not in this run`.
+
 A keyword that holds other keywords (`Run Keywords`) counts for its own time only, so the
 parts of a story add up to the story. A record is one line of JSON, appended and never
 rewritten; `--against` names the stories that moved, not only the executors. A run is not
@@ -51,7 +56,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 EXPERIMENTS = ROOT / "docs" / "research" / "experiments"
-EXECUTORS = (("spec", "robot-spec"), ("rust_sim", "robot-rust"), ("legacy_sim", "robot-legacy"))
+EXECUTORS = (("spec", "robot-spec"), ("legacy_sim", "robot-legacy"))
 CARGO_RESULT = re.compile(r"^test result: (\w+)\. (\d+) passed; (\d+) failed;.*finished in ([\d.]+)s")
 GATE_HEAD = re.compile(r"^gate run mode=(\w+) at=(\S+)")
 BOARD_STORY = re.compile(

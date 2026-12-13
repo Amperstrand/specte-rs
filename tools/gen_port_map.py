@@ -48,7 +48,7 @@ def gate_results() -> dict[str, set[str]] | None:
 
     The loopback is the device application on the host (`specte-device::Session`, the real
     wallet, a card in every device); its verdict of a story is in the result of the step
-    `Loopback:` of the gate. rust_sim still runs in the gate and proves nothing here.
+    `Loopback:` of the gate. The gate runs no leg of rust_sim since 2026-12-13.
     """
     per: dict[str, set[str]] = {}
     for folder, name in EXECUTORS:

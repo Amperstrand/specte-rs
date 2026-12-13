@@ -9,9 +9,11 @@
 
 Runs every story file under spec/stories/ on the loopback with the real wallet, a card in
 every device and `--pacing events`, in shards (reusing `loopback_shard.py`), reads the gate's
-verdicts from `build/robot-{spec,rust,legacy}/output.xml` (or `--port-map port/map.json` when
-no gate output directory is present), prints the file-by-file table and any failures or
-disagreements, and writes `result.json` under `--out`.
+verdicts from `build/robot-{spec,legacy}/output.xml`, the two Robot executors of the gate (the
+spec model and the legacy simulator), or `--port-map port/map.json` when `--port-map` is given,
+prints a line that names the executors it compared with, the file-by-file table and any failures
+or disagreements, and writes `result.json` under `--out`. The gate runs no leg of rust_sim since
+2026-12-13: a `robot-rust/output.xml` an earlier gate left there is read no further.
 
 Two flags are for a tier that no gate judged (the ladder of tools/specgen/verify_tier.py):
 `--only ID ...` runs those stories of the files alone, and `--no-gate` runs them with no verdicts
@@ -51,12 +53,24 @@ STORY_FILES = (
     "qr_payloads_v1.json",
     "research.json",
 )
-EXECUTORS = (("spec", "spec"), ("rust", "rust_sim"), ("legacy", "legacy_sim"))
+EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
+
+
+def compared_with() -> str:
+    """The executors of the gate the loopback is compared with, by name and by their output."""
+    return ", ".join(name for _, name in EXECUTORS)
+
+
+def missing_outputs(gate_dir: Path) -> list[str]:
+    """The outputs of the two Robot executors of the gate that are not under `gate_dir`."""
+    return [f"robot-{folder}/output.xml" for folder, _ in EXECUTORS
+            if not (gate_dir / f"robot-{folder}" / "output.xml").is_file()]
 DEFAULT_SPEC = "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
 
 
 def read_gate_verdicts(gate_dir: Path) -> dict[str, dict[str, str]] | None:
-    """Read per-story verdicts from `gate_dir/robot-{spec,rust,legacy}/output.xml`."""
+    """Read per-story verdicts from `gate_dir/robot-{spec,legacy}/output.xml`. None when one of
+    the two is missing: the gate did not run, and there is nothing to compare with."""
     per: dict[str, dict[str, str]] = {}
     for folder, name in EXECUTORS:
         xml_path = gate_dir / f"robot-{folder}" / "output.xml"
@@ -75,7 +89,9 @@ def read_gate_verdicts(gate_dir: Path) -> dict[str, dict[str, str]] | None:
 
 
 def read_port_map_verdicts(port_map: Path) -> tuple[dict[str, dict[str, str]], dict] | None:
-    """Read proven stories from a committed `port/map.json` when no Robot output.xml exists."""
+    """Read proven stories from a committed `port/map.json`, when `--port-map` is given: a story
+    is proven there when it passed on the spec model, on the loopback and on the legacy simulator,
+    so its pass is said here of the two Robot executors the tool compares with."""
     if not port_map.is_file():
         return None
     data = json.loads(port_map.read_text(encoding="utf-8"))
@@ -262,8 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sd", type=Path, required=True, help="raw FAT card image (sdcard.py make); every device gets a copy")
     parser.add_argument("--spec", default=DEFAULT_SPEC, help="the legacy commit the stories were recorded against")
     parser.add_argument("--gate-dir", type=Path,
-                        help="directory containing robot-{spec,rust,legacy}/output.xml (default: build)")
-    parser.add_argument("--port-map", type=Path, help="fallback: read proven stories from a committed port/map.json")
+                        help="directory containing robot-{spec,legacy}/output.xml, the two Robot executors of the gate (default: build)")
+    parser.add_argument("--port-map", type=Path, help="instead of a gate directory: read proven stories from a committed port/map.json")
     parser.add_argument("--no-gate", action="store_true",
                         help="run the stories with no verdicts of the gate beside them (a tier that no gate judged): "
                              "result.json is written with no gate; exit 1 when a story failed or was not judged, else 0")
@@ -293,14 +309,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"not a run: port map missing: {args.port_map}", file=sys.stderr)
             return 3
         gate_verdicts, gate_meta = loaded
+        said = f"compared with: {compared_with()} (the proven stories of {args.port_map})"
     elif args.no_gate:
         gate_verdicts, gate_meta = {}, {"source": "none", "stories": 0}
+        said = "compared with: none (--no-gate)"
     else:
-        gate_verdicts = read_gate_verdicts(gate_dir)
-        if gate_verdicts is None:
-            print(f"not a run: gate output.xml missing under {gate_dir}", file=sys.stderr)
+        missing = missing_outputs(gate_dir)
+        if missing:
+            print(f"not a run: gate output.xml missing under {gate_dir} ({', '.join(missing)}): "
+                  f"the gate did not run on {compared_with()}", file=sys.stderr)
             return 3
-        gate_meta = {"source": "robot_xml", "gate_dir": str(gate_dir), "stories": len(gate_verdicts)}
+        gate_verdicts = read_gate_verdicts(gate_dir)
+        gate_meta = {"source": "robot_xml", "gate_dir": str(gate_dir), "stories": len(gate_verdicts),
+                     "executors": [name for _, name in EXECUTORS]}
+        said = (f"compared with: {compared_with()} "
+                f"({', '.join(f'robot-{folder}/output.xml' for folder, _ in EXECUTORS)} under {gate_dir})")
 
     if args.stories:
         story_paths = list(args.stories)
@@ -345,10 +368,12 @@ def main(argv: list[str] | None = None) -> int:
     result["pacing"] = args.pacing
     result["shards"] = args.shards
     result["sd"] = str(args.sd)
+    result["compared_with"] = [] if args.no_gate else [name for _, name in EXECUTORS]
 
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
+    print(said, flush=True)
     print(format_table(result), flush=True)
     for item in result["failures"]:
         print(item["line"], flush=True)

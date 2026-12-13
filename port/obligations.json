@@ -115,9 +115,9 @@
  "tiers": {
   "A": {
    "name": "the characterization gate",
-   "executors": "the spec model, rust_sim (the recorded answers), legacy_sim",
+   "executors": "the spec model, the loopback (the device application on the host, the real wallet), legacy_sim",
    "command": "tools/gate.sh",
-   "rests_on": "recorded expectations and recorded answers: a pass says the port behaves as the legacy did, not that it computes",
+   "rests_on": "recorded expectations and recorded answers on the spec model and on the legacy simulator; on the loopback the real wallet computes: a pass says the port behaves as the legacy did",
    "stories": {
     "not run": 60,
     "pass": 109
@@ -875,7 +875,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -905,10 +905,10 @@
    ],
    "why": "an interaction or a row the view model does not have",
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "claimed": "",
@@ -923,10 +923,10 @@
    ],
    "why": "an interaction or a row the view model does not have",
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "claimed": "",
@@ -944,7 +944,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -963,7 +963,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -983,7 +983,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1003,7 +1003,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1023,7 +1023,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1043,7 +1043,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1063,7 +1063,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1084,7 +1084,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1103,7 +1103,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1122,7 +1122,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1141,7 +1141,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1161,7 +1161,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1180,7 +1180,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1200,7 +1200,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1220,7 +1220,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1239,7 +1239,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1258,7 +1258,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1277,7 +1277,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1297,7 +1297,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1316,7 +1316,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1336,7 +1336,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1355,7 +1355,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1374,7 +1374,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1393,7 +1393,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1412,7 +1412,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1432,7 +1432,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1451,7 +1451,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1470,7 +1470,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1490,7 +1490,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1509,7 +1509,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1528,7 +1528,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1547,7 +1547,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1566,7 +1566,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1585,7 +1585,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1604,7 +1604,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1625,7 +1625,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1645,7 +1645,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1665,7 +1665,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1684,7 +1684,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1703,7 +1703,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1726,7 +1726,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1745,7 +1745,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1764,7 +1764,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1783,7 +1783,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1802,7 +1802,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1826,7 +1826,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -1891,7 +1891,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -1909,7 +1909,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -1927,7 +1927,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -1945,7 +1945,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -1963,7 +1963,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -1984,7 +1984,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2003,7 +2003,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2021,7 +2021,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2039,7 +2039,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2057,7 +2057,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2077,7 +2077,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2095,7 +2095,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2113,7 +2113,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2131,7 +2131,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2149,7 +2149,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2167,7 +2167,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2185,7 +2185,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2203,7 +2203,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2221,7 +2221,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2239,7 +2239,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2257,7 +2257,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2275,7 +2275,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2293,7 +2293,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2311,7 +2311,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2329,7 +2329,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2347,7 +2347,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2367,7 +2367,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2385,7 +2385,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2403,7 +2403,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2421,7 +2421,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2439,7 +2439,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2457,7 +2457,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2476,7 +2476,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "claimed": "",
@@ -2722,12 +2722,12 @@
    "n": 128
   },
   {
-   "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
+   "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
    "closes": [
     "DIV.crate-replay-weaker"
    ],
-   "why": "between the replay of the crate and rust_sim in the gate",
-   "acceptance": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
+   "why": "between the replay of the crate and the loopback in the gate",
+   "acceptance": "The 369 viable mutants are judged through the loopback of the gate, and the baseline is read as the mutation score of the gate.",
    "verification": "as the entry says",
    "tier": "",
    "executors": [],
@@ -11475,7 +11475,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11507,7 +11507,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11538,7 +11538,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11570,7 +11570,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11601,7 +11601,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11633,7 +11633,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11678,7 +11678,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11725,7 +11725,7 @@
    "tier": "A, B",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "rust_sim+wallet"
    ],
@@ -11755,11 +11755,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11775,11 +11775,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11795,11 +11795,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11815,11 +11815,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11835,11 +11835,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11855,11 +11855,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11875,11 +11875,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11895,11 +11895,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11915,11 +11915,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11935,11 +11935,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11955,11 +11955,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11975,11 +11975,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -11995,11 +11995,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12015,11 +12015,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12035,11 +12035,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12055,11 +12055,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12075,11 +12075,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12095,11 +12095,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12115,11 +12115,11 @@
    "status": "open",
    "tier": "A, D",
    "executors": [
-    "rust_sim",
+    "loopback",
     "board"
    ],
    "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the Slint window, D for the panel",
+   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
@@ -12136,7 +12136,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12162,7 +12162,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12186,7 +12186,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12210,7 +12210,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12234,7 +12234,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12258,7 +12258,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12283,7 +12283,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12307,7 +12307,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12331,7 +12331,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12355,7 +12355,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12379,7 +12379,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12403,7 +12403,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12427,7 +12427,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12451,7 +12451,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12475,7 +12475,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12499,7 +12499,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12525,7 +12525,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12551,7 +12551,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12577,7 +12577,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12603,7 +12603,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12627,7 +12627,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12653,7 +12653,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12679,7 +12679,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12705,7 +12705,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12731,7 +12731,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12757,7 +12757,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12783,7 +12783,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12809,7 +12809,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12833,7 +12833,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12857,7 +12857,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12881,7 +12881,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12909,7 +12909,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12935,7 +12935,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12962,7 +12962,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -12988,7 +12988,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13015,7 +13015,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13041,7 +13041,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13065,7 +13065,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13089,7 +13089,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13113,7 +13113,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13137,7 +13137,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13161,7 +13161,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13185,7 +13185,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13209,7 +13209,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13236,7 +13236,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13262,7 +13262,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13286,7 +13286,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13314,7 +13314,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13342,7 +13342,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13366,7 +13366,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13390,7 +13390,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13415,7 +13415,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13439,7 +13439,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13463,7 +13463,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13487,7 +13487,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13513,7 +13513,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13539,7 +13539,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13563,7 +13563,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13587,7 +13587,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13611,7 +13611,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13635,7 +13635,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13659,7 +13659,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13683,7 +13683,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13707,7 +13707,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13733,7 +13733,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13760,7 +13760,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13786,7 +13786,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13812,7 +13812,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13838,7 +13838,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13864,7 +13864,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13890,7 +13890,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13916,7 +13916,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13942,7 +13942,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13968,7 +13968,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -13994,7 +13994,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14020,7 +14020,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14046,7 +14046,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14072,7 +14072,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14098,7 +14098,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14124,7 +14124,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14150,7 +14150,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14176,7 +14176,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14202,7 +14202,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14226,7 +14226,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14250,7 +14250,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14274,7 +14274,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14298,7 +14298,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14324,7 +14324,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14350,7 +14350,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14374,7 +14374,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14398,7 +14398,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14422,7 +14422,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14446,7 +14446,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14470,7 +14470,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14494,7 +14494,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14518,7 +14518,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14542,7 +14542,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14566,7 +14566,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14591,7 +14591,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14615,7 +14615,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14639,7 +14639,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14663,7 +14663,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14687,7 +14687,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14711,7 +14711,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14735,7 +14735,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14757,7 +14757,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14779,7 +14779,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14801,7 +14801,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14823,7 +14823,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14845,7 +14845,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14867,7 +14867,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14889,7 +14889,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14913,7 +14913,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14935,7 +14935,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14957,7 +14957,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -14981,7 +14981,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15003,7 +15003,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15027,7 +15027,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15051,7 +15051,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15075,7 +15075,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15099,7 +15099,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15123,7 +15123,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15145,7 +15145,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15169,7 +15169,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15193,7 +15193,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15217,7 +15217,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15239,7 +15239,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15261,7 +15261,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15283,7 +15283,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15305,7 +15305,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15329,7 +15329,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15353,7 +15353,7 @@
    "tier": "A, D",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim",
     "board"
    ],
@@ -15377,7 +15377,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15398,7 +15398,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15419,7 +15419,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15440,7 +15440,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15461,7 +15461,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15482,7 +15482,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15503,7 +15503,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15524,7 +15524,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15545,7 +15545,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15572,7 +15572,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15599,7 +15599,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15620,7 +15620,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15641,7 +15641,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15662,7 +15662,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15686,7 +15686,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15707,7 +15707,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15728,7 +15728,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15749,7 +15749,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15770,7 +15770,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15791,7 +15791,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15812,7 +15812,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15833,7 +15833,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15854,7 +15854,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15875,7 +15875,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15896,7 +15896,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15917,7 +15917,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15938,7 +15938,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15959,7 +15959,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -15980,7 +15980,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16001,7 +16001,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16022,7 +16022,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16043,7 +16043,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16064,7 +16064,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16085,7 +16085,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16106,7 +16106,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16127,7 +16127,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16148,7 +16148,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16169,7 +16169,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16190,7 +16190,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16211,7 +16211,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16232,7 +16232,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16253,7 +16253,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16274,7 +16274,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16295,7 +16295,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16316,7 +16316,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16337,7 +16337,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16358,7 +16358,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16379,7 +16379,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
@@ -16400,7 +16400,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16426,7 +16426,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16454,7 +16454,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16477,7 +16477,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16503,7 +16503,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16526,7 +16526,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16552,7 +16552,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16578,7 +16578,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16601,7 +16601,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16627,7 +16627,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16653,7 +16653,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16676,7 +16676,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16699,7 +16699,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16725,7 +16725,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16751,7 +16751,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16777,7 +16777,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16803,7 +16803,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16829,7 +16829,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16855,7 +16855,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16881,7 +16881,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16907,7 +16907,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16935,7 +16935,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16958,7 +16958,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -16986,7 +16986,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17009,7 +17009,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17032,7 +17032,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17060,7 +17060,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17086,7 +17086,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17109,7 +17109,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17135,7 +17135,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17158,7 +17158,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17186,7 +17186,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17212,7 +17212,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17238,7 +17238,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17266,7 +17266,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17294,7 +17294,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17320,7 +17320,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17348,7 +17348,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17371,7 +17371,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17399,7 +17399,7 @@
    "tier": "A",
    "executors": [
     "spec",
-    "rust_sim",
+    "loopback",
     "legacy_sim"
    ],
    "acceptance": "every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported`",
@@ -17832,11 +17832,11 @@
   {
    "id": "DIV.crate-replay-weaker",
    "category": "divergence",
-   "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
+   "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
    "status": "open",
    "tier": "",
    "executors": [],
-   "acceptance": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
+   "acceptance": "The 369 viable mutants are judged through the loopback of the gate, and the baseline is read as the mutation score of the gate.",
    "verification": "as the entry says",
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
@@ -17846,11 +17846,11 @@
    "kind": "oracle",
    "between": [
     "the replay of the crate",
-    "rust_sim in the gate"
+    "the loopback in the gate"
    ],
    "issue": "",
    "about": [],
-   "why": "between the replay of the crate and rust_sim in the gate"
+   "why": "between the replay of the crate and the loopback in the gate"
   },
   {
    "id": "DIV.amplified-rename-kills-none",
@@ -31980,15 +31980,15 @@
   },
   {
    "id": "crate-replay-weaker",
-   "what": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
+   "what": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
    "between": [
     "the replay of the crate",
-    "rust_sim in the gate"
+    "the loopback in the gate"
    ],
    "status": "open",
    "registry": "is a weaker oracle than the gate's rust_sim run",
    "kind": "oracle",
-   "closes_when": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
+   "closes_when": "The 369 viable mutants are judged through the loopback of the gate, and the baseline is read as the mutation score of the gate.",
    "evidence": [
     "docs/research/registry.json:1894"
    ],

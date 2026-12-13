@@ -4,8 +4,11 @@
   .venv/bin/python rust/board/tools/test_loopback_shadow.py
 
 Covers every exit code (0 agree, 1 loopback failure, 2 verdict disagreement, 3 not a run with
-nothing written), both gate sources (Robot output.xml and port/map.json), and the exact
-`; failed:` and `; differs:` output lines.
+nothing written), both gate sources (the output.xml of the two Robot executors of the gate and
+port/map.json), the exact `; failed:` and `; differs:` output lines, and the line that names the
+executors the loopback was compared with. The gate runs no leg of rust_sim since 2026-12-13: a
+`robot-rust/output.xml` an earlier gate left is read no further, and an output of one of the two
+missing is not a run.
 """
 
 from __future__ import annotations
@@ -57,7 +60,6 @@ class TheVerdicts(unittest.TestCase):
             gate_dir = tmp / "gate"
             write_gate_dir(gate_dir, {
                 "spec": {"s.001": "PASS", "s.002": "PASS"},
-                "rust": {"s.001": "PASS", "s.002": "PASS"},
                 "legacy": {"s.001": "PASS", "s.002": "PASS"},
             })
             judged = {
@@ -79,6 +81,12 @@ class TheVerdicts(unittest.TestCase):
             self.assertEqual(result["disagreements"], [])
             self.assertNotIn("; failed:", buf.getvalue())
             self.assertNotIn("; differs:", buf.getvalue())
+            # the output names the executors it compared with: the two Robot executors of the gate
+            self.assertEqual(buf.getvalue().splitlines()[0],
+                             f"compared with: spec, legacy_sim "
+                             f"(robot-spec/output.xml, robot-legacy/output.xml under {gate_dir})")
+            self.assertEqual(result["compared_with"], ["spec", "legacy_sim"])
+            self.assertEqual(result["gate_source"]["executors"], ["spec", "legacy_sim"])
 
     def test_exit_1_when_a_story_fails_on_loopback(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -87,7 +95,6 @@ class TheVerdicts(unittest.TestCase):
             gate_dir = tmp / "gate"
             write_gate_dir(gate_dir, {
                 "spec": {"s.001": "PASS", "s.002": "PASS"},
-                "rust": {"s.001": "PASS", "s.002": "PASS"},
                 "legacy": {"s.001": "PASS", "s.002": "PASS"},
             })
             judged = {
@@ -106,7 +113,7 @@ class TheVerdicts(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
             self.assertIn("; failed: s.002: step 3 tap: expected 'Settings'", buf.getvalue())
-            self.assertIn("; differs: s.002: gate pass on legacy_sim, rust_sim, spec, loopback fail", buf.getvalue())
+            self.assertIn("; differs: s.002: gate pass on legacy_sim, spec, loopback fail", buf.getvalue())
 
     def test_exit_2_when_verdicts_disagree_without_loopback_failure(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -115,7 +122,6 @@ class TheVerdicts(unittest.TestCase):
             gate_dir = tmp / "gate"
             write_gate_dir(gate_dir, {
                 "spec": {"s.001": "PASS", "s.002": "FAIL"},
-                "rust": {"s.001": "PASS", "s.002": "PASS"},
                 "legacy": {"s.001": "PASS", "s.002": "PASS"},
             })
             judged = {
@@ -140,7 +146,6 @@ class TheVerdicts(unittest.TestCase):
             gate_dir = tmp / "gate"
             write_gate_dir(gate_dir, {
                 "spec": {"s.001": "PASS", "s.002": "PASS"},
-                "rust": {"s.001": "PASS", "s.002": "PASS"},
                 "legacy": {"s.001": "PASS", "s.002": "PASS"},
             })
             judged = {
@@ -158,7 +163,7 @@ class TheVerdicts(unittest.TestCase):
                     "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
                 ])
             self.assertEqual(rc, 2)
-            self.assertIn("; differs: s.002: gate pass on legacy_sim, rust_sim, spec, loopback skip", buf.getvalue())
+            self.assertIn("; differs: s.002: gate pass on legacy_sim, spec, loopback skip", buf.getvalue())
 
     def test_port_map_fallback_works(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -182,13 +187,86 @@ class TheVerdicts(unittest.TestCase):
             self.assertEqual(rc, 0)
             result = json.loads((out / "result.json").read_text(encoding="utf-8"))
             self.assertEqual(result["gate_source"]["source"], "port_map")
+            self.assertEqual(result["compared_with"], ["spec", "legacy_sim"])
+
+    def test_the_output_of_the_rust_sim_leg_is_read_no_further(self) -> None:
+        """The gate runs no leg of rust_sim: what an earlier gate left under robot-rust/ is not a
+        third verdict, whatever it says."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            loopback, sd, stories, out = self._setup_env(tmp)
+            gate_dir = tmp / "gate"
+            write_gate_dir(gate_dir, {
+                "spec": {"s.001": "PASS", "s.002": "PASS"},
+                "legacy": {"s.001": "PASS", "s.002": "PASS"},
+            })
+            write_robot_xml(gate_dir / "robot-rust" / "output.xml", {"s.001": "FAIL", "s.002": "FAIL"})
+            self.assertEqual(shadow.missing_outputs(gate_dir), [])
+            verdicts = shadow.read_gate_verdicts(gate_dir)
+            self.assertEqual(verdicts, {"s.001": {"spec": "pass", "legacy_sim": "pass"},
+                                        "s.002": {"spec": "pass", "legacy_sim": "pass"}})
+            judged = {
+                "stories": {"s.001": {"ok": True}, "s.002": {"ok": True}},
+                "passed": 2, "failed": 0, "skipped": 0, "not_judged": 0, "pacing": ["events"],
+            }
+            buf = io.StringIO()
+            with mock.patch.object(shadow.ls, "run_suite", return_value=(judged, 1.2, [0])), \
+                    contextlib.redirect_stdout(buf):
+                rc = shadow.main([
+                    "--loopback", str(loopback), "--sd", str(sd),
+                    "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertNotIn("differs", buf.getvalue())
+            self.assertNotIn("rust_sim", buf.getvalue())
+
+    def test_one_of_the_two_outputs_missing_is_not_a_run(self) -> None:
+        """The gate ran no leg of one of the two: nothing to compare with, nothing written, and
+        the answer says which output is missing."""
+        for folder, missing in (("spec", "robot-legacy/output.xml"), ("legacy", "robot-spec/output.xml")):
+            with self.subTest(case=f"missing {missing}"), tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                loopback, sd, stories, out = self._setup_env(tmp)
+                gate_dir = tmp / "gate"
+                write_robot_xml(gate_dir / f"robot-{folder}" / "output.xml", {"s.001": "PASS"})
+                self.assertEqual(shadow.missing_outputs(gate_dir), [missing])
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc = shadow.main([
+                        "--loopback", str(loopback), "--sd", str(sd),
+                        "--gate-dir", str(gate_dir), "--stories", str(stories), "--out", str(out),
+                    ])
+                self.assertEqual(rc, 3)
+                self.assertFalse(out.exists())
+                self.assertEqual(err.getvalue().strip(),
+                                 f"not a run: gate output.xml missing under {gate_dir} ({missing}): "
+                                 "the gate did not run on spec, legacy_sim")
+
+    def test_a_story_the_loopback_fails_and_both_others_pass_is_a_difference(self) -> None:
+        """What the step refuses: the gate passes a story on its two Robot executors and the
+        loopback fails it. The exit code is that of the failure (1), and the line says that the
+        gate passed it on both."""
+        self.assertEqual(shadow.gate_overall({"spec": "pass", "legacy_sim": "pass"}), ("pass", ["legacy_sim", "spec"]))
+        self.assertEqual(shadow.gate_overall({"spec": "pass", "legacy_sim": "fail"}), ("fail", ["legacy_sim"]))
+        self.assertEqual(shadow.gate_overall({"spec": "pass"}), ("pass", ["spec"]))
+        self.assertEqual(shadow.gate_overall({"spec": "pass", "legacy_sim": "skip"}), ("skip", ["legacy_sim"]))
+        self.assertEqual(shadow.gate_overall({}), ("unknown", []))
+        result = shadow.compare(
+            [{"file": "recorded.json", "ids": ["s.002"], "judged": {"stories": {"s.002": {"ok": False}}}, "seconds": 1.0, "codes": [1]}],
+            {"s.002": {"spec": "pass", "legacy_sim": "pass"}},
+        )
+        self.assertEqual(result["exit_code"], 1)
+        self.assertEqual([item["line"] for item in result["failures"]],
+                         ["; failed: s.002: failed"])
+        self.assertEqual([item["line"] for item in result["disagreements"]],
+                         ["; differs: s.002: gate pass on legacy_sim, spec, loopback fail"])
 
     def test_exit_3_not_a_run_writes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             loopback, sd, stories, out = self._setup_env(tmp)
             gate_dir = tmp / "gate"
-            write_gate_dir(gate_dir, {"spec": {}, "rust": {}, "legacy": {}})
+            write_gate_dir(gate_dir, {"spec": {}, "legacy": {}})
 
             cases = [
                 ("missing loopback", ["--loopback", str(tmp / "no-bin"), "--sd", str(sd), "--gate-dir", str(gate_dir)]),

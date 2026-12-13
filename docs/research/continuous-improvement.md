@@ -11,7 +11,7 @@ everything else says what it is. The numbers of that day are in
 production loop (exists: tools/supervisor.py, docs/windows/)
   pick a unit (divergence:<id> from the work list, widget:<id>)
       -> worktree on agent/<unit>, opencode run with docs/prompts/supervisor-brief.md
-      -> tools/gate.sh in the worktree (spec, rust_sim, legacy_sim, port map)
+      -> tools/gate.sh in the worktree (spec, loopback, legacy_sim, port map)
       -> green: rebase, validate, fast-forward push to main
       -> after a divergence unit: regenerate the recorded stories (reconcile)
 

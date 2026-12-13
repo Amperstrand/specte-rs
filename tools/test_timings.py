@@ -93,17 +93,26 @@ class Reads(unittest.TestCase):
         self.assertIsNone(timings.read_cargo(self.build / "elsewhere.log"))
         self.write("gate.log", "gate run mode=all at=2026-12-10T14:31:11+01:00\n\n== gate result: PASS\n")
         self.write("robot-spec/output.xml", output("2026-12-10T14:31:12.000000", 0.95, [("a", "PASS", 0.95, [])]))
-        self.write("robot-rust/output.xml", output("2026-12-10T14:31:43.175316", 6.44, [("b", "PASS", 6.44, [])]))
+        self.write("robot-legacy/output.xml", output("2026-12-10T14:31:43.175316", 6.44, [("b", "PASS", 6.44, [])]))
+        # what a gate of an earlier tree left: the leg of rust_sim, which the gate no longer runs
+        self.write("robot-rust/output.xml", output("2026-12-10T15:31:43.175316", 60.44, [("c", "PASS", 60.44, [])]))
         run = timings.load_run(self.build)
         self.assertEqual((run["mode"], run["result"], run["at"]), ("all", "PASS", "2026-12-10T14:31:11+01:00"))
-        self.assertIsNone(run["executors"]["legacy_sim"])
-        # the last suite ends at 14:31:49.615316, 38.6 s after the first line of the gate
+        self.assertEqual(sorted(run["executors"]), ["legacy_sim", "spec"])
+        # the last suite ends at 14:31:49.615316, 38.6 s after the first line of the gate: the
+        # output of the leg that is gone would have said an hour later
         self.assertEqual(timings.gate_seconds(run["began"], run["executors"].values()), 38.6)
         self.assertEqual(timings.gate_seconds(run["began"], [None]), None)
         lines = timings.report(run, 5)
         self.assertTrue(lines[0].endswith("PASS, about 38.6 s to the end of its last Robot suite"))
-        self.assertTrue(any(line.startswith("legacy_sim") and line.endswith("no output in build/") for line in lines))
         self.assertTrue(any(line.startswith("cargo test  ") and "15" not in line and "2 test binaries" in line for line in lines))
+        self.assertFalse(any("rust_sim" in line for line in lines))
+        self.assertNotIn("rust_sim", json.dumps(timings.make_record(run, timings.tree())))
+        (self.build / "robot-legacy" / "output.xml").unlink()
+        run = timings.load_run(self.build)
+        self.assertIsNone(run["executors"]["legacy_sim"])
+        self.assertTrue(any(line.startswith("legacy_sim") and line.endswith("no output in build/")
+                            for line in timings.report(run, 5)))
 
     def test_without_a_gate_it_says_so(self):
         with self.assertRaises(ValueError):

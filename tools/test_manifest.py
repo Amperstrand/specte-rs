@@ -73,16 +73,17 @@ def image(commit: str, tree: str, lock: str, channel="1.100.1") -> dict:
             "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"}
 
 
-LOOPBACK_STEP = "== Loopback: the device application on the host replays what the three executors judged (4 loopbacks at once, the real wallet, a fresh card in each)"
+LOOPBACK_STEP = "== Loopback: the device application on the host replays what the spec model and the legacy simulator judged (4 loopbacks at once, the real wallet, a fresh card in each)"
 # the table the tool of the step prints, shortened to its last row: the row the gate judges
 LOOPBACK_TABLE = ("file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs\n"
                   "TOTAL                          72        72       0       0        72      72      0      0   208.3")
-EXECUTORS = (("spec", "spec"), ("rust", "rust_sim"), ("legacy", "legacy_sim"))
+# the two Robot executors of the gate since 2026-12-13: it runs no leg of rust_sim
+EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
 
 
 def with_loopback(log: str, body: str) -> str:
-    """The log of a gate with the step of the loopback where the gate has it: after the three
-    Robot steps and before the port map. `body` is what the step wrote under its heading."""
+    """The log of a gate with the step of the loopback where the gate has it: after the Robot
+    steps and before the port map. `body` is what the step wrote under its heading."""
     return log.replace("== port map rows are what this gate run proves",
                        f"{LOOPBACK_STEP}\n{body}\n\n== port map rows are what this gate run proves", 1)
 
@@ -219,9 +220,8 @@ class Tool(unittest.TestCase):
     def test_a_gate_says_when_it_ran_and_what_it_counted(self):
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed\n"
                                                 "72 tests, 72 passed, 0 failed"),
-                                               ("rust_sim", "72 tests, 72 passed, 0 failed"),
                                                ("legacy_sim", "72 tests, 72 passed, 0 failed")]))
-        for target in ("spec", "rust_sim", "legacy_sim"):
+        for target in ("spec", "legacy_sim"):
             self.write(f"build/robot-{target.split('_')[0]}/output.xml", robot(target, ["PASS"] * 72))
         data = self.manifest()
         self.assertEqual(data["run"]["mode"], {"value": "all", "from": ["build/gate.log:1"]})
@@ -230,8 +230,8 @@ class Tool(unittest.TestCase):
                          [("PASS", True)])
         self.assertEqual(data["spec"]["shape"], {"value": {"stories": 132, "transitions": 274, "states": 108},
                                                 "from": ["build/gate.log:lines 4, 5, 6"]})
-        self.assertEqual([entry["name"] for entry in data["executors"]], ["legacy_sim", "rust_sim", "spec"])
-        for target in ("spec", "rust_sim", "legacy_sim"):
+        self.assertEqual([entry["name"] for entry in data["executors"]], ["legacy_sim", "spec"])
+        for target in ("spec", "legacy_sim"):
             entry = self.suite(data, target)
             self.assertNotIn("complete", entry)       # nothing says that a Robot suite ran to its end
             self.assertIn("nothing says whether the suite ran to its end", entry["note"])
@@ -241,7 +241,7 @@ class Tool(unittest.TestCase):
             self.assertTrue(sources[1].startswith(f"build/robot-{target.split('_')[0]}/output.xml"), sources)
             self.assertEqual(entry["start"], START)
         self.assertEqual({executor["from"][1].split(":")[0] for executor in data["executors"]},
-                         {"build/robot-spec/output.xml", "build/robot-rust/output.xml", "build/robot-legacy/output.xml"})
+                         {"build/robot-spec/output.xml", "build/robot-legacy/output.xml"})
 
     def test_a_gate_leaves_no_word_of_its_tree_its_toolchain_its_lock_or_its_oracle(self):
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
@@ -264,21 +264,22 @@ class Tool(unittest.TestCase):
                          {"value": PIN, "from": ["build/gate.log:9: the commit of the legacy inventory of the tree"]})
 
     def test_what_an_earlier_gate_left_under_build_is_not_read_as_this_gate(self):
-        steps = [("spec", "6 tests, 6 passed, 0 failed"), ("rust_sim", "6 tests, 6 passed, 0 failed")]
+        steps = [("spec", "6 tests, 6 passed, 0 failed"), ("legacy_sim", "6 tests, 6 passed, 0 failed")]
         self.write("build/gate.log", gate_log(steps, extra_steps=[("Rust model replays the stories", "")]))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
-        self.write("build/robot-rust/output.xml", robot("rust_sim", ["PASS"] * 6))
-        self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS", "FAIL"]))        # a target not run
+        self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS"] * 6))
+        # the leg the gate no longer runs (rust_sim): what a gate of an earlier tree left, a target not run
+        self.write("build/robot-rust/output.xml", robot("rust_sim", ["PASS", "FAIL"]))
         self.write("build/old/robot-spec/output.xml", robot("spec", ["FAIL"], start="2026-12-10T10:00:00.000000"))
         self.write("build/board-image/image.json", image("a" * 40, "b" * 40, "c" * 64))
         self.write("build/gate-cargo-test.log", "running 12 tests\ntest result: ok. 12 passed; 0 failed\n")   # the gate's own
         data = self.manifest()
         self.assertEqual([(entry["name"], entry["tests"]) for entry in data["suites"]],
-                         [("cargo-test", 12), ("rust_sim", 6), ("spec", 6)])
+                         [("cargo-test", 12), ("legacy_sim", 6), ("spec", 6)])
         self.assertEqual(data["refused"], [])
         self.assertEqual([entry["file"] for entry in data["not_of_this_run"]],
                          ["build/board-image/image.json", "build/old/robot-spec/output.xml",
-                          "build/robot-legacy/output.xml"])
+                          "build/robot-rust/output.xml"])
         for entry, words in zip(data["not_of_this_run"], ("the gate writes no image.json", "older than build/gate.log",
                                                            "not a step of build/gate.log")):
             self.assertIn(words, entry["why"])
@@ -324,8 +325,7 @@ class Tool(unittest.TestCase):
                          ("PASS", 0, 1, ["wallet"]))
 
     def test_the_step_of_the_loopback_is_counted_and_its_files_are_the_gate_s_own(self):
-        steps = [("spec", "72 tests, 72 passed, 0 failed"), ("rust_sim", "72 tests, 72 passed, 0 failed"),
-                 ("legacy_sim", "72 tests, 72 passed, 0 failed")]
+        steps = [("spec", "72 tests, 72 passed, 0 failed"), ("legacy_sim", "72 tests, 72 passed, 0 failed")]
         for folder, target in EXECUTORS:
             self.write(f"build/robot-{folder}/output.xml", robot(target, ["PASS"] * 72))
         log = with_loopback(gate_log(steps), f"{LOOPBACK_TABLE}\n72 tests, 72 passed, 0 failed")
@@ -368,7 +368,7 @@ class Tool(unittest.TestCase):
         self.write("build/gate.log", with_loopback(gate_log(steps), f"{LOOPBACK_TABLE}\n38 tests, 38 passed, 0 failed"))
         entry = self.suite(self.manifest(), "loopback")
         self.assertEqual((counts(entry)["tests"], entry["complete"]), (38, False))
-        self.assertIn("38 tests here and 72 on spec and rust_sim and legacy_sim: fewer than", entry["why"])
+        self.assertIn("38 tests here and 72 on spec and legacy_sim: fewer than", entry["why"])
 
         # a gate that ran no step of the loopback: what lies under build/loopback-shadow is not of this run
         self.dir = self.home / "no-step"
@@ -483,14 +483,12 @@ class Tool(unittest.TestCase):
 
     def test_a_robot_step_that_stopped_early_is_said_to_have_fewer_tests_than_the_others(self):
         lines = "6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed\n38 tests, 38 passed, 0 failed"
-        self.write("build/gate.log", gate_log([("spec", lines), ("rust_sim", "72 tests, 72 passed, 0 failed"),
-                                               ("legacy_sim", "72 tests, 72 passed, 0 failed")]))
+        self.write("build/gate.log", gate_log([("spec", lines), ("legacy_sim", "72 tests, 72 passed, 0 failed")]))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 38))
-        self.write("build/robot-rust/output.xml", robot("rust_sim", ["PASS"] * 72))
         self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS"] * 72))
         entry = self.suite(self.manifest(), "spec")
         self.assertEqual(counts(entry), {"tests": 38, "passed": 38, "failed": 0, "skipped": 0, "other": 0})
-        self.assertEqual((entry["complete"], entry["why"]), (False, "38 tests here and 72 on rust_sim and legacy_sim: fewer "
+        self.assertEqual((entry["complete"], entry["why"]), (False, "38 tests here and 72 on legacy_sim: fewer "
                          "than the other executors of this gate ran, so this one did not run to its end"))
         self.assertIn("nothing says whether the suite ran to its end", entry["note"])
 

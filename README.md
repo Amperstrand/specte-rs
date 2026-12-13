@@ -82,7 +82,7 @@ frame of the panel, not a photograph of the board):
 | the board | the firmware (`rust/board/firmware`), for the STM32F469I-DISCO | the twelve journeys, 12 of 12, on the image of `main` at `cd4e6de` (2026-12-10); the story suites on the same bytes: 96 pass, 0 fail, 5 skipped for want of a card |
 | a desktop window | the same application, `examples/window.rs` | its tests; pixel for pixel what the loopback draws |
 | the loopback | the same application, all console, the real wallet, a card that is an image in a file | every story, 169 of 169; the journeys; Sparrow end to end |
-| the simulator | `rust/sim`: the Rust model behind the Slint window | the `rust_sim` leg of every gate run; 169 of 169 stories with the real wallet |
+| the simulator | `rust/sim`: the Rust model behind the Slint window | no leg of the gate since 2026-12-13; 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
 
 One device application (`specte-device::Session`) runs on the board, in the window and on the
 loopback; only what it is given differs. `docs/architecture.md` shows the parts.
@@ -98,7 +98,7 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 |---|---|---|
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
 | `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
-| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites |
+| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites, in the nightly run; not in the gate since 2026-12-13 |
 | `loopback` | `rust/board/device/examples/loopback.rs`: the device application itself on a host, the real wallet, a card in each | the same stories, on four loopbacks at once (`rust/board/tools/loopback_shadow.py`) |
 | `serial` | the STM32F469I-DISCO board over its console (`tools/run_stories.py`, `rust/board/tools/journey.py`) | by hand, when the owner runs the board; not in the gate |
 
@@ -118,7 +118,7 @@ story then ends as skipped before its first step that needs a card, as it does o
 map or ledger (`quick` leaves out the legacy simulator and the loopback). Its leg on the legacy
 simulator runs on up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`,
 #186): one output stands for them all, and it is written only when every story of the suites ran
-exactly once. `docs/verification.md` lists the seventeen steps and the four tiers of evidence
+exactly once. `docs/verification.md` lists the sixteen steps and the four tiers of evidence
 (A: the gate; B: the simulator with the real wallet; C: the loopback; D: the board).
 `tools/status.py` prints the current numbers of each executor and each map; the counts in this
 file are dated and go stale, that tool does not. `tools/timings.py` says what the last gate run
@@ -209,7 +209,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
      .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list
      .venv/bin/robot --pythonpath python --outputdir build/robot-spec tests/robot/generated
      tools/netns-exec .venv/bin/robot --pythonpath python \
-         --variable SPECTER_TARGET:rust_sim tests/robot/generated
+         --variable SPECTER_TARGET:rust_sim tests/robot/generated   # the simulator: no leg of the gate since 2026-12-13
      .venv/bin/robot_shards.py plan tests/robot/generated   # how the gate's legacy leg deals the stories on Robots
 
 `tools/gate.sh` is the judge of a landing: the coordinator runs it on a pull request

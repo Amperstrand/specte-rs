@@ -100,7 +100,7 @@ manifest of that run. It holds the commit and the tree of the checkout, the lega
 as the spec names it and as the running simulator names it, the digest of the simulator
 binary, the revision and the shape of the spec, the toolchain and its pin, the digest of a
 lock file, every suite with its counts (passed, failed, skipped, and what ran without a
-verdict), the executor (the spec model, `rust_sim`, `legacy_sim`, the loopback, the board
+verdict), the executor (the spec model, `legacy_sim`, the loopback, the board
 with its chip), the crypto backend and the digest of the image. For every field it names
 the file the value was read from. What a run did not leave is `null` with the reason: a
 manifest takes no value from another run, and none from the checkout it is made in

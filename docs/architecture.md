@@ -121,9 +121,11 @@ The loopback and the window have the real wallet by default (`--wallet=recorded`
 stand-in). **The firmware is the other way round**: it carries the recorded answers by
 default, and the real wallet is its feature `wallet`.
 
-Two more executors stand beside them: `specte-sim` (`rust/sim`), the Rust navigation with
-the Slint window, which is the `rust_sim` executor of the gate; and the legacy simulator,
-the real MicroPython firmware of specter-diy under instrumentation, which is the oracle.
+Two more executors stand beside them: the legacy simulator, the real MicroPython firmware
+of specter-diy under instrumentation, which is the oracle; and `specte-sim` (`rust/sim`), the
+Rust navigation with the Slint window, which is the `rust_sim` executor of the nightly run and
+of no gate since 2026-12-13. The gate's three executors are the spec model, the legacy
+simulator and the loopback.
 
 ## The firmware and the board
 
