@@ -271,3 +271,7 @@ The specte-rs handoff directories under `/root/handoffs/` on this host are:
 | `/root/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
 | `/root/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |
 | `/root/handoffs/specte-rs-uncommitted-2026-12-12` | Bank of two worktrees no lane ran (`specte-rs-rewrite-harness`, `specte-rs-coord`), each with the proof of its archive (`MANIFEST.txt`); on the owner's word, banked and never discarded |
+| `/root/handoffs/specte-rs-hermes-20261212` | Mission of the window of 2026-12-12 of the second session `w16:p4S` (Hermes): `MISSION.md` (its runbook), `STATE.md` (the wake ledger), `START`, its briefs, logs, manifests and tools, and a `gate-<pr>` directory by pull request it gated; written while that session runs |
+
+A specte-rs handoff directory gets its row here when it is created; `ls -d /root/handoffs/specte-rs-*`
+says whether the table is complete (five on 2026-12-13).
