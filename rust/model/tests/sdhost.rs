@@ -379,8 +379,8 @@ fn a_card_without_a_file_is_the_alert_and_no_card_is_an_error_of_the_host() {
 
     let mut model = model_on("menu.main", Wallet::new(&spec), Card::failing("list", StorageError::Corrupt));
     let snap = open(&mut model);
-    assert_eq!(snap.title, "Unknown error");
-    assert_eq!(snap.message, "the card is present and cannot be used");
+    assert_eq!(snap.title, "Error!", "an error the legacy did not expect (#354)");
+    assert_eq!(snap.message, "Something unexpected happened...\n\nthe card is present and cannot be used");
 }
 
 /// `Cancel` on the list is the end of it: nothing was asked of the wallet and nothing
@@ -665,12 +665,13 @@ fn a_card_that_fails_at_the_save_shows_the_error_and_no_success() {
     let spec = Spec::load();
     let bare = device(&[]);
     let cases: [(&'static str, StorageError, &str, &str); 4] = [
-        ("exists", StorageError::Corrupt, "Unknown error", "the card is present and cannot be used"),
+        ("exists", StorageError::Corrupt, "Error!", "the card is present and cannot be used"),
         ("exists", StorageError::Absent, "Host error", "SD card is not inserted"),
-        ("write", StorageError::NoRoom, "Unknown error", "the card is full"),
-        ("write", StorageError::Absent, "Unknown error", "the card is not present"),
+        ("write", StorageError::NoRoom, "Error!", "the card is full"),
+        ("write", StorageError::Absent, "Error!", "the card is not present"),
     ];
     for (call, how, title, message) in cases {
+        let message = if title == "Error!" { &format!("Something unexpected happened...\n\n{message}") } else { message };
         let card = Card::failing(call, how);
         let _ = card.0.lock().expect("the card").card.write("sparrow.psbt", bare.psbt.as_bytes()).expect("written");
         let mut model = model_on("menu.main", Wallet::new(&spec).signing(Ok(bare.signed.clone())), card.clone());

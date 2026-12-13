@@ -15,6 +15,11 @@ prints a line that names the executors it compared with, the file-by-file table 
 or disagreements, and writes `result.json` under `--out`. The gate runs no leg of rust_sim since
 2026-12-13: a `robot-rust/output.xml` an earlier gate left there is read no further.
 
+Two flags are for a tier that no gate judged (the ladder of tools/specgen/verify_tier.py):
+`--only ID ...` runs those stories of the files alone, and `--no-gate` runs them with no verdicts
+of the gate beside them: `result.json` is written with no gate (`"gate": null` for every story)
+and the exit status is 1 when a story failed or was not judged, 0 otherwise.
+
 Exit codes:
   0  every story passes on the loopback and agrees with the gate
   1  a story fails on the loopback (`; failed: <story>: <reason>`)
@@ -272,10 +277,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--loopback", type=Path, required=True, help="the loopback example built for the host")
     parser.add_argument("--sd", type=Path, required=True, help="raw FAT card image (sdcard.py make); every device gets a copy")
     parser.add_argument("--spec", default=DEFAULT_SPEC, help="the legacy commit the stories were recorded against")
-    parser.add_argument("--gate-dir", type=Path, default=ROOT / "build",
-                        help="directory containing robot-{spec,legacy}/output.xml, the two Robot executors of the gate")
+    parser.add_argument("--gate-dir", type=Path,
+                        help="directory containing robot-{spec,legacy}/output.xml, the two Robot executors of the gate (default: build)")
     parser.add_argument("--port-map", type=Path, help="instead of a gate directory: read proven stories from a committed port/map.json")
+    parser.add_argument("--no-gate", action="store_true",
+                        help="run the stories with no verdicts of the gate beside them (a tier that no gate judged): "
+                             "result.json is written with no gate; exit 1 when a story failed or was not judged, else 0")
     parser.add_argument("--stories", type=Path, nargs="+", help="story files to run (default: all spec/stories/*.json)")
+    parser.add_argument("--only", nargs="+", metavar="ID",
+                        help="run only these stories of the files (default: every story of each file)")
     parser.add_argument("--shards", type=int, default=4, help="how many loopbacks at once")
     parser.add_argument("--base-port", type=int, default=7251, help="the first port tried for a console")
     parser.add_argument("--pacing", choices=("quiet", "events"), default="events", help="story tool pacing")
@@ -290,6 +300,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"not a run: card image missing or not a FAT volume: {args.sd}", file=sys.stderr)
         return 3
 
+    if args.no_gate and (args.gate_dir is not None or args.port_map is not None):
+        parser.error("--no-gate goes with neither --gate-dir nor --port-map")
+    gate_dir = args.gate_dir if args.gate_dir is not None else ROOT / "build"
     if args.port_map is not None:
         loaded = read_port_map_verdicts(args.port_map)
         if loaded is None:
@@ -297,17 +310,20 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         gate_verdicts, gate_meta = loaded
         said = f"compared with: {compared_with()} (the proven stories of {args.port_map})"
+    elif args.no_gate:
+        gate_verdicts, gate_meta = {}, {"source": "none", "stories": 0}
+        said = "compared with: none (--no-gate)"
     else:
-        missing = missing_outputs(args.gate_dir)
+        missing = missing_outputs(gate_dir)
         if missing:
-            print(f"not a run: gate output.xml missing under {args.gate_dir} ({', '.join(missing)}): "
+            print(f"not a run: gate output.xml missing under {gate_dir} ({', '.join(missing)}): "
                   f"the gate did not run on {compared_with()}", file=sys.stderr)
             return 3
-        gate_verdicts = read_gate_verdicts(args.gate_dir)
-        gate_meta = {"source": "robot_xml", "gate_dir": str(args.gate_dir), "stories": len(gate_verdicts),
+        gate_verdicts = read_gate_verdicts(gate_dir)
+        gate_meta = {"source": "robot_xml", "gate_dir": str(gate_dir), "stories": len(gate_verdicts),
                      "executors": [name for _, name in EXECUTORS]}
         said = (f"compared with: {compared_with()} "
-                f"({', '.join(f'robot-{folder}/output.xml' for folder, _ in EXECUTORS)} under {args.gate_dir})")
+                f"({', '.join(f'robot-{folder}/output.xml' for folder, _ in EXECUTORS)} under {gate_dir})")
 
     if args.stories:
         story_paths = list(args.stories)
@@ -319,10 +335,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"not a run: story file missing: {missing_files[0]}", file=sys.stderr)
         return 3
 
+    chosen = set(args.only or ())
+    if chosen:
+        unknown = sorted(chosen - {sid for p in story_paths for sid in ls.story_ids(p)})
+        if unknown:
+            print(f"not a run: --only names stories that are in none of the files: {' '.join(unknown)}", file=sys.stderr)
+            return 3
+
     began = time.time()
     files_runs: list[dict] = []
     for path in story_paths:
         ids = ls.story_ids(path)
+        if chosen:
+            ids = [sid for sid in ids if sid in chosen]
         suite_out = args.out / "shards" / path.stem
         judged, took, codes = ls.run_suite(
             args.loopback, path.stem, args.spec, ids, args.shards, True,
@@ -343,7 +368,7 @@ def main(argv: list[str] | None = None) -> int:
     result["pacing"] = args.pacing
     result["shards"] = args.shards
     result["sd"] = str(args.sd)
-    result["compared_with"] = [name for _, name in EXECUTORS]
+    result["compared_with"] = [] if args.no_gate else [name for _, name in EXECUTORS]
 
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
