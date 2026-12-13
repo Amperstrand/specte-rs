@@ -18,6 +18,7 @@ Outputs written to `<dir>/report/` (or `--out`):
   - `timeline.json`  Machine-readable timeline of chapters, steps, frames, files, and checks.
                      Every frame says where it was taken (`device` of the frame: the panel of
                      the device is `the device`, a picture the wallet's side drew is `the wallet`,
+                      is `the wire`, read from the name `usb_sign.py` gives it).
                      read from the name `qr_sign.py` gives it, #304).
 """
 
@@ -108,11 +109,17 @@ WALLET = "the wallet"
 # number of the picture of the device the code goes with, `wallet`, and what it shows. Where a
 # frame was taken is read there, so that a run made before is read as one made after
 WALLET_PICTURE = re.compile(r"\d+-wallet-[a-z0-9]+-code-\d+\.png$")
+# the name the side of the wallet gives a picture it draws of the wire (usb_sign.py, `_frame_of`)
+WIRE = "the wire"
+WIRE_PICTURE = re.compile(r"\d+-wire-[a-z]+\.png$")
 
 
 def origin_of(frame: Path) -> str:
-    """Where a frame was taken: the panel of the device, or a picture the wallet's side drew."""
-    return WALLET if WALLET_PICTURE.search(frame.name) else DEVICE
+    """Where a frame was taken: the panel of the device, a picture the wallet's side drew of a
+    code, or a picture it drew of the wire."""
+    if WALLET_PICTURE.search(frame.name):
+        return WALLET
+    return WIRE if WIRE_PICTURE.search(frame.name) else DEVICE
 
 
 @dataclass
@@ -1400,6 +1407,7 @@ def compute_stats(story: Story) -> dict:
         "checks_fail": sum(1 for _, ok in all_checks if not ok),
         "device_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == DEVICE),
         "wallet_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == WALLET),
+        "wire_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == WIRE),
         "host_screens": sum(len(s.host_screens) for s in steps),
         "duration_seconds": duration,
     }
@@ -1433,7 +1441,8 @@ def format_summary_line(story: Story, stats: dict) -> str:
         f"{stats['steps_total']} steps ({step_counts}), "
         f"{stats['checks_pass']}/{stats['checks_total']} checks, "
         f"{stats['device_frames']} device frames, {stats['wallet_frames']} wallet frames, "
-        f"{stats['host_screens']} host screens"
+        + (f"{stats['wire_frames']} wire frames, " if stats["wire_frames"] else "")
+        + f"{stats['host_screens']} host screens"
     )
     if story.status == FAIL:
         reasons = failed_summaries(story)
@@ -1486,7 +1495,7 @@ def build_video(story: Story, out_dir: Path, ffmpeg_bin: str | None = None) -> d
 
     for step in story.steps:
         # the band says `device` for a frame of the panel, as it always did
-        band = {DEVICE: "device", WALLET: WALLET}
+        band = {DEVICE: "device", WALLET: WALLET, WIRE: WIRE}
         visuals: list[tuple[Path, str]] = [(p, band[origin_of(p)]) for p, _ in step.frames] + [
             (p, step.device) for p in step.host_screens
         ]
@@ -2156,7 +2165,7 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
     {chapters_stat}
     <div class="stat"><b>Steps</b>{steps_stat}</div>
     <div class="stat"><b>Checks</b>{stats["checks_pass"]} PASS / {stats["checks_fail"]} FAIL ({stats["checks_total"]} total)</div>
-    <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["wallet_frames"]} wallet, {stats["host_screens"]} host</div>
+    <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["wallet_frames"]} wallet,{f" {stats['wire_frames']} wire," if stats["wire_frames"] else ""} {stats["host_screens"]} host</div>
     <div class="stat"><b>Duration</b>{html.escape(dur_text)}</div>
     <div class="stat"><b>Executor</b>{html.escape(story.executor)}</div>
     <div class="stat"><b>Artifacts</b><a href="output.xml">output.xml</a> &middot; <a href="timeline.json">timeline.json</a></div>
