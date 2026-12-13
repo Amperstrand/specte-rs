@@ -1,0 +1,9 @@
+on this branch, the final code (the commit that closes #297 and #318)
+the suite rust/board/tools/test_usb_wire.py, run from the root of the worktree with
+SPECTE_LOOPBACK=<built examples/loopback>:
+Ran 20 tests in 198.136s
+
+OK (skipped=1)
+
+the one skipped:
+... skipped "pyserial and hwilib are needed (uv pip install hwi): No module named 'hwilib'"

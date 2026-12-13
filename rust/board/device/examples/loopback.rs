@@ -30,10 +30,11 @@ use std::time::Duration;
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming};
 use specte_device::Flow;
 
-const POLL: Duration = Duration::from_millis(20);
+const MIN_WAIT: Duration = Duration::from_millis(5);
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
+    let count_turns = raw_args.iter().any(|arg| arg == "--count-turns");
     let image = raw_args
         .iter()
         .find_map(|arg| arg.strip_prefix("--sd="))
@@ -62,17 +63,27 @@ fn main() {
     }
 
     let mut waiting: Option<mpsc::Sender<String>> = None;
+    let mut turns: u64 = 0;
+    let mut timeouts: u64 = 0;
     loop {
-        // the wait for a line ends early only while an animated code is on the panel, so that
-        // its next frame is drawn on time; a device with nothing to animate sleeps as before
-        let next = if session.animating() {
-            inbox.recv_timeout(POLL)
+        // Wait until the next animated frame is due (with a small floor so clock jitter
+        // never spins); on non-animated screens or a stepped clock, block until a line arrives.
+        let wait_ms = if args.stepped {
+            None
         } else {
-            inbox.recv().map_err(|_| RecvTimeoutError::Disconnected)
+            session.next_frame_in_ms()
         };
+        let next = match wait_ms {
+            Some(ms) => inbox.recv_timeout(Duration::from_millis(ms).max(MIN_WAIT)),
+            None => inbox.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        turns += 1;
         let next = match next {
             Ok(next) => Some(next),
-            Err(RecvTimeoutError::Timeout) => None,
+            Err(RecvTimeoutError::Timeout) => {
+                timeouts += 1;
+                None
+            }
             Err(RecvTimeoutError::Disconnected) => break,
         };
         if session.refresh() && session.take_screen().is_some() {
@@ -102,5 +113,8 @@ fn main() {
             );
             break;
         }
+    }
+    if count_turns {
+        eprintln!("{{\"event\":\"loop_stats\",\"turns\":{turns},\"timeouts\":{timeouts}}}");
     }
 }

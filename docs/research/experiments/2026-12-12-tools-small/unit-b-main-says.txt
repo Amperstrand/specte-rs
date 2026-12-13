@@ -1,0 +1,7 @@
+story_report.py read: /tmp/opencode/tools-small/before-b/rust/board/tools/story_report.py
+the line the tool prints: PASS: identity, recover, export on loopback — 9 steps (9 PASS, 0 FAIL, 0 SKIP), 5/5 checks, 3 device frames, 0 host screens
+the block FRAMES of the page: <div class="stat"><b>Frames</b>3 device, 0 host</div>
+statistics of timeline.json: device_frames=3, host_screens=0
+the band of the video: recover | device | 01-confirmation.png | 1.20s
+the band of the video: export | device | 02-export.png | 0.40s
+the band of the video: export | device | 02-wallet-text-code-01.png | 0.40s

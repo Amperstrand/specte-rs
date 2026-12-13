@@ -69,6 +69,16 @@ def vectors() -> dict:
     return json.loads(VECTORS.read_text(encoding="utf-8"))
 
 
+def example_sources() -> str:
+    """The example and the modules under the directory of its name (`examples/loopback/*.rs`),
+    where its arguments are read since #293: nothing outside that directory."""
+    files = [EXAMPLE]
+    modules = EXAMPLE.with_suffix("")
+    if modules.is_dir():
+        files.extend(sorted(modules.rglob("*.rs")))
+    return "\n".join(path.read_text(encoding="utf-8") for path in files)
+
+
 def legacy_root() -> Path | None:
     """The oracle tree: the one named, the one of ai-legion-small, the one of the harness."""
     named = os.environ.get("SPECTER_LEGACY_ROOT")
@@ -106,7 +116,7 @@ class TheConsoleTool(unittest.TestCase):
         self.assertEqual(loopback_console.command_for(Path("/x/loopback"), False), ["/x/loopback"])
 
     def test_the_example_reads_the_flag_the_tool_writes(self) -> None:
-        self.assertIn(f'arg.strip_prefix("{loopback_console.USB_FLAG}=")', EXAMPLE.read_text())
+        self.assertIn(f'arg.strip_prefix("{loopback_console.USB_FLAG}=")', example_sources())
 
     def test_an_address_in_use_is_told_apart_from_a_free_one(self) -> None:
         with socket.socket() as held:

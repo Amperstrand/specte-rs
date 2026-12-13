@@ -78,6 +78,10 @@ import os, sys
 if os.environ.get("STUB_REGEN_FAIL") == "1":
     print("regen: FAILED", file=sys.stderr)
     sys.exit(1)
+if os.environ.get("STUB_REGEN_REFUSES_OLD_EVIDENCE") == "1" and any(
+        os.path.exists("build/robot-%s/output.xml" % t) for t in ("spec", "rust", "legacy")):
+    print("regen: FAILED (it read the evidence of an earlier run under build/)", file=sys.stderr)
+    sys.exit(1)
 print("regen: OK (stub)")
 sys.exit(0)
 EOF
@@ -435,6 +439,24 @@ out=$(SPECTE_GATE_WORKTREE="$GATE_WT" FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_FAI
 assert_eq "gate regen fail: exits 1" "$rc" "1"
 assert_contains "gate regen fail: prints regen FAIL" "$out" "regen:       FAIL"
 assert_contains "gate regen fail: overall result FAIL" "$out" "result:      FAIL"
+
+# The evidence of an earlier gate run under build/ is removed before regen --check (#322): the stub of
+# regen refuses while any of the three output.xml is there, as the real ask does after a failed run
+mkdir -p "$GATE_WT/build/robot-spec" "$GATE_WT/build/robot-rust" "$GATE_WT/build/robot-legacy" "$GATE_WT/build/crawl"
+printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-spec/output.xml"
+printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-rust/output.xml"
+printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-legacy/output.xml"
+printf 'kept by a lane\n' > "$GATE_WT/build/crawl/kept.txt"
+out=$(bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-old-evidence-dry" --dry-run 2>&1); rc=$?
+assert_contains "gate old evidence: the plan names the removal" "$out" "build/robot-{spec,rust,legacy} (the evidence of an earlier gate run, #322)"
+out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_REFUSES_OLD_EVIDENCE=1 \
+  bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-old-evidence" 2>&1); rc=$?
+assert_eq "gate old evidence: exits 0" "$rc" "0"
+assert_contains "gate old evidence: result PASS" "$out" "result:      PASS"
+assert_contains "gate old evidence: says what it removed" "$out" "removed from the checkout: build/robot-spec build/robot-rust build/robot-legacy"
+assert_eq "gate old evidence: the output the gate did not write again is gone" "$( [ -e "$GATE_WT/build/robot-rust/output.xml" ] && echo yes || echo no )" "no"
+assert_eq "gate old evidence: the output of this run is there" "$( [ -s "$GATE_WT/build/robot-spec/output.xml" ] && echo yes || echo no )" "yes"
+assert_eq "gate old evidence: what is not the gate's stays" "$( [ -f "$GATE_WT/build/crawl/kept.txt" ] && echo yes || echo no )" "yes"
 
 # Merge conflict in gate aborts cleanly and exits 4
 out=$(bash "$LAND" gate 43 --worktree "$GATE_WT" --out-dir "$TMP/out-conflict" 2>&1); rc=$?

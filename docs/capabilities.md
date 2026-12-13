@@ -1,0 +1,108 @@
+# Capabilities: what a user can do, and where it is proven
+
+Read at `main` `541ae52`, on 2026-12-13. Each row says what a user does, and what proves
+it; the last column says what is built but not proven, so that a pass is not read for more
+than it is. The numbers are those of `tools/status.py` at that commit. The row of a power
+cycle and the limit of persistence were read again at `main` `60b3502` (2026-12-13, after
+#336 and #345): the page says so where it does.
+
+## How to read "proven"
+
+The same device application (`specte-device::Session`, `docs/architecture.md`) runs on four
+things, and the evidence of one is not the evidence of another:
+
+| where | what it is | what ran there, and when |
+|---|---|---|
+| the board | the STM32F469I-DISCO, flashed with the image of `main` | 2026-12-10 only: the twelve journeys (12 of 12 pass) on the image of `cd4e6de` with the wallet, and the story suites on the same bytes at `7d4bf6e` (101 stories: 96 pass, 0 fail, 5 skipped for want of a card in the slot). Reports: `docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`, `docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md` |
+| the loopback | the same application on a host, all console, the real wallet, a card that is an image in a file | every story, 169 of 169, twice, on `e003f7a` (2026-12-12); the journeys `sd-host` and `qr-sign`; Sparrow by the card |
+| the window | the same application in a desktop window, pixel for pixel what the loopback draws | its tests, and the frames of the experiments of 2026-12-12; a mouse is the finger |
+| the simulator | `specte-sim`: the Rust model behind the Slint window | the `rust_sim` leg of every gate run (with the recorded answers); 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
+
+**Everything that reached `main` after the image of 2026-12-10 has run on a host and on no
+board**: the driver of the card slot, the order of the PIN keypad drawn from the chip, the
+redraw of an animated code on the board, the camera as a host. Each of them says so in its
+report under `docs/research/experiments/`.
+
+## Device and session
+
+| what a user does | what proves it | built, not proven |
+|---|---|---|
+| Sets a PIN at the first start, confirms it, unlocks with it | the stories `onboarding.pin_mismatch`, `pin.wrong_until_wipe`; on the board the journeys `identity` and `session` (2026-12-10) | the digits of the keypad in the order the chip's entropy draws them: tested on the host, not run on a board |
+| Locks the device (`Lock device`) and unlocks it again | the journey `session`, on the board (2026-12-10) | |
+| Wipes, or resets: the device starts over | the stories `wipe.cancel`, `wipe.confirm`; `!wipe` and `!reset` on the console | |
+| Is answered nothing by the host before the PIN | the table of `tools/host_session_matrix.py` (a step of the gate); `rust/board/device/tests/session_authz.rs` | `INV.host-off-until-pin` is in course: two differences from the legacy stay open on #149, each a decision for the owner |
+| Keeps a key, wallets and a label over a power cycle | **the wallets the host brought and the label**, since #345 (read again at `60b3502`, 2026-12-13): kept on the card, under a folder of the port's own, and back once the words are given again; the journey `power-cycle` (#336) on the loopback: 30 of its 31 checks. **The key and the PIN are not kept**: nothing of a key is stored (`load_kept` refuses), and the words are asked at every start | `CAP.storage` stays open for the PIN set before (#338, step (b): the one check that fails) and for the key at rest (step (c): the owner's word); nothing of this ran on a board |
+
+## Keys
+
+| what a user does | what proves it | built, not proven |
+|---|---|---|
+| Makes a new key on the device (`Generate new key`) | the journey `generate`, on the board (2026-12-10) | |
+| Recovers a key from 12 or 24 words (`Enter recovery phrase`) | the journeys `recover` and `words24`, on the board (2026-12-10); the key is judged by the host's own BIP-39 and BIP-32 derivation | |
+| Recovers with a passphrase, and finds the same key again | the journey `passphrase`, on the board (2026-12-10), after the fix of #51 | |
+| Types a derivation path of their own (`Enter custom derivation`) | the journey `derivation`, on the board (2026-12-10) | |
+| Takes words from the host (`Import recovery phrase`) | the tests of `rust/crypto` on the lines of refusal; `rust/board/tools/commands.py` | no story exercises `import_mnemonic` or `backup` (`tools/coverage.py`) |
+| Derives words, a WIF, an xprv or raw bytes by BIP-85, and saves or shows them | the stories `bip85.derive_mnemonic`, `bip85.index_too_large`, `qr.bip85_*`, `ways_back.bip85_*`; `rust/wallet/src/bip85.rs` (#171) | |
+| Shows the master public keys: of the single key, of the account, in the forms of Specter, Coldcard and BlueWallet, with a derivation of their own; as a code on the panel, or saved to the card | the journeys `export` and `export-more`, on the board (2026-12-10); the stories `xpubs.*`, `qr.xpub_*`; Sparrow imports the file of the account from the card (`docs/workflows.md`) | on the board no hand has read a code off the panel, and no card was in the slot |
+
+## Wallets
+
+| what a user does | what proves it | built, not proven |
+|---|---|---|
+| Registers a wallet the host sends (`addwallet`), and confirms it on the panel | the journey `register`, on the board (2026-12-10); the stories `host.addwallet`, `xpubs.wallet_confirm` | |
+| Registers a wallet of another device, after the panel says so | the story `host.addwallet_foreign` | |
+| Picks the type of a wallet: single key (native SegWit, nested SegWit, legacy) or multisig, the type the device recommends first | the stories `wallet_type.*` | taproot is refused with `not in this build` (D14) |
+| Names a wallet, renames it, deletes it (`setlabel`, `getlabel`) | the stories `host.setlabel`, `wallets.rename`, `ways_back.rename_*`, `ways_back.delete_*` | #132 and #226 are open on the way back after a rename and after a second wallet |
+| Shows the addresses of a wallet (`showaddr`, `verify_address`) | the model, the stories of `wallets.*` | no story exercises `showaddr` or `verify_address`; #203 is open on the oracle |
+
+## Signing
+
+| what a user does | what proves it | built, not proven |
+|---|---|---|
+| Reads the whole of a transaction on the panel: what it spends and from which wallet, where it pays, the fee; a slide of the finger moves a review longer than a screen; `Show detailed information` gives the two pages of the legacy | the journeys `session` and `slide` on the loopback; read from the pixels of the panel by the tests of the host; `INV.review-read-whole`, `INV.confirmation-names-the-reviewed-transaction` | `INV.review-read-whole` is in course: on the board's own panel no hand has slid or tapped (#144) |
+| Confirms, and the device signs the inputs of its own wallets only, with the signature the legacy would make | `INV.signs-its-own-inputs`, `INV.signature-is-the-legacy-s`: the thirteen answers of the oracle byte for byte (`docs/research/experiments/2026-12-10-usb-wire-protocol/proof/proof.json`); one reading of every input of the PSBT for the review and the signature (#277, #290), on 143 adversarial PSBTs | |
+| Refuses what it must: a PSBT it cannot decode, an input whose UTXOs disagree, a negative fee, a request read in part | the tests of `rust/crypto/tests/psbt_reading.rs` and `rust/model`; `INV.request-read-whole-or-refused` | |
+| Signs a message (`signmessage`, the format Electrum checks) | the story `host.signmessage`; the hash against Python `hashlib`, the signature recovered to the key of the panel (`rust/crypto/README.md`) | |
+| Sets a limit of the fee | nothing: **the device flow sets no fee limit** (`DIV.no-fee-limit`, #289) | the owner's decision of 2026-12-12 (D13): a limit is a later pass |
+
+### How the request reaches the device, and how the answer leaves it
+
+| road | request in | answer out | what proves it | built, not proven |
+|---|---|---|---|---|
+| the card | `Open SD card file`: the list of `.psbt`, `.txt` and `.json` files, the file picked | the signed PSBT as a file next to the request (`<name>.signed.<fingerprint>.psbt`), and the option to show it as a code | the journey `sd-host` on the loopback (2026-12-12, 16 checks); the five stories of the card, 169 of 169 with a card in every device; Sparrow end to end (`docs/workflows.md`); what is written is read back with the DOS tools (`rust/board/tools/test_sdcard.py`) | **the panel draws no name of a file in the list** (#341): the device has the button, the pixels have not; the firmware has the driver of the slot: built and tested on the host, and nothing of the card has run on a board; there the five stories of the card were skipped (no card in the slot) |
+| the camera | the panel asks for the code; the codes come one at a time, in Text, Legacy BC-UR or Crypto-psbt | a code on the panel, in the form that came in, animated every 500 ms | the journey `qr-sign` on the loopback, in the three forms (2026-12-12); the codes made by the classes of the legacy themselves; the answer read back by two decoders that agree; the redraw by the clock (`docs/research/experiments/2026-12-12-animated-redraw/`) | the firmware has **no driver for the scanner** (the rig is #57, milestone 4); until then a code reaches a device by the `qr` line of the console |
+| the wire | the USB host of the legacy, on a socket (`--usb=<host:port>` on the loopback) | a PSBT in by the wire, the review on the panel, the signed transaction back on the wire | the proof of 2026-12-10: thirteen transactions answered as the oracle answers; the journey `usb-sign` on the loopback (2026-12-13, #333): 14 of 14 checks, among them that nothing comes on the wire before the user taps, that a request the user refuses gets the refusal of the legacy and no PSBT, and that the signed bytes are those of `sign` over the console; `rust/board/tools/test_usb_wire.py`, `test_usb_sign.py` | the wire is a port of the loopback, not a USB cable (the timing of a serial link is simulated); no wallet application drove it: the journey plays the wallet; outputs of one key, P2WPKH, only; **the firmware has no USB device driver** |
+
+## The commands of the host
+
+Eighteen commands are in the spec. Nine are exercised by a story that passed on every
+executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, `getrandom`,
+`listwallets`, `setlabel`, `sign`, `signmessage`, `xpub`.
+
+- Tested outside the stories, by the tests of `rust/crypto` and `rust/model` and by
+  `rust/board/tools/commands.py`: `backup`, `import_mnemonic`, `slip77`. `showaddr` and
+  `verify_address` are behind the `Crypto` seam (`rust/model/src/crypto.rs`) and no story
+  exercises them.
+- **Not ported, an open divergence from the legacy** (`exports-by-file`, #88): the import of
+  a wallet from a file of Coldcard, Specter or Blue Wallet that the host sends. The request
+  is tried as a mnemonic and refused.
+- **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`.
+
+## Not in this build, or behind no device
+
+- **Taproot, Liquid, `set_mnemonic`**: out of scope for the port of Specter-DIY (D14).
+- **The smart card**: `specte-smartcard` holds the data format of the legacy applet, a
+  keystore and a virtual card, all built and tested. No host boots with it: a user reaches
+  none of it (`CAP.smartcard` in course, `DIV.smartcard-keystore-not-legacy`, #137).
+- **Persistence**: since #345 the wallets the host brought and the label survive a boot
+  (kept on the card); **no key and no PIN does** (`CAP.storage`: #338, steps (b) and (c)).
+- **A fee limit**: none (#289).
+- **Mainnet**: the records are of regtest (the journeys, the stories, the proof of the
+  wire); nothing has run on mainnet.
+
+## Where the open differences from the legacy are
+
+`docs/coordination/OBLIGATIONS.md` is the list, generated by `tools/obligations.py` from the
+tree and `port/ledger.json`: at `541ae52` 370 owed (362 open, 8 in course), among them 29
+open divergences from the legacy and 6 invariants in course. A number there is read from the
+tool, never from this page.

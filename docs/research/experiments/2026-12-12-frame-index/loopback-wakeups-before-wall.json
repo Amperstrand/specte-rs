@@ -1,0 +1,19 @@
+{
+  "label": "before 401e868",
+  "arguments": [],
+  "binary_sha256": "9e98205a6ed111033a1b9f7545c3e06c3c963c0560da03662428007fbbae3480",
+  "clock": "wall",
+  "idle_first_screen": {
+    "seconds": 1.0,
+    "voluntary": 0,
+    "nonvoluntary": 0
+  },
+  "animated_alert_tx_signed": {
+    "seconds": 2.0,
+    "voluntary": 96,
+    "nonvoluntary": 0
+  },
+  "part_before": "1-4",
+  "part_after": "5-4",
+  "loop_stats": null
+}

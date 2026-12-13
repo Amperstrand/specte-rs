@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-13T00:58:28.017987" rpa="false" schemaversion="5">
+<suite id="s1" name="identity, recover, export on loopback">
+<suite id="s1-s1" name="before identity">
+<test id="s1-s1-t1" name="001 [the device] boot: the device comes up">
+<kw name="boot: the device comes up">
+<msg level="INFO">specte-device boot banner</msg>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s2" name="identity">
+<test id="s1-s2-t1" name="002 [the device] query device identity (!identity)">
+<kw name="query device identity (!identity)">
+<msg level="INFO">{"event": "identity", "board": "loopback", "crypto": "specte-wallet", "entropy": "host-urandom", "renderer": "embedded-graphics", "version": "0.1.0", "wallet": true}</msg>
+<arg>!identity</arg>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</kw>
+<doc>journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t2" name="checks of identity">
+<kw name="board">
+<msg level="INFO">board: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="wallet">
+<msg level="INFO">wallet: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<doc>2 of 2 checks passed</doc>
+<status status="PASS" elapsed="0.000000"/>
+</test>
+<doc>journey `identity`: PASS (2/2 checks passed)</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s3" name="between identity and recover">
+<test id="s1-s3-t1" name="003 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"cmd": "pin", "error": null, "event": "ack", "ok": true, "seq": 2}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s4" name="recover">
+<test id="s1-s4-t1" name="004 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">{"event": "host", "result": "73c5da0a", "seq": 4}</msg>
+<msg level="INFO">{"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 4}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="1.200000"/>
+</kw>
+<doc>journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="1.200000"/>
+</test>
+<test id="s1-s4-t2" name="005 [the device] host request: sign (8 chars)">
+<kw name="host request: sign (8 chars)">
+<msg level="INFO">tool note: framebuffer captured</msg>
+<msg level="INFO">{"event": "screen", "screen": "TransactionScreen", "template": "transaction", "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"", "message": "", "note": "", "popup": true, "seq": 5, "buttons": [{"text": "Cancel", "value": null}, {"text": "Confirm", "value": null}], "labels": []}</msg>
+<msg level="INFO">{"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 5}</msg>
+<msg level="INFO" html="true">&lt;p&gt;01-confirmation.png — placed by journey.json: records the screen it shows (&lt;a href="../01-confirmation.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAMgCAIAAAB0wSZfAAALEUlEQVR4nO3UMQHAIADAsDEDGEIY8jHAT49EQa+OufYHQM//OgCAO4MGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAqAP5TgcD2YdYwAAAAABJRU5ErkJggg==" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8="}</arg>
+<status status="PASS" start="2026-12-12T10:00:01.200000+00:00" elapsed="1.200000"/>
+</kw>
+<doc>journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:01.200000+00:00" elapsed="1.200000"/>
+</test>
+<test id="s1-s4-t3" name="checks of recover">
+<kw name="fingerprint">
+<msg level="INFO">fingerprint: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_mined">
+<msg level="INFO">core_mined: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<doc>2 of 2 checks passed</doc>
+<status status="PASS" elapsed="0.000000"/>
+</test>
+<doc>journey `recover`: PASS (2/2 checks passed)</doc>
+<status status="PASS" elapsed="2.400000"/>
+</suite>
+<suite id="s1-s5" name="between recover and export">
+<test id="s1-s5-t1" name="006 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">{"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}</msg>
+<msg level="INFO">{"event": "host", "result": "cHNidP8signed=", "seq": 6}</msg>
+<msg level="INFO">{"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 6}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-12T10:00:02.400000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-12T10:00:02.400000+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s6" name="export">
+<test id="s1-s6-t1" name="007 [the device] tap Single key">
+<kw name="tap Single key">
+<msg level="INFO">{"event": "screen", "screen": "XPubScreen", "template": "xpub", "title": "Your master public key", "message": "", "note": "", "popup": false, "seq": 7, "buttons": [{"text": "Close", "value": null}], "labels": []}</msg>
+<msg level="INFO">{"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 7}</msg>
+<msg level="INFO" html="true">&lt;p&gt;02-export.png — placed by journey.json: records the screen it shows (&lt;a href="../02-export.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAMgCAIAAAB0wSZfAAALEklEQVR4nO3UMQHAIADAsDEhyEEO/k8M8NMjUdCrY+71AdDzvw4A4M6gAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIOoA48kHEsSFahMAAAAASUVORK5CYII=" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<msg level="INFO" html="true">&lt;p&gt;the wallet: 02-wallet-text-code-01.png — placed by journey.json: records the screen it shows (&lt;a href="../02-wallet-text-code-01.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXoAAAF6CAIAAACYwgTHAAAEvElEQVR4nO3UMQHAIBDAwFL/nh8VhIE7BZmyZuYDOO+/HQC8wm6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0BkA9y0BfEOeIJDAAAAAElFTkSuQmCC" width="378" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "click", "text": "Single key"}</arg>
+<status status="PASS" start="2026-12-12T10:00:02.400000+00:00" elapsed="0.533333"/>
+</kw>
+<doc>journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:02.400000+00:00" elapsed="0.533333"/>
+</test>
+<test id="s1-s6-t2" name="008 [the device] tap Close">
+<kw name="tap Close">
+<msg level="INFO">{"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}</msg>
+<msg level="INFO">{"cmd": "click", "error": null, "event": "ack", "ok": true, "seq": 8}</msg>
+<arg>{"cmd": "click", "text": "Close"}</arg>
+<status status="PASS" start="2026-12-12T10:00:02.933333+00:00" elapsed="0.533333"/>
+</kw>
+<doc>journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:02.933333+00:00" elapsed="0.533333"/>
+</test>
+<test id="s1-s6-t3" name="009 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event": "host", "result": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M", "seq": 8}</msg>
+<msg level="INFO">{"cmd": "host", "error": null, "event": "ack", "ok": true, "seq": 8}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-12T10:00:03.466667+00:00" elapsed="0.533333"/>
+</kw>
+<doc>journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)</doc>
+<status status="PASS" start="2026-12-12T10:00:03.466667+00:00" elapsed="0.533333"/>
+</test>
+<test id="s1-s6-t4" name="checks of export">
+<kw name="xpub_matches">
+<msg level="INFO">xpub_matches: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<doc>1 of 1 checks passed</doc>
+<status status="PASS" elapsed="0.000000"/>
+</test>
+<doc>journey `export`: PASS (1/1 checks passed)</doc>
+<status status="PASS" elapsed="1.599999"/>
+</suite>
+<doc>Steps are cut from console.log: each `&gt;` line begins a step and collects all `&lt;` answers until the next `&gt;` line.
+Journeys are cut from console.log by witnesses quoted in journey.json; 3 steps fall between journeys because console.log has no `! journey &lt;name&gt;` boundary markers.
+story.mp4 is a slideshow of 3 captured frames (2.00 s, 480x856); not a real-time capture.</doc>
+<meta name="began">2026-12-12T10:00:00Z</meta>
+<meta name="executor">loopback device crate</meta>
+<meta name="identity.board">loopback</meta>
+<meta name="identity.crypto">specte-wallet</meta>
+<meta name="identity.entropy">host-urandom</meta>
+<meta name="identity.renderer">embedded-graphics</meta>
+<meta name="identity.version">0.1.0</meta>
+<meta name="identity.wallet">yes</meta>
+<meta name="source">journey-run</meta>
+<meta name="verdict">PASS</meta>
+<status status="PASS" start="2026-12-12T10:00:00+00:00" elapsed="3.999999"/>
+</suite>
+<statistics>
+<total>
+<stat pass="12" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="identity, recover, export on loopback" id="s1" pass="12" fail="0" skip="0">identity, recover, export on loopback</stat>
+<stat name="before identity" id="s1-s1" pass="1" fail="0" skip="0">identity, recover, export on loopback.before identity</stat>
+<stat name="identity" id="s1-s2" pass="2" fail="0" skip="0">identity, recover, export on loopback.identity</stat>
+<stat name="between identity and recover" id="s1-s3" pass="1" fail="0" skip="0">identity, recover, export on loopback.between identity and recover</stat>
+<stat name="recover" id="s1-s4" pass="3" fail="0" skip="0">identity, recover, export on loopback.recover</stat>
+<stat name="between recover and export" id="s1-s5" pass="1" fail="0" skip="0">identity, recover, export on loopback.between recover and export</stat>
+<stat name="export" id="s1-s6" pass="4" fail="0" skip="0">identity, recover, export on loopback.export</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

@@ -694,3 +694,85 @@ fn the_thumb_of_a_page_says_where_the_window_is() {
         "the thumb at the bottom of its way while the window is at the end: {t} to {b} in a box of {top} to {bottom}"
     );
 }
+
+#[test]
+fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
+    let policy = "Native Segwit, single key";
+    let prefixed = format!("Policy: {policy}");
+
+    let info_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("wallet.name".to_string(), Var::Str("Default".into())),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let info_model = Model::new(Spec::load(), "wallet.info", info_vars);
+    let info_snap = info_model.snapshot();
+    let info_vm = snapshot_widgets(&info_model.spec, &info_model, &info_snap);
+    let info = Picture {
+        state: info_model.state.clone(),
+        pixels: render(&info_vm),
+        vm: info_vm,
+    };
+    let path = save("wallet-info", &info.pixels, Size::new(W, H));
+    eprintln!("written {}", path.display());
+    assert_eq!(info_snap.labels, [prefixed.clone()]);
+    let info_labels: Vec<(i64, &str)> = info.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
+    assert_eq!(info_labels, [(20, "Default"), (75, prefixed.as_str())]);
+    let info_policy = &info.vm.labels[1];
+    assert!(
+        info.count(
+            parse_color(&info_policy.color),
+            info_policy.x as i32,
+            info_policy.y as i32,
+            (info_policy.x + info_policy.w) as i32,
+            (info_policy.y + info_policy.h) as i32,
+        ) > 0
+    );
+
+    let confirm_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("new_wallet_name".to_string(), Var::Str("Savings".into())),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let confirm_model = Model::new(Spec::load(), "wallet.confirm", confirm_vars);
+    let confirm_snap = confirm_model.snapshot();
+    let confirm_vm = snapshot_widgets(&confirm_model.spec, &confirm_model, &confirm_snap);
+    let confirm = Picture {
+        state: confirm_model.state.clone(),
+        pixels: render(&confirm_vm),
+        vm: confirm_vm,
+    };
+    assert_eq!(confirm_snap.labels, [prefixed.clone()]);
+    let confirm_labels: Vec<(i64, &str)> = confirm.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
+    assert_eq!(confirm_labels, [(20, "Add wallet \"Savings\"?"), (75, prefixed.as_str())]);
+    let confirm_policy = &confirm.vm.labels[1];
+    assert!(
+        confirm.count(
+            parse_color(&confirm_policy.color),
+            confirm_policy.x as i32,
+            confirm_policy.y as i32,
+            (confirm_policy.x + confirm_policy.w) as i32,
+            (confirm_policy.y + confirm_policy.h) as i32,
+        ) > 0
+    );
+
+    let addr_vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("wallet.name".to_string(), Var::Str("Default".into())),
+        ("branch".to_string(), Var::Str("Receiving".into())),
+        ("index".to_string(), Var::Int(0)),
+        ("policy".to_string(), Var::Str(policy.into())),
+    ]);
+    let addr_model = Model::new(Spec::load(), "wallet.address", addr_vars);
+    let addr_snap = addr_model.snapshot();
+    let addr_vm = snapshot_widgets(&addr_model.spec, &addr_model, &addr_snap);
+    let addr = Picture {
+        state: addr_model.state.clone(),
+        pixels: render(&addr_vm),
+        vm: addr_vm,
+    };
+    assert_eq!(addr_snap.labels, [policy.to_string()]);
+    assert!(addr.vm.labels.iter().any(|l| l.y == 55 && l.text == policy));
+    assert!(addr.vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+    assert!(addr.count(NOTE, 20, 55, 460, 73) > 0);
+}

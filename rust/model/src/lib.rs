@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod host;
+mod kept;
 mod page;
 mod qrhost;
 mod saves;
@@ -97,6 +98,72 @@ pub struct QrFrame {
     pub part: usize,
     /// How many parts there are: `n`, or the length of the sequence of the fountain.
     pub total: usize,
+}
+
+/// An armed signed-transaction QR encoder together with whether its whole single-frame
+/// representation fits under [`QR_MAX_SINGLE_LEN`]. Computing `whole` once when armed lets
+/// [`SignedPsbtQr::index_at`] answer `(part, total)` without allocating or formatting a
+/// frame, while [`SignedPsbtQr::frame_at`] builds directly on `index_at` so the index and
+/// the frame share one rule.
+struct SignedPsbtQr {
+    qr: PsbtQr,
+    whole: bool,
+}
+
+impl SignedPsbtQr {
+    fn new(qr: PsbtQr) -> Self {
+        let whole = qr
+            .full(Some(QR_MAX_SINGLE_LEN))
+            .map(Zeroizing::new)
+            .is_some();
+        Self { qr, whole }
+    }
+
+    fn index_at(&self, tick: usize) -> (usize, usize) {
+        if self.whole {
+            return (1, 1);
+        }
+        let total = self.qr.seq_len();
+        if total <= 1 {
+            return (1, 1);
+        }
+        let part = if self.qr.format() == QrFormat::CryptoPsbt {
+            tick.saturating_add(1)
+        } else {
+            tick % total + 1
+        };
+        (part, total)
+    }
+
+    fn frame_at(&self, tick: usize) -> QrFrame {
+        let (part, total) = self.index_at(tick);
+        if total == 1 {
+            let text = if self.whole {
+                self.qr
+                    .full(Some(QR_MAX_SINGLE_LEN))
+                    .unwrap_or_else(|| self.qr.part_at(0))
+            } else {
+                self.qr.part_at(0)
+            };
+            return QrFrame {
+                text,
+                note: String::new(),
+                part,
+                total,
+            };
+        }
+        let note = if self.qr.format() == QrFormat::CryptoPsbt {
+            String::new()
+        } else {
+            format!("Part {part} of {total}.")
+        };
+        QrFrame {
+            text: self.qr.part_at(tick),
+            note,
+            part,
+            total,
+        }
+    }
 }
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]
@@ -720,13 +787,16 @@ pub struct Model {
     /// and disables them when the device is locked (`lock`, :629-635); until then nothing
     /// of the host reaches an app.
     host_closed: bool,
+    /// what the model holds of what the card keeps for the key of the device: the wallets
+    /// the host brought and the name of the device (`kept`)
+    kept: kept::Kept,
     /// the transaction that was signed, as the code of `alert.tx_signed` shows it
     /// ([`Model::set_signed_psbt`])
     signed_psbt: Option<Zeroizing<Vec<u8>>>,
     /// the form of that code: the entry taken on `menu.sd_qr_format`, Text until then
     sd_qr_format: QrFormat,
     /// the encoder of the code, made as `alert.tx_signed` is entered
-    psbt_qr: Option<PsbtQr>,
+    psbt_qr: Option<SignedPsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
 }
@@ -896,6 +966,7 @@ impl Model {
             wallet_under: None,
             typed_on: BTreeSet::new(),
             host_closed: Model::waits_for_pin(start),
+            kept: kept::Kept::default(),
             signed_psbt: None,
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
@@ -980,13 +1051,47 @@ impl Model {
     /// The same time gives the same frame, and nothing moves on a timer of the model's
     /// own: the screen asks whenever it is drawn.
     pub fn signed_psbt_frame(&self) -> Option<QrFrame> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.frame_at(tick))
+    }
+
+    /// Which part and total of the signed transaction's code `alert.tx_signed` shows now,
+    /// without building the code or its note. `None` wherever [`Model::signed_psbt_frame`]
+    /// is `None`, and the same `(part, total)` whenever it is `Some`.
+    pub fn signed_psbt_frame_index(&self) -> Option<(usize, usize)> {
+        let (qr, tick, _) = self.signed_psbt_clock()?;
+        Some(qr.index_at(tick))
+    }
+
+    /// Milliseconds until the next frame of an animated code on `alert.tx_signed` by the
+    /// model's clock now; `None` off the alert, with no signed transaction, or where one
+    /// frame holds the whole code (`total <= 1`).
+    pub fn signed_psbt_next_frame_ms(&self) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        (qr.index_at(tick).1 > 1).then_some(until_next_ms)
+    }
+
+    /// Milliseconds until the frame after `shown` is due on `alert.tx_signed`, read from a
+    /// single sample of the clock so a boundary crossed between two checks cannot be
+    /// missed: `Some(0)` when the clock is already past `shown`, `None` when not animating.
+    pub fn signed_psbt_next_frame_after(&self, shown: (usize, usize)) -> Option<u64> {
+        let (qr, tick, until_next_ms) = self.signed_psbt_clock()?;
+        let now = qr.index_at(tick);
+        if now.1 <= 1 {
+            return None;
+        }
+        Some(if now != shown { 0 } else { until_next_ms })
+    }
+
+    fn signed_psbt_clock(&self) -> Option<(&SignedPsbtQr, usize, u64)> {
         if self.state != "alert.tx_signed" {
             return None;
         }
         let qr = self.psbt_qr.as_ref()?;
         let elapsed_ms = self.now_ns().saturating_sub(self.qr_opened_ns) / 1_000_000;
         let tick = usize::try_from(elapsed_ms / DEFAULT_RATE_MS).unwrap_or(usize::MAX);
-        Some(Self::frame_at(qr, tick))
+        let until_next_ms = DEFAULT_RATE_MS - (elapsed_ms % DEFAULT_RATE_MS);
+        Some((qr, tick, until_next_ms))
     }
 
     /// The code of the signed transaction as the screen the model came to asks for it:
@@ -1010,7 +1115,8 @@ impl Model {
         self.psbt_qr = self
             .signed_psbt
             .as_deref()
-            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok());
+            .and_then(|psbt| PsbtQr::new(self.sd_qr_format, psbt, QR_FRAME_SIZE).ok())
+            .map(SignedPsbtQr::new);
         self.qr_opened_ns = self.now_ns();
     }
 
@@ -1020,46 +1126,6 @@ impl Model {
         self.signed_psbt = None;
         self.psbt_qr = None;
         self.sd_qr_format = QrFormat::Text;
-    }
-
-    /// The frame of a code at a tick. Whole where one code holds all, as the legacy shows
-    /// what its encoder gives back (`get_full`) and no part follows: in Text and Legacy
-    /// BCUR that is the text of it under `MAX_SIZE`, in Crypto-psbt never (`get_full` is
-    /// empty there, though a single fragment is the same code at every tick). Otherwise
-    /// the part of the tick: the parts of a text or of a BC-UR code follow each other and
-    /// start over (`idx %= frame_num`), the fountain of Crypto-psbt counts on past the
-    /// length of its sequence and is never whole (`is_infinite`).
-    fn frame_at(qr: &PsbtQr, tick: usize) -> QrFrame {
-        if let Some(text) = qr.full(Some(QR_MAX_SINGLE_LEN)) {
-            return QrFrame {
-                text,
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let total = qr.seq_len();
-        if total <= 1 {
-            return QrFrame {
-                text: qr.part_at(0),
-                note: String::new(),
-                part: 1,
-                total: 1,
-            };
-        }
-        let fountain = qr.format() == QrFormat::CryptoPsbt;
-        let part = if fountain { tick.saturating_add(1) } else { tick % total + 1 };
-        let note = if fountain {
-            String::new()
-        } else {
-            format!("Part {part} of {total}.")
-        };
-        QrFrame {
-            text: qr.part_at(tick),
-            note,
-            part,
-            total,
-        }
     }
 
     /// Whether the payload is a PSBT, as the card host of the legacy tells one from the
@@ -1246,13 +1312,33 @@ impl Model {
         }).collect()
     }
 
+    /// What a label row of another role shows, as [`labels_of`](Self::labels_of) lists it and
+    /// as [`widgets_of`] draws it: the variable it is named by, where the row has no text of
+    /// its own or only a single bare placeholder (`{{...}}`, as on `wallet_address` warning or
+    /// `progress`). Where the row in the compiled spec carries literal text around its
+    /// variables (for example `"Policy: {{policy}}"` on `wallet_confirm` and `wallet_info`,
+    /// `src/apps/wallets/screens.py:129-130`), the row shows that text with its variables
+    /// filled in. A row whose variable is empty, or is not a text, shows nothing.
+    fn label_text(&self, spec: &Spec, row: &J) -> Option<String> {
+        let role = row["role"].as_str()?;
+        let Var::Str(value) = self.vars.get(role)? else { return None };
+        if value.is_empty() {
+            return None;
+        }
+        let text = row["text"].as_str().filter(|t| !t.is_empty());
+        let bare = text
+            .and_then(|t| t.strip_prefix("{{").and_then(|s| s.strip_suffix("}}")))
+            .is_some_and(|inner| !inner.contains("{{") && !inner.contains("}}"));
+        Some(match text {
+            Some(text) if !bare => template(text, &self.vars, spec),
+            _ => value.clone(),
+        })
+    }
+
     /// The texts a screen shows beside its title, its note and its message: the sections
-    /// of a menu, and what the other label rows of its template show. Such a row shows the
-    /// variable it is named by, as [`widgets_of`] draws it: the line of the policy of a
-    /// wallet, the warning of an address beyond the gap limit, the read-out of a progress.
+    /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
     /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen. A row whose variable is empty, or is not
-    /// a text, shows nothing and says nothing here.
+    /// lists them among the labels of the screen.
     fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -1278,14 +1364,15 @@ impl Model {
             }
             return out;
         }
-        let rows = st.screen.as_deref().and_then(|t| self.spec.templates.get(t)).and_then(|t| t["widgets"].as_array());
-        for row in rows.into_iter().flatten() {
-            if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
-                continue;
-            }
-            match row["role"].as_str().and_then(|role| self.vars.get(role)) {
-                Some(Var::Str(text)) if !text.is_empty() => out.push(text.clone()),
-                _ => {}
+        if let Some(screen) = st.screen.as_deref() {
+            let rows = self.spec.templates.get(screen).and_then(|t| t["widgets"].as_array());
+            for row in rows.into_iter().flatten() {
+                if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
+                    continue;
+                }
+                if let Some(text) = self.label_text(&self.spec, row) {
+                    out.push(text);
+                }
             }
         }
         out
@@ -1759,6 +1846,7 @@ impl Model {
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
+        let was_closed = self.host_closed;
         // what the smartcard says to a guard is said to this action alone
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
@@ -1804,6 +1892,18 @@ impl Model {
         let asked = self.smartcard_step(&t, refused);
         if asked == Asked::Answered {
             self.apply_set(&t.set, &flags);
+        }
+        // the device opens to its host with this row: the name the card keeps for it is its
+        // name from here, and the key that came with the row makes the wallets the card keeps
+        // for it the device's; the name the host asked for is final: the card keeps it (`kept`)
+        if was_closed && !self.host_closed {
+            self.kept_label_loads();
+        }
+        if self.kept_key_is_new() && asked == Asked::Answered {
+            self.kept_wallets_load();
+        }
+        if asked == Asked::Answered && Model::kept_label_final(&t.set) {
+            self.kept_label_stored();
         }
         // the screen of a wallet's address shows what the wallet derives for the index it is at
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
@@ -2233,6 +2333,7 @@ impl Model {
             self.crypto.load_mnemonic(&self.str_var("payload"))?;
             self.set("mnemonic_loaded", Var::Bool(true));
             self.set("wallets", Var::List(vec![String::from("Default")]));
+            self.kept_key_came();
         }
         // the passphrase of the settings derives the key again from the words that are
         // loaded, as the legacy does (`set_mnemonic(password=pwd)` and `init_apps`,
@@ -2245,6 +2346,7 @@ impl Model {
             let another = self.crypto.set_passphrase(&typed)?;
             if another {
                 self.set("wallets", Var::List(vec![String::from("Default")]));
+                self.kept_key_came();
             }
         }
         // the user locks the device: the wallet keeps the key and refuses everything for
@@ -2289,6 +2391,7 @@ impl Model {
             if op["value"].as_bool() != Some(true) {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
+                self.kept_key_left();
                 self.forget_secrets();
                 continue;
             }
@@ -2314,6 +2417,7 @@ impl Model {
                     self.crypto.load_mnemonic(&words)?;
                 }
             }
+            self.kept_key_came();
         }
         // both Confirm rows of the screen: the host's request, and a wallet made on the
         // device from its own key, which carries no descriptor
@@ -2321,6 +2425,8 @@ impl Model {
             if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
                 let (_, descriptor) = if self.in_host_request { self.host_wallet() } else { (String::new(), String::new()) };
                 self.crypto.add_wallet(&name, &descriptor)?;
+                // and the card keeps it, for the next start of the device (`kept`)
+                self.kept_wallet_stored(&name, &descriptor);
             }
         }
         Ok(())
@@ -2695,6 +2801,7 @@ impl Model {
                         }
                         if old != new {
                             self.crypto.rename_wallet(&old, &new);
+                            self.kept_wallet_renamed(&old, &new);
                         }
                     }
                     self.set(key, var);
@@ -2718,6 +2825,7 @@ impl Model {
                         l.retain(|w| *w != name);
                     }
                     self.crypto.remove_wallet(&name);
+                    self.kept_wallet_removed(&name);
                 }
                 "wallet_append" => {
                     let name = self.str_var(key);
@@ -3566,11 +3674,10 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
             }
-            ("label", role) => {
-                // a label of another role shows the state variable of its name (the progress read-out);
-                // a number is not a text: the word count is not what the PIN screen calls its words
-                let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
-                if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+            ("label", _) => {
+                if let Some(text) = model.label_text(spec, w) {
+                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
+                }
             }
             ("page", role) => {
                 // a page shows the lines the wallet read for the request, the variable of its
@@ -5908,6 +6015,203 @@ mod view_model_tests {
                 "Enter your passphrase:",
                 "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
             ]
+        );
+    }
+
+    #[test]
+    fn wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        let prefixed = format!("Policy: {said}");
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(spec, "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+
+        let addr = model.act(&Action::Click("Default".into())).expect("the wallet");
+        assert_eq!(addr.state, "wallet.address");
+        assert_eq!(addr.labels, [said.clone()]);
+        let addr_vm = snapshot_widgets(&model.spec, &model, &addr);
+        assert!(addr_vm.labels.iter().any(|l| l.text == said));
+        assert!(addr_vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+
+        model.act(&Action::Click("\u{F013} Settings".into())).expect("wallet menu");
+        let info = model
+            .act(&Action::Click("Show detailed information".into()))
+            .expect("wallet info");
+        assert_eq!(info.state, "wallet.info");
+        assert_eq!(info.labels, [prefixed.clone()]);
+        let info_vm = snapshot_widgets(&model.spec, &model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", prefixed.as_str()]
+        );
+
+        let back = model.act(&Action::Click("\u{F053} Back".into())).expect("back to address");
+        assert_eq!(back.state, "wallet.address");
+        assert_eq!(back.labels, [said.clone()]);
+
+        let confirm = model
+            .host_begin("addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)")
+            .expect("confirm wallet");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [prefixed.clone()]);
+        let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+        assert_eq!(
+            confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Add wallet \"Savings\"?", prefixed.as_str()]
+        );
+    }
+
+    /// A wallet the host asks about says its line of policy before the screen that asks to
+    /// confirm it opens (`confirm_new_wallet`, src/apps/wallets/manager.py:671-681): with
+    /// the recorded answers it is the policy the spec records for the wallet the test
+    /// mnemonic makes, and no screen of an address has to come first for it to be there.
+    /// A wallet whose keys are not the device's shows the warning first, and its line on
+    /// the screen of confirmation that follows. What the screen under the request said of
+    /// its own wallet is back when the request is over.
+    #[test]
+    fn a_wallet_asked_about_shows_its_policy_on_the_screen_of_confirmation() {
+        let spec = Spec::load();
+        let said = spec.test_mnemonic["wallet policy"]["value"]
+            .as_str()
+            .expect("the policy is recorded")
+            .to_string();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+        ]);
+        let mut model = Model::new(spec, "wallets.list", vars);
+        model.crypto.load_mnemonic("").expect("a key came");
+        assert_eq!(model.str_var("policy"), "");
+        // the line of the wallet the screen under is at, as its screen of address left it
+        model.set("policy", Var::Str("Earlier".into()));
+
+        let confirm = model
+            .host_begin("addwallet Savings&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)")
+            .expect("confirm wallet");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [format!("Policy: {said}")]);
+        let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+        assert_eq!(
+            confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Add wallet \"Savings\"?", format!("Policy: {said}").as_str()]
+        );
+        model.act(&Action::Click("Confirm".into())).expect("added");
+        assert_eq!((model.state.as_str(), model.str_var("policy").as_str()), ("wallets.list", "Earlier"));
+
+        // the keys are not the device's: the warning comes first, then the same screen
+        let warned = model
+            .host_begin("addwallet Watch&wpkh([73c5da0a/84h/1h/0h]tpubDC5/0/*)")
+            .expect("no key of the device");
+        assert_eq!(warned.state, "prompt.wallet_nokey");
+        let confirm = model.act(&Action::Click("Confirm".into())).expect("the screen of confirmation");
+        assert_eq!(confirm.state, "wallet.confirm");
+        assert_eq!(confirm.labels, [format!("Policy: {said}")]);
+    }
+
+    #[test]
+    fn label_row_with_explicit_text_templates_variables_in_both_snapshot_and_widgets() {
+        let mut spec = Spec::load();
+        for (tpl, text) in [("wallet_info", "Custom: {{policy}}"), ("wallet_address", "{{policy}}")] {
+            let widgets = spec.templates.get_mut(tpl).unwrap()["widgets"].as_array_mut().unwrap();
+            let row = widgets.iter_mut().find(|w| w["role"].as_str() == Some("policy")).unwrap();
+            row["text"] = J::String(text.into());
+        }
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallet.name".to_string(), Var::Str("Default".into())),
+            ("policy".to_string(), Var::Str("Native Segwit, single key".into())),
+        ]);
+        let info_model = Model::new(spec, "wallet.info", vars);
+        let info = info_model.snapshot();
+        assert_eq!(info.labels, ["Custom: Native Segwit, single key"]);
+        let info_vm = snapshot_widgets(&info_model.spec, &info_model, &info);
+        assert_eq!(
+            info_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default", "Custom: Native Segwit, single key"]
+        );
+
+        let empty_model = Model::new(
+            Spec::load(),
+            "wallet.info",
+            BTreeMap::from([
+                ("network".to_string(), Var::Str("regtest".into())),
+                ("wallet.name".to_string(), Var::Str("Default".into())),
+            ]),
+        );
+        let empty = empty_model.snapshot();
+        assert!(empty.labels.is_empty());
+        let empty_vm = snapshot_widgets(&empty_model.spec, &empty_model, &empty);
+        assert_eq!(
+            empty_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+            ["Default"]
+        );
+    }
+
+    #[test]
+    fn label_row_reads_text_from_compiled_spec_for_any_template_and_keeps_role_var_for_bare_placeholder() {
+        let mut spec = Spec::load();
+        let row_text = |s: &Spec, tpl: &str, role: &str| {
+            s.templates[tpl]["widgets"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["type"].as_str() == Some("label") && w["role"].as_str() == Some(role))
+                .and_then(|w| w["text"].as_str())
+                .map(str::to_string)
+        };
+        assert_eq!(row_text(&spec, "wallet_confirm", "policy").as_deref(), Some("Policy: {{policy}}"));
+        assert_eq!(row_text(&spec, "wallet_info", "policy").as_deref(), Some("Policy: {{policy}}"));
+        assert_eq!(row_text(&spec, "wallet_address", "policy").as_deref(), Some("{{policy}}"));
+        assert_eq!(
+            row_text(&spec, "wallet_address", "warning").as_deref(),
+            Some("{{gap limit / reuse warning}}")
+        );
+        for tpl in spec.templates.values() {
+            for w in tpl["widgets"].as_array().unwrap() {
+                if w["type"].as_str() != Some("label") {
+                    assert!(w.get("text").is_none(), "non-label widget should not carry text: {w}");
+                }
+            }
+        }
+
+        let prog_widgets = spec.templates.get_mut("progress").unwrap()["widgets"].as_array_mut().unwrap();
+        let prog_row = prog_widgets.iter_mut().find(|w| w["role"].as_str() == Some("progress")).unwrap();
+        prog_row["text"] = J::String("Scanning: {{progress}}".into());
+        let prog_model = Model::new(
+            spec,
+            "progress.card_wait",
+            BTreeMap::from([("progress".to_string(), Var::Str("42%".into()))]),
+        );
+        let prog = prog_model.snapshot();
+        assert_eq!(prog.labels, ["Scanning: 42%"]);
+        let prog_vm = snapshot_widgets(&prog_model.spec, &prog_model, &prog);
+        assert!(prog_vm.labels.iter().any(|l| l.text == "Scanning: 42%"), "{:?}", prog_vm.labels);
+
+        let warn_model = Model::new(
+            Spec::load(),
+            "wallet.address",
+            BTreeMap::from([
+                ("network".to_string(), Var::Str("regtest".into())),
+                ("wallet.name".to_string(), Var::Str("Default".into())),
+                ("address".to_string(), Var::Str("bcrt1qexample".into())),
+                ("policy".to_string(), Var::Str("Native Segwit, single key".into())),
+                ("warning".to_string(), Var::Str("Address beyond gap limit".into())),
+            ]),
+        );
+        let warn = warn_model.snapshot();
+        assert_eq!(warn.labels, ["Native Segwit, single key", "Address beyond gap limit"]);
+        let warn_vm = snapshot_widgets(&warn_model.spec, &warn_model, &warn);
+        assert!(
+            warn_vm.labels.iter().any(|l| l.text == "Address beyond gap limit"),
+            "{:?}",
+            warn_vm.labels
         );
     }
 }

@@ -16,6 +16,10 @@ Outputs written to `<dir>/report/` (or `--out`):
   - `story.mp4`      Slideshow video of the frames with a caption band above each frame
                      (skipped cleanly if `ffmpeg` is absent or there are no frames).
   - `timeline.json`  Machine-readable timeline of chapters, steps, frames, files, and checks.
+                     Every frame says where it was taken (`device` of the frame: the panel of
+                     the device is `the device`, a picture the wallet's side drew is `the wallet`,
+                      is `the wire`, read from the name `usb_sign.py` gives it).
+                     read from the name `qr_sign.py` gives it, #304).
 """
 
 from __future__ import annotations
@@ -99,6 +103,23 @@ RULE_DISPLAY_ORDER = (
 RULE_RECORDED_SCREEN = "placed by journey.json: records the screen it shows"
 RULE_SPARROW_STEP = "placed by result.json and screen text of sparrow_card.py"
 RULE_LOOSE_FRAME = "placed by a rule of the report: frame present in run directory, not named in metadata"
+DEVICE = "the device"
+WALLET = "the wallet"
+# the name the side of the wallet gives a picture it draws (qr_sign.py, `_wallet_code`): the
+# number of the picture of the device the code goes with, `wallet`, and what it shows. Where a
+# frame was taken is read there, so that a run made before is read as one made after
+WALLET_PICTURE = re.compile(r"\d+-wallet-[a-z0-9]+-code-\d+\.png$")
+# the name the side of the wallet gives a picture it draws of the wire (usb_sign.py, `_frame_of`)
+WIRE = "the wire"
+WIRE_PICTURE = re.compile(r"\d+-wire-[a-z]+\.png$")
+
+
+def origin_of(frame: Path) -> str:
+    """Where a frame was taken: the panel of the device, a picture the wallet's side drew of a
+    code, or a picture it drew of the wire."""
+    if WALLET_PICTURE.search(frame.name):
+        return WALLET
+    return WIRE if WIRE_PICTURE.search(frame.name) else DEVICE
 
 
 @dataclass
@@ -152,7 +173,9 @@ class Step:
             "screen": self.screen,
             "frame": rel_to_run(self.frame, run) if self.frame is not None else None,
             "placed": self.placed,
-            "frames": [{"file": rel_to_run(p, run), "placed": how} for p, how in self.frames],
+            "frames": [
+                {"file": rel_to_run(p, run), "placed": how, "device": origin_of(p)} for p, how in self.frames
+            ],
             "host_screens": [rel_to_run(p, run) for p in self.host_screens],
             "files": [rel_to_run(p, run) for p in self.files],
             "checks": [{"name": name, "pass": ok} for name, ok in self.checks],
@@ -1382,7 +1405,9 @@ def compute_stats(story: Story) -> dict:
         "checks_total": len(all_checks),
         "checks_pass": sum(1 for _, ok in all_checks if ok),
         "checks_fail": sum(1 for _, ok in all_checks if not ok),
-        "device_frames": sum(len(s.frames) for s in steps),
+        "device_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == DEVICE),
+        "wallet_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == WALLET),
+        "wire_frames": sum(1 for s in steps for p, _ in s.frames if origin_of(p) == WIRE),
         "host_screens": sum(len(s.host_screens) for s in steps),
         "duration_seconds": duration,
     }
@@ -1415,7 +1440,9 @@ def format_summary_line(story: Story, stats: dict) -> str:
         f"{story.status}: {story.title} — "
         f"{stats['steps_total']} steps ({step_counts}), "
         f"{stats['checks_pass']}/{stats['checks_total']} checks, "
-        f"{stats['device_frames']} device frames, {stats['host_screens']} host screens"
+        f"{stats['device_frames']} device frames, {stats['wallet_frames']} wallet frames, "
+        + (f"{stats['wire_frames']} wire frames, " if stats["wire_frames"] else "")
+        + f"{stats['host_screens']} host screens"
     )
     if story.status == FAIL:
         reasons = failed_summaries(story)
@@ -1467,7 +1494,9 @@ def build_video(story: Story, out_dir: Path, ffmpeg_bin: str | None = None) -> d
     from PIL import Image, ImageDraw, ImageFont
 
     for step in story.steps:
-        visuals: list[tuple[Path, str]] = [(p, "device") for p, _ in step.frames] + [
+        # the band says `device` for a frame of the panel, as it always did
+        band = {DEVICE: "device", WALLET: WALLET, WIRE: WIRE}
+        visuals: list[tuple[Path, str]] = [(p, band[origin_of(p)]) for p, _ in step.frames] + [
             (p, step.device) for p in step.host_screens
         ]
         if not visuals:
@@ -1654,7 +1683,8 @@ def write_robot_xml(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str
             for frame_path, how in step.frames:
                 uri, w, _ = inline_image(frame_path, img_cache)
                 href = html.escape(rel_href(frame_path, out_dir))
-                cap = html.escape(f"{frame_path.name} — {how}")
+                origin = "" if origin_of(frame_path) == DEVICE else f"{origin_of(frame_path)}: "
+                cap = html.escape(f"{origin}{frame_path.name} — {how}")
                 kw.body.create_message(
                     f'<p>{cap} (<a href="{href}">original</a>)</p>'
                     f'<img src="{uri}" width="{min(w, MAX_INLINE_WIDTH)}" style="max-width:480px;height:auto">',
@@ -1822,7 +1852,7 @@ function renderMedia(items, heading) {
   let h = `<h3>${esc(heading)}</h3><div class="media-grid">`;
   for (const m of items) {
     h += `<div class="media-box"><img src="${m.uri}" alt="${esc(m.name)}">`;
-    h += `<div class="media-cap"><b>${esc(m.name)}</b>`;
+    h += `<div class="media-cap"><b>${esc(m.caption)}</b>`;
     if (m.placed) h += ` &mdash; ${esc(m.placed)}`;
     h += ` (<a href="${esc(m.href)}" target="_blank">open original</a>)</div></div>`;
   }
@@ -1868,7 +1898,11 @@ function renderStep(n) {
   if (st.sent !== null && st.sent !== undefined) {
     h += `<h3>Sent</h3><pre>${esc(st.sent)}</pre>`;
   }
-  h += renderMedia(st.frames, 'Device screen frames');
+  const frames = st.frames || [];
+  h += renderMedia(frames.filter(f => f.device === st.device), 'Device screen frames');
+  for (const who of [...new Set(frames.filter(f => f.device !== st.device).map(f => f.device))]) {
+    h += renderMedia(frames.filter(f => f.device === who), `Frames of ${who}`);
+  }
   h += renderMedia(st.host_screens, 'Host screenshots');
   h += renderScreen(st.screen);
   if (st.files && st.files.length) {
@@ -1969,11 +2003,18 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
         frames_payload = []
         for fpath, how in st.frames:
             uri, _, _ = inline_image(fpath, img_cache)
-            frames_payload.append({"name": fpath.name, "placed": how, "href": rel_href(fpath, out_dir), "uri": uri})
+            origin = origin_of(fpath)
+            caption = fpath.name if origin == st.device else f"{origin}: {fpath.name}"
+            frames_payload.append(
+                {"name": fpath.name, "caption": caption, "device": origin, "placed": how,
+                 "href": rel_href(fpath, out_dir), "uri": uri}
+            )
         host_payload = []
         for spath in st.host_screens:
             uri, _, _ = inline_image(spath, img_cache)
-            host_payload.append({"name": spath.name, "placed": "", "href": rel_href(spath, out_dir), "uri": uri})
+            host_payload.append(
+                {"name": spath.name, "caption": spath.name, "placed": "", "href": rel_href(spath, out_dir), "uri": uri}
+            )
         files_payload = [
             {"name": fp.name, "href": rel_href(fp, out_dir), "bytes": fp.stat().st_size if fp.is_file() else 0}
             for fp in st.files
@@ -2124,7 +2165,7 @@ def write_html(story: Story, out_dir: Path, img_cache: dict[Path, tuple[str, int
     {chapters_stat}
     <div class="stat"><b>Steps</b>{steps_stat}</div>
     <div class="stat"><b>Checks</b>{stats["checks_pass"]} PASS / {stats["checks_fail"]} FAIL ({stats["checks_total"]} total)</div>
-    <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["host_screens"]} host</div>
+    <div class="stat"><b>Frames</b>{stats["device_frames"]} device, {stats["wallet_frames"]} wallet,{f" {stats['wire_frames']} wire," if stats["wire_frames"] else ""} {stats["host_screens"]} host</div>
     <div class="stat"><b>Duration</b>{html.escape(dur_text)}</div>
     <div class="stat"><b>Executor</b>{html.escape(story.executor)}</div>
     <div class="stat"><b>Artifacts</b><a href="output.xml">output.xml</a> &middot; <a href="timeline.json">timeline.json</a></div>

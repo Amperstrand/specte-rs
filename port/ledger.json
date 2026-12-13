@@ -1739,7 +1739,7 @@
       "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
+      "closes_when": "Closed by #315: one method of the shared session (`Session::refresh`, rust/board/device/src/session.rs) gives the three devices of the port the animated code by the clock, and each calls it where it already asked for a screen: the firmware in the loop its 20 ms ticker wakes (rust/board/firmware/src/main.rs), the loopback on each turn (its wait for a line ends at the next frame since #325, `Session::next_frame_in_ms`; in #315 it ended every 20 ms while a code animates), the desktop window on each turn. No device keeps a rule of its own: the frame stays what the model makes of the clock. The journey `qr-sign` reads the answer in parts with no command for the screen, and `--redraw` is gone because asking is no longer a road. THE BOUNDARY: seen from the pixels of the panel of the loopback and of the window (three dumps 550 ms apart: three different parts, both decoders agreeing); on the firmware by its source and its build (sized with and without the wallet), NOT by a run on a board: owed on `main`.",
       "evidence": [
         {
           "file": "rust/board/device/src/session.rs",
@@ -2004,7 +2004,7 @@
       "id": "keep",
       "title": "Keep: turn it off and on, and find everything as left",
       "goal": "Set a PIN, make or recover a key, register wallets, set a label, power off and on: the PIN unlocks, and the key, the wallets and the label are there.",
-      "today": "Every boot is a fresh device: the wallets and the label of a session are gone at the next start, and the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and the journey `session` of the board tools checks that nothing is kept over a reset: today's behaviour is asserted, the journey is not.",
+      "today": "After an abrupt stop and a start on the same card the words of the key are asked again: nothing of a key is stored (`load_kept` refuses), and nothing that must not be kept is kept. The wallets the host brought and the name of the device are kept on the card, under a folder of the port's own, and are back once the key is loaded (#338, step (a)). The PIN is still chosen anew at every start: the journey `power-cycle` of the board tools takes this row on the loopback (#336) and fails 1 of its 31 checks today, the PIN set before not being the one asked for (#338, step (b)). The journey is a proof when that step lands.",
       "blocked_by": [
         "CAP.storage"
       ],
@@ -2018,6 +2018,14 @@
         {
           "file": "rust/board/tools/journey.py",
           "find": "nothing_is_kept_over_a_reset"
+        },
+        {
+          "file": "rust/board/tools/journey.py",
+          "find": "def journey_power_cycle"
+        },
+        {
+          "file": "rust/model/src/kept.rs",
+          "find": "Nothing here is a secret."
         }
       ],
       "proven_by": []

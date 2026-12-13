@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from robot.result import ExecutionResult
 
 import story_report as sr
@@ -158,6 +158,20 @@ def make_journey_run(root: Path, *, fail_step: bool = False, board_target: bool 
         ],
     }
     (run / "journey.json").write_text(json.dumps(journey_doc, indent=2) + "\n", encoding="utf-8")
+    return run
+
+
+def make_wallet_run(root: Path) -> Path:
+    """The journey run above with what `qr_sign.py` adds to a run: the code the wallet shows the
+    device, drawn beside the picture of the device it goes with (`_wallet_code`:
+    `NN-wallet-<form>-code-MM.png`, `NN` the number of that picture), and its row in the record."""
+    run = make_journey_run(root)
+    lines = (run / "console.log").read_text(encoding="utf-8").splitlines()
+    shown = next(json.loads(line[2:]) for line in lines if '"XPubScreen"' in line)
+    write_png(run / "02-wallet-text-code-01.png", (378, 378), (255, 255, 255))
+    doc = json.loads((run / "journey.json").read_text(encoding="utf-8"))
+    doc["journeys"][-1]["the_wallet_shows"] = [{"screen": shown, "picture": "02-wallet-text-code-01.png"}]
+    (run / "journey.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     return run
 
 
@@ -633,6 +647,66 @@ class StoryReportTests(unittest.TestCase):
             robot_res = ExecutionResult(run / "report" / "output.xml")
             self.assertEqual(robot_res.suite.status, "FAIL")
             self.assertEqual(robot_res.statistics.total.failed, 1)
+
+
+class TheOriginOfAFrame(unittest.TestCase):
+    """A frame is labelled by where it was taken (#304): the panel of the device is `the device`,
+    a picture the wallet's side drew is `the wallet`. On `main` every frame is the device's."""
+
+    def test_two_of_the_device_and_one_of_the_wallet(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run = make_wallet_run(Path(td))
+            res = sr.build_report(run, video=False)
+            stats = res["stats"]
+            self.assertEqual((stats["device_frames"], stats["wallet_frames"]), (2, 1))
+            self.assertIn("2 device frames, 1 wallet frames", sr.format_summary_line(res["story"], stats))
+            html_text = res["index_html"].read_text(encoding="utf-8")
+            self.assertIn("<b>Frames</b>2 device, 1 wallet, 0 host", html_text)
+            self.assertIn('"caption": "the wallet: 02-wallet-text-code-01.png"', html_text)
+            tl = json.loads(res["timeline_json"].read_text(encoding="utf-8"))
+            frames = sorted((f["file"], f["device"]) for st in tl["steps"] for f in st["frames"])
+            self.assertEqual(
+                frames,
+                [
+                    ("01-confirmation.png", "the device"),
+                    ("02-export.png", "the device"),
+                    ("02-wallet-text-code-01.png", "the wallet"),
+                ],
+            )
+            xml_text = res["output_xml"].read_text(encoding="utf-8")
+            self.assertIn("the wallet: 02-wallet-text-code-01.png", xml_text)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+    def test_the_band_of_the_video_names_the_wallet(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run = make_wallet_run(Path(td))
+            with mock.patch.object(ImageDraw.ImageDraw, "text", autospec=True) as text:
+                sr.build_report(run, video=True)
+        bands = [call.args[2] for call in text.call_args_list if call.args[1] == (10, 31)]
+        self.assertEqual(len(bands), 3)
+        self.assertRegex(bands[1], r"\| device \| 02-export\.png \| ")
+        self.assertRegex(bands[2], r"\| the wallet \| 02-wallet-text")
+
+    def test_the_run_of_qr_sign_left_on_disk_is_read_as_it_was_taken(self) -> None:
+        run = sr.ROOT / "docs" / "research" / "experiments" / "2026-12-12-qr-sign" / "loopback-qr-sign"
+        self.assertTrue(run.is_dir())
+        record = json.loads((run / "journey.json").read_text(encoding="utf-8"))
+        shown, of_the_device = [], []
+        for journey in record["journeys"]:
+            for form in journey.get("forms", {}).values():
+                shown += [row["picture"] for row in form["the_wallet_shows"]]
+                of_the_device.append(form["the_scan_opens"]["picture"])
+                of_the_device.append(form["the_review"]["picture"])
+                for key in ("the_device_reads", "the_wallet_reads"):
+                    of_the_device += [row["picture"] for row in form[key]]
+        self.assertEqual(len(shown), 8)
+        for name in shown:
+            self.assertEqual(sr.origin_of(run / name), sr.WALLET, name)
+        for name in of_the_device:
+            self.assertEqual(sr.origin_of(run / name), sr.DEVICE, name)
+        with tempfile.TemporaryDirectory() as td:
+            res = sr.build_report(run, out_dir=Path(td) / "report", video=False)
+        self.assertEqual((res["stats"]["device_frames"], res["stats"]["wallet_frames"]), (16, 8))
 
 
 if __name__ == "__main__":
