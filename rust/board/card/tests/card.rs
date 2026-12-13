@@ -156,6 +156,88 @@ fn the_seam_on_fat12_fat16_and_fat32() {
     }
 }
 
+/// A file in a folder of the card, by a path of the seam, on a volume of each type: the
+/// folders that are not there are made for it; it is read, found, replaced and removed
+/// where it is; a folder is listed, and goes once it is empty; a name that is not a path
+/// of a file writes nothing. The root shows the one folder of the port beside the files of
+/// the legacy, and the DOS tools of the host read what the port wrote in it (#338).
+#[test]
+fn a_path_of_the_seam_is_a_file_in_a_folder_of_the_card() {
+    let (fat32, of) = volume(70000, FormatVolumeOptions::new().fat_type(FatType::Fat32));
+    assert_eq!(of, FatType::Fat32);
+    let in_folder = |card: &mut Fat<Ram>, path: &str| -> Vec<(String, bool, u32)> {
+        card.list_dir(path).expect("listed").into_iter().map(|entry| (entry.name, entry.directory, entry.size)).collect()
+    };
+    for mut card in [small(), medium(), Fat::new(fat32)] {
+        // a bare name is a file of the root, as before the seam took a path
+        card.write("Default.json", b"{}").expect("written");
+        let files: [(&str, &[u8]); 3] = [
+            ("specte-rs/label", b"Power cycle"),
+            ("specte-rs/73c5da0a/regtest/0/descriptor", b"wpkh([73c5da0a/44h/1h/0h]tpub/{0,1}/*)"),
+            ("specte-rs/73c5da0a/regtest/0/meta", b"{\"name\": \"Registered\"}"),
+        ];
+        for (name, bytes) in files {
+            assert_eq!(card.exists(name), Ok(false), "{name}");
+            assert_eq!(card.read(name), Err(StorageError::NotFound), "{name}");
+            card.write(name, bytes).expect("written");
+            assert_eq!(card.exists(name), Ok(true), "{name}");
+            // FAT matches a name without regard to the case of ASCII letters, in a path too
+            assert_eq!(card.exists(&name.to_ascii_uppercase()), Ok(true), "{name}");
+            assert_eq!(card.read(name), Ok(bytes.to_vec()), "{name}");
+        }
+        // the root shows the folder, and not the files in it
+        assert_eq!(
+            listed(&mut card),
+            [("Default.json".to_string(), false, 2), ("specte-rs".to_string(), true, 0)]
+        );
+        assert_eq!(in_folder(&mut card, "specte-rs"), [("label".to_string(), false, files[0].1.len() as u32), ("73c5da0a".to_string(), true, 0)]);
+        assert_eq!(in_folder(&mut card, "specte-rs/73c5da0a"), [("regtest".to_string(), true, 0)]);
+        assert_eq!(in_folder(&mut card, "specte-rs/73c5da0a/regtest"), [("0".to_string(), true, 0)]);
+        assert_eq!(
+            in_folder(&mut card, "specte-rs/73c5da0a/regtest/0"),
+            [("descriptor".to_string(), false, files[1].1.len() as u32), ("meta".to_string(), false, files[2].1.len() as u32)]
+        );
+        // no folder of that path: one that is a file, and one that is not there
+        assert!(matches!(card.list_dir("specte-rs/label"), Err(StorageError::Failed(_))), "a file is no folder");
+        assert_eq!(card.list_dir("specte-rs/nowhere"), Err(StorageError::NotFound));
+        // the file is written again where it was, in its folder: the old one goes whole
+        card.write("specte-rs/label", b"Other name").expect("written again");
+        assert_eq!(card.read("specte-rs/label"), Ok(b"Other name".to_vec()));
+        assert_eq!(in_folder(&mut card, "specte-rs"), [("label".to_string(), false, 10), ("73c5da0a".to_string(), true, 0)]);
+        // a name that is not a path of a file of the card writes nothing
+        for not_a_path in ["", "/file.txt", "specte-rs/", "specte-rs//label"] {
+            assert_eq!(
+                card.write(not_a_path, b"x"),
+                Err(StorageError::Failed(String::from("not a path of a file of the card"))),
+                "{not_a_path:?}"
+            );
+        }
+        // a file where a folder of the path should be: refused, and the file is as it was
+        assert!(matches!(card.write("specte-rs/label/tmp", b"x"), Err(StorageError::Failed(_))));
+        assert_eq!(card.read("specte-rs/label"), Ok(b"Other name".to_vec()));
+        // a folder goes once it is empty, and not before
+        assert!(matches!(card.remove("specte-rs/73c5da0a/regtest/0"), Err(StorageError::Failed(_))));
+        card.remove("specte-rs/73c5da0a/regtest/0/descriptor").expect("removed");
+        card.remove("specte-rs/73c5da0a/regtest/0/meta").expect("removed");
+        assert_eq!(card.exists("specte-rs/73c5da0a/regtest/0/descriptor"), Ok(false));
+        assert_eq!(card.read("specte-rs/73c5da0a/regtest/0/descriptor"), Err(StorageError::NotFound));
+        card.remove("specte-rs/73c5da0a/regtest/0").expect("the folder, empty, goes");
+        assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest"), Ok(vec![]));
+        assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest/0"), Err(StorageError::NotFound));
+        // the file of the port as the DOS tools read it, on the image of the device
+        let device = card.into_device();
+        let dir = scratch("folder");
+        let image = dir.join("card.img");
+        dumped(&device, &image);
+        let read = dos(&["cat", &text(&image), "specte-rs/label"]);
+        assert!(read.status.success(), "{}", said(&read));
+        assert_eq!(read.stdout, b"Other name".as_slice(), "in a folder too, the bytes the DOS tools read are the bytes written");
+        let checked = dos(&["fsck", &text(&image)]);
+        assert!(checked.status.success(), "{}", said(&checked));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
 /// A write cut short leaves the old file or none of the new one. At every block written
 /// for a save, the device is put back as it was after it, the card is mounted again, and
 /// the file of the name is the old one whole, or the new one whole, or not there; and

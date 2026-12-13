@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod host;
+mod kept;
 mod page;
 mod qrhost;
 mod saves;
@@ -786,6 +787,9 @@ pub struct Model {
     /// and disables them when the device is locked (`lock`, :629-635); until then nothing
     /// of the host reaches an app.
     host_closed: bool,
+    /// what the model holds of what the card keeps for the key of the device: the wallets
+    /// the host brought and the name of the device (`kept`)
+    kept: kept::Kept,
     /// the transaction that was signed, as the code of `alert.tx_signed` shows it
     /// ([`Model::set_signed_psbt`])
     signed_psbt: Option<Zeroizing<Vec<u8>>>,
@@ -962,6 +966,7 @@ impl Model {
             wallet_under: None,
             typed_on: BTreeSet::new(),
             host_closed: Model::waits_for_pin(start),
+            kept: kept::Kept::default(),
             signed_psbt: None,
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
@@ -1309,28 +1314,24 @@ impl Model {
 
     /// What a label row of another role shows, as [`labels_of`](Self::labels_of) lists it and
     /// as [`widgets_of`] draws it: the variable it is named by, where the row has no text of
-    /// its own (the warning of an address beyond the gap limit, the read-out of a progress).
-    /// Where the legacy writes a line of its own around the variable, the row shows that line
-    /// with the variable filled in: the line of the policy is `"Policy: " + policy` on the
-    /// screen that asks to add a wallet and on the one with its details (`add_label`,
-    /// src/apps/wallets/screens.py:129-130), and the policy alone on the address screen (:27).
-    /// The compiled spec carries no text for a label row (`tools/compile_spec.py`), so the text
-    /// of those two rows is kept here as the spec has it (`spec/screens.json`: `wallet_confirm`,
-    /// `wallet_info`); a row that carries a text shows that. A row whose variable is empty, or
-    /// is not a text, shows nothing.
-    fn label_text(&self, spec: &Spec, screen: &str, row: &J) -> Option<String> {
+    /// its own or only a single bare placeholder (`{{...}}`, as on `wallet_address` warning or
+    /// `progress`). Where the row in the compiled spec carries literal text around its
+    /// variables (for example `"Policy: {{policy}}"` on `wallet_confirm` and `wallet_info`,
+    /// `src/apps/wallets/screens.py:129-130`), the row shows that text with its variables
+    /// filled in. A row whose variable is empty, or is not a text, shows nothing.
+    fn label_text(&self, spec: &Spec, row: &J) -> Option<String> {
         let role = row["role"].as_str()?;
         let Var::Str(value) = self.vars.get(role)? else { return None };
         if value.is_empty() {
             return None;
         }
-        let text = row["text"].as_str().or(match (screen, role) {
-            ("wallet_confirm" | "wallet_info", "policy") => Some("Policy: {{policy}}"),
-            _ => None,
-        });
+        let text = row["text"].as_str().filter(|t| !t.is_empty());
+        let bare = text
+            .and_then(|t| t.strip_prefix("{{").and_then(|s| s.strip_suffix("}}")))
+            .is_some_and(|inner| !inner.contains("{{") && !inner.contains("}}"));
         Some(match text {
-            Some(text) => template(text, &self.vars, spec),
-            None => value.clone(),
+            Some(text) if !bare => template(text, &self.vars, spec),
+            _ => value.clone(),
         })
     }
 
@@ -1369,7 +1370,7 @@ impl Model {
                 if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
                     continue;
                 }
-                if let Some(text) = self.label_text(&self.spec, screen, row) {
+                if let Some(text) = self.label_text(&self.spec, row) {
                     out.push(text);
                 }
             }
@@ -1845,6 +1846,7 @@ impl Model {
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
+        let was_closed = self.host_closed;
         // what the smartcard says to a guard is said to this action alone
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
@@ -1890,6 +1892,18 @@ impl Model {
         let asked = self.smartcard_step(&t, refused);
         if asked == Asked::Answered {
             self.apply_set(&t.set, &flags);
+        }
+        // the device opens to its host with this row: the name the card keeps for it is its
+        // name from here, and the key that came with the row makes the wallets the card keeps
+        // for it the device's; the name the host asked for is final: the card keeps it (`kept`)
+        if was_closed && !self.host_closed {
+            self.kept_label_loads();
+        }
+        if self.kept_key_is_new() && asked == Asked::Answered {
+            self.kept_wallets_load();
+        }
+        if asked == Asked::Answered && Model::kept_label_final(&t.set) {
+            self.kept_label_stored();
         }
         // the screen of a wallet's address shows what the wallet derives for the index it is at
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
@@ -2319,6 +2333,7 @@ impl Model {
             self.crypto.load_mnemonic(&self.str_var("payload"))?;
             self.set("mnemonic_loaded", Var::Bool(true));
             self.set("wallets", Var::List(vec![String::from("Default")]));
+            self.kept_key_came();
         }
         // the passphrase of the settings derives the key again from the words that are
         // loaded, as the legacy does (`set_mnemonic(password=pwd)` and `init_apps`,
@@ -2331,6 +2346,7 @@ impl Model {
             let another = self.crypto.set_passphrase(&typed)?;
             if another {
                 self.set("wallets", Var::List(vec![String::from("Default")]));
+                self.kept_key_came();
             }
         }
         // the user locks the device: the wallet keeps the key and refuses everything for
@@ -2375,6 +2391,7 @@ impl Model {
             if op["value"].as_bool() != Some(true) {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
+                self.kept_key_left();
                 self.forget_secrets();
                 continue;
             }
@@ -2400,6 +2417,7 @@ impl Model {
                     self.crypto.load_mnemonic(&words)?;
                 }
             }
+            self.kept_key_came();
         }
         // both Confirm rows of the screen: the host's request, and a wallet made on the
         // device from its own key, which carries no descriptor
@@ -2407,6 +2425,8 @@ impl Model {
             if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
                 let (_, descriptor) = if self.in_host_request { self.host_wallet() } else { (String::new(), String::new()) };
                 self.crypto.add_wallet(&name, &descriptor)?;
+                // and the card keeps it, for the next start of the device (`kept`)
+                self.kept_wallet_stored(&name, &descriptor);
             }
         }
         Ok(())
@@ -2781,6 +2801,7 @@ impl Model {
                         }
                         if old != new {
                             self.crypto.rename_wallet(&old, &new);
+                            self.kept_wallet_renamed(&old, &new);
                         }
                     }
                     self.set(key, var);
@@ -2804,6 +2825,7 @@ impl Model {
                         l.retain(|w| *w != name);
                     }
                     self.crypto.remove_wallet(&name);
+                    self.kept_wallet_removed(&name);
                 }
                 "wallet_append" => {
                     let name = self.str_var(key);
@@ -3653,7 +3675,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
             }
             ("label", _) => {
-                if let Some(text) = model.label_text(spec, tpl, w) {
+                if let Some(text) = model.label_text(spec, w) {
                     push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
                 }
             }
@@ -6129,6 +6151,67 @@ mod view_model_tests {
         assert_eq!(
             empty_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
             ["Default"]
+        );
+    }
+
+    #[test]
+    fn label_row_reads_text_from_compiled_spec_for_any_template_and_keeps_role_var_for_bare_placeholder() {
+        let mut spec = Spec::load();
+        let row_text = |s: &Spec, tpl: &str, role: &str| {
+            s.templates[tpl]["widgets"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["type"].as_str() == Some("label") && w["role"].as_str() == Some(role))
+                .and_then(|w| w["text"].as_str())
+                .map(str::to_string)
+        };
+        assert_eq!(row_text(&spec, "wallet_confirm", "policy").as_deref(), Some("Policy: {{policy}}"));
+        assert_eq!(row_text(&spec, "wallet_info", "policy").as_deref(), Some("Policy: {{policy}}"));
+        assert_eq!(row_text(&spec, "wallet_address", "policy").as_deref(), Some("{{policy}}"));
+        assert_eq!(
+            row_text(&spec, "wallet_address", "warning").as_deref(),
+            Some("{{gap limit / reuse warning}}")
+        );
+        for tpl in spec.templates.values() {
+            for w in tpl["widgets"].as_array().unwrap() {
+                if w["type"].as_str() != Some("label") {
+                    assert!(w.get("text").is_none(), "non-label widget should not carry text: {w}");
+                }
+            }
+        }
+
+        let prog_widgets = spec.templates.get_mut("progress").unwrap()["widgets"].as_array_mut().unwrap();
+        let prog_row = prog_widgets.iter_mut().find(|w| w["role"].as_str() == Some("progress")).unwrap();
+        prog_row["text"] = J::String("Scanning: {{progress}}".into());
+        let prog_model = Model::new(
+            spec,
+            "progress.card_wait",
+            BTreeMap::from([("progress".to_string(), Var::Str("42%".into()))]),
+        );
+        let prog = prog_model.snapshot();
+        assert_eq!(prog.labels, ["Scanning: 42%"]);
+        let prog_vm = snapshot_widgets(&prog_model.spec, &prog_model, &prog);
+        assert!(prog_vm.labels.iter().any(|l| l.text == "Scanning: 42%"), "{:?}", prog_vm.labels);
+
+        let warn_model = Model::new(
+            Spec::load(),
+            "wallet.address",
+            BTreeMap::from([
+                ("network".to_string(), Var::Str("regtest".into())),
+                ("wallet.name".to_string(), Var::Str("Default".into())),
+                ("address".to_string(), Var::Str("bcrt1qexample".into())),
+                ("policy".to_string(), Var::Str("Native Segwit, single key".into())),
+                ("warning".to_string(), Var::Str("Address beyond gap limit".into())),
+            ]),
+        );
+        let warn = warn_model.snapshot();
+        assert_eq!(warn.labels, ["Native Segwit, single key", "Address beyond gap limit"]);
+        let warn_vm = snapshot_widgets(&warn_model.spec, &warn_model, &warn);
+        assert!(
+            warn_vm.labels.iter().any(|l| l.text == "Address beyond gap limit"),
+            "{:?}",
+            warn_vm.labels
         );
     }
 }

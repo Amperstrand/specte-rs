@@ -1,0 +1,556 @@
+{
+ "provenance": {
+  "binary": "aa7fa545298cc28d1d2c0d3aa1ff64f42a837e37ee4e4191ddcd105b52c7916d",
+  "built from": "main at e003f7a",
+  "V0": "e295a8f8cb0ff379a72da959782e601e8fcb15dd992bec628a50b226424a19fe",
+  "V1": "d192d4e4fb391bc8838b6934b1f993d8e101318bd8da884c626ed037b620fc2f"
+ },
+ "variants": [
+  "V0",
+  "V1"
+ ],
+ "pacings": {
+  "events": {
+   "per variant": {
+    "V0": {
+     "load at start": 8.52,
+     "load at end": 16.7,
+     "wall": 604.5,
+     "story_seconds": 788.9
+    },
+    "V1": {
+     "load at start": 16.7,
+     "load at end": 17.9,
+     "wall": 57.5,
+     "story_seconds": 25.9
+    }
+   },
+   "parts": {
+    "shards/recorded": {
+     "stories": 38,
+     "counts": {
+      "V0": [
+       35,
+       3,
+       0,
+       0
+      ],
+      "V1": [
+       35,
+       3,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 256,
+      "V1": 256
+     },
+     "story_seconds": {
+      "V0": 145.5,
+      "V1": 3.9
+     },
+     "wall": {
+      "V0": 49.1,
+      "V1": 5.1
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "shards/edges": {
+     "stories": 59,
+     "counts": {
+      "V0": [
+       57,
+       2,
+       0,
+       0
+      ],
+      "V1": [
+       57,
+       2,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 383,
+      "V1": 383
+     },
+     "story_seconds": {
+      "V0": 219.5,
+      "V1": 6.1
+     },
+     "wall": {
+      "V0": 70.7,
+      "V1": 7.3
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 59,
+       "equal": 59,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 59,
+       "equal": 59,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "shards/wallet_types": {
+     "stories": 4,
+     "counts": {
+      "V0": [
+       4,
+       0,
+       0,
+       0
+      ],
+      "V1": [
+       4,
+       0,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 32,
+      "V1": 32
+     },
+     "story_seconds": {
+      "V0": 18.0,
+      "V1": 0.6
+     },
+     "wall": {
+      "V0": 7.9,
+      "V1": 1.2
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 4,
+       "equal": 4,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 4,
+       "equal": 4,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "files/legacy_v1": {
+     "stories": 29,
+     "counts": {
+      "V0": [
+       28,
+       1,
+       0,
+       0
+      ],
+      "V1": [
+       28,
+       1,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 501,
+      "V1": 501
+     },
+     "story_seconds": {
+      "V0": 191.3,
+      "V1": 8.8
+     },
+     "wall": {
+      "V0": 216.8,
+      "V1": 18.8
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 29,
+       "equal": 29,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 29,
+       "equal": 29,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "files/ways_back_v1": {
+     "stories": 13,
+     "counts": {
+      "V0": [
+       8,
+       5,
+       0,
+       0
+      ],
+      "V1": [
+       8,
+       5,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 142,
+      "V1": 142
+     },
+     "story_seconds": {
+      "V0": 69.0,
+      "V1": 2.3
+     },
+     "wall": {
+      "V0": 81.4,
+      "V1": 7.3
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 13,
+       "equal": 13,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 13,
+       "equal": 13,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "recorded on one console/recorded": {
+     "stories": 38,
+     "counts": {
+      "V0": [
+       35,
+       3,
+       0,
+       0
+      ],
+      "V1": [
+       35,
+       3,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 256,
+      "V1": 256
+     },
+     "story_seconds": {
+      "V0": 145.6,
+      "V1": 4.2
+     },
+     "wall": {
+      "V0": 178.4,
+      "V1": 17.5
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    }
+   }
+  },
+  "quiet": {
+   "per variant": {
+    "V0": {
+     "load at start": 12.51,
+     "load at end": 13.23,
+     "wall": 794.1,
+     "story_seconds": 1278.2
+    },
+    "V1": {
+     "load at start": 17.9,
+     "load at end": 12.51,
+     "wall": 580.1,
+     "story_seconds": 952.9
+    }
+   },
+   "parts": {
+    "shards/recorded": {
+     "stories": 38,
+     "counts": {
+      "V0": [
+       35,
+       3,
+       0,
+       0
+      ],
+      "V1": [
+       35,
+       3,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 256,
+      "V1": 256
+     },
+     "story_seconds": {
+      "V0": 283.4,
+      "V1": 206.2
+     },
+     "wall": {
+      "V0": 86.3,
+      "V1": 59.3
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 38,
+       "equal": 38,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "shards/edges": {
+     "stories": 59,
+     "counts": {
+      "V0": [
+       57,
+       2,
+       0,
+       0
+      ],
+      "V1": [
+       57,
+       2,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 383,
+      "V1": 383
+     },
+     "story_seconds": {
+      "V0": 427.2,
+      "V1": 309.9
+     },
+     "wall": {
+      "V0": 124.2,
+      "V1": 85.4
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 59,
+       "equal": 59,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 59,
+       "equal": 59,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "shards/wallet_types": {
+     "stories": 4,
+     "counts": {
+      "V0": [
+       4,
+       0,
+       0,
+       0
+      ],
+      "V1": [
+       4,
+       0,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 32,
+      "V1": 32
+     },
+     "story_seconds": {
+      "V0": 35.2,
+      "V1": 26.0
+     },
+     "wall": {
+      "V0": 12.7,
+      "V1": 8.4
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 4,
+       "equal": 4,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 4,
+       "equal": 4,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "files/legacy_v1": {
+     "stories": 29,
+     "counts": {
+      "V0": [
+       28,
+       1,
+       0,
+       0
+      ],
+      "V1": [
+       28,
+       1,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 501,
+      "V1": 501
+     },
+     "story_seconds": {
+      "V0": 396.5,
+      "V1": 309.5
+     },
+     "wall": {
+      "V0": 422.5,
+      "V1": 320.0
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 29,
+       "equal": 29,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 29,
+       "equal": 29,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    },
+    "files/ways_back_v1": {
+     "stories": 13,
+     "counts": {
+      "V0": [
+       8,
+       5,
+       0,
+       0
+      ],
+      "V1": [
+       8,
+       5,
+       0,
+       0
+      ]
+     },
+     "steps": {
+      "V0": 142,
+      "V1": 142
+     },
+     "story_seconds": {
+      "V0": 135.9,
+      "V1": 101.3
+     },
+     "wall": {
+      "V0": 148.4,
+      "V1": 106.6
+     },
+     "verdicts equal": true,
+     "traces": {
+      ".serial.json": {
+       "files": 13,
+       "equal": 13,
+       "different": []
+      },
+      ".layout.json": {
+       "files": 13,
+       "equal": 13,
+       "different": []
+      }
+     },
+     "only in one variant": {
+      "V1": [],
+      "V0": []
+     }
+    }
+   }
+  }
+ }
+}

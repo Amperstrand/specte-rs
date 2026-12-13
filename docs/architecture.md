@@ -1,0 +1,181 @@
+# Architecture: what is built, and how the parts meet
+
+Where each thing lives at `main` `541ae52` (2026-12-13), read from the manifests and the
+sources of the tree. The method that produced it is `docs/framework.md`; what "the same
+device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
+
+## The shape
+
+```
+                   spec/   states, transitions, menus, templates, host commands, stories
+                     |    tools/compile_spec.py
+                     v
+           rust/model   specte-model: the interpreter of the spec, the view model (no_std)
+                     |    seams: Crypto | Storage | Smartcard | Clock | RandomBytes
+      +---------------+---------------------+-----------------------+
+      |               |                     |                       |
+ rust/crypto     rust/wallet          rust/qr-encode          rust/smartcard
+ RealCrypto      BIP-39/32 keys,      the three code forms    the data format of the
+ behind Crypto   descriptors,         of the legacy, and      legacy applet, a keystore,
+                 PSBT signing         their decoder           a virtual card
+                     |
+       rust/board/device   specte-device: Session, one engine for a touch, a console
+        |                 line and the tick of the clock
+        |                    |                        |
+ firmware (specte-board)  examples/window.rs     examples/loopback.rs
+ the STM32F469I-DISCO     the desktop window      the device that is all console
+        \____________________ | ____________________/
+                             v
+          rust/board/render   specte-render: embedded-graphics, pixels the caller owns
+                             ^
+          rust/board/card    specte-card: a FAT volume over a block device
+```
+
+Two cargo workspaces, because they build for two targets:
+
+- `rust/` is built for the host: `model`, `sim`, `wallet`, `wallet-vectors`, `crypto`,
+  `qr-encode`, `smartcard`.
+- `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
+  `render`, `firmware`. The crates that touch no hardware also build for the host, where
+  their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
+  1.100.1); `rust/board/.cargo/config.toml` defines the aliases `host-test` and `host-run`.
+
+## The spec is the source
+
+`spec/` holds the behaviour of the legacy device as data: `screens.json` (23 layout
+templates), `menus.json` (22 menus), `flows/*.json` (114 states, 335 transitions, 18 host
+commands), `theme.json`, and the stories under `stories/` (169: what a user does, step by
+step, with what the device must show). `tools/compile_spec.py` makes
+`rust/model/spec.json` of it. The firmware does not embed the whole of it: it embeds the
+part it reads at boot (`rust/model/src/device_spec.rs`): 141,651 bytes parsed against
+672,978 for the whole (`rust/board/README.md`, "Build and test").
+
+Generated files are regenerated, never edited: `rust/model/spec.json`, `tests/robot/`,
+`spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+
+## One model, behind seams
+
+`specte-model` (`rust/model`) is the interpreter of the spec: it holds the state, the
+menus, the wallets of the session, and it answers the commands of the host (`host.rs`). It
+draws nothing and calls no hardware: everything that differs between a board, a desktop
+and a test is a trait it is given.
+
+| seam | file | what stands behind it |
+|---|---|---|
+| `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet |
+| `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
+| `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
+| `Clock`, `RandomBytes` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`); in the firmware the generator of the chip, with the boot clock as the fallback of the keypad |
+| `Entropy` | `rust/crypto/src/lib.rs` | what the wallet takes for a new key: `HostEntropy` (`/dev/urandom`) in the examples of the host, the generator of the chip in the firmware |
+
+A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"` in its
+`!identity`.
+
+## The wallet, the codes, the card
+
+- **`specte-wallet`** (`rust/wallet`): one BIP-39 key from words or entropy, BIP-32
+  derivation, descriptors through `miniscript`, the six script forms the legacy knows, the
+  review of a PSBT, its signature, finalization and extraction. One validated reading of an
+  input of a PSBT serves both the review and the signing (`psbt::spent`; #277, #290), held
+  to 143 rows of adversarial PSBTs. BIP-85 is of the tree (`bip85.rs`, #171). It builds
+  without an operating system.
+- **`specte-crypto`** (`rust/crypto`): `RealCrypto` behind the `Crypto` seam. Every command
+  the legacy answers with a line, it answers with the line of the legacy; what it refuses,
+  it refuses with `error: ` and the message of the legacy's exception. The commands:
+  `fingerprint`, `xpub`, `getrandom`, `listwallets`, `signmessage`, `slip77`, `sign`.
+- **`specte-qr-encode`** (`rust/qr-encode`): the three code forms of the legacy, encoders
+  and decoders alike: `Base64Encoder`, `LegacyBcurEncoder` (Legacy BC-UR),
+  `CryptoPsbtEncoder`; a code in parts is read a frame at a time, within the bounds of a
+  scan (a frame of 4,000 bytes, a code of 256 parts, 1,024 frames, 1 mebibyte in all). An
+  animated code changes every `DEFAULT_RATE_MS` = 500 ms, as the legacy draws it.
+- **`specte-card`** (`rust/board/card`): `fatfs` (`rafalh/rust-fatfs`, pinned by commit)
+  over a `BlockDevice`. On the host the device is a file image (`FileBlocks`); in the
+  firmware it is the slot of the board (`rust/board/firmware/src/slot.rs`: SDMMC in four
+  bits, a card asked for at 400 kHz and read at 24 MHz). What the device writes is what the
+  legacy writes, judged by the DOS tools (`mtools`, `fsck.fat`), never by the code that
+  wrote it.
+- **`specte-smartcard`** (`rust/smartcard`): the data format of the legacy applet
+  (`data.rs`: `GET_SECRET` and `SET_SECRET`, AES-256-CBC with HMAC-SHA256), the APDU
+  transport (`CardTransport`), the secure channel, `MemoryCardClient` and `CardKeystore`.
+  It is built and tested, and behind no device: a user reaches none of it
+  (`DIV.smartcard-keystore-not-legacy`, #137).
+
+## One session engine
+
+`specte-device` (`rust/board/device`) is what the devices share. `Session`
+(`session.rs`) holds the model, the screen last shown and the sequence number, and takes
+three kinds of input: a touch (`touch`, `slide`), a console line (`command`), and the
+passing of time (`tick`, `refresh`). It answers with events on its output: the screen it
+led to, its acknowledgement, the answer of a host. It knows no board, no transport and no
+toolkit: what the device has is the `Board` trait.
+
+Three devices are built on it, and none keeps a rule of its own:
+
+| device | where | its hardware | its host |
+|---|---|---|---|
+| the firmware | `rust/board/firmware` (`specte-board`) | the panel, the touch controller, the slot of the card, the generator of the chip, the CRC unit | the console of the ST-LINK serial port (USART3) |
+| the desktop window | `rust/board/device/examples/window.rs` | a window of minifb, 480 by 800, the mouse for a finger | the keyboard and the mouse; `--dump` writes the frames |
+| the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file | its standard input and output, a line at a time |
+
+The loopback and the window have the real wallet by default (`--wallet=recorded` for the
+stand-in). **The firmware is the other way round**: it carries the recorded answers by
+default, and the real wallet is its feature `wallet`.
+
+Two more executors stand beside them: `specte-sim` (`rust/sim`), the Rust navigation with
+the Slint window, which is the `rust_sim` executor of the gate; and the legacy simulator,
+the real MicroPython firmware of specter-diy under instrumentation, which is the oracle.
+
+## The firmware and the board
+
+The board is the STM32F469I-DISCO. The firmware (`rust/board/firmware/src/main.rs`, with
+embassy) uses it so (`rust/board/README.md`, "The board, as the firmware uses it"):
+
+- **Panel**: NT35510, 480 by 800, ARGB8888, in the SDRAM from `0xC0000000`; the heap is the
+  SDRAM behind the panel. `!fb` sends what the display controller scans out, read from its
+  registers (`specte_device::frame`).
+- **Touch**: FT6X06 on I2C1; a touch is a `{"event":"pointer",..}` on the console.
+- **Console**: USART3, PB10 and PB11, 115200 8N1, the ST-LINK virtual COM port.
+- **Random**: the generator of the chip for the keys the device makes and for the order of
+  the digits of the PIN keypad. A fill is whole or not at all; a generator that gives no
+  word in 50 ms, an error, or zeroes for a key is refused, and the device stays up to say
+  so.
+- **Image**: the CRC unit of the chip reads the image it is part of at boot
+  (`image.rs`), checked against a software model first; `!identity` then says the bytes and
+  the CRC of the image it runs, and whether the unit agreed (`image_unit`).
+- **Not in the firmware**: a USB device driver, and a driver for the QR scanner (the rig
+  of #57). A code reaches the session by the `qr` line of the console until then.
+
+The wallet firmware links only with the small tables of the crypto stack and at
+`opt-level = "s"`, the profile of the board: 2 MiB of flash is the limit
+(`rust/board/README.md`, "Build and test", has the table of the sizes).
+
+## The console line
+
+The rules are in the module docs of `specte_device::session` and in `rust/board/README.md`,
+"The console line". In short:
+
+| a line | what it does |
+|---|---|
+| `{"cmd":"click","text":"<button>"}` | a tap on a button |
+| `{"cmd":"pin","value":"1234"}`, `{"cmd":"type","value":".."}`, `{"cmd":"digits",..}`, `{"cmd":"mnemonic","value":".. words .."}`, `{"cmd":"key",..}` | what a user types; `mnemonic` gives the device its key from words |
+| `{"cmd":"slide","rows":N}` | a slide of the finger over a review longer than a screen |
+| `{"cmd":"host","request":"..","confirm":..}` | a request of the host (`fingerprint`, `xpub`, `sign ..`, `signmessage`, `listwallets`, `addwallet`, ..) |
+| `{"cmd":"qr","frame":".."}` (or `"scan"`) | one frame the scanner read; a code in parts is read a frame at a time |
+| `{"cmd":"screen"}` | the screen as it is, as a snapshot |
+| `{"cmd":"tick","ms":N}` | steps a clock that stands still (`--clock=step`) |
+| `!status`, `!identity` | what the device has (a card or not) and what it is (wallet, entropy, storage, clock) |
+| `!fb` | the pixels of the panel |
+| `!reset`, `!wipe` | the device starts over, as `quit` does. Nothing of a key is stored, so `!wipe` has no key to erase: it forgets the session the one way it can, by starting over, and says `wiping` as the legacy board does. What the card keeps (since #345: the wallets the host brought, the label) it leaves, as the legacy's wipe leaves the files of its card |
+
+A command answers with the screen it led to (`{"event":"screen",..}`) and then
+`{"event":"ack","cmd":..,"ok":true}`; one the model refuses answers with the
+acknowledgement alone, `ok` false and the reason in `error`.
+
+## The tools around it
+
+The Python of the tree drives these devices and judges them: `tools/run_stories.py` (the
+story suites on a target), `rust/board/tools/loopback_console.py` (serves a loopback to it
+as a console), `rust/board/tools/loopback_shadow.py` (every story on several loopbacks at
+once), `rust/board/tools/journey.py` (the journeys: what a user does, judged from the
+host), `rust/board/tools/build_image.py` (the reproducible image of the firmware).
+`docs/development.md` says how to run them.

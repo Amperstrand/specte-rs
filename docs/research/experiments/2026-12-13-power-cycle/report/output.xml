@@ -1,0 +1,892 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-13T08:23:42.028752" rpa="false" schemaversion="5">
+<suite id="s1" name="Power cycle: stopped abruptly, started again on the same card">
+<suite id="s1-s1" name="identity">
+<test id="s1-s1-t1" name="001 [the device] query device identity (!identity)">
+<kw name="query device identity (!identity)">
+<msg level="INFO">specte-device loopback: a device that is all console; console up</msg>
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}</msg>
+<msg level="INFO">{"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"image","version":"0.1.0","wallet":true}</msg>
+<arg>!identity</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s1-t2" name="checks of identity">
+<kw name="board">
+<msg level="INFO">board: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="wallet">
+<msg level="INFO">wallet: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="crypto">
+<msg level="INFO">crypto: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="entropy">
+<msg level="INFO">entropy: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="renderer">
+<msg level="INFO">renderer: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="has_the_real_wallet">
+<msg level="INFO">has_the_real_wallet: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<doc>6 of 6 checks passed</doc>
+<status status="PASS" elapsed="0.000000"/>
+</test>
+<doc>journey `identity`: PASS (6/6 checks passed)</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s2" name="between identity and recover">
+<test id="s1-s2-t1" name="002 [the device] query device status (!status)">
+<kw name="query device status (!status)">
+<msg level="INFO">{"crypto":{"phrase":{"calls":1,"last_us":9,"total_us":9,"worst_us":9}},"event":"status","screen":"PinScreen","sd":true,"seq":1,"template":"pin"}</msg>
+<arg>!status</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t2" name="003 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t3" name="004 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t4" name="005 [the device] tap Enter recovery phrase">
+<kw name="tap Enter recovery phrase">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}</msg>
+<arg>{"cmd": "click", "text": "Enter recovery phrase"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t5" name="006 [the device] enter recovery phrase (12 words)">
+<kw name="enter recovery phrase (12 words)">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}</msg>
+<arg>{"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s2-t6" name="007 [the device] tap Done">
+<kw name="tap Done">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "click", "text": "\uf00c Done"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s3" name="recover">
+<test id="s1-s3-t1" name="008 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">{"event":"host","result":"73c5da0a","seq":6}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.256000"/>
+</kw>
+<doc>journey.json recorded 1.280 s for recover, shared evenly across 5 steps (0.256 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:26+00:00" elapsed="0.256000"/>
+</test>
+<test id="s1-s3-t2" name="009 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":6}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26.256000+00:00" elapsed="0.256000"/>
+</kw>
+<doc>journey.json recorded 1.280 s for recover, shared evenly across 5 steps (0.256 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:26.256000+00:00" elapsed="0.256000"/>
+</test>
+<test id="s1-s3-t3" name="010 [the device] host request: sign (448 chars)">
+<kw name="host request: sign (448 chars)">
+<msg level="INFO">{"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":7,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<msg level="INFO" html="true">&lt;p&gt;01-confirmation.png — placed by journey.json: records the screen it shows (&lt;a href="../01-confirmation.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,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oXVNDZfm8pmrO7qJY+nS/Qx7BWx/J7/6b/V+ObXRVma3C1zREQFdTorjc6R8md+88N5EtzvldWG7e5vqVtz7/aLjXF63puTXL8st7z7GSPaevTi4kGfU7vTdoqZPNMTaN6BHHyIY7Q41XNr75SXeXW3rWThWozcbW213hcL9g0eneosuV8vrlpfObs7lM5ewdcqrmhO93DY623K6optd+fmx0RePdnebXbdm04U2jecX8PpOb+u62U01rZSvK1eEV7l34FSB5b9vzbrlLQ7Ll85chTkJAUJpgwYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQv2peYk///Jr8zK5pz9+/+2ArThjaaX5Gfvh46fPrcpyorOH/WLaGcseGp6xbQLaic7e2sa0M5a9NTljG7RBO9c5QMPTzBnLAZqcZm4SAoTaGtAuRjhMk5PNGcthtp9srqABQm0KaBcjHGzjKeeM5WAbTzlX0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEOpPZ1fgGv75j7++fv7zX/52Yk1eAqvEiXY9H5xsZ3EFPe95dv75L397nprdk/VEr/rArqdo5vl/EwJ6xuvsfP7XOUqa00/Rf/7jr94RO9HEsZjrVsLtd4o6+Q8moIFNpPZ+BHQDve93r/P19d3z9YLhqTy17nCptwGrTZ1I5VO0u1avIaVc7GjJj+/fGq9F3R9W7t770ga9VfcWymjz3/NcnFpUWNfNGZqYPZGmTtHujejRm9KFO9Xd0gqn9+gPvAjorWZ7U0zdvRleNXSLOv3OD++h5kTa9TQrRHxvuwxp4thq19CUyHBnAnqT4VXwTlcfwA1p4lhMr0/COUXfhoCeMdtw3Krkx/fvq/JSeCmfovudwBxAE8e8Zzeg0X5IvUWv36wruabw5w+jvUEe3nh3VThFZ5eu5iQ8wIePnz6vXvnnX35tVxOo8sfvv61e1xnL8bacsZo4AEIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQmwJ6y3TisMLGU84Zy8E2nnKuoAFCbQ1olyQcpsnJ5ozlMNtPNlfQAKEaBLRLEg7Q8DRzxnKAJqfZh4+fPm8v5ennX35tVRS87Jenzlj20PCMbRnQT056WjnmUtcZSyvNz9j2AQ1AE24SAoQS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4T6P2m9ZtnmzPjiAAAAAElFTkSuQmCC" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8BAHECAAAAAckoLopvBCwUg4bM+7ij1yF5lhuGXPcgS7kXYU+aIlLYAQAAAAD9////AoCWmAAAAAAAFgAU7XV+bNztWv/ON3ugJUEc9baOZ4lzWWICAAAAABYAFGqKzVNO7VUkUwm2raXuRGi60lx0AAAAAAABAHECAAAAAf3EMMZbBWX8HLP2aZ6c5TofWEAdhaugyh6TeJ5aCnZTAAAAAAD9////AvMACycBAAAAFgAUrR1XW5eA7yya/iHBDQ363VUaxCOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}</arg>
+<status status="PASS" start="2026-12-13T07:23:26.512000+00:00" elapsed="0.256000"/>
+</kw>
+<doc>journey.json recorded 1.280 s for recover, shared evenly across 5 steps (0.256 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:26.512000+00:00" elapsed="0.256000"/>
+</test>
+<test id="s1-s3-t4" name="011 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"event":"host","result":"cHNidP8BAHECAAAAAckoLopvBCwUg4bM+7ij1yF5lhuGXPcgS7kXYU+aIlLYAQAAAAD9////AoCWmAAAAAAAFgAU7XV+bNztWv/ON3ugJUEc9baOZ4lzWWICAAAAABYAFGqKzVNO7VUkUwm2raXuRGi60lx0AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIH3e0j8xs3YnNMuGFlSKLbO6QI09DuHWU+FUWFkEDJKnAiAZrFP/wE1lzBwV1wZuVRweoP4EEWryc0kQvPIFw+ZUoQEAAAA=","seq":8}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-13T07:23:26.768000+00:00" elapsed="0.256000"/>
+</kw>
+<doc>journey.json recorded 1.280 s for recover, shared evenly across 5 steps (0.256 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:26.768000+00:00" elapsed="0.256000"/>
+</test>
+<test id="s1-s3-t5" name="012 [the device] query device status (!status)">
+<kw name="query device status (!status)">
+<msg level="INFO">{"crypto":{"answer":{"calls":2,"last_us":804,"total_us":815,"worst_us":804},"cancel":{"calls":1,"last_us":1,"total_us":1,"worst_us":1},"is_locked":{"calls":3,"last_us":1,"total_us":1,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":20684,"total_us":20684,"worst_us":20684},"phrase":{"calls":6,"last_us":2,"total_us":19,"worst_us":9},"review":{"calls":1,"last_us":117652,"total_us":117652,"worst_us":117652},"sign":{"calls":1,"last_us":126950,"total_us":126950,"worst_us":126950}},"event":"status","screen":"Menu","sd":true,"seq":8,"template":"menu"}</msg>
+<arg>!status</arg>
+<status status="PASS" start="2026-12-13T07:23:27.024000+00:00" elapsed="0.256000"/>
+</kw>
+<doc>journey.json recorded 1.280 s for recover, shared evenly across 5 steps (0.256 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.024000+00:00" elapsed="0.256000"/>
+</test>
+<test id="s1-s3-t6" name="checks of recover">
+<kw name="fingerprint_is_the_vectors">
+<msg level="INFO">fingerprint_is_the_vectors: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="xpub_is_derived_here">
+<msg level="INFO">xpub_is_derived_here: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="xpub_is_the_vectors">
+<msg level="INFO">xpub_is_the_vectors: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_finalized">
+<msg level="INFO">core_finalized: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_mempool">
+<msg level="INFO">core_mempool: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_mined">
+<msg level="INFO">core_mined: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<doc>6 of 6 checks passed</doc>
+<status status="PASS" elapsed="0.000000"/>
+</test>
+<doc>journey `recover`: PASS (6/6 checks passed)</doc>
+<status status="PASS" elapsed="1.280000"/>
+</suite>
+<suite id="s1-s4" name="between recover and power-cycle">
+<test id="s1-s4-t1" name="013 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.280000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:27.280000+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<suite id="s1-s5" name="power-cycle">
+<test id="s1-s5-t1" name="014 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.280000+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.280000+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t2" name="015 [the device] tap Enter recovery phrase">
+<kw name="tap Enter recovery phrase">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}</msg>
+<arg>{"cmd": "click", "text": "Enter recovery phrase"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.377692+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.377692+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t3" name="016 [the device] enter recovery phrase (12 words)">
+<kw name="enter recovery phrase (12 words)">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}</msg>
+<arg>{"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.475385+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.475385+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t4" name="017 [the device] tap Done">
+<kw name="tap Done">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "click", "text": "\uf00c Done"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.573077+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.573077+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t5" name="018 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event":"host","result":"tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba","seq":6}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "host", "request": "xpub m/44h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.670769+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.670769+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t6" name="019 [the device] host request: addwallet (156 chars)">
+<kw name="host request: addwallet (156 chars)">
+<msg level="INFO">{"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"ConfirmWalletScreen","seq":7,"template":"wallet_confirm","title":"Add wallet \"Registered\"?"}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<msg level="INFO" html="true">&lt;p&gt;02-register.png — placed by a rule of the report: the step before the first tap that leaves a screen (the log has no line for a frame) (&lt;a href="../02-register.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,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ECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUW8mP+K79x8mPyav0+dPHxd4FRPLVCaf2IfHt09THcugM4f5Mm1imcOEEztNoA06c5s20yaWuU0ysRPsQZt1FjDhmJlYFjDJmLlJCBA1NtAuRljMJMNmYlnM+GFzBQ0QNSrQLkZY2MiRM7EsbOTIuYIGiBJogCiBBogSaIAogQaIEmiAKIEGiBJogCiBBogSaIAogQaIEmiAKIEGiBJogCiBBogSaIAogQaIEmiAKIEGiHqz9gJehj9+/3X3659/+W3FlewEl8SKZp0Hw7YWV9Dnbafz519+247m/rCuaLcemHVEm/P/Sgj0Gbvp3P5PM0rN6iP6x++/ekfMxBbH1Vy3EjffiBr+hQk0MIpqz0egJ3Dw891uXnc/e+6+4HiUn3vu8aPeBtzsuUEaHtH9Zx1spAwf9uSRN9+/NXYP7f/ixm/vftmDHmv/FsrJ7b/tLD730MBz3ZxhEmcH6bkR3b8RffKm9MCd6v2jDYz3yV+wI9Bjnf00xXN3b46vGvYPtfqdH+7DJYM065gNJP7gdTlmi2OsWaOpyPCaCfQox1fBM119AK+QLY6r+dQncUb0bgj0GWc3jqc68ub799Xwo7AzPKLzDTALsMVx3vZjQCc/h3Tw0O53bjvyJQff/uLkp0E23niv1cCInn30ZoZwAQ+Pb59ufvK79x+mWwlc5POnjzc/18SyvDETa4sDIEqgAaIEGiBKoAGiBBogSqABogQaIEqgAaIEGiBKoAGiBBogSqABogQaIEqgAaIEGiBKoAGiBBogSqABogQaIEqgAaIEGiBKoAGiRgV6zD8nDjcYOXImloWNHDlX0ABRYwPtkoTFTDJsJpbFjB82V9AAURME2iUJC5hwzEwsC5hkzB4e3z6NP8rWu/cfpjoU7MzXUxPLHCac2CkDvWXomcoyl7omlqlMPrHTBxqASbhJCBAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINECXQAFECDRAl0ABRAg0QJdAAUQINEPVfXIn/jpHhh5wAAAAASUVORK5CYII=" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "host", "request": "addwallet Registered&amp;wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.768462+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.768462+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t7" name="020 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"event":"host","result":"success","seq":8}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.866154+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.866154+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t8" name="021 [the device] host request: listwallets">
+<kw name="host request: listwallets">
+<msg level="INFO">{"event":"host","result":"[\"Default\", \"Registered\"]","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "listwallets"}</arg>
+<status status="PASS" start="2026-12-13T07:23:27.963846+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:27.963846+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t9" name="022 [the device] host request: sign (448 chars)">
+<kw name="host request: sign (448 chars)">
+<msg level="INFO">{"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":9,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Registered\""}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}</msg>
+<msg level="INFO" html="true">&lt;p&gt;03-confirmation.png — placed by journey.json: records the screen it shows (&lt;a href="../03-confirmation.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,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sr2KK+hlz7Pzz3/52/PU7J+sL9TVBw49RTPP/5sQ0Au6s/P5v85R0rz8FP3nP/7qE3EQTRyruW4l3HGnqJP/ZAIa2EVqH0dANzD4fdedr91vz+4N41N5bt3xUh8DNps7kcqnaH+tQUNKudjJkh/ffzS6Rf1/bNy996UNeq/+LZTJ5r/nuTi3qLCumzM0sXgizZ2i/RvRkzelC3eq+6UVTu/Jf9AR0Hst9qaYu3szvmroF/XyOz+8h5oT6dDTrBDxg+0ypoljr0NDUyLDnQnoXcZXwQddfQA3pIljNb0+CecUfRsCesFiw3Grkh/ff67KS6FTPkWPO4E5gSaOZc9uQJP9kAaLule2lVxT+PMfk71BHj54d1U4RReXbuYkPMGHj58+b175519+bVcTqPLH779tXtcZy/n2nLGaOABCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAULsCes904rDBzlPOGcvJdp5yrqABQu0NaJcknKbJyeaM5TT7TzZX0AChGgS0SxJO0PA0c8Zygian2YePnz7vL+Xp519+bVUUdI7LU2csR2h4xrYM6CcnPa2cc6nrjKWV5mds+4AGoAk3CQFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFC/R/Bbgsirx/sDgAAAABJRU5ErkJggg==" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<msg level="INFO" html="true">&lt;p&gt;04-power-cycle-pin.png — placed by a rule of the report: the step before the first tap that leaves a screen (the log has no line for a frame) (&lt;a href="../04-power-cycle-pin.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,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NECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRA1Kd778BNvb48Pzw8fPn2/d47wnW9vjwb5ZXZnLwb4wzuQDPo7QDvjjTrY3zXZzu12qR5nCEeJdDDDvBojOz67L3xHWf6/DBOoBmBOg9inEYPEeijr8BO5pVxgYH1GesiIWulziPYTqrGGeghZtCsmzqPYPPJnNHe/go0sABjLlFa4mAl9s5YH4VmBYYI9Jdv319fnrdnrHfEK7M3lMaX1bDEARA1SqC3c2fTK1iWvUXnoU7hUQL9MOrfRIIVGHaC9fj56eu99wGAIwaaQQMsi0ADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0QJNECUQANECTRAlEADRAk0QJRAA0R9uvcO3MLry/PR2798+37jPeF6dkfZyK7SZoiHGtwhAn04om8lm4XaPXVfX55fX56HOo1HMOY5a4mDxdubWG0zfc99YlbDjuaIgR7wjRIs18gn7BBLHMByjZnmjeFm0CO/Gq/V3pqGIWY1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" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8BAHECAAAAAfqKJMtmCu7Yws8YssNcG7UzzVF7kqA8gRdZAOK5NnEBAAAAAAD9////AoCWmAAAAAAAFgAUSFvzv3gvI/eYUMNH1UVmYkEh51VzWWICAAAAABYAFEJgKjraIzZPVA52hmC41iy1G9gVAAAAAAABAHECAAAAAckoLopvBCwUg4bM+7ij1yF5lhuGXPcgS7kXYU+aIlLYAAAAAAD9////AoDw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnnmDxAkAQAAABYAFNUD1UNr6NDpRBWx6jWxMtW18L0oZwAAAAEBH4Dw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnkiBgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391hhzxdoKLAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.061538+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.061538+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t10" name="023 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"event":"host","result":"cHNidP8BAHECAAAAAfqKJMtmCu7Yws8YssNcG7UzzVF7kqA8gRdZAOK5NnEBAAAAAAD9////AoCWmAAAAAAAFgAUSFvzv3gvI/eYUMNH1UVmYkEh51VzWWICAAAAABYAFEJgKjraIzZPVA52hmC41iy1G9gVAAAAAAABAR+A8PoCAAAAABYAFDotQUWk8JhSOz6BJ/Hah8/FW455IgICp0UTlXNTafLs38gpwPd06I7xMD3+Wy8E26qzClNd/dZHMEQCIGbVrIroUEqA6/1DxzEeiOIw/KcrSfKrx7bVg/5zt3P8AiAG/QMI47KRqj/9Kj2ctWwg4uugQJJCuoNzA3861N2lbQEAAAA=","seq":10}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.159231+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.159231+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t11" name="024 [the device] host request: setlabel (11 chars)">
+<kw name="host request: setlabel (11 chars)">
+<msg level="INFO">{"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Current device label: Specter-DIY","note":"","popup":true,"screen":"Prompt","seq":11,"template":"prompt","title":"\n\nSet device label to: Power cycle\n"}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":11}</msg>
+<arg>{"cmd": "host", "request": "setlabel Power cycle"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.256923+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.256923+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t12" name="025 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":12,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"event":"host","result":"Power cycle","seq":12}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":12}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.354615+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.354615+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t13" name="026 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">{"event":"host","result":"73c5da0a","seq":12}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.452308+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.452308+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t14" name="027 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":12}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.550000+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.550000+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t15" name="028 [the device] query device identity (!identity)">
+<kw name="query device identity (!identity)">
+<msg level="INFO">{"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"image","version":"0.1.0","wallet":true}</msg>
+<arg>!identity</arg>
+<status status="PASS" start="2026-12-13T07:23:28.647692+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.647692+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t16" name="029 [the device] query device status (!status)">
+<kw name="query device status (!status)">
+<msg level="INFO">{"crypto":{"add_wallet":{"calls":1,"last_us":4136,"total_us":4136,"worst_us":4136},"answer":{"calls":3,"last_us":874,"total_us":1722,"worst_us":874},"cancel":{"calls":3,"last_us":1,"total_us":3,"worst_us":1},"check_wallet":{"calls":1,"last_us":3148,"total_us":3148,"worst_us":3148},"is_locked":{"calls":7,"last_us":0,"total_us":5,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":18168,"total_us":18168,"worst_us":18168},"phrase":{"calls":10,"last_us":1,"total_us":26,"worst_us":8},"review":{"calls":1,"last_us":106125,"total_us":106125,"worst_us":106125},"sign":{"calls":1,"last_us":136397,"total_us":136397,"worst_us":136397}},"event":"status","screen":"Menu","sd":true,"seq":12,"template":"menu"}</msg>
+<arg>!status</arg>
+<status status="PASS" start="2026-12-13T07:23:28.745385+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.745385+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t17" name="030 [the device] host request: listwallets">
+<kw name="host request: listwallets">
+<msg level="INFO">{"event":"host","result":"[\"Default\", \"Registered\"]","seq":12}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}</msg>
+<arg>{"cmd": "host", "request": "listwallets"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.843077+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.843077+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t18" name="031 [the device] host request: getlabel">
+<kw name="host request: getlabel">
+<msg level="INFO">tool note: the power is lost: the device's process 2290079 is killed where it stands</msg>
+<msg level="INFO">{"event":"host","result":"Power cycle","seq":12}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}</msg>
+<arg>{"cmd": "host", "request": "getlabel"}</arg>
+<status status="PASS" start="2026-12-13T07:23:28.940769+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:28.940769+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t19" name="032 [the device] query current screen">
+<kw name="query current screen">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}</msg>
+<msg level="INFO">{"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "screen"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.038462+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.038462+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t20" name="033 [the device] query device identity (!identity)">
+<kw name="query device identity (!identity)">
+<msg level="INFO">{"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"image","version":"0.1.0","wallet":true}</msg>
+<arg>!identity</arg>
+<status status="PASS" start="2026-12-13T07:23:29.136154+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.136154+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t21" name="034 [the device] query device status (!status)">
+<kw name="query device status (!status)">
+<msg level="INFO">{"crypto":{"phrase":{"calls":2,"last_us":4,"total_us":10,"worst_us":6}},"event":"status","screen":"PinScreen","sd":true,"seq":2,"template":"pin"}</msg>
+<arg>!status</arg>
+<status status="PASS" start="2026-12-13T07:23:29.233846+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.233846+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t22" name="035 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">host error answer: error: Device is locked</msg>
+<msg level="INFO">{"event":"host","result":"error: Device is locked","seq":2}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.331538+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.331538+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t23" name="036 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">host error answer: error: Device is locked</msg>
+<msg level="INFO">{"event":"host","result":"error: Device is locked","seq":2}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.429231+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.429231+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t24" name="037 [the device] host request: listwallets">
+<kw name="host request: listwallets">
+<msg level="INFO">host error answer: error: Device is locked</msg>
+<msg level="INFO">{"event":"host","result":"error: Device is locked","seq":2}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "host", "request": "listwallets"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.526923+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.526923+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t25" name="038 [the device] host request: getlabel">
+<kw name="host request: getlabel">
+<msg level="INFO">host error answer: error: Device is locked</msg>
+<msg level="INFO">{"event":"host","result":"error: Device is locked","seq":2}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "host", "request": "getlabel"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.624615+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.624615+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t26" name="039 [the device] host request: sign (448 chars)">
+<kw name="host request: sign (448 chars)">
+<msg level="INFO">host error answer: error: Device is locked</msg>
+<msg level="INFO">{"event":"host","result":"error: Device is locked","seq":2}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8BAHECAAAAAdDD71dTeWEybmIdnMVaDDfHelYHSTmvQYJoZ9Uu1L0aAAAAAAD9////AoCWmAAAAAAAFgAUSzjlkB8wRtWYYQ3sVK0b+VwfZQhzWWICAAAAABYAFMJBBgtNg4ryU17OCsK32dyChkJgAAAAAAABAHECAAAAAfqKJMtmCu7Yws8YssNcG7UzzVF7kqA8gRdZAOK5NnEBAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFCybK2xs8pBQZ07P9n6hPFUXqaq0aQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.722308+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.722308+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t27" name="040 [the device] query device status (!status)">
+<kw name="query device status (!status)">
+<msg level="INFO">{"crypto":{"phrase":{"calls":2,"last_us":4,"total_us":10,"worst_us":6}},"event":"status","screen":"PinScreen","sd":true,"seq":2,"template":"pin"}</msg>
+<arg>!status</arg>
+<status status="PASS" start="2026-12-13T07:23:29.820000+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.820000+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t28" name="041 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Confirm your PIN code"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:29.917692+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:29.917692+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t29" name="042 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":4,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":4}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.015385+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.015385+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t30" name="043 [the device] query current screen">
+<kw name="query current screen">
+<msg level="INFO">{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"screen","error":null,"event":"ack","ok":true,"seq":5}</msg>
+<arg>{"cmd": "screen"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.113077+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.113077+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t31" name="044 [the device] tap Enter recovery phrase">
+<kw name="tap Enter recovery phrase">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":6,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "click", "text": "Enter recovery phrase"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.210769+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.210769+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t32" name="045 [the device] enter recovery phrase (12 words)">
+<kw name="enter recovery phrase (12 words)">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":7,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.308462+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.308462+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t33" name="046 [the device] tap Done">
+<kw name="tap Done">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "click", "text": "\uf00c Done"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.406154+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.406154+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t34" name="047 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">{"event":"host","result":"73c5da0a","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.503846+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.503846+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t35" name="048 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.601538+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.601538+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t36" name="049 [the device] host request: listwallets">
+<kw name="host request: listwallets">
+<msg level="INFO">{"event":"host","result":"[\"Default\"]","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "listwallets"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.699231+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.699231+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t37" name="050 [the device] host request: getlabel">
+<kw name="host request: getlabel">
+<msg level="INFO">{"event":"host","result":"Specter-DIY","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "getlabel"}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.796923+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.796923+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t38" name="051 [the device] host request: sign (448 chars)">
+<kw name="host request: sign (448 chars)">
+<msg level="INFO">host error answer: error: unknown-derivation: input 0: names a key of the wallet's seed outside the descriptor, at 44'/1'/0'/0/0</msg>
+<msg level="INFO">{"event":"host","result":"error: unknown-derivation: input 0: names a key of the wallet's seed outside the descriptor, at 44'/1'/0'/0/0","seq":8}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8BAHECAAAAAe60z17IzS5+RT++Wce1lr/KP6bHG06X8WDCKT4TPxgKAAAAAAD9////AoCWmAAAAAAAFgAUwweMkr/Yaye19znJ44uKDeWJQJlzWWICAAAAABYAFHP2CnhHqBJgarmiCugu/yJGLwMwAAAAAAABAHECAAAAAdDD71dTeWEybmIdnMVaDDfHelYHSTmvQYJoZ9Uu1L0aAQAAAAD9////AoDw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnnMLRoeAQAAABYAFHPNSBqX6LZ7ooOkG48thsSRjdbEagAAAAEBH4Dw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnkiBgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391hhzxdoKLAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.894615+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.894615+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t39" name="052 [the device] host request: sign (448 chars)">
+<kw name="host request: sign (448 chars)">
+<msg level="INFO">{"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":9,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}</msg>
+<msg level="INFO" html="true">&lt;p&gt;05-confirmation.png — placed by journey.json: records the screen it shows (&lt;a href="../05-confirmation.png"&gt;original&lt;/a&gt;)&lt;/p&gt;&lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAMgCAIAAAB0wSZfAAAdvklEQVR4nO3dPdbjxoEFUPYcbaIVtzbQCpQo0BZmCeMleFKHTu0l2EvwFhQo0ZzTK+i8c+9gAs7gQPgpFIAC+EDcG30fQQAFEHwsFopVHx7/8+8HAHn+49UFAGCagAYIJaABQglogFAfPn76/OoyADBBDRoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhoglIAGCCWgAUIJaIBQAhog1HevLgB38e3rl8nHv//hx5NLAlfx4eOnz68uA/fyTGq5DIs0cXAL375+mavCQywBDRBKQAOEcpOQCF3DdNcQ0W+krlw6+Ui/ZWOy+Xvc9DFuH5/cLxxNDZog375++f6HH8fBWrN0TrfK4O9um93jGzYOhxLQBOkn6WMUlOWlDcswrib34xtOo4mDW3s2m8x9EsBrCWjubtzo8WxLeVV5oKOJAyCUgOYyuoaIQWeMQZP0Ytt0v02j8gcsz6e5ecjJNHFwkkG6bei4NtfN7vHHpuT+0yaf8PhjuGuDJpaxOLgAw3dwT5o4AEIJaIBQAhoglDZogFBq0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChTHl1XxumKZmblG88MXZhy1dcukF5Gq2aM9l/jtlk7slwoze17c1fk2LlLV9x6Tb9c1U4b3OLKlfnvWniuKPuDT+YD/voLV9xac0hL66ydsvlacu5D00ccAGqz/ekBn07x9XOylu+4lJ4LTVotugi7M41u36On3wHkpsQ0Kz27euXrqbZ/X1DNXfwVMbZQxMHKzzvpGkQqNc/Y04UawloOIOMZgMBfTvlu2THbfmKS+G1tEEzbfI2oPx6FWf+nvyS8KYWfzs3109j8Rdumb8GPO6XhHMnZHByan4xWLNZbkVA31dl94MNcZY5nsZxPeEmT8i4uXntuTIWBwIaIJSbhAChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChTBrL/0mbYGlxfr++DQU+4niPmNuQO1OD5vHoJUI/IMI9S7utwAcdb7dBaEJAc3kX+lD59vXLJcpJCAHNUEg1cFCG44p0t+PlQgQ0ubqQukla3e14WeQm4d31v3GP7011jxRuf80t+vb1S7di/4/mhzCpUKrB3+MiDVohBjcnJ8/PqvK4B0glNei763/BH3/ZH3QqGLf2lu+2df+O/zhUoVTl4x2s27B1e3G/MCagqTIZLoOa4GScnf+1vaZUBdKTHJo4eE+bq716WZBDQPOettWC51qZ4SU0cQCEEtBsN2jefVXnhMVG51Y/D5k83s38aIVFmjjY5dl/rguaM9O50PNvUKr6gk2uOP53svfhXA+W/q5feLq4og8fP31+dRkAmKCJAyCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQhmwH+7rp59/OXmPv//268l7vDQD9sPt9HP5X//82/gJ//lf/310GSR1DQEN9/JM58lcHjs0qWX0IgENd7EqmvvE9Ku4SQi3sDmdN69V6fx28AsR0PD+9qTzk4x+CQENt7A/YQ/NaCa1aYP+9vVL9/f3P/w4eLz/yKuElGTuRG3e1GlH1LDknOynn39pmK3HtUdrjB5rUIPukuL5vu2/kxnoztK1eImv60KtBxcq6mn2BvSgHvc2b+BvX7/sOYqdqx8ks1SbLR7Omx3vZm2bJjR0nKn9LwmvWEOkntcXTuOn3ofITLHMUh3nbsc7drlGg59+/kVLdN/egP7+hx+fXyTLb4bum+b4afU3GNfeFivsdHG/5T0OvjjPrb4hIMqrl49o22a7Y5zc+NqzMfl6TT7hec0MnjNZtsl1y6VafBXqy3z1lD+iReJf//zbCb8F59HkJmHX7jzX5Pd8K042Tx9396m/5fFmC/vt38ebvKfXX7e8+p4yP4rnau2JWizV3Gu06myM1y0/oft7/MejeJ4XS1U+3sWrrnDFwpna9IOeS6tuaf+PwbvxiBuMk1suL63f70E9McqlKh/RftvORuWZLIRp4Yhecp4nSyWjeZXGbdCVLR6rHNThd/O77tC3qyzoOBVw35uE2xJ/rmW8lau3eLZy9HmGS2jQD9o7B+AIewO63FS6f93J20fbtjy39LH0MXPOh1C5VOUjepU9r35b9a9RTplh0dljcZS/uhbu5m14I/XTbfEr89reY/1FXZv7XEbULK0pVfmI5tSUau2rNrf98v3YyUVzPe0K57m867Xnec+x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7h4st7z7GCPZe/bi4EKeUXvQd4uaPtEQ69iAnvwRwWR3qPHSwYOXeHe1LWfhXE3ebGy13w0K9w8eveKtqq6W1y0vXdyd6jOXsHfKq5oLvdw2uthyuqGbXfn3Y5NPnuzutrhuza4LbRrPL+D1nd62dbOba1op1ys3hFe5d+DcBsuvb8265T2Oty+duQpzEgKE0gYNEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4T6rvkWf/r5l+bb5J5+/+3XE/biiqWV5lfsh4+fPrfalgudIxwX065YjtDwim0T0C50jtY2pl2xHK3JFdugDdq1zgkaXmauWE7Q5DJzkxAg1N6AVhnhNE0uNlcsp9l/salBA4TaFdAqI5xs5yXniuVkOy85NWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABggloAFCCWiAUAIaIJSABgj13asLcA3/+Ptfur//9Oe/vrAkncAi8UKHXg8utldRg172vDr/9Oe/Pi/N/sX6Ql154NBLNPP6vwkBvaC7Op//ukZJ8/JL9B9//4t3xEE0caym3kq44y5RF//JBDSwi9Q+joBuYPD9rrteu++e3RPGl/LcuuOl3gZsNnchlS/R/lqDhpTyZie3/PjjW6Nb1P9j4+G9L23Qe/VvoUw2/z2vxblFhXXdnKGJxQtp7hLt34ievClduFPd31rh8p78g46A3muxN8Xc3ZtxraG/qZff+eE91FxIh15mhYgf7JcxTRx7HRqaEhnuTEDvMq4FH1T7AG5IE8dqen0SziX6NgT0gsWG41ZbfvzxfVVeCp3yJXrcBcwJNHEse3YDmuyHNFjUPbJtyzUbf/4x2Rvk4Y13V4VLdHHpZi7CE3z4+Onz5pV/+vmXdiWBKr//9uvmdV2xnG/PFauJAyCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYIJaABQglogFACGiCUgAYItSug90wnDhvsvORcsZxs5yWnBg0Qam9Aq5JwmiYXmyuW0+y/2NSgAUI1CGhVEk7Q8DJzxXKCJpfZh4+fPu/fytNPP//SalPQOS5PXbEcoeEV2zKgn1z0tHJOVdcVSyvNr9j2AQ1AE24SAoQS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4QS0AChBDRAKAENEEpAA4T6X6BrDYeZgYmmAAAAAElFTkSuQmCC" width="480" style="max-width:480px;height:auto"&gt;</msg>
+<arg>{"cmd": "host", "request": "sign cHNidP8BAHECAAAAAdDD71dTeWEybmIdnMVaDDfHelYHSTmvQYJoZ9Uu1L0aAAAAAAD9////AoCWmAAAAAAAFgAUSzjlkB8wRtWYYQ3sVK0b+VwfZQhzWWICAAAAABYAFMJBBgtNg4ryU17OCsK32dyChkJgAAAAAAABAHECAAAAAfqKJMtmCu7Yws8YssNcG7UzzVF7kqA8gRdZAOK5NnEBAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFCybK2xs8pBQZ07P9n6hPFUXqaq0aQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}</arg>
+<status status="PASS" start="2026-12-13T07:23:30.992308+00:00" elapsed="0.097692"/>
+</kw>
+<doc>journey.json recorded 3.810 s for power-cycle, shared evenly across 39 steps (0.098 s each)</doc>
+<status status="PASS" start="2026-12-13T07:23:30.992308+00:00" elapsed="0.097692"/>
+</test>
+<test id="s1-s5-t40" name="checks of power-cycle">
+<kw name="register: the_key_is_derived_here">
+<msg level="INFO">register: the_key_is_derived_here: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="register: the_first_address_is_derived_here">
+<msg level="INFO">register: the_first_address_is_derived_here: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="register: the_device_took_the_wallet">
+<msg level="INFO">register: the_device_took_the_wallet: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="register: core_finalized">
+<msg level="INFO">register: core_finalized: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="register: core_mempool">
+<msg level="INFO">register: core_mempool: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="register: core_mined">
+<msg level="INFO">register: core_mined: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_name_was_taken">
+<msg level="INFO">the_name_was_taken: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_stop_is_abrupt">
+<msg level="INFO">the_stop_is_abrupt: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_card_holds_the_words_of_the_key_nowhere_in_plaintext">
+<msg level="INFO">the_card_holds_the_words_of_the_key_nowhere_in_plaintext: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_device_starts_on_the_same_card">
+<msg level="INFO">the_device_starts_on_the_same_card: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="asks_for_the_pin">
+<msg level="INFO">asks_for_the_pin: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_identity_is_the_one_of_before">
+<msg level="INFO">the_identity_is_the_one_of_before: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="before_the_pin_fingerprint_is_refused">
+<msg level="INFO">before_the_pin_fingerprint_is_refused: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="before_the_pin_xpub_is_refused">
+<msg level="INFO">before_the_pin_xpub_is_refused: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="before_the_pin_listwallets_is_refused">
+<msg level="INFO">before_the_pin_listwallets_is_refused: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="before_the_pin_getlabel_is_refused">
+<msg level="INFO">before_the_pin_getlabel_is_refused: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="before_the_pin_sign_is_refused">
+<msg level="INFO">before_the_pin_sign_is_refused: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="no_screen_opens_over_the_pin_pad">
+<msg level="INFO">no_screen_opens_over_the_pin_pad: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="no_key_was_loaded_before_the_pin">
+<msg level="INFO">no_key_was_loaded_before_the_pin: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_same_key_from_the_words_again">
+<msg level="INFO">the_same_key_from_the_words_again: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_pin_set_before_is_the_one_asked_for">
+<msg level="FAIL">the_pin_set_before_is_the_one_asked_for: FAIL</msg>
+<status status="FAIL" elapsed="0.000000"/>
+</kw>
+<kw name="the_registered_wallet_is_kept">
+<msg level="FAIL">the_registered_wallet_is_kept: FAIL</msg>
+<status status="FAIL" elapsed="0.000000"/>
+</kw>
+<kw name="the_registered_wallet_signs_again">
+<msg level="FAIL">the_registered_wallet_signs_again: FAIL</msg>
+<status status="FAIL" elapsed="0.000000"/>
+</kw>
+<kw name="the_name_of_the_device_is_kept">
+<msg level="FAIL">the_name_of_the_device_is_kept: FAIL</msg>
+<status status="FAIL" elapsed="0.000000"/>
+</kw>
+<kw name="core_finalized">
+<msg level="INFO">core_finalized: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_mempool">
+<msg level="INFO">core_mempool: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="core_mined">
+<msg level="INFO">core_mined: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_mutant_starts_on_another_card">
+<msg level="INFO">the_mutant_starts_on_another_card: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="the_mutant_asks_for_the_pin">
+<msg level="INFO">the_mutant_asks_for_the_pin: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="with_an_empty_card_the_registered_wallet_is_gone">
+<msg level="INFO">with_an_empty_card_the_registered_wallet_is_gone: PASS</msg>
+<status status="PASS" elapsed="0.000000"/>
+</kw>
+<kw name="it_is_the_card_that_keeps_the_wallet">
+<msg level="FAIL">it_is_the_card_that_keeps_the_wallet: FAIL</msg>
+<status status="FAIL" elapsed="0.000000"/>
+</kw>
+<doc>26 of 31 checks passed</doc>
+<status status="FAIL" elapsed="0.000000">failed checks: the_pin_set_before_is_the_one_asked_for, the_registered_wallet_is_kept, the_registered_wallet_signs_again, the_name_of_the_device_is_kept, it_is_the_card_that_keeps_the_wallet</status>
+</test>
+<doc>journey `power-cycle`: FAIL (26/31 checks passed)</doc>
+<status status="FAIL" elapsed="3.809988">failed checks: the_pin_set_before_is_the_one_asked_for, the_registered_wallet_is_kept, the_registered_wallet_signs_again, the_name_of_the_device_is_kept, it_is_the_card_that_keeps_the_wallet</status>
+</suite>
+<suite id="s1-s6" name="after power-cycle">
+<test id="s1-s6-t1" name="053 [the device] tap Confirm">
+<kw name="tap Confirm">
+<msg level="INFO">tool note: the power is lost: the device's process 2291682 is killed where it stands</msg>
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"event":"host","result":"cHNidP8BAHECAAAAAdDD71dTeWEybmIdnMVaDDfHelYHSTmvQYJoZ9Uu1L0aAAAAAAD9////AoCWmAAAAAAAFgAUSzjlkB8wRtWYYQ3sVK0b+VwfZQhzWWICAAAAABYAFMJBBgtNg4ryU17OCsK32dyChkJgAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICrantdgot9AZ1fGr0mZ8ugbIWwVbPoHGd6EoSYwVwaQAiA4buDjrYEZnw1/Mywg2kbuMk/meqVyfDqNlxeB7DVLWwEAAAA=","seq":10}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}</msg>
+<arg>{"cmd": "click", "text": "Confirm"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t2" name="054 [the device] query current screen">
+<kw name="query current screen">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}</msg>
+<msg level="INFO">{"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}</msg>
+<arg>{"cmd": "screen"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t3" name="055 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Confirm your PIN code"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t4" name="056 [the device] enter PIN">
+<kw name="enter PIN">
+<msg level="INFO">{"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":4,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"pin","error":null,"event":"ack","ok":true,"seq":4}</msg>
+<arg>{"cmd": "pin", "value": "1234"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t5" name="057 [the device] tap Enter recovery phrase">
+<kw name="tap Enter recovery phrase">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}</msg>
+<arg>{"cmd": "click", "text": "Enter recovery phrase"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t6" name="058 [the device] enter recovery phrase (12 words)">
+<kw name="enter recovery phrase (12 words)">
+<msg level="INFO">{"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":6,"template":"mnemonic_recover","title":"Enter your recovery phrase"}</msg>
+<msg level="INFO">{"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":6}</msg>
+<arg>{"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t7" name="059 [the device] tap Done">
+<kw name="tap Done">
+<msg level="INFO">{"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}</msg>
+<msg level="INFO">{"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "click", "text": "\uf00c Done"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t8" name="060 [the device] host request: fingerprint">
+<kw name="host request: fingerprint">
+<msg level="INFO">{"event":"host","result":"73c5da0a","seq":7}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "host", "request": "fingerprint"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t9" name="061 [the device] host request: xpub (11 chars)">
+<kw name="host request: xpub (11 chars)">
+<msg level="INFO">{"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":7}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "host", "request": "xpub m/84h/1h/0h"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t10" name="062 [the device] host request: listwallets">
+<kw name="host request: listwallets">
+<msg level="INFO">{"event":"host","result":"[\"Default\"]","seq":7}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "host", "request": "listwallets"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<test id="s1-s6-t11" name="063 [the device] host request: getlabel">
+<kw name="host request: getlabel">
+<msg level="INFO">{"event":"host","result":"Specter-DIY","seq":7}</msg>
+<msg level="INFO">{"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}</msg>
+<arg>{"cmd": "host", "request": "getlabel"}</arg>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</kw>
+<doc>not recorded in the run directory</doc>
+<status status="PASS" start="2026-12-13T07:23:31.090000+00:00" elapsed="0.000000"/>
+</test>
+<doc>the log does not say which journey these steps belong to</doc>
+<status status="PASS" elapsed="0.000000"/>
+</suite>
+<doc>Steps are cut from console.log: each `&gt;` line begins a step and collects all `&lt;` answers until the next `&gt;` line.
+Journeys are cut from console.log by witnesses quoted in journey.json; 18 steps fall between journeys because console.log has no `! journey &lt;name&gt;` boundary markers.
+Some frames had no screen record beside them in journey.json and were placed by rule because journey.py does not log `! picture &lt;name&gt;` lines in console.log.
+story.mp4 is a slideshow of 5 captured frames (2.00 s, 480x856); not a real-time capture.</doc>
+<meta name="began">2026-12-13T07:23:26Z</meta>
+<meta name="executor">loopback device crate</meta>
+<meta name="identity.board">loopback</meta>
+<meta name="identity.clock">wall</meta>
+<meta name="identity.console">sync</meta>
+<meta name="identity.crypto">specte-wallet</meta>
+<meta name="identity.entropy">host-urandom</meta>
+<meta name="identity.renderer">embedded-graphics</meta>
+<meta name="identity.spec">fa39eb7f9787c59a2a7f47e7970b2f281be606cd</meta>
+<meta name="identity.storage">image</meta>
+<meta name="identity.version">0.1.0</meta>
+<meta name="identity.wallet">yes</meta>
+<meta name="source">run4</meta>
+<meta name="verdict">FAIL</meta>
+<status status="FAIL" start="2026-12-13T07:23:26+00:00" elapsed="5.089988"/>
+</suite>
+<statistics>
+<total>
+<stat pass="65" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Power cycle: stopped abruptly, started again on the same card" id="s1" pass="65" fail="1" skip="0">Power cycle: stopped abruptly, started again on the same card</stat>
+<stat name="identity" id="s1-s1" pass="2" fail="0" skip="0">Power cycle: stopped abruptly, started again on the same card.identity</stat>
+<stat name="between identity and recover" id="s1-s2" pass="6" fail="0" skip="0">Power cycle: stopped abruptly, started again on the same card.between identity and recover</stat>
+<stat name="recover" id="s1-s3" pass="6" fail="0" skip="0">Power cycle: stopped abruptly, started again on the same card.recover</stat>
+<stat name="between recover and power-cycle" id="s1-s4" pass="1" fail="0" skip="0">Power cycle: stopped abruptly, started again on the same card.between recover and power-cycle</stat>
+<stat name="power-cycle" id="s1-s5" pass="39" fail="1" skip="0">Power cycle: stopped abruptly, started again on the same card.power-cycle</stat>
+<stat name="after power-cycle" id="s1-s6" pass="11" fail="0" skip="0">Power cycle: stopped abruptly, started again on the same card.after power-cycle</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
