@@ -25392,6 +25392,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25404,6 +25405,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -25425,6 +25427,7 @@
      ],
      "role": "message",
      "style": "body",
+     "text": "{{message}}",
      "type": "label"
     },
     {
@@ -25452,6 +25455,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Derived {{n}}-word mnemonic",
      "type": "label"
     },
     {
@@ -25463,6 +25467,7 @@
      ],
      "role": "note",
      "style": "hint",
+     "text": "index: {{i}}",
      "type": "label"
     },
     {
@@ -25533,6 +25538,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25544,6 +25550,7 @@
      ],
      "role": "prefix",
      "style": "title",
+     "text": "m/",
      "type": "label"
     },
     {
@@ -25603,6 +25610,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25615,6 +25623,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -25627,6 +25636,7 @@
      "pitch": 140,
      "repeat": "controls",
      "role": "control_label",
+     "text": "{{label}}",
      "type": "label"
     },
     {
@@ -25638,6 +25648,7 @@
      ],
      "role": "control_hint",
      "style": "hint",
+     "text": "{{hint}}",
      "type": "label"
     },
     {
@@ -25688,6 +25699,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25700,6 +25712,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -25723,6 +25736,7 @@
      "optional": true,
      "role": "warning",
      "style": "hint",
+     "text": "{{validation message}}",
      "type": "label"
     },
     {
@@ -25749,6 +25763,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25761,6 +25776,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -25797,6 +25813,7 @@
      "repeat": "sections",
      "role": "section",
      "style": "hint",
+     "text": "{{SECTION}}",
      "type": "label"
     },
     {
@@ -25825,6 +25842,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -25837,6 +25855,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -25874,6 +25893,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Your recovery phrase:",
      "type": "label"
     },
     {
@@ -25933,6 +25953,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Your recovery phrase:",
      "type": "label"
     },
     {
@@ -25944,6 +25965,7 @@
      ],
      "role": "note",
      "style": "hint",
+     "text": "Write it down and never show it to anybody.",
      "type": "label"
     },
     {
@@ -25964,6 +25986,7 @@
       24
      ],
      "role": "switch_label",
+     "text": "Use 24 words",
      "type": "label"
     },
     {
@@ -25995,6 +26018,7 @@
      ],
      "role": "instruction",
      "style": "hint",
+     "text": "Hint: click on any word above to edit it.",
      "type": "label"
     },
     {
@@ -26033,6 +26057,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26045,6 +26070,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26093,6 +26119,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Enter your recovery phrase",
      "type": "label"
     },
     {
@@ -26149,6 +26176,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26160,6 +26188,7 @@
      ],
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26196,6 +26225,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26208,6 +26238,7 @@
      "optional": true,
      "role": "subtitle",
      "style": "hint",
+     "text": "using #{{color}} {{keystore name}} #",
      "type": "label"
     },
     {
@@ -26220,6 +26251,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26242,6 +26274,7 @@
      "optional": true,
      "role": "words",
      "style": "body",
+     "text": "{{anti-phishing words}}",
      "type": "label"
     },
     {
@@ -26301,6 +26334,7 @@
      ],
      "role": "message",
      "style": "body",
+     "text": "{{message}}",
      "type": "label"
     },
     {
@@ -26312,6 +26346,7 @@
      ],
      "role": "progress",
      "style": "title",
+     "text": "{{progress}}",
      "type": "label"
     },
     {
@@ -26340,6 +26375,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26352,6 +26388,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26363,6 +26400,7 @@
      ],
      "optional": true,
      "role": "icon",
+     "text": "",
      "type": "label"
     },
     {
@@ -26384,6 +26422,7 @@
      ],
      "role": "message",
      "style": "body",
+     "text": "{{message}}",
      "type": "label"
     },
     {
@@ -26407,6 +26446,7 @@
      "optional": true,
      "role": "warning",
      "style": "warning",
+     "text": "{{warning}}",
      "type": "label"
     },
     {
@@ -26445,6 +26485,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26457,6 +26498,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26478,6 +26520,7 @@
      ],
      "role": "message",
      "style": "body",
+     "text": "{{message}}",
      "type": "label"
     },
     {
@@ -26517,6 +26560,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{title}}",
      "type": "label"
     },
     {
@@ -26529,6 +26573,7 @@
      "optional": true,
      "role": "note",
      "style": "hint",
+     "text": "{{note}}",
      "type": "label"
     },
     {
@@ -26588,6 +26633,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Inputs:\n{{amount}} {{unit}}\nfrom \"{{wallet}}\"",
      "type": "label"
     },
     {
@@ -26599,6 +26645,7 @@
      ],
      "role": "details_label",
      "style": "body",
+     "text": "Show detailed information",
      "type": "label"
     },
     {
@@ -26667,6 +26714,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "    {{wallet name}}  #708092 ",
      "type": "label"
     },
     {
@@ -26678,6 +26726,7 @@
      ],
      "role": "policy",
      "style": "hint",
+     "text": "{{policy}}",
      "type": "label"
     },
     {
@@ -26689,6 +26738,7 @@
      ],
      "role": "note",
      "style": "hint",
+     "text": "{{Receiving|Change|Branch N}} address #{{index}}",
      "type": "label"
     },
     {
@@ -26710,6 +26760,7 @@
      ],
      "role": "message",
      "style": "roboto_mono_22",
+     "text": "{{address grouped by 6}}",
      "type": "label"
     },
     {
@@ -26721,6 +26772,7 @@
      ],
      "optional": true,
      "role": "warning",
+     "text": "{{gap limit / reuse warning}}",
      "type": "label"
     },
     {
@@ -26781,6 +26833,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Add wallet \"{{name}}\"?",
      "type": "label"
     },
     {
@@ -26791,6 +26844,7 @@
       24
      ],
      "role": "policy",
+     "text": "Policy: {{policy}}",
      "type": "label"
     },
     {
@@ -26802,6 +26856,7 @@
      ],
      "optional": true,
      "role": "slip_label",
+     "text": "Canonical xpub                     SLIP-132",
      "type": "label"
     },
     {
@@ -26861,6 +26916,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "{{wallet name}}",
      "type": "label"
     },
     {
@@ -26871,6 +26927,7 @@
       24
      ],
      "role": "policy",
+     "text": "Policy: {{policy}}",
      "type": "label"
     },
     {
@@ -26908,6 +26965,7 @@
      ],
      "role": "title",
      "style": "title",
+     "text": "Your master public key",
      "type": "label"
     },
     {
@@ -26929,6 +26987,7 @@
      ],
      "role": "message",
      "style": "small",
+     "text": "{{[fingerprint/path]xpub}}",
      "type": "label"
     },
     {
@@ -26940,6 +26999,7 @@
      ],
      "optional": true,
      "role": "prefix_label",
+     "text": "Show derivation path",
      "type": "label"
     },
     {
@@ -26962,6 +27022,7 @@
      ],
      "optional": true,
      "role": "slip_label",
+     "text": "Use SLIP-132",
      "type": "label"
     },
     {
