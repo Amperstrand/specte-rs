@@ -1,0 +1,754 @@
+{
+  "tool": "story_report.py",
+  "title": "identity, recover, export on loopback",
+  "source": "journey-run",
+  "executor": "loopback",
+  "status": "PASS",
+  "ran": {
+    "executor": "loopback device crate",
+    "began": "2026-12-12T10:00:00Z",
+    "identity.board": "loopback",
+    "identity.crypto": "specte-wallet",
+    "identity.entropy": "host-urandom",
+    "identity.renderer": "embedded-graphics",
+    "identity.version": "0.1.0",
+    "identity.wallet": "yes"
+  },
+  "notes": [
+    "Steps are cut from console.log: each `>` line begins a step and collects all `<` answers until the next `>` line.",
+    "Journeys are cut from console.log by witnesses quoted in journey.json; 3 steps fall between journeys because console.log has no `! journey <name>` boundary markers.",
+    "story.mp4 is a slideshow of 3 captured frames (2.00 s, 480x856); not a real-time capture."
+  ],
+  "video": {
+    "file": "story.mp4",
+    "slides": 3,
+    "duration_seconds": 2.0,
+    "width": 480,
+    "height": 856,
+    "bytes": 9085,
+    "sha256": "06225dcbb8c225b9c20b23ce30270171bac8f07c24d64953084138632d941de4",
+    "timing": "recorded step share clamped to 0.4..4.0 s, else 1.5 s per frame"
+  },
+  "statistics": {
+    "steps_total": 9,
+    "steps_pass": 9,
+    "steps_fail": 0,
+    "steps_skip": 0,
+    "steps_no_verdict": 0,
+    "chapters_total": 6,
+    "chapters_pass": 6,
+    "chapters_fail": 0,
+    "chapters_skip": 0,
+    "chapters_no_verdict": 0,
+    "journeys_total": 3,
+    "journeys_pass": 3,
+    "journeys_fail": 0,
+    "journeys_skip": 0,
+    "run_steps_total": 0,
+    "run_steps_pass": 0,
+    "run_steps_fail": 0,
+    "run_steps_skip": 0,
+    "checks_total": 5,
+    "checks_pass": 5,
+    "checks_fail": 0,
+    "device_frames": 2,
+    "wallet_frames": 1,
+    "host_screens": 0,
+    "duration_seconds": 4.0
+  },
+  "chapters": [
+    {
+      "name": "before identity",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 1,
+          "chapter": "before identity",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "boot: the device comes up",
+          "sent": null,
+          "log": [
+            "specte-device boot banner"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "identity",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `identity`: PASS (2/2 checks passed)",
+      "seconds": 0.0,
+      "checks": [
+        {
+          "name": "board",
+          "pass": true
+        },
+        {
+          "name": "wallet",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 2,
+          "chapter": "identity",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 0.0,
+          "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+          "action": "query device identity (!identity)",
+          "sent": "!identity",
+          "log": [
+            "{\"event\": \"identity\", \"board\": \"loopback\", \"crypto\": \"specte-wallet\", \"entropy\": \"host-urandom\", \"renderer\": \"embedded-graphics\", \"version\": \"0.1.0\", \"wallet\": true}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "between identity and recover",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 3,
+          "chapter": "between identity and recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "enter PIN",
+          "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+          "log": [
+            "{\"cmd\": \"pin\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 2}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "recover",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `recover`: PASS (2/2 checks passed)",
+      "seconds": 2.4,
+      "checks": [
+        {
+          "name": "fingerprint",
+          "pass": true
+        },
+        {
+          "name": "core_mined",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 4,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 0.0,
+          "seconds": 1.2,
+          "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)",
+          "action": "host request: fingerprint",
+          "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+          "log": [
+            "{\"event\": \"host\", \"result\": \"73c5da0a\", \"seq\": 4}",
+            "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 4}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 5,
+          "chapter": "recover",
+          "device": "the device",
+          "offset": 1.2,
+          "seconds": 1.2,
+          "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)",
+          "action": "host request: sign (8 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8=\"}",
+          "log": [
+            "{\"event\": \"screen\", \"screen\": \"TransactionScreen\", \"template\": \"transaction\", \"title\": \"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\", \"message\": \"\", \"note\": \"\", \"popup\": true, \"seq\": 5, \"buttons\": [{\"text\": \"Cancel\", \"value\": null}, {\"text\": \"Confirm\", \"value\": null}], \"labels\": []}",
+            "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 5}"
+          ],
+          "screen": {
+            "event": "screen",
+            "screen": "TransactionScreen",
+            "template": "transaction",
+            "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+            "message": "",
+            "note": "",
+            "popup": true,
+            "seq": 5,
+            "buttons": [
+              {
+                "text": "Cancel",
+                "value": null
+              },
+              {
+                "text": "Confirm",
+                "value": null
+              }
+            ],
+            "labels": []
+          },
+          "frame": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "01-confirmation.png",
+              "placed": "placed by journey.json: records the screen it shows",
+              "device": "the device"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": [
+            "tool note: framebuffer captured"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "between recover and export",
+      "kind": "between",
+      "status": "PASS",
+      "message": null,
+      "doc": "the log does not say which journey these steps belong to",
+      "seconds": null,
+      "checks": [],
+      "steps": [
+        {
+          "n": 6,
+          "chapter": "between recover and export",
+          "device": "the device",
+          "offset": 2.4,
+          "seconds": null,
+          "timing": "not recorded in the run directory",
+          "action": "tap Confirm",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+          "log": [
+            "{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}",
+            "{\"event\": \"host\", \"result\": \"cHNidP8signed=\", \"seq\": 6}",
+            "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 6}"
+          ],
+          "screen": {
+            "event": "screen",
+            "screen": "Menu",
+            "template": "menu",
+            "title": "What do you want to do?",
+            "message": "",
+            "note": "",
+            "popup": false,
+            "seq": 6,
+            "buttons": [
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              }
+            ],
+            "labels": []
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "name": "export",
+      "kind": "journey",
+      "status": "PASS",
+      "message": null,
+      "doc": "journey `export`: PASS (1/1 checks passed)",
+      "seconds": 1.6,
+      "checks": [
+        {
+          "name": "xpub_matches",
+          "pass": true
+        }
+      ],
+      "steps": [
+        {
+          "n": 7,
+          "chapter": "export",
+          "device": "the device",
+          "offset": 2.4,
+          "seconds": 0.533,
+          "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+          "action": "tap Single key",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Single key\"}",
+          "log": [
+            "{\"event\": \"screen\", \"screen\": \"XPubScreen\", \"template\": \"xpub\", \"title\": \"Your master public key\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 7, \"buttons\": [{\"text\": \"Close\", \"value\": null}], \"labels\": []}",
+            "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 7}"
+          ],
+          "screen": {
+            "event": "screen",
+            "screen": "XPubScreen",
+            "template": "xpub",
+            "title": "Your master public key",
+            "message": "",
+            "note": "",
+            "popup": false,
+            "seq": 7,
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "labels": []
+          },
+          "frame": "02-export.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "frames": [
+            {
+              "file": "02-export.png",
+              "placed": "placed by journey.json: records the screen it shows",
+              "device": "the device"
+            },
+            {
+              "file": "02-wallet-text-code-01.png",
+              "placed": "placed by journey.json: records the screen it shows",
+              "device": "the wallet"
+            }
+          ],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 8,
+          "chapter": "export",
+          "device": "the device",
+          "offset": 2.933,
+          "seconds": 0.533,
+          "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+          "action": "tap Close",
+          "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+          "log": [
+            "{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}",
+            "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"
+          ],
+          "screen": {
+            "event": "screen",
+            "screen": "Menu",
+            "template": "menu",
+            "title": "What do you want to do?",
+            "message": "",
+            "note": "",
+            "popup": false,
+            "seq": 6,
+            "buttons": [
+              {
+                "text": "Master public keys",
+                "value": "app:xpub"
+              }
+            ],
+            "labels": []
+          },
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        },
+        {
+          "n": 9,
+          "chapter": "export",
+          "device": "the device",
+          "offset": 3.467,
+          "seconds": 0.533,
+          "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+          "action": "host request: xpub (11 chars)",
+          "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+          "log": [
+            "{\"event\": \"host\", \"result\": \"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\", \"seq\": 8}",
+            "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"
+          ],
+          "screen": null,
+          "frame": null,
+          "placed": null,
+          "frames": [],
+          "host_screens": [],
+          "files": [],
+          "checks": [],
+          "status": "PASS",
+          "error": null,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "chapter": "before identity",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "boot: the device comes up",
+      "sent": null,
+      "log": [
+        "specte-device boot banner"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 2,
+      "chapter": "identity",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 0.0,
+      "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)",
+      "action": "query device identity (!identity)",
+      "sent": "!identity",
+      "log": [
+        "{\"event\": \"identity\", \"board\": \"loopback\", \"crypto\": \"specte-wallet\", \"entropy\": \"host-urandom\", \"renderer\": \"embedded-graphics\", \"version\": \"0.1.0\", \"wallet\": true}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 3,
+      "chapter": "between identity and recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "enter PIN",
+      "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}",
+      "log": [
+        "{\"cmd\": \"pin\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 2}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 4,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 0.0,
+      "seconds": 1.2,
+      "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)",
+      "action": "host request: fingerprint",
+      "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}",
+      "log": [
+        "{\"event\": \"host\", \"result\": \"73c5da0a\", \"seq\": 4}",
+        "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 4}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 5,
+      "chapter": "recover",
+      "device": "the device",
+      "offset": 1.2,
+      "seconds": 1.2,
+      "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)",
+      "action": "host request: sign (8 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8=\"}",
+      "log": [
+        "{\"event\": \"screen\", \"screen\": \"TransactionScreen\", \"template\": \"transaction\", \"title\": \"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\", \"message\": \"\", \"note\": \"\", \"popup\": true, \"seq\": 5, \"buttons\": [{\"text\": \"Cancel\", \"value\": null}, {\"text\": \"Confirm\", \"value\": null}], \"labels\": []}",
+        "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 5}"
+      ],
+      "screen": {
+        "event": "screen",
+        "screen": "TransactionScreen",
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+        "message": "",
+        "note": "",
+        "popup": true,
+        "seq": 5,
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "labels": []
+      },
+      "frame": "01-confirmation.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "01-confirmation.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "device": "the device"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": [
+        "tool note: framebuffer captured"
+      ]
+    },
+    {
+      "n": 6,
+      "chapter": "between recover and export",
+      "device": "the device",
+      "offset": 2.4,
+      "seconds": null,
+      "timing": "not recorded in the run directory",
+      "action": "tap Confirm",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}",
+      "log": [
+        "{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}",
+        "{\"event\": \"host\", \"result\": \"cHNidP8signed=\", \"seq\": 6}",
+        "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 6}"
+      ],
+      "screen": {
+        "event": "screen",
+        "screen": "Menu",
+        "template": "menu",
+        "title": "What do you want to do?",
+        "message": "",
+        "note": "",
+        "popup": false,
+        "seq": 6,
+        "buttons": [
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          }
+        ],
+        "labels": []
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 7,
+      "chapter": "export",
+      "device": "the device",
+      "offset": 2.4,
+      "seconds": 0.533,
+      "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+      "action": "tap Single key",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Single key\"}",
+      "log": [
+        "{\"event\": \"screen\", \"screen\": \"XPubScreen\", \"template\": \"xpub\", \"title\": \"Your master public key\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 7, \"buttons\": [{\"text\": \"Close\", \"value\": null}], \"labels\": []}",
+        "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 7}"
+      ],
+      "screen": {
+        "event": "screen",
+        "screen": "XPubScreen",
+        "template": "xpub",
+        "title": "Your master public key",
+        "message": "",
+        "note": "",
+        "popup": false,
+        "seq": 7,
+        "buttons": [
+          {
+            "text": "Close",
+            "value": null
+          }
+        ],
+        "labels": []
+      },
+      "frame": "02-export.png",
+      "placed": "placed by journey.json: records the screen it shows",
+      "frames": [
+        {
+          "file": "02-export.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "device": "the device"
+        },
+        {
+          "file": "02-wallet-text-code-01.png",
+          "placed": "placed by journey.json: records the screen it shows",
+          "device": "the wallet"
+        }
+      ],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 8,
+      "chapter": "export",
+      "device": "the device",
+      "offset": 2.933,
+      "seconds": 0.533,
+      "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+      "action": "tap Close",
+      "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}",
+      "log": [
+        "{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}",
+        "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"
+      ],
+      "screen": {
+        "event": "screen",
+        "screen": "Menu",
+        "template": "menu",
+        "title": "What do you want to do?",
+        "message": "",
+        "note": "",
+        "popup": false,
+        "seq": 6,
+        "buttons": [
+          {
+            "text": "Master public keys",
+            "value": "app:xpub"
+          }
+        ],
+        "labels": []
+      },
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    },
+    {
+      "n": 9,
+      "chapter": "export",
+      "device": "the device",
+      "offset": 3.467,
+      "seconds": 0.533,
+      "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)",
+      "action": "host request: xpub (11 chars)",
+      "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}",
+      "log": [
+        "{\"event\": \"host\", \"result\": \"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\", \"seq\": 8}",
+        "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"
+      ],
+      "screen": null,
+      "frame": null,
+      "placed": null,
+      "frames": [],
+      "host_screens": [],
+      "files": [],
+      "checks": [],
+      "status": "PASS",
+      "error": null,
+      "notes": []
+    }
+  ]
+}

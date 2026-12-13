@@ -1,0 +1,100 @@
+{
+  "began": "2026-12-12T10:00:00Z",
+  "target": "loopback",
+  "ok": true,
+  "identity": {
+    "event": "identity",
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "renderer": "embedded-graphics",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "journeys": [
+    {
+      "name": "identity",
+      "seconds": 0,
+      "checks": {
+        "board": true,
+        "wallet": true
+      },
+      "said": {
+        "event": "identity",
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "renderer": "embedded-graphics",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "seconds": 2.4,
+      "checks": {
+        "fingerprint": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a"
+      },
+      "confirmation": {
+        "event": "screen",
+        "screen": "TransactionScreen",
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+        "message": "",
+        "note": "",
+        "popup": true,
+        "seq": 5,
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "labels": []
+      },
+      "confirmation_picture": "/root/src/worktrees/specte-rs-tools-small/docs/research/experiments/2026-12-12-tools-small/unit-b-made-run/journey-run/01-confirmation.png",
+      "ok": true
+    },
+    {
+      "name": "export",
+      "seconds": 1.6,
+      "checks": {
+        "xpub_matches": true
+      },
+      "said": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+      "picture": "02-export.png",
+      "ok": true,
+      "the_wallet_shows": [
+        {
+          "screen": {
+            "event": "screen",
+            "screen": "XPubScreen",
+            "template": "xpub",
+            "title": "Your master public key",
+            "message": "",
+            "note": "",
+            "popup": false,
+            "seq": 7,
+            "buttons": [
+              {
+                "text": "Close",
+                "value": null
+              }
+            ],
+            "labels": []
+          },
+          "picture": "02-wallet-text-code-01.png"
+        }
+      ]
+    }
+  ]
+}

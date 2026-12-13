@@ -1,0 +1,9 @@
+the made run (journey-run/), its report in journey-run/report/:
+the line the tool prints: PASS: identity, recover, export on loopback — 9 steps (9 PASS, 0 FAIL, 0 SKIP), 5/5 checks, 2 device frames, 1 wallet frames, 0 host screens
+the block FRAMES of the page: <div class="stat"><b>Frames</b>2 device, 1 wallet, 0 host</div>
+statistics of timeline.json: device_frames=2, wallet_frames=1, host_screens=0
+    slide at   0.00 s for 1.20 s: step #5   the device 01-confirmation.png
+    slide at   1.20 s for 0.40 s: step #7   the device 02-export.png
+    slide at   1.60 s for 0.40 s: step #7   the wallet 02-wallet-text-code-01.png
+the band taken from story.mp4 at 0.60 s: band-of-the-video-device.png
+the band taken from story.mp4 at 1.80 s: band-of-the-video-wallet.png

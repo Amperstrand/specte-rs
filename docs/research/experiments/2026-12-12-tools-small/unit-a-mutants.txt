@@ -1,0 +1,25 @@
+=== 0. the scratch copy as the branch has it: rc=0 ===
+    test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the_flag_
+    Ran 1 test in 0.000s
+    OK
+=== 1. mutant 1: the expression gone from examples/loopback/common.rs: rc=1 ===
+    test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the_flag_
+    FAIL: test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the
+    AssertionError: 'arg.strip_prefix("--usb=")' not found in '//! A device that is all console: the session behin
+    Ran 1 test in 0.001s
+    FAILED (failures=1)
+=== 1b. mutant 1 undone: common.rs as the branch has it: rc=0 ===
+    test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the_flag_
+    Ran 1 test in 0.000s
+    OK
+=== 2. mutant 2: the expression only outside examples/loopback/: rc=1 ===
+    test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the_flag_
+    FAIL: test_the_example_reads_the_flag_the_tool_writes (test_usb_wire.TheConsoleTool.test_the_example_reads_the
+    AssertionError: 'arg.strip_prefix("--usb=")' not found in '//! A device that is all console: the session behin
+    Ran 1 test in 0.001s
+    FAILED (failures=1)
+
+as wanted: 0. the scratch copy as the branch has it: rc=0
+as wanted: 1. mutant 1: the expression gone from examples/loopback/common.rs: rc=1
+as wanted: 1b. mutant 1 undone: common.rs as the branch has it: rc=0
+as wanted: 2. mutant 2: the expression only outside examples/loopback/: rc=1

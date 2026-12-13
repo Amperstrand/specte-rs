@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>identity, recover, export on loopback</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.45 system-ui,-apple-system,sans-serif}
+a{color:#58a6ff;text-decoration:none} a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9cb8d6}
+pre{background:#0a0e14;border:1px solid #21262d;border-radius:6px;padding:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.top{background:#161b22;border-bottom:1px solid #21262d;padding:14px 18px}
+.top-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:19px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.03em}
+.PASS{background:rgba(63,185,80,.18);color:#3fb950;border:1px solid rgba(63,185,80,.45)}
+.FAIL{background:rgba(255,91,143,.18);color:#ff5b8f;border:1px solid rgba(255,91,143,.45)}
+.SKIP{background:rgba(255,179,71,.18);color:#ffb347;border:1px solid rgba(255,179,71,.45)}
+.NO-VERDICT{background:rgba(156,184,214,.18);color:#9cb8d6;border:1px solid rgba(156,184,214,.45)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.stat{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:6px 12px;font-size:13px}
+.stat b{display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:.04em}
+.meta-bar{margin-top:10px;font-size:12px;color:#8b949e}
+.meta-bar details{margin-top:6px}
+.meta-grid{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin-top:6px;font-size:12px}
+.meta-grid dt{color:#8b949e} .meta-grid dd{margin:0;word-break:break-word}
+.notes{margin:8px 0 0;padding-left:18px;font-size:12px;color:#8b949e}
+.layout{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 180px)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.tree{border-right:1px solid #21262d;background:#161b22;overflow-y:auto;max-height:calc(100vh - 140px);position:sticky;top:0}
+.filters{display:flex;gap:6px;padding:10px;border-bottom:1px solid #21262d;position:sticky;top:0;background:#161b22;z-index:2}
+.filters button{background:#0d1117;color:#e6edf3;border:1px solid #21262d;border-radius:5px;padding:4px 9px;cursor:pointer;font-size:12px}
+.filters button.active{border-color:#58a6ff;color:#58a6ff}
+.chapter{border-bottom:1px solid #21262d}
+.chapter-head{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;background:#131820;font-weight:600;font-size:13px}
+.chapter-head:hover{background:#1b2230}
+.chapter-head .cname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chapter-head .ckind{font-size:11px;color:#8b949e;font-weight:400}
+.chapter.collapsed .chapter-steps{display:none}
+.step-item{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 20px;cursor:pointer;border-top:1px solid #1b2028;font-size:12.5px}
+.step-item:hover{background:#1c2330}
+.step-item.selected{background:#1d2b3e;border-left:3px solid #58a6ff;padding-left:17px}
+.step-item .snum{color:#8b949e;font-family:monospace;min-width:28px}
+.step-item .sact{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step-item .sdev{font-size:11px;color:#8b949e;white-space:nowrap}
+.step-item .sdot{font-size:11px;color:#58a6ff}
+.detail{padding:18px 22px;overflow-y:auto}
+.nav-row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.nav-row button{background:#161b22;color:#e6edf3;border:1px solid #21262d;border-radius:5px;padding:5px 11px;cursor:pointer;font-size:12px}
+.nav-row button:hover{border-color:#58a6ff}
+.card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:15px}
+.card h3{margin:12px 0 6px;font-size:13px;color:#8b949e;text-transform:uppercase;letter-spacing:.04em}
+.err-box{background:rgba(255,91,143,.12);border:1px solid rgba(255,91,143,.45);border-radius:6px;padding:10px 12px;color:#ff5b8f;margin:8px 0}
+.note-box{background:rgba(255,179,71,.10);border:1px solid rgba(255,179,71,.35);border-radius:6px;padding:8px 12px;color:#ffb347;margin:6px 0;font-size:13px}
+.media-grid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.media-box{background:#0a0e14;border:1px solid #21262d;border-radius:6px;padding:8px;max-width:500px}
+.media-box img{display:block;max-width:480px;width:100%;height:auto;border-radius:4px}
+.media-cap{margin-top:6px;font-size:12px;color:#8b949e}
+table.checks{border-collapse:collapse;width:100%;font-size:13px}
+table.checks td,table.checks th{padding:6px 8px;border-bottom:1px solid #21262d;text-align:left}
+.screen-meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:13px}
+.screen-meta dt{color:#8b949e} .screen-meta dd{margin:0;white-space:pre-wrap}
+.video-wrap video{max-width:480px;width:100%;border:1px solid #21262d;border-radius:6px;background:#000}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row">
+    <span class="badge PASS">PASS</span>
+    <h1>identity, recover, export on loopback</h1>
+  </div>
+  
+  <div class="stats">
+    <div class="stat"><b>Journeys</b>3 PASS / 0 FAIL / 0 SKIP (3 total)</div>
+    <div class="stat"><b>Steps</b>9 PASS / 0 FAIL / 0 SKIP (9 total)</div>
+    <div class="stat"><b>Checks</b>5 PASS / 0 FAIL (5 total)</div>
+    <div class="stat"><b>Frames</b>2 device, 1 wallet, 0 host</div>
+    <div class="stat"><b>Duration</b>4.00 s</div>
+    <div class="stat"><b>Executor</b>loopback</div>
+    <div class="stat"><b>Artifacts</b><a href="output.xml">output.xml</a> &middot; <a href="timeline.json">timeline.json</a></div>
+  </div>
+  <div class="meta-bar">
+    <details class="video-wrap"><summary style="cursor:pointer;margin-top:6px">Video slideshow (<a href="story.mp4">story.mp4</a>, 3 frames, 2.0 s)</summary><video controls preload="metadata" src="story.mp4"></video></details>
+    <details>
+      <summary style="cursor:pointer">Run &amp; firmware identity (8 fields)</summary>
+      <dl class="meta-grid"><dt>executor</dt><dd><code>loopback device crate</code></dd><dt>began</dt><dd><code>2026-12-12T10:00:00Z</code></dd><dt>identity.board</dt><dd><code>loopback</code></dd><dt>identity.crypto</dt><dd><code>specte-wallet</code></dd><dt>identity.entropy</dt><dd><code>host-urandom</code></dd><dt>identity.renderer</dt><dd><code>embedded-graphics</code></dd><dt>identity.version</dt><dd><code>0.1.0</code></dd><dt>identity.wallet</dt><dd><code>yes</code></dd></dl>
+    </details>
+    <details open>
+      <summary style="cursor:pointer">How this report was built (3 notes)</summary>
+      <ul class="notes"><li>Steps are cut from console.log: each `&gt;` line begins a step and collects all `&lt;` answers until the next `&gt;` line.</li><li>Journeys are cut from console.log by witnesses quoted in journey.json; 3 steps fall between journeys because console.log has no `! journey &lt;name&gt;` boundary markers.</li><li>story.mp4 is a slideshow of 3 captured frames (2.00 s, 480x856); not a real-time capture.</li></ul>
+    </details>
+  </div>
+</div>
+<div class="layout">
+  <aside class="tree">
+    <div class="filters">
+      <button class="active" data-filter="all" onclick="setFilter('all')">All (9)</button>
+      <button data-filter="fail" onclick="setFilter('fail')">Failed (0)</button>
+      <button data-filter="media" onclick="setFilter('media')">With frames</button>
+    </div>
+    <div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(0)"><span class="badge PASS">PASS</span><span class="cname" title="before identity">before identity</span><span class="ckind">1 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="1" data-status="PASS" data-media="0" onclick="goStep(1)"><span class="snum">#1</span><span class="sact" title="boot: the device comes up">boot: the device comes up</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div><div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(1)"><span class="badge PASS">PASS</span><span class="cname" title="identity">identity</span><span class="ckind">1 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="2" data-status="PASS" data-media="0" onclick="goStep(2)"><span class="snum">#2</span><span class="sact" title="query device identity (!identity)">query device identity (!identity)</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div><div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(2)"><span class="badge PASS">PASS</span><span class="cname" title="between identity and recover">between identity and recover</span><span class="ckind">1 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="3" data-status="PASS" data-media="0" onclick="goStep(3)"><span class="snum">#3</span><span class="sact" title="enter PIN">enter PIN</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div><div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(3)"><span class="badge PASS">PASS</span><span class="cname" title="recover">recover</span><span class="ckind">2 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="4" data-status="PASS" data-media="0" onclick="goStep(4)"><span class="snum">#4</span><span class="sact" title="host request: fingerprint">host request: fingerprint</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div><div class="step-item" data-step="5" data-status="PASS" data-media="1" onclick="goStep(5)"><span class="snum">#5</span><span class="sact" title="host request: sign (8 chars)">host request: sign (8 chars)</span><span class="sdot" title="has frame">[img]</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div><div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(4)"><span class="badge PASS">PASS</span><span class="cname" title="between recover and export">between recover and export</span><span class="ckind">1 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="6" data-status="PASS" data-media="0" onclick="goStep(6)"><span class="snum">#6</span><span class="sact" title="tap Confirm">tap Confirm</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div><div class="chapter" data-status="PASS"><div class="chapter-head" onclick="renderChapter(5)"><span class="badge PASS">PASS</span><span class="cname" title="export">export</span><span class="ckind">3 steps</span></div><div class="chapter-steps"><div class="step-item" data-step="7" data-status="PASS" data-media="1" onclick="goStep(7)"><span class="snum">#7</span><span class="sact" title="tap Single key">tap Single key</span><span class="sdot" title="has frame">[img]</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div><div class="step-item" data-step="8" data-status="PASS" data-media="0" onclick="goStep(8)"><span class="snum">#8</span><span class="sact" title="tap Close">tap Close</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div><div class="step-item" data-step="9" data-status="PASS" data-media="0" onclick="goStep(9)"><span class="snum">#9</span><span class="sact" title="host request: xpub (11 chars)">host request: xpub (11 chars)</span><span class="sdev">the device</span><span class="badge PASS">PASS</span></div></div></div>
+  </aside>
+  <main class="detail" id="detail"></main>
+</div>
+<script id="story-data" type="application/json">{"chapters": [{"name": "before identity", "kind": "between", "status": "PASS", "message": null, "doc": "the log does not say which journey these steps belong to", "seconds": null, "checks": [], "said": []}, {"name": "identity", "kind": "journey", "status": "PASS", "message": null, "doc": "journey `identity`: PASS (2/2 checks passed)", "seconds": 0.0, "checks": [{"name": "board", "pass": true}, {"name": "wallet", "pass": true}], "said": [["said.event", "identity"], ["said.board", "loopback"], ["said.crypto", "specte-wallet"], ["said.entropy", "host-urandom"], ["said.renderer", "embedded-graphics"], ["said.version", "0.1.0"], ["said.wallet", "yes"]]}, {"name": "between identity and recover", "kind": "between", "status": "PASS", "message": null, "doc": "the log does not say which journey these steps belong to", "seconds": null, "checks": [], "said": []}, {"name": "recover", "kind": "journey", "status": "PASS", "message": null, "doc": "journey `recover`: PASS (2/2 checks passed)", "seconds": 2.4, "checks": [{"name": "fingerprint", "pass": true}, {"name": "core_mined", "pass": true}], "said": [["said.fingerprint", "73c5da0a"], ["confirmation.event", "screen"], ["confirmation.screen", "TransactionScreen"], ["confirmation.template", "transaction"], ["confirmation.title", "Inputs:\n0.50000000 tBTC\nfrom \"Default\""], ["confirmation.message", ""], ["confirmation.note", ""], ["confirmation.popup", "yes"], ["confirmation.seq", "5"], ["confirmation.buttons.0.text", "Cancel"], ["confirmation.buttons.0.value", "None"], ["confirmation.buttons.1.text", "Confirm"], ["confirmation.buttons.1.value", "None"]]}, {"name": "between recover and export", "kind": "between", "status": "PASS", "message": null, "doc": "the log does not say which journey these steps belong to", "seconds": null, "checks": [], "said": []}, {"name": "export", "kind": "journey", "status": "PASS", "message": null, "doc": "journey `export`: PASS (1/1 checks passed)", "seconds": 1.6, "checks": [{"name": "xpub_matches", "pass": true}], "said": [["said", "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"], ["the_wallet_shows.0.screen.event", "screen"], ["the_wallet_shows.0.screen.screen", "XPubScreen"], ["the_wallet_shows.0.screen.template", "xpub"], ["the_wallet_shows.0.screen.title", "Your master public key"], ["the_wallet_shows.0.screen.message", ""], ["the_wallet_shows.0.screen.note", ""], ["the_wallet_shows.0.screen.popup", "no"], ["the_wallet_shows.0.screen.seq", "7"], ["the_wallet_shows.0.screen.buttons.0.text", "Close"], ["the_wallet_shows.0.screen.buttons.0.value", "None"]]}], "steps": [{"n": 1, "chapter": "before identity", "device": "the device", "action": "boot: the device comes up", "status": "PASS", "offset": 0.0, "timing": "not recorded in the run directory", "sent": null, "error": null, "notes": [], "screen": null, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["specte-device boot banner"]}, {"n": 2, "chapter": "identity", "device": "the device", "action": "query device identity (!identity)", "status": "PASS", "offset": 0.0, "timing": "journey.json recorded 0.000 s for identity, shared evenly across 1 steps (0.000 s each)", "sent": "!identity", "error": null, "notes": [], "screen": null, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"identity\", \"board\": \"loopback\", \"crypto\": \"specte-wallet\", \"entropy\": \"host-urandom\", \"renderer\": \"embedded-graphics\", \"version\": \"0.1.0\", \"wallet\": true}"]}, {"n": 3, "chapter": "between identity and recover", "device": "the device", "action": "enter PIN", "status": "PASS", "offset": 0.0, "timing": "not recorded in the run directory", "sent": "{\"cmd\": \"pin\", \"value\": \"1234\"}", "error": null, "notes": [], "screen": null, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"cmd\": \"pin\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 2}"]}, {"n": 4, "chapter": "recover", "device": "the device", "action": "host request: fingerprint", "status": "PASS", "offset": 0.0, "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)", "sent": "{\"cmd\": \"host\", \"request\": \"fingerprint\"}", "error": null, "notes": [], "screen": null, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"host\", \"result\": \"73c5da0a\", \"seq\": 4}", "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 4}"]}, {"n": 5, "chapter": "recover", "device": "the device", "action": "host request: sign (8 chars)", "status": "PASS", "offset": 1.2, "timing": "journey.json recorded 2.400 s for recover, shared evenly across 2 steps (1.200 s each)", "sent": "{\"cmd\": \"host\", \"request\": \"sign cHNidP8=\"}", "error": null, "notes": ["tool note: framebuffer captured"], "screen": {"event": "screen", "screen": "TransactionScreen", "template": "transaction", "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"", "message": "", "note": "", "popup": true, "seq": 5, "buttons": [{"text": "Cancel", "value": null}, {"text": "Confirm", "value": null}], "labels": []}, "frames": [{"name": "01-confirmation.png", "caption": "01-confirmation.png", "device": "the device", "placed": "placed by journey.json: records the screen it shows", "href": "../01-confirmation.png", "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAMgCAIAAAB0wSZfAAALEUlEQVR4nO3UMQHAIADAsDEDGEIY8jHAT49EQa+OufYHQM//OgCAO4MGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAKIMGiDJogCiDBogyaIAogwaIMmiAqAP5TgcD2YdYwAAAAABJRU5ErkJggg=="}], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"screen\", \"screen\": \"TransactionScreen\", \"template\": \"transaction\", \"title\": \"Inputs:\\n0.50000000 tBTC\\nfrom \\\"Default\\\"\", \"message\": \"\", \"note\": \"\", \"popup\": true, \"seq\": 5, \"buttons\": [{\"text\": \"Cancel\", \"value\": null}, {\"text\": \"Confirm\", \"value\": null}], \"labels\": []}", "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 5}"]}, {"n": 6, "chapter": "between recover and export", "device": "the device", "action": "tap Confirm", "status": "PASS", "offset": 2.4, "timing": "not recorded in the run directory", "sent": "{\"cmd\": \"click\", \"text\": \"Confirm\"}", "error": null, "notes": [], "screen": {"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}", "{\"event\": \"host\", \"result\": \"cHNidP8signed=\", \"seq\": 6}", "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 6}"]}, {"n": 7, "chapter": "export", "device": "the device", "action": "tap Single key", "status": "PASS", "offset": 2.4, "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)", "sent": "{\"cmd\": \"click\", \"text\": \"Single key\"}", "error": null, "notes": [], "screen": {"event": "screen", "screen": "XPubScreen", "template": "xpub", "title": "Your master public key", "message": "", "note": "", "popup": false, "seq": 7, "buttons": [{"text": "Close", "value": null}], "labels": []}, "frames": [{"name": "02-export.png", "caption": "02-export.png", "device": "the device", "placed": "placed by journey.json: records the screen it shows", "href": "../02-export.png", "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAMgCAIAAAB0wSZfAAALEklEQVR4nO3UMQHAIADAsDEhyEEO/k8M8NMjUdCrY+71AdDzvw4A4M6gAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIMqgAaIMGiDKoAGiDBogyqABogwaIOoA48kHEsSFahMAAAAASUVORK5CYII="}, {"name": "02-wallet-text-code-01.png", "caption": "the wallet: 02-wallet-text-code-01.png", "device": "the wallet", "placed": "placed by journey.json: records the screen it shows", "href": "../02-wallet-text-code-01.png", "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXoAAAF6CAIAAACYwgTHAAAEvElEQVR4nO3UMQHAIBDAwFL/nh8VhIE7BZmyZuYDOO+/HQC8wm6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0DEboCI3QARuwEidgNE7AaI2A0QsRsgYjdAxG6AiN0AEbsBInYDROwGiNgNELEbIGI3QMRugIjdABG7ASJ2A0TsBojYDRCxGyBiN0BkA9y0BfEOeIJDAAAAAElFTkSuQmCC"}], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"screen\", \"screen\": \"XPubScreen\", \"template\": \"xpub\", \"title\": \"Your master public key\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 7, \"buttons\": [{\"text\": \"Close\", \"value\": null}], \"labels\": []}", "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 7}"]}, {"n": 8, "chapter": "export", "device": "the device", "action": "tap Close", "status": "PASS", "offset": 2.933, "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)", "sent": "{\"cmd\": \"click\", \"text\": \"Close\"}", "error": null, "notes": [], "screen": {"event": "screen", "screen": "Menu", "template": "menu", "title": "What do you want to do?", "message": "", "note": "", "popup": false, "seq": 6, "buttons": [{"text": "Master public keys", "value": "app:xpub"}], "labels": []}, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"screen\", \"screen\": \"Menu\", \"template\": \"menu\", \"title\": \"What do you want to do?\", \"message\": \"\", \"note\": \"\", \"popup\": false, \"seq\": 6, \"buttons\": [{\"text\": \"Master public keys\", \"value\": \"app:xpub\"}], \"labels\": []}", "{\"cmd\": \"click\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"]}, {"n": 9, "chapter": "export", "device": "the device", "action": "host request: xpub (11 chars)", "status": "PASS", "offset": 3.467, "timing": "journey.json recorded 1.600 s for export, shared evenly across 3 steps (0.533 s each)", "sent": "{\"cmd\": \"host\", \"request\": \"xpub m/84h/1h/0h\"}", "error": null, "notes": [], "screen": null, "frames": [], "host_screens": [], "files": [], "checks": [], "log": ["{\"event\": \"host\", \"result\": \"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M\", \"seq\": 8}", "{\"cmd\": \"host\", \"error\": null, \"event\": \"ack\", \"ok\": true, \"seq\": 8}"]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('story-data').textContent);
+const detailEl = document.getElementById('detail');
+let currentKind = 'step';
+let currentId = DATA.steps.length ? DATA.steps[0].n : 0;
+let activeFilter = 'all';
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function statusClass(s) {
+  return String(s ?? '').replace(/\s+/g, '-');
+}
+
+function renderScreen(scr) {
+  if (!scr) return '';
+  const btns = (scr.buttons || []).map(b => typeof b === 'object' ? (b.text || '') : String(b)).filter(Boolean);
+  let h = '<h3>Device screen event</h3><dl class="screen-meta">';
+  if (scr.screen) h += `<dt>screen</dt><dd><code>${esc(scr.screen)}</code> (template <code>${esc(scr.template || '')}</code>, seq ${esc(scr.seq ?? '')})</dd>`;
+  if (scr.title) h += `<dt>title</dt><dd>${esc(scr.title)}</dd>`;
+  if (scr.message) h += `<dt>message</dt><dd>${esc(scr.message)}</dd>`;
+  if (scr.note) h += `<dt>note</dt><dd>${esc(scr.note)}</dd>`;
+  if (btns.length) h += `<dt>buttons</dt><dd>${btns.map(b => '<code>' + esc(b) + '</code>').join(' ')}</dd>`;
+  h += '</dl>';
+  return h;
+}
+
+function renderMedia(items, heading) {
+  if (!items || !items.length) return '';
+  let h = `<h3>${esc(heading)}</h3><div class="media-grid">`;
+  for (const m of items) {
+    h += `<div class="media-box"><img src="${m.uri}" alt="${esc(m.name)}">`;
+    h += `<div class="media-cap"><b>${esc(m.caption)}</b>`;
+    if (m.placed) h += ` &mdash; ${esc(m.placed)}`;
+    h += ` (<a href="${esc(m.href)}" target="_blank">open original</a>)</div></div>`;
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderChecks(checks) {
+  if (!checks || !checks.length) return '';
+  let h = '<h3>Checks</h3><table class="checks"><thead><tr><th>Check</th><th>Verdict</th></tr></thead><tbody>';
+  for (const c of checks) {
+    const cls = c.pass ? 'PASS' : 'FAIL';
+    h += `<tr><td><code>${esc(c.name)}</code></td><td><span class="badge ${cls}">${cls}</span></td></tr>`;
+  }
+  h += '</tbody></table>';
+  return h;
+}
+
+function renderStep(n) {
+  const st = DATA.steps.find(s => s.n === n);
+  if (!st) { detailEl.innerHTML = '<div class="card">No steps in this run.</div>'; return; }
+  currentKind = 'step';
+  currentId = n;
+  document.querySelectorAll('.step-item').forEach(el => el.classList.toggle('selected', Number(el.dataset.step) === n));
+  const idx = DATA.steps.indexOf(st);
+  let h = `<div class="nav-row">
+    <button onclick="goStep(${idx > 0 ? DATA.steps[idx - 1].n : st.n})">&larr; Prev</button>
+    <button onclick="goStep(${idx + 1 < DATA.steps.length ? DATA.steps[idx + 1].n : st.n})">Next &rarr;</button>
+    <span style="color:#8b949e;font-size:12px">Step ${st.n} of ${DATA.steps.length} &middot; chapter: ${esc(st.chapter)}</span>
+  </div>`;
+  h += `<div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="badge ${esc(statusClass(st.status))}">${esc(st.status)}</span>
+      <h2 style="margin:0">#${st.n} &middot; ${esc(st.action)}</h2>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:#8b949e">
+      Device: <b>${esc(st.device)}</b> &middot; Offset: ${esc(st.offset)} s &middot; Timing: ${esc(st.timing)}
+    </div>`;
+  if (st.error) h += `<div class="err-box"><b>Error:</b> ${esc(st.error)}</div>`;
+  for (const note of st.notes || []) {
+    h += `<div class="note-box">${esc(note)}</div>`;
+  }
+  if (st.sent !== null && st.sent !== undefined) {
+    h += `<h3>Sent</h3><pre>${esc(st.sent)}</pre>`;
+  }
+  const frames = st.frames || [];
+  h += renderMedia(frames.filter(f => f.device === st.device), 'Device screen frames');
+  for (const who of [...new Set(frames.filter(f => f.device !== st.device).map(f => f.device))]) {
+    h += renderMedia(frames.filter(f => f.device === who), `Frames of ${who}`);
+  }
+  h += renderMedia(st.host_screens, 'Host screenshots');
+  h += renderScreen(st.screen);
+  if (st.files && st.files.length) {
+    h += '<h3>Files</h3><ul>';
+    for (const f of st.files) {
+      h += `<li><a href="${esc(f.href)}" target="_blank">${esc(f.name)}</a> (${esc(f.bytes)} bytes)</li>`;
+    }
+    h += '</ul>';
+  }
+  h += renderChecks(st.checks);
+  if (st.log && st.log.length) {
+    h += `<h3>Log (${st.log.length} lines)</h3><pre>${esc(st.log.join('\n'))}</pre>`;
+  }
+  h += '</div>';
+  detailEl.innerHTML = h;
+}
+
+function renderChapter(ci) {
+  const ch = DATA.chapters[ci];
+  if (!ch) return;
+  currentKind = 'chapter';
+  currentId = ci;
+  document.querySelectorAll('.step-item').forEach(el => el.classList.remove('selected'));
+  let h = `<div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="badge ${esc(statusClass(ch.status))}">${esc(ch.status)}</span>
+      <h2 style="margin:0">${esc(ch.name)}</h2>
+      <span style="font-size:12px;color:#8b949e">${esc(ch.kind)}${ch.seconds !== null ? ' &middot; ' + esc(ch.seconds) + ' s' : ''}</span>
+    </div>
+    <p style="color:#8b949e;margin:8px 0">${esc(ch.doc)}</p>`;
+  if (ch.message) h += `<div class="${ch.status === 'FAIL' ? 'err-box' : 'note-box'}">${esc(ch.message)}</div>`;
+  h += renderChecks(ch.checks);
+  if (ch.said && ch.said.length) {
+    h += '<details style="margin-top:10px"><summary style="cursor:pointer;color:#8b949e">Recorded fields (' + ch.said.length + ')</summary><dl class="meta-grid">';
+    for (const [k, v] of ch.said) {
+      h += `<dt>${esc(k)}</dt><dd><code>${esc(v)}</code></dd>`;
+    }
+    h += '</dl></details>';
+  }
+  h += '</div>';
+  detailEl.innerHTML = h;
+}
+
+function goStep(n) {
+  renderStep(n);
+  const el = document.querySelector(`.step-item[data-step="${n}"]`);
+  if (el) el.scrollIntoView({block: 'nearest'});
+}
+
+function setFilter(mode) {
+  activeFilter = mode;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.toggle('active', b.dataset.filter === mode));
+  document.querySelectorAll('.step-item').forEach(el => {
+    const status = el.dataset.status;
+    const hasMedia = el.dataset.media === '1';
+    let show = true;
+    if (mode === 'fail') show = (status === 'FAIL');
+    else if (mode === 'media') show = hasMedia;
+    el.style.display = show ? '' : 'none';
+  });
+  document.querySelectorAll('.chapter').forEach(chEl => {
+    if (mode === 'all') { chEl.style.display = ''; return; }
+    const hasVisibleStep = Array.from(chEl.querySelectorAll('.step-item')).some(s => s.style.display !== 'none');
+    if (mode === 'fail') chEl.style.display = (chEl.dataset.status === 'FAIL' || hasVisibleStep) ? '' : 'none';
+    else chEl.style.display = hasVisibleStep ? '' : 'none';
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (currentKind !== 'step' || !DATA.steps.length) return;
+  const idx = DATA.steps.findIndex(s => s.n === currentId);
+  if ((e.key === 'ArrowDown' || e.key === 'j') && idx + 1 < DATA.steps.length) {
+    e.preventDefault(); goStep(DATA.steps[idx + 1].n);
+  } else if ((e.key === 'ArrowUp' || e.key === 'k') && idx > 0) {
+    e.preventDefault(); goStep(DATA.steps[idx - 1].n);
+  }
+});
+
+const firstFailStep = DATA.steps.find(s => s.status === 'FAIL');
+const firstFailChap = DATA.chapters.findIndex(c => c.status === 'FAIL');
+if (firstFailStep) {
+  renderStep(firstFailStep.n);
+} else if (firstFailChap >= 0) {
+  renderChapter(firstFailChap);
+} else if (DATA.steps.length) {
+  renderStep(DATA.steps[0].n);
+} else if (DATA.chapters.length) {
+  renderChapter(0);
+}
+</script>
+</body>
+</html>
