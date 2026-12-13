@@ -1223,16 +1223,26 @@
     },
     {
       "id": "import-answer",
-      "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
+      "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing until #352 (#150).",
       "between": [
         "the Rust model",
         "the USB host of the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
-      "evidence": [],
+      "closes_when": "Closed as accepted, the second way of its condition (the decision on #321): the spec and the two models answer `success` on a confirmed import (spec/flows/host.json:224), and the USB host of the legacy answers `error: User cancelled` because `maybe_import_mnemonic` sets the mnemonic and returns nothing (src/specter.py:674-677, src/hosts/usb.py:77-81): the legacy loses the answer. The Python model answers `success` since #352.",
+      "closed_by": "coordinator w16:p4R (2026-12-13, D9 #50 7653382828, the decision on #321 in comment 7673066468: the difference is recorded as accepted)",
+      "evidence": [
+        {
+          "file": "spec/flows/host.json",
+          "find": "\"id\": \"import_mnemonic\""
+        },
+        {
+          "file": "tools/specgen/test_request_end.py",
+          "test": "test_confirmed_import_ends_the_request_with_no_popup_and_success"
+        }
+      ],
       "issue": "#150",
       "about": [],
       "tier": "A"
@@ -1776,6 +1786,35 @@
       ],
       "tier": "B",
       "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
+    },
+    {
+      "id": "xpub-other-account-stand-in",
+      "what": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:878-892; `show_xpub` asks it, rust/model/src/lib.rs:2133). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
+      "between": [
+        "the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
+      "evidence": [
+        {
+          "file": "rust/model/src/crypto.rs",
+          "find": "one xpub the spec holds, in no SLIP-132 form, under the origin of the derivation"
+        },
+        {
+          "file": "rust/model/src/lib.rs",
+          "find": "self.crypto.xpub_export(derivation, &network)"
+        },
+        {
+          "file": "spec/flows/keys.json",
+          "find": "\"xpub.canonical\": \"\""
+        }
+      ],
+      "issue": "#321",
+      "about": [],
+      "tier": "A, B"
     }
   ],
   "runs": [

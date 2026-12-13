@@ -3,13 +3,15 @@
 //! The whole device side on one board. The compiled spec and its model (`specte-model`), the
 //! session behind the console and the panel (`specte-device`) and the renderer
 //! (`specte-render`) come together here with the hardware they run on: the panel, the touch
-//! controller and the ST-LINK virtual COM port (USART3: PB10 sends, PB11 receives, 115200
-//! 8N1).
+//! controller, the scanner of the camera host (USART6: PG14 sends, PG9 receives, 115200
+//! 8N1; `gm65`) and the ST-LINK virtual COM port (USART3: PB10 sends, PB11 receives,
+//! 115200 8N1).
 //!
 //! Over the console: at boot what the board found out about itself, then the line protocol
 //! the harness speaks with the simulator, on the carrier of the legacy board's trace console
 //! (`specte_device::session`), starting with the first screen. And one
-//! `{"event":"pointer",..}` line per touch. `!fb` sends what the display controller scans
+//! `{"event":"pointer",..}` line per touch, and one `{"event":"scanner",..}` line per frame
+//! the scanner read while a scan was open. `!fb` sends what the display controller scans
 //! out, read from its registers (`specte_device::frame`).
 //!
 //! The device side that touches no hardware is tested on the host; this crate only wires.
@@ -25,6 +27,7 @@ extern crate alloc;
 // keypad
 #[cfg(feature = "wallet")]
 mod entropy;
+mod gm65;
 mod image;
 mod slot;
 
@@ -39,7 +42,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 use cortex_m::interrupt::free as in_critical_section;
 use embassy_executor::Spawner;
-use embassy_futures::select::{select, Either};
+use embassy_futures::select::{select3, Either3};
 use embassy_stm32::crc::Crc;
 use embassy_stm32::gpio::{Level, Output, Speed};
 use embassy_stm32::i2c;
@@ -60,7 +63,7 @@ use specte_device::pointer::{Phase, Pointer, Sample, Slide};
 use specte_device::timed::Stats;
 #[cfg(feature = "wallet")]
 use specte_device::timed::TimedCrypto;
-use specte_device::{Board, Flow, Session};
+use specte_device::{Board, Flow, Scanner, ScannerTold, Session};
 use specte_model::{Clock, Model, Spec, Var};
 use specte_render::{draw as draw_screen, present, Canvas};
 use static_cell::StaticCell;
@@ -86,6 +89,7 @@ const HEARTBEAT_TICKS: u32 = 25;
 
 bind_interrupts!(struct Irqs {
     USART3 => usart::BufferedInterruptHandler<peripherals::USART3>;
+    USART6 => usart::BufferedInterruptHandler<peripherals::USART6>;
 });
 
 #[global_allocator]
@@ -226,6 +230,8 @@ struct Facts {
     image: specte_device::identity::ImageSaid,
     /// what the boot found out about the SD card slot
     card: specte_device::slot::CardSaid,
+    /// what the scanner said of itself and what it read, as the loop last heard it
+    scanner: ScannerTold,
 }
 
 impl Board for Facts {
@@ -242,6 +248,7 @@ impl Board for Facts {
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
             "sd": self.card.status_sd(slot::detect_present()),
+            "scanner": self.scanner.status_json(),
         })
     }
 
@@ -257,6 +264,7 @@ impl Board for Facts {
             "entropy": self.entropy,
             "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
             "sd": self.card.is_ready(),
+            "scanner": self.scanner.is_reading(),
         });
         // the image says of itself what it can: its length, its CRC, whether the unit agreed
         if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
@@ -356,7 +364,7 @@ fn phase_name(phase: Phase) -> &'static str {
 }
 
 #[embassy_executor::main]
-async fn main(_spawner: Spawner) {
+async fn main(spawner: Spawner) {
     let p = embassy_stm32::init(config_180());
 
     // The console comes first: every step after it can report.
@@ -383,6 +391,30 @@ async fn main(_spawner: Spawner) {
     };
     console
         .line(format_args!("specte-board: booting, sysclk 180 MHz"))
+        .await;
+
+    // The scanner of the camera host comes up apart from the boot (`gm65`): its ladder takes
+    // seconds, six where nothing is where the scanner would be, and this board without the
+    // rig boots as it did. The loop below hears what the scanner is once it has said.
+    static SCANNER_TX_BUF: StaticCell<[u8; 64]> = StaticCell::new();
+    static SCANNER_RX_BUF: StaticCell<[u8; 512]> = StaticCell::new();
+    let mut scanner_config = usart::Config::default();
+    scanner_config.baudrate = 115_200;
+    let scanner_uart = BufferedUart::new(
+        p.USART6,
+        p.PG9,
+        p.PG14,
+        SCANNER_TX_BUF.init([0; 64]),
+        SCANNER_RX_BUF.init([0; 512]),
+        Irqs,
+        scanner_config,
+    )
+    .expect("scanner UART");
+    spawner.spawn(gm65::task(scanner_uart).expect("one task of the scanner"));
+    console
+        .line(format_args!(
+            "scanner: USART6 at 115200, waiting for the module to answer"
+        ))
         .await;
 
     // The green LED (PG6, on when low) stays off until the board has proved itself.
@@ -547,6 +579,9 @@ async fn main(_spawner: Spawner) {
 
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
+    // what the scanner said and what became of every frame it read
+    // (`specte_device::scanner`, tested on the host)
+    let mut scanner = Scanner::new();
     let mut facts = Facts {
         started: Instant::now(),
         heap_bytes: heap_bytes.len(),
@@ -565,6 +600,7 @@ async fn main(_spawner: Spawner) {
         entropy: entropy_said,
         image,
         card: card_said,
+        scanner: scanner.told(),
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
     // shown once: the loop does not need to draw it again
@@ -592,16 +628,16 @@ async fn main(_spawner: Spawner) {
     let mut events = 0u64;
     let mut flow = Flow::Open;
     loop {
-        // a line from the harness, or the next look at the touch controller: whichever comes first
-        //
-        // The scanner of the camera host has no driver in this build: the rig of #57 wires
-        // its reader. Where it is read, a frame it read is handed to the session here,
-        // between a line of the console and a look at the touch controller:
-        // `session.scan(frame, &mut out)`, then `console.lines(&out).await`, as the lines
-        // command go out below. Until then a code reaches the session through the console
-        // alone, `{"cmd":"qr","frame":".."}` (`Session::scan`).
-        match select(console.rx.read(&mut chunk), ticker.next()).await {
-            Either::First(Ok(n)) => {
+        // a line from the harness, the next look at the touch controller, or a frame the
+        // scanner read: whichever comes first
+        match select3(
+            console.rx.read(&mut chunk),
+            ticker.next(),
+            gm65::news().receive(),
+        )
+        .await
+        {
+            Either3::First(Ok(n)) => {
                 reader.feed(&chunk[..n], |line| {
                     if flow == Flow::Open {
                         flow = session.command(line, &mut out, &mut facts);
@@ -610,8 +646,31 @@ async fn main(_spawner: Spawner) {
                 console.lines(&out).await;
                 out.clear();
             }
-            Either::First(Err(_)) => facts.rx_errors += 1,
-            Either::Second(()) => {
+            Either3::First(Err(_)) => facts.rx_errors += 1,
+            Either3::Third(news) => {
+                // what the scanner said of itself is a line of the console, as the lines
+                // of the boot are; a frame is handed to the session, which says on the
+                // console what became of it
+                let mut said = false;
+                match news {
+                    gm65::News::Said(what) => {
+                        scanner.said(what);
+                        said = true;
+                    }
+                    gm65::News::Frame(frame) => {
+                        scanner.read(&mut session, &frame, &mut out);
+                    }
+                    gm65::News::TooLong => scanner.too_long(&mut out),
+                    gm65::News::UartError => scanner.uart_error(),
+                }
+                facts.scanner = scanner.told();
+                if said {
+                    console.text(facts.scanner.said_line().as_str()).await;
+                }
+                console.lines(&out).await;
+                out.clear();
+            }
+            Either3::Second(()) => {
                 ticks = ticks.wrapping_add(1);
                 if ticks.is_multiple_of(HEARTBEAT_TICKS) {
                     green.toggle();

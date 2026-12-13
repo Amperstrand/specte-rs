@@ -107,6 +107,9 @@ DEFAULT_VARS = {
 }
 
 WALLET_VARS = ("wallet.name", "index", "branch", "address", "policy")
+# requests the Rust model answers with what the wallet signed or computed (`answer_signed`,
+# rust/model/src/host.rs:338-343, rust/model/src/lib.rs:2717), which this model does not hold
+SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
 _ABSENT = object()
 
 NETWORK_SHORT_NAMES = {  # embit NETWORKS[net]["name"]: the "Switch network (...)" label
@@ -460,6 +463,8 @@ class SpecModel:
         self.error: str | None = None
         self._wallet_under: dict[str, Any] | None = None
         self._wallet_under_depth: int | None = None
+        self.host_cmd: str | None = None
+        self.host_screens: list[str] = []
         self._enter(start)
 
     # ------------------------------------------------------------- rendering
@@ -548,6 +553,7 @@ class SpecModel:
         """Move to `target` and follow automatic transitions until a visible screen."""
         flags = flags or {}
         previous = self.state
+        request = self.in_host_request
         if target == "$pop":
             depth = max(1, int(flags.pop("$depth", 1)))
             depth = min(depth, len(self.stack))
@@ -581,6 +587,9 @@ class SpecModel:
             if t.get("push"):
                 self.stack.append(t["push"])
             self.state = t["to"]
+        if request and target != "$pop" and self.state not in self.host_screens:
+            self.as_popup = False
+            self._restore_wallet_screen()
         if self.state not in self.states:
             # a dynamic target with nothing behind it: report it, never crash the replay
             raise SpecError(f"landed on unknown state {self.state!r} (stack {self.stack}, came from {previous!r})")
@@ -767,7 +776,9 @@ class SpecModel:
             self.pipeline_after = self.stack.pop() if self.stack and self._pushed_after(t) else None
         if target == "error":
             flags["$error"] = t.get("error", "Unknown error")
+        was_request = self.in_host_request
         self._enter(target, flags)
+        self._request_answered(was_request, target, t)
         return self.trace[-1]
 
     def _host_result_from(self, result: Any) -> Any:
@@ -1099,6 +1110,8 @@ class SpecModel:
         snap = None
         stop = action.get("stop_at_prompt", False)
         self.as_popup = True
+        self.in_host_request = True
+        self.host_cmd, self.host_screens = cmd_id, [re.sub(r" \(.*", "", g) for g in gui]
         if stop and first_screen:
             # USB protocol emulation: show the popup, let the caller click, answer later
             self.in_host_request = True
@@ -1209,6 +1222,7 @@ class SpecModel:
             return snap
         # no GUI: answer from the command examples / simple derivations
         self.as_popup = False   # no screen was opened, so nothing is a popup
+        self.in_host_request = False
         self.stack.pop()        # and none was opened: the frame pushed above must not keep Back here
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
@@ -1240,7 +1254,27 @@ class SpecModel:
         flags = t.get("_flags", {})
         self._apply_set(t.get("set"), action, flags)
         self.host_result = t.get("host_result")
+        was_request = self.in_host_request
         self._enter(t["to"], flags)
+        self._request_answered(was_request, t["to"], t)
+
+    def _request_answered(self, was_request: bool, target: str, t: dict) -> None:
+        """Answer a request of the host that the row `t` ended without an answer, as the Rust
+        model does (`act`, rust/model/src/lib.rs:2018-2029): a popup that closed or a Cancel is a
+        user who backed out (`error: User cancelled`, what the USB host of the legacy answers to
+        nothing, src/hosts/usb.py:78-79), a way that went through is a success. The request is
+        over where the row goes to `$pop` or walks out of the screens the command table names
+        for it (`in_request_screens`, :2464-2466; the rule at :2003). Nothing where the Rust
+        model answers with what the wallet signed or computed (`answer_signed`: the PSBT of a
+        `sign`, rust/model/src/lib.rs:2717; the address of `showaddr`, the `success` of
+        `verify_address`, rust/model/src/host.rs:338-343)."""
+        if self.host_result is not None or not was_request or self.host_cmd in SIGNED_ANSWERS:
+            return
+        if target != "$pop" and self.state in self.host_screens:
+            return
+        tapped = plain(str(t.get("arg") or "")).lower()
+        backed_out = target == "$pop" or tapped.startswith("cancel") or tapped.startswith("back")
+        self.host_result = "error: User cancelled" if backed_out else "success"
 
     # PIN special cases: the typed PIN is remembered for confirmation and unlock
     def act_pin(self, value: str) -> dict:
