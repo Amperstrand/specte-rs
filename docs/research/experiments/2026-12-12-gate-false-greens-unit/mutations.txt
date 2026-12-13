@@ -1,0 +1,217 @@
+One check broken at a time, by hand, on the tree of the branch; each file written back from the text it had and read again (restored: True, with the first sixteen hexadecimal characters of its sha256).
+Measured 2026-12-12 23:07Z. The tests were run as they are in the tree: bash tools/test_gate_*.sh, .venv/bin/python tools/test_oracle_identity.py.
+
+## G0-mode: tools/gate.sh
+old: 'if [[ "$mode" != all && "$mode" != quick && "$mode" != legacy ]]; then'
+new: 'if false; then'
+tools/test_gate_end_to_end.sh: exit 1; 28 of 34 cases
+    FAIL unknown mode 'bogus' fails before anything runs: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL'
+    FAIL unknown mode 'bogus': missing log line or a tool ran
+    FAIL unknown mode '<empty>' fails before anything runs: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL'
+    FAIL unknown mode '<empty>': missing log line or a tool ran
+    FAIL unknown mode '--help' fails before anything runs: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL'
+    FAIL unknown mode '--help': missing log line or a tool ran
+restored: True (ccddd6c6bee0f876)
+
+## G1-oracle-exit-status: tools/gate.sh
+old: '  if [[ $irc -ne 0 ]]; then\n    fail "oracle identity (exit status $irc)"'
+new: '  if false; then\n    fail "oracle identity (exit status $irc)"'
+tools/test_gate_oracle_step.sh: exit 1; 12 of 19 cases
+    FAIL oracle DIFFERS (exit 1) fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (exit status 1)
+    FAIL oracle answers well but ends with status 1 (it died after its answer): fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (exit status 1) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle unreadable (exit 2) fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (exit status 2)
+    FAIL oracle names no commit (exit 2, the words of tools/oracle_identity.py) fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (exit status 2)
+    FAIL oracle timeout (exit 124) fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (exit status 124)
+    FAIL oracle stderr crash is logged and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (exit status 1)
+    FAIL inherited legacy_oracle_ok=1 is cleared when oracle fails: the log of the gate does not say: GATE FAILED: oracle identity (exit status 1)
+tools/test_gate_end_to_end.sh: exit 1; 31 of 34 cases
+    FAIL the log of the gate does not name oracle identity exit 1 and legacy_sim refusal
+    FAIL false green refused: oracle identity exits 1 after a complete agreeing answer: legacy_sim does not run: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL' Robot was asked for target legacy_sim
+    FAIL the log of the gate did not hold oracle identity to its exit status
+restored: True (ccddd6c6bee0f876)
+
+## G2-oracle-digest-line: tools/gate.sh
+old: '  elif ! printf \'%s\\n\' "$iout" | grep -qE \'^oracle\\.binary: sha256 [0-9a-f]{64} \\(.+, [0-9]+ bytes, built \'; then'
+new: '  elif false; then'
+tools/test_gate_oracle_step.sh: exit 1; 17 of 19 cases
+    FAIL exit 0 with empty output fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (its answer names no file and no digest)
+    FAIL exit 0 with truncated sha256 digest fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its answer names no file and no digest) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+tools/test_gate_end_to_end.sh: exit 1; 33 of 34 cases
+    FAIL the log of the gate did not refuse silent exit 0 from oracle identity
+restored: True (ccddd6c6bee0f876)
+
+## G3-oracle-commit-line: tools/gate.sh
+old: '  elif ! printf \'%s\\n\' "$iout" | grep -qE \'^oracle\\.simulator_names: [0-9a-f]{7,64} \\(frozen application, asked of the simulator\\)$\'; then'
+new: '  elif false; then'
+tools/test_gate_oracle_step.sh: exit 1; 15 of 19 cases
+    FAIL exit 0 with --no-ask output fails and blocks legacy_sim: the log of the gate does not say: GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator)
+    FAIL exit 0 with None firmware commit fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with source application fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with a short commit fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+tools/test_gate_end_to_end.sh: exit 1; 33 of 34 cases
+    FAIL the log of the gate did not refuse --no-ask output from oracle identity
+restored: True (ccddd6c6bee0f876)
+
+## G4-oracle-verdict-line: tools/gate.sh
+old: '  elif [[ $(printf \'%s\\n\' "$iout" | grep -E \'^oracle: \') != "oracle: agree" ]]; then'
+new: '  elif false; then'
+tools/test_gate_oracle_step.sh: exit 1; 16 of 19 cases
+    FAIL exit 0 whose verdict line is DIFFERS fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its verdict line does not say: oracle: agree) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with no verdict line fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its verdict line does not say: oracle: agree) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with two verdict lines fails and blocks legacy_sim: the gate passes, it must fail legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: oracle identity (its verdict line does not say: oracle: agree) the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+restored: True (ccddd6c6bee0f876)
+
+## G5-oracle-leg-gate: tools/gate.sh
+old: '  if [[ -n ${legacy_oracle_ok:-} ]]; then'
+new: '  if true || [[ -n ${legacy_oracle_ok:-} ]]; then'
+tools/test_gate_oracle_step.sh: exit 1; 3 of 19 cases
+    FAIL oracle DIFFERS (exit 1) fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle answers well but ends with status 1 (it died after its answer): fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle unreadable (exit 2) fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle names no commit (exit 2, the words of tools/oracle_identity.py) fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle timeout (exit 124) fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL oracle stderr crash is logged and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with empty output fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with --no-ask output fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with None firmware commit fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with source application fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with a short commit fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with truncated sha256 digest fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 whose verdict line is DIFFERS fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with no verdict line fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL exit 0 with two verdict lines fails and blocks legacy_sim: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+    FAIL inherited legacy_oracle_ok=1 is cleared when oracle fails: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+tools/test_gate_legacy_step.sh: exit 1; 12 of 14 pass
+    FAIL the oracle was not identified: the leg fails without writing output.xml: the gate passes, it must fail
+    FAIL the oracle was not identified: build/robot-legacy/output.xml was written
+tools/test_gate_end_to_end.sh: exit 1; 27 of 34 cases
+    FAIL oracle identity fails (exit 1): legacy_sim does not run: Robot was asked for target legacy_sim
+    FAIL the log of the gate does not name oracle identity exit 1 and legacy_sim refusal
+    FAIL false green refused: oracle identity exits 1 after a complete agreeing answer: legacy_sim does not run: Robot was asked for target legacy_sim
+    FAIL the log of the gate did not hold oracle identity to its exit status
+    FAIL false green refused: oracle identity exits 0 with empty output and blocks legacy_sim: Robot was asked for target legacy_sim
+    FAIL the log of the gate did not refuse silent exit 0 from oracle identity
+    FAIL false green refused: oracle identity --no-ask output blocks legacy_sim: Robot was asked for target legacy_sim
+restored: True (ccddd6c6bee0f876)
+
+## G6-oracle-flag-reset: tools/gate.sh
+old: '  legacy_oracle_ok=""\n  iout='
+new: '  iout='
+tools/test_gate_oracle_step.sh: exit 1; 18 of 19 cases
+    FAIL inherited legacy_oracle_ok=1 is cleared when oracle fails: legacy_sim ran, it must not run the log of the gate does not say: GATE FAILED: robot legacy_sim (the oracle was not identified)
+restored: True (ccddd6c6bee0f876)
+
+## G7-run-robot-no-count: tools/gate.sh
+old: '  if ! [[ ${expect_tests:-} =~ ^[1-9][0-9]*$ ]]; then'
+new: '  if false; then'
+tools/test_gate_robot_step.sh: exit 1; 42 of 48 cases
+    FAIL spec, dry run gave no count (expect_tests empty): the log of the gate does not say: GATE FAILED: robot spec (no expected test count from dry run)
+    FAIL spec, dry run gave no count: robot was started
+    FAIL spec, dry run gave 0 count (expect_tests=0): the log of the gate does not say: GATE FAILED: robot spec (no expected test count from dry run)
+    FAIL rust_sim, dry run gave no count (expect_tests empty): the log of the gate does not say: GATE FAILED: robot rust_sim (no expected test count from dry run)
+    FAIL rust_sim, dry run gave no count: robot was started
+    FAIL rust_sim, dry run gave 0 count (expect_tests=0): the log of the gate does not say: GATE FAILED: robot rust_sim (no expected test count from dry run)
+tools/test_gate_legacy_step.sh: exit 1; 12 of 14 pass
+    FAIL dry run gave no count: the leg fails without writing output.xml: the log of the gate does not say: no expected test count from dry run
+    FAIL dry run gave no count: build/robot-legacy/output.xml was written
+tools/test_gate_end_to_end.sh: exit 1; 31 of 34 cases
+    FAIL dry run fails (exit 1): no target Robot runs: Robot was asked for target spec Robot was asked for target rust_sim Robot was asked for target legacy_sim
+    FAIL the log of the gate does not name dryrun exit status 1
+    FAIL dry run reports 0 tests: no target Robot runs: Robot was asked for target spec Robot was asked for target rust_sim
+restored: True (ccddd6c6bee0f876)
+
+## G8-run-robot-count: tools/gate.sh
+old: '  elif [[ ${BASH_REMATCH[1]} -ne $expect_tests ]]; then'
+new: '  elif false; then'
+tools/test_gate_robot_step.sh: exit 1; 42 of 48 cases
+    FAIL spec, 1 test passed when dry run expected 72: the gate passes, it must fail
+    FAIL spec, one suite of the four ran, and the run ended: the gate passes, it must fail
+    FAIL spec, more tests ran than dry run expected: the gate passes, it must fail
+    FAIL rust_sim, 1 test passed when dry run expected 72: the gate passes, it must fail
+    FAIL rust_sim, one suite of the four ran, and the run ended: the gate passes, it must fail
+    FAIL rust_sim, more tests ran than dry run expected: the gate passes, it must fail
+tools/test_gate_legacy_step.sh: exit 1; 12 of 14 pass
+    FAIL dry run expected more tests than the union ran: the gate passes, it must fail
+    FAIL dry run expected fewer tests than the union ran: the gate passes, it must fail
+tools/test_gate_end_to_end.sh: exit 1; 30 of 34 cases
+    FAIL false green refused: partial Robot run (6 of 72) fails on spec: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL'
+    FAIL the log of the gate does not name the dry-run count mismatch on spec
+    FAIL false green refused: partial Robot run (6 of 72) fails on legacy_sim: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL'
+    FAIL the log of the gate does not name the dry-run count mismatch on legacy_sim
+restored: True (ccddd6c6bee0f876)
+
+## G9-dryrun-exit-status: tools/gate.sh
+old: '  if [[ $drc -ne 0 ]]; then\n    echo "expected on every target: no count (${dlast:-no summary}; robot ended with status $drc)"'
+new: '  if false; then\n    echo "expected on every target: no count (${dlast:-no summary}; robot ended with status $drc)"'
+tools/test_gate_robot_step.sh: exit 1; 46 of 48 cases
+    FAIL dryrun, non-zero exit after good summary clears inherited expect_tests: the gate passes, it must fail
+    FAIL dryrun, timeout ends dryrun with status 124: the gate passes, it must fail
+tools/test_gate_end_to_end.sh: exit 1; 32 of 34 cases
+    FAIL dry run fails (exit 1): no target Robot runs: the gate ends with status 0, it must end with 1 the last result line of its log is '== gate result: PASS', it must be '== gate result: FAIL' Robot was asked for target spec Robot was asked for target rust_sim Robot was asked for target legacy_sim
+    FAIL the log of the gate does not name dryrun exit status 1
+restored: True (ccddd6c6bee0f876)
+
+## G10-dryrun-no-summary: tools/gate.sh
+old: '  elif [[ -z $dlast ]]; then'
+new: '  elif false; then'
+tools/test_gate_robot_step.sh: exit 1; 47 of 48 cases
+    FAIL dryrun, no summary fails: the log of the gate does not say: GATE FAILED: robot dryrun (no summary line)
+restored: True (ccddd6c6bee0f876)
+
+## G11-dryrun-shape: tools/gate.sh
+old: '  elif ! [[ $dlast =~ $dre ]]; then\n    echo "expected on every target: no count ($dlast)"'
+new: '  elif false; then\n    echo "expected on every target: no count ($dlast)"'
+tools/test_gate_robot_step.sh: exit 1; tools/test_gate_robot_step.sh: line 211: BASH_REMATCH[1]: unbound variable
+    FAIL dryrun, every suite dry-runs cleanly: the gate fails, it must pass
+    FAIL dryrun, singular 1 test dry-runs cleanly: the gate fails, it must pass
+    FAIL dryrun, 0 tests fails and clears inherited expect_tests: the log of the gate does not say: GATE FAILED: robot dryrun (0 tests:
+    FAIL dryrun, failed test fails: the log of the gate does not say: GATE FAILED: robot dryrun (
+    FAIL dryrun, skipped test (shards format) fails: the log of the gate does not say: GATE FAILED: robot dryrun (
+    FAIL dryrun, passed fewer than total fails: the log of the gate does not say: GATE FAILED: robot dryrun (
+restored: True (ccddd6c6bee0f876)
+
+## G12-dryrun-0-tests: tools/gate.sh
+old: '  elif [[ ${BASH_REMATCH[1]} -lt 1 ]]; then\n    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"\n    fail "robot dryrun (0 tests: $dlast)"'
+new: '  elif false; then\n    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"\n    fail "robot dryrun (0 tests: $dlast)"'
+tools/test_gate_robot_step.sh: exit 1; 47 of 48 cases
+    FAIL dryrun, 0 tests fails and clears inherited expect_tests: the gate passes, it must fail
+tools/test_gate_end_to_end.sh: exit 1; 33 of 34 cases
+    FAIL the log of the gate does not name dryrun 0 tests
+restored: True (ccddd6c6bee0f876)
+
+## G13-dryrun-not-all-passed: tools/gate.sh
+old: '  elif [[ ${BASH_REMATCH[3]} -ne 0 || ${BASH_REMATCH[2]} -ne ${BASH_REMATCH[1]} ]]; then\n    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"\n    fail "robot dryrun ($dlast)"'
+new: '  elif false; then\n    echo "expected on every target: no count ($dlast)" | tee -a "$LOG"\n    fail "robot dryrun ($dlast)"'
+tools/test_gate_robot_step.sh: exit 1; 46 of 48 cases
+    FAIL dryrun, failed test fails: the gate passes, it must fail
+    FAIL dryrun, passed fewer than total fails: the gate passes, it must fail
+restored: True (ccddd6c6bee0f876)
+
+## G14-dryrun-count-reset: tools/gate.sh
+old: '  expect_tests=""\n  dout='
+new: '  dout='
+tools/test_gate_robot_step.sh: exit 1; 40 of 48 cases
+    FAIL dryrun, non-zero exit after good summary clears inherited expect_tests: expect_tests='999', expected ''
+    FAIL dryrun, 0 tests fails and clears inherited expect_tests: expect_tests='999', expected ''
+    FAIL dryrun, failed test fails: expect_tests='999', expected ''
+    FAIL dryrun, skipped test (Robot format) fails: expect_tests='999', expected ''
+    FAIL dryrun, skipped test (shards format) fails: expect_tests='999', expected ''
+    FAIL dryrun, passed fewer than total fails: expect_tests='999', expected ''
+    FAIL dryrun, no summary fails: expect_tests='999', expected ''
+    FAIL dryrun, timeout ends dryrun with status 124: expect_tests='999', expected ''
+restored: True (ccddd6c6bee0f876)
+
+## O1-tool-no-commit: tools/oracle_identity.py
+old: '            if not isinstance(application, str) or not application:'
+new: '            if False and (not isinstance(application, str) or not application):'
+tools/test_oracle_identity.py: exit 1; FAILED (failures=3, errors=1)
+    ERROR: test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree (__main__.Tool.test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree) (commit=42)
+    FAIL: test_real_harness_none_commit_is_refused (__main__.RealHarness.test_real_harness_none_commit_is_refused)
+    AssertionError: 0 != 2 : oracle.spec_names: 8e887eff5988809b542eecfcde07814937646158 (rust/model/spec.json, spec/theme.json)
+    FAIL: test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree (__main__.Tool.test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree) (commit=None)
+    AssertionError: 0 != 2 : ['oracle.spec_names: 6e4c9e920e27d3bf312a580a395e431bea405e2a (rust/model/spec.json, spec/theme.json)', 'oracle.legacy_tree: 6e4c9e920e27d3bf312a580a395e431bea405e2a (/tmp/oracle-identity-s8kd0jkk/legacy: src, manifests and f469-disco clean, frozen current)', 'oracle.simulator_names: None (frozen application, asked of the simulator)', 'oracle.binary: sha256 1751f4e934ffb3e2791f2697708a63e39a2355b4aa787a1787111fc0d24b7c66 (/tmp/oracle-identity-s8kd0jkk/legacy/bin/micropython_unix, 20 bytes, built 2026-12-13 00:07)', 'oracle: agree']
+    FAIL: test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree (__main__.Tool.test_a_simulator_that_names_no_commit_is_unreadable_and_cannot_agree) (commit='')
+    AssertionError: 1 != 2 : ['oracle.spec_names: 6e4c9e920e27d3bf312a580a395e431bea405e2a (rust/model/spec.json, spec/theme.json)', 'oracle.legacy_tree: 6e4c9e920e27d3bf312a580a395e431bea405e2a (/tmp/oracle-identity-s8kd0jkk/legacy: src, manifests and f469-disco clean, frozen current)', 'oracle.simulator_names:  (frozen application, asked of the simulator)', 'oracle.binary: sha256 1751f4e934ffb3e2791f2697708a63e39a2355b4aa787a1787111fc0d24b7c66 (/tmp/oracle-identity-s8kd0jkk/legacy/bin/micropython_unix, 20 bytes, built 2026-12-13 00:07)', 'oracle: DIFFERS: the application the simulator runs names  and the spec names 6e4c9e9']
+    FAILED (failures=3, errors=1)
+restored: True (51f474adcd0384cf)
+

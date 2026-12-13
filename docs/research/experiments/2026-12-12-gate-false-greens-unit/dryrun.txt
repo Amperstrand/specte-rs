@@ -1,0 +1,17 @@
+The dry run as the gate runs it: .venv/bin/robot --dryrun --pythonpath python --output NONE --log NONE --report NONE tests/robot/generated
+Measured 2026-12-12 22:59Z: exit 0, 1.2 s, nothing under build/ afterwards.
+
+its lines in the shape of a summary:
+6 tests, 6 passed, 0 failed
+29 tests, 29 passed, 0 failed
+19 tests, 19 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+13 tests, 13 passed, 0 failed
+109 tests, 109 passed, 0 failed
+its lines of a test that did not dry-run cleanly (FAIL | or SKIP |): 0
+Output:  NONE
+
+tools/robot_shards.py plan tests/robot/generated:
+109 tests on 4 Robots at once, in the order of the suites
+shard 0: 28 tests; shard 1: 27 tests; shard 2: 27 tests; shard 3: 27 tests

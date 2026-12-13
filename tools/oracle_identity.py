@@ -15,17 +15,20 @@ ran fa39eb7). This says four facts, one line each, and holds them together:
   oracle.simulator_names:  the commit the application the simulator runs names (it is asked once)
   oracle.binary:           the SHA-256, the size and the time of the simulator binary
 
-Exit 0 when they agree, 1 when they differ, 2 when one could not be read. --no-ask does not
-start the simulator: it judges what it reads, and says so in its last line. Which of two
-commits that differ is the reference is the owner's decision, not this tool's: it says that
-they differ, and changes nothing.
+Exit 0 when they agree, 1 when they differ, 2 when one could not be read. A simulator whose
+application names no commit names nothing that can be held against the spec: it is one that
+could not be read (#166). --no-ask does not start the simulator: it judges what it reads, and
+says so in its last line. Which of two commits that differ is the reference is the owner's
+decision, not this tool's: it says that they differ, and changes nothing.
 
 Reads only, and starts the legacy simulator once (never with --no-ask); the simulator is
 stopped whatever comes of the question. The simulator opens fixed ports, so it is run
 inside a private network namespace (tools/netns-exec).
 
-`tools/gate.sh` is one of the files of D1. This tool is written for a step of the gate
-that waits for the owner's word; until then the gate does not call it.
+`tools/gate.sh` is one of the files of D1. The gate calls this tool in its step "legacy oracle
+is what the spec names" (#180), and since #166 holds the answer to what the step is for: the
+step passes only when the tool ends with status 0, names the file and its digest, names the
+commit of a frozen application that it asked of the simulator, and says "oracle: agree".
 """
 from __future__ import annotations
 
@@ -167,8 +170,13 @@ def main(argv: list[str] | None = None) -> int:
         else:
             application = (answer.get("application") or {}).get("commit")
             ran = (answer.get("binary") or {}).get("sha256")
-            lines.append(f"oracle.simulator_names: {application} ({answer.get('code')} application, "
-                         f"asked of the simulator)")
+            if not isinstance(application, str) or not application:
+                lines.append("oracle.simulator_names: could not be read (the simulator named no commit)")
+                unreadable.append("the commit the application the simulator runs names")
+                application = None
+            else:
+                lines.append(f"oracle.simulator_names: {application} ({answer.get('code')} application, "
+                             f"asked of the simulator)")
     if code != "frozen":
         differ.append(f"the legacy suite would run the application of the tree, not the one frozen into the binary "
                       f"(SPECTER_LEGACY_CODE={code})")

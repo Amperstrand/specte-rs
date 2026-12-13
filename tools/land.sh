@@ -3,7 +3,8 @@
 #   tools/land.sh ready [--no-fetch]
 #     lists open PRs (non-draft first, then draft) with mergeability vs origin/main and D1 / SECOND-READER flags
 #   tools/land.sh gate <pr> [--worktree DIR] [--target-dir DIR] [--out-dir DIR] [--dry-run]
-#     merges PR head onto detached origin/main, writes union record, runs regen --check, gate.sh all, and manifest.py
+#     merges PR head onto detached origin/main, writes union record, removes the evidence of an earlier
+#     gate run under build/ (#322), runs regen --check, gate.sh all, and manifest.py
 #   tools/land.sh claim <body-file>
 #     posts the claim only if the point is free; prints the comment id
 #   tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT] [--expected-tree SHA]
@@ -278,9 +279,10 @@ cmd_gate() {
     echo "  1. $GIT_BIN -C $worktree checkout --detach $main_sha"
     echo "  2. $GIT_BIN -C $worktree merge --no-ff $head_sha"
     echo "  3. write union commit + tree to $union_file"
-    echo "  4. $py tools/regen.py --check"
-    echo "  5. ${target_dir:+CARGO_TARGET_DIR=$target_dir }$HEAVY_BIN bash tools/gate.sh all"
-    echo "  6. $py tools/manifest.py build --out $manifest_file"
+    echo "  4. rm -rf $worktree/build/robot-{spec,rust,legacy} (the evidence of an earlier gate run, #322)"
+    echo "  5. $py tools/regen.py --check"
+    echo "  6. ${target_dir:+CARGO_TARGET_DIR=$target_dir }$HEAVY_BIN bash tools/gate.sh all"
+    echo "  7. $py tools/manifest.py build --out $manifest_file"
     return 0
   fi
 
@@ -303,6 +305,16 @@ main_sha=$main_sha
 union_sha=$union_sha
 union_tree=$union_tree
 EOF
+
+  local old removed=()
+  for old in robot-spec robot-rust robot-legacy; do
+    if [ -n "$worktree" ] && [[ $worktree == /* ]] && [ -e "$worktree/build/$old" ]; then
+      rm -rf -- "$worktree/build/$old" && removed+=("build/$old")
+    fi
+  done
+  if [ "${#removed[@]}" -gt 0 ]; then
+    echo "evidence of an earlier gate run removed from the checkout: ${removed[*]} (#322)"
+  fi
 
   local regen_rc=0
   (cd "$worktree" && "$py" tools/regen.py --check) || regen_rc=$?

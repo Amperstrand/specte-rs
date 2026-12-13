@@ -60,7 +60,7 @@ if [[ ${1:-} == *robot_shards.py ]]; then
   "$@" --outputdir "$outdir/shards/shard-0" --output "$outdir/shards/shard-0.xml" "${sources[@]}" \
     > "$outdir/shards/shard-0.txt" 2>&1
   code=$?
-  last=$(grep -E '^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed' "$outdir/shards/shard-0.txt" | tail -1)
+  last=$(grep -E '^[0-9]+ tests?, [0-9]+ passed, [0-9]+ failed' "$outdir/shards/shard-0.txt" | tail -1)
   if [[ -n $last && $code -eq 0 ]]; then
     echo "shard 1 of 1: $last; exit $code; 0.0 s"
     echo "$last"
@@ -76,6 +76,7 @@ for a in "$@"; do
     *legacy_map.py) echo "legacy 8eab8c3db924: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6" ;;
     *coverage.py) echo "stories: 130" ;;
     *validate_spec.py) printf '%s\n' "$FAKE_VALIDATE_OUT"; exit "${FAKE_VALIDATE_EXIT:-0}" ;;
+    *oracle_identity.py) if [[ -n ${FAKE_ORACLE_OUT:-} ]]; then printf '%s\n' "$FAKE_ORACLE_OUT"; fi; exit "${FAKE_ORACLE_EXIT:-0}" ;;
     *sim_identity.py) printf '%s\n' "$FAKE_IDENTITY_OUT"; exit "${FAKE_IDENTITY_EXIT:-0}" ;;
   esac
 done
@@ -95,6 +96,7 @@ EOF
 cat > "$tmp/bin/cargo" <<'EOF'
 #!/usr/bin/env bash
 # cargo: keeps what it was asked, prints what a case tells it to, ends as told
+printf '%s\n' "$*" >> "${FAKE_CARGO_ASKED:-/dev/null}"
 case " $* " in
   *" --example loopback "*) printf '%s\n' "$FAKE_CARGO_LOOPBACK"; exit "${FAKE_CARGO_LOOPBACK_EXIT:-0}" ;;
   *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
@@ -124,6 +126,11 @@ export FAKE_VALIDATE_OUT='spec: 108 states, 272 transitions, 22 menus, 23 screen
 integrity errors: 0, stories failed: 0/130' FAKE_VALIDATE_EXIT=0
 export FAKE_CARGO_TEST=$'test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\ntest result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s' FAKE_CARGO_TEST_EXIT=0
 export FAKE_CARGO_BUILD="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-sim\",\"target\":{\"kind\":[\"bin\"],\"name\":\"specte-sim\"},\"executable\":\"$work/target/debug/specte-sim\",\"fresh\":true}" FAKE_CARGO_BUILD_EXIT=0
+export FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (frozen application, asked of the simulator)
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree' FAKE_ORACLE_EXIT=0
 export FAKE_CARGO_LOOPBACK="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-device\",\"target\":{\"kind\":[\"example\"],\"name\":\"loopback\"},\"executable\":\"$work/target/debug/loopback\",\"fresh\":true}" FAKE_CARGO_LOOPBACK_EXIT=0
 # what the tool of the loopback prints at its best (its run of 2026-12-12, with the counts of the
 # stand-ins): its table, then the line of the whole run
@@ -142,13 +149,17 @@ binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e,
 firmware: fa39eb7f9787, the commit the frozen application names
 spec names: 8eab8c3db924: drift' FAKE_IDENTITY_EXIT=0
 
-# run_gate MODE : the exit status of the gate; its log in $tmp/work/build/gate.log
+# run_gate [MODE] : the exit status of the gate; its log in $tmp/work/build/gate.log
 run_gate() {
   (
     cd "$work" || exit 2
-    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked"
-    : > "$tmp/py.asked"; : > "$tmp/robot.asked"
-    bash tools/gate.sh "$1" > "$tmp/console" 2>&1
+    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked" FAKE_CARGO_ASKED="$tmp/cargo.asked"
+    : > "$tmp/py.asked"; : > "$tmp/robot.asked"; : > "$tmp/cargo.asked"
+    if [[ $# -eq 0 ]]; then
+      bash tools/gate.sh > "$tmp/console" 2>&1
+    else
+      bash tools/gate.sh "$1" > "$tmp/console" 2>&1
+    fi
   )
 }
 asked() { grep -cF -- "$1" "$tmp/robot.asked"; }   # how many Robot runs were asked for this
@@ -161,7 +172,11 @@ check() {  # check NAME MODE STATUS-WANTED RESULT-WANTED [TARGET | -TARGET]...
   #   TARGET: Robot ran on it; -TARGET: Robot was not asked to
   local name="$1" mode="$2" wanted="$3" result="$4" target got last problems=()
   cases=$((cases + 1))
-  if run_gate "$mode"; then got=0; else got=$?; fi
+  if [[ $mode == "<default>" ]]; then
+    if run_gate; then got=0; else got=$?; fi
+  else
+    if run_gate "$mode"; then got=0; else got=$?; fi
+  fi
   last=$(grep -E '^== gate result:' "$work/build/gate.log" | tail -1)
   [[ $got -eq $wanted ]] || problems+=("the gate ends with status $got, it must end with $wanted")
   [[ $last == "== gate result: $result" ]] || problems+=("the last result line of its log is '${last:-none}', it must be '== gate result: $result'")
@@ -209,6 +224,82 @@ else
   bad=$((bad + 1)); echo "FAIL the log of the gate does not name robot spec 0 tests ran"
 fi
 cases=$((cases + 1))
+FAKE_ROBOT_OUT="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on spec" quick 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot spec (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the dry-run count mismatch on spec"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the dry-run count mismatch on spec"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_LEGACY="6 tests, 6 passed, 0 failed" check "false green refused: partial Robot run (6 of 72) fails on legacy_sim" legacy 1 FAIL -spec -rust_sim legacy_sim
+if grep -qF "GATE FAILED: robot legacy_sim (6 tests, 6 passed, 0 failed; expected 72 tests from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the dry-run count mismatch on legacy_sim"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the dry-run count mismatch on legacy_sim"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_DRY_EXIT=1 check "dry run fails (exit 1): no target Robot runs" all 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot dryrun (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot spec (no expected test count from dry run)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names dryrun exit status 1 and blocks Robot targets"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name dryrun exit status 1"
+fi
+cases=$((cases + 1))
+FAKE_ROBOT_DRY="0 tests, 0 passed, 0 failed" check "dry run reports 0 tests: no target Robot runs" quick 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: robot dryrun (0 tests:" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names dryrun 0 tests"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name dryrun 0 tests"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_EXIT=1 FAKE_ORACLE_OUT='oracle: DIFFERS: mismatch' check "oracle identity fails (exit 1): legacy_sim does not run" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names oracle identity exit 1 and refuses legacy_sim"
+else
+  bad=$((bad + 1));   echo "FAIL the log of the gate does not name oracle identity exit 1 and legacy_sim refusal"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_EXIT=1 check "false green refused: oracle identity exits 1 after a complete agreeing answer: legacy_sim does not run" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (exit status 1)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate holds oracle identity to its exit status, not to its answer alone"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not hold oracle identity to its exit status"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_OUT="" FAKE_ORACLE_EXIT=0 check "false green refused: oracle identity exits 0 with empty output and blocks legacy_sim" legacy 1 FAIL -spec -rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (its answer names no file and no digest)" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: robot legacy_sim (the oracle was not identified)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate refuses silent exit 0 from oracle identity"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not refuse silent exit 0 from oracle identity"
+fi
+cases=$((cases + 1))
+FAKE_ORACLE_OUT='oracle.spec_names: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (rust/model/spec.json, spec/theme.json)
+oracle.legacy_tree: fa39eb7f9787c59a2a7f47e7970b2f281be606cd (/root/src/worktrees/specter-diy-oracle-fa39eb7: src, manifests and f469-disco clean, frozen current)
+oracle.simulator_names: not asked
+oracle.binary: sha256 110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0 (/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix, 2592184 bytes, built 2026-12-12 22:19)
+oracle: agree on what was read (the simulator was not asked)' check "false green refused: oracle identity --no-ask output blocks legacy_sim" all 1 FAIL spec rust_sim -legacy_sim
+if grep -qF "GATE FAILED: oracle identity (its answer names no commit of a frozen application, asked of the simulator)" "$work/build/gate.log"; then
+  echo "ok   the log of the gate refuses --no-ask output from oracle identity"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate did not refuse --no-ask output from oracle identity"
+fi
+cases=$((cases + 1))
+check "omitted mode defaults to all" "<default>" 0 PASS spec rust_sim legacy_sim
+for bad_mode in bogus "" --help; do
+  label=${bad_mode:-<empty>}
+  check "unknown mode '$label' fails before anything runs" "$bad_mode" 1 FAIL -spec -rust_sim -legacy_sim
+  if grep -qF "GATE FAILED: unknown mode '$bad_mode': all, quick or legacy" "$work/build/gate.log" \
+      && [[ ! -s $tmp/py.asked && ! -s $tmp/robot.asked && ! -s $tmp/cargo.asked ]]; then
+    echo "ok   unknown mode '$label': logged the reason and ran no tool"
+  else
+    bad=$((bad + 1)); echo "FAIL unknown mode '$label': missing log line or a tool ran"
+  fi
+  cases=$((cases + 1))
+done
 # the step of the loopback: in mode all, and in no other mode
 check "mode all runs the loopback, every stand-in answers well" all 0 PASS spec rust_sim legacy_sim
 if awk '/^== Loopback: /{p = 1} /^== port map rows/{p = 0} p' "$work/build/gate.log" | grep -qxF "72 tests, 72 passed, 0 failed" \
