@@ -110,6 +110,19 @@ WALLET_VARS = ("wallet.name", "index", "branch", "address", "policy")
 # requests the Rust model answers with what the wallet signed or computed (`answer_signed`,
 # rust/model/src/host.rs:338-343, rust/model/src/lib.rs:2717), which this model does not hold
 SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
+CARD_EXTENSIONS = (".psbt", ".txt", ".json")
+CARD_MOUNT = "/sd"
+CARD_HAS_FILE = "the SD card has a file with an allowed extension"
+CARD_SAVE_ALERTS = frozenset({
+    "alert.wallet_exported",
+    "alert.xpub_saved",
+    "alert.xpub_saved_single",
+    "alert.xpubs_saved_all",
+    "alert.xpubs_saved_all_cc",
+    "alert.bip85_saved",
+    "alert.mnemonic_saved",
+})
+CARD_SAVE_LIMIT = 1024
 _ABSENT = object()
 
 NETWORK_SHORT_NAMES = {  # embit NETWORKS[net]["name"]: the "Switch network (...)" label
@@ -275,6 +288,22 @@ def typed_path(keys: Any) -> str:
     return "m/" + text
 
 
+def _truncate_card_name(name: str) -> str:
+    if len(name) <= 33:
+        return name
+    return name[:18] + "..." + name[-12:]
+
+
+def _card_files(variables: dict) -> list[str]:
+    saved = variables.get("card files")
+    if not isinstance(saved, list):
+        return []
+    return sorted(
+        name for name in saved
+        if isinstance(name, str) and name.lower().endswith(CARD_EXTENSIONS)
+    )
+
+
 def menu_items(menu: dict, variables: dict) -> list[dict]:
     """Expand a menu definition into the ordered list of visible entries."""
     items: list[dict] = []
@@ -293,6 +322,19 @@ def menu_items(menu: dict, variables: dict) -> list[dict]:
                 items.extend({"label": name, "value": "file:reckless." + name} for name in files)
                 if not files:
                     items.append({"section": it["empty_section"]})
+                continue
+            if it["repeat"] == "files on the card":
+                section = items[-1]["section"] if items and "section" in items[-1] else ""
+                ext = section[:-6] if section.endswith(" files") else ""
+                files = [name for name in _card_files(variables) if ext and name.lower().endswith(ext)]
+                if files:
+                    items.extend({"label": _truncate_card_name(name), "value": f"{CARD_MOUNT}/{name}"} for name in files)
+                else:
+                    empty = it.get("empty_section") or f"{section} - No files"
+                    if items and "section" in items[-1]:
+                        items[-1] = {"section": empty}
+                    else:
+                        items.append({"section": empty})
                 continue
             if it["repeat"].startswith("wallets where watchonly"):
                 for w in variables.get("wallets", []):
@@ -625,10 +667,13 @@ class SpecModel:
         flags = dict(action.get("flags", {}))
         if self.in_host_request:
             flags["host request"] = True
+        flags.setdefault(CARD_HAS_FILE, bool(_card_files(self.vars)))
         label = action.get("label")
         guard_vars = self._guard_vars(action)
         for t in self.spec["transitions"]:
             if t["from"] != self.state or t.get("do") != action["do"]:
+                continue
+            if t["from"] == "menu.main" and t.get("to") == "alert.sd_no_files" and flags.get(CARD_HAS_FILE):
                 continue
             arg = t.get("arg")
             if action["do"] == "click":
@@ -956,12 +1001,44 @@ class SpecModel:
             return f"{first}.txt" if first else ""
         return None
 
+    def _written_card_files(self, t: dict, name: str | None) -> list[str]:
+        target = t["to"]
+        if target not in CARD_SAVE_ALERTS:
+            return []
+        src = t["from"]
+        arg = t.get("arg") or ""
+        if src == "xpubs.save_format" and arg != "Specter-DIY (plaintext)":
+            prefix = "ckcc" if arg == "Cold Card (json)" else "None"
+            if self._variable_text("xpubs.export") == "range" or prefix == "None":
+                a, b = self._int_var("from_account"), self._int_var("to_account")
+                lo, hi = (a, b) if a <= b else (b, a)
+                fp = self._fingerprint()
+                return [f"{prefix}-{fp}-{acct}-all.json" for acct in range(lo, min(hi + 1, lo + CARD_SAVE_LIMIT))]
+        if src == "prompt.xpubs_overwrite_sd":
+            fmt = self._variable_text("format")
+            if fmt and fmt != "specter-diy" and self._variable_text("xpubs.export") == "range":
+                a, b = self._int_var("from_account"), self._int_var("to_account")
+                lo, hi = (a, b) if a <= b else (b, a)
+                fp = self._fingerprint()
+                return [f"{fmt}-{fp}-{acct}-all.json" for acct in range(lo, min(hi + 1, lo + CARD_SAVE_LIMIT))]
+            chosen = name if name is not None else self._variable_text("file")
+            return [chosen] if chosen else []
+        return [name] if name else []
+
     def _keep_saved_file(self, t: dict) -> None:
         """Set `file` (and `first word` for plaintext mnemonic export) before a save alert or
         overwrite prompt renders, so every `{{file}}` message names the file the legacy writes."""
         name = self._saved_file(t)
         if name is not None:
             self.vars["file"] = name
+        written = self._written_card_files(t, name)
+        if written:
+            saved = self.vars.get("card files")
+            files = list(saved) if isinstance(saved, list) else []
+            for fname in written:
+                if fname and fname not in files:
+                    files.append(fname)
+            self.vars["card files"] = sorted(files)
 
     def _value_of(self, val: Any, action: dict, flags: dict) -> Any:
         if isinstance(val, str):
