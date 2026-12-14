@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Unit tests for the nightly check in tools/supervisor.py (spec + loopback, no rust_sim).
+"""Unit tests for the nightly check in tools/supervisor.py (spec + loopback + the slow tests
+of the tools, no rust_sim).
 
   .venv/bin/python -m unittest -v tools/test_supervisor_nightly.py
   .venv/bin/python tools/test_supervisor_nightly.py
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -55,16 +57,26 @@ NIGHTLY_LOOPBACK_SKIP = (
 )
 
 
+NIGHTLY_TOOLS_PASS = "test_a (__main__.A.test_a) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 2.0s\n\nOK\n"
+
+
 def done(stdout: str = "", returncode: int = 0, stderr: str = "") -> subprocess.CompletedProcess:
     return subprocess.CompletedProcess(args=[], returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+def is_a_tool_of_the_nightly(cmd: list[str]) -> bool:
+    """A file of NIGHTLY_TOOLS, run alone and verbose, as _nightly_tools asks for it."""
+    return len(cmd) == 3 and cmd[0] == ".venv/bin/python" and cmd[1] in sup.NIGHTLY_TOOLS and cmd[2] == "-v"
 
 
 class NightlyGateTests(unittest.TestCase):
     def test_gate_runs_spec_and_loopback_nightly_and_never_rust_sim(self) -> None:
         calls: list[list[str]] = []
+        envs: list[dict | None] = []
 
         def fake_sh(cmd: list[str], cwd: Path, timeout: int, env: dict | None = None) -> subprocess.CompletedProcess:
             calls.append(cmd)
+            envs.append(env)
             if cmd == ["tools/gate.sh"]:
                 return done(GATE_PASS, 0)
             if ".venv/bin/robot" in cmd:
@@ -73,6 +85,8 @@ class NightlyGateTests(unittest.TestCase):
                 return done("", 0)
             if "rust/board/tools/loopback_shadow.py" in cmd:
                 return done(NIGHTLY_LOOPBACK_PASS, 0)
+            if is_a_tool_of_the_nightly(cmd):
+                return done(NIGHTLY_TOOLS_PASS, 0)
             raise AssertionError(f"unexpected command: {cmd}")
 
         with tempfile.TemporaryDirectory() as td:
@@ -85,7 +99,7 @@ class NightlyGateTests(unittest.TestCase):
 
         self.assertTrue(ok)
         self.assertEqual(fails, [])
-        self.assertEqual(len(calls), 4)
+        self.assertEqual(len(calls), 4 + len(sup.NIGHTLY_TOOLS))
         self.assertEqual(calls[0], ["tools/gate.sh"])
         self.assertEqual(calls[1], [
             ".venv/bin/robot", "--pythonpath", "python", "--log", "NONE", "--report", "NONE",
@@ -101,11 +115,103 @@ class NightlyGateTests(unittest.TestCase):
             "--stories", "spec/stories/recorded_edges.json", "spec/stories/research.json",
             "--shards", "4", "--pacing", "events", "--out", "build/loopback-nightly",
         ])
+        # the slow tests of the tools (#342): the list, each alone, with the loopback the gate built
+        self.assertEqual(calls[4:], [[".venv/bin/python", name, "-v"] for name in sup.NIGHTLY_TOOLS])
+        for env in envs[4:]:
+            self.assertEqual(env["SPECTE_LOOPBACK"], str(lb))
+            self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
         self.assertIn("nightly spec: 60 tests, 60 passed, 0 failed", summary)
         self.assertIn("nightly loopback: 60 tests, 60 passed, 0 failed", summary)
+        self.assertIn(f"nightly tools: {len(sup.NIGHTLY_TOOLS)} files, "
+                      f"{20 * len(sup.NIGHTLY_TOOLS)} tests, {20 * len(sup.NIGHTLY_TOOLS)} passed", summary)
         all_args = " ".join(arg for cmd in calls for arg in cmd)
         self.assertNotIn("rust_sim", all_args)
         self.assertNotIn("specte-sim", all_args)
+
+    def test_nightly_tools_are_the_slow_list_of_the_tools(self) -> None:
+        """The nightly list and the list of the gate (tools/gate.sh) name files that exist, and no
+        file twice: a test of the tools is the gate's or the nightly's (#342)."""
+        repo = Path(__file__).resolve().parents[1]
+        for name in sup.NIGHTLY_TOOLS:
+            self.assertTrue((repo / name).is_file(), name)
+            self.assertRegex(name, r"(^|/)test_[a-z_0-9]+\.py$")
+        gate = (repo / "tools" / "gate.sh").read_text(encoding="utf-8")
+        fast = re.findall(r'^\s+"((?:tools|rust/board/tools)/test_[a-z_0-9]+\.(?:py|sh))', gate, re.M)
+        self.assertTrue(fast, "the gate names no list of the tests of the tools")
+        self.assertEqual(sorted(set(fast) & set(sup.NIGHTLY_TOOLS)), [])
+        for name in fast:
+            self.assertTrue((repo / name).is_file(), name)
+
+    def test_nightly_tools_refuse_false_greens_and_timeouts(self) -> None:
+        # (label, what the first file of the list answers, what the summary says of it, the count
+        # of the files that ran clean of the three: a file that ended badly or said nothing is not
+        # one of them, a file that skipped or ran no test is)
+        n = len(sup.NIGHTLY_TOOLS)
+        clean = f"{n - 1} files, {20 * (n - 1)} tests, {20 * (n - 1)} passed"
+        cases = [
+            ("a test failed", done("Ran 20 tests in 2.0s\n\nFAILED (failures=1)\n", 1), "exit status 1", clean),
+            ("a test skipped with exit 0", done("Ran 20 tests in 2.0s\n\nOK (skipped=1)\n", 0), "1 skipped",
+             f"{n} files, {20 * n} tests, {20 * n - 1} passed"),
+            ("no summary with exit 0", done("", 0), "no summary", clean),
+            ("no test ran", done("Ran 0 tests in 0.000s\n\nOK\n", 0), "no test ran",
+             f"{n} files, {20 * (n - 1)} tests, {20 * (n - 1)} passed"),
+            ("timeout", subprocess.TimeoutExpired(cmd="test", timeout=900), "timed out", clean),
+        ]
+        for label, outcome, expected_text, counted in cases:
+            with self.subTest(label):
+                def fake_sh(cmd: list[str], cwd: Path, timeout: int, env: dict | None = None) -> subprocess.CompletedProcess:
+                    if cmd == ["tools/gate.sh"]:
+                        return done(GATE_PASS, 0)
+                    if ".venv/bin/robot" in cmd:
+                        return done(NIGHTLY_SPEC_PASS, 0)
+                    if "rust/board/tools/sdcard.py" in cmd:
+                        return done("", 0)
+                    if "rust/board/tools/loopback_shadow.py" in cmd:
+                        return done(NIGHTLY_LOOPBACK_PASS, 0)
+                    if cmd[1] == sup.NIGHTLY_TOOLS[0]:
+                        if isinstance(outcome, BaseException):
+                            raise outcome
+                        return outcome
+                    if is_a_tool_of_the_nightly(cmd):
+                        return done(NIGHTLY_TOOLS_PASS, 0)
+                    raise AssertionError(f"unexpected command: {cmd}")
+
+                with tempfile.TemporaryDirectory() as td:
+                    wt = Path(td)
+                    with mock.patch.object(sup, "sh", fake_sh), \
+                            mock.patch.object(sup, "loopback_binary", return_value=wt / "loopback"), \
+                            mock.patch.dict(os.environ, {}, clear=True):
+                        ok, summary, fails = sup.gate(wt)
+
+                self.assertFalse(ok)
+                self.assertEqual(fails, ["nightly tools"])
+                self.assertIn(f"nightly tools: {counted}", summary)
+                self.assertIn(sup.NIGHTLY_TOOLS[0] + ": " + expected_text, summary)
+
+    def test_nightly_tools_refuse_a_file_whose_verdict_line_says_failed_with_exit_0(self) -> None:
+        def fake_sh(cmd: list[str], cwd: Path, timeout: int, env: dict | None = None) -> subprocess.CompletedProcess:
+            if cmd == ["tools/gate.sh"]:
+                return done(GATE_PASS, 0)
+            if ".venv/bin/robot" in cmd:
+                return done(NIGHTLY_SPEC_PASS, 0)
+            if "rust/board/tools/sdcard.py" in cmd:
+                return done("", 0)
+            if "rust/board/tools/loopback_shadow.py" in cmd:
+                return done(NIGHTLY_LOOPBACK_PASS, 0)
+            if is_a_tool_of_the_nightly(cmd):
+                return done("Ran 20 tests in 2.0s\n\nFAILED (failures=2, errors=1, skipped=3)\n", 0)
+            raise AssertionError(f"unexpected command: {cmd}")
+
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(sup, "sh", fake_sh), \
+                    mock.patch.object(sup, "loopback_binary", return_value=Path(td) / "loopback"):
+                ok, summary, fails = sup.gate(Path(td))
+
+        self.assertFalse(ok)
+        self.assertEqual(fails, ["nightly tools"])
+        self.assertIn(": 3 failed", summary)
+        self.assertIn(": 3 skipped", summary)
+        self.assertIn("nightly tools: 3 files, 60 tests, 42 passed", summary)
 
     def test_gate_fails_on_loopback_nonzero_exit(self) -> None:
         def fake_sh(cmd: list[str], cwd: Path, timeout: int, env: dict | None = None) -> subprocess.CompletedProcess:

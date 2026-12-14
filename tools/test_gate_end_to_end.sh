@@ -39,11 +39,32 @@ work="$tmp/work"
 mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust/board" "$work/target/debug" "$tmp/bin" \
   "$work/tests/robot/generated" "$work/spec/stories"
 cp "$gate" "$work/tools/gate.sh"
+# the files of the tests of the tools (#342): a stand-in for each the list of the gate names (a
+# gate without the list names none). The interpreter above answers for a file of Python by its
+# name, so its stand-in is empty; a file of the shell is one that ends well.
+for t in $(awk '/^tools_tests=\(/{p = 1; next} p && /^\)/{exit} p' "$work/tools/gate.sh" | sed -n 's/^ *"\([^" ]*\)"* *.*/\1/p'); do
+  mkdir -p "$work/$(dirname "$t")"
+  if [[ $t == *.sh ]]; then
+    printf '#!/usr/bin/env bash\necho "3 of 3 cases"\n' > "$work/$t"
+  else
+    : > "$work/$t"
+  fi
+done
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without the namespace
 cat > "$work/.venv/bin/python" <<'EOF'
 #!/usr/bin/env bash
 # the interpreter of the checkout, answering for every tool the gate calls by its name
 printf '%s\n' "$*" >> "${FAKE_PY_ASKED:-/dev/null}"
+# a file of the tests of the tools (#342), alone and verbose: as unittest is at its best, or as
+# a case says of one file (FAKE_TOOLS_FAIL names it)
+if [[ ${1:-} == */test_*.py && ${2:-} == -v ]]; then
+  if [[ ${1:-} == "${FAKE_TOOLS_FAIL:-}" ]]; then
+    printf 'test_one (...) ... FAIL\n\n----------------------------------------------------------------------\nRan 3 tests in 0.01s\n\nFAILED (failures=1)\n\n======================================================================\nFAIL: test_one (__main__.TheCase.test_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\nAssertionError: 1 != 2\n\n'
+    exit 1
+  fi
+  printf 'test_one (...) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.01s\n\nOK\n'
+  exit 0
+fi
 if [[ ${1:-} == *sdcard.py ]]; then exit "${FAKE_CARD_EXIT:-0}"; fi
 if [[ ${1:-} == *loopback_shadow.py ]]; then printf '%s\n' "${FAKE_LOOPBACK_OUT:-}"; exit "${FAKE_LOOPBACK_EXIT:-0}"; fi
 if [[ ${1:-} == *robot_shards.py ]]; then
@@ -196,6 +217,25 @@ check() {  # check NAME MODE STATUS-WANTED RESULT-WANTED [TARGET | -TARGET]...
 check "mode all, every stand-in answers well" all 0 PASS spec legacy_sim
 check "mode quick, every stand-in answers well" quick 0 PASS spec -legacy_sim
 check "mode legacy, every stand-in answers well" legacy 0 PASS -spec legacy_sim
+# the tests of the tools (#342): one line for each file of the list; a file that fails is named
+# by the gate, and a file that needs what the mode does not give is skipped, and said so
+FAKE_TOOLS_FAIL=tools/test_regen.py check "a test of the tools fails: the gate is red and names the file" all 1 FAIL spec legacy_sim
+if grep -qE "^FAILED +tools/test_regen\.py \(exit status 1: FAIL: test_one\)$" "$work/build/gate.log" \
+    && grep -qF "GATE FAILED: tools tests (1 of " "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the file of the tests of the tools that failed"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the file of the tests of the tools that failed"
+fi
+cases=$((cases + 1))
+run_gate quick
+cases=$((cases + 1))
+if grep -qF "skipped, because the gate builds no loopback in mode quick: rust/board/tools/test_sdcard.py" "$work/build/gate.log" \
+    && grep -qF "skipped, because the gate asks nothing of the legacy oracle in mode quick: tools/specgen/test_identity.py" "$work/build/gate.log" \
+    && grep -qE "^ok +tools/specgen/test_card_files\.py \(3 tests, " "$work/build/gate.log"; then
+  echo "ok   mode quick says of each file of the tests of the tools that needs the loopback or the oracle that it was skipped, and why"
+else
+  bad=$((bad + 1)); echo "FAIL mode quick does not say why the files of the tests of the tools that need the loopback or the oracle were skipped"
+fi
 FAKE_ROBOT_LEGACY=${SUITES}$'\n72 tests, 71 passed, 1 failed' check "a story fails on legacy_sim" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: robot legacy_sim" "$work/build/gate.log"; then
   echo "ok   the log of the gate names the step that failed"
@@ -316,13 +356,13 @@ else
   bad=$((bad + 1)); echo "FAIL mode all: the step of the loopback did not run as it must"
 fi
 check "mode quick does not run the loopback" quick 0 PASS spec -rust_sim -legacy_sim
-if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
+if grep -qF "rust/board/tools/loopback_shadow.py --loopback" "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
   bad=$((bad + 1)); echo "FAIL mode quick runs the loopback, where the verdicts of the two Robot executors are not all there"
 else
   cases=$((cases + 1)); echo "ok   mode quick does not ask the loopback"
 fi
 check "mode legacy does not run the loopback" legacy 0 PASS -spec -rust_sim legacy_sim
-if grep -qF loopback_shadow.py "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
+if grep -qF "rust/board/tools/loopback_shadow.py --loopback" "$tmp/py.asked" || grep -qF "== Loopback: " "$work/build/gate.log"; then
   bad=$((bad + 1)); echo "FAIL mode legacy runs the loopback, where the verdicts of the two Robot executors are not all there"
 else
   cases=$((cases + 1)); echo "ok   mode legacy does not ask the loopback"
