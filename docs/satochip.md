@@ -176,7 +176,10 @@ a signed message, the refusals, the session (the lock and a reset), and with the
 the change of the PIN (`--change-pin`, which restores it) and the wipe (`--wipe-device`).
 `--provision` is for a card without a seed: the words are imported through the device.
 On a simulator the journey runs whole, with the lifecycle of the card at the end; on a real
-card, `reset-seed` and `factory-reset` are never run.
+card, `reset-seed` and `factory-reset` are never run. It ran whole on the simulators of
+v0.14-0.2 and of v0.16-0.1 (37 checks of 37 on each), and on the real card of v0.14-0.2 the
+part that leaves the card as it is: the boot, the unlock, the key, the signature, the signed
+message, the refusals and the session (25 checks of 25).
 
 The tests:
 
@@ -229,8 +232,9 @@ its receiver at each activation (written, built, not read by a board) with it.
 - The tries of the PIN are counted by the card (`OwnerPIN`, in both applets): a wrong PIN
     costs one, a right one gives it back, and a PIN that was changed is one the card has
     not verified (`update` resets the validated flag), which is why the new PIN is verified
-    at once. The device shows the count the card gives, and warns at a start where it is
-    below its maximum.
+    at once. Measured on the real card of v0.14-0.2 with the tool: five tries, a wrong PIN,
+    four, the right one, five. The device shows the count the card gives, and warns at a
+    start where it is below its maximum.
 - T=0, the CRC of T=1 and the specific mode of an ATR are refused by `T1` (the cards of the
   bench are T=1 with the LRC, in the negotiable mode).
 - A simulator of jcardsim cannot be reset by a relay (`reset-seed` on v0.14 and
