@@ -17,9 +17,8 @@
 //! - the bytes of the keystore stay in the image after a wipe: `wipe` takes the files off
 //!   the volume, and the erase of the sectors is the board's step (slice S6). The tests
 //!   measure it and say it (`eprintln!`), and judge the files gone and the device new;
-//! - no key is ever on this image: a save of a key to the internal flash is not reachable
-//!   from a screen until slice S7, so the words are searched for in what the device says
-//!   and in its memory, never on the flash.
+//! - a key saved to the flash (slice S7) is on the image sealed under `enc_secret`, never
+//!   in clear: its words are searched for on the image and in what the device says.
 
 #![allow(dead_code)]
 
@@ -39,11 +38,22 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use bitcoin::absolute::LockTime;
+use bitcoin::bip32::{ChildNumber, Fingerprint};
+use bitcoin::hashes::{Hash, sha256d};
+use bitcoin::psbt::{Input, Psbt};
+use bitcoin::secp256k1::{Secp256k1, SecretKey};
+use bitcoin::transaction::Version;
+use bitcoin::{Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
 use serde_json::{Value as J, json};
 use specte_card::{Fat, FileBlocks, ImageSectors, open_flash};
+use specte_crypto::{Network, RealCrypto};
 use specte_device::{Flow, Session};
 use specte_model::seal;
-use specte_model::{FlashKeyStore, KeyStore, Opened, RandomBytes, Storage, StorageError};
+use specte_model::{Attempt, FlashKeyStore, KeyStore, Opened, RandomBytes, Storage, StorageError};
+use specte_wallet::network::p2wpkh;
+use specte_wallet::path::HARDENED;
+use specte_wallet::psbt;
 
 use common::{DeviceArgs, Incoming, Panel, build_device, open_keystore, say};
 use freed::Freed;
@@ -55,6 +65,15 @@ const PIN: &str = "1234";
 /// The PIN a change leaves.
 const NEW: &str = "4321";
 const WRONG: &str = "0000";
+/// The test mnemonic of the repository.
+const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+/// The fingerprint of the test mnemonic.
+const FINGERPRINT: &str = "73c5da0a";
+/// A name for a key that is no word of the mnemonic it keeps.
+const KEY: &str = "Vault";
+/// The account of the default wallet, and of the coin the tests spend: `m/84h/1h/0h` on
+/// regtest.
+const ACCOUNT: [u32; 3] = [84 + HARDENED, 1 + HARDENED, HARDENED];
 
 struct Scratch(PathBuf);
 
@@ -271,6 +290,39 @@ impl Device {
 
     fn identity(&mut self) -> J {
         self.event("!identity", "identity")
+    }
+
+    /// A text typed on the screen of an entry, and taken.
+    fn typed(&mut self, text: &str) {
+        self.ask(&json!({ "cmd": "type", "value": text }).to_string());
+        self.taken("type");
+    }
+
+    /// A request of the host that asks the user: the prompts of the review are confirmed on
+    /// the way, the confirmation signs, and what the device answered is returned.
+    fn signed(&mut self, request: &str) -> String {
+        self.ask(&json!({ "cmd": "host", "request": request }).to_string());
+        let mut answers = self.answer.clone();
+        for _ in 0..3 {
+            if self.snapshot().template != "prompt" {
+                break;
+            }
+            self.tap("Confirm");
+            answers.extend(self.answer.iter().cloned());
+        }
+        assert_eq!(self.snapshot().template, "transaction", "{}", self.where_is());
+        self.tap("Confirm");
+        answers.extend(self.answer.iter().cloned());
+        answers
+            .iter()
+            .filter_map(|line| serde_json::from_str::<J>(line).ok())
+            .filter(|event| event["event"] == "host")
+            .last()
+            .map(|event| match event["result"].as_str() {
+                Some(result) => result.to_string(),
+                None => event["result"].to_string(),
+            })
+            .unwrap_or_else(|| panic!("no answer to {request}: {}", answers.join(" | ")))
     }
 
     /// The erases and programs attempted on the image since the device started.
@@ -562,6 +614,119 @@ fn secrets_of(image: &Path, scratch: &Scratch, pin: &str) -> ([u8; 32], Vec<u8>,
     let (_, opened) =
         seal::aead_decrypt(&sealed, &pin_secret).expect("`enc_secret` opens under the PIN");
     (secret, opened.to_vec(), pin_secret)
+}
+
+/// The test mnemonic recovered: `Done` on the screen of the recovery phrase, and the main
+/// menu.
+fn recover_the_test_mnemonic(device: &mut Device) {
+    device.tap("Enter recovery phrase");
+    device.ask(&json!({ "cmd": "mnemonic", "value": WORDS }).to_string());
+    device.tap("Done");
+    assert_eq!(device.state(), "menu.main", "{}", device.where_is());
+}
+
+/// The key of the device saved to the flash under `KEY`, from the screens: Settings, the
+/// storage, `Save key`, `Internal flash`, the name, `Done`; the alert of the save, and the
+/// menu of the storage.
+fn save_the_key(device: &mut Device) {
+    device.tap("Settings");
+    device.tap("Flash & SD card storage");
+    device.tap("Save key");
+    device.tap("Internal flash");
+    device.typed(KEY);
+    device.tap("Done");
+    assert_eq!(device.title(), "Success!", "{}", device.where_is());
+    device.tap("OK");
+    assert_eq!(device.state(), "storage.flash", "{}", device.where_is());
+}
+
+/// A flash image as a device leaves it that started on an erased chip, chose its PIN,
+/// recovered the test mnemonic and saved the key under `KEY`.
+fn with_a_key(scratch: &Scratch) -> PathBuf {
+    let flash = scratch.path("key.img");
+    erased(&flash);
+    let mut device = Device::start(&flash, None);
+    set_the_pin(&mut device);
+    recover_the_test_mnemonic(&mut device);
+    save_the_key(&mut device);
+    flash
+}
+
+/// What the seam alone makes of a key on an image, on a copy: the words where the keystore
+/// lists the name and the file opens under the PIN; nothing where it lists no such name. A
+/// file it lists that does not open is refused, not let through as absent.
+fn loaded_by_the_seam(image: &Path, scratch: &Scratch, pin: &str, name: &str) -> Option<String> {
+    let copy = a_copy(image, scratch, "seam.img");
+    let mut keystore = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&copy).expect("the copy of the image opens")).expect("the volume"),
+        Counted(0),
+    );
+    assert!(
+        matches!(keystore.open().expect("the seam opens it"), Opened::Locked { .. }),
+        "a keystore with a PIN"
+    );
+    assert!(matches!(keystore.verify(pin), Ok(Attempt::Verified)), "the PIN opens it");
+    let listed = keystore.files().expect("the seam lists the keys");
+    match keystore.load_words(name) {
+        Ok(words) => Some(words.to_string()),
+        Err(_) if !listed.iter().any(|kept| kept == name) => None,
+        Err(refused) => panic!("{name} is listed and does not open: {refused}"),
+    }
+}
+
+/// A key of a seed the device does not hold.
+fn other(seed: u8) -> PublicKey {
+    let secret = SecretKey::from_slice(&[seed; 32]).expect("a secret key");
+    PublicKey::new(bitcoin::secp256k1::PublicKey::from_secret_key(&Secp256k1::new(), &secret))
+}
+
+/// The transaction of the test: it spends the first coin of the account of the key and pays
+/// an address nobody of the device knows. The PSBT is as a host sends it: the input funded
+/// with a witness utxo and named with its derivation, nothing signed.
+fn spending(wallet: &RealCrypto, sat: u64) -> (String, PublicKey) {
+    let key = wallet.key().expect("the key of the test mnemonic");
+    let path = [ACCOUNT[0], ACCOUNT[1], ACCOUNT[2], 0, 0];
+    let public = key
+        .derive(&path)
+        .expect("derived")
+        .public_key_with(&Secp256k1::new())
+        .expect("the public key");
+    let unsigned = Transaction {
+        version: Version::non_standard(2),
+        lock_time: LockTime::from_consensus(0),
+        input: vec![TxIn {
+            previous_output: OutPoint { txid: Txid::from_raw_hash(sha256d::Hash::hash(&[1; 32])), vout: 0 },
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::MAX,
+            witness: Witness::default(),
+        }],
+        output: vec![TxOut { value: Amount::from_sat(sat - 1_000), script_pubkey: p2wpkh(&other(7)) }],
+    };
+    let mut psbt = Psbt::from_unsigned_tx(unsigned).expect("a PSBT");
+    psbt.inputs[0] = Input {
+        witness_utxo: Some(TxOut { value: Amount::from_sat(sat), script_pubkey: p2wpkh(&public) }),
+        ..Input::default()
+    };
+    psbt.inputs[0].bip32_derivation.insert(
+        public.inner,
+        (
+            Fingerprint::from(key.fingerprint()),
+            path.iter().map(|index| ChildNumber::from(*index)).collect(),
+        ),
+    );
+    (psbt::encode_base64(&psbt), public)
+}
+
+/// That the signature the device gave is one over the transaction, for the coin's key.
+fn the_signature_verifies(answer: &str, public: &PublicKey) {
+    let answered = psbt::decode_base64(answer).unwrap_or_else(|refused| panic!("the answer is a PSBT: {answer} / {refused}"));
+    let signature = answered.inputs[0].partial_sigs[public].clone();
+    let mut der = signature.signature.serialize_der().to_vec();
+    der.push(signature.sighash_type.to_u32() as u8);
+    assert!(
+        psbt::verify_signature(&answered, 0, public, &der).expect("verifiable"),
+        "the signature of the device over the transaction: {answer}"
+    );
 }
 
 /// The injector: `whole` once on a copy of `base`, to know how many erases and programs the
@@ -1239,6 +1404,206 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
             "a block let go as it was holds the secret {at}: {found:?}"
         );
     }
+}
+
+/// Q and Q7 at the level of the device: a key saved to the flash from the screens is on
+/// the image under its name, beside the secrets, and no word of it is in clear there or on
+/// the console. The start after opens by the PIN with no key in the wallet, and `Load key`
+/// with no word typed makes it the key of the device again: the fingerprint, the account
+/// key, and a signature over a coin of the key. The words go from the keystore to the
+/// wallet once, and the wallet is asked for no phrase on the way.
+#[test]
+fn a_key_at_rest_is_loaded_at_the_next_start_with_no_word_typed() {
+    let scratch = Scratch::new("key");
+    let flash = scratch.path("flash.img");
+    erased(&flash);
+    let mut device = Device::start(&flash, None);
+    set_the_pin(&mut device);
+    recover_the_test_mnemonic(&mut device);
+    let account = device.host("xpub m/84h/1h/0h");
+    assert!(account.starts_with("tpub"), "{account}");
+    save_the_key(&mut device);
+    let said = device.said.clone();
+    drop(device);
+    for line in &said {
+        assert!(!line.contains("abandon"), "a word of the key on the console: {line}");
+    }
+
+    // what the image holds: the file of the key beside the secrets, and no word in clear
+    let files = files(&flash, &scratch).expect("the folder of the keystore");
+    let names = names(&files);
+    assert!(names.contains(&"keystore/reckless.Vault"), "{names:?}");
+    assert!(names.contains(&"keystore/enc_secret"), "{names:?}");
+    assert_eq!(kept(&flash, &scratch), Kept::Locked { left: 10 });
+    fsck_is_clean(&flash);
+    let raw = fs::read(&flash).expect("the image");
+    assert!(!holds(&raw, WORDS.as_bytes()), "the words of the key in clear on the flash");
+    assert!(!holds(&raw, b"abandon"), "a word of the key in clear on the flash");
+
+    // the start after: the PIN loads no key, and the host is answered nothing of one
+    let mut device = Device::start(&flash, None);
+    unlock(&mut device);
+    let status = device.status();
+    assert_eq!(status["crypto"]["load_mnemonic"], J::Null, "the PIN loaded no key: {status}");
+    let refused = device.host("fingerprint");
+    assert!(refused.starts_with("error"), "no key before the file is chosen: {refused}");
+
+    // the file chosen: the words go from the keystore to the wallet, and from nowhere else
+    device.tap("Load key");
+    assert_eq!(device.state(), "storage.select_file", "{}", device.where_is());
+    device.tap(KEY);
+    assert_eq!(device.title(), "Success!", "{}", device.where_is());
+    let status = device.status();
+    assert_eq!(
+        status["crypto"]["load_mnemonic"]["calls"],
+        json!(1),
+        "the words went from the keystore to the wallet, once: {status}"
+    );
+    assert_eq!(status["crypto"]["phrase"], J::Null, "and the wallet was asked for no phrase: {status}");
+    device.tap("OK");
+    assert_eq!(device.state(), "menu.main", "{}", device.where_is());
+    assert_eq!(device.host("fingerprint"), FINGERPRINT);
+    assert_eq!(device.host("xpub m/84h/1h/0h"), account, "the key is the one that was saved");
+
+    // and it signs for a coin of the key
+    let mut wallet = RealCrypto::new(Network::Regtest);
+    wallet.load_words(WORDS).expect("the test mnemonic");
+    let (request, public) = spending(&wallet, 100_000);
+    let answer = device.signed(&format!("sign {request}"));
+    the_signature_verifies(&answer, &public);
+    for line in &device.said {
+        assert!(!line.contains("abandon"), "a word of the key on the console: {line}");
+    }
+}
+
+/// K with a key at rest: the wipe of the user takes the file of the key off the flash with
+/// the PIN and the secrets, and the device that starts over has nothing to load.
+#[test]
+fn the_wipe_of_the_user_takes_the_key_off_the_flash() {
+    let scratch = Scratch::new("wipe-key");
+    let flash = with_a_key(&scratch);
+    let mut device = Device::start(&flash, None);
+    wipe_by_the_user(&mut device);
+    drop(device);
+
+    let files = files(&flash, &scratch).expect("the folder of the keystore");
+    let names = names(&files);
+    assert!(
+        !names.iter().any(|name| name.contains("reckless") || name.ends_with("/enc_secret")),
+        "the key and what it is sealed with are gone: {names:?}"
+    );
+    assert_eq!(kept(&flash, &scratch), Kept::Fresh);
+    let raw = fs::read(&flash).expect("the image");
+    assert!(
+        !holds(&raw, b"reckless.Vault") && !holds(&raw, b"abandon"),
+        "nothing of the key file is on the image as the device leaves it"
+    );
+
+    // the device starts over: nothing to load
+    let mut device = Device::start(&flash, None);
+    set_the_pin(&mut device);
+    device.tap("Load key");
+    assert_eq!(device.snapshot().labels, ["INTERNAL STORAGE", "NO FILES FOUND"], "{}", device.where_is());
+}
+
+/// L, for the save of a key: the power lost at each erase and program of the save itself
+/// leaves the keystore whole as before, the key saved whole as new, or blank: sector 2
+/// holds the whole volume here, and a loss of power between its erase and its program
+/// leaves the flash as a chip never written, a device without a PIN and without keys, as
+/// a legacy device starts in the same window (`rust/board/card/src/nor.rs`). Never a file
+/// that is half under its name, never a keystore without its PIN beside a key file. The
+/// injector counts from the start of the device, and the PIN alone writes four times (the
+/// attempt spent, and the count set back): the save is the erase and the program after
+/// them.
+#[test]
+fn a_power_cut_in_the_save_of_a_key_leaves_the_keystore_whole() {
+    let scratch = Scratch::new("key-cut");
+    let with_key = with_a_key(&scratch);
+    let to_the_name = |device: &mut Device| {
+        device.tap("Settings");
+        device.tap("Flash & SD card storage");
+        device.tap("Save key");
+        device.tap("Internal flash");
+    };
+    let typed = json!({ "cmd": "type", "value": "Spare" }).to_string();
+    let mnemonic = json!({ "cmd": "mnemonic", "value": WORDS }).to_string();
+
+    // the whole save once, to know where its erases and programs are
+    let probe = a_copy(&with_key, &scratch, "key-whole.img");
+    let mut device = Device::start(&probe, None);
+    unlock(&mut device);
+    let before_the_save = device.flash_ops();
+    recover_the_test_mnemonic(&mut device);
+    to_the_name(&mut device);
+    device.typed("Spare");
+    device.tap("Done");
+    assert_eq!(device.title(), "Success!", "{}", device.where_is());
+    let total = device.flash_ops();
+    assert!(total > before_the_save, "the save writes to the flash");
+    drop(device);
+
+    let whole = ["keystore/enc_secret", "keystore/pin", "keystore/reckless.Spare", "keystore/reckless.Vault", "keystore/secret"];
+    let mut became = BTreeMap::new();
+    let mut spare = [0, 0];
+    for cut in before_the_save + 1..=total {
+        let image = a_copy(&with_key, &scratch, &format!("key-cut-{cut}.img"));
+        let mut device = Device::start(&image, Some(cut));
+        device.enter(PIN);
+        device.press("Enter recovery phrase");
+        device.ask(&mnemonic);
+        device.press("Done");
+        device.press("Settings");
+        device.press("Flash & SD card storage");
+        device.press("Save key");
+        device.press("Internal flash");
+        device.ask(&typed);
+        device.press("Done");
+        // a keystore that cannot say whether a file is there asks the user, and a Confirm
+        // after the cut is refused: the screen stays where it is
+        if device.state() == "prompt.file_exists" {
+            device.press("Confirm");
+            assert_eq!(device.state(), "prompt.file_exists", "stop {cut}: nothing is written over a flash that fails");
+        }
+        drop(device);
+
+        let found = kept(&image, &scratch);
+        *became.entry(found).or_insert(0) += 1;
+        match found {
+            Kept::Locked { left: 10 } => {}
+            Kept::Erased => {
+                let raw = fs::read(&image).expect("the image");
+                assert!(raw.iter().all(|&byte| byte == 0xFF), "stop {cut}: nothing is left on the flash");
+                at_the_first_screen(&Device::start(&image, None), "Choose your PIN code");
+                continue;
+            }
+            other => panic!("stop {cut}: {other:?}"),
+        }
+        let files = files(&image, &scratch).expect("the folder of the keystore");
+        let names = names(&files);
+        assert!(names.iter().all(|name| whole.contains(name)), "stop {cut}: {names:?}");
+        assert_eq!(
+            loaded_by_the_seam(&image, &scratch, PIN, KEY).as_deref(),
+            Some(WORDS),
+            "stop {cut}: the key saved before is whole"
+        );
+        match loaded_by_the_seam(&image, &scratch, PIN, "Spare") {
+            Some(words) => {
+                assert_eq!(words, WORDS, "stop {cut}: the key saved opens to the words");
+                spare[0] += 1;
+            }
+            None => spare[1] += 1,
+        }
+    }
+    eprintln!(
+        "the save of a key, the power lost at each of its {} erases and programs ({} to {} of the run): what the seam found {became:?}; the key saved whole at {} cuts, not saved at {}",
+        total - before_the_save,
+        before_the_save + 1,
+        total,
+        spare[0],
+        spare[1]
+    );
+    assert!(became.contains_key(&Kept::Locked { left: 10 }), "no cut leaves the keystore whole with its PIN: {became:?}");
+    assert!(spare[1] > 0, "no cut falls before the save is done: {spare:?}");
 }
 
 /// The image of the flash is refused where it is not one: made erased where there is none,
