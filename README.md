@@ -82,7 +82,6 @@ frame of the panel, not a photograph of the board):
 | the board | the firmware (`rust/board/firmware`), for the STM32F469I-DISCO | the twelve journeys, 12 of 12, on the image of `main` at `cd4e6de` (2026-12-10); the story suites on the same bytes: 96 pass, 0 fail, 5 skipped for want of a card |
 | a desktop window | the same application, `examples/window.rs` | its tests; pixel for pixel what the loopback draws |
 | the loopback | the same application, all console, the real wallet, a card that is an image in a file | every story, 169 of 169; the journeys; Sparrow end to end |
-| the simulator | `rust/sim`: the Rust model behind the Slint window | no leg of the gate since 2026-12-13; 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
 
 One device application (`specte-device::Session`) runs on the board, in the window and on the
 loopback; only what it is given differs. `docs/architecture.md` shows the parts.
@@ -157,9 +156,8 @@ test that is their proof, the differences from the legacy, and every row nobody 
        wallet/             BIP-39 and BIP-32 keys, descriptors, the signing of a PSBT
        crypto/             the real wallet behind the model's `Crypto` seam
        qr-encode/          the three QR forms of the legacy, encoded and decoded
-       smartcard/          the data format of the legacy applet, a keystore, a virtual card
-       sim/                specte-sim: navigation + Slint renderer + snapshot protocol
-     rust/board/           the workspace built for the board, and for the host where it can
+        smartcard/          the data format of the legacy applet, a keystore, a virtual card
+      rust/board/           the workspace built for the board, and for the host where it can
        card/               the card: a FAT volume over a block device (no_std)
        device/             the session engine, and its two examples for a host: window, loopback
        render/             embedded-graphics: the one renderer
@@ -221,7 +219,8 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
 
 - **The device runs, on a host, end to end.** Every one of the 169 stories passes on the
   loopback with the real wallet (tier C, on `e003f7a`) and on the simulator with the real
-  wallet (tier B, on `6187762`), both on 2026-12-12. 109 stories are proven in the gate on
+  wallet (tier B, on `6187762`: the Slint simulator `rust/sim`, deleted since, D16), both on
+  2026-12-12. 109 stories are proven in the gate on
   the three simulators (tier A); 60 are not, and 83 pass at tier A through a stand-in, the
   recorded answers of the spec.
 - **The board.** Milestone 1 is met (#53, closed 2026-12-10): the twelve journeys pass on the
@@ -240,7 +239,7 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
   6 missing.
 - **Rendering.** `specte-render` (embedded-graphics) draws for the firmware, the window and
   the loopback from one framebuffer. The Slint window (`rust/sim`), the first Rust executor,
-  still renders all 23 templates.
+  is deleted (D16); Slint as a renderer stays deferred (D11).
 - **The ledger.** 370 obligations are owed (362 open, 8 in course), none waived: among them
   29 open divergences from the legacy and 6 security invariants in course.
 - **Not done.** Nothing is kept over a power cycle. On the board, the card and the camera

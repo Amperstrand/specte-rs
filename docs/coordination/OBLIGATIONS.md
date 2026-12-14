@@ -73,7 +73,7 @@ The journal of the stand-ins is the crate's replay of the Rust model with the re
 | tier | name | executors | what a pass rests on | command | stories it vouches for |
 |---|---|---|---|---|---|
 | A | the characterization gate | the spec model, the loopback (the device application on the host, the real wallet), legacy_sim | recorded expectations and recorded answers on the spec model and on the legacy simulator; on the loopback the real wallet computes: a pass says the port behaves as the legacy did | tools/gate.sh | 60 not run, 109 pass (the gate of 2026-12-13T18:38:48+01:00) |
-| B | the simulator with the real wallet | rust_sim built with the feature `wallet`, SPECTER_WALLET=real | the recorded expectations of the stories; the answers are computed | cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly | 169 pass (B-2026-12-12-simulator-real-wallet-6187762) |
+| B | the simulator with the real wallet | the loopback with the real wallet, the device application on a host (rust/board/tools/loopback_shadow.py: the real wallet is its default). The runs recorded at this tier are of the Slint simulator `rust/sim`, built with the feature `wallet`, SPECTER_WALLET=real, before the crate was deleted (D16) | the recorded expectations of the stories; the answers are computed | rust/board/tools/loopback_shadow.py --loopback <built loopback binary> --sd <raw FAT card image> --gate-dir build --out build/loopback-shadow | 169 pass (B-2026-12-12-simulator-real-wallet-6187762) |
 | C | the firmware compiled, and the device crate on the host | the image of the board; the loopback example of specte-device with --wallet=real | the recorded expectations; the answers are computed; the session and the renderer of the board are in the way | cargo build --release -p specte-board --features wallet; cargo host-test; rust/board/tools/loopback_console.py --real, then tools/run_stories.py --target serial --console socket://... | 169 pass (C-2026-12-12-loopback-shadow-e003f7a) |
 | D | the board | the image of main on the STM32F469I-DISCO | the panel, the touch, the chip and its entropy: nothing stands in for them | rust/board/tools/journey.py --image ... --real; rust/board/tools/commands.py --image ... --real; tools/run_stories.py --target serial --console socket://... --wipe | 68 not run, 96 pass, 5 skipped (D-2026-12-10-board-milestone-2) |
 
@@ -94,9 +94,9 @@ A journey is what a user does with the device, start to finish. What blocks one 
 | Spend by QR: scan the PSBT, sign, show the signed PSBT | With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads. | The wallet decodes a PSBT in Legacy BC-UR as the legacy decodes it, and the board has no scanner: the journey is not one of the twelve. | `CAP.qr-scanner`, `INV.review-read-whole` | no journey of the board tools takes it |
 | Keep a copy: save the key to a card, and load it back | From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back. | The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = "none"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`). | `CAP.sd`, `CAP.smartcard` | no journey of the board tools takes it |
 | Recover: bring a key back from words, with a passphrase | Recover a key from 12 or 24 words, with and without a passphrase, and find the same fingerprint, xpubs and addresses as before. | Twelve of twelve journeys pass on the board on the image of `cd4e6de` (M1, 2026-12-10): `recover`, `passphrase` and `words24` among them, the fingerprint and the xpub judged by the host's own derivation and a transaction mined; on `66d823a` the day before the passphrase journey said KNOWN FAIL (report 5). | nothing | 3 of 3 named pass on `cd4e6de` |
-- spend: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/board/README.md:801; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
-- keep: rust/crypto/README.md:198; rust/board/tools/journey.py:1157; rust/board/tools/journey.py:1443; rust/model/src/kept.rs:10
-- spend-qr: rust/crypto/README.md:238
+- spend: rust/crypto/README.md:217; rust/crypto/README.md:228; rust/board/README.md:801; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
+- keep: rust/crypto/README.md:197; rust/board/tools/journey.py:1157; rust/board/tools/journey.py:1443; rust/model/src/kept.rs:10
+- spend-qr: rust/crypto/README.md:236
 - backup-to-card: docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60; docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74; docs/research/experiments/2026-12-12-card-for-the-board/README.md:11; rust/board/firmware/src/main.rs:250; docs/research/experiments/2026-12-10-virtual-board.md:56
 - recover: docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35; docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md:50
 
@@ -476,29 +476,29 @@ The invariants and their proofs. A proof is a test function the tree has, at the
 
 The sources of the invariants:
 
-- `INV.review-read-whole`: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/model/src/lib.rs:3638
-- `INV.confirmation-names-the-reviewed-transaction`: rust/crypto/README.md:71
-- `INV.host-off-until-pin`: rust/crypto/README.md:161
+- `INV.review-read-whole`: rust/crypto/README.md:217; rust/crypto/README.md:228; rust/model/src/lib.rs:3639
+- `INV.confirmation-names-the-reviewed-transaction`: rust/crypto/README.md:70
+- `INV.host-off-until-pin`: rust/crypto/README.md:160
 - `INV.entropy-whole-or-none`: rust/board/device/src/entropy.rs:11
 - `INV.no-byte-left`: rust/crypto/src/lib.rs:7
 - `INV.framebuffer-inside-sdram`: rust/board/device/src/frame.rs:113
 - `INV.identity-refused-when-the-unit-disagrees`: rust/board/device/src/identity.rs:142
-- `INV.locked-answers-nothing`: rust/crypto/README.md:196
-- `INV.confirm-bound-to-bytes`: rust/crypto/README.md:55
-- `INV.signs-its-own-inputs`: rust/crypto/README.md:196
-- `INV.nothing-of-its-own-nothing-signed`: rust/crypto/README.md:196
-- `INV.change-not-diverted`: rust/crypto/README.md:196
-- `INV.sighash-and-fee-by-policy`: rust/crypto/README.md:196
-- `INV.request-read-whole-or-refused`: rust/crypto/README.md:196
-- `INV.review-reads-the-request`: rust/crypto/README.md:196
-- `INV.message-bound-to-key-and-text`: rust/crypto/README.md:196
-- `INV.words-are-a-key-first`: rust/crypto/README.md:196
-- `INV.key-needs-entropy-and-word-count`: rust/crypto/README.md:196
-- `INV.nothing-kept`: rust/crypto/README.md:196
-- `INV.address-is-the-key-s`: rust/crypto/README.md:196
-- `INV.wallet-added-is-checked`: rust/crypto/README.md:196
-- `INV.random-within-limits`: rust/crypto/README.md:196
-- `INV.signature-is-the-legacy-s`: rust/crypto/README.md:196
+- `INV.locked-answers-nothing`: rust/crypto/README.md:195
+- `INV.confirm-bound-to-bytes`: rust/crypto/README.md:54
+- `INV.signs-its-own-inputs`: rust/crypto/README.md:195
+- `INV.nothing-of-its-own-nothing-signed`: rust/crypto/README.md:195
+- `INV.change-not-diverted`: rust/crypto/README.md:195
+- `INV.sighash-and-fee-by-policy`: rust/crypto/README.md:195
+- `INV.request-read-whole-or-refused`: rust/crypto/README.md:195
+- `INV.review-reads-the-request`: rust/crypto/README.md:195
+- `INV.message-bound-to-key-and-text`: rust/crypto/README.md:195
+- `INV.words-are-a-key-first`: rust/crypto/README.md:195
+- `INV.key-needs-entropy-and-word-count`: rust/crypto/README.md:195
+- `INV.nothing-kept`: rust/crypto/README.md:195
+- `INV.address-is-the-key-s`: rust/crypto/README.md:195
+- `INV.wallet-added-is-checked`: rust/crypto/README.md:195
+- `INV.random-within-limits`: rust/crypto/README.md:195
+- `INV.signature-is-the-legacy-s`: rust/crypto/README.md:195
 - `INV.console-line-bounded`: rust/board/device/src/lines.rs:17
 - `INV.tap-is-a-command`: rust/board/device/src/session.rs:41
 - `INV.a-request-needs-its-panel`: rust/board/device/src/session.rs:574
@@ -634,25 +634,25 @@ In course: nothing.
 
 | id | what | template | the view model |
 |---|---|---|---|
-| `UI.menu.row.section` | a label row the view model never draws: `menu`, role `section` | spec/screens.json:45 | rust/model/src/lib.rs:3638 |
-| `UI.prompt.row.icon` | a label row the view model never draws: `prompt`, role `icon` | spec/screens.json:211 | rust/model/src/lib.rs:3638 |
-| `UI.prompt.row.warning` | a label row the view model never draws: `prompt`, role `warning` | spec/screens.json:211 | rust/model/src/lib.rs:3638 |
-| `UI.host_settings.row.control_label` | a label row the view model never draws: `host_settings`, role `control_label` | spec/screens.json:487 | rust/model/src/lib.rs:3638 |
-| `UI.host_settings.row.control_hint` | a label row the view model never draws: `host_settings`, role `control_hint` | spec/screens.json:487 | rust/model/src/lib.rs:3638 |
-| `UI.input.row.warning` | a label row the view model never draws: `input`, role `warning` | spec/screens.json:592 | rust/model/src/lib.rs:3638 |
-| `UI.pin.row.subtitle` | a label row the view model never draws: `pin`, role `subtitle` | spec/screens.json:713 | rust/model/src/lib.rs:3638 |
-| `UI.pin.row.words` | a label row the view model never draws: `pin`, role `words` | spec/screens.json:713 | rust/model/src/lib.rs:3638 |
-| `UI.derivation_input.row.prefix` | a label row the view model never draws: `derivation_input`, role `prefix` | spec/screens.json:830 | rust/model/src/lib.rs:3638 |
-| `UI.mnemonic_new.row.switch_label` | a label row the view model never draws: `mnemonic_new`, role `switch_label` | spec/screens.json:1037 | rust/model/src/lib.rs:3638 |
-| `UI.mnemonic_new.row.instruction` | a label row the view model never draws: `mnemonic_new`, role `instruction` | spec/screens.json:1037 | rust/model/src/lib.rs:3638 |
+| `UI.menu.row.section` | a label row the view model never draws: `menu`, role `section` | spec/screens.json:45 | rust/model/src/lib.rs:3639 |
+| `UI.prompt.row.icon` | a label row the view model never draws: `prompt`, role `icon` | spec/screens.json:211 | rust/model/src/lib.rs:3639 |
+| `UI.prompt.row.warning` | a label row the view model never draws: `prompt`, role `warning` | spec/screens.json:211 | rust/model/src/lib.rs:3639 |
+| `UI.host_settings.row.control_label` | a label row the view model never draws: `host_settings`, role `control_label` | spec/screens.json:487 | rust/model/src/lib.rs:3639 |
+| `UI.host_settings.row.control_hint` | a label row the view model never draws: `host_settings`, role `control_hint` | spec/screens.json:487 | rust/model/src/lib.rs:3639 |
+| `UI.input.row.warning` | a label row the view model never draws: `input`, role `warning` | spec/screens.json:592 | rust/model/src/lib.rs:3639 |
+| `UI.pin.row.subtitle` | a label row the view model never draws: `pin`, role `subtitle` | spec/screens.json:713 | rust/model/src/lib.rs:3639 |
+| `UI.pin.row.words` | a label row the view model never draws: `pin`, role `words` | spec/screens.json:713 | rust/model/src/lib.rs:3639 |
+| `UI.derivation_input.row.prefix` | a label row the view model never draws: `derivation_input`, role `prefix` | spec/screens.json:830 | rust/model/src/lib.rs:3639 |
+| `UI.mnemonic_new.row.switch_label` | a label row the view model never draws: `mnemonic_new`, role `switch_label` | spec/screens.json:1037 | rust/model/src/lib.rs:3639 |
+| `UI.mnemonic_new.row.instruction` | a label row the view model never draws: `mnemonic_new`, role `instruction` | spec/screens.json:1037 | rust/model/src/lib.rs:3639 |
 | `UI.transaction.input.scroll` | an input with no transition behind it: `transaction`, `scroll` | spec/screens.json:1428 | spec/screens.json:1519 |
-| `UI.wallet_address.row.policy` | a label row the view model never draws: `wallet_address`, role `policy` | spec/screens.json:1525 | rust/model/src/lib.rs:3638 |
-| `UI.wallet_address.row.warning` | a label row the view model never draws: `wallet_address`, role `warning` | spec/screens.json:1525 | rust/model/src/lib.rs:3638 |
+| `UI.wallet_address.row.policy` | a label row the view model never draws: `wallet_address`, role `policy` | spec/screens.json:1525 | rust/model/src/lib.rs:3639 |
+| `UI.wallet_address.row.warning` | a label row the view model never draws: `wallet_address`, role `warning` | spec/screens.json:1525 | rust/model/src/lib.rs:3639 |
 | `UI.xpub.input.toggle-switch` | an input with no transition behind it: `xpub`, `toggle switch` | spec/screens.json:1664 | spec/screens.json:1791 |
-| `UI.wallet_confirm.row.policy` | a label row the view model never draws: `wallet_confirm`, role `policy` | spec/screens.json:1798 | rust/model/src/lib.rs:3638 |
-| `UI.wallet_confirm.row.slip_label` | a label row the view model never draws: `wallet_confirm`, role `slip_label` | spec/screens.json:1798 | rust/model/src/lib.rs:3638 |
+| `UI.wallet_confirm.row.policy` | a label row the view model never draws: `wallet_confirm`, role `policy` | spec/screens.json:1798 | rust/model/src/lib.rs:3639 |
+| `UI.wallet_confirm.row.slip_label` | a label row the view model never draws: `wallet_confirm`, role `slip_label` | spec/screens.json:1798 | rust/model/src/lib.rs:3639 |
 | `UI.wallet_confirm.input.toggle-switch` | an input with no transition behind it: `wallet_confirm`, `toggle switch` | spec/screens.json:1798 | spec/screens.json:1888 |
-| `UI.wallet_info.row.policy` | a label row the view model never draws: `wallet_info`, role `policy` | spec/screens.json:1894 | rust/model/src/lib.rs:3638 |
+| `UI.wallet_info.row.policy` | a label row the view model never draws: `wallet_info`, role `policy` | spec/screens.json:1894 | rust/model/src/lib.rs:3639 |
 
 In course: nothing.
 ### a transition of the spec no story fires (99 open, 0 in course, 0 waived)
@@ -805,54 +805,54 @@ In course: nothing.
 
 | id | why | where |
 |---|---|---|
-| `PORT.states.alert.card_info` | no test | port/map.json:115 |
-| `PORT.states.alert.card_key_deleted` | no test | port/map.json:123 |
-| `PORT.states.alert.card_key_loaded` | no test | port/map.json:131 |
-| `PORT.states.alert.card_saved` | no test | port/map.json:139 |
-| `PORT.states.alert.card_swap` | no test | port/map.json:147 |
-| `PORT.states.alert.key_loaded` | no test | port/map.json:179 |
-| `PORT.states.alert.key_loaded_storage` | no test | port/map.json:187 |
-| `PORT.states.alert.pin_attempts_warning` | no test | port/map.json:221 |
-| `PORT.states.alert.qr_settings_confirm_error` | 1 story reach it in the replay; none passed on the three executors together | port/map.json:267 |
-| `PORT.states.alert.xpub_saved` | 1 story reach it in the replay; none passed on the three executors together | port/map.json:331 |
-| `PORT.states.alert.xpubs_saved_all` | no test | port/map.json:354 |
-| `PORT.states.alert.xpubs_saved_all_cc` | no test | port/map.json:362 |
-| `PORT.states.blinding.key` | no test | port/map.json:530 |
-| `PORT.states.boot` | 169 stories reach it in the replay; none passed on the three executors together | port/map.json:538 |
-| `PORT.states.error` | no test | port/map.json:841 |
-| `PORT.states.menu.sd_qr_format` | no test | port/map.json:1469 |
-| `PORT.states.mnemonic.imported` | no test | port/map.json:1496 |
-| `PORT.states.modal.mnemonic_exit` | no test | port/map.json:1762 |
-| `PORT.states.progress.card_wait` | no test | port/map.json:2518 |
-| `PORT.states.prompt.already_signed` | no test | port/map.json:2526 |
-| `PORT.states.prompt.bip85_overwrite_sd` | no test | port/map.json:2546 |
-| `PORT.states.prompt.card_delete` | no test | port/map.json:2554 |
-| `PORT.states.prompt.card_encrypt` | no test | port/map.json:2562 |
-| `PORT.states.prompt.card_overwrite` | no test | port/map.json:2570 |
-| `PORT.states.prompt.card_switch` | no test | port/map.json:2578 |
-| `PORT.states.prompt.file_exists` | no test | port/map.json:2586 |
-| `PORT.states.prompt.mnemonic_overwrite_sd` | no test | port/map.json:2594 |
-| `PORT.states.prompt.overwrite_sd` | no test | port/map.json:2635 |
-| `PORT.states.prompt.sd_saved` | no test | port/map.json:2656 |
-| `PORT.states.prompt.setlabel` | no test | port/map.json:2676 |
-| `PORT.states.prompt.sighash` | no test | port/map.json:2684 |
-| `PORT.states.prompt.slip77` | no test | port/map.json:2704 |
-| `PORT.states.prompt.unknown_wallet` | no test | port/map.json:2712 |
-| `PORT.states.prompt.xpubs_overwrite_sd` | no test | port/map.json:2767 |
-| `PORT.states.sd.select_file` | no test | port/map.json:2805 |
-| `PORT.states.storage.smartcard` | no test | port/map.json:3068 |
-| `PORT.menus.sd.qr_format` | no test | port/map.json:4320 |
-| `PORT.menus.sd.select_file` | no test | port/map.json:4328 |
-| `PORT.menus.storage.smartcard` | no test | port/map.json:4575 |
-| `PORT.commands.addasset` | no test | port/map.json:3525 |
-| `PORT.commands.backup` | no test | port/map.json:3545 |
-| `PORT.commands.coldcard / specter / bluewallet exports` | no test | port/map.json:3552 |
-| `PORT.commands.dumpassets` | no test | port/map.json:3559 |
-| `PORT.commands.import_mnemonic` | no test | port/map.json:3601 |
-| `PORT.commands.set_mnemonic` | no test | port/map.json:3625 |
-| `PORT.commands.showaddr` | no test | port/map.json:3643 |
-| `PORT.commands.slip77` | no test | port/map.json:3674 |
-| `PORT.commands.verify_address` | no test | port/map.json:3681 |
+| `PORT.states.alert.card_info` | no test | port/map.json:110 |
+| `PORT.states.alert.card_key_deleted` | no test | port/map.json:118 |
+| `PORT.states.alert.card_key_loaded` | no test | port/map.json:126 |
+| `PORT.states.alert.card_saved` | no test | port/map.json:134 |
+| `PORT.states.alert.card_swap` | no test | port/map.json:142 |
+| `PORT.states.alert.key_loaded` | no test | port/map.json:174 |
+| `PORT.states.alert.key_loaded_storage` | no test | port/map.json:182 |
+| `PORT.states.alert.pin_attempts_warning` | no test | port/map.json:216 |
+| `PORT.states.alert.qr_settings_confirm_error` | 1 story reach it in the replay; none passed on the three executors together | port/map.json:262 |
+| `PORT.states.alert.xpub_saved` | 1 story reach it in the replay; none passed on the three executors together | port/map.json:326 |
+| `PORT.states.alert.xpubs_saved_all` | no test | port/map.json:349 |
+| `PORT.states.alert.xpubs_saved_all_cc` | no test | port/map.json:357 |
+| `PORT.states.blinding.key` | no test | port/map.json:525 |
+| `PORT.states.boot` | 169 stories reach it in the replay; none passed on the three executors together | port/map.json:533 |
+| `PORT.states.error` | no test | port/map.json:836 |
+| `PORT.states.menu.sd_qr_format` | no test | port/map.json:1464 |
+| `PORT.states.mnemonic.imported` | no test | port/map.json:1491 |
+| `PORT.states.modal.mnemonic_exit` | no test | port/map.json:1757 |
+| `PORT.states.progress.card_wait` | no test | port/map.json:2513 |
+| `PORT.states.prompt.already_signed` | no test | port/map.json:2521 |
+| `PORT.states.prompt.bip85_overwrite_sd` | no test | port/map.json:2541 |
+| `PORT.states.prompt.card_delete` | no test | port/map.json:2549 |
+| `PORT.states.prompt.card_encrypt` | no test | port/map.json:2557 |
+| `PORT.states.prompt.card_overwrite` | no test | port/map.json:2565 |
+| `PORT.states.prompt.card_switch` | no test | port/map.json:2573 |
+| `PORT.states.prompt.file_exists` | no test | port/map.json:2581 |
+| `PORT.states.prompt.mnemonic_overwrite_sd` | no test | port/map.json:2589 |
+| `PORT.states.prompt.overwrite_sd` | no test | port/map.json:2630 |
+| `PORT.states.prompt.sd_saved` | no test | port/map.json:2651 |
+| `PORT.states.prompt.setlabel` | no test | port/map.json:2671 |
+| `PORT.states.prompt.sighash` | no test | port/map.json:2679 |
+| `PORT.states.prompt.slip77` | no test | port/map.json:2699 |
+| `PORT.states.prompt.unknown_wallet` | no test | port/map.json:2707 |
+| `PORT.states.prompt.xpubs_overwrite_sd` | no test | port/map.json:2762 |
+| `PORT.states.sd.select_file` | no test | port/map.json:2800 |
+| `PORT.states.storage.smartcard` | no test | port/map.json:3063 |
+| `PORT.menus.sd.qr_format` | no test | port/map.json:4315 |
+| `PORT.menus.sd.select_file` | no test | port/map.json:4323 |
+| `PORT.menus.storage.smartcard` | no test | port/map.json:4570 |
+| `PORT.commands.addasset` | no test | port/map.json:3520 |
+| `PORT.commands.backup` | no test | port/map.json:3540 |
+| `PORT.commands.coldcard / specter / bluewallet exports` | no test | port/map.json:3547 |
+| `PORT.commands.dumpassets` | no test | port/map.json:3554 |
+| `PORT.commands.import_mnemonic` | no test | port/map.json:3596 |
+| `PORT.commands.set_mnemonic` | no test | port/map.json:3620 |
+| `PORT.commands.showaddr` | no test | port/map.json:3638 |
+| `PORT.commands.slip77` | no test | port/map.json:3669 |
+| `PORT.commands.verify_address` | no test | port/map.json:3676 |
 
 In course: nothing.
 ### an item of the legacy map stubbed, specified or missing (40 open, 0 in course, 0 waived)
@@ -905,16 +905,16 @@ In course: nothing.
 
 | id | between | finding or decision | closes when | evidence |
 |---|---|---|---|---|
-| `DIV.review-index-warning` | between the legacy TransactionScreen and the review of the port | The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices. | The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144). | rust/crypto/README.md:235 |
+| `DIV.review-index-warning` | between the legacy TransactionScreen and the review of the port | The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices. | The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144). | rust/crypto/README.md:233 |
 | `DIV.review-slide-not-felt-by-the-tools` | between the board, where a slide of the finger scrolls and the simulator's window and the loopback, whose tools speak `click` | On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review. | A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144). | rust/board/device/src/session/tests/slide.rs:46 (`a_slide_command_scrolls_the_page_by_the_rows_it_asks`) |
-| `DIV.bcur-under-the-word` | between the wallet crate of the port and the wallets app of the legacy | `sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`). | The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here. | rust/crypto/README.md:242 |
+| `DIV.bcur-under-the-word` | between the wallet crate of the port and the wallets app of the legacy | `sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`). | The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here. | rust/crypto/README.md:240 |
 | `DIV.qr-reader-not-legacy` | between the reader of codes of the port and the camera host of the legacy | The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read. | The scanner host of #57 reads its frames through `PsbtQrDecoder`, and each difference is either taken out, with a test on the line of the legacy, or kept on the owner's word here. | rust/qr-encode/src/decoder.rs:26 |
-| `DIV.error-text-of-a-parsing` | between the wallet crate of the port and the legacy | A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds. | The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner. | rust/crypto/README.md:245 |
-| `DIV.no-alert-after-a-failed-signature` | between the legacy and the model of the port | A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. | The alert is recorded from the legacy and ported, or the difference is accepted by the owner. | rust/crypto/README.md:251 |
-| `DIV.other-import-forms` | between the import of the legacy and both models of the port | The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88). | Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner. | rust/crypto/README.md:201 |
+| `DIV.error-text-of-a-parsing` | between the wallet crate of the port and the legacy | A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds. | The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner. | rust/crypto/README.md:243 |
+| `DIV.no-alert-after-a-failed-signature` | between the legacy and the model of the port | A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. | The alert is recorded from the legacy and ported, or the difference is accepted by the owner. | rust/crypto/README.md:249 |
+| `DIV.other-import-forms` | between the import of the legacy and both models of the port | The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88). | Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner. | rust/crypto/README.md:200 |
 | `DIV.exports-by-file` | between the hosts of the legacy and both models of the port | Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88). | A story sends the request and judges the file the legacy answers, or the refusal is recorded as a decision of the owner. | issue #88 |
 | `DIV.ur-prefix` | between the wallets app of the legacy and the Rust model | The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88). | The Rust model claims what the legacy claims, with a story on a request that begins with `UR:` and is not `UR:BYTES/`. | issue #88 |
-| `DIV.nothing-stored` | between the storage of the legacy and the port | Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device. | The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed. | rust/crypto/README.md:198 |
+| `DIV.nothing-stored` | between the storage of the legacy and the port | Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device. | The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed. | rust/crypto/README.md:197 |
 | `DIV.row-title-unreached` | between the legacy launcher and the Rust model | The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title. | Decided: a way to press a label in the launcher, or the row marked hardware-only (a finger can); then a story fires it, or it is waived with that reason. | docs/research/registry.json:1646 |
 | `DIV.amplified-variants` | between tools/research/amplify_story.py and the gate | Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests? | The owner says yes: they are committed and generated; or no: the tool and its output are said to be outside the gate. | docs/research/registry.json:1888 |
 | `DIV.mnemonic-spaces` | between rust/wallet/src/mnemonic.rs and the embit of the legacy | `specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree). | Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted. | rust/wallet/src/mnemonic.rs:23 |
@@ -984,7 +984,7 @@ A run counts for a tier when its record is in the tree and its commit was on `ma
 
 ## The simulator with the real wallet: how it is started, and what it answers
 
-Measured, not read (`probe_simulator.py` in the directory of the experiment): the binary is started the way the harness starts it, the device gets the PIN of the stories and a key recovered from the words of a public vector, and the host asks its requests. `ok` and `FAILS` are the host's own judgement, by a derivation of its own (`hashlib`, `hmac` and the arithmetic of secp256k1 in pure Python): neither the Rust wallet nor the table of the recorded answers. `not judged` is written as the device said it. The words are public vectors: nobody's key.
+Measured, not read (`probe_simulator.py` in the directory of the experiment): the binary of the simulator of that day was started the way the harness started it, the device gets the PIN of the stories and a key recovered from the words of a public vector, and the host asks its requests. `ok` and `FAILS` are the host's own judgement, by a derivation of its own (`hashlib`, `hmac` and the arithmetic of secp256k1 in pure Python): neither the Rust wallet nor the table of the recorded answers. `not judged` is written as the device said it. The words are public vectors: nobody's key.
 
 ### 12 words
 
@@ -1026,7 +1026,7 @@ Measured, not read (`probe_simulator.py` in the directory of the experiment): th
 - For 24 words, `feature wallet, SPECTER_WALLET not set` and `feature wallet, SPECTER_WALLET=real` are one binary, sha256 `00f1fe79c65a8695`. `SPECTER_WALLET=real` in the environment of the run changes the answer of 8 of 9 requests (cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly).
 - For 24 words, the build `no feature wallet` and the build `feature wallet, SPECTER_WALLET not set` answer the same on every request the two were asked: the feature `wallet` alone changes nothing the host is answered.
 
-What this says. Until 2026-12-13 the gate built its simulator without the feature `wallet`; it answered with the recorded table, and a pass of its leg `rust_sim` rested on that. The gate runs that leg no more: its executors are the spec model, the legacy simulator and the loopback. A pass at tier B rests on the binary built with `wallet` and on `SPECTER_WALLET=real` in the environment of the run. Not judged by the probe, as the device said them: 12 words: `xpub m/86h/1h/0h`, `listwallets`, `signmessage`, `slip77`, `sign`; 24 words: `xpub m/86h/1h/0h`, `listwallets`, `signmessage`, `slip77`. The signature of a PSBT the stories judge (`psbt_signatures_match`, in the Robot suite of tier B); of the other kinds, where each is judged is the column `who judges the value` of the category `stand-in`.
+What this says. Until 2026-12-13 the gate built its simulator without the feature `wallet`; it answered with the recorded table, and a pass of its leg `rust_sim` rested on that. The gate runs that leg no more: its executors are the spec model, the legacy simulator and the loopback. The probes above were answered by that simulator, the Slint window of `rust/sim`, and the run recorded at tier B passed on its binary built with `wallet` and on `SPECTER_WALLET=real` in the environment of the run; the crate is deleted (D16). The simulator with the real wallet since then is the loopback (`rust/board/tools/loopback_shadow.py`). Not judged by the probe, as the device said them: 12 words: `xpub m/86h/1h/0h`, `listwallets`, `signmessage`, `slip77`, `sign`; 24 words: `xpub m/86h/1h/0h`, `listwallets`, `signmessage`, `slip77`. The signature of a PSBT the stories judge (`psbt_signatures_match`, in the Robot suite of tier B); of the other kinds, where each is judged is the column `who judges the value` of the category `stand-in`.
 
 
 ## Work units

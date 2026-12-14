@@ -1,7 +1,7 @@
 //! The device as the harness sees it: one model behind a line protocol and behind a panel.
 //!
-//! The lines are the ones the simulator speaks (`rust/sim/src/main.rs`, `run_command`), on the
-//! carrier of the legacy board's trace console (`hil/trace_board.py`):
+//! The lines are the ones the harness speaks to a device, on the carrier of the legacy board's
+//! trace console (`hil/trace_board.py`):
 //!
 //! - In: one command per line. A line that starts with `{` is a command object; any other line
 //!   is a bare JSON value, which the legacy protocol sets on the screen (`set`). NUL bytes and

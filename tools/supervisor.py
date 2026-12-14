@@ -10,7 +10,7 @@
 A work unit is either a recorded path that the spec model does not replay but the
 legacy firmware does (the work list in build/crawl/legacy_sim/mismatches.json,
 screened by tools/replay_on_firmware.py) or, once that list is drained,
-a screen template with widget types the Slint port does not render yet.
+a screen template with widget types the panel's renderer (`specte-render`) does not draw yet.
 
 Per unit: a fresh git worktree on a branch from origin/main, one bounded
 `opencode run` with the brief docs/prompts/supervisor-brief.md, then the FULL
@@ -291,15 +291,16 @@ def task_text(unit: dict) -> tuple[str, str]:
         return task, f"spec/stories/recorded.json (story {unit['story']}), spec/flows/*.json, python/specter_harness/spec.py"
     task = (f"Render the pending widget types {unit['pending']} of the screen template `{unit['template']}` "
             f"(spec/screens.json, legacy: {unit['legacy']}) in the port.\n"
-            "Extend the toolkit-neutral view model `specte_model::snapshot_widgets` in rust/model/src/lib.rs and the\n"
-            "generic Slint window rust/sim/ui/app.slint. Data-driven only: no screen strings and no theme values in the\n"
-            f".slint file; geometry and styles come from the compiled spec. Stories that visit this template: {unit['visitors']}.\n"
+            "Extend the toolkit-neutral view model `specte_model::snapshot_widgets` in rust/model/src/lib.rs where the widget is\n"
+            "missing, and the renderer of the panel, `specte-render` (rust/board/render/src/): one function per kind of the view\n"
+            "model in draw.rs, its text in text.rs. Data-driven only: no screen strings and no theme values in the renderer;\n"
+            f"geometry and styles come from the compiled spec. Stories that visit this template: {unit['visitors']}.\n"
             "They must still pass: `cd rust && cargo test` and `.venv/bin/python tools/validate_spec.py` report 0 failures,\n"
-            "and `cd rust && cargo build -p specte-sim` succeeds. Slint 1.15 facts: a Text with an explicit width or height\n"
-            "inside a `for` loop drew nothing (leave its size implicit); `Rgb8Pixel`, `Color::from_rgb_u8`, feature `compat-1-2`.\n"
-            "Keypad presses arrive through the existing protocol commands (pin, digits, key); on-screen buttons report\n"
-            "through the `button-clicked` callback of the window.")
-    return task, f"spec/screens.json (template {unit['template']}), rust/model/src/lib.rs, rust/sim/ui/app.slint"
+            "and in rust/board `cargo test --target x86_64-unknown-linux-gnu -p specte-render` passes. The tests that prove a\n"
+            "widget is drawn are in rust/board/render/tests/screens.rs, which draws every template on the host: give the template\n"
+            "a screen there and assert its pixels. Keypad presses arrive through the existing protocol commands (pin, digits, key).")
+    return task, ("spec/screens.json (template " + unit["template"] + "), rust/model/src/lib.rs, rust/board/render/src/draw.rs, "
+                  "rust/board/render/tests/screens.rs")
 
 
 def previous_summary(key: str) -> str:
