@@ -16,8 +16,7 @@ cd rust/board && heavy cargo host-run -p specte-device --example window -- regte
 
 A window of 480 by 800 opens, the size and the pixels of the panel of the board. The mouse
 is the finger. The device asks for a PIN; choose one, confirm it, and you are at its menu.
-It has the real wallet. Without `--flash=<image>` (and `--sd=<image>`), when the window
-closes the device forgets everything.
+It has the real wallet. When the window closes the device forgets everything.
 
 ## Quick start: the device on the command line
 

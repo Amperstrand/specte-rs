@@ -55,7 +55,7 @@ cd rust/board && heavy cargo host-test --locked --offline
 
 `cargo host-test` is `cargo test --target x86_64-unknown-linux-gnu` in `rust/board`, whose
 default target is the board's. In the full gate on `main` `2dafb20` (2026-12-14, #402) the
-first ran 2,933 tests in 47 targets (0 failed) and the second ran 293 passed, 0 failed, and
+first ran 2,933 tests in 48 targets (0 failed) and the second ran 293 passed, 0 failed, and
 1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24
 targets.
 

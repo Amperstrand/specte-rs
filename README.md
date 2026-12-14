@@ -218,13 +218,14 @@ needs the legacy tree at `/root/src/specter-diy` (unix build).
 
 Numbers from `tools/status.py`, `tools/coverage.py` and `tools/obligations.py` at `main`
 `2dafb20`; the last full 17-step gate (`tools/land.sh gate 402`, merged as `2dafb20` at
-11:54:54Z) passed on 2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 47 targets in
+11:54:54Z) passed on 2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 48 targets in
 `rust/`, 293 passed and 1 ignored (`write_the_file` generator) in 24 targets in `rust/board/`,
 firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loopback`, and
 64 of 64 fast tools test files (810 tests: 808 passed, 2 skipped by a test).
 
-- **The device runs, on a host, end to end.** Of 170 stories (53 hand-written, 58 recorded in
-  the gate, 59 recorded edges in the nightly suite), 110 are proven in the gate on the three
+- **The device runs, on a host, end to end.** Of 170 stories (110 in the gate — 52
+  hand-written plus 58 recorded — and 60 in the nightly suite: 59 in `recorded_edges.json`
+  plus 1 in `research.json`), 110 are proven in the gate on the three
   executors (`spec`, `legacy_sim`, `loopback`, tier A); 60 are in the nightly suite (not
   proven at tier A; the nightly run of #402 passed 60 of 60 on `spec`, `legacy_sim` and
   `loopback`), and 85 pass at tier A through a stand-in beyond the key fixture (67 in the

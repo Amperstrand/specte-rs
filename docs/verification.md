@@ -23,9 +23,11 @@ screen (`docs/parity.md`).
         +--> serial        the board                               by hand, owner-gated
 ```
 
-At `2dafb20` there are 170 stories: 53 hand-written, 58 recorded in the gate (including
-`sd_host.list_after_save`, #386), and 59 recorded edges in the nightly suite (plus 1
-`research` edge story: 60 stories in `tests/robot/nightly/`, which is not part of the gate).
+At `2dafb20` there are 170 stories: 110 in the gate (`tests/robot/generated/`: 52
+hand-written and 58 recorded, including `sd_host.list_after_save`, #386) and 60 edge stories
+in the nightly suite (`tests/robot/nightly/`: 59 in `recorded_edges.json` and 1 in
+`research.json`), which is not part of the gate (`tools/status.py` splits the same 170 by
+`recorded` tag as 53 hand-written, 58 recorded in the gate, 59 recorded edges).
 
 ## The gate
 
@@ -58,7 +60,7 @@ Steps 13 and 14 are left out in mode `quick`,
 and 15 and 16 with them; step 17 runs in each mode, and skips there, saying why, the files that
 need what the mode does not give. The last full 17-step gate
 on the tree of `main` (`tools/land.sh gate 402`, merged at 11:54:54Z as `2dafb20`) passed on
-2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 47 targets in `rust/`, 293 passed and
+2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 48 targets in `rust/`, 293 passed and
 1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24 targets
 in `rust/board/`, firmware check PASS, 110 of 110 stories on each of the three executors
 (`spec`, `legacy_sim`, `loopback`), and 64 of 64 fast tools test files (810 tests: 808 passed,
@@ -193,7 +195,7 @@ on a board.
 | what | result |
 |---|---|
 | `tools/regen.py --check` (chain: `spec -> rendered -> robot -> gate run -> port map -> legacy map -> obligations`) | PASS (7 checks passed) |
-| `cargo test` in `rust/` (step 10 of the gate) | 2,933 passed in 47 targets, 0 failed |
+| `cargo test` in `rust/` (step 10 of the gate) | 2,933 passed in 48 targets, 0 failed |
 | `cargo host-test` in `rust/board/` (step 11) | 293 passed, 0 failed, 1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24 targets |
 | firmware check (step 12, `thumbv7em-none-eabihf`, default with wallet) | PASS |
 | Robot `spec`, `legacy_sim`, and `loopback` (steps 8, 14, 15) | 110 of 110 passed on each of the three executors |
