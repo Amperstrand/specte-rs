@@ -4908,7 +4908,7 @@
     "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:219",
     "rust/crypto/README.md:230",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
@@ -11516,7 +11516,7 @@
    "evidence": [
     "spec/flows/host.json:243",
     "rust/model/src/crypto.rs:711",
-    "rust/crypto/src/lib.rs:553",
+    "rust/crypto/src/lib.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11577,7 +11577,7 @@
    "evidence": [
     "spec/flows/host.json:250",
     "rust/model/src/crypto.rs:711",
-    "rust/crypto/src/lib.rs:553",
+    "rust/crypto/src/lib.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11638,7 +11638,7 @@
    "evidence": [
     "spec/flows/host.json:232",
     "rust/model/src/crypto.rs:711",
-    "rust/crypto/src/lib.rs:553",
+    "rust/crypto/src/lib.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
    "needs_peripheral": null,
@@ -11787,7 +11787,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11807,7 +11807,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11827,7 +11827,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11847,7 +11847,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11867,7 +11867,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11887,7 +11887,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11907,7 +11907,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11927,7 +11927,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11947,7 +11947,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11967,7 +11967,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -11987,7 +11987,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -12027,7 +12027,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -12047,7 +12047,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -12087,7 +12087,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -12107,7 +12107,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -12147,7 +12147,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ],
    "kind": "row"
   },
@@ -17958,7 +17958,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:301",
+    "rust/model/src/qrhost.rs:291",
     "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "kind": "finding",
@@ -17984,7 +17984,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:429",
+    "rust/model/src/qrhost.rs:419",
     "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "kind": "finding",
@@ -18011,7 +18011,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/crypto.rs:960",
-    "rust/model/src/lib.rs:2531",
+    "rust/model/src/lib.rs:2533",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -18037,8 +18037,8 @@
    "evidence": [
     "docs/satochip.md:130",
     "docs/satochip.md:206",
-    "rust/crypto/src/lib.rs:493",
-    "rust/crypto/src/lib.rs:1426",
+    "rust/crypto/src/lib.rs:494",
+    "rust/crypto/src/lib.rs:1427",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
     "rust/satochip/tests/t1.rs:792",
@@ -30602,7 +30602,7 @@
    "sources": [
     "rust/crypto/README.md:219",
     "rust/crypto/README.md:230",
-    "rust/model/src/lib.rs:3753"
+    "rust/model/src/lib.rs:3808"
    ]
   },
   {
@@ -32272,7 +32272,7 @@
    "kind": "finding",
    "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:301",
+    "rust/model/src/qrhost.rs:291",
     "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "issue": "#294",
@@ -32293,7 +32293,7 @@
    "kind": "finding",
    "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:429",
+    "rust/model/src/qrhost.rs:419",
     "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "issue": "#294",
@@ -32342,7 +32342,7 @@
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/crypto.rs:960",
-    "rust/model/src/lib.rs:2531",
+    "rust/model/src/lib.rs:2533",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",
@@ -32363,8 +32363,8 @@
    "evidence": [
     "docs/satochip.md:130",
     "docs/satochip.md:206",
-    "rust/crypto/src/lib.rs:493",
-    "rust/crypto/src/lib.rs:1426",
+    "rust/crypto/src/lib.rs:494",
+    "rust/crypto/src/lib.rs:1427",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
     "rust/satochip/tests/t1.rs:792",

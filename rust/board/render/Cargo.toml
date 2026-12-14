@@ -21,3 +21,5 @@ png = ["dep:png"]
 # The tests start a model: they take the one that reads the system clock, with `std`.
 specte-model = { workspace = true, features = ["std"] }
 specte-render = { path = ".", features = ["png"] }
+# The test `rendered` writes port/rendered.json, which the tools read.
+serde_json = { workspace = true, features = ["std"] }

@@ -2,7 +2,7 @@
 """Run or check the generated-file chain in its single canonical order.
 
 Canonical order:
-  spec -> robot -> gate run -> port map -> legacy map -> obligations
+  spec -> rendered -> robot -> gate run -> port map -> legacy map -> obligations
 
 Usage:
   .venv/bin/python tools/regen.py --check
@@ -12,6 +12,13 @@ Usage:
   .venv/bin/python tools/regen.py --dry-run --write
 
 Without a mode flag, --check is the default.
+
+Rendered reading:
+  port/rendered.json is written by the test `rendered` of specte-render: what the panel draws
+  of every template of the spec, read from the code that draws. tools/rendered.py runs that
+  test with cargo on the host target (rust/board/target, or CARGO_TARGET_DIR when the
+  environment sets it); --check runs it too, so on a shared build host wrap this command
+  with `heavy`. The port map and the legacy map read the file.
 
 Port map evidence:
   port/map.json is proven only by a full gate run (tools/gate.sh all), which
@@ -65,6 +72,7 @@ class ChainLink:
 
 CHAIN: tuple[ChainLink, ...] = (
     ChainLink("spec", "rust/model/spec.json", "tools/compile_spec.py", (), "tools/compile_spec.py", ("--check",)),
+    ChainLink("rendered", "port/rendered.json", "tools/rendered.py", ("--write",), "tools/rendered.py", ("--check",)),
     ChainLink("robot", "tests/robot/", "tools/gen_robot.py", (), "tools/gen_robot.py", ("--check",)),
     ChainLink("gate run", "build/robot-{spec,legacy}/output.xml, build/loopback-shadow/result.json"),
     ChainLink(

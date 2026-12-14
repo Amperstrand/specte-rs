@@ -371,6 +371,39 @@ pub(crate) fn decode_legacy_bcur_payload(
 mod tests {
     use super::*;
 
+    /// The numbers of a part, `<m>of<n>`: `of` in either case, digits only, and the part
+    /// one of `n`.
+    #[test]
+    fn the_numbers_of_a_part_are_digits_and_the_part_is_one_of_them_all() {
+        assert_eq!(parse_of("1of2"), Ok((1, 2)));
+        assert_eq!(parse_of("2OF4"), Ok((2, 4)));
+        assert_eq!(parse_of("2Of4"), Ok((2, 4)));
+        assert_eq!(parse_of("1oF1"), Ok((1, 1)));
+        assert_eq!(parse_of("007of7"), Ok((7, 7)));
+        assert_eq!(parse_of("1of007"), Ok((1, 7)));
+        // no part zero, none beyond the last, no number missing or no number
+        let refused = [
+            "0of2",
+            "3of2",
+            "1of0",
+            "of2",
+            "1of",
+            "o",
+            "",
+            "+1of2",
+            "-1of2",
+            "1 of2",
+            "1of2x",
+            "1of2of3",
+            "99999999999999999999of1",
+            "\u{660}of2",
+            "1of\u{660}",
+        ];
+        for word in refused {
+            assert_eq!(parse_of(word), Err(Error::InvalidLegacyBcur), "{word:?}");
+        }
+    }
+
     /// A code of more than 65535 bytes is read as the legacy reads it: behind the `0x60`
     /// the legacy writes, never behind the `0x5A` CBOR gives a byte string.
     #[test]
@@ -760,21 +793,21 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
     )
 }
 
+/// The numbers of a part, `<m>` and `<n>`, as the decoders of this crate take them:
+/// digits only, and the part one of `n` (`1 <= m <= n`). `None` where that does not
+/// hold; the one who asks says which error it is.
+pub(crate) fn part_count(m: &str, n: &str) -> Option<(usize, usize)> {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(m) || !digits(n) {
+        return None;
+    }
+    let (m, n) = (m.parse().ok()?, n.parse().ok()?);
+    (m >= 1 && m <= n).then_some((m, n))
+}
+
+/// The numbers of a part of a code in the form of the legacy BC-UR: the `<m>of<n>`
+/// segment of a `UR:BYTES/` frame, with `of` in either case.
 pub(crate) fn parse_of(s: &str) -> Result<(usize, usize), Error> {
     let of_pos = find_ascii_ci(s, b"of").ok_or(Error::InvalidLegacyBcur)?;
-    let a = &s[..of_pos];
-    let b = &s[of_pos + 2..];
-    if a.is_empty()
-        || b.is_empty()
-        || !a.bytes().all(|c| c.is_ascii_digit())
-        || !b.bytes().all(|c| c.is_ascii_digit())
-    {
-        return Err(Error::InvalidLegacyBcur);
-    }
-    let i = a.parse::<usize>().map_err(|_| Error::InvalidLegacyBcur)?;
-    let n = b.parse::<usize>().map_err(|_| Error::InvalidLegacyBcur)?;
-    if i == 0 || n == 0 || i > n {
-        return Err(Error::InvalidLegacyBcur);
-    }
-    Ok((i, n))
+    part_count(&s[..of_pos], &s[of_pos + 2..]).ok_or(Error::InvalidLegacyBcur)
 }

@@ -37,6 +37,7 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use bip39::{Language, Mnemonic};
+use bitcoin::hex::error::HexToBytesError;
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
@@ -73,15 +74,15 @@ pub(crate) fn stripped(request: &str) -> &str {
 
 /// Hex digits as the legacy reads them (`binascii.unhexlify` of MicroPython): the two
 /// lines are what its simulator answers for text that is not hex, where the device
-/// answers `Unknown error` alone.
+/// answers `Unknown error` alone. An odd count of digits is said before a character that
+/// is no digit, as the legacy says it.
 fn unhex(text: &str) -> Result<Vec<u8>, String> {
-    if !text.len().is_multiple_of(2) {
-        return Err(refused("Unknown error odd-length string"));
-    }
-    if !text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err(refused("Unknown error non-hex digit found"));
-    }
-    Vec::<u8>::from_hex(text).map_err(|_| refused("Unknown error non-hex digit found"))
+    Vec::<u8>::from_hex(text).map_err(|why| {
+        refused(match why {
+            HexToBytesError::OddLengthString(_) => "Unknown error odd-length string",
+            HexToBytesError::InvalidChar(_) => "Unknown error non-hex digit found",
+        })
+    })
 }
 
 /// Where the entropy of a new key and of `getrandom` comes from.

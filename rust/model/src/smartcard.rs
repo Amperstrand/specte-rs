@@ -326,7 +326,7 @@ impl RecordedSmartcard {
         if !key.get("sw").and_then(serde_json::Value::as_str).is_some_and(|sw| sw.eq_ignore_ascii_case("9000")) {
             return Err(String::from("the applet is selected and the card did not answer its key"));
         }
-        let pubkey = key.get("response").and_then(serde_json::Value::as_str).and_then(unhex).filter(|key| key.len() == 65 && key[0] == 4).ok_or_else(|| String::from("the key of the card is not 65 bytes from 04"))?;
+        let pubkey = key.get("response").and_then(serde_json::Value::as_str).and_then(crate::hex_codec::unhex_ascii).filter(|key| key.len() == 65 && key[0] == 4).ok_or_else(|| String::from("the key of the card is not 65 bytes from 04"))?;
         Ok(RecordedSmartcard { applet: Some(RecordedApplet { pubkey, hexid }), ..empty() })
     }
 
@@ -360,17 +360,6 @@ pub const J3R180: &str = include_str!("../../board/tools/fixtures/card-j3r180-50
 /// `rust/board/tools/test_card_record.py` computes it again from the fixture.
 #[cfg(feature = "std")]
 pub const J3R180_HEXID: &str = "016149f8";
-
-/// The bytes a transcript writes in hex.
-#[cfg(feature = "std")]
-fn unhex(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 {
-        return None;
-    }
-    (0..text.len() / 2)
-        .map(|at| u8::from_str_radix(&text[2 * at..2 * at + 2], 16).ok())
-        .collect()
-}
 
 #[cfg(feature = "std")]
 impl Smartcard for RecordedSmartcard {
@@ -567,13 +556,5 @@ mod tests {
             RecordedSmartcard::from_transcript(r#"{"card":{"atr":"3B"},"exchanges":[{"request":"00A4040006B00B5111CB01","response":"","sw":"9000"},{"request":"B0B20000","response":"","sw":"6D00"}]}"#).err().as_deref(),
             Some("the applet is selected and the card did not answer its key")
         );
-    }
-
-    #[test]
-    fn hex_is_read_two_characters_at_a_time() {
-        assert_eq!(unhex("00A4").as_deref(), Some([0x00, 0xA4].as_slice()));
-        assert_eq!(unhex("00a"), None);
-        assert_eq!(unhex("00g4"), None);
-        assert_eq!(unhex(""), Some(Vec::new()));
     }
 }
