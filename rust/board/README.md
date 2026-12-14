@@ -297,6 +297,16 @@ text more and 24 bytes of static memory more (the model has two fields more: the
 and the old PIN of a change in course). What the firmware links of it is the model's way to
 the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
 the PIN is still kept as before, in the variables of the session.
+With the wallet a default feature and the generator of the chip wired whatever the features
+(D17, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
+after the other in the same checkout, a plain build: the default image, with the wallet,
+1,505,112, 140 and 15,844 (591,892 left in the flash, by the length of the image: 1,505,260
+bytes), the size to the byte of `fced898` built with `--features wallet` (1,505,112, 140 and
+15,844; 1,505,260 bytes); `--features wallet` beside the default asks cargo for the same
+build, which it does not make again. `--no-default-features`, the recorded answers with the
+generator wired for the keypad, is 667,940, 136 and 15,252 (1,429,072 left), against
+666,756, 136 and 15,204 at `fced898` (666,896 bytes; 1,430,256 left): what the generator
+costs an image without the wallet is 1,184 bytes of text and 48 bytes of static memory.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
