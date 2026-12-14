@@ -226,12 +226,12 @@ and the static memory of the task is 2,056 bytes smaller (2026-12-13, at `ae118a
 the same with the change, built the same way: 662,148, 136 and 17,228 against 662,252, 136
 and 15,172; 1,500,744, 140 and 17,852 against 1,501,072, 140 and 15,796; 1,434,764 and
 595,940 left in the flash). With the glue's hardware-free half in `specte-device` and the
-pin at the head of Amperstrand/gm65-scanner#122 (2026-12-14, against `01ac662` and in one
-checkout, as the plain build carries its path): the recorded answers 670,684, 136 and
-15,260 against 669,900, 136 and 15,252 (784 bytes of text more); the real wallet
-1,507,792, 140 and 15,852 against 1,506,864, 140 and 15,844 (928 more); 8 bytes of static
-memory more in both, the future of the scanner's task, which keeps the count of the codes
-too long across a read. The code of the scanner itself is not what grew: its poll is 80
+pin at the merge commit of Amperstrand/gm65-scanner#122, `62e13f5` (2026-12-14, against
+`01ac662` and in one checkout, as the plain build carries its path): the recorded answers
+670,684, 136 and 15,260 against 669,900, 136 and 15,252 (784 bytes of text more); the real
+wallet 1,507,792, 140 and 15,852 against 1,506,864, 140 and 15,844 (928 more); 8 bytes of
+static memory more in both, the future of the scanner's task, which keeps the count of the
+codes too long across a read. The code of the scanner itself is not what grew: its poll is 80
 bytes longer and 118 bytes of the channel's sender were inlined away. The rest is in the
 generic code of `alloc` and `core` (622 and 278 bytes with the wallet), which the one
 optimisation of the image lays out differently; which of its decisions does it was not run
