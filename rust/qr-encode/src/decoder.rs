@@ -56,7 +56,7 @@ use zeroize::{Zeroize, Zeroizing};
 
 use crate::crypto_psbt::{decode_cbor_bytes, max_cbor_bytes};
 use crate::legacy_bcur::{
-    decode_bech32_char, decode_bech32_digest, decode_legacy_bcur_payload, parse_of,
+    decode_bech32_char, decode_bech32_digest, decode_legacy_bcur_payload, parse_of, part_count,
     strip_prefix_ascii_ci,
 };
 use crate::{Error, QrFormat};
@@ -261,13 +261,7 @@ fn text_part(frame: &str) -> Result<Option<(usize, usize, &str)>, Error> {
     if head.len() > 10 {
         return Ok(None);
     }
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let (index, total) = match (m.parse::<usize>(), n.parse::<usize>()) {
-        (Ok(index), Ok(total)) if digits(m) && digits(n) && index >= 1 && index <= total => {
-            (index, total)
-        }
-        _ => return Err(Error::InvalidBase64),
-    };
+    let (index, total) = part_count(m, n).ok_or(Error::InvalidBase64)?;
     let chunk = rest.trim();
     if chunk.is_empty() {
         return Err(Error::InvalidBase64);

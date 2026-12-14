@@ -793,21 +793,21 @@ pub fn decode_legacy_bcur(parts: &[&str]) -> Result<Vec<u8>, Error> {
     )
 }
 
+/// The numbers of a part, `<m>` and `<n>`, as the decoders of this crate take them:
+/// digits only, and the part one of `n` (`1 <= m <= n`). `None` where that does not
+/// hold; the one who asks says which error it is.
+pub(crate) fn part_count(m: &str, n: &str) -> Option<(usize, usize)> {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(m) || !digits(n) {
+        return None;
+    }
+    let (m, n) = (m.parse().ok()?, n.parse().ok()?);
+    (m >= 1 && m <= n).then_some((m, n))
+}
+
+/// The numbers of a part of a code in the form of the legacy BC-UR: the `<m>of<n>`
+/// segment of a `UR:BYTES/` frame, with `of` in either case.
 pub(crate) fn parse_of(s: &str) -> Result<(usize, usize), Error> {
     let of_pos = find_ascii_ci(s, b"of").ok_or(Error::InvalidLegacyBcur)?;
-    let a = &s[..of_pos];
-    let b = &s[of_pos + 2..];
-    if a.is_empty()
-        || b.is_empty()
-        || !a.bytes().all(|c| c.is_ascii_digit())
-        || !b.bytes().all(|c| c.is_ascii_digit())
-    {
-        return Err(Error::InvalidLegacyBcur);
-    }
-    let i = a.parse::<usize>().map_err(|_| Error::InvalidLegacyBcur)?;
-    let n = b.parse::<usize>().map_err(|_| Error::InvalidLegacyBcur)?;
-    if i == 0 || n == 0 || i > n {
-        return Err(Error::InvalidLegacyBcur);
-    }
-    Ok((i, n))
+    part_count(&s[..of_pos], &s[of_pos + 2..]).ok_or(Error::InvalidLegacyBcur)
 }
