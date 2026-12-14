@@ -704,12 +704,6 @@ pub trait RandomBytes: Send {
     fn fill(&mut self, bytes: &mut [u8]) -> bool;
 }
 
-impl RandomBytes for Box<dyn RandomBytes> {
-    fn fill(&mut self, bytes: &mut [u8]) -> bool {
-        (**self).fill(bytes)
-    }
-}
-
 // -------------------------------------------------------------------- model
 pub struct Model {
     pub spec: Spec,

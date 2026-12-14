@@ -86,7 +86,7 @@ impl<E: Sectors> Sectors for RecordingSectors<E> {
 }
 
 /// Holds to `f469-disco/micropython/ports/stm32/flashbdev.c:80-85` and
-/// `boards/stm32f469xi_dboot.ld`: sectors 2 (16K @ 0x08008000), 3 (16K @ 0x0800C000),
+/// `boards/stm32f469xi_dboot.ld:11`: sectors 2 (16K @ 0x08008000), 3 (16K @ 0x0800C000),
 /// and 4 (64K @ 0x08010000) form 192 blocks of 512 bytes (96 KiB) and no other address.
 #[test]
 fn blocks_map_exclusively_to_sectors_2_3_and_4() {
@@ -654,7 +654,8 @@ const TEST_MNEMONIC: &str =
 
 /// S2+S3 integration: `FlashKeyStore` over `Fat<NorCache<ImageSectors>>` on a 96 KiB NOR image
 /// formats an all-`0xFF` chip as FAT12, writes the four legacy golden files byte for byte,
-/// passes `fsck.fat`, persists PIN attempts across reopen, and leaves no secret bytes after erase.
+/// passes `fsck.fat`, persists PIN attempts across reopen (also behind `Box<dyn KeyStore>`),
+/// and is blank again after `wipe()` and the erasing of the three sectors.
 #[test]
 fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     const GOLDEN_SECRET: &[u8] =
@@ -682,6 +683,22 @@ fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     assert_eq!(fat.read("keystore/enc_secret").unwrap(), GOLDEN_ENC_SECRET);
     assert_eq!(fat.read("keystore/reckless.abandon").unwrap(), GOLDEN_KEY);
     drop(fat);
+
+    // The same image reopened behind the trait object, as the model will hold it (S4).
+    let mut boxed: Box<dyn KeyStore> = Box::new(FlashKeyStore::new(
+        open_flash(ImageSectors::open(&img).expect("reopen")).expect("open"),
+        FixedSeq(0x90),
+    ));
+    let opened = boxed.open();
+    assert!(
+        matches!(
+            &opened,
+            Ok(Opened::Locked { left: 10, max: 10, files })
+                if files == &vec![String::from("abandon")]
+        ),
+        "the image reopened behind the trait object as {opened:?}"
+    );
+    drop(boxed);
 
     // 2. Host DOS fsck.fat validates the 96 KiB FAT12 volume written over NOR.
     let checked = dos(&["fsck", img.to_str().unwrap()]);
@@ -718,7 +735,9 @@ fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     assert_eq!(ks3.verify("1234"), Ok(Attempt::Verified));
     assert_eq!(ks3.load_words("abandon").unwrap().as_str(), TEST_MNEMONIC);
 
-    // 4. Wipe + NOR erase_all removes all secrets from the 96 KiB image; next boot is Fresh.
+    // 4. `wipe()` takes every file off the volume; `erase_all` (the step of the board, S6)
+    //    blanks the three sectors: no byte of the PIN or of the words is left in the image,
+    //    and the next start is a device without a PIN.
     assert_eq!(ks3.wipe(), Ok(()));
     let mut cache = ks3.into_storage().into_device();
     cache.erase_all().expect("erase_all");

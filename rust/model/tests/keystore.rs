@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
-use specte_model::seal::{aead_encrypt, sha256, SealError};
+use specte_model::seal::{aead_decrypt, aead_encrypt, sha256, SealError};
 use specte_model::{
     AbsentKeyStore, Attempt, Entry, FallbackKind, FlashKeyStore, KeyStore, KeystoreError,
     MemoryCard, MemoryKeyStore, Opened, RandomBytes, Storage, StorageError,
@@ -77,19 +77,12 @@ fn assert_keystore_wiped(storage: &mut impl Storage) {
     assert_eq!(storage.list(), Ok(vec![]), "no residual files after wipe");
 }
 
+/// The legacy simulator, when `SPECTER_LEGACY_ROOT` names a checkout of it with
+/// `bin/micropython_unix` built. No path of this host is written in the test.
 fn find_legacy_oracle() -> Option<PathBuf> {
-    let candidates = [
-        std::env::var_os("SPECTER_LEGACY_ROOT").map(PathBuf::from),
-        Some(PathBuf::from(
-            "/root/src/worktrees/specter-diy-oracle-fa39eb7",
-        )),
-    ];
-    for root in candidates.into_iter().flatten() {
-        if root.join("bin/micropython_unix").is_file() {
-            return Some(root);
-        }
-    }
-    None
+    std::env::var_os("SPECTER_LEGACY_ROOT")
+        .map(PathBuf::from)
+        .filter(|root| root.join("bin/micropython_unix").is_file())
 }
 
 fn run_legacy_verify(
@@ -155,7 +148,7 @@ fn legacy_keystore_is_read_by_the_port() {
     );
     assert_eq!(ks.files(), Ok(vec![String::from(KEY_NAME)]));
 
-    // Legacy bare `keystore/reckless` lists, loads, and removes as `"Default"` (`flash.py:287-288`).
+    // Legacy bare `keystore/reckless` lists, loads, and removes as `"Default"` (`flash.py:279-291`).
     let mut bare_card = MemoryCard::new();
     bare_card.write("keystore/secret", LEGACY_SECRET).unwrap();
     bare_card.write("keystore/pin", LEGACY_PIN).unwrap();
@@ -181,9 +174,11 @@ fn legacy_keystore_is_read_by_the_port() {
 }
 
 /// Test B (`docs/research/2026-12-13-keystore-at-rest.md` section 3.2):
-/// Holds to `src/keystore/flash.py:71-82,161-188,216-243`, `generate.py:170-237`.
-/// Proves byte-for-byte identity with the legacy golden folder AND invokes the legacy
-/// simulator's `generate.py verify` on both the golden-sequence and a non-golden keystore.
+/// Holds to `src/keystore/flash.py:71-82,161-188,216-243`, `generate.py:170-211`.
+/// Proves byte-for-byte identity with the legacy golden folder, which is the legacy's own
+/// answer recorded in `fixture.json` and runs everywhere. When `SPECTER_LEGACY_ROOT` names
+/// the legacy simulator, its `generate.py verify` also reads both keystores live; the test
+/// says in its output whether that half ran.
 #[test]
 fn port_keystore_is_read_by_the_legacy() {
     let fixture: Value = serde_json::from_str(FIXTURE_JSON).unwrap();
@@ -224,9 +219,18 @@ fn port_keystore_is_read_by_the_legacy() {
         Some("73c5da0a")
     );
 
-    // 2. When the read-only legacy simulator binary is present, verify directly with the
-    // legacy's own FlashKeyStore — both the golden-sequence files AND an independent PIN/RNG.
-    if let Some(oracle) = find_legacy_oracle() {
+    // 2. When the read-only legacy simulator is given, verify directly with the legacy's own
+    //    FlashKeyStore: both the golden-sequence files AND an independent PIN/RNG.
+    let oracle = find_legacy_oracle();
+    eprintln!(
+        "test B, the legacy reads the port: {}",
+        if oracle.is_some() {
+            "the legacy simulator verifies both keystores"
+        } else {
+            "SPECTER_LEGACY_ROOT not given, the recorded answer of fixture.json stands"
+        }
+    );
+    if let Some(oracle) = oracle {
         let base = std::env::temp_dir().join(format!("specte-ks-test-b-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let dir1 = base.join("golden_port");
@@ -635,44 +639,70 @@ fn a_keystore_without_a_pin() {
 /// Holds to `src/keystore/ram.py:90,155-163`, `src/keystore/flash.py:71-82,161-188,227-243`,
 /// `src/helpers.py:33-82`.
 /// With the fixed random sequence from `fixture.json`, `open()`, `set_pin("1234")`, and
-/// `save_words("abandon", TEST_MNEMONIC)` consume the exact 8 RNG draws (160 bytes) and
-/// produce the four golden files byte for byte.
+/// `save_words("abandon", TEST_MNEMONIC)` make the legacy's eight draws, each at its offset
+/// and of its length, and produce the four golden files byte for byte; the JSON sealed in
+/// `keystore/pin` is the one the legacy sealed.
 #[test]
 fn the_files_the_port_writes_are_the_files_of_the_legacy() {
+    use std::sync::{Arc, Mutex};
+
     let fixture: Value = serde_json::from_str(FIXTURE_JSON).unwrap();
-    // Keep a handle to verify exact byte draw count via a shared wrapper.
-    let counter = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    struct CountingSeq {
+    // Every draw as `(offset, length)` in the fixed sequence, to compare with the legacy's.
+    struct RecordingSeq {
         inner: FixedSeq,
-        count: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+        draws: Arc<Mutex<Vec<(usize, usize)>>>,
     }
-    impl RandomBytes for CountingSeq {
+    impl RandomBytes for RecordingSeq {
         fn fill(&mut self, bytes: &mut [u8]) -> bool {
-            let ok = self.inner.fill(bytes);
-            self.count
-                .store(self.inner.consumed(), std::sync::atomic::Ordering::SeqCst);
-            ok
+            self.draws
+                .lock()
+                .unwrap()
+                .push((self.inner.consumed(), bytes.len()));
+            self.inner.fill(bytes)
         }
     }
 
+    let draws = Arc::new(Mutex::new(Vec::new()));
     let mut ks = FlashKeyStore::new(
         MemoryCard::new(),
-        CountingSeq {
+        RecordingSeq {
             inner: FixedSeq::from(0),
-            count: counter.clone(),
+            draws: draws.clone(),
         },
     );
     assert_eq!(ks.open(), Ok(Opened::Fresh));
     assert_eq!(ks.set_pin(TEST_PIN), Ok(()));
     assert_eq!(ks.save_words(KEY_NAME, TEST_MNEMONIC), Ok(()));
 
-    assert_eq!(
-        counter.load(std::sync::atomic::Ordering::SeqCst),
-        160,
-        "must consume the exact 8 RNG draws (160 bytes) of fixture.json"
-    );
+    let draws_of_the_legacy: Vec<(i64, i64)> = fixture["random_sequence"]["draws"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|draw| {
+            (
+                draw["offset"].as_i64().unwrap(),
+                draw["len"].as_i64().unwrap(),
+            )
+        })
+        .collect();
+    let draws_of_the_port: Vec<(i64, i64)> = draws
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(offset, len)| (*offset as i64, *len as i64))
+        .collect();
+    assert_eq!(draws_of_the_port, draws_of_the_legacy);
 
     let mut st = ks.into_storage();
+    let pin_file = st.read("keystore/pin").expect("pin");
+    let secret: [u8; 32] = LEGACY_SECRET.try_into().unwrap();
+    let (_, pin_json) = aead_decrypt(&pin_file, &secret).expect("the legacy's seal opens");
+    assert_eq!(
+        pin_json.as_slice(),
+        fixture["pin_json"].as_str().unwrap().as_bytes(),
+        "keystore/pin holds the JSON the legacy sealed, its keys in its order"
+    );
+
     for (name, expected) in [
         ("secret", LEGACY_SECRET),
         ("pin", LEGACY_PIN),
@@ -1037,4 +1067,96 @@ fn locked_keystore_refuses_set_pin_save_load_and_remove() {
             "bad key name {bad:?} must be rejected"
         );
     }
+
+    // Unlocked too, a PIN that is set is not replaced: the old one is asked (`ram.py:351-365`).
+    assert_eq!(ks.set_pin("0000"), Err(KeystoreError::PinSet));
+    assert_eq!(ks.verify("0000"), Ok(Attempt::Wrong { left: 9, max: 10 }));
+    assert_eq!(ks.change_pin(TEST_PIN, "5678"), Ok(()));
+}
+
+/// S4 gives the model `Box<dyn KeyStore>` (`docs/research/2026-12-13-keystore-at-rest.md`,
+/// slice S4): the trait takes a trait object, and every keystore is `Send`, also there.
+#[test]
+fn every_keystore_is_send_and_works_behind_the_trait_object() {
+    fn assert_send<T: Send>() {}
+    assert_send::<FlashKeyStore<MemoryCard, FixedSeq>>();
+    assert_send::<MemoryKeyStore<FixedSeq>>();
+    assert_send::<AbsentKeyStore>();
+    assert_send::<Box<dyn KeyStore>>();
+
+    let mut keystores: Vec<Box<dyn KeyStore>> = vec![
+        Box::new(MemoryKeyStore::new(FixedSeq::from(0x11))),
+        Box::new(AbsentKeyStore::new()),
+        Box::new(FlashKeyStore::new(golden_card(), FixedSeq::from(0x12))),
+    ];
+    assert_eq!(keystores[0].open(), Ok(Opened::Fresh));
+    assert_eq!(keystores[1].open(), Ok(Opened::Fresh));
+    assert_eq!(
+        keystores[2].open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from(KEY_NAME)],
+        })
+    );
+    assert_eq!(keystores[2].verify(TEST_PIN), Ok(Attempt::Verified));
+    assert_eq!(
+        keystores[2].load_words(KEY_NAME).unwrap().as_str(),
+        TEST_MNEMONIC
+    );
+    keystores[2].lock();
+    assert_eq!(
+        keystores[2].load_words(KEY_NAME),
+        Err(KeystoreError::Locked)
+    );
+    assert_eq!(keystores[0].set_pin("4242"), Ok(()));
+    assert_eq!(keystores[1].set_pin("4242"), Ok(()));
+}
+
+/// Holds to threat T4 and the power-cut rules of the design: a temporary file (`<name>.tmp`)
+/// that a write or a wipe which lost power left in the folder is never a key file. Where the
+/// keystore starts fresh it is taken off; beside a whole locked keystore it is left alone
+/// until the next write of that name.
+#[test]
+fn temporary_files_left_by_a_cut_are_taken_off_where_the_keystore_starts_fresh() {
+    // 1. Only a cut `secret.tmp`: the first boot lost power while writing the secret.
+    let mut card = MemoryCard::new();
+    card.write("keystore/secret.tmp", LEGACY_SECRET).unwrap();
+    let mut ks = FlashKeyStore::new(card, FixedSeq::from(0x10));
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    let mut card = ks.into_storage();
+    assert_eq!(card.exists("keystore/secret.tmp"), Ok(false));
+    assert_eq!(card.exists("keystore/secret"), Ok(true));
+    assert_eq!(card.exists("keystore/pin"), Ok(true));
+
+    // 2. A cut key file beside a `secret` whose `pin` is gone and which has no `enc_secret`.
+    let mut card = MemoryCard::new();
+    card.write("keystore/secret", LEGACY_SECRET).unwrap();
+    card.write("keystore/reckless.abandon.tmp", LEGACY_KEY_FILE)
+        .unwrap();
+    let mut ks = FlashKeyStore::new(card, FixedSeq::from(0x20));
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    assert_eq!(ks.files(), Ok(vec![]));
+    assert_eq!(
+        ks.into_storage().exists("keystore/reckless.abandon.tmp"),
+        Ok(false)
+    );
+
+    // 3. The same cut file beside the whole locked keystore: not a key file, not touched.
+    let mut card = golden_card();
+    card.write("keystore/reckless.abandon.tmp", LEGACY_KEY_FILE)
+        .unwrap();
+    let mut ks = FlashKeyStore::new(card, FixedSeq::from(0x30));
+    assert_eq!(
+        ks.open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from(KEY_NAME)],
+        })
+    );
+    assert!(ks
+        .into_storage()
+        .exists("keystore/reckless.abandon.tmp")
+        .unwrap());
 }

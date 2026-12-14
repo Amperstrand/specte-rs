@@ -1,6 +1,6 @@
 //! The keystore at rest (`#338`, steps b and c): `/flash/keystore` of the legacy Specter-DIY.
 //!
-//! Follows the legacy format and on-flash layout byte for byte (`src/keystore/ram.py`,
+//! Follows the legacy file format byte for byte (`src/keystore/ram.py`,
 //! `src/keystore/flash.py`, `src/helpers.py`), `no_std` + `alloc` only so the same code runs
 //! on the host and in the STM32F469 firmware:
 //!
@@ -11,17 +11,28 @@
 //! | `keystore/enc_secret` | 32 random bytes (`flash.py:182-186`) | `tagged_hash("pin", secret \|\| pin)` |
 //! | `keystore/reckless.<name>` | UTF-8 BIP-39 words (`flash.py:227-268`) | `enc_secret` |
 //!
+//! The keys of `keystore/pin` are written in the order the simulator of the legacy seals
+//! them (`keystore-of-the-legacy/fixture.json:29`), which is not the order of the literal
+//! at `flash.py:164-168`; whether the firmware of a board writes the same order is not
+//! known here (no image of a device was read, Q6), and any order is read.
+//!
 //! Security properties enforced here (`docs/research/2026-12-13-keystore-at-rest.md`):
 //! - The PIN is passed by reference (`&str`), never kept in any field, and compared in
 //!   constant time (`seal::ct_eq`).
 //! - Attempt count is decremented and persisted to `keystore/pin` **before** comparing the
-//!   PIN (`flash.py:117-118`); ten wrong PINs erase the keystore (`flash.py:120-122`).
+//!   PIN (`flash.py:117-118`); ten wrong PINs erase the keystore (`flash.py:120-122`). The
+//!   wipe comes before the comparison in the firmware too (`flash.py:120-122` before
+//!   `:127-130`), so the right PIN on the last attempt wipes there as here; the spec model
+//!   lets it through (`spec/flows/core.json:448-457`).
 //! - A missing `pin` file beside `enc_secret` or any `reckless.*` key file is `Corrupt`,
 //!   never `Fresh` (Q6, T4).
 //! - Undecryptable `enc_secret` after a verified PIN (e.g. power cut mid-PIN-change) wipes
-//!   the keystore and returns `Attempt::Corrupt` (Q5), avoiding an infinite error loop.
+//!   the keystore and returns `Attempt::Corrupt` (Q5).
 //! - Secret material (`secret`, `enc_secret`, derived keys, decrypted words) is wrapped in
 //!   [`Zeroizing`] and redacted from `Debug` and stand-in journals.
+//! - `wipe` takes every file off the filesystem; the bytes stay in the flash until the board
+//!   erases its sectors (`specte_card::nor::NorCache::erase_all`, the step of the board,
+//!   slice S6). Nothing here claims T9.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -42,7 +53,7 @@ pub const KEYSTORE_DIR: &str = "keystore";
 /// Default maximum PIN attempts (`flash.py:43-44`).
 pub const DEFAULT_ATTEMPTS_MAX: u8 = 10;
 
-/// Legacy internal-flash key file prefix (`flash.py:209-210`).
+/// Legacy internal-flash key file prefix (`flash.py:208-213`).
 pub const KEY_PREFIX: &str = "reckless";
 
 /// Length of `secret` and `enc_secret` raw keys in bytes.
@@ -99,6 +110,8 @@ pub enum KeystoreError {
     PinNotSet,
     /// Keystore is locked; verify the PIN first.
     Locked,
+    /// A PIN is set: it is changed through `change_pin`, which asks the old one.
+    PinSet,
     /// Wrong PIN supplied to `change_pin`.
     WrongPin { left: u8, max: u8 },
     /// All PIN attempts were exhausted during `change_pin`; the keystore was wiped.
@@ -126,6 +139,7 @@ impl fmt::Display for KeystoreError {
             KeystoreError::NotOpened => f.write_str("keystore has not been opened"),
             KeystoreError::PinNotSet => f.write_str("PIN is not set"),
             KeystoreError::Locked => f.write_str("Keystore is locked"),
+            KeystoreError::PinSet => f.write_str("a PIN is set already"),
             KeystoreError::WrongPin { left, max } => {
                 write!(f, "Invalid PIN!\n{left} of {max} attempts left...")
             }
@@ -149,14 +163,18 @@ pub trait KeyStore: Send {
     fn open(&mut self) -> Result<Opened, KeystoreError>;
     /// Spends one attempt before the PIN is looked at, as the legacy does.
     fn verify(&mut self, pin: &str) -> Result<Attempt, KeystoreError>;
+    /// Sets the PIN of a keystore that has none (the setup, `pin.setup.confirm`). Where one
+    /// is set it answers `Locked` or [`KeystoreError::PinSet`].
     fn set_pin(&mut self, new: &str) -> Result<(), KeystoreError>;
+    /// Asks the old PIN (spending an attempt when it is wrong), then sets the new one.
     fn change_pin(&mut self, old: &str, new: &str) -> Result<(), KeystoreError>;
     /// `reckless.<name>`: the words, or why not.
     fn load_words(&mut self, name: &str) -> Result<Zeroizing<String>, KeystoreError>;
     fn save_words(&mut self, name: &str, words: &str) -> Result<(), KeystoreError>;
     fn files(&mut self) -> Result<Vec<String>, KeystoreError>;
     fn remove(&mut self, name: &str) -> Result<(), KeystoreError>;
-    /// Erases the folder, and everything beside it in the filesystem.
+    /// Takes the folder, and everything beside it in the filesystem, off. The bytes stay in
+    /// the flash until the board erases its sectors (slice S6): T9 is not claimed here.
     fn wipe(&mut self) -> Result<(), KeystoreError>;
     /// Locks the keystore in memory and wipes `enc_secret` from RAM.
     fn lock(&mut self) {}
@@ -288,8 +306,11 @@ fn parse_pin_file(raw: &[u8], secret: &[u8; 32]) -> Result<PinState, ()> {
 }
 
 fn format_pin_json(state: &PinState) -> Zeroizing<String> {
-    // Matches MicroPython's `json.dumps` key order and separators (`", "`, `": "`) byte for
-    // byte (`fixture.json:29`: `{"pin": ..., "pin_attempts_left": ..., "pin_attempts_max": ...}`).
+    // The bytes the simulator of the legacy seals: the separators of MicroPython's
+    // `json.dumps` (`", "`, `": "`) and the keys in the order its dictionary gives them
+    // there (`keystore-of-the-legacy/fixture.json:29`). Not the order of the literal at
+    // `src/keystore/flash.py:164-168`, which lists `pin_attempts_max` first: a file of a
+    // board may hold the other order, and `parse_pin_file` reads both.
     let pin_val = match state.pin {
         Some(ref bytes) => format!("\"{}\"", hex_lower(bytes)),
         None => String::from("null"),
@@ -426,7 +447,7 @@ impl<S: Storage, R: RandomBytes> FlashKeyStore<S, R> {
     }
 
     fn save_state(&mut self) -> Result<(), KeystoreError> {
-        let secret = *self.secret.as_deref().ok_or(KeystoreError::NotOpened)?;
+        let secret = Zeroizing::new(*self.secret.as_deref().ok_or(KeystoreError::NotOpened)?);
         let expected = PinState {
             pin: self.pin,
             attempts_max: self.attempts_max,
@@ -491,6 +512,51 @@ impl<S: Storage, R: RandomBytes> FlashKeyStore<S, R> {
         Ok(names)
     }
 
+    /// Takes off the temporary files (`<name>.tmp`) that a write or a wipe which lost power
+    /// left in the folder. They are never read; best effort, since a fresh keystore follows.
+    fn remove_tmp_entries(&mut self) {
+        let Ok(entries) = self.storage.list_dir(KEYSTORE_DIR) else {
+            return;
+        };
+        for entry in entries {
+            if !entry.directory && is_tmp_entry(&entry.name) {
+                let _ = self
+                    .storage
+                    .remove(&format!("{KEYSTORE_DIR}/{}", entry.name));
+            }
+        }
+    }
+
+    /// `src/keystore/flash.py:174-188`, in its order, so the draws and the files are the
+    /// legacy's. Called where no PIN is set, or after `change_pin` asked the old one.
+    fn set_pin_unlocked(&mut self, new: &str) -> Result<(), KeystoreError> {
+        let secret = Zeroizing::new(*self.secret.as_deref().ok_or(KeystoreError::NotOpened)?);
+
+        // Follow `src/keystore/flash.py:174-188` in exact order so RNG draws and files match.
+        let verifier = compute_pin_verifier(&secret, new);
+        let pin_secret = derive_pin_secret(&secret, new);
+        self.pin = Some(verifier);
+        self.save_state()?;
+
+        if self.enc_secret.is_none() {
+            self.enc_secret = Some(self.draw_bytes::<SECRET_LEN>()?);
+        }
+        let enc_secret =
+            Zeroizing::new(*self.enc_secret.as_deref().expect("enc_secret initialized"));
+        self.save_aead(
+            &format!("{KEYSTORE_DIR}/enc_secret"),
+            &pin_secret,
+            enc_secret.as_ref(),
+        )?;
+
+        match self.verify(new)? {
+            Attempt::Verified => Ok(()),
+            Attempt::Wrong { left, max } => Err(KeystoreError::WrongPin { left, max }),
+            Attempt::Exhausted => Err(KeystoreError::Exhausted),
+            Attempt::Corrupt => Err(KeystoreError::Corrupt),
+        }
+    }
+
     fn load_enc_secret(&mut self, pin_secret: &[u8; 32]) -> Result<bool, KeystoreError> {
         let path = format!("{KEYSTORE_DIR}/enc_secret");
         let exists = self.storage.exists(&path).map_err(KeystoreError::Storage)?;
@@ -546,6 +612,7 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         }
 
         if !has_secret && !has_pin && enc_secret_size.is_none() && key_files.is_empty() {
+            self.remove_tmp_entries();
             return self.create_fresh_keystore();
         }
         if !has_secret {
@@ -571,6 +638,7 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
                 return Ok(self.fail_corrupt_and_wipe());
             }
             self.secret = Some(secret);
+            self.remove_tmp_entries();
             self.create_empty_pin_file()?;
             self.opened = true;
             self.locked = false;
@@ -637,7 +705,7 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         let Some(stored_pin) = self.pin else {
             return Err(KeystoreError::PinNotSet);
         };
-        let secret = *self.secret.as_deref().ok_or(KeystoreError::NotOpened)?;
+        let secret = Zeroizing::new(*self.secret.as_deref().ok_or(KeystoreError::NotOpened)?);
 
         // 1. Spend and persist one attempt BEFORE looking at the PIN (`flash.py:115-125`).
         self.attempts_left = self.attempts_left.saturating_sub(1);
@@ -685,38 +753,19 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         if !self.opened {
             return Err(KeystoreError::NotOpened);
         }
-        if self.pin.is_some() && self.locked {
-            return Err(KeystoreError::Locked);
+        match self.pin {
+            Some(_) if self.locked => return Err(KeystoreError::Locked),
+            // The setup of the PIN is the only way here (`ram.py:351-365` asks the old one
+            // for a change): a PIN that is set is not replaced behind the user's back.
+            Some(_) => return Err(KeystoreError::PinSet),
+            None => {}
         }
-        let secret = *self.secret.as_deref().ok_or(KeystoreError::NotOpened)?;
-
-        // Follow `src/keystore/flash.py:174-188` in exact order so RNG draws and files match.
-        let verifier = compute_pin_verifier(&secret, new);
-        let pin_secret = derive_pin_secret(&secret, new);
-        self.pin = Some(verifier);
-        self.save_state()?;
-
-        if self.enc_secret.is_none() {
-            self.enc_secret = Some(self.draw_bytes::<SECRET_LEN>()?);
-        }
-        let enc_secret = *self.enc_secret.as_deref().expect("enc_secret initialized");
-        self.save_aead(
-            &format!("{KEYSTORE_DIR}/enc_secret"),
-            &pin_secret,
-            &enc_secret,
-        )?;
-
-        match self.verify(new)? {
-            Attempt::Verified => Ok(()),
-            Attempt::Wrong { left, max } => Err(KeystoreError::WrongPin { left, max }),
-            Attempt::Exhausted => Err(KeystoreError::Exhausted),
-            Attempt::Corrupt => Err(KeystoreError::Corrupt),
-        }
+        self.set_pin_unlocked(new)
     }
 
     fn change_pin(&mut self, old: &str, new: &str) -> Result<(), KeystoreError> {
         match self.verify(old)? {
-            Attempt::Verified => self.set_pin(new),
+            Attempt::Verified => self.set_pin_unlocked(new),
             Attempt::Wrong { left, max } => Err(KeystoreError::WrongPin { left, max }),
             Attempt::Exhausted => Err(KeystoreError::Exhausted),
             Attempt::Corrupt => Err(KeystoreError::Corrupt),
@@ -733,7 +782,7 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         if self.locked {
             return Err(KeystoreError::Locked);
         }
-        let enc_secret = *self.enc_secret.as_deref().ok_or(KeystoreError::Locked)?;
+        let enc_secret = Zeroizing::new(*self.enc_secret.as_deref().ok_or(KeystoreError::Locked)?);
         validate_key_name(name)?;
 
         let path = key_file_path(name);
@@ -775,7 +824,7 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         if self.locked {
             return Err(KeystoreError::Locked);
         }
-        let enc_secret = *self.enc_secret.as_deref().ok_or(KeystoreError::Locked)?;
+        let enc_secret = Zeroizing::new(*self.enc_secret.as_deref().ok_or(KeystoreError::Locked)?);
         validate_key_name(name)?;
 
         let path = key_file_path(name);

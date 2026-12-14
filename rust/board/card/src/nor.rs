@@ -1,7 +1,8 @@
 //! Virtual NOR flash peripheral for internal flash sectors 2, 3, and 4 (96 KiB).
 //!
 //! Maps the legacy STM32F469 internal flash filesystem region (`FLASH_FS`,
-//! `f469-disco/micropython/ports/stm32/flashbdev.c:80-85`, `boards/stm32f469xi_dboot.ld`):
+//! `f469-disco/micropython/ports/stm32/flashbdev.c:80-85`,
+//! `boards/stm32f469xi_dboot.ld:11`):
 //!
 //! | Sector | Base address | Size   | Logical 512 B blocks |
 //! |--------|--------------|--------|----------------------|
@@ -20,12 +21,16 @@
 //!   [`BlockDevice::release`] erases the dirty sector and programs the updated buffer back;
 //! - [`BlockDevice::release`] also frees the RAM buffer once flushed.
 //!
-//! Physical NOR power-cut window: erasing a sector resets every byte in that 16 KiB or
-//! 64 KiB sector to `0xFF` until programming completes. If power fails between `erase(2)` and
-//! `program(0x08008000, ...)`, the FAT boot sector in block 0 is `0xFF`, so mounting reports
-//! [`specte_model::StorageError::Corrupt`] (fail closed). If power fails between erasing and
-//! programming a data sector (3 or 4), bytes in that sector read as `0xFF`, which fails the
-//! HMAC check of every AEAD-sealed keystore file.
+//! Physical NOR power-cut window: erasing a sector resets every byte of that 16 KiB or
+//! 64 KiB sector to `0xFF` before anything is programmed back. A loss of power after an
+//! erase and before its program leaves the sector blank. Sector 2 holds the boot sector,
+//! the FAT and the root directory of the volume: with anything left in sectors 3 and 4 no
+//! file can be found and [`Fat`] answers [`specte_model::StorageError::Corrupt`] to
+//! everything (fail closed); with nothing left there the flash reads as a chip never
+//! written, and the next start formats it: a device without a PIN and without keys, as a
+//! legacy device starts in the same window (`ports/stm32/main.c:235-242` formats whatever
+//! does not mount). For a data sector, a file under its name is whole as before or whole
+//! as new (`Fat::write`); a temporary file left there is never read.
 
 use alloc::format;
 use alloc::string::String;
@@ -344,8 +349,15 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
 }
 
 /// Formats sectors 2, 3, and 4 (192 blocks of 512 bytes = 96 KiB) with a fresh FAT12 volume
-/// (`max_root_dir_entries = 128`, 512-byte clusters), flushes all dirty sectors, and releases
+/// (512-byte clusters, two FATs, 128 root entries), flushes all dirty sectors, and releases
 /// the sector cache.
+///
+/// `f_mkfs` of the legacy on the same 192 sectors makes one FAT and 512 root entries
+/// (`lib/oofatfs/ff.c:5391-5392`), which costs 27 more sectors before the first cluster.
+/// `fatfs`, the DOS tools and the legacy read either layout alike, so the port keeps the one
+/// that leaves the most room: 185 data clusters where the legacy has 158. The keystore takes
+/// one root entry (its folder); a root directory that fills is refused as a card without
+/// room, before any data is written.
 pub fn format_fat12<E: Sectors>(cache: &mut NorCache<E>) -> Result<(), NorError> {
     let mut stream = Stream::new(&mut *cache);
     let opts = fatfs::FormatVolumeOptions::new()
@@ -362,9 +374,12 @@ pub fn format_fat12<E: Sectors>(cache: &mut NorCache<E>) -> Result<(), NorError>
 
 /// Opens the 96 KiB NOR flash behind [`Fat<NorCache<E>>`].
 ///
-/// When all 96 KiB are `0xFF` (a brand new chip or cleanly erased after wipe), formats a
-/// fresh FAT12 volume first. When any non-`0xFF` byte is present, leaves the flash untouched
-/// so [`Fat`] either mounts an existing volume or reports [`specte_model::StorageError::Corrupt`].
+/// When all 96 KiB are `0xFF` (a brand new chip, or one erased after a wipe), formats a
+/// fresh FAT12 volume first. When any byte is not `0xFF`, leaves the flash untouched:
+/// [`Fat`] mounts the volume it finds, or answers [`specte_model::StorageError::Corrupt`] to
+/// everything. The legacy differs there: what does not mount, it formats without a word
+/// (`ports/stm32/main.c:235-242`). The port keeps what is there and says `Corrupt`; erasing
+/// the sectors is the step of the board (slice S6).
 pub fn open_flash<E: Sectors>(sectors: E) -> Result<Fat<NorCache<E>>, NorError> {
     let mut cache = NorCache::new(sectors);
     if cache.is_erased()? {
