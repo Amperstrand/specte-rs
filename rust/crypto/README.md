@@ -194,7 +194,9 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 
 ## Known limits
 
-- Nothing is stored: `load_kept` refuses. The wallets made on the device are not in this
+- Nothing is stored: `load_kept` refuses. A key at rest on the flash comes to the wallet as
+  words from the keystore of the model (`Model::wallet_before`, `load_mnemonic`, since
+  `4d4371f`), never from a storage of the wallet's own. The wallets made on the device are not in this
   build, nor `set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot.
 - A mnemonic reaches the device from the host as words: those of the legacy's backup
   request, or the first line of a text as its import reads it. The other forms its import
