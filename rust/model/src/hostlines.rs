@@ -2,13 +2,21 @@
 //! `BaseError` prints it (src/errors.py): the alert of a `HostError` that a host raises
 //! ([`host_error`]), and the alert of an error the legacy did not expect
 //! ([`unexpected`]). Until this module each host of the model wrote the two its own way
-//! (`sdhost`, `qrhost`); the lines are the legacy's, so they are written here once. The
-//! line of the port for an error of the smartcard the key of the device is on
-//! ([`smartcard_error`]) stands beside them: it is the port's own, and written once too.
+//! (`sdhost`, `qrhost`); the lines are the legacy's, so they are written here once.
+//!
+//! The third line is what the legacy says of a request no app knows
+//! ([`no_app_knows_line`]). The model wrote it in `Model::no_app_knows` and the wallet
+//! wrote it in its `answer`; each still puts its own `error: ` in front of it.
+//!
+//! The line of the port for an error of the smartcard the key of the device is on
+//! ([`smartcard_error`]) stands beside the three: it is the port's own, and written once
+//! too.
 
 use alloc::format;
 use alloc::string::String;
 use core::fmt;
+
+use crate::python_bytes;
 
 /// The alert of the legacy for an error of a host (`raise HostError(str(e))`): the name
 /// of its class, and the message alone, as a `BaseError` prints it (src/errors.py).
@@ -21,6 +29,17 @@ pub(crate) fn host_error(message: impl fmt::Display) -> String {
 /// card said; a frame the camera host refuses says what the decoder said.
 pub(crate) fn unexpected(said: impl fmt::Display) -> String {
     format!("Unknown error: {said}")
+}
+
+/// The line of the legacy's host for a request no app knows and that makes no key
+/// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
+/// hundred bytes ([`python_bytes`]). Without `error: ` in front: the model puts it there
+/// (`Model::no_app_knows`), and so does the wallet.
+pub fn no_app_knows_line(request: &str) -> String {
+    format!(
+        "Can't find matching app for this request:\n\n {}",
+        python_bytes(request)
+    )
 }
 
 /// The alert of the port for an error of the smartcard the key of the device is on (the
@@ -64,6 +83,43 @@ mod tests {
         assert_eq!(
             unexpected(&StorageError::Failed(String::from("I/O"))),
             "Unknown error: the card failed: I/O"
+        );
+    }
+
+    /// The line of the legacy's host for a request no app knows: the request as
+    /// MicroPython prints its first hundred bytes. Both hosts of the model print it with
+    /// `error: ` in front (`rust/model/tests/crypto.rs`,
+    /// `rust/crypto/src/tests/host_requests.rs`).
+    #[test]
+    fn the_line_of_a_request_no_app_knows_is_the_legacy_s() {
+        assert_eq!(
+            no_app_knows_line("backup"),
+            "Can't find matching app for this request:\n\n b'backup'"
+        );
+        assert_eq!(
+            no_app_knows_line("nonsense"),
+            "Can't find matching app for this request:\n\n b'nonsense'"
+        );
+        assert_eq!(
+            no_app_knows_line("sign cHNidP8B"),
+            "Can't find matching app for this request:\n\n b'sign cHNidP8B'"
+        );
+        assert_eq!(
+            no_app_knows_line(""),
+            "Can't find matching app for this request:\n\n b''"
+        );
+        // no more than the first hundred bytes of the request
+        assert_eq!(
+            no_app_knows_line(&"x".repeat(300)),
+            format!(
+                "Can't find matching app for this request:\n\n b'{}'",
+                "x".repeat(100)
+            )
+        );
+        // a request with a single quote and no double one is printed between double quotes
+        assert_eq!(
+            no_app_knows_line("it's"),
+            "Can't find matching app for this request:\n\n b\"it's\""
         );
     }
 

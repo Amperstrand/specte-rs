@@ -34,3 +34,7 @@ cbc = { version = "=0.2.1", default-features = false, features = ["zeroize"] }
 # `build.rs` writes the part of the spec a build without an operating system embeds.
 [build-dependencies]
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
+
+# The lints of the workspace are taken one crate per pull request (docs/development.md); this
+# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
+[lints]

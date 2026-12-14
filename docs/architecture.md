@@ -1,6 +1,6 @@
 # Architecture: what is built, and how the parts meet
 
-Where each thing lives at `main` `541ae52` (2026-12-13), read from the manifests and the
+Where each thing lives at `main` `2dafb20` (2026-12-14), read from the manifests and the
 sources of the tree. The method that produced it is `docs/framework.md`; what "the same
 device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
 
@@ -11,7 +11,7 @@ device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
                      |    tools/compile_spec.py
                      v
            rust/model   specte-model: the interpreter of the spec, the view model (no_std)
-                     |    seams: Crypto | Storage | Smartcard | Clock | RandomBytes
+                     |    seams: Crypto | Storage | KeyStore | Smartcard | Clock | RandomBytes
       +---------------+---------------------+-----------------------+
       |               |                     |                       |
  rust/crypto     rust/wallet          rust/qr-encode          rust/smartcard
@@ -33,8 +33,8 @@ device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
 
 Two cargo workspaces, because they build for two targets:
 
-- `rust/` is built for the host: `model`, `sim`, `wallet`, `wallet-vectors`, `crypto`,
-  `qr-encode`, `smartcard`, `satochip`.
+- `rust/` is built for the host: `model`, `wallet`, `wallet-vectors`, `crypto`,
+  `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
   `render`, `firmware`. The crates that touch no hardware also build for the host, where
   their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
@@ -44,14 +44,16 @@ Two cargo workspaces, because they build for two targets:
 
 `spec/` holds the behaviour of the legacy device as data: `screens.json` (23 layout
 templates), `menus.json` (22 menus), `flows/*.json` (114 states, 335 transitions, 18 host
-commands), `theme.json`, and the stories under `stories/` (169: what a user does, step by
+commands), `theme.json`, and the stories under `stories/` (170: what a user does, step by
 step, with what the device must show). `tools/compile_spec.py` makes
 `rust/model/spec.json` of it. The firmware does not embed the whole of it: it embeds the
-part it reads at boot (`rust/model/src/device_spec.rs`): 141,651 bytes parsed against
-672,978 for the whole (`rust/board/README.md`, "Build and test").
+part it reads at boot (`rust/model/src/device_spec.rs`: stripped of stories, `source` notes,
+`$comment` fields, and whitespace; measured at 141,651 bytes against 672,978 when added in
+#239, `rust/board/README.md`, "Build and test").
 
 Generated files are regenerated, never edited: `rust/model/spec.json`, `tests/robot/`,
-`spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+`spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`, `port/rendered.json`,
+`port/obligations.json`, `docs/coordination/OBLIGATIONS.md`.
 
 ## One model, behind seams
 
@@ -65,8 +67,9 @@ and a test is a trait it is given.
 | `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet, with its key on the device or on a Satochip (`RemoteKey`) |
 | `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
 | `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
-| `KeyStore` | `rust/model/src/keystore.rs` | the keystore at rest: the PIN, its count of attempts and the keys of the internal flash. Read before the first screen (`Model::with_keystore`); behind it `FlashKeyStore` over a `Storage` on the loopback started with `--flash=<image>` (#384, slice S5: the FAT volume of the board's sectors 2 to 4, in a file), `AbsentKeyStore` where the loopback has no image, and `MemoryKeyStore` in the tests; a key saved from the screens is written, listed, loaded and deleted through it since `4d4371f` (slice S7: `Model::keystore_step`, `Model::wallet_before`); the firmware is S6 |
-| `Clock`, `RandomBytes` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`); in the firmware the generator of the chip, with the boot clock as the fallback of the keypad |
+| `KeyStore` | `rust/model/src/keystore.rs` | the keystore at rest: the PIN, its count of attempts and the keys of the internal flash. Read before the first screen (`Model::with_keystore`); behind it `FlashKeyStore` over a `Storage` on the loopback started with `--flash=<image>` (#384, slice S5: the FAT volume of the board's sectors 2 to 4, in a file), `AbsentKeyStore` where the loopback has no image, and `MemoryKeyStore` in the tests; a key saved from the screens is written, listed, loaded and deleted through it since #391 (`ba51bb2`, slice S7: `Model::keystore_step`, `Model::wallet_before`); the firmware is S6 |
+| `Clock` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`) |
+| `RandomBytes` | `rust/model/src/keypad.rs` | random bytes for the shuffled PIN keypad; in the firmware the generator of the chip, with the boot clock as the fallback |
 | `Entropy` | `rust/crypto/src/lib.rs` | what the wallet takes for a new key: `HostEntropy` (`/dev/urandom`) in the examples of the host, the generator of the chip in the firmware |
 
 A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"` in its
@@ -86,9 +89,12 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
   `fingerprint`, `xpub`, `getrandom`, `listwallets`, `signmessage`, `slip77`, `sign`.
 - **`specte-qr-encode`** (`rust/qr-encode`): the three code forms of the legacy, encoders
   and decoders alike: `Base64Encoder`, `LegacyBcurEncoder` (Legacy BC-UR),
-  `CryptoPsbtEncoder`; a code in parts is read a frame at a time, within the bounds of a
-  scan (a frame of 4,000 bytes, a code of 256 parts, 1,024 frames, 1 mebibyte in all). An
-  animated code changes every `DEFAULT_RATE_MS` = 500 ms, as the legacy draws it.
+  `CryptoPsbtEncoder`; a code in parts is read a frame at a time, held against
+  `DecoderLimits` before anything is kept or made for it (#312: defaults of 256 parts,
+  512 KiB per frame, 1 MiB total input, 256 KiB decoded payload, and 1,024 fountain frames;
+  the camera host in `rust/model/src/qrhost.rs` caps one frame at 4,000 bytes, 256 parts,
+  1,024 frames, and 1 MiB total). An animated code changes every `DEFAULT_RATE_MS` = 500 ms,
+  as the legacy draws it (`Session::refresh`, #315).
 - **`specte-card`** (`rust/board/card`): `fatfs` (`rafalh/rust-fatfs`, pinned by commit)
   over a `BlockDevice`. On the host the device is a file image (`FileBlocks`); in the
   firmware it is the slot of the board (`rust/board/firmware/src/slot.rs`: SDMMC in four
@@ -120,9 +126,9 @@ Three devices are built on it, and none keeps a rule of its own:
 
 | device | where | its hardware | its host |
 |---|---|---|---|
-| the firmware | `rust/board/firmware` (`specte-board`) | the panel, the touch controller, the slot of the card, the generator of the chip, the CRC unit | the console of the ST-LINK serial port (USART3) |
+| the firmware | `rust/board/firmware` (`specte-board`) | the panel, the touch controller, the slot of the card, the GM65 scanner, the generator of the chip, the CRC unit | the console of the ST-LINK serial port (USART3) |
 | the desktop window | `rust/board/device/examples/window.rs` | a window of minifb, 480 by 800, the mouse for a finger | the keyboard and the mouse; `--dump` writes the frames |
-| the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file | its standard input and output, a line at a time |
+| the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file (`--sd`), an internal flash image (`--flash`), a scanner socket (`--scanner`), and a USB wire socket (`--usb`) | its standard input and output, a line at a time |
 
 The loopback and the window have the real wallet by default (`--wallet=recorded` for the
 stand-in). **The firmware too, since 2026-12-13** (the owner's decision, #50 `7680190870`):
@@ -182,7 +188,7 @@ The rules are in the module docs of `specte_device::session` and in `rust/board/
 | `{"cmd":"tick","ms":N}` | steps a clock that stands still (`--clock=step`) |
 | `!status`, `!identity` | what the device has (a card or not) and what it is (wallet, entropy, storage, clock) |
 | `!fb` | the pixels of the panel |
-| `!reset`, `!wipe` | the device starts over, as `quit` does. Nothing of a key is stored, so `!wipe` has no key to erase: it forgets the session the one way it can, by starting over, and says `wiping` as the legacy board does. What the card keeps (since #345: the wallets the host brought, the label) it leaves, as the legacy's wipe leaves the files of its card |
+| `!reset`, `!wipe` | the device starts over, as `quit` does, and `!wipe` says `wiping` as the legacy board does. On the loopback with `--flash`, `!wipe` does not yet erase the internal flash keystore (erasing the sectors at wipe is the `Board` hook of slice S6; user-initiated wipe from the screens removes the keystore files). What the card keeps (since #345/#374: the wallets and the label) it leaves, as the legacy's wipe leaves the files of its card |
 
 A command answers with the screen it led to (`{"event":"screen",..}`) and then
 `{"event":"ack","cmd":..,"ok":true}`; one the model refuses answers with the

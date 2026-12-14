@@ -539,29 +539,21 @@ impl RealCrypto {
             "xpub" => self.xpub(args, self.network_of(network)),
             "getrandom" => self.random(args),
             // the names as the legacy writes them: `json.dumps` of Python
-            "listwallets" => Ok(format!(
-                "[{}]",
-                self.wallets()
-                    .iter()
-                    .map(|name| specte_model::json_string(name))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )),
+            "listwallets" => Ok(specte_model::json_string_list(&self.wallets())),
             // the requests with a screen the model opens itself, and those of another build
             "signmessage" | "slip77" | "showaddr" | "verify_address" => {
                 Err(refused("the device asks before it answers this"))
             }
             "set_mnemonic" | "addasset" | "dumpassets" => Err(refused("not in this build")),
             // no app knows the request: the legacy says so, and shows the request
-            _ => Err(refused(format!(
-                "Can't find matching app for this request:\n\n {}",
-                // the legacy prints what is left of the request after it tried to read it
-                // as a mnemonic; the request is printed from its first byte here
-                specte_model::python_bytes(&if args.is_empty() {
+            _ => Err(refused(specte_model::no_app_knows_line(
+                &if args.is_empty() {
+                    // the legacy prints what is left of the request after it tried to read it
+                    // as a mnemonic; the request is printed from its first byte here
                     String::from(command)
                 } else {
                     format!("{command} {args}")
-                })
+                },
             ))),
         }
     }
