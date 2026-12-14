@@ -37,7 +37,7 @@ from coverage import hardware_transition, key  # noqa: E402
 from port_map import MAP as PORT_MAP  # noqa: E402
 from port_map import row_status  # noqa: E402
 from specter_harness.spec import load_spec  # noqa: E402
-from status import RENDERED_WIDGET_TYPES  # noqa: E402
+from status import rendered as panel_draws  # noqa: E402
 
 OUT = ROOT / "spec" / "legacy-map.json"
 SCREEN_BASE, APP_BASE = "Screen", "BaseApp"
@@ -162,9 +162,9 @@ def build() -> dict:
     # What the new repo holds for the spec rows: the port map, and what the renderer can draw.
     port_map = json.loads(PORT_MAP.read_text(encoding="utf-8"))
     story_ids = {s["id"] for s in spec["stories"]}
-    screens = json.loads((ROOT / "spec" / "screens.json").read_text(encoding="utf-8"))["screens"]
-    pending = {tid: sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
-               for tid, t in screens.items()}
+    # what the panel draws of each template (port/rendered.json): a screen with a type pending is not fully drawn
+    panel = panel_draws()
+    pending = {tid: list(t["pending"]) for tid, t in panel.items()}
     tables = (("states", set(spec["states"])), ("menus", set(spec["menus"]["menus"])), ("commands", set(spec["commands"])))
     rows_all = Counter(row_status(port_map.get(table, {}).get(i), story_ids) for table, ids in tables for i in ids)
 
@@ -290,8 +290,8 @@ def build() -> dict:
         "summary": {"by_kind": summary, "total": total, "stories": len(spec["stories"]),
                     "states": len(spec["states"]), "states_exercised": len(exercised_s),
                     "transitions": len(spec["transitions"]), "transitions_exercised": len(exercised_t),
-                    "renderer": {"templates": len(screens), "rendered_completely": sum(1 for v in pending.values() if not v),
-                                 "drawn_widget_types": sorted(RENDERED_WIDGET_TYPES),
+                    "renderer": {"templates": len(panel), "rendered_completely": sum(1 for v in pending.values() if not v),
+                                 "drawn_widget_types": sorted({k for t in panel.values() for k in t["drawn"]}),
                                  "pending_widget_types": sorted({k for v in pending.values() for k in v})},
                     "port_map": dict(sorted(rows_all.items(), key=lambda p: -p[1]))},
         "areas": {"ux": result},
@@ -318,8 +318,12 @@ def main() -> int:
     for kind, row in sorted(m["summary"]["by_kind"].items()):
         print(f"  {kind:<7} total {row['total']:<3} " + " ".join(f"{s} {row[s]}" for s in STATUSES))
     r, p = m["summary"]["renderer"], m["summary"]["port_map"]
+    drawn = panel_draws()
     print(f"  new repo: screen templates rendered completely by the panel's renderer (specte-render) "
           f"{r['rendered_completely']}/{r['templates']} (pending widget types: {', '.join(r['pending_widget_types']) or 'none'}); "
+          f"label rows no state of the spec gives their text: {sum(len(t['rows_not_drawn']) for t in drawn.values())} "
+          f"over {sum(1 for t in drawn.values() if t['rows_not_drawn'])} templates "
+          "(read from port/rendered.json, written by the test `rendered` of specte-render); "
           f"port/map.json rows: " + ", ".join(f"{n} {s}" for s, n in p.items()))
     if args.list:
         for it in m["areas"]["ux"]:

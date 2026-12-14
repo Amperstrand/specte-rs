@@ -67,7 +67,7 @@ class RegenTest(unittest.TestCase):
     def test_canonical_chain_order_string(self) -> None:
         self.assertEqual(
             regen.CHAIN_ORDER,
-            "spec -> robot -> gate run -> port map -> legacy map -> obligations",
+            "spec -> rendered -> robot -> gate run -> port map -> legacy map -> obligations",
         )
 
     def test_write_with_gate_evidence_runs_full_canonical_order(self) -> None:
@@ -79,11 +79,13 @@ class RegenTest(unittest.TestCase):
             [cmd[1:] for cmd in called],
             [
                 ["tools/compile_spec.py"],
+                ["tools/rendered.py", "--write"],
                 ["tools/gen_robot.py"],
                 ["tools/gen_port_map.py"],
                 ["tools/legacy_map.py", "--write"],
                 ["tools/obligations.py", "--write"],
                 ["tools/compile_spec.py", "--check"],
+                ["tools/rendered.py", "--check"],
                 ["tools/gen_robot.py", "--check"],
                 ["tools/port_map.py", "--check"],
                 ["tools/gen_port_map.py", "--check"],
@@ -92,7 +94,7 @@ class RegenTest(unittest.TestCase):
                 ["tools/host_session_matrix.py", "--check"],
             ],
         )
-        self.assertIn("regen: OK (7 checks passed", out)
+        self.assertIn("regen: OK (8 checks passed", out)
         self.assertNotIn("--accept-additions", [arg for cmd in called for arg in cmd])
 
     def test_write_without_gate_evidence_skips_port_map_with_notice(self) -> None:
@@ -102,10 +104,12 @@ class RegenTest(unittest.TestCase):
             [cmd[1:] for cmd in called],
             [
                 ["tools/compile_spec.py"],
+                ["tools/rendered.py", "--write"],
                 ["tools/gen_robot.py"],
                 ["tools/legacy_map.py", "--write"],
                 ["tools/obligations.py", "--write"],
                 ["tools/compile_spec.py", "--check"],
+                ["tools/rendered.py", "--check"],
                 ["tools/gen_robot.py", "--check"],
                 ["tools/port_map.py", "--check"],
                 ["tools/legacy_map.py", "--check"],
@@ -166,6 +170,7 @@ class RegenTest(unittest.TestCase):
             [cmd[1:] for cmd in called],
             [
                 ["tools/compile_spec.py"],
+                ["tools/rendered.py", "--write"],
                 ["tools/gen_robot.py"],
                 ["tools/legacy_map.py", "--write"],
                 ["tools/obligations.py", "--write"],
@@ -216,7 +221,7 @@ class RegenTest(unittest.TestCase):
                 self.assertEqual(ctx.exception.code, 2)
                 self.assertIn("requires --write", err.getvalue())
 
-    def test_check_mode_runs_all_six_and_prints_order_once_on_failure(self) -> None:
+    def test_check_mode_runs_every_link_and_prints_order_once_on_failure(self) -> None:
         rc, out, err, called = self.run_cli(
             [],
             outcomes={
@@ -229,6 +234,7 @@ class RegenTest(unittest.TestCase):
             [cmd[1:] for cmd in called],
             [
                 ["tools/compile_spec.py", "--check"],
+                ["tools/rendered.py", "--check"],
                 ["tools/gen_robot.py", "--check"],
                 ["tools/port_map.py", "--check"],
                 ["tools/legacy_map.py", "--check"],
@@ -264,8 +270,8 @@ class RegenTest(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             rc = regen.main(["--check"])
         self.assertEqual(rc, 0, out.getvalue() + err.getvalue())
-        # what the chain checked, not a fixed count: the six links of the chain, and gen_port_map
-        # with them where the checkout holds the outputs of a gate (seven in the worktree a gate
+        # what the chain checked, not a fixed count: the links of the chain, and gen_port_map
+        # with them where the checkout holds the outputs of a gate (eight in the worktree a gate
         # ran in, as the step "tools tests" of tools/gate.sh runs this file in, #342)
         said = re.search(r"^regen: OK \((\d+) checks passed; chain: (.+)\)$", out.getvalue(), re.M)
         self.assertIsNotNone(said, out.getvalue())

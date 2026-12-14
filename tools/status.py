@@ -128,25 +128,39 @@ def crawl() -> list[str]:
     return out
 
 
-# what the panel's renderer draws: specte-render (rust/board/render/src/draw.rs, `draw`, one
-# function per kind of the view model), which the loopback draws through; one widget type per
-# arm of specte_model::snapshot_widgets (rust/model/src/lib.rs). `label` counts as drawn
-# although rows of another role than title / note / message / progress are still skipped there
-# (17 rows over 11 templates).
-RENDERED_WIDGET_TYPES = {"label", "btn", "page", "sw", "table", "ta", "btnm", "qrcode", "arc", "mbox"}
+RENDERED = ROOT / "port" / "rendered.json"
+
+
+def rendered() -> dict:
+    """What the panel draws of every template of the spec, by template: `port/rendered.json`.
+
+    The test `rendered` of specte-render writes the file from the code that draws (the arms of
+    the builder of the widgets, rust/model/src/lib.rs, and the pixels of `specte_render::draw`);
+    `tools/rendered.py --write` runs it. No tool keeps a list of widget types of its own. Per
+    template: `widget_types`, `drawn`, `pending` (a state reaches a widget of the type and no
+    arm draws it), `rendered` (no type pending: the verdict of a row keeps this meaning),
+    `unreached` (widgets no state of the spec reaches with its default variables) and
+    `rows_not_drawn` (label rows of another role than title, note and message that no state
+    gives their text: the panel draws one once the model holds a text of its role)."""
+    return json.loads(RENDERED.read_text(encoding="utf-8"))["templates"]
 
 
 def port() -> list[str]:
     """The navigation core (rust/model) interprets every state by construction, so the
     honest port metrics are: states the stories prove (see coverage) and templates
     the renderer can draw completely."""
-    screens = json.loads((ROOT / "spec/screens.json").read_text())["screens"]
-    pending = {tid: sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
-               for tid, t in screens.items()}
-    partial = {k: v for k, v in pending.items() if v}
+    templates = rendered()
+    partial = {k: v for k, v in ((tid, t["pending"]) for tid, t in templates.items()) if v}
     kinds = sorted({t for v in partial.values() for t in v})
-    lines = [f"port: templates fully rendered by the panel's renderer (specte-render): {len(screens) - len(partial)}/{len(screens)}; "
+    rows = {tid: t["rows_not_drawn"] for tid, t in templates.items() if t["rows_not_drawn"]}
+    unreached = {tid: t["unreached"] for tid, t in templates.items() if t["unreached"]}
+    lines = [f"port: templates fully rendered by the panel's renderer (specte-render): {len(templates) - len(partial)}/{len(templates)}; "
              f"pending widget types: {', '.join(kinds)}",
+             f"port: label rows no state of the spec gives their text (drawn once the model holds a text of their role): "
+             f"{sum(map(len, rows.values()))} over {len(rows)} templates; "
+             f"widgets no state reaches with the spec's default variables: {sum(map(len, unreached.values()))} "
+             f"over {len(unreached)} templates ({', '.join(sorted(unreached))}); "
+             "both read from port/rendered.json, written by the test `rendered` of specte-render",
              "port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)"]
     ev = {}
     if (ROOT / "port/map.json").exists():
