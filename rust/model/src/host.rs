@@ -217,16 +217,17 @@ impl Model {
                 // label to read. The USB host answers "error: " and the message of the error
                 // alone (src/hosts/usb.py:169-170), as for the words of a backup
                 if request
-                    .splitn(2, ' ')
-                    .nth(1)
-                    .unwrap_or("")
+                    .split_once(' ')
+                    .map_or("", |(_, label)| label)
                     .trim()
                     .is_empty()
                 {
                     self.host_result = Some(String::from("error: Device label cannot be empty"));
                     None
                 } else {
-                    let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
+                    let new_label = request
+                        .split_once(' ')
+                        .map_or_else(String::new, |(_, label)| label.to_string());
                     let old_label = self.str_var("label");
                     self.set("label_new", Var::Str(new_label.clone()));
                     self.set("current label", Var::Str(old_label));
@@ -435,7 +436,7 @@ impl Model {
             if !self.in_host_request
                 || self.host_result.is_some()
                 || self.state == "alert.tx_signed"
-                || !screens.iter().any(|g| *g == self.state)
+                || !screens.contains(&self.state)
             {
                 break;
             }
