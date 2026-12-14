@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::{json_string, python_bytes, Action, Model, Review, Reviewed, Snapshot, Var};
+use crate::{json_string_list, no_app_knows_line, Action, Model, Review, Reviewed, Snapshot, Var};
 
 impl Model {
     /// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
@@ -100,10 +100,7 @@ impl Model {
     /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
     /// hundred bytes.
     pub(crate) fn no_app_knows(request: &str) -> String {
-        format!(
-            "error: Can't find matching app for this request:\n\n {}",
-            python_bytes(request)
-        )
+        format!("error: {}", no_app_knows_line(request))
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):
@@ -116,14 +113,7 @@ impl Model {
                     _ => vec![],
                 };
                 // the names as the legacy writes them: `json.dumps` of Python
-                format!(
-                    "[{}]",
-                    names
-                        .iter()
-                        .map(|n| json_string(n))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                )
+                json_string_list(&names)
             }
             "getlabel" => {
                 let l = self.str_var("label");
