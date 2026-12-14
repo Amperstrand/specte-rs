@@ -68,10 +68,11 @@ ERROR = {"reason": "compiler-message", "message": {"level": "error",
 if a[0] == "build":
     if mode == "error":
         print(json.dumps(ERROR)); sys.exit(101)
-    os.makedirs(os.path.join(w, "target", "debug"), exist_ok=True)
-    binary = os.path.join(w, "target", "debug", "specte-sim")
+    out_dir = os.path.join(w, "target", "x86_64-unknown-linux-gnu", "debug", "examples")
+    os.makedirs(out_dir, exist_ok=True)
+    binary = os.path.join(out_dir, "loopback")
     open(binary, "w").write("#!/bin/sh\nexit 0\n"); os.chmod(binary, 0o755)
-    print(json.dumps({"reason": "compiler-artifact", "profile": {"test": False}, "target": {"name": "specte-sim"}, "executable": binary}))
+    print(json.dumps({"reason": "compiler-artifact", "profile": {"test": False}, "target": {"kind": ["example"], "name": "loopback"}, "executable": binary}))
     sys.exit(0)
 if "--doc" in a:
     if mode == "docfail":
@@ -103,7 +104,7 @@ pristine = os.environ["FAKE_PRISTINE"]
 src = os.path.join(w, "rust", "model", "src")
 tests = {"stories": ["stories_replay_in_the_model"], "specte_model": ["lib_alpha", "lib_beta"],
          "crypto": ["crypto_alpha", "crypto_beta"], "session_authz": ["authz_alpha", "authz_beta"],
-         "storage": ["storage_alpha", "storage_beta"], "ways_back": ["ways_back_alpha", "ways_back_beta"]}[me]
+         "storage": ["storage_alpha", "storage_beta"], "ways_back": ["ways_back_alpha", "ways_back_beta"]}.get(me, [])
 # `storage` and `ways_back` came with #172 and #190: they list their tests only under FAKE_EXTRA_TESTS,
 # so the counts the other tests assert are those of the four executables they were written with
 if me in ("storage", "ways_back") and not os.environ.get("FAKE_EXTRA_TESTS"):
@@ -123,7 +124,7 @@ else:
     # nor a test run alone): FAKE_PER_ROUND of them make one control
     mark = os.path.join(w, "controls")
     n = int(open(mark).read()) if os.path.exists(mark) else 0
-    if not exact and "--list" not in args:
+    if tests and not exact and "--list" not in args:
         n += 1
         open(mark, "w").write(str(n))
     mode = os.environ.get("FAKE_CONTROL", "pass")
@@ -249,7 +250,8 @@ class Tool(unittest.TestCase):
         fake = self.tmp / "bin"
         fake.mkdir()
         (fake / "cargo").write_text(FAKE_CARGO)
-        for target in ("stories", "specte_model", "crypto", "session_authz", "storage", "ways_back"):
+        targets = {"stories", "specte_model", *mm.test_targets(mm.RUST)}
+        for target in sorted(targets):
             (fake / f"exe-{target}").write_text(FAKE_EXE)
         for p in fake.iterdir():
             p.chmod(0o755)
@@ -328,17 +330,23 @@ class Tool(unittest.TestCase):
     def the(self, path: Path, ident: str) -> dict:
         return next(r for r in self.rows_of(path) if r["id"] == ident)
 
+    @contextlib.contextmanager
     def fake_subprocess(self, robot=None):
         """The tool's `subprocess`: cargo is the fake on the PATH, anything else is `robot`."""
         real = subprocess.run
 
         def run(cmd, *args, **kw):
-            if Path(cmd[0]).name != "netns-exec":
+            if Path(cmd[0]).name != "robot":
                 return real(cmd, *args, **kw)  # cargo and git are what the PATH gives
             return robot(cmd, **kw)
 
         stub = types.SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired, CompletedProcess=subprocess.CompletedProcess)
-        return mock.patch.object(mm, "subprocess", stub)
+        with mock.patch.object(mm, "subprocess", stub), \
+                mock.patch.object(mm, "start_loopback", side_effect=lambda b, *a, **k: (mock.Mock(name=str(b)), "socket://127.0.0.1:7100")) as start_lb, \
+                mock.patch.object(mm, "stop_loopback") as stop_lb:
+            self.loopback_starts = start_lb
+            self.loopback_stops = stop_lb
+            yield
 
     def robot(self, cmd, cwd=None, env=None, timeout=None, **kw):
         """What the run of a Robot suite is: it writes what the harness writes against its working
@@ -347,7 +355,7 @@ class Tool(unittest.TestCase):
         statuses = self.robot_plan.get(outdir.name, {})
         self.robot_calls.append((list(cmd), cwd))
         (Path(cwd) / PROBE).mkdir(parents=True, exist_ok=True)
-        (Path(cwd) / PROBE / "rust-sim.log").write_text("the log of the simulator\n")
+        (Path(cwd) / PROBE / "serial-board.log").write_text("the log of the loopback\n")
         if "TIMEOUT" in statuses.values():
             raise subprocess.TimeoutExpired(cmd, timeout)
         xml = '<robot generator="Robot 7.0"><suite name="X" id="s1">'
@@ -366,11 +374,14 @@ class WritesNothingIntoTheCheckout(Tool):
         suite = self.tmp / "suite.robot"
         suite.write_text("*** Test Cases ***\n")
         with self.fake_subprocess(self.robot):
-            res = mm.robot_run(outdir, self.tmp / "specte-sim", suite, "wallets.rename*", 10)
+            res = mm.robot_run(outdir, self.tmp / "loopback", suite, "wallets.rename*", 10)
         cmd, cwd = self.robot_calls[0]
         self.assertEqual(Path(cwd), outdir, "Robot must run in the scratch, not in the checkout")
         self.assertFalse((mm.ROOT / PROBE).exists(), "what the run wrote is inside the checkout")
         self.assertEqual(cmd[cmd.index("--pythonpath") + 1], str(mm.ROOT / "python"), "the pythonpath must be absolute: it is read from another directory")
+        self.assertIn("SPECTER_TARGET:serial", cmd)
+        self.assertEqual(self.loopback_starts.call_count, 1)
+        self.assertEqual(self.loopback_stops.call_count, 1)
         self.assertEqual(res["wallets.rename"], ("PASS", ""))
 
     def test_a_scratch_inside_the_checkout_is_refused(self):

@@ -115,3 +115,25 @@ explicitly recorded in `AGENTS.md`: taproot, Liquid (`addasset`, `dumpassets`), 
 `set_mnemonic` stay out of this build (`DIV.not-in-this-build`), and playbook parts concerning
 other repositories (Parts 04 to 08 and 11) and `tools/rewrite-harness/` are not worked until
 the Specter-DIY port is complete.
+
+## D15. Judging files during the block of 2026-12-13; one engine for the simulator (2026-12-13)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`.
+
+On files that judge or report (D1):
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+On the simulator's engine (#278, #279, #317):
+
+> Way (a): the loopback becomes the only engine and rust/sim is deleted; the two Rust workspaces
+> stay as they are.
+
+This authorizes landing retirement C3 (`python/specter_harness/{__init__,device,keywords,serial_board}.py`,
+deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/ab_report.py`)
+and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
+D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
+this entry as one commit.
