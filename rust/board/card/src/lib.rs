@@ -28,8 +28,11 @@
 //! stream `fatfs` reads (one block of it cached), `FileBlocks` (host-only) is a file of the
 //! host as that device, and [`Fat`] maps the calls and the errors of the seam onto the
 //! filesystem, which it mounts for a call and unmounts after it, as the legacy does for a
-//! save. What reads an image in the tests is never this crate: the DOS tools of the host
-//! read it (`rust/board/tools/sdcard.py`).
+//! save. [`nor`] is the internal flash of the board as that device too: [`NorCache`] keeps
+//! one sector of a [`Sectors`] peripheral in RAM, and [`open_flash`] opens the FAT12 volume
+//! of the keystore on sectors 2 to 4 behind [`Fat`]; `ImageSectors` (host-only) is a file of
+//! the host as that peripheral. What reads an image in the tests is never this crate: the
+//! DOS tools of the host read it (`rust/board/tools/sdcard.py`).
 //!
 //! A card that fails between the question and the write is a device told to fail: the
 //! tests do it with a block device in memory, and nothing is written.

@@ -94,7 +94,7 @@ A journey is what a user does with the device, start to finish. What blocks one 
 | Spend by QR: scan the PSBT, sign, show the signed PSBT | With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads. | The wallet decodes a PSBT in Legacy BC-UR as the legacy decodes it, and the board has no scanner: the journey is not one of the twelve. | `CAP.qr-scanner`, `INV.review-read-whole` | no journey of the board tools takes it |
 | Keep a copy: save the key to a card, and load it back | From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back. | The loopback has a card that is a file image: `!identity` says `storage` is `image` and `!status` says `sd` is true, and the five card stories pass there with the real wallet, no step skipped (every story: 169 of 169, twice, on `e003f7a`, 2026-12-12). The stories do not open the files they save: what a write puts on the card is proven by the tests of the seam on a volume in memory (`rust/board/card/tests/card.rs`), so a pass of a story proves its screens and its steps. The firmware of the board has the card of `specte-card` for `target_os = "none"` since #255 (`5241627d`), built and tested on the host only: nothing ran on a board, and no journey saves to a card and loads back on the board. There is no smart card (`CAP.smartcard`). | `CAP.sd`, `CAP.smartcard` | no journey of the board tools takes it |
 | Recover: bring a key back from words, with a passphrase | Recover a key from 12 or 24 words, with and without a passphrase, and find the same fingerprint, xpubs and addresses as before. | Twelve of twelve journeys pass on the board on the image of `cd4e6de` (M1, 2026-12-10): `recover`, `passphrase` and `words24` among them, the fingerprint and the xpub judged by the host's own derivation and a transaction mined; on `66d823a` the day before the passphrase journey said KNOWN FAIL (report 5). | nothing | 3 of 3 named pass on `cd4e6de` |
-- spend: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/board/README.md:758; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
+- spend: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/board/README.md:770; docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35
 - keep: rust/crypto/README.md:198; rust/board/tools/journey.py:1157; rust/board/tools/journey.py:1443; rust/model/src/kept.rs:10
 - spend-qr: rust/crypto/README.md:238
 - backup-to-card: docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60; docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74; docs/research/experiments/2026-12-12-card-for-the-board/README.md:11; rust/board/firmware/src/main.rs:250; docs/research/experiments/2026-12-10-virtual-board.md:56
@@ -476,7 +476,7 @@ The invariants and their proofs. A proof is a test function the tree has, at the
 
 The sources of the invariants:
 
-- `INV.review-read-whole`: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/model/src/lib.rs:3411
+- `INV.review-read-whole`: rust/crypto/README.md:218; rust/crypto/README.md:229; rust/model/src/lib.rs:3413
 - `INV.confirmation-names-the-reviewed-transaction`: rust/crypto/README.md:71
 - `INV.host-off-until-pin`: rust/crypto/README.md:161
 - `INV.entropy-whole-or-none`: rust/board/device/src/entropy.rs:11
@@ -634,25 +634,25 @@ In course: nothing.
 
 | id | what | template | the view model |
 |---|---|---|---|
-| `UI.menu.row.section` | a label row the view model never draws: `menu`, role `section` | spec/screens.json:45 | rust/model/src/lib.rs:3411 |
-| `UI.prompt.row.icon` | a label row the view model never draws: `prompt`, role `icon` | spec/screens.json:211 | rust/model/src/lib.rs:3411 |
-| `UI.prompt.row.warning` | a label row the view model never draws: `prompt`, role `warning` | spec/screens.json:211 | rust/model/src/lib.rs:3411 |
-| `UI.host_settings.row.control_label` | a label row the view model never draws: `host_settings`, role `control_label` | spec/screens.json:487 | rust/model/src/lib.rs:3411 |
-| `UI.host_settings.row.control_hint` | a label row the view model never draws: `host_settings`, role `control_hint` | spec/screens.json:487 | rust/model/src/lib.rs:3411 |
-| `UI.input.row.warning` | a label row the view model never draws: `input`, role `warning` | spec/screens.json:592 | rust/model/src/lib.rs:3411 |
-| `UI.pin.row.subtitle` | a label row the view model never draws: `pin`, role `subtitle` | spec/screens.json:713 | rust/model/src/lib.rs:3411 |
-| `UI.pin.row.words` | a label row the view model never draws: `pin`, role `words` | spec/screens.json:713 | rust/model/src/lib.rs:3411 |
-| `UI.derivation_input.row.prefix` | a label row the view model never draws: `derivation_input`, role `prefix` | spec/screens.json:830 | rust/model/src/lib.rs:3411 |
-| `UI.mnemonic_new.row.switch_label` | a label row the view model never draws: `mnemonic_new`, role `switch_label` | spec/screens.json:1037 | rust/model/src/lib.rs:3411 |
-| `UI.mnemonic_new.row.instruction` | a label row the view model never draws: `mnemonic_new`, role `instruction` | spec/screens.json:1037 | rust/model/src/lib.rs:3411 |
+| `UI.menu.row.section` | a label row the view model never draws: `menu`, role `section` | spec/screens.json:45 | rust/model/src/lib.rs:3413 |
+| `UI.prompt.row.icon` | a label row the view model never draws: `prompt`, role `icon` | spec/screens.json:211 | rust/model/src/lib.rs:3413 |
+| `UI.prompt.row.warning` | a label row the view model never draws: `prompt`, role `warning` | spec/screens.json:211 | rust/model/src/lib.rs:3413 |
+| `UI.host_settings.row.control_label` | a label row the view model never draws: `host_settings`, role `control_label` | spec/screens.json:487 | rust/model/src/lib.rs:3413 |
+| `UI.host_settings.row.control_hint` | a label row the view model never draws: `host_settings`, role `control_hint` | spec/screens.json:487 | rust/model/src/lib.rs:3413 |
+| `UI.input.row.warning` | a label row the view model never draws: `input`, role `warning` | spec/screens.json:592 | rust/model/src/lib.rs:3413 |
+| `UI.pin.row.subtitle` | a label row the view model never draws: `pin`, role `subtitle` | spec/screens.json:713 | rust/model/src/lib.rs:3413 |
+| `UI.pin.row.words` | a label row the view model never draws: `pin`, role `words` | spec/screens.json:713 | rust/model/src/lib.rs:3413 |
+| `UI.derivation_input.row.prefix` | a label row the view model never draws: `derivation_input`, role `prefix` | spec/screens.json:830 | rust/model/src/lib.rs:3413 |
+| `UI.mnemonic_new.row.switch_label` | a label row the view model never draws: `mnemonic_new`, role `switch_label` | spec/screens.json:1037 | rust/model/src/lib.rs:3413 |
+| `UI.mnemonic_new.row.instruction` | a label row the view model never draws: `mnemonic_new`, role `instruction` | spec/screens.json:1037 | rust/model/src/lib.rs:3413 |
 | `UI.transaction.input.scroll` | an input with no transition behind it: `transaction`, `scroll` | spec/screens.json:1428 | spec/screens.json:1519 |
-| `UI.wallet_address.row.policy` | a label row the view model never draws: `wallet_address`, role `policy` | spec/screens.json:1525 | rust/model/src/lib.rs:3411 |
-| `UI.wallet_address.row.warning` | a label row the view model never draws: `wallet_address`, role `warning` | spec/screens.json:1525 | rust/model/src/lib.rs:3411 |
+| `UI.wallet_address.row.policy` | a label row the view model never draws: `wallet_address`, role `policy` | spec/screens.json:1525 | rust/model/src/lib.rs:3413 |
+| `UI.wallet_address.row.warning` | a label row the view model never draws: `wallet_address`, role `warning` | spec/screens.json:1525 | rust/model/src/lib.rs:3413 |
 | `UI.xpub.input.toggle-switch` | an input with no transition behind it: `xpub`, `toggle switch` | spec/screens.json:1664 | spec/screens.json:1791 |
-| `UI.wallet_confirm.row.policy` | a label row the view model never draws: `wallet_confirm`, role `policy` | spec/screens.json:1798 | rust/model/src/lib.rs:3411 |
-| `UI.wallet_confirm.row.slip_label` | a label row the view model never draws: `wallet_confirm`, role `slip_label` | spec/screens.json:1798 | rust/model/src/lib.rs:3411 |
+| `UI.wallet_confirm.row.policy` | a label row the view model never draws: `wallet_confirm`, role `policy` | spec/screens.json:1798 | rust/model/src/lib.rs:3413 |
+| `UI.wallet_confirm.row.slip_label` | a label row the view model never draws: `wallet_confirm`, role `slip_label` | spec/screens.json:1798 | rust/model/src/lib.rs:3413 |
 | `UI.wallet_confirm.input.toggle-switch` | an input with no transition behind it: `wallet_confirm`, `toggle switch` | spec/screens.json:1798 | spec/screens.json:1888 |
-| `UI.wallet_info.row.policy` | a label row the view model never draws: `wallet_info`, role `policy` | spec/screens.json:1894 | rust/model/src/lib.rs:3411 |
+| `UI.wallet_info.row.policy` | a label row the view model never draws: `wallet_info`, role `policy` | spec/screens.json:1894 | rust/model/src/lib.rs:3413 |
 
 In course: nothing.
 ### a transition of the spec no story fires (99 open, 0 in course, 0 waived)
