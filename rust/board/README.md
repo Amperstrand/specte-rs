@@ -271,6 +271,18 @@ in the flash), with it 1,500,704, 140 and 15,796 (596,308 left). Against `8f78b2
 320 bytes less of text and 0 bytes of static memory: nothing in the firmware calls
 `specte_model::seal` yet, so the linker drops the unused module until the keystore slices call
 it.
+With the virtual NOR flash peripheral (`specte-card::nor`: `Sectors`, `ImageSectors`,
+`NorCache`, `format_fat12`, `open_flash`) and the keystore seam (`specte-model::keystore`:
+`KeyStore`, `FlashKeyStore`, `MemoryKeyStore`, `AbsentKeyStore`) (Refs #338, slices S2 and
+S3), built from `6984245` on top of `564de04` on 2026-12-14: without the wallet 663,780, 136
+and 15,180 (1,433,236 left in the flash), with it 1,502,640, 140 and 15,820 (594,372 left).
+Against `564de04`, built the same day (663,828, 136 and 15,180; 1,502,656, 140 and 15,820;
+1,433,188 and 594,356 left), that is 48 bytes and 16 bytes less of text and 0 bytes of static
+memory. Read from the symbols of both images: none of `specte_card::nor`, of
+`specte_model::keystore` or of `specte_model::seal` is there, though `FlashKeyStore` calls
+the seal; nothing in the firmware calls the keystore yet (and `BlockDevice::flush` stays the
+default on `BoardSlot`, the device of the board), so the linker drops the unused modules
+until slices S4–S6 wire them in.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
