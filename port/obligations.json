@@ -2855,11 +2855,11 @@
    "n": 139
   },
   {
-   "title": "The Satochip is the key of the device, and not a keystore chosen on the menu of the first boot as in the legacy: the device boots on the PIN of the card; `Lock device` forgets the PIN on the card and asks for it again (the lock of the legacy does nothing with a card); the recovery screens write a seed to a card without one, and the legacy has no SETUP, IMPORT_SEED, UNBLOCK_PIN or FACTORY_RESET in its interface; a card whose PIN is blocked is an error, where the legacy would show the alert of a wipe; the export of a secret is refused with a line (`Not available with a smartcard key`) where the trap of the legacy crashes (`show_mnemonic`); the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`. The screen of the card's information (`Satochip info`) is not there. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
    "closes": [
     "DIV.satochip-key-on-a-card"
    ],
-   "why": "between the Satochip keystore of the legacy and the key on a card in the port",
+   "why": "between the smartcard keystore of the legacy (the MemoryCard applet of its devkit) and the Satochip as the key on a card in the port",
    "acceptance": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
    "verification": "as the entry says",
    "tier": "A, D",
@@ -4908,7 +4908,7 @@
     "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:219",
     "rust/crypto/README.md:230",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
@@ -11515,8 +11515,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:243",
-    "rust/model/src/crypto.rs:690",
-    "rust/crypto/src/lib.rs:496",
+    "rust/model/src/crypto.rs:711",
+    "rust/crypto/src/lib.rs:553",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11546,7 +11546,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:257",
-    "rust/model/src/crypto.rs:690",
+    "rust/model/src/crypto.rs:711",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:24 ()"
    ],
    "needs_peripheral": null,
@@ -11576,8 +11576,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:250",
-    "rust/model/src/crypto.rs:690",
-    "rust/crypto/src/lib.rs:496",
+    "rust/model/src/crypto.rs:711",
+    "rust/crypto/src/lib.rs:553",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11607,7 +11607,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:220",
-    "rust/model/src/crypto.rs:690",
+    "rust/model/src/crypto.rs:711",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:17 (the_key_of_the_phrase_is_answered ok)"
    ],
    "needs_peripheral": null,
@@ -11637,8 +11637,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:232",
-    "rust/model/src/crypto.rs:690",
-    "rust/crypto/src/lib.rs:496",
+    "rust/model/src/crypto.rs:711",
+    "rust/crypto/src/lib.rs:553",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
    "needs_peripheral": null,
@@ -11668,7 +11668,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:114",
-    "rust/model/src/crypto.rs:690",
+    "rust/model/src/crypto.rs:711",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:18 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -11712,7 +11712,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:194",
-    "rust/model/src/crypto.rs:690",
+    "rust/model/src/crypto.rs:711",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:15 (is_derived_from_the_words ok)",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:26 (is_derived_from_the_words ok)"
    ],
@@ -11758,7 +11758,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:125",
-    "rust/model/src/crypto.rs:690",
+    "rust/model/src/crypto.rs:711",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:19 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -11787,7 +11787,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11807,7 +11807,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11827,7 +11827,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11847,7 +11847,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11867,7 +11867,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11887,7 +11887,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11907,7 +11907,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11927,7 +11927,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11947,7 +11947,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11967,7 +11967,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -11987,7 +11987,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -12027,7 +12027,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -12047,7 +12047,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -12087,7 +12087,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -12107,7 +12107,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -12147,7 +12147,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ],
    "kind": "row"
   },
@@ -18010,8 +18010,8 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/crypto.rs:939",
-    "rust/model/src/lib.rs:2499",
+    "rust/model/src/crypto.rs:960",
+    "rust/model/src/lib.rs:2531",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -18026,7 +18026,7 @@
   {
    "id": "DIV.satochip-key-on-a-card",
    "category": "divergence",
-   "title": "The Satochip is the key of the device, and not a keystore chosen on the menu of the first boot as in the legacy: the device boots on the PIN of the card; `Lock device` forgets the PIN on the card and asks for it again (the lock of the legacy does nothing with a card); the recovery screens write a seed to a card without one, and the legacy has no SETUP, IMPORT_SEED, UNBLOCK_PIN or FACTORY_RESET in its interface; a card whose PIN is blocked is an error, where the legacy would show the alert of a wipe; the export of a secret is refused with a line (`Not available with a smartcard key`) where the trap of the legacy crashes (`show_mnemonic`); the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`. The screen of the card's information (`Satochip info`) is not there. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
    "status": "open",
    "tier": "A, D",
    "executors": [],
@@ -18035,25 +18035,25 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/satochip.md:83",
-    "docs/satochip.md:151",
-    "rust/crypto/src/lib.rs:436",
-    "rust/crypto/src/lib.rs:1348",
+    "docs/satochip.md:130",
+    "docs/satochip.md:206",
+    "rust/crypto/src/lib.rs:493",
+    "rust/crypto/src/lib.rs:1426",
     "rust/satochip/tests/device_flow.rs:273",
-    "rust/satochip/tests/device_flow.rs:293",
-    "rust/satochip/tests/t1.rs:459",
+    "rust/satochip/tests/device_flow.rs:300",
+    "rust/satochip/tests/t1.rs:792",
     "rust/board/firmware/src/scard.rs:4"
    ],
    "kind": "decision",
    "between": [
-    "the Satochip keystore of the legacy",
-    "the key on a card in the port"
+    "the smartcard keystore of the legacy (the MemoryCard applet of its devkit)",
+    "the Satochip as the key on a card in the port"
    ],
    "issue": "",
    "about": [
     "CAP.smartcard"
    ],
-   "why": "between the Satochip keystore of the legacy and the key on a card in the port"
+   "why": "between the smartcard keystore of the legacy (the MemoryCard applet of its devkit) and the Satochip as the key on a card in the port"
   }
  ],
  "stories": {
@@ -30602,7 +30602,7 @@
    "sources": [
     "rust/crypto/README.md:219",
     "rust/crypto/README.md:230",
-    "rust/model/src/lib.rs:3721"
+    "rust/model/src/lib.rs:3753"
    ]
   },
   {
@@ -32341,8 +32341,8 @@
    "kind": "finding",
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/crypto.rs:939",
-    "rust/model/src/lib.rs:2499",
+    "rust/model/src/crypto.rs:960",
+    "rust/model/src/lib.rs:2531",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",
@@ -32351,23 +32351,23 @@
   },
   {
    "id": "satochip-key-on-a-card",
-   "what": "The Satochip is the key of the device, and not a keystore chosen on the menu of the first boot as in the legacy: the device boots on the PIN of the card; `Lock device` forgets the PIN on the card and asks for it again (the lock of the legacy does nothing with a card); the recovery screens write a seed to a card without one, and the legacy has no SETUP, IMPORT_SEED, UNBLOCK_PIN or FACTORY_RESET in its interface; a card whose PIN is blocked is an error, where the legacy would show the alert of a wipe; the export of a secret is refused with a line (`Not available with a smartcard key`) where the trap of the legacy crashes (`show_mnemonic`); the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`. The screen of the card's information (`Satochip info`) is not there. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "what": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
    "between": [
-    "the Satochip keystore of the legacy",
-    "the key on a card in the port"
+    "the smartcard keystore of the legacy (the MemoryCard applet of its devkit)",
+    "the Satochip as the key on a card in the port"
    ],
    "status": "open",
    "registry": "",
    "kind": "decision",
    "closes_when": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
    "evidence": [
-    "docs/satochip.md:83",
-    "docs/satochip.md:151",
-    "rust/crypto/src/lib.rs:436",
-    "rust/crypto/src/lib.rs:1348",
+    "docs/satochip.md:130",
+    "docs/satochip.md:206",
+    "rust/crypto/src/lib.rs:493",
+    "rust/crypto/src/lib.rs:1426",
     "rust/satochip/tests/device_flow.rs:273",
-    "rust/satochip/tests/device_flow.rs:293",
-    "rust/satochip/tests/t1.rs:459",
+    "rust/satochip/tests/device_flow.rs:300",
+    "rust/satochip/tests/t1.rs:792",
     "rust/board/firmware/src/scard.rs:4"
    ],
    "issue": "",

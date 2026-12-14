@@ -13,7 +13,7 @@ with one handshake, and gates the commands that differ by the version the card r
 |---|---|---|
 | the loopback of the host, a real card | `--wallet=real --smartcard=unix:<socket>`, the socket of a relay (`satochip-tool serve`) over a reader of pcscd | 10 journeys of 10 on a Gemalto J3R180 with the applet v0.14-0.2, on a bench reader, on 2026-12-14 (`satochip_journey.py`) |
 | the loopback of the host, the simulators | the same, the relay over `--sim` to jcardsim | the same 10 journeys of 10 on v0.14-0.2 and on v0.16-0.1, and the lifecycle of a card to the end (setup, block, unblock, reset, factory reset) |
-| the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (5) and `cross.rs` (2) | the flows of the model with a card behind the `Crypto` seam |
+| the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (10) and `cross.rs` (2), and the tests of the crate over the mock (22) | the flows of the model with a card behind the `Crypto` seam, and the session of the client: its bounds, a card that leaves or is swapped, a channel that is lost, a card the transport took from cold |
 | T=1 over a line of characters | `rust/satochip/tests/t1.rs` (12), a peer that speaks T=1 as a card does (the side of the standard, over `MockCard`) | the protocol: the ATR, the PPS, the sizes, the numbers of the blocks over a session, the chaining both ways, the S-blocks both ways, the faults of the line, the card taken from cold, the seats that are empty or deaf |
 | the tool | `satochip-tool` (`cargo run -p specte-satochip --features tool -- …`) | the commands of the applet from a host, on the real card and on the simulators |
 | the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **built, never run on a board** (below) |
@@ -28,14 +28,31 @@ with one handshake, and gates the commands that differ by the version the card r
    `HMAC-SHA1(x, "sc_mac")`, the MAC is truncated to 16 bytes, the encryption AES-128-CBC
    with PKCS#7, and the IV is 12 random bytes and a counter that is odd and counted up by
    the card.
-- `client.rs`: the commands of the applet a wallet needs, with the retries of `pysatochip`:
-   a new handshake and the command again on `9C20` to `9C23`. A SELECT closes the channel,
-   so the client opens one again when it needs it.
+- `client.rs`: the commands of the applet a wallet needs. A command inside the channel
+    recovers once. On `9C20` to `9C23` (the card has no channel of ours) the applet is
+    selected, a new handshake is made, the PIN of the session is given again and the
+    command once more; on `9C06` (the card forgot the PIN) the PIN of the session is given
+    again and the command once more. At most one handshake and one PIN again for a command
+    and for every command it needed, never two: a card that refuses still is refused. The
+    PIN again is the one the session was given by a `verify_pin`, never the one a command
+    carries (`change_pin`, `reset_seed` and `setup` let the PIN of the session go). A
+    SELECT closes the channel and logs the card out, on both protocols. A signature is
+    sent once: where the channel is lost between the key and the signature, the key is
+    asked for again first (the card forgets it with the channel). The session is lost on
+    an error of the transport, on a card that answers with another authentikey and on a
+    record that does not verify, and wherever the card forgot the PIN without the client
+    being asked for it: `Satochip::session_lost` says so until a `verify_pin` succeeds. On
+    protocol v0.14 the card does not name its authentikey in the handshake, so the client
+    asks for it (`0xAD`) right after the PIN, and from there on every record is checked
+    against it.
 - `key.rs`: `SatochipKey`, the card behind `RemoteKey` of `specte-crypto`: the tries of the
-   PIN, the PIN, the change of it, the import of a seed, the fingerprint, the extended
-   public keys, the signatures. It never asks the card to reset its seed or to go back to
-   the factory. The account keys are asked of the card once and kept; the keys below an
-   account are derived by the wallet, as the legacy does.
+    PIN, the PIN, the change of it, the import of a seed, the fingerprint, the extended
+    public keys, the signatures. It never asks the card to reset its seed or to go back to
+    the factory. The account keys are asked of the card once and kept; the keys below an
+    account are derived by the wallet, as the legacy does. Every record the card answers is
+    checked against the authentikey of the card (the key it signs with), and the wallet
+    can pin that key (`pin_card_authentikey`): from then on a card with another is
+    refused at the handshake, before any PIN is sent.
 - `iso7816.rs`: T=1, the protocol of the blocks, over a line of characters (`Characters`:
    send one, receive one until a deadline, the clock, the card from cold and back without
    supply, the guard time). `T1::reset` always takes the card from cold: the supply off for
@@ -61,19 +78,30 @@ with one handshake, and gates the commands that differ by the version the card r
 - `mock.rs`: the applet as a mock, for the tests of every crate above it.
 
 In the model, the card is behind the `Crypto` seam (`rust/model/src/crypto.rs`):
-`card_pin_tries`, `verify_pin`, `change_pin` and `card_setup` are hooks a wallet with a card
-answers and a wallet without one leaves to its default. `RealCrypto::with_card`
-(`rust/crypto/src/lib.rs`) is the wallet with a card: it starts locked, refuses every
-export of a secret with `error: Not available with a smartcard key`, and forgets the PIN
-with the card (`LOGOUT`) when the device is locked.
+`card_pin_tries`, `verify_pin`, `change_pin`, `card_setup`, `on_card` and
+`card_session_lost` are hooks a wallet with a card answers and a wallet without one leaves
+to its default, so that a wallet of the device itself behaves as before. `verify_pin`
+answers a `PinOutcome`: verified, wrong (with the tries the card has left) or an error with
+its line. `RealCrypto::with_card` (`rust/crypto/src/lib.rs`) is the wallet with a card: it
+starts locked, refuses every export of a secret with `error: Not available with a
+smartcard key`, and forgets the PIN with the card (`LOGOUT`) when the device is locked. A
+lost session locks it from that moment: `is_locked` says so, the host is refused
+(`error: Device is locked`), and the next tap, on whatever screen, takes the device back
+to its PIN screen. An error dismissed while the card wallet is locked ends there too. The
+wallets are those of the key that is on the card: at every unlock the fingerprint is read
+again, and the wallets are made anew where the key changed.
 
 ## What a user sees
 
 - **At boot**, "Enter your PIN code": the PIN of the card. The count of the tries is the
-   card's. A wrong PIN is an alert with the tries left; a card whose PIN is blocked is an
-   error, not the alert of a wipe: "The PIN of the smartcard is blocked. No more PIN
-   attempts! Unblock it with its PUK code." The seed is safe on the card, and the PUK of the
-   card unblocks it (`satochip-tool unblock`).
+    card's: a wrong PIN costs one, and a right one gives it back (`OwnerPIN`, which both
+    applets use). A wrong PIN is an alert with the tries left; a card whose PIN is blocked
+    is an error, not the alert of a wipe, titled "Smartcard error: The PIN of the smartcard
+    is blocked." and saying under it "No more PIN attempts! Unblock it with your PUK
+    code." The seed is safe on the card, and the PUK of the card unblocks it
+    (`satochip-tool unblock`). A PIN that is not four to sixteen characters long
+    ("Smartcard error: a PIN is 4 to 16 bytes"), or a card that is not in its seat, is an
+    error of its own: no try is spent, and OK returns to the PIN.
 - **A card without a seed** comes to the menu of the first boot. "Generate new key" makes
   words from the entropy of the chip, shows them once ("Your recovery phrase:"), and writes
   the seed to the card; "Enter recovery phrase" writes the seed of the words of the user.
@@ -82,7 +110,15 @@ with the card (`LOGOUT`) when the device is locked.
   of the device, and they would not be it.
 - **"Lock device"** forgets the PIN, on the card too: the next screen asks for it again.
 - **"Change PIN code"** in the device settings changes the PIN of the card; the card checks
-   the old one itself.
+    the old one itself, and forgets that it verified a PIN (`OwnerPIN.update`), so the new
+    PIN is verified on the card at once.
+- **The card leaves** while the device is open, or the line fails: the device is locked
+    from that moment. The host is refused (`error: Device is locked`), and the next tap,
+    on whatever screen, takes the device back to "Enter your PIN code". The card in its
+    seat again, and the PIN opens the device again. Once the wallet has pinned the
+    authentikey of the card (below, in Limits: from the first unlock of a start), another
+    card in its place is refused at the handshake, before the PIN is sent: "Smartcard
+    error: the card is not the one that was provisioned".
 - **"Wipe the device"** wipes the device, not the card: the host is closed, the wallets are
    forgotten and the network goes back to `main`; the card keeps its PIN and its seed.
 - **Refused, with the line of the legacy's wallet or a line of its own**: the recovery
@@ -93,14 +129,19 @@ with the card (`LOGOUT`) when the device is locked.
 
 ## Differences from the legacy
 
-The legacy (Specter-DIY) takes the Satochip as one keystore among others, chosen by a
-button of the menu of the first boot, and its device lock does nothing with one. Here the
-card is the key: there is one boot, and it asks for the PIN of the card. What the legacy
-does not have, and the port does: the import of a seed from the recovery phrase to a card
-without one, the change of the PIN of the card from the device, and a card that is blocked
-shown as blocked. What the legacy has, and the port does not: the screen of the card's
-information (the version of the applet, its authentikey). The ledger keeps the list:
-`satochip-key-on-a-card`.
+The legacy (Specter-DIY, `fa39eb7`) has no Satochip. Its keystore "Smartcard"
+(`keystore/memorycard.py`) is for the MemoryCard applet of its devkit: the secret is kept
+on the card under the PIN and moved to the memory of the device when the PIN is entered, so
+the device derives and signs, and can show the words. Here the Satochip applet is the key:
+there is one boot, and it asks for the PIN of the card; the seed never enters the device.
+Both change the PIN of the card from the device, and lock it. What differs: in the port
+the recovery screens write the seed itself to a card without one, over the commands of the
+Satochip that the applet of the legacy does not have (`SETUP`, `IMPORT_SEED`,
+`UNBLOCK_PIN`, `FACTORY_RESET`); a card that is blocked is shown as blocked, where the
+legacy wipes the device (its `CriticalErrorWipeImmediately`); and the words are never
+shown, where the legacy shows them from the memory of the device. What the legacy has, and
+the port does not: the screen of the card's information ("Get card info"). The ledger
+keeps the list: `satochip-key-on-a-card`.
 
 ## Running it
 
@@ -176,10 +217,20 @@ its receiver at each activation (written, built, not read by a board) with it.
 ## Limits
 
 - A card that two factors protect (`needs_2fa`) is refused; so is a passphrase.
-- The authentikey of the card (the key it signs its answers with) is read and not used.
-- A card with protocol v0.14 does not restore a try after a right PIN: a wrong PIN costs
-  one, and the count comes back with the change of the PIN. The device shows the count of
-  the card.
+- The authentikey of the card (the key it signs its records with) is checked on every
+    record, and **the pin of it is per boot**: `RealCrypto` keeps the key it pinned in RAM
+    (`pin_card_authentikey` is not wired to the keystore at rest). The first unlock after a
+    start takes the card in the seat on trust: its PIN is sent, and the authentikey it
+    names is the one pinned from then on, for that start. From there another card is
+    refused before its PIN is sent. The key is a stable one to pin: the applet v0.14-0.2
+    makes it once, in its constructor (`CardEdge.java:563-573`), and neither the import of
+    a seed (1692-1729) nor the reset of it makes another, and `0xAD` answers it on a card
+    without a seed.
+- The tries of the PIN are counted by the card (`OwnerPIN`, in both applets): a wrong PIN
+    costs one, a right one gives it back, and a PIN that was changed is one the card has
+    not verified (`update` resets the validated flag), which is why the new PIN is verified
+    at once. The device shows the count the card gives, and warns at a start where it is
+    below its maximum.
 - T=0, the CRC of T=1 and the specific mode of an ATR are refused by `T1` (the cards of the
   bench are T=1 with the LRC, in the negotiable mode).
 - A simulator of jcardsim cannot be reset by a relay (`reset-seed` on v0.14 and
