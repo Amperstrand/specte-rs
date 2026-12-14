@@ -58,9 +58,9 @@ first block.
   0 of 457 stories failed; Rust model 0 refused / 0 differing expectations; open non-passers:
   `gen.046` (spec), `gen.011` and `gen.047` (loopback), 12 under `legacy_sim`; the sweep of the
   369 mutants through the loopback (`crate-replay-weaker`) was not run.
-- **Landed in the first block:** #359 to #386 (the coordinator's: #362, #363 to #366, #368 to #370,
+- **Landed in the first block:** #361 to #386 (the coordinator's: #362, #363 to #366, #368 to #370,
   #372, #373, #379, #381, #382, #383, #385, #386; the second session's: #371, #374 to #376, #380,
-  #384). Decisions D13 to D19. Issues closed: #305, #341, #342, #354, #356, #367, #270, #278.
+  #384). Decisions D15 to D19 recorded in it. Issues closed: #305, #341, #342, #354, #356, #367, #270, #278.
 
 ## 4. How the owner reaches the sessions, and how they ask
 
