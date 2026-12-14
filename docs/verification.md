@@ -1,7 +1,8 @@
 # Verification: what proves what, and where
 
-Read at `main` `541ae52`, on 2026-12-13. The numbers are those of `tools/status.py` and
-`tools/obligations.py` at that commit; they are dated, and those tools are not.
+Read at `main` `2dafb20`, on 2026-12-14. The numbers are those of `tools/status.py`,
+`tools/coverage.py` and `tools/obligations.py` at that commit; they are dated, and those
+tools are not.
 
 ## The rule
 
@@ -22,9 +23,9 @@ screen (`docs/parity.md`).
         +--> serial        the board                               by hand, owner-gated
 ```
 
-At `541ae52` there are 169 stories: 53 hand-written, 57 recorded by the crawler from the
-legacy firmware, and 59 edge stories that make the nightly suite
-(`tests/robot/nightly/`), which is not part of the gate.
+At `2dafb20` there are 170 stories: 53 hand-written, 58 recorded in the gate (including
+`sd_host.list_after_save`, #386), and 59 recorded edges in the nightly suite (plus 1
+`research` edge story: 60 stories in `tests/robot/nightly/`, which is not part of the gate).
 
 ## The gate
 
@@ -55,22 +56,24 @@ The gate, the nightly run and the specgen ladder run no leg of `rust_sim`: the `
 target was removed from the harness on 2026-12-13, and its crate, `rust/sim`, is deleted (D16).
 Steps 13 and 14 are left out in mode `quick`,
 and 15 and 16 with them; step 17 runs in each mode, and skips there, saying why, the files that
-need what the mode does not give. The last full gate
-on the tree of `main` passed on 2026-12-13 at 07:53:44Z, on the tree of `541ae52` (the
-landing of #337): 2,882 cargo tests in 42 targets in `rust/`, 247 in 18 targets in
-`rust/board/`, and 109 of 109 stories on each of the four executors. What a run cost in time is read by
-`tools/timings.py`.
+need what the mode does not give. The last full 17-step gate
+on the tree of `main` (`tools/land.sh gate 402`, merged at 11:54:54Z as `2dafb20`) passed on
+2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 47 targets in `rust/`, 293 passed and
+1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24 targets
+in `rust/board/`, firmware check PASS, 110 of 110 stories on each of the three executors
+(`spec`, `legacy_sim`, `loopback`), and 64 of 64 fast tools test files (810 tests: 808 passed,
+2 skipped by a test). What a run cost in time is read by `tools/timings.py`.
 
 ## The four tiers
 
 One suite, four places where it runs. Each tier answers a question the one before could not.
 
-| tier | where | what it answers | at `541ae52` |
+| tier | where | what it answers | at `2dafb20` |
 |---|---|---|---|
-| A | the gate: the spec model, the legacy simulator and the loopback (`specte-sim` until 2026-12-13) | are the screens, the texts and the steps those of the legacy? | 109 of 169 stories proven; 60 are not proven at tier A. 83 stories pass at tier A through a stand-in beyond the key fixture (the recorded answers of the spec): 65 in the gate, 18 in the nightly suite |
-| B | the simulator with the real wallet: the loopback (`rust/board/tools/loopback_shadow.py`) since `rust/sim` was deleted (D16); the run recorded at this tier is of the Slint simulator `specte-sim` (`--features wallet`, `SPECTER_WALLET=real`) | does the Rust wallet compute what the story compares? | 169 of 169, on `6187762` (2026-12-12) |
-| C | the loopback: the device application itself on a host, the real wallet, a card image in every device | does the application a user meets run the story, end to end, with no stand-in on the way? | 169 of 169, twice, on `e003f7a` (2026-12-12) |
-| D | the board, from an image of `main` with the wallet | does it run where the hardware is? | 96 of 169 on the image of `cd4e6de` (2026-12-10); 68 not run at tier D; 5 skipped for want of a card in the slot |
+| A | the gate: the spec model, the legacy simulator and the loopback (`specte-sim` until 2026-12-13) | are the screens, the texts and the steps those of the legacy? | 110 of 170 stories proven; 60 are not proven at tier A (the nightly suite). 85 stories pass at tier A through a stand-in beyond the key fixture (the recorded answers of the spec): 67 in the gate, 18 in the nightly suite |
+| B | the simulator with the real wallet: the loopback (`rust/board/tools/loopback_shadow.py`) since `rust/sim` was deleted (D16); the run recorded at this tier is of the Slint simulator `specte-sim` (`--features wallet`, `SPECTER_WALLET=real`) | does the Rust wallet compute what the story compares? | 169 of 170, on `6187762` (2026-12-12); 1 not run (`sd_host.list_after_save`, #386) |
+| C | the loopback: the device application itself on a host, the real wallet, a card image in every device | does the application a user meets run the story, end to end, with no stand-in on the way? | 169 of 170, twice, on `e003f7a` (2026-12-12); 1 not run in that record (`sd_host.list_after_save`, which passes on the loopback in every gate at tier A) |
+| D | the board, from an image of `main` with the wallet | does it run where the hardware is? | 96 of 170 on the image of `cd4e6de` (2026-12-10); 69 not run at tier D; 5 skipped for want of a card in the slot |
 
 Tier A is read from `port/map.json`: a story proves a row only when it passed on the three
 executors of the gate that wrote it. The runs of tiers B, C and D are recorded in
@@ -96,24 +99,29 @@ Core in regtest mines what the device signed.
 | `generate` | make a key on the device, and find it again from the words |
 | `export`, `export-more`, `derivation` | the master public keys on the panel as codes, read back by the host |
 | `register`, `session` | register the wallet the host sends; lock and unlock; receive a PSBT by the wire, read it, confirm, and let Core mine the signature |
-| `reset`, `again` | the device from its start, and nothing kept |
+| `reset`, `again` | after a reset, the device returns to the PIN pad with no key loaded and refuses the host until the PIN is entered; `again` generates a second distinct key |
 | `--probe slide` | a review longer than two screens, slid by the console and read from the framebuffer |
-| `--probe sd-host` | the card as a host: the file list, the review, the signed file read back with the DOS tools |
-| `--journey qr-sign` | a signature by the camera, in the three code forms of the legacy |
+| `card` (with `--card`) | what the card holds: one save of each kind written to a FAT image, read back with the DOS tools (`sdcard.py`), and compared byte for byte against the legacy |
+| `sd-host` (with `--card`, or `--probe sd-host`) | the card as a host: the file list, the review, the signed file read back with the DOS tools |
+| `power-cycle` (with `--card`, or `--probe power-cycle`) | the device is stopped abruptly (`SIGKILL`) and started again on the same card and flash image: asks once for the PIN set before (`--flash`, #384), refuses the host until then, keeps wallets from the host (#345), wallets made on the device (#374) and the device label on the card, and mines a signature with Core. Passes whole (`KNOWN` is empty; `FIXED["power-cycle"] = "#384"`) |
+| `--journey qr-sign` | a signature by the camera, in the three code forms of the legacy (over the console, or through `--via scanner` since #379) |
 | `--journey usb-sign` | a signature by the wire: a PSBT in, the review on the panel (refused once, then confirmed), the signed transaction back on the wire, and Core mining it |
 
-Twelve of twelve passed on the board on 2026-12-10 (tier D, milestone 1).
+Twelve of twelve passed on the board on 2026-12-10 (tier D, milestone 1); on the loopback
+with `--card`, fifteen of fifteen pass (including `card`, `sd-host`, and `power-cycle`;
+`KNOWN` is empty).
 
 ## The ledger
 
 What is owed is written down, and read from the tree:
 
 - `port/ledger.json` is the hand-written half: 28 security invariants with the test that is
-  their proof, 38 divergences from the legacy (29 open), the runs of the tiers, the journeys.
+  their proof, 39 divergences from the legacy (29 open, 10 closed, including
+  `DIV.qr-code-drawn-once` closed by #315), the runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
-  `docs/coordination/OBLIGATIONS.md`. At `541ae52`: 370 owed (362 open, 8 in course), none
-  waived, in 139 work units. By kind: 99 transitions, 83 stand-ins, 48 rows of the port map,
-  40 items of the legacy, 33 states, 29 divergences, 19 renderer rows, 8 host commands,
+  `docs/coordination/OBLIGATIONS.md`. At `2dafb20`: 367 owed (359 open, 8 in course), none
+  waived, in 139 work units. By kind: 97 transitions, 85 stand-ins, 46 rows of the port map,
+  40 items of the legacy, 32 states, 29 divergences, 19 renderer rows, 8 host commands,
   6 invariants, 5 capabilities.
 
 A pull request that moves what the ledger reads writes it again
@@ -124,17 +132,18 @@ obligation.
 
 ## Where the stories do not reach
 
-Read from `tools/coverage.py` at `541ae52`:
+Read from `tools/coverage.py` and `tools/status.py` at `2dafb20`:
 
-- **Transitions**: 160 of 335 fired by a story. 71 need hardware fixtures (a card in the
-  slot, a scanner, a finger); of the 188 a simulator can reach, 130 are fired (69.1 %).
-- **States**: 86 of 114 seen; 28 can be reached on hardware only.
+- **Transitions**: 162 of 335 fired by a story. 71 need hardware fixtures (a card in the
+  slot, a scanner, a finger); of the 188 a simulator can reach, 131 are fired (69.7 %).
+- **States**: 87 of 114 seen (76.3 %); 28 can be reached on hardware only.
 - **Host commands**: 9 of 18 exercised (`docs/capabilities.md` says which).
-- **Port map** (`port/map.json`): 106 of 154 rows done (states 78 of 114, menus 19 of 22,
-  commands 9 of 18); 47 have no test; 1 has no UI element; 12 of the done rows are done on a
+- **Port map** (`port/map.json`): 108 of 154 rows done (states 79 of 114, menus 20 of 22,
+  commands 9 of 18); 45 have no test; 1 has no UI element; 12 of the done rows are done on a
   stand-in.
 - **The legacy map** (`spec/legacy-map.json`): of 47 items of the legacy's user experience,
-  7 are ported, 29 stubbed, 5 specified, 6 missing.
+  7 are ported, 29 stubbed, 5 specified, 6 missing; 23 of 23 screen templates are rendered
+  completely (`port/rendered.json`, D20).
 
 These are counts of what the stories reach, not of what is built: a screen can be built and
 tested by the tests of a crate, and count as not reached because no story walks through it.
@@ -155,7 +164,7 @@ tools/netns-exec .venv/bin/robot --pythonpath python --outputdir build/robot-spe
 (cd rust/board && heavy cargo test --locked --offline --target x86_64-unknown-linux-gnu \
     -p specte-card -p specte-device -p specte-render)
 
-# tier C: every story on the loopback, as the gate runs it (step 16)
+# tier C: every story on the loopback, as the gate runs it (step 15)
 (cd rust/board && heavy cargo build -q --locked -p specte-device --example loopback --target x86_64-unknown-linux-gnu)
 .venv/bin/python rust/board/tools/sdcard.py make build/loopback-shadow/card.img --size 8
 tools/netns-exec .venv/bin/python rust/board/tools/loopback_shadow.py \
@@ -175,36 +184,48 @@ and no device is touched without the owner's word for that action. The reports o
 runs that were made are under `docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`
 and `docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md`.
 
-## A run by hand on 2026-12-13
+## Last recorded full gate and nightly checks on `main` `2dafb20` (2026-12-14)
 
-On the tree of `main` `541ae52`, on the host of the lab, in a worktree of its own, by the
-lane of the documentation. Nothing ran on a board.
+Recorded from `tools/land.sh gate 402` (the landing of #402, merged at `11:54:54Z` as
+`2dafb20`; evidence on #402 comment `7697871964` and #50 comment `7697980466`). Nothing ran
+on a board.
 
 | what | result |
 |---|---|
-| `cargo test` in `rust/` (the step 10 of the gate) | 2,882 passed in 42 targets, none failed |
-| `cargo test` in `rust/board/` (step 11) | 247 passed in 18 targets, none failed |
-| the firmware (step 12) | checked for its target with and without the wallet: both pass |
-| the journeys on the loopback, with the real wallet | twelve of twelve pass; fourteen of fourteen with `--card`; `--probe sd-host` passes |
-| `--journey qr-sign` | pass, 0 of 52 checks fail |
-| `--journey usb-sign` | pass, 14 of 14 checks |
-| the suite `recorded` of the harness against a loopback served as a console (`tools/run_stories.py --target serial --console socket://.. --spec <the legacy commit>`) | 38 of 38 stories, 253 steps |
-| the tests of the tools (`rust/board/tools/test_*.py`) | 207 of 208 pass, in the 18 files that need neither a board nor a second host; `test_sdcard.py` fails one, #342. Not run: `test_hw_worker.py`, `test_second_host.py`, `test_vcard.py`, `test_build_image.py` |
-| `tools/validate_spec.py`, `tools/coverage.py`, `tools/regen.py --check`, `tools/obligations.py --check` | all pass |
+| `tools/regen.py --check` (chain: `spec -> rendered -> robot -> gate run -> port map -> legacy map -> obligations`) | PASS (7 checks passed) |
+| `cargo test` in `rust/` (step 10 of the gate) | 2,933 passed in 47 targets, 0 failed |
+| `cargo host-test` in `rust/board/` (step 11) | 293 passed, 0 failed, 1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24 targets |
+| firmware check (step 12, `thumbv7em-none-eabihf`, default with wallet) | PASS |
+| Robot `spec`, `legacy_sim`, and `loopback` (steps 8, 14, 15) | 110 of 110 passed on each of the three executors |
+| fast tests of the tools (step 17) | 64 files, 64 ok, 0 failed; 810 tests, 808 passed, 2 skipped by a test (`test_qr_evidence.py` optional legacy `embit`, `test_vcard.py` bench host lease) |
+| nightly runbook checks on the same gated union (`2026-12-14T11:32–11:47Z`) | nightly suites 60 of 60 on each of `spec`, `legacy_sim`, and `loopback`; `NIGHTLY_TOOLS` 3 files, 73 of 73 passed |
 
-The panels of `docs/workflows.md` were taken on that tree. Two things came out of the run
-besides the passes: the panel drew no name of a file in `Select a file` (#341; it draws them
-since 2026-12-13, `docs/research/experiments/2026-12-13-sd-select-file/`), and the
-tests of the tools are not in the gate (#342).
+Historical baseline runs recorded earlier (not re-run on `2dafb20`):
 
-They are since 2026-12-14 (#342, `docs/coordination/DECISIONS.md` D17), each file alone, and
-every `test_*.py` of `rust/board/tools/`, `tools/` and `python/` is in one of three places:
+- **2026-12-10 (tier D, board `cd4e6de`)**: twelve of twelve journeys on the board; 96 of 101
+  stories passed, 5 skipped for want of a card in the slot.
+- **2026-12-12 (tier B `6187762`, tier C `e003f7a`)**: 169 of 169 stories on the former Slint
+  simulator with the real wallet and twice on the loopback with a card image.
+- **2026-12-13 (documentation run on `541ae52`)**: `qr-sign` (0 of 52 checks failed),
+  `usb-sign` (14 of 14 checks), `recorded` over console (38 of 38 stories, 253 steps), and
+  the initial panel frames of `docs/workflows.md`. Two defects surfaced in that run were
+  fixed on `main` since: `Select a file` now draws file buttons and `- NO FILES` (#341/#371,
+  `docs/research/experiments/2026-12-13-sd-select-file/`), and the tests of the tools now
+  run in the gate (#342/#382).
+- **2026-12-14 (`power-cycle` and `--via scanner`)**: `journey.py --loopback --real --card`
+  passed 15 of 15 journeys including `power-cycle` (36 checks, `KNOWN` empty) on `efad1b9`
+  (#384, `docs/research/experiments/2026-12-14-keystore-flash-loopback/`); `qr-sign --via
+  scanner` passed all three QR forms (58 checks) at `564de04` (#379).
 
-- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 64 files (the `test_*.py` of
-  `rust/board/tools/`, `tools/specgen/` and `tools/`, and the thirteen `tools/test_*.sh`),
-  798 unittest tests in 50 files of Python, 109 s of the sum of the medians on 2026-12-14, the
-  slowest at 13.3 s. A file goes in the list when the worst of three runs alone is under thirty
-  seconds (`TOOLS_TEST_SECONDS`; the reason is in the script), and never by a glob.
+Since 2026-12-14 (#342/#382, `docs/coordination/DECISIONS.md` D17), the tests of the tools
+run in the gate and nightly, each file alone, and every `test_*.py` of `rust/board/tools/`,
+`tools/` and `python/` is in one of three places:
+
+- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 64 files (50 `test_*.py` of
+  `rust/board/tools/`, `tools/specgen/` and `tools/`, and 14 `tools/test_*.sh`),
+  810 tests (808 passed, 2 skipped by a test) at `2dafb20`. A file goes in the list when the
+  worst of three runs alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in
+  the script), and never by a glob.
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).

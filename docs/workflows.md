@@ -1,8 +1,8 @@
 # Workflows: what a user does with the device
 
-Read at `main` `541ae52`, on 2026-12-13. Everything here runs on a computer, on the device
+Read at `main` `2dafb20`, on 2026-12-14. Everything here runs on a computer, on the device
 application of this tree, in regtest, with the public test vector of the stories. The
-pictures are the panel as the renderer drew it on a loopback that day, taken with
+pictures are the panel as the renderer drew it on a loopback on 2026-12-13, taken with
 `rust/board/tools/fb.py` and by `journey.py --journey qr-sign`, and never edited: they are
 not photographs of a board. What is proven where is in `docs/capabilities.md`.
 
@@ -16,7 +16,8 @@ cd rust/board && heavy cargo host-run -p specte-device --example window -- regte
 
 A window of 480 by 800 opens, the size and the pixels of the panel of the board. The mouse
 is the finger. The device asks for a PIN; choose one, confirm it, and you are at its menu.
-It has the real wallet. When the window closes the device forgets everything.
+It has the real wallet. Without `--flash=<image>` (and `--sd=<image>`), when the window
+closes the device forgets everything.
 
 ## Quick start: the device on the command line
 
@@ -46,7 +47,7 @@ The device asks for a PIN twice. With the PIN set it opens its menu without a ke
 | `Generate new key` | makes a key on the device, and shows its words |
 | `Enter recovery phrase` | types the words of a key the user already has |
 | `Import recovery phrase` | takes the words by QR code or from a file of the card |
-| `Load key` | opens the files of the card, to load a key that was saved on it |
+| `Load key` | opens the list of saved keys to load one back (on the loopback with `--flash=<image>`, loads keys sealed on internal flash without typing words, #391) |
 | `Device settings` | the settings of the device |
 
 With a key:
@@ -207,11 +208,14 @@ driver**.
 
 ## What does not work yet
 
-- Over a power cycle (since #345, `60b3502`, 2026-12-13; a wallet made on the device since
-  #374, `abdb52d`, 2026-12-13): the wallets the host brought, a wallet made on the device and
-  the label are kept on the card and are back once the words are given again. **The key and
-  the PIN are not kept**: at every boot the words are asked, and a PIN is chosen anew
-  (`CAP.storage`: #338, steps (b) and (c)).
+- Over a power cycle on the loopback (with `--sd=<card.img>` and `--flash=<flash.img>`):
+  wallets from the host (#345), wallets made on the device (#374), and the device label are
+  kept on the card; the PIN and attempt count are kept on the internal flash image (#384, S5),
+  and the journey `power-cycle` passes whole; and a key saved from the screens (`Settings`,
+  storage, `Save key`, `Internal flash`) is sealed on the flash image and loads back via
+  `Load key` without typing words (#391, S7). **On the board, none of this runs yet**:
+  internal flash persistence and sector erase at wipe (`CAP.storage`, #338 slice S6) are not
+  wired into the firmware yet.
 - On the board: the card and the camera have no run recorded, and no hand has tapped the
   panel since 2026-12-10. See `docs/capabilities.md` for every row.
 - Not in this build: taproot, Liquid, `set_mnemonic` (D14).
