@@ -36,6 +36,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use bip39::{Language, Mnemonic};
+use bitcoin::hex::error::HexToBytesError;
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
@@ -69,15 +70,15 @@ pub(crate) fn stripped(request: &str) -> &str {
 
 /// Hex digits as the legacy reads them (`binascii.unhexlify` of MicroPython): the two
 /// lines are what its simulator answers for text that is not hex, where the device
-/// answers `Unknown error` alone.
+/// answers `Unknown error` alone. An odd count of digits is said before a character that
+/// is no digit, as the legacy says it.
 fn unhex(text: &str) -> Result<Vec<u8>, String> {
-    if !text.len().is_multiple_of(2) {
-        return Err(refused("Unknown error odd-length string"));
-    }
-    if !text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err(refused("Unknown error non-hex digit found"));
-    }
-    Vec::<u8>::from_hex(text).map_err(|_| refused("Unknown error non-hex digit found"))
+    Vec::<u8>::from_hex(text).map_err(|why| {
+        refused(match why {
+            HexToBytesError::OddLengthString(_) => "Unknown error odd-length string",
+            HexToBytesError::InvalidChar(_) => "Unknown error non-hex digit found",
+        })
+    })
 }
 
 /// Where the entropy of a new key and of `getrandom` comes from.
@@ -346,29 +347,21 @@ impl RealCrypto {
             "xpub" => self.xpub(args, self.network_of(network)),
             "getrandom" => self.random(args),
             // the names as the legacy writes them: `json.dumps` of Python
-            "listwallets" => Ok(format!(
-                "[{}]",
-                self.wallets()
-                    .iter()
-                    .map(|name| specte_model::json_string(name))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )),
+            "listwallets" => Ok(specte_model::json_string_list(&self.wallets())),
             // the requests with a screen the model opens itself, and those of another build
             "signmessage" | "slip77" | "showaddr" | "verify_address" => {
                 Err(refused("the device asks before it answers this"))
             }
             "set_mnemonic" | "addasset" | "dumpassets" => Err(refused("not in this build")),
             // no app knows the request: the legacy says so, and shows the request
-            _ => Err(refused(format!(
-                "Can't find matching app for this request:\n\n {}",
-                // the legacy prints what is left of the request after it tried to read it
-                // as a mnemonic; the request is printed from its first byte here
-                specte_model::python_bytes(&if args.is_empty() {
+            _ => Err(refused(specte_model::no_app_knows_line(
+                &if args.is_empty() {
+                    // the legacy prints what is left of the request after it tried to read it
+                    // as a mnemonic; the request is printed from its first byte here
                     String::from(command)
                 } else {
                     format!("{command} {args}")
-                })
+                },
             ))),
         }
     }

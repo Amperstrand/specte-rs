@@ -103,7 +103,8 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   `python/specter_harness/`). Such a change is proposed and tested in a separate
   infrastructure worktree.
 - Generated files are regenerated, never edited by hand: `rust/model/spec.json`,
-  `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+  `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`,
+  `port/rendered.json`.
 - A page that says what runs is changed with the code it describes. A pull request that
   changes what a user can do, what a command takes or what is proven changes, in the same
   pull request, the page that says so: `README.md` ("Where it stands"),

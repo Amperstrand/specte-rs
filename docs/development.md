@@ -1,6 +1,6 @@
 # Development: how to build, run and work on the tree
 
-Read at `main` `541ae52`, on 2026-12-13. The rules of a session are in `AGENTS.md`; how a
+Read at `main` `2dafb20`, on 2026-12-14. The rules of a session are in `AGENTS.md`; how a
 lane starts, lands and ends is in `docs/coordination/README.md`. This page is the part in
 between: the commands.
 
@@ -54,8 +54,10 @@ cd rust/board && heavy cargo host-test --locked --offline
 ```
 
 `cargo host-test` is `cargo test --target x86_64-unknown-linux-gnu` in `rust/board`, whose
-default target is the board's. On `main` `541ae52` the first runs 2,882 tests in 42 targets
-and the second 247 in 18 targets (2026-12-13, both by hand).
+default target is the board's. In the full gate on `main` `2dafb20` (2026-12-14, #402) the
+first ran 2,933 tests in 48 targets (0 failed) and the second ran 293 passed, 0 failed, and
+1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24
+targets.
 
 The firmware:
 
@@ -72,6 +74,18 @@ answers, with the entropy of the chip wired to the shuffled keypad all the same.
 `RUSTUP_TOOLCHAIN` is set in your environment, take it
 away in `rust/board` as the gate does (`env -u RUSTUP_TOOLCHAIN cargo ..`), or another
 toolchain stands in for the pin.
+
+The lints: `rust/Cargo.toml` carries `[workspace.lints]`, at the level of a warning only
+(`clippy::all`, `rust_2018_idioms`; nothing is refused for them), and a member inherits the
+table with `[lints] workspace = true`. A crate is taken one per pull request, with what the
+lints find in its production code cleaned in the same pull request; a member that is not taken
+yet carries an empty `[lints]` table, without which cargo warns that it does not inherit the
+table. The board workspace has no table: it builds the crates of `rust/` by path, as
+dependencies, and cargo caps the lints of a dependency. To read them:
+
+```
+cd rust && heavy cargo clippy --workspace --locked --all-targets
+```
 
 ## Run the desktop window
 
@@ -119,10 +133,11 @@ before is asked for; `"keystore":"absent"` without one, and no PIN is kept. The 
 |---|---|
 | `--sd=<image>` | a card: a raw FAT image in a file (`sdcard.py make`); what the device saves is written into the image |
 | `--sd-fail=<n>` | a card that fails from its n-th write on, for the screens of an error |
-| `--flash=<image>` | the internal flash of the board (sectors 2 to 4, 96 KiB): a file made erased where there is none, refused where it is not that size; on it the device keeps its keystore at rest under its PIN, so the first start asks for a PIN to be chosen and the next for the one set before (#384), and a key saved from its screens comes back by `Load key` with no word typed (`4d4371f`) |
+| `--flash=<image>` | the internal flash of the board (sectors 2 to 4, 96 KiB): a file made erased where there is none, refused where it is not that size; on it the device keeps its keystore at rest under its PIN, so the first start asks for a PIN to be chosen and the next for the one set before (#384), and a key saved from its screens comes back by `Load key` with no word typed (#391, `ba51bb2`) |
 | `--flash-fail=<n>` | a power lost at the n-th erase or program of the flash, after which nothing more is written: what a cut in a write leaves |
 | `--clock=step` | a clock that stands still until `{"cmd":"tick","ms":N}`: the frame of an animated code on demand |
 | `--usb=<host:port>` | the wire of Specter-DIY on this address, as the legacy simulator has it on `127.0.0.1:8789` |
+| `--scanner=<host:port>` | a TCP code source that feeds QR frames (one code per line) into the firmware's scanner path (`specte_device::Scanner`, #379) |
 | `--count-turns` | counts the turns of the loop of the run |
 
 The word after the flags is the network: `regtest` (the default), `test` or `main`.
@@ -210,17 +225,20 @@ them.
 cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py --loopback --real --out build/journey
 ```
 
-The run starts a `bitcoind` of its own on a free port and stops it. `--card` adds the two
-journeys of the card; `--probe <name>` runs one; `--journey qr-sign` the signature by the
-camera and `--journey usb-sign` the signature by the wire (`docs/workflows.md`). On a board
-the same tool takes `--port`, `--booted` and `--image`, and the board is the owner's to run.
+The run starts a `bitcoind` of its own on a free port and stops it, and gives every loopback
+an internal flash image of the run (`--flash`, #384). `--card` adds the three journeys of the
+card (`card`, `sd-host`, and `power-cycle`, all passing; `KNOWN` is empty); `--probe <name>`
+runs one; `--journey qr-sign` the signature by the camera (with `--via scanner` since #379)
+and `--journey usb-sign` the signature by the wire (`docs/workflows.md`). On a board the same
+tool takes `--port`, `--booted` and `--image`, and the board is the owner's to run.
 
 ## Evidence, the ledger, and a pull request
 
 - Evidence goes under `docs/research/experiments/<date>-<name>/`, with the commit it was made
   at and what did not run. A picture of a frame is never edited: a new picture is taken.
-- Before a pull request: `tools/regen.py --check` holds the chain (spec, suites, gate run,
-  port map, legacy map, ledger) in step. A pull request that moves what the ledger reads
+- Before a pull request: `tools/regen.py --check` holds the chain (spec, what the panel draws,
+  suites, gate run, port map, legacy map, ledger) in step; the check of `port/rendered.json` runs
+  one test of `specte-render` with cargo (on a shared build host, through `heavy`). A pull request that moves what the ledger reads
   writes the ledger again with `tools/obligations.py --write`, in the same pull request.
 - The pull request says what was tested and what was not. The gate is the coordinator's
   (`tools/land.sh`); the merge is behind the claim of the integration point (#50).

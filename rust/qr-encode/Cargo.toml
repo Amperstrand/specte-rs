@@ -16,3 +16,6 @@ ur = { version = "=0.5.2", default-features = false }
 base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 bitcoin_hashes = { version = "=1.2.0", default-features = false }
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[lints]
+workspace = true

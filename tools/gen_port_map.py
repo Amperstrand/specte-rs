@@ -35,7 +35,7 @@ from coverage import key  # noqa: E402
 from legacy_map import replay_stories  # noqa: E402
 from port_map import MAP, row_status  # noqa: E402
 from specter_harness.spec import load_spec  # noqa: E402
-from status import RENDERED_WIDGET_TYPES  # noqa: E402
+from status import rendered  # noqa: E402
 
 EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
 LOOPBACK = "build/loopback-shadow/result.json"  # the step `Loopback:` of the gate: the device application itself
@@ -105,9 +105,8 @@ def without_gate_run(m: dict) -> dict:
 def build(replay_only: bool = False) -> dict:
     spec = load_spec()
     old = json.loads(MAP.read_text(encoding="utf-8")) if MAP.exists() else {}
-    screens = json.loads((ROOT / "spec" / "screens.json").read_text(encoding="utf-8"))["screens"]
-    pending = {tid: sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
-               for tid, t in screens.items()}
+    # what the panel draws of each template (port/rendered.json): a screen with a type pending is not fully drawn
+    pending = {tid: list(t["pending"]) for tid, t in rendered().items()}
 
     # What every story exercises, by model replay and by its host requests.
     fired, seen = replay_stories(spec)

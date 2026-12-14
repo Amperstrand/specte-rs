@@ -55,8 +55,11 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 #[cfg(test)]
 mod device_spec;
 mod crypto;
+mod hex_codec;
 mod host;
+mod hostlines;
 mod kept;
+mod keypad;
 pub mod keystore;
 mod page;
 pub mod qr;
@@ -66,8 +69,11 @@ mod sdhost;
 pub mod seal;
 mod smartcard;
 mod storage;
+mod text;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use hostlines::no_app_knows_line;
+pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
 pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
@@ -76,6 +82,7 @@ pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
+pub use text::{json_string, json_string_list, plain, plain_lines};
 use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
 
 /// `FRAME_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:27): the
@@ -685,23 +692,6 @@ impl Clock for SystemClock {
     fn now_ns(&mut self) -> u64 {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
     }
-}
-
-// -------------------------------------------------------------------- random bytes
-/// Random bytes for the order of a shuffled keypad (the PIN pad, `src/gui/screens/input.py:
-/// 227-236`).
-///
-/// A model has one or none (`Model::with_random_bytes`). Where one is given, every showing of a
-/// shuffled keypad asks it for bytes and ignores the clock; where none is given, or where
-/// [`RandomBytes::fill`] returns `false` (or rejects too many out-of-range tail bytes), the order
-/// falls back to the clock ([`Clock`]) so the pad still changes without adding a refusal or a new
-/// screen.
-///
-/// The model asks for a `Send` source: the simulator shares one model between its threads.
-pub trait RandomBytes: Send {
-    /// Fills `bytes` with random bytes and returns `true`, or returns `false` when no bytes could
-    /// be read.
-    fn fill(&mut self, bytes: &mut [u8]) -> bool;
 }
 
 // -------------------------------------------------------------------- model
@@ -2125,7 +2115,7 @@ impl Model {
             && matches!(action, Action::Click(label) if normalize_label(&alias(label, &self.spec)) == normalize_label(sdhost::OPEN));
         if host_opens {
             if let Err(failed) = self.card_host_opens() {
-                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { sdhost::unexpected(&failed) };
+                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { hostlines::unexpected(&failed) };
                 return Ok(self.card_alert(&line));
             }
         }
@@ -2544,7 +2534,7 @@ impl Model {
             }
             Ok(None) => {
                 let text = self.str_var("mnemonic qr message");
-                let bytes = if form == SeedQr::Compact { unhex(&text).unwrap_or_default() } else { text.clone().into_bytes() };
+                let bytes = if form == SeedQr::Compact { hex_codec::unhex_lower_only(&text).unwrap_or_default() } else { text.clone().into_bytes() };
                 self.hold_code(&text, bytes);
             }
             Err(_) => {
@@ -3352,175 +3342,49 @@ pub struct ScreenWidgets {
     pub topbar: String,
 }
 
+/// What [`widget_trace`] says of one widget of a template: the reading `port/rendered.json`
+/// is made of (the test `rendered` of `specte-render` writes it, the tools read it).
+#[derive(Clone, Debug, PartialEq)]
+pub struct WidgetTrace {
+    /// the widget's rank in its template; [`usize::MAX`] for a row a menu draws of itself
+    pub index: usize,
+    pub kind: String,
+    pub role: String,
+    /// an arm of the builder draws it
+    pub handled: bool,
+    /// for a label: the builder gives it its text now
+    pub text: bool,
+}
+
+/// The type and the role a widget of a template names, for the trace (nothing is allocated).
+fn kind_of(w: &J) -> &str {
+    w["type"].as_str().unwrap_or("")
+}
+
+fn role_of(w: &J) -> &str {
+    w["role"].as_str().unwrap_or("")
+}
+
+/// One entry of the trace, when a trace is asked for.
+fn trace_entry(
+    trace: &mut Option<&mut Vec<WidgetTrace>>,
+    index: usize,
+    kind: &str,
+    role: &str,
+    handled: bool,
+    text: bool,
+) {
+    if let Some(trace) = trace.as_deref_mut() {
+        trace.push(WidgetTrace { index, kind: kind.to_string(), role: role.to_string(), handled, text });
+    }
+}
+
 fn jstr(v: &J, key: &str) -> String {
     v[key].as_str().unwrap_or("").to_string()
 }
 
 fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
-}
-
-/// The bytes of a text of lowercase hex, two digits per byte; `None` for anything else.
-fn unhex(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 || !text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return None;
-    }
-    let digit = |byte: u8| (byte as char).to_digit(16);
-    text.as_bytes().chunks(2).map(|pair| Some(digit(pair[0])? as u8 * 16 + digit(pair[1])? as u8)).collect()
-}
-
-/// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
-/// (splitmix64), used when a model has no [`RandomBytes`] source or when that source refuses.
-pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
-    let mut out: Vec<String> = keys.to_vec();
-    let mut x = seed;
-    for i in (1..out.len()).rev() {
-        x = x.wrapping_add(0x9E3779B97F4A7C15);
-        let mut z = x;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
-        z ^= z >> 31;
-        out.swap(i, (z % (i as u64 + 1)) as usize);
-    }
-    out
-}
-
-/// Maximum rejected bytes tolerated per cell before treating the source as stuck and falling back
-/// to the clock. For `n <= 10` the rejection probability per draw is at most 6/256, so 64
-/// consecutive rejections has probability below 10^-104 for uniform bytes.
-const MAX_REJECTIONS_PER_CELL: usize = 64;
-
-/// `keys` in a new order drawn from `source`, following the legacy PIN keypad
-/// (`src/gui/screens/input.py:227-236`): starts from `keys` in sorted order (`"0"`..=`"9"` for
-/// the ten digits), removes one key per draw until one remains, and puts the last remaining key at
-/// the end (behind the clear key on the PIN pad).
-///
-/// Uses unbiased rejection sampling instead of the legacy's raw `byte % len(buttons)`: for a
-/// remaining count `n`, bytes at or above `256 - (256 % n)` are discarded and redrawn. Raw modulo
-/// over 256 values gives a 26:25 (~4%) bias on ten digits (`256 = 25 * 10 + 6`). Rejection removes
-/// that bias so every permutation is equally likely; for bytes below the cutoff the order matches
-/// the legacy byte for byte, and nothing recorded or signed depends on the layout.
-///
-/// Returns `None` if `keys.len() > 256`, if `source.fill` returns `false`, or if more than
-/// [`MAX_REJECTIONS_PER_CELL`] bytes are rejected for a single cell; the caller then falls back to
-/// [`shuffle_keys`] with the clock.
-pub fn shuffle_keys_from_bytes(
-    keys: &[String],
-    source: &mut dyn RandomBytes,
-) -> Option<Vec<String>> {
-    if keys.len() <= 1 {
-        return Some(keys.to_vec());
-    }
-    if keys.len() > 256 {
-        return None;
-    }
-    let mut pool = keys.to_vec();
-    pool.sort();
-    let mut out = Vec::with_capacity(pool.len());
-    while pool.len() > 1 {
-        let n = pool.len();
-        let limit = 256 - (256 % n);
-        let mut byte = [0u8; 1];
-        let mut chosen = None;
-        for _ in 0..MAX_REJECTIONS_PER_CELL {
-            if !source.fill(&mut byte) {
-                return None;
-            }
-            let v = usize::from(byte[0]);
-            if v < limit {
-                chosen = Some(v % n);
-                break;
-            }
-        }
-        let idx = chosen?;
-        out.push(pool.remove(idx));
-    }
-    if let Some(last) = pool.pop() {
-        out.push(last);
-    }
-    Some(out)
-}
-
-/// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
-pub fn plain(text: &str) -> String {
-    spaced(&without_markup(text), " ")
-}
-
-/// [`plain`] with the line breaks kept: a label of the legacy shows them (lv.label breaks
-/// its line at a newline), so a title or a line of a page that says several things says
-/// them one under the other.
-pub fn plain_lines(text: &str) -> String {
-    without_markup(text)
-        .split('\n')
-        .map(|line| spaced(line, " "))
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-/// The text with its runs of whitespace as one `separator`.
-fn spaced(text: &str, separator: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(separator)
-}
-
-/// The text without what is not text.
-fn without_markup(text: &str) -> String {
-    // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
-    // not text: drop the colour token, the closing mark and the private-use glyphs
-    let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();
-    let mut out = String::new();
-    let mut rest = stripped.as_str();
-    // whether a colour directive is open: its closing mark is dropped with its opening one
-    let mut open = false;
-    while let Some(pos) = rest.find('#') {
-        let (head, tail) = rest.split_at(pos);
-        out.push_str(head);
-        let hex = tail[1..].chars().take(6).collect::<String>();
-        if !open && hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
-            rest = &tail[7..];
-            open = true;
-        } else if open {
-            rest = &tail[1..];
-            open = false;
-        } else {
-            // a '#' that opens no colour is a character (the number of an address:
-            // `Default change #5`)
-            out.push('#');
-            rest = &tail[1..];
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
-/// is escaped, and so is every character outside the printable ASCII, as `\u` (so that
-/// the answer of a host command is the line the legacy answers).
-pub fn json_string(text: &str) -> String {
-    let mut out = String::from("\"");
-    for c in text.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\u{08}' => out.push_str("\\b"),
-            '\t' => out.push_str("\\t"),
-            '\n' => out.push_str("\\n"),
-            '\u{0c}' => out.push_str("\\f"),
-            '\r' => out.push_str("\\r"),
-            c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
-                let code = c as u32;
-                if code > 0xffff {
-                    // outside the plane a character is a pair of surrogates
-                    let code = code - 0x10000;
-                    out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)));
-                } else {
-                    out.push_str(&format!("\\u{code:04x}"));
-                }
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
 }
 
 /// Where a box of a button stands on the screen: its row, its column, then the box as the
@@ -3566,16 +3430,33 @@ const LINES_ON: [&str; 1] = ["tx.confirm"];
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let shown = model.words_shown(&snap.state);
-    widgets_of(spec, model, snap, &shown)
+    widgets_of(spec, model, snap, &shown, &mut None)
 }
 
 /// The page that is up on the screen, as [`snapshot_widgets`] draws it: for what asks of the
 /// page alone (a scroll, a confirmation). The wallet is asked for nothing here.
 pub fn page_of(spec: &Spec, model: &Model, snap: &Snapshot) -> Option<PageVm> {
-    widgets_of(spec, model, snap, &[]).pages.into_iter().next()
+    widgets_of(spec, model, snap, &[], &mut None).pages.into_iter().next()
 }
 
-fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String]) -> ScreenWidgets {
+/// The view model of the screen, as [`snapshot_widgets`] builds it, and what the builder
+/// decided for every widget of the template it met ([`WidgetTrace`]). A widget of the template
+/// that no entry names is one no state reaches (a menu draws its own rows).
+pub fn widget_trace(spec: &Spec, model: &Model, snap: &Snapshot) -> (ScreenWidgets, Vec<WidgetTrace>) {
+    let mut entries = Vec::new();
+    let mut trace = Some(&mut entries);
+    let shown = model.words_shown(&snap.state);
+    let vm = widgets_of(spec, model, snap, &shown, &mut trace);
+    (vm, entries)
+}
+
+fn widgets_of(
+    spec: &Spec,
+    model: &Model,
+    snap: &Snapshot,
+    words_shown: &[String],
+    trace: &mut Option<&mut Vec<WidgetTrace>>,
+) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
     let layout = &theme["layout"];
@@ -3607,8 +3488,12 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         let pitch = jint(layout, "button_row_pitch", 85);
         let width = jint(&theme["display"], "width", 480) - 2 * pad;
         let mut y = jint(layout, "menu_first_y", 60);
-        if !snap.title.is_empty() { push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false); }
+        if !snap.title.is_empty() {
+            trace_entry(trace, usize::MAX, "label", "title", true, true);
+            push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false);
+        }
         if let Some(n) = st.note.as_ref().filter(|n| !n.is_empty()).or(menu.note.as_ref()) {
+            trace_entry(trace, usize::MAX, "label", "note", true, true);
             push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars, spec), "hint", false);
         }
         let button_color = s(colors, "button");
@@ -3616,10 +3501,12 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         for row in model.menu_rows(spec, menu) {
             match row {
                 MenuRow::Section(text) => {
+                    trace_entry(trace, usize::MAX, "label", "section", true, true);
                     push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                     y += jint(layout, "section_title_pitch", 45);
                 }
                 MenuRow::Button(button) => {
+                    trace_entry(trace, usize::MAX, "btn", "item", true, true);
                     out.buttons.push(BtnVm {
                         x: pad,
                         y,
@@ -3639,6 +3526,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         }
         if menu.back.is_some() {
             let text = plain(&menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string());
+            trace_entry(trace, usize::MAX, "btn", "back", true, true);
             out.buttons.push(BtnVm { x: pad, y: 700, w: width, h: bh, text, color: button_color, text_color: text_button, enabled: true });
         }
         return out;
@@ -3689,7 +3577,8 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         .collect();
     let switch_on = s(colors, "success");
     let knob = s(colors, "text");
-    for w in widgets.iter().filter(|w| w["repeat"].as_str() == Some("controls")) {
+    for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() == Some("controls")) {
+        trace_entry(trace, wi, kind_of(w), role_of(w), true, !controls.is_empty());
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
         for (i, (row, text)) in controls.iter().enumerate() {
@@ -3807,14 +3696,20 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         0
     };
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
-        if caption_rows.contains(&wi) { continue; }
+        // the label before a switch is the caption the arm of the switch draws
+        if caption_rows.contains(&wi) {
+            trace_entry(trace, wi, kind_of(w), role_of(w), true, true);
+            continue;
+        }
         let [x, raw_y, ww, h] = box_of(w);
         let follows_note = under_note * i64::from(matches!(s(w, "role").as_str(), "qr" | "message"));
         let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) + follows_note };
         // a page under a title that grew is shorter by the growth
         let h = if s(w, "type") == "page" { h - (y - raw_y) } else { h };
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
-            ("label", "title") => if !snap.title.is_empty() {
+            ("label", "title") => {
+                trace_entry(trace, wi, "label", "title", true, !snap.title.is_empty());
+                if !snap.title.is_empty() {
                 // the title says its lines one under the other, as the label of the legacy
                 // does; over a page a long line is broken as a page is, and the box of the
                 // title holds what it says
@@ -3826,15 +3721,23 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 // a line without a space to break at is broken anywhere
                 let char_wrap = wrap && !text.chars().any(char::is_whitespace);
                 let height = (rows * jint(font, "line_height", size)).max(h.max(31));
-                out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
-            },
-            ("label", "note") => if !note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false) },
+                    out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
+                }
+            }
+            ("label", "note") => {
+                trace_entry(trace, wi, "label", "note", true, !note.is_empty());
+                if !note.is_empty() {
+                    push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false);
+                }
+            }
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
                 let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
+                trace_entry(trace, wi, "label", "message", true, !text.is_empty() && !text.contains("{{"));
                 if !text.is_empty() && !text.contains("{{") { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true) }
             }
             ("sw", _) => {
+                trace_entry(trace, wi, "sw", role_of(w), true, false);
                 // a switch: its state and its tap come from the toggle row of the state at its rank
                 // (the first switch takes the first row); with no row it is as its spec row says
                 // (`on`, layout.switches) and takes no tap, unless rows turn it by its caption
@@ -3869,6 +3772,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on, action, track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
             }
             ("table", _) if table_cols.len() >= 2 => {
+                trace_entry(trace, wi, "table", role_of(w), true, false);
                 if w["optional"].as_bool() == Some(true) && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str()) {
                     continue;
                 }
@@ -3884,6 +3788,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 }
             }
             ("btn", _) => {
+                trace_entry(trace, wi, "btn", role_of(w), true, false);
                 // the box of this button, met in the template's order, which is the firmware's
                 // order of creation; the buttons of the state take the boxes after the loop, in
                 // the order the boxes stand on the screen
@@ -3905,6 +3810,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 optional_box.push(w["optional"].as_bool() == Some(true));
             }
             ("ta", _) => {
+                trace_entry(trace, wi, "ta", role_of(w), true, false);
                 // single line text area: the text typed so far, in the buffer the spec names for this
                 // template (the account number, the PIN); a masked area draws one mask character per
                 // character typed, with the letter space the spec gives it
@@ -3925,6 +3831,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0), masked });
             }
             ("btnm", _) => {
+                trace_entry(trace, wi, "btnm", role_of(w), true, false);
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
@@ -3947,6 +3854,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 }
             }
             ("qrcode", _) => {
+                trace_entry(trace, wi, "qrcode", role_of(w), true, false);
                 // qr code: the payload of the row (layout.qrs of the template; model variables filled in,
                 // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
@@ -3963,7 +3871,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                     template(qr_row["hex"].as_str().unwrap_or(""), &device, spec)
                 };
                 let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
-                    match unhex(&hex) {
+                    match hex_codec::unhex_lower_only(&hex) {
                         Some(bytes) => bytes,
                         None => return out,
                     }
@@ -3990,6 +3898,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 }
             }
             ("arc", _) => {
+                trace_entry(trace, wi, "arc", role_of(w), true, false);
                 // spinner (lv.arc): the ring in the box and a 30 degree segment of it, the first
                 // frame of the legacy animation (progress.py:19-21: angles 0 to 30)
                 let d = ww.max(h).max(1);
@@ -3997,6 +3906,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                                       color: knob.clone(), track: button_color.clone() });
             }
             ("mbox", _) => {
+                trace_entry(trace, wi, "mbox", role_of(w), true, false);
                 // message box: the text the theme carries for this template (layout.mboxes: the compiled
                 // spec keeps only the box), in a panel of the box's width; a box without a height is
                 // centred on the screen like the legacy (mnemonic.py:387). The overlay darkens the
@@ -4018,11 +3928,14 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
             }
             ("label", _) => {
-                if let Some(text) = model.label_text(spec, w) {
+                let text = model.label_text(spec, w);
+                trace_entry(trace, wi, "label", role_of(w), true, text.is_some());
+                if let Some(text) = text {
                     push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
                 }
             }
             ("page", role) => {
+                trace_entry(trace, wi, "page", role, true, false);
                 // a page shows the lines the wallet read for the request, the variable of its
                 // role (`page lines`, `page2 lines`): every line of it as rows from the top
                 // of the box, as many rows as the box holds on the screen, and the rows beyond
@@ -4049,7 +3962,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                     out.pages.push(PageVm { x: left, y, w: width, h, first: page_window(rows.len(), shown, scroll), shown, rows, size, line_h, color, warned: s(colors, "warning"), thumb: s(colors, "text_secondary") });
                 }
             }
-            _ => {}
+            _ => trace_entry(trace, wi, kind_of(w), role_of(w), false, false),
         }
     }
     // a row lists its buttons as they stand on the screen, top to bottom then left to right;
