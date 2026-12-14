@@ -339,14 +339,13 @@ costs an image without the wallet is 1,184 bytes of text and 48 bytes of static 
 
 With the key on a Satochip in the slot of the board (the feature `satochip` of
 `specte-board`, on top of `wallet`; `firmware/src/scard.rs` and `docs/satochip.md`), built
-from `ba51bb2` with the work of the card on top of it on 2026-12-14: with the wallet alone
-1,521,456, 140 and 15,844 (575,556 left), with the card 1,549,316, 140 and 15,844 (547,696
-left): 27,860 bytes of the text more, and the static memory as it was. The line of the slot
-is USART2 in its smartcard mode, with the registers of the legacy's reader; the T=1 over it
-is proved on the host (`satochip/tests/t1.rs`, against a peer that speaks it for the mock
-card). **Nothing of it has run on a board**: that the receiver hears the card on the one
-wire of the slot, that the seat is seen by the `OFF` pin, and the journey with a card are
-the board's to show.
+from `f3cf046` on 2026-12-14: with the wallet alone 1,521,872, 140 and 15,844 (575,140 left), with
+the card 1,552,056, 140 and 15,844 (544,956 left): 30,184 bytes of the text more, and the static
+memory as it was. The line of the slot is USART2 in its smartcard mode, with the registers of the
+legacy's reader; the T=1 over it is proved on the host (`satochip/tests/t1.rs`, against a peer
+that speaks it for the mock card). **Nothing of it has run on a board**: that the receiver hears
+the card on the one wire of the slot, that the seat is seen by the `OFF` pin, and the journey with
+a card are the board's to show.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
