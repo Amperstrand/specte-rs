@@ -154,6 +154,24 @@ reader reads on. What the device does with a frame is tested on the host
 to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
 owner's to place (#57, #39).
 
+The loopback has that arm behind a TCP port of its own, for the journey of the camera with
+no module (`--scanner=<host>:<port>`, `device/examples/loopback/scanner.rs`). A host writes
+one code per line to the port, any bytes up to `\n`. A code may hold 8,192 bytes, twice what
+a scan takes, so a frame past the device's own bound reaches the device on this road (where
+the reader of the board lets it go at 2,048); a longer one is let go of and said to be, as
+the module's reader says of one. Each code is handed to the session by the same
+`Scanner::read` the firmware calls, with the same lines on the console, and `!status` and
+`!identity` carry `scanner` as on the board. The console says `scanner: a source of frames
+on <address>, reading` once, where the board says `scanner: GM65, reading`. Without the
+argument the loopback says nothing of a scanner. The journey runs through the port with
+`tools/journey.py --loopback --real --journey qr-sign --via scanner`: the tool starts the
+loopback with a free port of its own and writes each code to it (`tools/scanner_source.py`).
+What runs on the host is what the firmware does with a frame, and nothing more: the module,
+its UART and its driver are the crate's (Amperstrand/gm65-scanner, `firmware/src/gm65.rs`),
+they are not run on this road, and no board is. Read on 2026-12-14 at `564de04`: the three
+forms passed through the port in 16.7 s with 58 checks;
+`device/tests/loopback_scanner.rs` and `tools/test_scanner_sign.py` hold it.
+
 The scanner costs the image 15,360 bytes of the flash and 7,260 of the static memory with
 the recorded answers, 15,160 and 7,268 with the wallet (2026-12-13, at `99af8f1` and with
 the scanner on top of it, built as above: 644,572, 80 and 9,936 against 659,876, 136 and
@@ -359,8 +377,9 @@ thing it carries is the first screen. The rules are in the module docs of
   frame at a time with the legacy's marks on the screen, and a code read whole opens the
   review as the `host` command does, as screens and not popups. The answer of a signing
   request is the code on `alert.tx_signed`, in the form that came in: no `host` event is
-  sent. The scanner of the camera host reads codes into the same place since #57 (above);
-  this line is how a code reaches the session from a host and from the tests. The same line
+   sent. The scanner of the camera host reads codes into the same place since #57 (above),
+   and the source of codes of the loopback reads them there too (`--scanner=`, below);
+   this line is how a code reaches the session from a host and from the tests. The same line
   is taken under the name the spec gives the step, `{"cmd":"scan",..}`. Its acknowledgement
   says what became of
   the frame: a part read with `part` and `of`, a code read whole with `complete`, and a
@@ -567,7 +586,9 @@ simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` reco
 and proves them against the port. A command may hold at most 1,048,576 bytes on this port; a
 longer one is acknowledged and then answered `error: command too long`. That limit is the
 port's, with its reason where it is named (`LIMIT`, `device/examples/loopback/usb.rs`): the
-legacy writes the command to a file on its card and has none of its own.
+legacy writes the command to a file on its card and has none of its own. The loopback takes a
+second port beside it, for the codes of the camera host: `--scanner=<host>:<port>`, said under
+the scanner above, one code per line (`device/examples/loopback/scanner.rs`).
 
 One of two commands puts a device on the address. Run both and the second to bind finds the
 address taken: the console tool then starts its device without its wire and says so on its

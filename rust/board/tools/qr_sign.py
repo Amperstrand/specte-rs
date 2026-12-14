@@ -8,7 +8,11 @@ Bitcoin Core made on regtest is:
 - shown as the wallet would show it: the codes are the legacy's own, made by its encoder
   classes under CPython (`LegacyQr`), and drawn with `qrencode` for the story;
 - read by the device through the `qr` line of its console, one code at a time, as the scanner
-  brings them to the camera host (`Model::scan_frame`);
+  brings them to the camera host (`Model::scan_frame`); or, with `via="scanner"`, written to
+  the source of codes of the loopback (`--scanner=<host>:<port>`, `scanner_source.py`), which
+  hands them to the session through the arm the firmware's loop has for a frame of the module
+  (`Scanner::read`): no line is sent on the console then, and the device says of each code
+  (`{"event":"scanner","frame":N,"bytes":M}`) before what became of it;
 - reviewed and confirmed on the panel, the outputs read from its pixels;
 - read back from the panel of `alert.tx_signed` by two decoders (`zbarimg`, `zxing-cpp`) and
   assembled without a line of the port: the standard library for Text, `bcur.py` of the legacy
@@ -49,6 +53,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import qr_evidence  # noqa: E402
+import scanner_source  # noqa: E402
 
 LEGACY_ROOT = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"))
 FORMATS = ("text", "bcur", "crypto")
@@ -694,9 +699,17 @@ def _one_form(
     console: bool,
     ocr: bool,
     codes: bool,
+    via: str,
+    source: scanner_source.Source | None,
     sleep,
 ) -> dict[str, bool]:
     checks: dict[str, bool] = {}
+    if via not in ("console", "scanner"):
+        raise QrSignError(f"{fmt}: no road {via!r} for the codes: console or scanner")
+    if via == "scanner" and source is None:
+        raise QrSignError(f"{fmt}: the codes go to the source of the loopback, and the device was not started with "
+                          f"{scanner_source.FLAG}=<host>:<port>")
+    form["via"] = via
     form["funded"] = core.fund(fingerprint, xpub)
     psbt_b64 = core.psbt()
     psbt_bytes = base64.b64decode(psbt_b64)
@@ -705,6 +718,12 @@ def _one_form(
     form["unsigned_psbt_sha256"] = hashlib.sha256(psbt_bytes).hexdigest()
     form["outputs"] = asked["outputs"]
     (files / f"{fmt}-unsigned.psbt").write_bytes(psbt_bytes)
+
+    # what the device counted of its scanner before this form, on the road of the source: the
+    # device is the same from one form to the next, and goes on counting
+    read_before = {}
+    if via == "scanner":
+        read_before = (device.control("!status").get("scanner") or {}).get("frames") or {}
 
     # the scan opens from the main menu
     scan = device.command(json.dumps({"cmd": "click", "text": "Scan QR code"}))
@@ -719,6 +738,7 @@ def _one_form(
     shown_text: list[str] = []
     read: list[dict] = []
     frames: list[str] = []
+    scanner_says: list[dict] = []
     to_a_host = 0
     screen = scan
     review_shot: Path | None = None
@@ -728,7 +748,11 @@ def _one_form(
         if at and frame_interval_s > 0:
             sleep(frame_interval_s)
         frames.append(frame)
-        events, ack = device.ask(json.dumps({"cmd": "qr", "frame": frame}), 120.0)
+        if via == "console":
+            events, ack = device.ask(json.dumps({"cmd": "qr", "frame": frame}), 120.0)
+        else:
+            events, ack = scanner_source.said_of(device, source, frame, 120.0)
+            scanner_says.append(events[0] if events else {})
         if not ack or not ack.get("ok"):
             raise QrSignError(f"{fmt}: the device refused code {at + 1}: {ack}")
         to_a_host += sum(1 for event in events if event.get("event") == "host")
@@ -760,6 +784,27 @@ def _one_form(
     form["codes"] = len(frames)
     form["the_wallet_shows"] = shown
     form["the_device_reads"] = read
+    if via == "scanner":
+        # the device said of each code its scanner read, and counted them: nothing of the codes
+        # went over the console, so what reached the session came by the source
+        form["the_scanner_says"] = scanner_says
+        first = scanner_says[0].get("frame") if scanner_says else None
+        checks["the_device_says_of_each_code_it_reads"] = (
+            first is not None
+            and [said.get("frame") for said in scanner_says] == list(range(first, first + len(scanner_says)))
+            and all(
+                said.get("event") == "scanner" and said.get("bytes") == len(frame.encode("utf-8"))
+                for said, frame in zip(scanner_says, frames)
+            )
+        )
+        counted = (device.control("!status").get("scanner") or {}).get("frames") or {}
+        form["the_scanner_at_the_end"] = counted
+        checks["the_device_counts_the_codes_it_read"] = (
+            counted.get("read") == read_before.get("read", 0) + len(frames)
+            and counted.get("handed") == read_before.get("handed", 0) + len(frames)
+            and counted.get("too_long") == 0
+            and counted.get("unreadable") == 0
+        )
     again = FrameAssembler(fmt, legacy=legacy)
     for code in frames:
         again.feed(code)
@@ -909,10 +954,13 @@ def run_form(
     console: bool = False,
     ocr: bool = True,
     codes: bool = True,
+    via: str = "console",
+    source: scanner_source.Source | None = None,
     sleep=time.sleep,
 ) -> dict:
     """One signature by the camera, in form `fmt`. The record says what was shown, read and
-    judged, and where the journey stopped when it did."""
+    judged, and where the journey stopped when it did. `via` is the road the codes take to the
+    device: `console`, the `qr` line; or `scanner`, the source of the loopback (`source`)."""
     began = time.monotonic()
     files = out_dir / "qr-sign"
     files.mkdir(parents=True, exist_ok=True)
@@ -936,6 +984,8 @@ def run_form(
             console=console,
             ocr=ocr,
             codes=codes,
+            via=via,
+            source=source,
             sleep=sleep,
         )
     except Exception as error:  # it goes on record whatever the device did
@@ -958,16 +1008,29 @@ def run_journey(
     *,
     formats: tuple[str, ...] = FORMATS,
     legacy_root: Path = LEGACY_ROOT,
+    via: str = "console",
+    source: scanner_source.Source | None = None,
 ) -> dict:
     """The journey `qr-sign`: every form of the legacy, one after the other, each judged by Core.
-    A form that stops ends the journey there; what was read is on record."""
+    A form that stops ends the journey there; what was read is on record. The codes reach the
+    device by the `qr` line of the console, or, with `via="scanner"` and a `source`
+    (`scanner_source.Source`), by the source of the loopback, as the scanner brings them on the
+    board."""
     began = time.monotonic()
     record: dict = {
         "name": "qr-sign",
+        "via": via,
         "formats": list(formats),
         "checks": {},
         "forms": {},
     }
+    if via not in ("console", "scanner"):
+        record["error"] = f"no road {via!r} for the codes: console or scanner"
+        return record
+    if via == "scanner" and source is None:
+        record["error"] = (f"the codes go to the source of the loopback, and the device was not started with "
+                           f"{scanner_source.FLAG}=<host>:<port>")
+        return record
     if core is None:
         record["error"] = "the signature by the camera is judged by Bitcoin Core: the journey needs it"
         return record
@@ -987,6 +1050,8 @@ def run_journey(
             fingerprint,
             xpub,
             console=(fmt == "text"),
+            via=via,
+            source=source,
         )
         record["forms"][fmt] = {key: value for key, value in form.items() if key != "checks"}
         record["checks"].update({f"{fmt}: {name}": ok for name, ok in form["checks"].items()})
