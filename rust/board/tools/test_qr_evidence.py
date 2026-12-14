@@ -268,19 +268,25 @@ class TheVerdicts(unittest.TestCase):
                 return {"moment": m["name"], "side": "port", "reached": True}
 
         with tempfile.TemporaryDirectory() as directory:
-            out = Path(directory) / "evidence"
-            out.mkdir()
-            (out / "port-before.png").write_bytes(b"the run before")
-            said, err = io.StringIO(), io.StringIO()
-            before = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
-            with contextlib.redirect_stdout(said), contextlib.redirect_stderr(err):
-                with self.assertRaises(tool.NotAPublicVector):
-                    tool.collect("port", Side, tool.chosen("xpub.single,mnemonic.plain"))
-            after = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
-            # nothing printed, nothing published, and the stage is gone with the panel it held
-            self.assertEqual(("", ""), (said.getvalue(), err.getvalue()))
-            self.assertEqual(["port-before.png"], sorted(p.name for p in out.iterdir()))
-            self.assertEqual(before, after)
+            root = Path(directory) / "tmp"
+            root.mkdir()
+            own, tempfile.tempdir = tempfile.tempdir, str(root)
+            try:
+                out = Path(directory) / "evidence"
+                out.mkdir()
+                (out / "port-before.png").write_bytes(b"the run before")
+                said, err = io.StringIO(), io.StringIO()
+                before = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
+                with contextlib.redirect_stdout(said), contextlib.redirect_stderr(err):
+                    with self.assertRaises(tool.NotAPublicVector):
+                        tool.collect("port", Side, tool.chosen("xpub.single,mnemonic.plain"))
+                after = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
+                # nothing printed, nothing published, and the stage is gone with the panel it held
+                self.assertEqual(("", ""), (said.getvalue(), err.getvalue()))
+                self.assertEqual(["port-before.png"], sorted(p.name for p in out.iterdir()))
+                self.assertEqual(before, after)
+            finally:
+                tempfile.tempdir = own
 
     def test_a_panel_that_cannot_be_read_is_refused_too(self) -> None:
         # words that cannot be read cannot be held against a vector: refused, and no word in the error
