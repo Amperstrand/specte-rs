@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:291",
  "counts": {
-  "not_waived": 371,
-  "open": 363,
+  "not_waived": 367,
+  "open": 359,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -19,8 +19,8 @@
     "waived": 0
    },
    "stand-in": {
-    "total": 84,
-    "open": 84,
+    "total": 85,
+    "open": 85,
     "in_course": 0,
     "waived": 0
    },
@@ -37,20 +37,20 @@
     "waived": 0
    },
    "transition": {
-    "total": 99,
-    "open": 99,
+    "total": 97,
+    "open": 97,
     "in_course": 0,
     "waived": 0
    },
    "state": {
-    "total": 33,
-    "open": 33,
+    "total": 32,
+    "open": 32,
     "in_course": 0,
     "waived": 0
    },
    "port-map-row": {
-    "total": 48,
-    "open": 48,
+    "total": 46,
+    "open": 46,
     "in_course": 0,
     "waived": 0
    },
@@ -68,15 +68,15 @@
    }
   },
   "stories": {
-   "total": 169,
-   "on_a_stand_in": 84,
-   "in_the_gate": 66,
+   "total": 170,
+   "on_a_stand_in": 85,
+   "in_the_gate": 67,
    "in_the_nightly": 18,
-   "blind": 30,
+   "blind": 31,
    "comparing": 54,
    "comparing_a_shape": 5,
    "judged_by_the_story": 43,
-   "judged_elsewhere": 36,
+   "judged_elsewhere": 37,
    "judged_nowhere": 0,
    "judged_at": {
     "B": 48,
@@ -86,9 +86,9 @@
   },
   "port_map": {
    "rows": 154,
-   "done": 106,
+   "done": 108,
    "done_on_a_stand_in": 12,
-   "no_evidence": 45
+   "no_evidence": 43
   }
  },
  "kinds": {
@@ -120,9 +120,9 @@
    "rests_on": "recorded expectations and recorded answers on the spec model and on the legacy simulator; on the loopback the real wallet computes: a pass says the port behaves as the legacy did",
    "stories": {
     "not run": 60,
-    "pass": 109
+    "pass": 110
    },
-   "run": "the gate of 2026-12-13T18:38:48+01:00"
+   "run": "the gate of 2026-12-14T05:19:06+01:00"
   },
   "B": {
    "name": "the simulator with the real wallet",
@@ -130,6 +130,7 @@
    "command": "rust/board/tools/loopback_shadow.py --loopback <built loopback binary> --sd <raw FAT card image> --gate-dir build --out build/loopback-shadow",
    "rests_on": "the recorded expectations of the stories; the answers are computed",
    "stories": {
+    "not run": 1,
     "pass": 169
    },
    "run": "B-2026-12-12-simulator-real-wallet-6187762"
@@ -140,6 +141,7 @@
    "command": "cargo build --release -p specte-board --features wallet; cargo host-test; rust/board/tools/loopback_console.py --real, then tools/run_stories.py --target serial --console socket://...",
    "rests_on": "the recorded expectations; the answers are computed; the session and the renderer of the board are in the way",
    "stories": {
+    "not run": 1,
     "pass": 169
    },
    "run": "C-2026-12-12-loopback-shadow-e003f7a"
@@ -150,14 +152,14 @@
    "command": "rust/board/tools/journey.py --image ... --real; rust/board/tools/commands.py --image ... --real; tools/run_stories.py --target serial --console socket://... --wipe",
    "rests_on": "the panel, the touch, the chip and its entropy: nothing stands in for them",
    "stories": {
-    "not run": 68,
+    "not run": 69,
     "pass": 96,
     "skipped": 5
    },
    "run": "D-2026-12-10-board-milestone-2"
   }
  },
- "gate_run": "2026-12-13T18:38:48+01:00",
+ "gate_run": "2026-12-14T05:19:06+01:00",
  "nightly": [
   "edge.001",
   "edge.002",
@@ -404,7 +406,6 @@
     "TRANS.prompt-mnemonic_overwrite_sd.click.Cancel",
     "TRANS.prompt-mnemonic_overwrite_sd.click.Confirm",
     "TRANS.host-settings-sd.toggle.Enable-SD-card",
-    "TRANS.sd-select_file.click.Cancel",
     "TRANS.sd-select_file.select.file",
     "TRANS.prompt-sd_saved.click.Cancel",
     "TRANS.prompt-sd_saved.click.Confirm",
@@ -420,8 +421,7 @@
     "STATE.prompt.mnemonic_overwrite_sd",
     "STATE.prompt.overwrite_sd",
     "STATE.prompt.sd_saved",
-    "STATE.prompt.xpubs_overwrite_sd",
-    "STATE.sd.select_file"
+    "STATE.prompt.xpubs_overwrite_sd"
    ],
    "why": "today neither `!status` nor `!identity` says a thing of it: storage on a card, files read and written, the QR of a file",
    "acceptance": "`!status` or `!identity` of the firmware reports it present, and a story or a journey that needs it passes on the board",
@@ -772,9 +772,10 @@
    "n": 25
   },
   {
-   "title": "1 story that passes at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of its can see: make it see it, or say why the other evidence is enough",
+   "title": "2 stories that pass at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
-    "STANDIN.crawl.013"
+    "STANDIN.crawl.013",
+    "STANDIN.sd_host.list_after_save"
    ],
    "why": "in the gate `memory card` is a placeholder; `Default.json` is a placeholder; `Default` is a placeholder; `wallet descriptor` is a placeholder",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
@@ -1560,25 +1561,6 @@
    "n": 65
   },
   {
-   "title": "stories for the 1 transition of `alert-wallet` no story fires",
-   "closes": [
-    "TRANS.alert-wallet_exported.click.Back"
-   ],
-   "why": "no story takes this way",
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "transition",
-   "n": 66
-  },
-  {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
    "closes": [
     "TRANS.prompt-wallet_nokey.click.Confirm"
@@ -1595,7 +1577,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 67
+   "n": 66
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1616,7 +1598,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 68
+   "n": 67
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1636,7 +1618,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 69
+   "n": 68
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1656,7 +1638,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 70
+   "n": 69
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1675,7 +1657,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 71
+   "n": 70
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -1694,7 +1676,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 72
+   "n": 71
   },
   {
    "title": "stories for the 5 states of `alert` no story reaches",
@@ -1717,7 +1699,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 73
+   "n": 72
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1736,7 +1718,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 74
+   "n": 73
   },
   {
    "title": "stories for the 1 state of `error` no story reaches",
@@ -1755,7 +1737,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 75
+   "n": 74
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1774,7 +1756,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 76
+   "n": 75
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1793,7 +1775,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 77
+   "n": 76
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1817,10 +1799,10 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 78
+   "n": 77
   },
   {
-   "title": "port/map.json: the 47 rows that are `no test`: a story in each row's `tests`",
+   "title": "port/map.json: the 45 rows that are `no test`: a story in each row's `tests`",
    "closes": [
     "PORT.states.alert.card_info",
     "PORT.states.alert.card_key_deleted",
@@ -1855,10 +1837,8 @@
     "PORT.states.prompt.slip77",
     "PORT.states.prompt.unknown_wallet",
     "PORT.states.prompt.xpubs_overwrite_sd",
-    "PORT.states.sd.select_file",
     "PORT.states.storage.smartcard",
     "PORT.menus.sd.qr_format",
-    "PORT.menus.sd.select_file",
     "PORT.menus.storage.smartcard",
     "PORT.commands.addasset",
     "PORT.commands.backup",
@@ -1881,14 +1861,14 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 79
+   "n": 78
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
    "closes": [
     "PORT.states.boot"
    ],
-   "why": "169 stories reach it in the replay; none passed on the three executors together",
+   "why": "170 stories reach it in the replay; none passed on the three executors together",
    "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
    "verification": "A",
    "tier": "A",
@@ -1899,7 +1879,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 80
+   "n": 79
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1917,7 +1897,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 80
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1935,7 +1915,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 81
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1953,7 +1933,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 82
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1974,7 +1954,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1993,7 +1973,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 84
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -2011,7 +1991,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 85
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -2029,7 +2009,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 86
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -2047,7 +2027,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 87
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -2067,7 +2047,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 88
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -2085,7 +2065,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 89
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -2103,7 +2083,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 90
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2121,7 +2101,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 91
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -2139,7 +2119,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 92
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2157,7 +2137,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 93
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2175,7 +2155,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 94
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2193,7 +2173,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 95
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2211,7 +2191,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 96
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2229,7 +2209,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 97
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2247,7 +2227,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 98
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2265,7 +2245,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 99
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2283,7 +2263,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 100
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2301,7 +2281,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 101
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2319,7 +2299,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 102
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2337,7 +2317,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 103
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2357,7 +2337,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 105
+   "n": 104
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2375,7 +2355,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 106
+   "n": 105
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2393,7 +2373,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 107
+   "n": 106
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2411,7 +2391,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 108
+   "n": 107
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2429,7 +2409,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 109
+   "n": 108
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2447,7 +2427,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 110
+   "n": 109
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2466,7 +2446,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 111
+   "n": 110
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2480,7 +2460,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 111
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2494,7 +2474,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 112
   },
   {
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
@@ -2508,7 +2488,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 113
   },
   {
    "title": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
@@ -2522,7 +2502,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 114
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2536,7 +2516,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 115
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2550,7 +2530,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 116
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2564,7 +2544,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 117
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2578,7 +2558,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 118
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2592,7 +2572,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 119
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2606,7 +2586,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 120
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2620,7 +2600,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 121
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2634,7 +2614,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 122
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2648,7 +2628,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 123
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2662,7 +2642,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 124
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2676,7 +2656,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 125
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2690,7 +2670,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 126
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2704,7 +2684,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 127
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
@@ -2718,7 +2698,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 128
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2732,7 +2712,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 129
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2746,7 +2726,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 130
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2760,7 +2740,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 131
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2774,7 +2754,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 132
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2788,7 +2768,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 133
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2802,7 +2782,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 134
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2816,7 +2796,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 135
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2830,7 +2810,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 136
   },
   {
    "title": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
@@ -2844,7 +2824,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 138
+   "n": 137
   },
   {
    "title": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
@@ -2858,7 +2838,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 139
+   "n": 138
   },
   {
    "title": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:878-892; `show_xpub` asks it, rust/model/src/lib.rs:2133). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
@@ -2872,7 +2852,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 140
+   "n": 139
   }
  ],
  "journeys": [
@@ -4212,30 +4192,28 @@
   "transitions": {
    "total": 335,
    "keys": 259,
-   "status_fired": 160,
-   "ledger_never": 99,
+   "status_fired": 162,
+   "ledger_never": 97,
    "peripheral": 71,
-   "never_and_peripheral": 41
+   "never_and_peripheral": 40
   },
   "states": {
    "total": 114,
-   "status": 86,
-   "ledger": 81,
+   "status": 87,
+   "ledger": 82,
    "only_status": [
     "alert.key_loaded",
     "alert.xpubs_saved_all",
     "alert.xpubs_saved_all_cc",
     "error",
     "prompt.file_exists",
-    "sd.select_file",
     "storage.smartcard"
    ],
    "only_ledger": [
-    "alert.wallet_exported",
     "alert.xpub_saved"
    ],
    "hardware_only": 28,
-   "never": 33
+   "never": 32
   },
   "host_commands": {
    "total": 18,
@@ -4267,8 +4245,8 @@
    }
   },
   "port_map": {
-   "done": 106,
-   "no test": 47,
+   "done": 108,
+   "no test": 45,
    "no ui element": 1
   }
  },
@@ -4916,7 +4894,7 @@
     "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
@@ -10116,6 +10094,144 @@
    "why": "in the gate `m/84h/1h/0h` is a recorded"
   },
   {
+   "id": "STANDIN.sd_host.list_after_save",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: sd_host.list_after_save",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/sd_host_v1.json:6"
+   ],
+   "story": "sd_host.list_after_save",
+   "stands": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "most": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "judged_elsewhere": {
+    "memory card": [
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+    ],
+    "Default.json": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "Default": [
+     "rust/crypto/src/tests/addresses.rs:63 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
+     "rust/crypto/src/tests/addresses.rs:156 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/board/tools/commands.py:25"
+    ],
+    "wallet descriptor": [
+     "rust/crypto/src/tests/files_of_the_legacy.rs:8 (`the_files_are_the_legacy_s`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "placeholder",
+   "why": "in the gate `memory card` is a placeholder; `Default.json` is a placeholder; `Default` is a placeholder; `wallet descriptor` is a placeholder"
+  },
+  {
    "id": "STANDIN.wallet_type.taproot_recommended",
    "category": "stand-in",
    "title": "a story whose pass rests on a stand-in: wallet_type.taproot_recommended",
@@ -11657,7 +11773,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11677,7 +11793,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11697,7 +11813,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11717,7 +11833,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11737,7 +11853,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11757,7 +11873,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11777,7 +11893,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11797,7 +11913,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11817,7 +11933,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11837,7 +11953,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11857,7 +11973,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11897,7 +12013,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11917,7 +12033,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11957,7 +12073,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11977,7 +12093,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -12017,7 +12133,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -12792,32 +12908,6 @@
     "CAP.qr-scanner"
    ],
    "ways": 3,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.sd-select_file.click.Cancel",
-   "category": "transition",
-   "title": "a transition no story fires: `sd.select_file` click `Cancel` -> $pop",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/host.json:430"
-   ],
-   "needs_peripheral": "an SD card",
-   "waits_on": [
-    "CAP.sd"
-   ],
-   "ways": 1,
    "why": "no story takes this way"
   },
   {
@@ -14236,30 +14326,6 @@
    "why": "no story takes this way"
   },
   {
-   "id": "TRANS.alert-wallet_exported.click.Back",
-   "category": "transition",
-   "title": "a transition no story fires: `alert.wallet_exported` click ` Back` -> wallet.export",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/wallets.json:357"
-   ],
-   "needs_peripheral": null,
-   "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
    "id": "TRANS.prompt-wallet_nokey.click.Confirm",
    "category": "transition",
    "title": "a transition no story fires: `prompt.wallet_nokey` click `Confirm` -> wallet.confirm",
@@ -15215,30 +15281,6 @@
    ]
   },
   {
-   "id": "STATE.sd.select_file",
-   "category": "state",
-   "title": "a state no story reaches: `sd.select_file`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story reaches the state and judges what it shows",
-   "verification": "A; D too when the state needs a peripheral",
-   "dependencies": [],
-   "source": "a state of the spec no story reaches",
-   "evidence": [
-    "spec/flows/host.json:276"
-   ],
-   "needs_peripheral": "an SD card",
-   "waits_on": [
-    "CAP.sd"
-   ]
-  },
-  {
    "id": "STATE.storage.smartcard",
    "category": "state",
    "title": "a state no story reaches: `storage.smartcard`",
@@ -15473,7 +15515,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:326",
+    "port/map.json:328",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -15500,7 +15542,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:349"
+    "port/map.json:351"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15521,7 +15563,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:357"
+    "port/map.json:359"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15542,7 +15584,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:525"
+    "port/map.json:527"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15563,13 +15605,13 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:533",
+    "port/map.json:535",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ],
    "port_map": "no ui element",
-   "why": "169 stories reach it in the replay; none passed on the three executors together"
+   "why": "170 stories reach it in the replay; none passed on the three executors together"
   },
   {
    "id": "PORT.states.error",
@@ -15587,7 +15629,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:836"
+    "port/map.json:840"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15608,7 +15650,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:1464"
+    "port/map.json:1472"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15629,7 +15671,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:1491"
+    "port/map.json:1499"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15650,7 +15692,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:1757"
+    "port/map.json:1767"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15671,7 +15713,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2513"
+    "port/map.json:2527"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15692,7 +15734,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2521"
+    "port/map.json:2535"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15713,7 +15755,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2541"
+    "port/map.json:2555"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15734,7 +15776,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2549"
+    "port/map.json:2563"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15755,7 +15797,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2557"
+    "port/map.json:2571"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15776,7 +15818,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2565"
+    "port/map.json:2579"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15797,7 +15839,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2573"
+    "port/map.json:2587"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15818,7 +15860,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2581"
+    "port/map.json:2595"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15839,7 +15881,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2589"
+    "port/map.json:2603"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15860,7 +15902,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2630"
+    "port/map.json:2644"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15881,7 +15923,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2651"
+    "port/map.json:2665"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15902,7 +15944,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2671"
+    "port/map.json:2685"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15923,7 +15965,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2679"
+    "port/map.json:2693"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15944,7 +15986,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2699"
+    "port/map.json:2713"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15965,7 +16007,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2707"
+    "port/map.json:2721"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -15986,28 +16028,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:2762"
-   ],
-   "port_map": "no test",
-   "why": "no test"
-  },
-  {
-   "id": "PORT.states.sd.select_file",
-   "category": "port-map-row",
-   "title": "a row no story proves on the three executors: `states.sd.select_file`",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim"
-   ],
-   "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
-   "verification": "A",
-   "dependencies": [],
-   "source": "a row of the port map no story proves",
-   "evidence": [
-    "port/map.json:2800"
+    "port/map.json:2776"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16028,7 +16049,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3063"
+    "port/map.json:3081"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16049,28 +16070,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:4315"
-   ],
-   "port_map": "no test",
-   "why": "no test"
-  },
-  {
-   "id": "PORT.menus.sd.select_file",
-   "category": "port-map-row",
-   "title": "a row no story proves on the three executors: `menus.sd.select_file`",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim"
-   ],
-   "acceptance": "port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate",
-   "verification": "A",
-   "dependencies": [],
-   "source": "a row of the port map no story proves",
-   "evidence": [
-    "port/map.json:4323"
+    "port/map.json:4345"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16091,7 +16091,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:4570"
+    "port/map.json:4604"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16112,7 +16112,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3520"
+    "port/map.json:3546"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16133,7 +16133,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3540"
+    "port/map.json:3566"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16154,7 +16154,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3547"
+    "port/map.json:3573"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16175,7 +16175,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3554"
+    "port/map.json:3580"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16196,7 +16196,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3596"
+    "port/map.json:3622"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16217,7 +16217,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3620"
+    "port/map.json:3646"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16238,7 +16238,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3638"
+    "port/map.json:3664"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16259,7 +16259,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3669"
+    "port/map.json:3695"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16280,7 +16280,7 @@
    "dependencies": [],
    "source": "a row of the port map no story proves",
    "evidence": [
-    "port/map.json:3676"
+    "port/map.json:3702"
    ],
    "port_map": "no test",
    "why": "no test"
@@ -16327,7 +16327,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:153",
+    "spec/legacy-map.json:154",
     "no screen template in the spec",
     "port/map.json: 2 no test"
    ],
@@ -16355,7 +16355,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:338"
+    "spec/legacy-map.json:339"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:9",
@@ -16378,7 +16378,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:427",
+    "spec/legacy-map.json:428",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16404,7 +16404,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:467"
+    "spec/legacy-map.json:468"
    ],
    "open": [],
    "legacy": "src/gui/screens/settings.py:42",
@@ -16427,7 +16427,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:545",
+    "spec/legacy-map.json:546",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16453,7 +16453,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:600",
+    "spec/legacy-map.json:601",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16479,7 +16479,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:653"
+    "spec/legacy-map.json:654"
    ],
    "open": [],
    "legacy": "src/apps/wallets/liquid/manager.py:31",
@@ -16502,7 +16502,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:685",
+    "spec/legacy-map.json:686",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16528,7 +16528,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:890",
+    "spec/legacy-map.json:892",
     "no screen template in the spec"
    ],
    "open": [
@@ -16554,7 +16554,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:935"
+    "spec/legacy-map.json:937"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:27",
@@ -16577,7 +16577,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:969"
+    "spec/legacy-map.json:971"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:9",
@@ -16600,7 +16600,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1158",
+    "spec/legacy-map.json:1161",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16626,7 +16626,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1232",
+    "spec/legacy-map.json:1235",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16652,7 +16652,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1438",
+    "spec/legacy-map.json:1442",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16678,7 +16678,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1478",
+    "spec/legacy-map.json:1482",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16704,7 +16704,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1535",
+    "spec/legacy-map.json:1539",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16730,7 +16730,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1585",
+    "spec/legacy-map.json:1589",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16756,7 +16756,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1632",
+    "spec/legacy-map.json:1636",
     "port/map.json: 1 no test"
    ],
    "open": [
@@ -16782,7 +16782,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1715",
+    "spec/legacy-map.json:1719",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16808,7 +16808,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1801",
+    "spec/legacy-map.json:1805",
     "no screen template in the spec",
     "port/map.json: 3 no test"
    ],
@@ -16836,7 +16836,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1970"
+    "spec/legacy-map.json:1976"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:7",
@@ -16859,7 +16859,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2075",
+    "spec/legacy-map.json:2081",
     "no screen template in the spec",
     "port/map.json: 4 no test"
    ],
@@ -16887,7 +16887,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2238"
+    "spec/legacy-map.json:2244"
    ],
    "open": [],
    "legacy": "src/gui/async_gui.py:121",
@@ -16910,7 +16910,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2268"
+    "spec/legacy-map.json:2274"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:31",
@@ -16933,7 +16933,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2308",
+    "spec/legacy-map.json:2314",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -16961,7 +16961,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2371",
+    "spec/legacy-map.json:2377",
     "no screen template in the spec"
    ],
    "open": [
@@ -16987,7 +16987,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2422"
+    "spec/legacy-map.json:2428"
    ],
    "open": [],
    "legacy": "src/keystore/memorycard.py:359",
@@ -17010,7 +17010,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2484",
+    "spec/legacy-map.json:2490",
     "no screen template in the spec"
    ],
    "open": [
@@ -17036,7 +17036,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2531"
+    "spec/legacy-map.json:2537"
    ],
    "open": [],
    "legacy": "src/keystore/sdcard.py:167",
@@ -17059,7 +17059,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2561",
+    "spec/legacy-map.json:2567",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17087,7 +17087,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2785",
+    "spec/legacy-map.json:2792",
     "no screen template in the spec"
    ],
    "open": [
@@ -17113,7 +17113,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2976",
+    "spec/legacy-map.json:2984",
     "no screen template in the spec"
    ],
    "open": [
@@ -17139,7 +17139,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3065",
+    "spec/legacy-map.json:3073",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -17167,7 +17167,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3104",
+    "spec/legacy-map.json:3112",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17195,7 +17195,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3165",
+    "spec/legacy-map.json:3174",
     "no screen template in the spec"
    ],
    "open": [
@@ -17221,7 +17221,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3237",
+    "spec/legacy-map.json:3247",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -17249,7 +17249,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3287"
+    "spec/legacy-map.json:3298"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:40",
@@ -17272,7 +17272,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3317",
+    "spec/legacy-map.json:3328",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17300,7 +17300,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3443",
+    "spec/legacy-map.json:3454",
     "no screen template in the spec"
    ],
    "open": [
@@ -17997,7 +17997,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/crypto.rs:916",
-    "rust/model/src/lib.rs:2389",
+    "rust/model/src/lib.rs:2402",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -25357,6 +25357,138 @@
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
   },
+  "sd_host.list_after_save": {
+   "suite": "sd_host_v1",
+   "kind": "placeholder",
+   "tiers": {
+    "A": "pass",
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "key_fixture": true,
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "compares": [],
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "most": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "memory card": [
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+    ],
+    "Default.json": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "Default": [
+     "rust/crypto/src/tests/addresses.rs:63 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
+     "rust/crypto/src/tests/addresses.rs:156 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/board/tools/commands.py:25"
+    ],
+    "wallet descriptor": [
+     "rust/crypto/src/tests/files_of_the_legacy.rs:8 (`the_files_are_the_legacy_s`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/sd_host_v1.json:6"
+   ]
+  },
   "wallet_type.taproot_recommended": {
    "suite": "wallet_types_v1",
    "kind": "genuine",
@@ -27087,7 +27219,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 1,
+    "A": 2,
     "B": 1,
     "C": 1,
     "D": 0
@@ -27097,7 +27229,7 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 1,
+   "exercised_by": 2,
    "source": "src/apps/wallets/wallet.py:99",
    "evidence": [
     "port/map.json:314",
@@ -27126,7 +27258,7 @@
    "exercised_by": 1,
    "source": "src/apps/xpubs/xpubs.py:106",
    "evidence": [
-    "port/map.json:326",
+    "port/map.json:328",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27152,7 +27284,7 @@
    "exercised_by": 2,
    "source": "src/apps/xpubs/xpubs.py:305",
    "evidence": [
-    "port/map.json:336",
+    "port/map.json:338",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27178,7 +27310,7 @@
    "exercised_by": 0,
    "source": "src/apps/xpubs/xpubs.py:189",
    "evidence": [
-    "port/map.json:349"
+    "port/map.json:351"
    ]
   },
   "states.alert.xpubs_saved_all_cc": {
@@ -27198,7 +27330,7 @@
    "exercised_by": 0,
    "source": "src/apps/xpubs/xpubs.py:200",
    "evidence": [
-    "port/map.json:357"
+    "port/map.json:359"
    ]
   },
   "states.bip85.entropy": {
@@ -27233,7 +27365,7 @@
    "exercised_by": 4,
    "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
    "evidence": [
-    "port/map.json:365",
+    "port/map.json:367",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -27255,7 +27387,7 @@
    "exercised_by": 26,
    "source": "src/apps/bip85.py:66 (App.menu)",
    "evidence": [
-    "port/map.json:383",
+    "port/map.json:385",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27301,7 +27433,7 @@
    "exercised_by": 11,
    "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
    "evidence": [
-    "port/map.json:438",
+    "port/map.json:440",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27324,7 +27456,7 @@
    "exercised_by": 5,
    "source": "src/apps/bip85.py:115",
    "evidence": [
-    "port/map.json:469",
+    "port/map.json:471",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27364,7 +27496,7 @@
    "exercised_by": 4,
    "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
    "evidence": [
-    "port/map.json:489",
+    "port/map.json:491",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -27400,7 +27532,7 @@
    "exercised_by": 4,
    "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
    "evidence": [
-    "port/map.json:507",
+    "port/map.json:509",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -27422,14 +27554,14 @@
    "exercised_by": 0,
    "source": "src/apps/blindingkeys/app.py:31-35 (QRAlert with the SLIP-77 key as WIF); home menu button only on Liquid networks (app.py:26-28)",
    "evidence": [
-    "port/map.json:525"
+    "port/map.json:527"
    ]
   },
   "states.boot": {
    "port_map": "no ui element",
    "kind": "genuine",
    "tiers": {
-    "A": 109,
+    "A": 110,
     "B": 169,
     "C": 169,
     "D": 96
@@ -27439,10 +27571,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 169,
+   "exercised_by": 170,
    "source": "src/specter.py:174 (Specter.setup)",
    "evidence": [
-    "port/map.json:533",
+    "port/map.json:535",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27465,7 +27597,7 @@
    "exercised_by": 3,
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
    "evidence": [
-    "port/map.json:820",
+    "port/map.json:824",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27491,7 +27623,7 @@
    "exercised_by": 0,
    "source": "src/specter.py:125-154 (Specter.handle_exception): an error the legacy expects (BaseError) shows gui.alert(e.NAME, \"%s\" % e) and any other one gui.error(msg), which is Alert(\"Error!\", msg, button_text=\"OK\") (src/gui/async_gui.py:143-147, :159-161). A row enters it with its `error`: the name of the error, \": \", its text, and the model sets `error_title` and `error_message` from them. Recorded 2026-12-11 on the simulator (docs/research/experiments/2026-12-11-ledger-and-error-alert): 'Keystore error' / 'SD card is not present', 'Application error' / 'Please insert SD card', 'Host error' / 'SD card is not inserted', 'Error!' / the traceback",
    "evidence": [
-    "port/map.json:836"
+    "port/map.json:840"
    ]
   },
   "states.host.settings.qr": {
@@ -27511,7 +27643,7 @@
    "exercised_by": 3,
    "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130",
    "evidence": [
-    "port/map.json:844",
+    "port/map.json:848",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27537,7 +27669,7 @@
    "exercised_by": 3,
    "source": "src/hosts/core.py:86",
    "evidence": [
-    "port/map.json:858",
+    "port/map.json:862",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27563,7 +27695,7 @@
    "exercised_by": 4,
    "source": "src/hosts/core.py:86 (Host.settings_menu)",
    "evidence": [
-    "port/map.json:872",
+    "port/map.json:876",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27589,7 +27721,7 @@
    "exercised_by": 5,
    "source": "src/specter.py:299 (Specter.import_mnemonic)",
    "evidence": [
-    "port/map.json:888",
+    "port/map.json:892",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27615,7 +27747,7 @@
    "exercised_by": 1,
    "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)",
    "evidence": [
-    "port/map.json:905",
+    "port/map.json:909",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27628,7 +27760,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 108,
+    "A": 109,
     "B": 168,
     "C": 168,
     "D": 96
@@ -27638,10 +27770,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 168,
+   "exercised_by": 169,
    "source": "src/specter.py:243 (Specter.initmenu)",
    "evidence": [
-    "port/map.json:917",
+    "port/map.json:921",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27651,7 +27783,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 96,
+    "A": 97,
     "B": 139,
     "C": 139,
     "D": 68
@@ -27661,10 +27793,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 139,
+   "exercised_by": 140,
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "evidence": [
-    "port/map.json:1203",
+    "port/map.json:1209",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27687,7 +27819,7 @@
    "exercised_by": 3,
    "source": "src/keystore/ram.py:379",
    "evidence": [
-    "port/map.json:1448",
+    "port/map.json:1456",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -27709,7 +27841,7 @@
    "exercised_by": 0,
    "source": "src/hosts/sd.py:165",
    "evidence": [
-    "port/map.json:1464"
+    "port/map.json:1472"
    ]
   },
   "states.mnemonic.export": {
@@ -27729,7 +27861,7 @@
    "exercised_by": 5,
    "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)",
    "evidence": [
-    "port/map.json:1472",
+    "port/map.json:1480",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27755,14 +27887,14 @@
    "exercised_by": 0,
    "source": "src/specter.py:322",
    "evidence": [
-    "port/map.json:1491"
+    "port/map.json:1499"
    ]
   },
   "states.mnemonic.new": {
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 67,
+    "A": 68,
     "B": 110,
     "C": 110,
     "D": 68
@@ -27772,10 +27904,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 110,
+   "exercised_by": 111,
    "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
    "evidence": [
-    "port/map.json:1499",
+    "port/map.json:1507",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27798,7 +27930,7 @@
    "exercised_by": 31,
    "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
    "evidence": [
-    "port/map.json:1686",
+    "port/map.json:1696",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27824,7 +27956,7 @@
    "exercised_by": 0,
    "source": "src/gui/screens/mnemonic.py:346 (confirm_exit)",
    "evidence": [
-    "port/map.json:1757"
+    "port/map.json:1767"
    ]
   },
   "states.numeric.account": {
@@ -27844,7 +27976,7 @@
    "exercised_by": 7,
    "source": "src/apps/xpubs/xpubs.py:93",
    "evidence": [
-    "port/map.json:1765",
+    "port/map.json:1775",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27870,7 +28002,7 @@
    "exercised_by": 4,
    "source": "src/apps/xpubs/xpubs.py:118",
    "evidence": [
-    "port/map.json:1788",
+    "port/map.json:1798",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27896,7 +28028,7 @@
    "exercised_by": 4,
    "source": "src/apps/xpubs/xpubs.py:112",
    "evidence": [
-    "port/map.json:1805",
+    "port/map.json:1815",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27922,7 +28054,7 @@
    "exercised_by": 4,
    "source": "src/apps/bip85.py:153",
    "evidence": [
-    "port/map.json:1822",
+    "port/map.json:1832",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -27944,7 +28076,7 @@
    "exercised_by": 25,
    "source": "src/apps/bip85.py:93",
    "evidence": [
-    "port/map.json:1840",
+    "port/map.json:1850",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -27967,7 +28099,7 @@
    "exercised_by": 3,
    "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)",
    "evidence": [
-    "port/map.json:1894",
+    "port/map.json:1904",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -27993,7 +28125,7 @@
    "exercised_by": 10,
    "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
    "evidence": [
-    "port/map.json:1909",
+    "port/map.json:1919",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28006,7 +28138,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 109,
+    "A": 110,
     "B": 169,
     "C": 169,
     "D": 96
@@ -28016,10 +28148,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 169,
+   "exercised_by": 170,
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
    "evidence": [
-    "port/map.json:1937",
+    "port/map.json:1947",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28029,7 +28161,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 109,
+    "A": 110,
     "B": 169,
     "C": 169,
     "D": 96
@@ -28039,10 +28171,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 169,
+   "exercised_by": 170,
    "source": "src/keystore/ram.py:336",
    "evidence": [
-    "port/map.json:2225",
+    "port/map.json:2237",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28065,7 +28197,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:303 (check_card)",
    "evidence": [
-    "port/map.json:2513"
+    "port/map.json:2527"
    ]
   },
   "states.prompt.already_signed": {
@@ -28085,7 +28217,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/manager.py:349",
    "evidence": [
-    "port/map.json:2521"
+    "port/map.json:2535"
    ]
   },
   "states.prompt.backup": {
@@ -28105,7 +28237,7 @@
    "exercised_by": 1,
    "source": "src/apps/backup.py:26",
    "evidence": [
-    "port/map.json:2529",
+    "port/map.json:2543",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28128,7 +28260,7 @@
    "exercised_by": 0,
    "source": "src/apps/bip85.py:124. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "evidence": [
-    "port/map.json:2541"
+    "port/map.json:2555"
    ]
   },
   "states.prompt.card_delete": {
@@ -28148,7 +28280,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:394",
    "evidence": [
-    "port/map.json:2549"
+    "port/map.json:2563"
    ]
   },
   "states.prompt.card_encrypt": {
@@ -28168,7 +28300,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:248",
    "evidence": [
-    "port/map.json:2557"
+    "port/map.json:2571"
    ]
   },
   "states.prompt.card_overwrite": {
@@ -28188,7 +28320,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:243",
    "evidence": [
-    "port/map.json:2565"
+    "port/map.json:2579"
    ]
   },
   "states.prompt.card_switch": {
@@ -28208,7 +28340,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:407",
    "evidence": [
-    "port/map.json:2573"
+    "port/map.json:2587"
    ]
   },
   "states.prompt.file_exists": {
@@ -28228,7 +28360,7 @@
    "exercised_by": 0,
    "source": "src/keystore/flash.py:230",
    "evidence": [
-    "port/map.json:2581"
+    "port/map.json:2595"
    ]
   },
   "states.prompt.mnemonic_overwrite_sd": {
@@ -28248,7 +28380,7 @@
    "exercised_by": 0,
    "source": "src/keystore/ram.py:404. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "evidence": [
-    "port/map.json:2589"
+    "port/map.json:2603"
    ]
   },
   "states.prompt.mnemonic_sd_warning": {
@@ -28268,7 +28400,7 @@
    "exercised_by": 1,
    "source": "src/keystore/ram.py:400",
    "evidence": [
-    "port/map.json:2597",
+    "port/map.json:2611",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -28290,7 +28422,7 @@
    "exercised_by": 6,
    "source": "src/keystore/ram.py:368 (RAMKeyStore.show_mnemonic)",
    "evidence": [
-    "port/map.json:2609",
+    "port/map.json:2623",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28316,7 +28448,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/wallet.py:94",
    "evidence": [
-    "port/map.json:2630"
+    "port/map.json:2644"
    ]
   },
   "states.prompt.reboot": {
@@ -28336,7 +28468,7 @@
    "exercised_by": 2,
    "source": "src/specter.py:592",
    "evidence": [
-    "port/map.json:2638",
+    "port/map.json:2652",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28362,7 +28494,7 @@
    "exercised_by": 0,
    "source": "src/hosts/sd.py:140",
    "evidence": [
-    "port/map.json:2651"
+    "port/map.json:2665"
    ]
   },
   "states.prompt.set_mnemonic": {
@@ -28382,7 +28514,7 @@
    "exercised_by": 1,
    "source": "src/specter.py:229 (cross_app_communicate set_mnemonic)",
    "evidence": [
-    "port/map.json:2659",
+    "port/map.json:2673",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28408,7 +28540,7 @@
    "exercised_by": 0,
    "source": "src/apps/label.py:36",
    "evidence": [
-    "port/map.json:2671"
+    "port/map.json:2685"
    ]
   },
   "states.prompt.sighash": {
@@ -28428,7 +28560,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/manager.py:656 (confirm_sighashes)",
    "evidence": [
-    "port/map.json:2679"
+    "port/map.json:2693"
    ]
   },
   "states.prompt.signmessage": {
@@ -28448,7 +28580,7 @@
    "exercised_by": 1,
    "source": "src/apps/signmessage/signmessage.py:69",
    "evidence": [
-    "port/map.json:2687",
+    "port/map.json:2701",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28471,7 +28603,7 @@
    "exercised_by": 0,
    "source": "src/apps/blindingkeys/app.py:44",
    "evidence": [
-    "port/map.json:2699"
+    "port/map.json:2713"
    ]
   },
   "states.prompt.unknown_wallet": {
@@ -28491,7 +28623,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/manager.py:389 (confirm_wallets)",
    "evidence": [
-    "port/map.json:2707"
+    "port/map.json:2721"
    ]
   },
   "states.prompt.wallet_delete": {
@@ -28511,7 +28643,7 @@
    "exercised_by": 3,
    "source": "src/apps/wallets/manager.py:128",
    "evidence": [
-    "port/map.json:2715",
+    "port/map.json:2729",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28537,7 +28669,7 @@
    "exercised_by": 1,
    "source": "src/apps/wallets/manager.py:676 (confirm_new_wallet)",
    "evidence": [
-    "port/map.json:2731",
+    "port/map.json:2745",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28560,7 +28692,7 @@
    "exercised_by": 5,
    "source": "src/specter.py:600",
    "evidence": [
-    "port/map.json:2743",
+    "port/map.json:2757",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28586,7 +28718,7 @@
    "exercised_by": 0,
    "source": "src/apps/xpubs/xpubs.py:155, :182. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty",
    "evidence": [
-    "port/map.json:2762"
+    "port/map.json:2776"
    ]
   },
   "states.qr.mnemonic": {
@@ -28629,7 +28761,7 @@
    "exercised_by": 3,
    "source": "src/keystore/ram.py:396",
    "evidence": [
-    "port/map.json:2770",
+    "port/map.json:2784",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -28651,7 +28783,7 @@
    "exercised_by": 3,
    "source": "src/hosts/qr.py:1064 (show_progress)",
    "evidence": [
-    "port/map.json:2786",
+    "port/map.json:2800",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28661,10 +28793,10 @@
    ]
   },
   "states.sd.select_file": {
-   "port_map": "no test",
-   "kind": "no evidence",
+   "port_map": "done",
+   "kind": "placeholder",
    "tiers": {
-    "A": 0,
+    "A": 1,
     "B": 0,
     "C": 0,
     "D": 0
@@ -28674,10 +28806,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 0,
+   "exercised_by": 1,
    "source": "src/hosts/sd.py:71 (SDHost.select_file)",
    "evidence": [
-    "port/map.json:2800"
+    "port/map.json:2814"
    ]
   },
   "states.settings": {
@@ -28697,7 +28829,7 @@
    "exercised_by": 37,
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "evidence": [
-    "port/map.json:2808",
+    "port/map.json:2826",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28723,7 +28855,7 @@
    "exercised_by": 11,
    "source": "src/specter.py:482 (Specter.communication_settings)",
    "evidence": [
-    "port/map.json:2878",
+    "port/map.json:2896",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28749,7 +28881,7 @@
    "exercised_by": 27,
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "evidence": [
-    "port/map.json:2903",
+    "port/map.json:2921",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28775,7 +28907,7 @@
    "exercised_by": 19,
    "source": "src/specter.py:438 (Specter.select_network)",
    "evidence": [
-    "port/map.json:2954",
+    "port/map.json:2972",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28801,7 +28933,7 @@
    "exercised_by": 6,
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu)",
    "evidence": [
-    "port/map.json:2993",
+    "port/map.json:3011",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28827,7 +28959,7 @@
    "exercised_by": 3,
    "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)",
    "evidence": [
-    "port/map.json:3013",
+    "port/map.json:3031",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28853,7 +28985,7 @@
    "exercised_by": 3,
    "source": "src/keystore/flash.py:308 (get_input)",
    "evidence": [
-    "port/map.json:3029",
+    "port/map.json:3047",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28879,7 +29011,7 @@
    "exercised_by": 5,
    "source": "src/keystore/flash.py:270 (FlashKeyStore.select_file)",
    "evidence": [
-    "port/map.json:3045",
+    "port/map.json:3063",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28905,7 +29037,7 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)",
    "evidence": [
-    "port/map.json:3063"
+    "port/map.json:3081"
    ]
   },
   "states.tx.confirm": {
@@ -28925,7 +29057,7 @@
    "exercised_by": 2,
    "source": "src/apps/wallets/manager.py:370 (confirm_transaction_final)",
    "evidence": [
-    "port/map.json:3071",
+    "port/map.json:3089",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28935,7 +29067,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 14,
+    "A": 15,
     "B": 17,
     "C": 17,
     "D": 8
@@ -28945,10 +29077,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 17,
+   "exercised_by": 18,
    "source": "src/apps/wallets/screens.py:8 (WalletScreen)",
    "evidence": [
-    "port/map.json:3085",
+    "port/map.json:3103",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -28974,7 +29106,7 @@
    "exercised_by": 2,
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
    "evidence": [
-    "port/map.json:3126",
+    "port/map.json:3146",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -28984,7 +29116,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 4,
+    "A": 5,
     "B": 4,
     "C": 4,
     "D": 1
@@ -28994,10 +29126,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 4,
+   "exercised_by": 5,
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
    "evidence": [
-    "port/map.json:3140",
+    "port/map.json:3160",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29033,7 +29165,7 @@
    "exercised_by": 2,
    "source": "src/apps/wallets/wallet.py:86",
    "evidence": [
-    "port/map.json:3158",
+    "port/map.json:3180",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29059,7 +29191,7 @@
    "exercised_by": 4,
    "source": "src/apps/wallets/screens.py:190 (WalletInfoScreen)",
    "evidence": [
-    "port/map.json:3172",
+    "port/map.json:3194",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29072,7 +29204,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 13,
+    "A": 14,
     "B": 14,
     "C": 14,
     "D": 5
@@ -29082,10 +29214,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 14,
+   "exercised_by": 15,
    "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
    "evidence": [
-    "port/map.json:3189",
+    "port/map.json:3211",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29111,7 +29243,7 @@
    "exercised_by": 3,
    "source": "src/apps/xpubs/xpubs.py:373",
    "evidence": [
-    "port/map.json:3226",
+    "port/map.json:3250",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29137,7 +29269,7 @@
    "exercised_by": 4,
    "source": "src/apps/wallets/manager.py:137",
    "evidence": [
-    "port/map.json:3242",
+    "port/map.json:3266",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29150,7 +29282,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 15,
+    "A": 16,
     "B": 19,
     "C": 19,
     "D": 9
@@ -29160,10 +29292,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 19,
+   "exercised_by": 20,
    "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
    "evidence": [
-    "port/map.json:3260",
+    "port/map.json:3284",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29264,7 +29396,7 @@
    "exercised_by": 29,
    "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
    "evidence": [
-    "port/map.json:3304",
+    "port/map.json:3330",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29290,7 +29422,7 @@
    "exercised_by": 8,
    "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
    "evidence": [
-    "port/map.json:3362",
+    "port/map.json:3388",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29316,7 +29448,7 @@
    "exercised_by": 42,
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
    "evidence": [
-    "port/map.json:3388",
+    "port/map.json:3414",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29342,7 +29474,7 @@
    "exercised_by": 16,
    "source": "src/apps/xpubs/xpubs.py:46",
    "evidence": [
-    "port/map.json:3467",
+    "port/map.json:3493",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29368,7 +29500,7 @@
    "exercised_by": 4,
    "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
    "evidence": [
-    "port/map.json:3503",
+    "port/map.json:3529",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29394,7 +29526,7 @@
    "exercised_by": 26,
    "source": "src/apps/bip85.py:66 (App.menu)",
    "evidence": [
-    "port/map.json:3696",
+    "port/map.json:3722",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -29404,7 +29536,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 108,
+    "A": 109,
     "B": 168,
     "C": 168,
     "D": 96
@@ -29414,10 +29546,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 168,
+   "exercised_by": 169,
    "source": "src/specter.py:243 (Specter.initmenu)",
    "evidence": [
-    "port/map.json:3751",
+    "port/map.json:3777",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -29427,7 +29559,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 96,
+    "A": 97,
     "B": 139,
     "C": 139,
     "D": 68
@@ -29437,10 +29569,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 139,
+   "exercised_by": 140,
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "evidence": [
-    "port/map.json:4037",
+    "port/map.json:4065",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -29463,7 +29595,7 @@
    "exercised_by": 5,
    "source": "src/specter.py:299 (Specter.import_mnemonic)",
    "evidence": [
-    "port/map.json:4282",
+    "port/map.json:4312",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29489,7 +29621,7 @@
    "exercised_by": 3,
    "source": "src/keystore/ram.py:379 (RAMKeyStore.show_mnemonic)",
    "evidence": [
-    "port/map.json:4299",
+    "port/map.json:4329",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
@@ -29511,14 +29643,14 @@
    "exercised_by": 0,
    "source": "src/hosts/sd.py:165 (SDHost._show_qr)",
    "evidence": [
-    "port/map.json:4315"
+    "port/map.json:4345"
    ]
   },
   "menus.sd.select_file": {
-   "port_map": "no test",
-   "kind": "no evidence",
+   "port_map": "done",
+   "kind": "placeholder",
    "tiers": {
-    "A": 0,
+    "A": 1,
     "B": 0,
     "C": 0,
     "D": 0
@@ -29528,10 +29660,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 0,
+   "exercised_by": 1,
    "source": "src/hosts/sd.py:71 (SDHost.select_file)",
    "evidence": [
-    "port/map.json:4323"
+    "port/map.json:4353"
    ]
   },
   "menus.settings": {
@@ -29551,7 +29683,7 @@
    "exercised_by": 37,
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "evidence": [
-    "port/map.json:4331",
+    "port/map.json:4365",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29577,7 +29709,7 @@
    "exercised_by": 11,
    "source": "src/specter.py:482 (Specter.communication_settings)",
    "evidence": [
-    "port/map.json:4401",
+    "port/map.json:4435",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29603,7 +29735,7 @@
    "exercised_by": 27,
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "evidence": [
-    "port/map.json:4426",
+    "port/map.json:4460",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29629,7 +29761,7 @@
    "exercised_by": 19,
    "source": "src/specter.py:438 (Specter.select_network)",
    "evidence": [
-    "port/map.json:4477",
+    "port/map.json:4511",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29655,7 +29787,7 @@
    "exercised_by": 6,
    "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
    "evidence": [
-    "port/map.json:4516",
+    "port/map.json:4550",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29681,7 +29813,7 @@
    "exercised_by": 3,
    "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
    "evidence": [
-    "port/map.json:4536",
+    "port/map.json:4570",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29707,7 +29839,7 @@
    "exercised_by": 5,
    "source": "src/keystore/flash.py:270 / sdcard.py:131 (select_file)",
    "evidence": [
-    "port/map.json:4552",
+    "port/map.json:4586",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29733,14 +29865,14 @@
    "exercised_by": 0,
    "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)",
    "evidence": [
-    "port/map.json:4570"
+    "port/map.json:4604"
    ]
   },
   "menus.wallet.export": {
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 4,
+    "A": 5,
     "B": 4,
     "C": 4,
     "D": 1
@@ -29750,10 +29882,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 4,
+   "exercised_by": 5,
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
    "evidence": [
-    "port/map.json:4578",
+    "port/map.json:4612",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29766,7 +29898,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 13,
+    "A": 14,
     "B": 14,
     "C": 14,
     "D": 5
@@ -29776,10 +29908,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 14,
+   "exercised_by": 15,
    "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
    "evidence": [
-    "port/map.json:4596",
+    "port/map.json:4632",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29792,7 +29924,7 @@
    "port_map": "done",
    "kind": "genuine",
    "tiers": {
-    "A": 15,
+    "A": 16,
     "B": 19,
     "C": 19,
     "D": 9
@@ -29802,10 +29934,10 @@
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [],
-   "exercised_by": 19,
+   "exercised_by": 20,
    "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
    "evidence": [
-    "port/map.json:4633",
+    "port/map.json:4671",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29831,7 +29963,7 @@
    "exercised_by": 8,
    "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
    "evidence": [
-    "port/map.json:4677",
+    "port/map.json:4717",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29857,7 +29989,7 @@
    "exercised_by": 42,
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
    "evidence": [
-    "port/map.json:4703",
+    "port/map.json:4743",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29883,7 +30015,7 @@
    "exercised_by": 16,
    "source": "src/apps/xpubs/xpubs.py:46 (XpubApp.menu, show_all=True)",
    "evidence": [
-    "port/map.json:4782",
+    "port/map.json:4822",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29909,7 +30041,7 @@
    "exercised_by": 4,
    "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
    "evidence": [
-    "port/map.json:4818",
+    "port/map.json:4858",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
@@ -29935,7 +30067,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/liquid/manager.py:38",
    "evidence": [
-    "port/map.json:3520"
+    "port/map.json:3546"
    ]
   },
   "commands.addwallet": {
@@ -29972,7 +30104,7 @@
    "exercised_by": 2,
    "source": "src/apps/wallets/manager.py:252",
    "evidence": [
-    "port/map.json:3527",
+    "port/map.json:3553",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -29995,7 +30127,7 @@
    "exercised_by": 0,
    "source": "src/apps/backup.py:17",
    "evidence": [
-    "port/map.json:3540"
+    "port/map.json:3566"
    ]
   },
   "commands.coldcard / specter / bluewallet exports": {
@@ -30015,7 +30147,7 @@
    "exercised_by": 0,
    "source": "src/apps/compatibility.py",
    "evidence": [
-    "port/map.json:3547"
+    "port/map.json:3573"
    ]
   },
   "commands.dumpassets": {
@@ -30035,7 +30167,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/liquid/manager.py:38",
    "evidence": [
-    "port/map.json:3554"
+    "port/map.json:3580"
    ]
   },
   "commands.fingerprint": {
@@ -30067,7 +30199,7 @@
    "exercised_by": 2,
    "source": "src/apps/xpubs/xpubs.py:263",
    "evidence": [
-    "port/map.json:3561",
+    "port/map.json:3587",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30090,7 +30222,7 @@
    "exercised_by": 1,
    "source": "src/apps/label.py:27",
    "evidence": [
-    "port/map.json:3574",
+    "port/map.json:3600",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30113,7 +30245,7 @@
    "exercised_by": 1,
    "source": "src/apps/getrandom.py:18",
    "evidence": [
-    "port/map.json:3585",
+    "port/map.json:3611",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30136,7 +30268,7 @@
    "exercised_by": 0,
    "source": "src/specter.py:650",
    "evidence": [
-    "port/map.json:3596"
+    "port/map.json:3622"
    ]
   },
   "commands.listwallets": {
@@ -30156,7 +30288,7 @@
    "exercised_by": 4,
    "source": "src/apps/wallets/manager.py:249",
    "evidence": [
-    "port/map.json:3603",
+    "port/map.json:3629",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30179,7 +30311,7 @@
    "exercised_by": 0,
    "source": "src/specter.py:224",
    "evidence": [
-    "port/map.json:3620"
+    "port/map.json:3646"
    ]
   },
   "commands.setlabel": {
@@ -30199,7 +30331,7 @@
    "exercised_by": 1,
    "source": "src/apps/label.py:32",
    "evidence": [
-    "port/map.json:3627",
+    "port/map.json:3653",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30222,7 +30354,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/manager.py:275",
    "evidence": [
-    "port/map.json:3638"
+    "port/map.json:3664"
    ]
   },
   "commands.sign": {
@@ -30260,7 +30392,7 @@
    "exercised_by": 2,
    "source": "src/apps/wallets/manager.py:209",
    "evidence": [
-    "port/map.json:3645",
+    "port/map.json:3671",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30299,7 +30431,7 @@
    "exercised_by": 1,
    "source": "src/apps/signmessage/signmessage.py:23",
    "evidence": [
-    "port/map.json:3658",
+    "port/map.json:3684",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30322,7 +30454,7 @@
    "exercised_by": 0,
    "source": "src/apps/blindingkeys/app.py:38",
    "evidence": [
-    "port/map.json:3669"
+    "port/map.json:3695"
    ]
   },
   "commands.verify_address": {
@@ -30342,7 +30474,7 @@
    "exercised_by": 0,
    "source": "src/apps/wallets/manager.py:260",
    "evidence": [
-    "port/map.json:3676"
+    "port/map.json:3702"
    ]
   },
   "commands.xpub": {
@@ -30373,7 +30505,7 @@
    "exercised_by": 1,
    "source": "src/apps/xpubs/xpubs.py:267",
    "evidence": [
-    "port/map.json:3683",
+    "port/map.json:3709",
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
     "docs/research/experiments/2026-12-12-simulator-real-wallet-ledger/README.md (tier B, 6187762: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites; run 1 and run 2 of the record))",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
@@ -30424,7 +30556,7 @@
    "sources": [
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ]
   },
   {
@@ -32164,7 +32296,7 @@
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/crypto.rs:916",
-    "rust/model/src/lib.rs:2389",
+    "rust/model/src/lib.rs:2402",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",

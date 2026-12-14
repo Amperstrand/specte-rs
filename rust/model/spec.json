@@ -564,39 +564,27 @@
    },
    "items": [
     {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".psbt files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".psbt files",
-     "value": null,
+     "value": "{{path}}",
      "when": true
     },
     {
-     "repeat": "wallets",
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".txt files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".txt files",
-     "value": null,
+     "value": "{{path}}",
      "when": true
     },
     {
-     "repeat": "wallets",
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".json files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".json files",
-     "value": null,
-     "when": true
-    },
-    {
-     "repeat": "wallets",
+     "value": "{{path}}",
      "when": true
     }
    ],
@@ -1019,7 +1007,9 @@
     },
     {
      "empty_section": "No files found",
+     "label": "{{name}}",
      "repeat": "key files",
+     "value": "file:{{path}}",
      "when": true
     },
     {
@@ -1034,7 +1024,10 @@
      ]
     },
     {
-     "repeat": "wallets",
+     "empty_section": "No files found",
+     "label": "{{name}}",
+     "repeat": "sd key files",
+     "value": "file:{{path}}",
      "when": [
       "and",
       [
@@ -1253,7 +1246,9 @@
      "when": true
     },
     {
+     "label": "{{name}}",
      "repeat": "wallets",
+     "value": "wallet:{{name}}",
      "when": true
     },
     {
@@ -1268,7 +1263,9 @@
      ]
     },
     {
+     "label": "{{name}}",
      "repeat": "watchonly",
+     "value": "wallet:{{name}}",
      "when": true
     }
    ],
@@ -22780,6 +22777,228 @@
     "long-session"
    ],
    "title": "Edge: master public key screen can be reopened repeatedly in one session"
+  },
+  {
+   "id": "sd_host.list_after_save",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "",
+       "",
+       " Settings",
+       "Close"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show QR code",
+       "Save to SD card",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Export wallet Default"
+     },
+     "label": "Export wallet descriptor"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     },
+     "label": "Save to SD card"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show QR code",
+       "Save to SD card",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Export wallet Default"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "",
+       "",
+       " Settings",
+       "Close"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default.json",
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     },
+     "label": "Open SD card file"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "sd"
+   ],
+   "title": "SD card host: after the descriptor of the wallet is saved to the card, Open SD card file lists it under its kind and Cancel returns to the main menu"
   },
   {
    "id": "wallet_type.taproot_recommended",

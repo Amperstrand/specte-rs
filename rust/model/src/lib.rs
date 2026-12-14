@@ -1438,53 +1438,66 @@ impl Model {
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
     }
 
+    /// What a repeated entry of a menu stands for: whether it has anything to list, and the
+    /// rows of it. Where it has nothing, the rows are the line the spec gives for an empty
+    /// section (`empty_section`), uppercased as a section is, and nothing where it gives none.
+    fn repeated_rows(&self, spec: &Spec, it: &MenuItem) -> (bool, Vec<MenuRow>) {
+        let line = |text: &str| MenuRow::Section(template(text, &self.vars, spec).to_ascii_uppercase());
+        let empty = |it: &MenuItem| it.empty_section.as_deref().map(line).into_iter().collect();
+        if it.repeat.as_deref() == Some("key files") {
+            let files = self.key_files();
+            if files.is_empty() {
+                return (false, empty(it));
+            }
+            let rows = files.into_iter().map(|name| {
+                let value = Self::key_file(&name);
+                MenuRow::Button(Button { text: name, value: Some(J::from(value)) })
+            }).collect();
+            return (true, rows);
+        }
+        if it.repeat.as_deref() == Some(sdhost::CARD_FILES) {
+            // the kind of file is the section the entry repeats under (`.psbt files` is `.psbt`)
+            let buttons = Self::extension_of(it.section.as_deref()).map(|extension| self.card_buttons(extension));
+            return match buttons {
+                Some(buttons) if !buttons.is_empty() => (true, buttons.into_iter().map(MenuRow::Button).collect()),
+                _ => (false, empty(it)),
+            };
+        }
+        if matches!(it.repeat.as_deref(), Some("wallets") | Some("watchonly")) {
+            let watchonly = it.repeat.as_deref() == Some("watchonly");
+            let rows: Vec<MenuRow> = match self.vars.get("wallets") {
+                Some(Var::List(l)) => l.clone(),
+                _ => vec![],
+            }
+            .into_iter()
+            .filter(|w| watchonly == w.ends_with(" (watch-only)"))
+            .map(|w| {
+                let value = format!("wallet:{}", w.trim_end_matches(" (watch-only)"));
+                MenuRow::Button(Button { text: w, value: Some(J::from(value)) })
+            })
+            .collect();
+            return (!rows.is_empty(), rows);
+        }
+        (false, empty(it))
+    }
+
     fn menu_rows(&self, spec: &Spec, menu: &Menu) -> Vec<MenuRow> {
         let mut out = vec![];
-        for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
-            if let Some(s) = &it.section {
-                if !self.card_section_without_files_after(menu, nth) {
-                    out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
+        for it in self.menu_items(menu) {
+            if it.repeat.is_some() {
+                // an entry that repeats under a section of its own is a group of the menu of
+                // the legacy: the title stands over what it has, and where it has nothing the
+                // line of the entry stands alone, with no title above it (`select_file`,
+                // src/hosts/sd.py:88-95)
+                let (any, rows) = self.repeated_rows(spec, &it);
+                if let Some(title) = it.section.as_deref().filter(|_| any) {
+                    out.push(MenuRow::Section(template(title, &self.vars, spec).to_ascii_uppercase()));
                 }
+                out.extend(rows);
                 continue;
             }
-            if let Some(rep) = &it.repeat {
-                if rep == "key files" {
-                    let files = self.key_files();
-                    if files.is_empty() {
-                        if let Some(line) = &it.empty_section {
-                            out.push(MenuRow::Section(template(line, &self.vars, spec).to_ascii_uppercase()));
-                        }
-                    } else {
-                        for name in files {
-                            let value = Self::key_file(&name);
-                            out.push(MenuRow::Button(Button { text: name, value: Some(J::from(value)) }));
-                        }
-                    }
-                    continue;
-                }
-                if let Some((extension, _)) = self.files_section(menu, nth) {
-                    let buttons = self.card_buttons(extension);
-                    if buttons.is_empty() {
-                        if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
-                            out.push(MenuRow::Section(line.to_ascii_uppercase()));
-                        }
-                    } else {
-                        out.extend(buttons.into_iter().map(MenuRow::Button));
-                    }
-                    continue;
-                }
-                let watchonly = rep == "watchonly";
-                for w in match self.vars.get("wallets") {
-                    Some(Var::List(l)) => l.clone(),
-                    _ => vec![],
-                } {
-                    if watchonly == w.ends_with(" (watch-only)") {
-                        out.push(MenuRow::Button(Button {
-                            text: w.clone(),
-                            value: Some(J::from(format!("wallet:{}", w.trim_end_matches(" (watch-only)")))),
-                        }));
-                    }
-                }
+            if let Some(s) = &it.section {
+                out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
                 continue;
             }
             if let Some(label) = &it.label {
