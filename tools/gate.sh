@@ -56,6 +56,15 @@
 # stories as the gate judged. It runs in mode all only, where the two outputs exist, and its
 # line is counted as a suite of the run by tools/manifest.py.
 # tools/test_gate_loopback_step.sh tries the step.
+# The tests of the tools run in every mode since 2026-12-14 (#342): in two days two of them stood
+# red on main while every gate was green. The fast ones are an explicit list in this script, one
+# line each with its measure, and never a glob; each file runs alone, with nothing on its standard
+# input, under a timeout, and the step says one line of it: ok, FAILED, or skipped, because. A test
+# a file skipped is counted apart and never as a pass; a file where no test ran is FAILED; a file
+# that needs what the mode does not give (the loopback, the oracle) is skipped, and the log says
+# why. The slow ones are the nightly's (NIGHTLY_TOOLS in tools/supervisor.py). The lines of the
+# step are in no shape a reader of build/gate.log takes for a Robot summary, and its own log,
+# build/gate-tools-tests.log, is read by no tool. tools/test_gate_tools_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mode="${1-all}"
@@ -136,6 +145,205 @@ run_loopback() {
     fail "$name ($last)"
   elif [[ $ran -ne $judged ]]; then
     fail "$name ($ran stories ran, and the gate judged $judged: $last)"
+  fi
+}
+
+# ---- the tests of the tools (#342) -------------------------------------------------------------------
+# A file of the tests goes in the list of the gate when the worst of three runs alone is under
+# this many seconds. Thirty is the word the lane argued from its table (2026-12-14): the slowest
+# file of the list took under half of it at rest, so that a gate under the load of its own steps
+# (#320) is not red from a file that is fast at rest. Above it a file is the nightly's
+# (NIGHTLY_TOOLS of tools/supervisor.py).
+TOOLS_TEST_SECONDS=30
+# Each file runs alone, with nothing on its standard input, under this many seconds.
+TOOLS_TEST_TIMEOUT=120
+# The tests of the tools that no gate ran before 2026-12-14 (#342) and that are the gate's: one
+# line each, with the median and the worst of three runs alone (2026-12-14, a host that carried
+# the build of another lane) and, after the name of the file, what it takes from the gate:
+# `loopback` is the binary the step "Loopback:" built, `oracle` the legacy simulator the gate
+# names (SPECTER_LEGACY_ROOT); a file with neither needs the tree and the interpreter only.
+# Never a glob: a new file is weighed before it grows the gate.
+tools_tests=(
+  "rust/board/tools/test_animated_redraw.py loopback oracle"  # 13.2 s / 13.3 s: Xvfb, zbarimg, the oracle
+  "rust/board/tools/test_build_image.py"                      # 0.1 s / 0.1 s
+  "rust/board/tools/test_card_record.py"                      # 0.1 s / 0.1 s
+  "rust/board/tools/test_fb_window.py loopback"               # 1.5 s / 1.5 s: Xvfb; builds the window by cargo
+  "rust/board/tools/test_hw_worker.py"                        # 0.1 s / 0.2 s
+  "rust/board/tools/test_loopback_console.py loopback"        # 0.3 s / 0.4 s
+  "rust/board/tools/test_loopback_line.py loopback"           # 1.8 s / 1.8 s
+  "rust/board/tools/test_loopback_shadow.py"                  # 0.3 s / 0.3 s
+  "rust/board/tools/test_loopback_shard.py"                   # 0.3 s / 0.3 s
+  "rust/board/tools/test_power_cycle.py"                      # 3.8 s / 3.9 s
+  "rust/board/tools/test_qr_evidence.py"                      # 4.9 s / 5.6 s: one test needs a Python with embit
+  "rust/board/tools/test_qr_payloads.py"                      # 0.2 s / 0.2 s
+  "rust/board/tools/test_qr_sign.py oracle"                   # 4.0 s / 5.5 s: zbarimg
+  "rust/board/tools/test_requirements.py"                     # 2.8 s / 3.1 s
+  "rust/board/tools/test_sdcard.py loopback oracle"           # 5.6 s / 5.7 s
+  "rust/board/tools/test_sdhost.py loopback oracle"           # 0.8 s / 0.9 s
+  "rust/board/tools/test_second_host.py"                      # 0.1 s / 0.1 s
+  "rust/board/tools/test_sparrow_card.py loopback"            # 0.8 s / 0.9 s
+  "rust/board/tools/test_stepped_clock.py loopback"           # 1.0 s / 1.1 s
+  "rust/board/tools/test_story_report.py"                     # 1.6 s / 2.3 s
+  "rust/board/tools/test_usb_sign.py"                         # 1.1 s / 1.1 s
+  "rust/board/tools/test_vcard.py"                            # 0.0 s / 0.1 s: one test needs the bench host
+  "tools/legacy_sim/test_fb_dump.py oracle"                   # 3.2 s / 3.2 s
+  "tools/specgen/test_card_files.py"                          # 0.1 s / 0.1 s
+  "tools/specgen/test_errors.py"                              # 0.5 s / 0.5 s
+  "tools/specgen/test_host_commands.py oracle"                # 0.2 s / 0.3 s
+  "tools/specgen/test_host_frame.py oracle"                   # 0.1 s / 0.2 s
+  "tools/specgen/test_identity.py oracle"                     # 7.2 s / 8.4 s
+  "tools/specgen/test_input_screens.py"                       # 0.1 s / 0.2 s
+  "tools/specgen/test_numeric_bounds.py"                      # 0.5 s / 0.6 s
+  "tools/specgen/test_request_end.py oracle"                  # 0.2 s / 0.2 s
+  "tools/specgen/test_saved_file_name.py"                     # 0.3 s / 0.3 s
+  "tools/specgen/test_templated_click.py"                     # 0.3 s / 0.3 s
+  "tools/specgen/test_verify_tier.py"                         # 0.1 s / 0.2 s
+  "tools/specgen/test_wallet_name_after_request.py oracle"    # 0.2 s / 0.2 s
+  "tools/specgen/test_wallet_policy_line.py"                  # 0.1 s / 0.1 s
+  "tools/specgen/test_ways_back.py"                           # 0.4 s / 0.4 s
+  "tools/test_coordinator_watch.py"                           # 0.1 s / 0.1 s
+  "tools/test_gate_board_steps.sh"                            # 0.1 s / 0.1 s
+  "tools/test_gate_cargo_step.sh"                             # 0.1 s / 0.1 s
+  "tools/test_gate_check_steps.sh"                            # 0.1 s / 0.1 s
+  "tools/test_gate_end_to_end.sh"                             # 13.3 s / 13.5 s: gates of stand-ins, in three modes
+  "tools/test_gate_legacy_map_step.sh"                        # 2.0 s / 2.0 s
+  "tools/test_gate_legacy_step.sh"                            # 4.1 s / 4.6 s
+  "tools/test_gate_loopback_step.sh"                          # 1.4 s / 1.4 s
+  "tools/test_gate_obligations_step.sh"                       # 5.6 s / 5.6 s
+  "tools/test_gate_oracle_step.sh"                            # 1.3 s / 1.3 s
+  "tools/test_gate_robot_step.sh"                             # 2.4 s / 2.5 s
+  "tools/test_gate_tmp_dir.sh"                                # 0.3 s / 0.3 s
+  "tools/test_gate_tools_step.sh"                             # 7.1 s / 7.1 s: this step, tried as the others are
+  "tools/test_gate_validate_spec_step.sh"                     # 0.1 s / 0.1 s
+  "tools/test_gen_port_map.py"                                # 0.1 s / 0.1 s
+  "tools/test_harness_waits.py"                               # 1.8 s / 2.3 s
+  "tools/test_land.sh"                                        # 1.5 s / 1.7 s
+  "tools/test_manifest.py"                                    # 0.7 s / 0.8 s
+  "tools/test_obligations.py oracle"                          # 1.9 s / 1.9 s
+  "tools/test_oracle_identity.py"                             # 4.0 s / 4.1 s
+  "tools/test_regen.py oracle"                                # 4.0 s / 4.0 s
+  "tools/test_robot_shards.py"                                # 6.5 s / 9.0 s
+  "tools/test_run_stories.py oracle"                          # 0.7 s / 0.7 s
+  "tools/test_second_reader.py"                               # 0.2 s / 0.3 s
+  "tools/test_serial_board.py"                                # 9.6 s / 9.6 s
+  "tools/test_supervisor_nightly.py"                          # 0.1 s / 0.1 s
+  "tools/test_timings.py"                                     # 0.3 s / 0.3 s
+)
+# Named, and in neither list (docs/verification.md says the same):
+# - the nightly's, over the threshold: rust/board/tools/test_usb_wire.py (194.5 s to 199.7 s; red
+#   in one of three runs, `test_the_wire_is_back_after_the_device_starts_over`: connection
+#   refused after a start-over, on a host that carried a build), rust/board/tools/test_scanner_sign.py
+#   (30.6 s to 35.5 s), tools/research/test_mutate_model.py (51.1 s to 65.1 s): NIGHTLY_TOOLS of
+#   tools/supervisor.py.
+# - tools/test_harness_confirm.py (5.7 s): red in one of three runs under a load of one busy
+#   process per CPU (test_two_taps_when_the_device_shows_two_screens: no popup screen came within
+#   2.0 s), green in three at rest (2026-12-14); the gate's when its wait is no bound of the clock.
+# - tools/rewrite-harness/tests/test_*.py (six files): they need pytest, which the interpreter of
+#   the repository does not carry, and the tool is deferred by D14.
+# - tools/rewrite-harness/examples/**/test_*.py (six files): the worked examples of that tool,
+#   the inputs of its tests, not tests of this repository.
+# - python/ holds no test_*.py.
+# tools_say VERDICT FILE [DETAIL] : one line for one file of the tests, to the console and to
+# the log of the gate: `ok FILE (...)`, `FAILED FILE (...)`, or `skipped, because ...: FILE`.
+tools_say() {
+  if [[ $1 == skipped ]]; then
+    printf 'skipped, %s: %s\n' "${3-}" "$2" | tee -a "$LOG"
+  else
+    printf '%-8s %s%s\n' "$1" "$2" "${3:+ ($3)}" | tee -a "$LOG"
+  fi
+}
+# tools_test FILE NEEDS : runs one file of the tests alone and says one line of it. Ends with 0
+# when the file is ok, 1 when it failed, 2 when the step skipped it. A file of Python is judged
+# as a run of unittest is: its exit status, its line "Ran N tests" and its last line; a test the
+# file skipped is said with its reason and counted apart, and a file where no test passed is
+# FAILED. A file of the shell is judged by its exit status. What each file said is kept in
+# build/gate-tools-tests.log.
+tools_test() {
+  local file="$1" needs="${2-}" began out status count secs last why reason skipped
+  local envv=(PYTHONDONTWRITEBYTECODE=1) tlog="${LOG%.log}-tools-tests.log"
+  if [[ $needs == *loopback* && -z ${TOOLS_LOOPBACK:-} ]]; then
+    tools_say skipped "$file" "because the gate builds no loopback in mode $mode"
+    return 2
+  fi
+  if [[ $needs == *oracle* && $mode == quick ]]; then
+    tools_say skipped "$file" "because the gate asks nothing of the legacy oracle in mode $mode"
+    return 2
+  fi
+  if [[ ! -f $file ]]; then
+    tools_say FAILED "$file" "the file is not in the tree"
+    return 1
+  fi
+  printf '\n== %s\n' "$file" >> "$tlog"
+  began=$SECONDS
+  if [[ $file == *.sh ]]; then
+    out=$(timeout -k 5 "$TOOLS_TEST_TIMEOUT" bash "$file" < /dev/null 2>&1); status=$?
+    printf '%s\n' "$out" >> "$tlog"
+    last=$(printf '%s\n' "$out" | grep -v '^$' | tail -1)
+    if [[ $status -eq 0 ]]; then
+      tools_say ok "$file" "$((SECONDS - began)) s; ${last:-it said nothing}"
+    else
+      tools_say FAILED "$file" "exit status $status: ${last:-it said nothing}"
+      return 1
+    fi
+  else
+    [[ -n ${TOOLS_LOOPBACK:-} ]] && envv+=(SPECTE_LOOPBACK="$TOOLS_LOOPBACK")
+    out=$(env "${envv[@]}" timeout -k 5 "$TOOLS_TEST_TIMEOUT" .venv/bin/python "$file" -v < /dev/null 2>&1); status=$?
+    printf '%s\n' "$out" >> "$tlog"
+    count=$(printf '%s\n' "$out" | sed -n 's/^Ran \([0-9]*\) tests\? in \([0-9.]*\)s$/\1 \2/p' | tail -1)
+    read -r count secs <<<"${count:-}"
+    last=$(printf '%s\n' "$out" | grep -v '^$' | tail -1)
+    why=$(printf '%s\n' "$out" | grep -E '^(FAIL|ERROR): ' | sed 's/ (.*//' | sort -u | head -3 | paste -sd ';')
+    if [[ $status -eq 124 || $status -eq 137 ]]; then
+      tools_say FAILED "$file" "timed out after ${TOOLS_TEST_TIMEOUT}s; it said last: $last"
+      return 1
+    elif [[ $status -ne 0 ]]; then
+      tools_say FAILED "$file" "exit status $status: ${why:-$last}"
+      return 1
+    elif [[ -z $count ]]; then
+      tools_say FAILED "$file" "no line of a run of unittest: ${last:-it said nothing}"
+      return 1
+    elif [[ $count -eq 0 ]]; then
+      tools_say FAILED "$file" "no test ran: ${last:-it said nothing}"
+      return 1
+    elif [[ $last != OK* ]]; then
+      tools_say FAILED "$file" "${why:-$last}"
+      return 1
+    fi
+    tools_tests_ran=$((tools_tests_ran + count))
+    if [[ $last == "OK (skipped="* ]]; then
+      skipped="${last#OK (skipped=}"; skipped="${skipped%)}"
+      reason=$(printf '%s\n' "$out" | grep -m1 '\.\.\. skipped ' | sed 's/.*\.\.\. skipped //')
+      tools_tests_skipped=$((tools_tests_skipped + skipped))
+      if [[ $count -eq $skipped ]]; then
+        tools_say FAILED "$file" "$skipped tests skipped and none passed: ${reason:-no reason given}"
+        return 1
+      fi
+      tools_say ok "$file" "$count tests, $secs s; $skipped skipped: ${reason:-no reason given}"
+    else
+      tools_say ok "$file" "$count tests, $secs s"
+    fi
+  fi
+  return 0
+}
+# tools_tests_run : the step. One line for each file of the list, in the order of the list, then
+# the line of the whole step. The loopback is the one the step "Loopback:" built, in mode all
+# only (the binary cargo said it built, #166); nowhere else, whatever the environment holds; a
+# file that needs it is skipped elsewhere.
+tools_tests_run() {
+  local entry file needs code files=0 good=0 bad=0 aside=0
+  if [[ $mode == all ]]; then TOOLS_LOOPBACK="${lb:-}"; else TOOLS_LOOPBACK=""; fi
+  tools_tests_ran=0
+  tools_tests_skipped=0
+  : > "${LOG%.log}-tools-tests.log"
+  for entry in "${tools_tests[@]}"; do
+    read -r file needs <<<"$entry"
+    files=$((files + 1))
+    tools_test "$file" "$needs"; code=$?
+    case $code in 0) good=$((good + 1)) ;; 2) aside=$((aside + 1)) ;; *) bad=$((bad + 1)) ;; esac
+  done
+  echo "tools tests: $files files, $good ok, $bad FAILED, $aside skipped by the step; $tools_tests_ran tests, $((tools_tests_ran - tools_tests_skipped)) passed, $tools_tests_skipped skipped by a test" | tee -a "$LOG"
+  if [[ $bad -gt 0 ]]; then
+    fail "tools tests ($bad of $files files; the lines above name them)"
   fi
 }
 
@@ -352,6 +560,14 @@ if [[ "$mode" == all ]]; then
   # exactly what this gate run proves.
   step "port map rows are what this gate run proves"
   .venv/bin/python tools/gen_port_map.py --check | tee -a "$LOG" || fail "gen_port_map --check"
+fi
+
+# The tests of the tools (#342), in the three modes: the fast ones, each alone. A file that needs
+# the loopback runs in mode all, where the step above built it; a file that needs the oracle runs
+# where the gate names one; elsewhere the step skips the file, and the log says so.
+if [[ "$mode" == all || "$mode" == quick || "$mode" == legacy ]]; then
+  step "tools tests: the fast tests of the tools, each alone (${#tools_tests[@]} files, at most ${TOOLS_TEST_TIMEOUT} s each)"
+  tools_tests_run
 fi
 
 RESULT="$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
