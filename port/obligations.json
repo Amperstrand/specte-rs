@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:291",
  "counts": {
-  "not_waived": 368,
-  "open": 360,
+  "not_waived": 369,
+  "open": 361,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -19,8 +19,8 @@
     "waived": 0
    },
    "stand-in": {
-    "total": 84,
-    "open": 84,
+    "total": 85,
+    "open": 85,
     "in_course": 0,
     "waived": 0
    },
@@ -69,14 +69,14 @@
   },
   "stories": {
    "total": 170,
-   "on_a_stand_in": 84,
+   "on_a_stand_in": 85,
    "in_the_gate": 66,
-   "in_the_nightly": 18,
-   "blind": 30,
+   "in_the_nightly": 19,
+   "blind": 31,
    "comparing": 54,
    "comparing_a_shape": 5,
    "judged_by_the_story": 43,
-   "judged_elsewhere": 36,
+   "judged_elsewhere": 37,
    "judged_nowhere": 0,
    "judged_at": {
     "B": 48,
@@ -772,9 +772,10 @@
    "n": 25
   },
   {
-   "title": "1 story that passes at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of its can see: make it see it, or say why the other evidence is enough",
+   "title": "2 stories that pass at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
-    "STANDIN.crawl.013"
+    "STANDIN.crawl.013",
+    "STANDIN.sd_host.list_after_save"
    ],
    "why": "in the gate `memory card` is a placeholder; `Default.json` is a placeholder; `Default` is a placeholder; `wallet descriptor` is a placeholder",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
@@ -10093,6 +10094,144 @@
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `m/84h/1h/0h` is a recorded"
+  },
+  {
+   "id": "STANDIN.sd_host.list_after_save",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: sd_host.list_after_save",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/sd_host_v1.json:6"
+   ],
+   "story": "sd_host.list_after_save",
+   "stands": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "most": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "judged_elsewhere": {
+    "memory card": [
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+    ],
+    "Default.json": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "Default": [
+     "rust/crypto/src/tests/addresses.rs:63 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
+     "rust/crypto/src/tests/addresses.rs:156 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/board/tools/commands.py:25"
+    ],
+    "wallet descriptor": [
+     "rust/crypto/src/tests/files_of_the_legacy.rs:8 (`the_files_are_the_legacy_s`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `memory card` is a placeholder; `Default.json` is a placeholder; `Default` is a placeholder; `wallet descriptor` is a placeholder"
   },
   {
    "id": "STANDIN.wallet_type.taproot_recommended",
@@ -25271,19 +25410,123 @@
     "C": null,
     "D": null
    },
-   "rests_on": [],
-   "key_fixture": false,
-   "cannot_see": [],
+   "rests_on": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
+   "key_fixture": true,
+   "cannot_see": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
-   "blind": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "most": [
+    8,
+    8,
+    5,
+    8
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "storage",
+     "memory card"
+    ],
+    [
+     "placeholder",
+     "storage.write",
+     "Default.json"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "shaped",
+     "saved",
+     "wallet descriptor"
+    ]
+   ],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "memory card": [
+     "rust/model/tests/storage.rs:259 (`without_a_card_the_legacy_refuses_as_it_does`)",
+     "rust/model/tests/storage.rs:851 (`the_card_is_asked_only_where_a_guard_reads_it`)",
+     "rust/board/tools/test_sdcard.py:349 (`test_without_a_card_the_saves_show_the_error_of_the_legacy`)"
+    ],
+    "Default.json": [
+     "rust/board/card/tests/card.rs:123 (`the_seam_on_fat12_fat16_and_fat32`)",
+     "rust/board/card/tests/card.rs:246 (`a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ],
+    "Default": [
+     "rust/crypto/src/tests/addresses.rs:63 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
+     "rust/crypto/src/tests/addresses.rs:156 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/board/tools/commands.py:25"
+    ],
+    "wallet descriptor": [
+     "rust/crypto/src/tests/files_of_the_legacy.rs:8 (`the_files_are_the_legacy_s`)",
+     "rust/board/tools/test_sdcard.py:252 (`test_every_save_writes_the_file_of_the_legacy`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [

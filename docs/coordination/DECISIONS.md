@@ -174,3 +174,23 @@ run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
 `tools/supervisor.py` (the slow files, `_nightly_tools`) during the block with both runbook checks
 run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
 reverts any change made under this entry as one commit.
+
+## D18. The card host: the list of the card as the legacy shows it; the compiler keeps what a repeat says (2026-12-14)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`, on #270 (items 1, 2,
+3 and 5), and on landing it in the block:
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+This authorizes landing, written by the lane `sd-host-spec-270` (an opencode session, coordinator
+`w16:p4R`), the change to the D1 files `tools/compile_spec.py` and `python/specter_harness/spec.py`
+that #270 asks for: a repeated entry of a menu keeps its section, its label, its value and the line
+of an empty section, under a kind of its own, so that the list of the card host (`sd.select_file`)
+is one entry per kind of file and shows the line of the legacy alone where a kind has no file
+(`select_file`, src/hosts/sd.py:88-95), in the spec, the spec model and the Rust model, with the
+recorded story `sd_host.list_after_save` (`spec/stories/sd_host_v1.json`) reaching the list. D1 and
+D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under this
+entry as one commit.

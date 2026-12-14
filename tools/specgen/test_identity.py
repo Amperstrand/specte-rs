@@ -27,7 +27,7 @@ import identity  # noqa: E402
 import compile_spec  # noqa: E402
 from specter_harness.spec import DEFAULT_VARS, SpecError, SpecModel, eval_expr, load_spec  # noqa: E402
 
-FACTS = {"commit": "865289b", "rows": 335, "keys": 259, "fired": 180, "fired_keys": 161, "no_driver": 14}
+FACTS = {"commit": "dd6d644", "rows": 335, "keys": 259, "fired": 183, "fired_keys": 163, "no_driver": 14}
 
 SPEC = load_spec()
 A = identity.analyse(SPEC)
