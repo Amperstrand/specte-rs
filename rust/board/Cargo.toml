@@ -51,9 +51,12 @@ fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e
 # the module, at one exact commit. It owns the protocol the legacy board speaks to the
 # module (`specter-diy`), the ladder of the bauds that finds a module which is not where
 # the host listens, and the read path, which lets the responses a command leaked go of a
-# frame and a code too long for the reader go of itself. `async` alone, over the embassy UART of the firmware; what becomes of a frame is
-# `specte_device::scanner`, tested on the host (the README of the board says the rest).
-gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "5a163a6a07b43651326dc80ebcd0335cf2fae497", default-features = false, features = ["async"] }
+# frame and a code too long for the reader go of itself. `async` alone here, over any
+# `embedded-io-async` UART (`specte_device::gm65`, wired in `firmware/src/gm65.rs`);
+# `specte-device` enables `sim` in dev-dependencies only, for host tests against the
+# virtual module (the README of the board says the rest).
+# Pin moves to the merge commit of Amperstrand/gm65-scanner#122 when it lands.
+gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "525c38e05845eec4d232e19c9f97ef58d3743cc2", default-features = false, features = ["async"] }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
 # `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the

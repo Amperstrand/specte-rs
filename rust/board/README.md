@@ -11,7 +11,7 @@ still judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
-| `specte-device` | board, tested on the host | what the device does with a touch, with a line from the harness and with a frame the scanner read, and the session behind them (the model, the screen last shown, the sequence number): no board, no transport, no toolkit |
+| `specte-device` | board, tested on the host | what the device does with a touch, with a line from the harness and with a frame the scanner read, the session behind them (the model, the screen last shown, the sequence number), and the glue of the scanner over the async UART it is given (`gm65.rs`, through `gm65-scanner`): no board, no UART of its own, no toolkit |
 | `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
 | `specte-card` | board, tested on the host | the card behind the `Storage` seam of the model: a FAT volume (`fatfs`) over a block device, an image in a file on the host and the slot of the board in the firmware |
 | `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card, the scanner and the console |
@@ -151,13 +151,20 @@ at a wipe, and the firmware's keystore, are S6.
 
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
-0.2.0, the crate of the organization for the module, at the commit the workspace names
-(`firmware/src/gm65.rs`). `main.rs` starts its task as soon as the console is up. The task
-waits half a second for the module, runs the ladder of the crate (115200, then the 9600 of
-the factory settings, then the 57600 an M3Y keeps, and back to 115200), and reads from then
-on in the continuous policy without the buzzer. The ladder runs apart from the boot: where
-nothing is where the scanner would be it takes what its timeouts allow, about seven seconds
-(three bauds, two seconds each; not measured on a board), and the device is up before the
+0.2.0, the crate of the organization for the module, at the commit the workspace names. The
+glue is in two halves. `specte_device::gm65` (`device/src/gm65.rs`) is the half that knows
+no board: the ladder of the crate over any async UART that can change its baud, the start of
+scanning, and each read of the driver told as one of `News` (`Said`, `Frame`, `TooLong`,
+`UartError`). `firmware/src/gm65.rs` is the half that is of the board: the UART of USART6
+behind that baud-switch hook, the two waits, and the channel to the loop of the console.
+`main.rs` starts its task as soon as the console is up. The task waits half a second for the
+module, runs the ladder of the crate (115200, then the 9600 of the factory settings, then
+the 57600 an M3Y keeps, and back to 115200), and reads from then on in the continuous
+policy without the buzzer. The ladder runs apart from the boot: where nothing is where the
+scanner would be it takes what the timeouts of the crate add up to, about seven seconds
+(6,300 ms: three bauds, each two drains of 50 ms and a command that waits 2,000 ms, and
+500 ms of the wait; that is what the virtual clock of the crate's `sim` counts in the test
+below, a sum of timeouts and not a measurement on a board), and the device is up before the
 scanner has said anything. The console says `scanner: USART6 at 115200, waiting for the
 module to answer` at boot, then what the scanner is: `scanner: GM65, reading`,
 `scanner: absent (nothing answered where the scanner would be)`, or `scanner: not reading
@@ -168,11 +175,27 @@ the console brings one, after `{"event":"scanner","frame":N,"bytes":M}` (the fra
 since the boot). Where no scan is open it changes nothing and says nothing, and `!status`
 counts it. A code longer than the reader holds (2,048 bytes; the codes this firmware shows
 go to 2,331) is let go of, the console says `{"event":"scanner","lost":"too long"}`, and the
-crate lets it go (Amperstrand/gm65-scanner#120, the commit the workspace names) and the
-reader reads on. What the device does with a frame is tested on the host
+crate lets it go (Amperstrand/gm65-scanner#120, which the commit the workspace names holds)
+and the reader reads on. What the device does with a frame is tested on the host
 (`device/tests/scanner.rs`): the frames of the legacy, read as the module sends them, come
 to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
 owner's to place (#57, #39).
+
+The glue is tested on the host too, since 2026-12-14 (`device/tests/gm65_glue.rs`): the
+real driver of the crate and the real ladder run against the virtual GM65 module of its
+`sim` feature, on a virtual clock, through `specte_device::gm65` as the firmware calls it,
+and through no mock. A module at 115200, at the 9600 of its factory settings and at the
+57600 an M3Y keeps is found, and each says `scanner: GM65, reading` (the crate names every
+module that answers a GM65). An absent one is said absent after 6,300 virtual ms, the
+bauds the module saw being 9600, 57600 and 115200. One that answers garbage once the probe
+is over, or when the scan is to start, says `scanner: not reading (the module did not take
+its settings)` in bounded virtual time; one that answers garbage from its first byte is
+said absent, as the crate reports it. A code comes out as a frame without its end of line,
+and two back to back in turn; a code of 2,300 bytes is `too long` once and the code after
+it is a frame, the reader not made anew; an error of the UART injected is `UartError`, and
+the code after it is read. `sim` is a dev-dependency of `specte-device` alone: the tests and examples of
+that crate get it, and nothing else in the workspace. The firmware gets the crate with
+`async` alone, as before (`cargo tree -p specte-board -i gm65-scanner` says `async,sync`).
 
 The loopback has that arm behind a TCP port of its own, for the journey of the camera with
 no module (`--scanner=<host>:<port>`, `device/examples/loopback/scanner.rs`). A host writes
@@ -186,9 +209,10 @@ on <address>, reading` once, where the board says `scanner: GM65, reading`. With
 argument the loopback says nothing of a scanner. The journey runs through the port with
 `tools/journey.py --loopback --real --journey qr-sign --via scanner`: the tool starts the
 loopback with a free port of its own and writes each code to it (`tools/scanner_source.py`).
-What runs on the host is what the firmware does with a frame, and nothing more: the module,
-its UART and its driver are the crate's (Amperstrand/gm65-scanner, `firmware/src/gm65.rs`),
-they are not run on this road, and no board is. Read on 2026-12-14 at `564de04`: the three
+On this road what runs is what the firmware does with a frame, and nothing more: the
+module, its UART and its driver are the crate's (Amperstrand/gm65-scanner;
+`specte_device::gm65` and `firmware/src/gm65.rs` run against a virtual module by the tests
+above, not on this road), and no board is. Read on 2026-12-14 at `564de04`: the three
 forms passed through the port in 16.7 s with 58 checks;
 `device/tests/loopback_scanner.rs` and `tools/test_scanner_sign.py` hold it.
 
@@ -201,7 +225,17 @@ reader anew, the flash grows by 104 bytes with the recorded answers and 328 with
 and the static memory of the task is 2,056 bytes smaller (2026-12-13, at `ae118ae` against
 the same with the change, built the same way: 662,148, 136 and 17,228 against 662,252, 136
 and 15,172; 1,500,744, 140 and 17,852 against 1,501,072, 140 and 15,796; 1,434,764 and
-595,940 left in the flash). The ladder of the boot goes on the heap for as long as it runs
+595,940 left in the flash). With the glue's hardware-free half in `specte-device` and the
+pin at the head of Amperstrand/gm65-scanner#122 (2026-12-14, against `01ac662` and in one
+checkout, as the plain build carries its path): the recorded answers 670,684, 136 and
+15,260 against 669,900, 136 and 15,252 (784 bytes of text more); the real wallet
+1,507,792, 140 and 15,852 against 1,506,864, 140 and 15,844 (928 more); 8 bytes of static
+memory more in both, the future of the scanner's task, which keeps the count of the codes
+too long across a read. The code of the scanner itself is not what grew: its poll is 80
+bytes longer and 118 bytes of the channel's sender were inlined away. The rest is in the
+generic code of `alloc` and `core` (622 and 278 bytes with the wallet), which the one
+optimisation of the image lays out differently; which of its decisions does it was not run
+down. The ladder of the boot goes on the heap for as long as it runs
 (some 5 KB): a task keeps what its state machine holds for as long as the device runs, and
 the ladder's is as large as the buffer of the reader twice over.
 
