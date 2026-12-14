@@ -705,6 +705,18 @@ pub trait RandomBytes: Send {
 }
 
 // -------------------------------------------------------------------- model
+/// Who says whether a PIN entry is the right one: the variables, where the keystore keeps
+/// nothing or the screen asks for a PIN no row judges; the keystore, where the screen has a
+/// row `correct` and a row `wrong`; or nobody, where the keystore was asked and did not
+/// answer: no row is taken then (`Model::find_transition`).
+#[derive(Clone, Copy, PartialEq)]
+enum PinVerdict {
+    Variables,
+    Right,
+    Wrong,
+    Refused,
+}
+
 pub struct Model {
     pub spec: Spec,
     pub vars: BTreeMap<String, Var>,
@@ -734,6 +746,16 @@ pub struct Model {
     storage: Box<dyn Storage>,
     /// the smartcard the key of the keystore can live on (see [`Smartcard`])
     smartcard: Box<dyn Smartcard>,
+    /// the keystore at rest: the PIN, its count of attempts and the keys of the internal
+    /// flash (see [`KeyStore`]). [`AbsentKeyStore`] where none is given: the device of
+    /// today, which the model asks nothing and whose variables stand for what a keystore
+    /// would keep (`Model::keystore_opens`)
+    keystore: Box<dyn KeyStore>,
+    /// the old PIN of a change in course, from the screen that asked for it until the row
+    /// that sets the new one, where the keystore asks for it again ([`KeyStore::change_pin`]).
+    /// What the local of the legacy holds meanwhile (`change_pin`, src/keystore/ram.py:353-365),
+    /// and let go of as soon as the flow leaves its screens
+    old_pin: Option<Zeroizing<String>>,
     /// the file a prompt of the card asks of the user while the prompt is up: the save
     /// and the place of the file among its files (see `saves`)
     card_ask: Option<(Save, usize)>,
@@ -921,7 +943,8 @@ impl Model {
 
     /// The model with every part of it given: the spec, the screen it starts on, the
     /// variables that differ from the spec's, its clock, its wallet, its card, its
-    /// smartcard and its optional keypad random source.
+    /// smartcard and its optional keypad random source. The keystore at rest is the one
+    /// that keeps nothing ([`AbsentKeyStore`]).
     #[allow(clippy::too_many_arguments)]
     fn with_parts(
         spec: Spec,
@@ -932,6 +955,48 @@ impl Model {
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
         random: Option<Box<dyn RandomBytes>>,
+    ) -> Model {
+        Model::with_every_part(spec, start, variables, clock, crypto, storage, smartcard, random, None)
+    }
+
+    /// The model with the keystore at rest of the caller too (see [`KeyStore`]): the one over
+    /// an image of the flash, a keystore in memory ([`MemoryKeyStore`]), or none
+    /// ([`AbsentKeyStore`]). The keystore is read before the first screen is entered, so a
+    /// boot asks for the PIN a locked keystore keeps, warns of spent attempts, or lets a PIN
+    /// be chosen ([`Model::keystore_opens`]). The card is the caller's; there is no smartcard.
+    pub fn with_keystore(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        keystore: Box<dyn KeyStore>,
+    ) -> Model {
+        Model::with_every_part(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            None,
+            Some(keystore),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn with_every_part(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        smartcard: Box<dyn Smartcard>,
+        random: Option<Box<dyn RandomBytes>>,
+        keystore: Option<Box<dyn KeyStore>>,
     ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
@@ -957,6 +1022,8 @@ impl Model {
             crypto,
             storage,
             smartcard,
+            keystore: keystore.unwrap_or_else(|| Box::new(AbsentKeyStore::new())),
+            old_pin: None,
             card_ask: None,
             card_files: vec![],
             sd_file: None,
@@ -984,8 +1051,108 @@ impl Model {
             qr_opened_ns: 0,
             device_wallet_descriptor: None,
         };
+        // the keystore at rest is read before the first row is taken: the rows of the boot
+        // choose the screen from what it keeps
+        m.keystore_opens();
         m.enter(start, 1, "", None);
         m
+    }
+
+    /// Reads the keystore at rest as at a boot, before a row is taken: what it keeps is what
+    /// the variables say from here, and the rows of the boot choose the screen from them (the
+    /// PIN is asked, the spent attempts are warned of, or a PIN is chosen). A keystore that
+    /// keeps nothing is asked nothing: its variables stand as they were given. A keystore
+    /// that cannot be read is a device that waits for its PIN, closed to its host: never a
+    /// start without the PIN (docs/research/2026-12-13-keystore-at-rest.md, section 3.1, T3).
+    fn keystore_opens(&mut self) {
+        if self.keystore.keeps_nothing() {
+            return;
+        }
+        let (pin_set, left, max, files) = match self.keystore.open() {
+            Ok(Opened::Locked { left, max, files }) => (true, i64::from(left), i64::from(max), files),
+            // a corrupt keystore wiped itself and the device starts as new: the alert of the
+            // legacy for it is not shown (a finding on #338, the row S4)
+            Ok(Opened::Fresh) | Ok(Opened::Corrupt) => (false, 0, 0, Vec::new()),
+            Err(_) => {
+                self.set("pin_set", Var::Bool(true));
+                return;
+            }
+        };
+        let max = if pin_set { max } else { self.int_var("attempts_max").max(1) };
+        let left = if pin_set { left } else { max };
+        self.set("pin_set", Var::Bool(pin_set));
+        self.set("attempts_max", Var::Int(max));
+        self.set("attempts_left", Var::Int(left));
+        // a key saved to the flash is a file of the keystore (`is_key_saved`,
+        // src/keystore/flash.py:246-250)
+        self.set("key_saved", Var::Bool(!files.is_empty()));
+        self.set("key files", Var::List(files));
+    }
+
+    /// Who says whether a PIN entry is the right one: the variables, where the keystore keeps
+    /// nothing or the screen asks for a PIN no row judges; the keystore, where the screen has
+    /// a row `correct` and a row `wrong`; or nobody, where the keystore was asked and did not
+    /// answer: no row is taken then (`Model::find_transition`).
+
+    /// Asks the keystore for a PIN entry, once for the action: it spends an attempt before it
+    /// looks at the PIN, as the legacy does (`_unlock`, src/keystore/flash.py:115-125). The
+    /// count is what the keystore says: for a wrong PIN the rows read the count before the
+    /// entry and take one off themselves, so one more than it has left is written; for the
+    /// last attempt, or a keystore that found itself corrupt and wiped itself, none is left,
+    /// and the row of the critical alert is the one the rows take. The PIN goes in by
+    /// reference and is not kept.
+    fn keystore_verdict(&mut self, pin: &str) -> PinVerdict {
+        match self.keystore.verify(pin) {
+            Ok(Attempt::Verified) => PinVerdict::Right,
+            Ok(Attempt::Wrong { left, max }) => {
+                self.set("attempts_max", Var::Int(i64::from(max)));
+                self.set("attempts_left", Var::Int(i64::from(left) + 1));
+                PinVerdict::Wrong
+            }
+            Ok(Attempt::Exhausted) | Ok(Attempt::Corrupt) => {
+                self.set("attempts_left", Var::Int(0));
+                PinVerdict::Wrong
+            }
+            // nothing is counted by the model, and nothing of the PIN is kept
+            Err(_) => PinVerdict::Refused,
+        }
+    }
+
+    /// What a row asks of the keystore at rest, asked before anything of the row is set: the
+    /// rows that start the device over take the folder of the keystore off first (a wipe after
+    /// the last attempt, src/specter.py:133-136; the wipe of the user, :599-606); the screen
+    /// that confirms a PIN sets it in the keystore, or changes it where the old one was asked
+    /// (`setup_pin`, src/keystore/ram.py:289-294; `change_pin`, :351-365); the screen that
+    /// asked for the old PIN keeps it until then. A keystore that keeps nothing is asked
+    /// nothing: the variables stand for what it would keep. A keystore that refuses refuses
+    /// the row: nothing is set and the screen does not change, so no success screen stands for
+    /// what was not kept (section 2.4 of the design).
+    fn keystore_step(&mut self, t: &Transition, action: &Action, from: &str) -> Result<(), String> {
+        if self.keystore.keeps_nothing() {
+            return Ok(());
+        }
+        if t.to.as_deref() == Some("boot") && matches!(from, "alert.critical_wipe" | "prompt.wipe") {
+            return self.keystore.wipe().map_err(|refused| format!("the keystore refused the wipe: {refused}"));
+        }
+        if from == "settings.device" && t.to.as_deref() == Some("pin.change.old") {
+            self.old_pin = None;
+        }
+        let Action::Pin(pin) = action else { return Ok(()) };
+        if from == "pin.change.old" && t.arg.as_deref() == Some("correct") {
+            self.old_pin = Some(Zeroizing::new(pin.clone()));
+        }
+        if from == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
+            let refused = |e: KeystoreError| format!("the keystore refused the PIN: {e}");
+            if self.str_var("pin_flow") == "change" {
+                let Some(old) = self.old_pin.take() else {
+                    return Err("the old PIN of this change was not asked for".into());
+                };
+                self.keystore.change_pin(&old, pin).map_err(refused)?;
+            } else {
+                self.keystore.set_pin(pin).map_err(refused)?;
+            }
+        }
+        Ok(())
     }
 
     /// Whether a screen is one where the device waits for the PIN that opens it to its
@@ -1643,6 +1810,17 @@ impl Model {
             .and_then(|want| self.menu_value(want))
             .filter(|v| v.as_str().is_some_and(|file| file.starts_with("file:")));
         let mut value: Option<J> = None;
+        // A PIN entry is the keystore's to judge where the screen has a row `correct` and a
+        // row `wrong`: the keystore spends an attempt before it looks at the PIN, as the
+        // legacy does, so it is asked once for the action and its answer chooses the row.
+        // The screens that choose or confirm a new PIN judge nothing (`pin_tmp`)
+        let verdict = match action {
+            Action::Pin(p) if self.screen_judges_a_pin() => match self.keystore.keeps_nothing() {
+                true => PinVerdict::Variables,
+                false => self.keystore_verdict(p),
+            },
+            _ => PinVerdict::Variables,
+        };
         for at in 0..self.spec.transitions.len() {
             let row = &self.spec.transitions[at];
             let select = row.do_.as_deref() == Some("select");
@@ -1676,8 +1854,25 @@ impl Model {
                     }
                 }
                 Action::Pin(p) => match row.arg.as_deref() {
-                    Some("correct") => if *p != self.str_var("pin") { continue; },
-                    Some("wrong") => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
+                    Some("correct") => match verdict {
+                        // the variables stand for the keystore: the PIN is the one they keep
+                        PinVerdict::Variables => {
+                            if *p != self.str_var("pin") {
+                                continue;
+                            }
+                        }
+                        PinVerdict::Right => {}
+                        PinVerdict::Wrong | PinVerdict::Refused => continue,
+                    },
+                    Some("wrong") => match verdict {
+                        PinVerdict::Variables => {
+                            if *p == self.str_var("pin") || self.str_var("pin").is_empty() {
+                                continue;
+                            }
+                        }
+                        PinVerdict::Wrong => {}
+                        PinVerdict::Right | PinVerdict::Refused => continue,
+                    },
                     _ => {}
                 },
                 Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
@@ -1730,6 +1925,15 @@ impl Model {
             return Some((row.clone(), flags, value));
         }
         None
+    }
+
+    /// Whether the screen shown has a row that judges a PIN entry (`correct`, `wrong`): the
+    /// entry, the old PIN of a change, and the PIN of a device the user locked or that asks
+    /// for it on a way to its key.
+    fn screen_judges_a_pin(&self) -> bool {
+        self.spec.transitions.iter().any(|t| {
+            t.from == self.state && t.do_.as_deref() == Some("pin") && matches!(t.arg.as_deref(), Some("correct" | "wrong"))
+        })
     }
 
     /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
@@ -1883,6 +2087,9 @@ impl Model {
         self.card_refused = None;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        // the keystore at rest is asked before anything of the row is set, and a keystore
+        // that refuses refuses the whole row (`keystore_step`)
+        self.keystore_step(&t, action, &prev_state)?;
         // what the card host saved is let go of where the prompt that told of it, or the
         // code of it, is left (`sdhost`)
         if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
@@ -1996,6 +2203,9 @@ impl Model {
             // No request can be open here: the three rows to `boot` start from alerts and
             // prompts of the device that no command of the host opens
             self.host_closed = true;
+            // the keystore at rest is read again as at a boot: the device starts over
+            // (`keystore_opens`)
+            self.keystore_opens();
         }
         // The confirmation of the review of a transaction the camera brought signs where it
         // signs over USB, and the camera host shows the answer as a code, in the form the
@@ -2113,10 +2323,21 @@ impl Model {
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
-                self.set("pin", Var::Str(p.clone()));
+                if self.keystore.keeps_nothing() {
+                    // the variables stand for the keystore: the PIN is the one they keep
+                    self.set("pin", Var::Str(p.clone()));
+                } else {
+                    // the PIN is the keystore's (`keystore_step`): the entry that confirmed it
+                    // is let go of with the screen it was typed on
+                    self.set("pin_tmp", Var::Null);
+                }
                 let max = if let Var::Int(m) = self.vars.get("attempts_max").cloned().unwrap_or(Var::Int(10)) { m } else { 10 };
                 self.set("attempts_left", Var::Int(max));
             }
+        }
+        // the old PIN of a change is kept for the screens of the change alone
+        if self.old_pin.is_some() && !matches!(self.state.as_str(), "pin.setup.choose" | "pin.setup.confirm" | "alert.pin_mismatch") {
+            self.old_pin = None;
         }
         self.words_leave_with_their_screens();
         Ok(snap)
@@ -2412,6 +2633,7 @@ impl Model {
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the way to the export asks for the PIN with the key locked, as the keystore of
@@ -2420,6 +2642,7 @@ impl Model {
         // the lock as below
         if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the way to another smartcard asks for the PIN of the card that is in place with the
@@ -2427,6 +2650,7 @@ impl Model {
         // so nothing is answered for the key until the PIN is right
         if t.from == "prompt.card_switch" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the PIN was right: the key of a device the user locked is back (on a device that
@@ -2659,6 +2883,7 @@ impl Model {
         self.host_args.zeroize();
         self.release_signed_psbt();
         self.card_key = None;
+        self.old_pin = None;
         self.card_forget();
         self.qr_forget();
     }
