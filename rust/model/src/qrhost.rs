@@ -498,4 +498,12 @@ mod tests {
         assert_eq!(beyond(&Error::InvalidBase64), None);
         assert_eq!(beyond(&Error::UrDecode), None);
     }
+
+    #[test]
+    fn the_two_lines_of_an_error_are_the_legacy_s() {
+        assert_eq!(host_error("Invalid prefix"), "Host error: Invalid prefix");
+        assert_eq!(host_error(String::from("Invalid prefix")), "Host error: Invalid prefix");
+        assert_eq!(unexpected("Checksum mismatch"), "Unknown error: Checksum mismatch");
+        assert_eq!(unexpected(&String::from("invalid base64 QR payload")), "Unknown error: invalid base64 QR payload");
+    }
 }

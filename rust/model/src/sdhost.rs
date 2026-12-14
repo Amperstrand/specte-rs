@@ -401,3 +401,15 @@ impl Model {
         self.sd_answer = None;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_two_lines_of_an_error_are_the_legacy_s() {
+        assert_eq!(host_error("No matching files found on the SD card"), "Host error: No matching files found on the SD card");
+        assert_eq!(unexpected(&StorageError::Absent), "Unknown error: the card is not present");
+        assert_eq!(unexpected(&StorageError::Failed(String::from("I/O"))), "Unknown error: the card failed: I/O");
+    }
+}
