@@ -44,7 +44,7 @@ a lane never runs it on its own work. In mode `all` it takes sixteen steps, in t
 | 9 | what the Python spec model answers the host in every place of a session | `tools/host_session_matrix.py --check` |
 | 10 | the Rust model replays the stories | `cargo test` in `rust/` |
 | 11 | the host tests of the board workspace | `cargo test --locked --target x86_64-unknown-linux-gnu -p specte-card -p specte-device -p specte-render` in `rust/board/` |
-| 12 | the firmware checks for its target, with and without the wallet | `cargo check --locked -p specte-board --target thumbv7em-none-eabihf`, then with `--features wallet` |
+| 12 | the firmware checks for its target, the default image with the wallet | `cargo check --locked -p specte-board --target thumbv7em-none-eabihf`, once: `wallet` is a default feature of the firmware since the owner's decision of 2026-12-13 (#50, `7680190870`), and no step checks a build on the recorded answers |
 | 13 | the legacy oracle is what the spec names | `tools/oracle_identity.py`, from a pristine checkout of the commit the spec names; its verdict must say `oracle: agree` |
 | 14 | Robot, target `legacy_sim` | the real legacy firmware, up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`); one union, written only when every story ran exactly once |
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |

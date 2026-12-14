@@ -202,7 +202,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
      cd rust && heavy cargo test --locked --offline            # the Rust workspace (the gate runs it too)
      cd rust/board && heavy cargo host-test --locked --offline # the crates of the board, on the host
      cd rust/board && heavy cargo host-run -p specte-device --example window -- regtest --scale 1
-     cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
+      cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf   # the real wallet is a default feature
 
      tools/netns-exec .venv/bin/python tools/crawl_legacy.py crawl --seconds 1500   # record
      .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list

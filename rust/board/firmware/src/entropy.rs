@@ -8,6 +8,10 @@
 //! generation) and the model's PIN keypad (`specte_model::RandomBytes`, where a refusal falls
 //! back to the boot clock).
 //!
+//! The generator is wired whatever the features (the owner's decision of 2026-12-13, #50
+//! `7680190870`): without the feature `wallet` the firmware has no wallet, and the generator
+//! feeds the keypad alone.
+//!
 //! What here waits a bounded time, refuses an error and refuses a word of zeroes is decided
 //! apart from the registers, where a test of the host can drive them
 //! (`rust/board/device/src/entropy.rs`). The registers themselves are the board's alone.
@@ -74,6 +78,7 @@ impl ChipEntropy {
     }
 }
 
+#[cfg(feature = "wallet")]
 impl specte_crypto::Entropy for ChipEntropy {
     fn fill(&self, bytes: &mut [u8]) -> bool {
         ChipEntropy::fill(self, bytes)
@@ -83,7 +88,8 @@ impl specte_crypto::Entropy for ChipEntropy {
 /// Static storage for one shared [`ChipEntropy`].
 pub type SharedCell = StaticCell<Mutex<CriticalSectionRawMutex, ChipEntropy>>;
 
-/// One generator of the chip shared between the wallet and the model's shuffled keypad.
+/// One generator of the chip shared between the wallet (where the build has it) and the
+/// model's shuffled keypad.
 ///
 /// The mutex holds its critical section only while toggling the lock flag, never while waiting on
 /// the RNG registers. Asked while already held, it leaves `bytes` zeroed and returns `false`,
@@ -107,6 +113,7 @@ impl SharedChipEntropy {
     }
 }
 
+#[cfg(feature = "wallet")]
 impl specte_crypto::Entropy for SharedChipEntropy {
     fn fill(&self, bytes: &mut [u8]) -> bool {
         SharedChipEntropy::fill(self, bytes)
