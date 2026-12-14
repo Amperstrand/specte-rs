@@ -26,3 +26,6 @@ std = ["bitcoin/std", "bitcoin/base64", "miniscript/std", "bip39/std"]
 # (`secp-lowmemory`) and the hash functions give up their specialised code (`small-hash`).
 # `bitcoin_hashes` is a dependency only to switch that feature on.
 low-memory = ["bitcoin/secp-lowmemory", "dep:bitcoin_hashes", "bitcoin_hashes/small-hash"]
+
+[lints]
+workspace = true

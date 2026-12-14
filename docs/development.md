@@ -75,6 +75,18 @@ answers, with the entropy of the chip wired to the shuffled keypad all the same.
 away in `rust/board` as the gate does (`env -u RUSTUP_TOOLCHAIN cargo ..`), or another
 toolchain stands in for the pin.
 
+The lints: `rust/Cargo.toml` carries `[workspace.lints]`, at the level of a warning only
+(`clippy::all`, `rust_2018_idioms`; nothing is refused for them), and a member inherits the
+table with `[lints] workspace = true`. A crate is taken one per pull request, with what the
+lints find in its production code cleaned in the same pull request; a member that is not taken
+yet carries an empty `[lints]` table, without which cargo warns that it does not inherit the
+table. The board workspace has no table: it builds the crates of `rust/` by path, as
+dependencies, and cargo caps the lints of a dependency. To read them:
+
+```
+cd rust && heavy cargo clippy --workspace --locked --all-targets
+```
+
 ## Run the desktop window
 
 ```
