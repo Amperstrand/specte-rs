@@ -2927,7 +2927,8 @@ fn format_of(value: &J) -> Option<QrFormat> {
 
 // ------------------------------------------------------------- view model
 /// What a renderer draws: plain positioned widgets derived from the spec.
-/// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
+/// Toolkit-agnostic on purpose: `specte-render` (embedded-graphics) draws this, and a renderer
+/// of another toolkit is to draw the same.
 /// `opacity` is the text opacity in percent (100 = plain).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lbl {

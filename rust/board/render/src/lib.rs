@@ -2,9 +2,7 @@
 //! spec, with embedded-graphics.
 //!
 //! Nothing here knows about individual screens: the boxes, the colours and the texts come from
-//! the compiled spec. The simulator draws the same view model with Slint
-//! (`rust/sim/ui/app.slint`); this crate follows that window widget for widget, in the same
-//! order, so a screen reads the same through both.
+//! the compiled spec.
 //!
 //! The same code runs on the host and on the board. It draws into a [`Canvas`], pixels the
 //! caller owns: the renderer reads them back for the one thing that has to be blended (the

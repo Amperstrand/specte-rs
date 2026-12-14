@@ -137,3 +137,18 @@ deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/
 and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
 D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
 this entry as one commit.
+
+## D16. One engine: the loopback; rust/sim is deleted (2026-12-13)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`, section 4), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`. The word is the
+one D15 records; this entry is the record of what was done under it (retirement C4):
+
+> Way (a): the loopback becomes the only engine and rust/sim is deleted; the two Rust workspaces stay as they are.
+
+The crate `rust/sim` (`specte-sim`, the Slint window of the first Rust executor) leaves the
+workspace of `rust/`: the loopback of `rust/board` (`specte-device::Session`, the real wallet) is
+the one engine, and what named the simulator says what is true. The two Rust workspaces stay as
+they are. D11 does not change: Slint as a renderer of a later pass stays deferred, not dropped.
+D1 and D9 hold after `2026-12-14T05:00Z`; a different word of the owner reverts this as one commit.

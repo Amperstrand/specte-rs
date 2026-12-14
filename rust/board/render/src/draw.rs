@@ -1,4 +1,4 @@
-//! The screen: one function for the whole view model, following `rust/sim/ui/app.slint`.
+//! The screen: one function for the whole view model.
 
 use embedded_graphics::geometry::{Angle, Dimensions, Point, Size};
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
@@ -29,7 +29,7 @@ const THUMB: i32 = 6;
 const THUMB_LEAST: i32 = 40;
 const THUMB_GAP: i32 = 8;
 
-/// The colour of a `#RRGGBB` of the theme; black when the text is not one, as in the simulator.
+/// The colour of a `#RRGGBB` of the theme; black when the text is not one.
 pub fn parse_color(hex: &str) -> Rgb888 {
     let digits =
         |at: usize| u32::from_str_radix(hex.get(at..at + 2).unwrap_or(""), 16).unwrap_or(0) as u8;
@@ -266,7 +266,7 @@ fn spinner<C: TrueColor>(canvas: &mut Canvas<'_, C>, a: &ArcVm) {
     }
     let scale = |v: i32| v * w.min(h) / SPINNER_BOX;
     let stroke = scale(a.width as i32).max(1);
-    // A stroke lies centred on the outline of the circle, as the ring's line does in Slint.
+    // A stroke lies centred on the outline of the circle.
     let radius = scale(SPINNER_RADIUS);
     let center = Point::new(a.x as i32 + w / 2, a.y as i32 + h / 2);
     let diameter = (radius * 2) as u32;
