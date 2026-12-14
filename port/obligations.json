@@ -2874,7 +2874,7 @@
    "evidence": [
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/board/README.md:815",
+    "rust/board/README.md:830",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -2959,7 +2959,7 @@
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74",
     "docs/research/experiments/2026-12-12-card-for-the-board/README.md:11",
-    "rust/board/firmware/src/main.rs:250",
+    "rust/board/firmware/src/main.rs:246",
     "docs/research/experiments/2026-12-10-virtual-board.md:56"
    ],
    "proven_by": [],
@@ -5046,8 +5046,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:238 (`!status`: `sd` is self.card.status_sd(slot::detect_present()))",
-    "rust/board/firmware/src/main.rs:255 (`!identity`: `sd` is self.card.is_ready())"
+    "rust/board/firmware/src/main.rs:234 (`!status`: `sd` is self.card.status_sd(slot::detect_present()))",
+    "rust/board/firmware/src/main.rs:251 (`!identity`: `sd` is self.card.is_ready())"
    ],
    "fields": [
     "sd"
@@ -5073,8 +5073,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:238 (`!status`: `scanner` is self.scanner.status_json())",
-    "rust/board/firmware/src/main.rs:255 (`!identity`: `scanner` is self.scanner.is_reading())"
+    "rust/board/firmware/src/main.rs:234 (`!status`: `scanner` is self.scanner.status_json())",
+    "rust/board/firmware/src/main.rs:251 (`!identity`: `scanner` is self.scanner.is_reading())"
    ],
    "fields": [
     "qr",
@@ -5098,8 +5098,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:238 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:255 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:234 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:251 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "card",
@@ -5127,8 +5127,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:238 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:255 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:234 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:251 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "storage",
@@ -5151,8 +5151,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:238 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:255 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:234 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:251 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "touch"

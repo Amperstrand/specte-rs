@@ -79,6 +79,9 @@ LOOPBACK_TABLE = ("file                     stories  lb_pass lb_skip lb_fail  ga
                   "TOTAL                          72        72       0       0        72      72      0      0   208.3")
 # the two Robot executors of the gate since 2026-12-13: it runs no leg of rust_sim
 EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
+FW_STEP = "rust/board: the firmware checks for its target, the default image with the wallet"
+FW_STEP_TWO_IMAGES = "rust/board: the firmware checks for its target, with and without the wallet"
+HOST_TESTS_STEP = "rust/board: the host tests of the board workspace (card, device, render)"
 
 
 def with_loopback(log: str, body: str) -> str:
@@ -288,8 +291,8 @@ class Tool(unittest.TestCase):
     def test_a_gate_recognizes_cargo_board_host_tests_and_firmware_checks(self):
         extra = [
             ("Rust model replays the stories", ""),
-            ("rust/board: the host tests of the board workspace (card, device, render)", ""),
-            ("rust/board: the firmware checks for its target, with and without the wallet", ""),
+            (HOST_TESTS_STEP, ""),
+            (FW_STEP, ""),
         ]
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")], extra_steps=extra))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
@@ -303,8 +306,7 @@ class Tool(unittest.TestCase):
             "test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s\n"
             "test result: ok. 210 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s\n",
         )
-        self.write("build/gate-board-check.log", "\n")
-        self.write("build/gate-board-check-wallet.log", "warning: unused variable: `x`\n")
+        self.write("build/gate-board-check.log", "warning: unused variable: `x`\n")
         data = self.manifest()
         self.assertEqual(data["not_of_this_run"], [])
         self.assertEqual(data["refused"], [])
@@ -315,6 +317,38 @@ class Tool(unittest.TestCase):
         board = self.suite(data, "board-host-test")
         self.assertEqual(counts(board), {"tests": 225, "passed": 224, "failed": 0, "skipped": 1, "other": 0})
         self.assertEqual((board["suites"], board["ignored"], board["kind"]), (2, 1, "cargo"))
+        self.assertEqual([(entry["name"], entry["status"], entry["errors"], entry["warnings"], entry["features"])
+                          for entry in data["checks"]], [("board-check", "PASS", 0, 1, [])])
+
+    def test_the_wallet_check_log_is_read_beside_the_gate_log_of_an_earlier_tree_and_no_other(self):
+        """Since 2026-12-13 the gate checks one image. The log of the wallet check is read as a
+        check only beside the `gate.log` of a gate that checked two images; beside the log of a
+        gate that checked one it is what an earlier gate left."""
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")],
+                                              extra_steps=[(HOST_TESTS_STEP, ""), (FW_STEP, "")]))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+        self.write("build/gate-board-check.log", "\n")
+        self.write("build/gate-board-check-wallet.log", "warning: unused variable: `x`\n")
+        data = self.manifest()
+        self.assertEqual([entry["name"] for entry in data["checks"]], ["board-check"])
+        self.assertEqual([(entry["file"], entry["why"]) for entry in data["not_of_this_run"]],
+                         [("build/gate-board-check-wallet.log",
+                           "not a step of build/gate.log: the gate ran no step for gate-board-check-wallet.log")])
+
+        self.dir = self.home / "two-images"
+        self.dir.mkdir()
+        self.write("build/gate.log", gate_log(
+            [("spec", "6 tests, 6 passed, 0 failed")],
+            extra_steps=[(HOST_TESTS_STEP, ""),
+                         (FW_STEP_TWO_IMAGES, "error: could not compile `specte-board`\n"
+                                              "GATE FAILED: firmware check (wallet) (exit status 101)")],
+        ))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+        self.write("build/gate-board-check.log", "\n")
+        self.write("build/gate-board-check-wallet.log",
+                   "error[E0433]: failed to resolve\nerror: could not compile `specte-board`\n")
+        data = self.manifest()
+        self.assertEqual(data["not_of_this_run"], [])
         checks = {entry["name"]: entry for entry in data["checks"]}
         self.assertEqual(sorted(checks), ["board-check", "board-check-wallet"])
         self.assertEqual((checks["board-check"]["status"], checks["board-check"]["errors"],
@@ -322,7 +356,8 @@ class Tool(unittest.TestCase):
                          ("PASS", 0, 0, []))
         self.assertEqual((checks["board-check-wallet"]["status"], checks["board-check-wallet"]["errors"],
                           checks["board-check-wallet"]["warnings"], checks["board-check-wallet"]["features"]),
-                         ("PASS", 0, 1, ["wallet"]))
+                         ("FAIL", 2, 0, ["wallet"]))
+        self.assertIn("GATE FAILED: firmware check (wallet)", checks["board-check-wallet"]["why"])
 
     def test_the_step_of_the_loopback_is_counted_and_its_files_are_the_gate_s_own(self):
         steps = [("spec", "72 tests, 72 passed, 0 failed"), ("legacy_sim", "72 tests, 72 passed, 0 failed")]
@@ -386,10 +421,10 @@ class Tool(unittest.TestCase):
 
     def test_board_host_test_failures_and_firmware_check_failures_are_recorded(self):
         extra = [
-            ("rust/board: the host tests of the board workspace (card, device, render)", ""),
+            (HOST_TESTS_STEP, ""),
             (
-                "rust/board: the firmware checks for its target, with and without the wallet",
-                "error: could not compile `specte-board`\nGATE FAILED: firmware check (wallet) (exit status 101)",
+                FW_STEP,
+                "error: could not compile `specte-board`\nGATE FAILED: firmware check (exit status 101)",
             ),
         ]
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")], extra_steps=extra))
@@ -399,17 +434,14 @@ class Tool(unittest.TestCase):
             "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\n"
             "test result: FAILED. 209 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s\n",
         )
-        self.write("build/gate-board-check.log", "\n")
-        self.write("build/gate-board-check-wallet.log", "error[E0433]: failed to resolve\nerror: could not compile `specte-board`\n")
+        self.write("build/gate-board-check.log", "error[E0433]: failed to resolve\nerror: could not compile `specte-board`\n")
         data = self.manifest()
         board = self.suite(data, "board-host-test")
         self.assertEqual(counts(board), {"tests": 224, "passed": 223, "failed": 1, "skipped": 0, "other": 0})
         self.assertEqual((board["suites"], board["failed_suites"]), (2, 1))
-        checks = {entry["name"]: entry for entry in data["checks"]}
-        self.assertEqual(checks["board-check"]["status"], "PASS")
-        self.assertEqual(checks["board-check-wallet"]["status"], "FAIL")
-        self.assertEqual(checks["board-check-wallet"]["errors"], 2)
-        self.assertIn("GATE FAILED: firmware check (wallet)", checks["board-check-wallet"]["why"])
+        self.assertEqual([(entry["name"], entry["status"], entry["errors"]) for entry in data["checks"]],
+                         [("board-check", "FAIL", 2)])
+        self.assertIn("GATE FAILED: firmware check (exit status 101)", data["checks"][0]["why"])
 
     def test_stale_or_unrun_board_logs_land_in_not_of_this_run(self):
         self.write("build/gate.log", gate_log([("legacy_sim", "6 tests, 6 passed, 0 failed")], mode="legacy"))
@@ -426,8 +458,8 @@ class Tool(unittest.TestCase):
 
     def test_board_logs_in_subdirectory_or_older_than_gate_are_not_of_this_run(self):
         extra = [
-            ("rust/board: the host tests of the board workspace (card, device, render)", ""),
-            ("rust/board: the firmware checks for its target, with and without the wallet", ""),
+            (HOST_TESTS_STEP, ""),
+            (FW_STEP, ""),
         ]
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")], extra_steps=extra))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
@@ -444,7 +476,7 @@ class Tool(unittest.TestCase):
         self.assertIn("not beside build/gate.log", data["not_of_this_run"][1]["why"])
 
     def test_board_host_test_compile_error_and_standalone_firmware_check(self):
-        extra = [("rust/board: the host tests of the board workspace (card, device, render)", "")]
+        extra = [(HOST_TESTS_STEP, "")]
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")], extra_steps=extra))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
         self.write("build/gate-board-host-test.log", "error: could not compile `specte-device`\n")
@@ -466,8 +498,7 @@ class Tool(unittest.TestCase):
         self.dir.mkdir()
         self.write("build/gate.log", gate_log(
             [("spec", "6 tests, 6 passed, 0 failed")],
-            extra_steps=[("rust/board: the firmware checks for its target, with and without the wallet",
-                          "GATE FAILED: firmware check (exit status 137)")],
+            extra_steps=[(FW_STEP, "GATE FAILED: firmware check (exit status 137)")],
         ))
         self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
         self.write("build/gate-board-check.log", "\n")

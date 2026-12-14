@@ -34,8 +34,11 @@
 # where 23 of the 28 proofs of the four security invariants stand (#145), and the check of the
 # firmware for its target were seen by hand only. The host tests are judged as the Rust suites
 # are, from build/gate-board-host-test.log; the firmware by the exit status of cargo check and
-# by its lines that say error. A check does not link: the size of the image is not judged here
-# (rust/board/tools/build_image.py builds it). tools/test_gate_board_steps.sh tries both steps.
+# by its lines that say error. One image is checked, the default one: the real wallet is a
+# default feature of specte-board since 2026-12-13 (the owner's decision, #50 7680190870), and
+# a build on the recorded answers (--no-default-features) is checked by no step. A check does
+# not link: the size of the image is not judged here (rust/board/tools/build_image.py builds it).
+# tools/test_gate_board_steps.sh tries both steps.
 # build/gate.log is read by tools/status.py.
 # The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
 # one output stands for them all, and it is written only when every test of the suites ran
@@ -457,15 +460,13 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-board-host-test.log"; then
     fail "board host tests (no test passed)"
   fi
-  step "rust/board: the firmware checks for its target, with and without the wallet"
-  for wallet in "" wallet; do
-    cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf ${wallet:+--features wallet} 2>&1); crc=$?
-    printf '%s\n' "$cout" > "${LOG%.log}-board-check${wallet:+-$wallet}.log"
-    if [[ $crc -ne 0 ]] || printf '%s\n' "$cout" | grep -qE "^error"; then
-      printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
-      fail "firmware check${wallet:+ (wallet)} (exit status $crc)"
-    fi
-  done
+  step "rust/board: the firmware checks for its target, the default image with the wallet"
+  cout=$(cd rust/board && env -u RUSTUP_TOOLCHAIN cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf 2>&1); crc=$?
+  printf '%s\n' "$cout" > "${LOG%.log}-board-check.log"
+  if [[ $crc -ne 0 ]] || printf '%s\n' "$cout" | grep -qE "^error"; then
+    printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    fail "firmware check (exit status $crc)"
+  fi
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then

@@ -8,8 +8,12 @@
                                                             does the manifest say what this tree says?
 
 A gate leaves `build/gate.log`, `build/robot-*/output.xml`, `build/gate-cargo-test.log`,
-`build/gate-board-host-test.log`, `build/gate-board-check.log` and
-`build/gate-board-check-wallet.log`. Its step of the loopback (since 2026-12-12) leaves
+`build/gate-board-host-test.log` and `build/gate-board-check.log`, one check of the firmware
+since 2026-12-13: the default image of `specte-board`, asked with no feature beyond the
+defaults (`features` says what the name of a log says, never what the crate's defaults are). A
+`gate-board-check-wallet.log` is what a gate of an earlier tree left, which checked a second
+image with `--features wallet`: it is read beside the `gate.log` of such a gate, and named under
+`not_of_this_run` beside any other. Its step of the loopback (since 2026-12-12) leaves
 `build/gate-loopback.log` and `build/loopback-shadow/` beside them: the record of that step is
 its one line in `gate.log`, and those files are read no further. Since 2026-12-13 the gate runs
 two Robot executors, the spec model and the legacy simulator: a `robot-rust/output.xml` under
@@ -452,7 +456,8 @@ def read_gate_log(run: Readings, path: Path) -> None:
                 gate["steps"]["gate-board-host-test.log"] = number
             elif line.startswith("== rust/board: the firmware checks"):
                 gate["steps"]["gate-board-check.log"] = number
-                gate["steps"]["gate-board-check-wallet.log"] = number
+                if "with and without the wallet" in line:
+                    gate["steps"]["gate-board-check-wallet.log"] = number
                 in_fw_step = True
         elif in_fw_step:
             if line.startswith("GATE FAILED: firmware check (wallet)"):
