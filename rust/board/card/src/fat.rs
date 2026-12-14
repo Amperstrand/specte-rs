@@ -35,6 +35,16 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
         self.device.release();
     }
 
+    fn flush(&mut self) -> Result<(), Self::Error> {
+        if let Err(error) = self.device.flush() {
+            if self.write_error.is_none() {
+                *self.write_error = Some(format!("{error:?}"));
+            }
+            return Err(error);
+        }
+        Ok(())
+    }
+
     fn block_size(&self) -> u32 {
         self.device.block_size()
     }
@@ -168,23 +178,36 @@ impl<B: BlockDevice> Fat<B> {
         call: impl FnOnce(&FileSystem<Stream<Tracked<'_, B>>>) -> FatResult<T>,
     ) -> Result<T, StorageError> {
         let mut write_error = None;
-        let stream = Stream::new(Tracked { device: &mut self.device, write_error: &mut write_error });
+        let stream = Stream::new(Tracked {
+            device: &mut self.device,
+            write_error: &mut write_error,
+        });
         let fs = match FileSystem::new(stream, FsOptions::new()) {
             Ok(fs) => fs,
             Err(_) => return Err(StorageError::Corrupt),
         };
         let out = call(&fs);
-        let io_error = fs.read_status_flags().map(|flags| flags.io_error()).unwrap_or(true);
+        let io_error = fs
+            .read_status_flags()
+            .map(|flags| flags.io_error())
+            .unwrap_or(true);
         let synced = fs.unmount();
+        let flushed = self.device.flush();
         match out {
             Ok(value) => {
                 synced.map_err(|error| failed(error, true))?;
                 if let Some(error) = write_error {
                     return Err(StorageError::Failed(error));
                 }
+                if let Err(error) = flushed {
+                    return Err(StorageError::Failed(format!("{error:?}")));
+                }
                 Ok(value)
             }
-            Err(error) => Err(failed(error, io_error || write_error.is_some())),
+            Err(error) => Err(failed(
+                error,
+                io_error || write_error.is_some() || flushed.is_err(),
+            )),
         }
     }
 
@@ -208,7 +231,11 @@ impl<B: BlockDevice> Fat<B> {
             entries.push(Entry {
                 name,
                 directory: entry.is_dir(),
-                size: if entry.is_file() { u32::try_from(entry.len()).unwrap_or(u32::MAX) } else { 0 },
+                size: if entry.is_file() {
+                    u32::try_from(entry.len()).unwrap_or(u32::MAX)
+                } else {
+                    0
+                },
             });
         }
         Ok(entries)
@@ -224,7 +251,11 @@ impl<B: BlockDevice> Fat<B> {
             _ => format!("{name}.tmp"),
         };
         // a name that ends in `.tmp` would be its own temporary file
-        if with_tmp == name { format!("{name}.tmp") } else { with_tmp }
+        if with_tmp == name {
+            format!("{name}.tmp")
+        } else {
+            with_tmp
+        }
     }
 
     /// The save of a file: written under its temporary name, whole, then put under its
@@ -240,7 +271,8 @@ impl<B: BlockDevice> Fat<B> {
         // no room is said before anything is written: the new file needs a cluster for
         // every cluster of its size, and the old one is on the card meanwhile
         let stats = fs.stats()?;
-        let needed = u32::try_from(data.len().div_ceil(stats.cluster_size() as usize)).unwrap_or(u32::MAX);
+        let needed =
+            u32::try_from(data.len().div_ceil(stats.cluster_size() as usize)).unwrap_or(u32::MAX);
         if stats.free_clusters() < needed {
             return Err(fatfs::Error::NotEnoughSpace);
         }
@@ -286,9 +318,12 @@ impl<B: BlockDevice> Fat<B> {
     /// of the card: nothing in it, or nothing before, after or between its `/`.
     fn split(name: &str) -> Result<(&str, &str), StorageError> {
         let (folder, file) = name.rsplit_once('/').unwrap_or(("", name));
-        let no_part = |folder: &str| !folder.is_empty() && folder.split('/').any(|part| part.is_empty());
+        let no_part =
+            |folder: &str| !folder.is_empty() && folder.split('/').any(|part| part.is_empty());
         if name.starts_with('/') || file.is_empty() || no_part(folder) {
-            return Err(StorageError::Failed(String::from("not a path of a file of the card")));
+            return Err(StorageError::Failed(String::from(
+                "not a path of a file of the card",
+            )));
         }
         Ok((folder, file))
     }
