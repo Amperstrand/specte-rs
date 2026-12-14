@@ -266,8 +266,11 @@ class TheLeg(unittest.TestCase):
 class TheLegInTheLadder(unittest.TestCase):
     def test_the_leg_runs_after_the_others_and_is_not_judged(self) -> None:
         rep = report({"binary": "/built/loopback", "built": "?", "sources_newer_than_the_binary": []})
-        with mock.patch.object(vt, "loopback_leg", return_value=mixed()) as leg:
-            vt.loopback_run(rep, Path("/out"), STORIES)
+        # four loopbacks, the default of the gate, whatever the environment of this
+        # run says (a gate started with GATE_LOOPBACKS=2 runs this file too)
+        with mock.patch.dict(os.environ, {"GATE_LOOPBACKS": "4"}):
+            with mock.patch.object(vt, "loopback_leg", return_value=mixed()) as leg:
+                vt.loopback_run(rep, Path("/out"), STORIES)
         leg.assert_called_once_with(Path("/out"), STORIES, Path("/built/loopback"), "4")
         self.assertEqual((rep["loopback"]["passed"], rep["steps"]["loopback"]["log"], rep["verdict"]), (1, "loopback.log", "clean"))
 
