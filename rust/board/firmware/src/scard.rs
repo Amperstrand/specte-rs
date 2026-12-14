@@ -2,20 +2,33 @@
 //! `Characters` of `specte-satochip` (`iso7816`). Built with the feature `satochip`.
 //!
 //! **Not run on the board yet.** The T=1 above it is proved on the host, against a peer
-//! that speaks it for the mock card (`rust/satochip/tests/t1.rs`); the registers here are
+//! that speaks it as a card does (`rust/satochip/tests/t1.rs`); the registers here are
 //! those of the legacy's reader (`f469-disco` `usermods/scard`, `util.py:15-23`, and the
-//! netlist of the Specter Shield), read and not written by a board of ours. What the board
+//! netlist of the Specter Shield), read and not written by a board of ours, the framing
+//! of the line at each activation included. What the board
 //! has to show: that the receiver hears the card on the one wire of the slot (the shield
 //! wires `SC_IO` to `PA2` alone: the legacy hears its own characters unless it switches the
-//! receiver off, which is what [`Usart2Chars::send`] does too), and that the card in the
-//! seat of the bench is seen by the `OFF` pin of the ST8034HN.
+//! receiver off, which is what [`Usart2Chars::send`] does too), and that `PC2` reads
+//! high with a card seated and the card unpowered, before the first reset of it (the
+//! datasheet says so, section 6.10: outside a session `OFF` is low without a card and high
+//! with one; a unit of the bench that reads it low with a card seated makes every reset
+//! answer `CardAbsent`).
+//!
+//! The card is always taken from cold: [`Characters::deactivate`], the supply gone, then
+//! [`Characters::activate`]. A reset with the supply on is a reset too (a warm reset), but
+//! it is not what [`specte_smartcard::CardTransport::reset`] promises: a card that lost
+//! its session. The applet of v0.14 counts power cycles for its reset to the factory state.
 //!
 //! The line (RM0386, "USART", smartcard mode): a character is 8 bits and an even parity
 //! in 9 bits; the ATR comes in 1.5 stop bits and a guard time of 16, the blocks of T=1 in
-//! 1 stop bit and the guard time the card asks for. The clock of the card is the clock of
-//! the peripheral (45 MHz on APB1) by twice the prescaler of 5: 4.5 MHz. The divider makes
-//! one element of time of 372 clocks of the card, whatever the clock of the peripheral is
-//! (`USARTDIV = 46.5 x prescaler`): the card at its default ratio, `TA1` not negotiated.
+//! 1 stop bit and the guard time the card asks for. (The legacy leaves the line in the
+//! framing of the ATR for the blocks too, `ports/stm32/scard_io.c:174-196`: this line goes
+//! to the framing of the blocks after the ATR, and back at each reset.)
+//!
+//! The clock of the card is the clock of the peripheral (45 MHz on APB1) by twice the
+//! prescaler of 5: 4.5 MHz. The divider makes one element of time of 372 clocks of the
+//! card, whatever the clock of the peripheral is (`USARTDIV = 46.5 x prescaler`): the card
+//! at its default ratio, `TA1` not negotiated.
 //!
 //! The pins:
 //! - `PA2`, `USART2_TX`: the I/O line of the card (open drain, pulled up);
@@ -23,7 +36,8 @@
 //! - `PG10`: the reset of the card, as the ST8034HN drives it: low while asserted, high
 //!   once released (the card answers with the ATR);
 //! - `PC5`: `CMDVCC` of the ST8034HN: low gives the card its 5 V;
-//! - `PC2`: `OFF` of the ST8034HN: high while a card is in the seat.
+//! - `PC2`: `OFF` of the ST8034HN: read while the card has no supply, where it is high
+//!   with a card in the seat and low without one. Inside a session it says the card left.
 
 use alloc::boxed::Box;
 
@@ -45,9 +59,15 @@ const PRESCALER: u8 = 5;
 const DIVIDER: u16 = 3720;
 /// The guard time of the ATR, in elements of time.
 const ATR_GUARD: u8 = 16;
-/// The clock of the card must be on before the card gets its supply (ST8034HN): the
-/// clock runs from the moment the line is made, and never stops.
+/// The reset of the card is held for this long once it has its supply (the legacy holds
+/// it as long: `RESET_TIME_MS`): `tACT` is 400 to 40 000 clocks of the card, 89 µs to
+/// 8.9 ms at the clock here.
 const ACTIVATE_MS: u64 = 5;
+/// The supply is off for at least this long before it comes again: `tDEACT` is 250 µs at
+/// most (35 µs and 90 µs at least and typically; ST8034HN, section 6.8), the supply takes
+/// its time to fall, and the clock of the card must be stable for 5 µs before the next
+/// activation.
+const DEACTIVATE_MS: u64 = 1;
 /// No character is on the line longer than this.
 const CHARACTER_MS: u64 = 100;
 
@@ -203,8 +223,19 @@ fn within(millis: u64, ready: impl Fn() -> bool) -> Result<(), TransportError> {
 
 impl Characters for Usart2Chars {
     fn activate(&mut self) -> Result<(), TransportError> {
-        // the reset is asserted before the supply comes, and released `tACT` later
+        // the line as an ATR takes it, whatever the last session left it in (the blocks
+        // of T=1 in one stop bit and the guard time the card asked for): 1.5 stop bits
+        // and the long guard time. The USART is taken off for the two registers that
+        // take a new value, as in [`Self::block_mode`]
+        USART2.cr1().modify(|w| w.set_ue(false));
+        USART2
+            .cr2()
+            .modify(|w| w.set_stop(usart::vals::Stop::STOP1P5));
+        USART2.gtpr().modify(|w| w.set_gt(ATR_GUARD));
+        USART2.cr1().modify(|w| w.set_ue(true));
+        // the reset is asserted before the supply comes
         GPIOG.bsrr().write(|w| w.set_br(10, true));
+        // the supply, and the reset released `tACT` later
         GPIOC.bsrr().write(|w| w.set_br(5, true));
         block_for(Duration::from_millis(ACTIVATE_MS));
         GPIOG.bsrr().write(|w| w.set_bs(10, true));
@@ -212,9 +243,11 @@ impl Characters for Usart2Chars {
     }
 
     fn deactivate(&mut self) {
-        // the reset first, then the supply goes (ST8034HN, deactivation)
+        // the reset first, then the supply goes (ST8034HN, deactivation), and the time it
+        // takes to be gone: the card is from cold when it comes again
         GPIOG.bsrr().write(|w| w.set_br(10, true));
         GPIOC.bsrr().write(|w| w.set_bs(5, true));
+        block_for(Duration::from_millis(DEACTIVATE_MS));
     }
 
     fn block_mode(&mut self, guard: u8) -> Result<(), TransportError> {

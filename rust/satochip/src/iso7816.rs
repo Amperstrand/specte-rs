@@ -10,10 +10,12 @@
 //! to the element of time: `TA1` is not negotiated, the PPS asks for T=1 alone), the ATR in
 //! 1.5 stop bits and the blocks of T=1 in 1 stop bit with the guard time the card asks
 //! (`TC1`). The faults of the line are met as the standard says: a block that did not arrive
-//! whole is asked for again (R(NACK)), a block the card did not take is sent again, the time
-//! the card asks for is granted (S(WTX)), the size it asks for is used (S(IFS)), and when
-//! either fails too often the exchange starts over (S(RESYNC)). Not spoken here: T=0, a card
-//! in its specific mode (one that fixes its clock ratio by `TA2`), and a card that asks for
+//! whole is asked for again (an R-block that names the error), a block the card did not take
+//! is sent again, the time the card asks for is granted (S(WTX)), the size it asks for is
+//! used (S(IFS)), and when either fails too often the exchange starts over (S(RESYNCH)).
+//! The numbers of the blocks belong to the session: every I-block changes them, and a reset
+//! or a resynchronization alone starts them over, never a command. Not spoken here: T=0, a
+//! card in its specific mode (one that fixes its clock ratio by `TA2`), and a card that asks for
 //! the CRC in the place of the LRC: each is refused as [`TransportError::Unsupported`].
 
 use alloc::vec::Vec;
@@ -38,20 +40,35 @@ const RETRIES: u8 = 10;
 const RESYNCS: u8 = 3;
 /// The blocks of one exchange: a card that never finishes is cut off here.
 const MAX_BLOCKS: usize = 1024;
+/// What the receiver can hold of an exchange that was cut, in characters: read and dropped
+/// before a card is activated, and no more than this.
+const STALE_CHARACTERS: usize = 4;
 
 const I_MORE: u8 = 0x20;
-const R_NACK: u8 = 0x01;
+/// What an R-block says in its low bits of the block the sender awaited: it took it, its
+/// checksum failed, or anything else went wrong (a silence, a block out of turn). The first
+/// alone is an acknowledgment.
+const R_ACK: u8 = 0x00;
+const R_EDC: u8 = 0x01;
+const R_OTHER: u8 = 0x02;
 const S_RESPONSE: u8 = 0x20;
-const S_RESYNC: u8 = 0x02;
+/// The commands of an S-block: the exchange starts over, the size of the information field
+/// changes, the exchange ends, more time is taken.
+const S_RESYNC: u8 = 0x00;
 const S_IFS: u8 = 0x01;
+const S_ABORT: u8 = 0x02;
 const S_WTX: u8 = 0x03;
 
 /// What the device asks of the line, one character at a time.
 pub trait Characters {
-    /// The card from cold: the clock runs, VCC rises, the reset is released, and the ATR
-    /// follows on the line as the ATR is sent (1.5 stop bits, a long guard time).
+    /// The card from cold: the clock runs, VCC rises, the reset is asserted, held and
+    /// released, and the ATR follows on the line as an ATR is sent (1.5 stop bits, a long
+    /// guard time). The line is put back in that framing here, whatever the last session
+    /// left it in. [`Self::deactivate`] is to come first: the card is to get its VCC afresh.
     fn activate(&mut self) -> Result<(), TransportError>;
-    /// VCC off: the card forgets its session and its PIN.
+    /// VCC off, and enough time for the supply to be gone (`tDEACT` is 250 µs at most): the
+    /// card forgets its session and its PIN. A character that was on the line when the
+    /// supply went is over by then, and sits in the receiver.
     fn deactivate(&mut self);
     /// The line as T=1 is spoken, after the ATR: one stop bit, and `guard` bits of guard time
     /// after every character.
@@ -171,7 +188,8 @@ pub struct T1<C: Characters> {
     connected: bool,
     /// The size of the information field the card takes now (the card may change it).
     ifsc: usize,
-    /// The number of the next I-block of the device, and of the one it awaits of the card.
+    /// The number of the next I-block of the device, and of the one it awaits of the card:
+    /// the session's. A reset or a resynchronization starts them over; a command does not.
     sent: u8,
     awaited: u8,
     bwt: u32,
@@ -184,8 +202,11 @@ enum Block<'a> {
         more: bool,
         info: &'a [u8],
     },
+    /// A receive-ready block: `error` says of the block the sender awaited that it took it
+    /// ([`R_ACK`]), that its checksum failed, or that anything else went wrong; `number`
+    /// is the one it awaits.
     R {
-        ack: bool,
+        error: u8,
         number: u8,
     },
     S {
@@ -215,7 +236,7 @@ impl<'a> Block<'a> {
                 info,
             },
             pcb if pcb & 0xC0 == 0x80 => Block::R {
-                ack: pcb & R_NACK == 0,
+                error: pcb & 0x0F,
                 number: (pcb >> 4) & 1,
             },
             pcb => Block::S {
@@ -235,8 +256,13 @@ enum Fault {
     Silence,
     /// A block that is not one, or an answer with no status word.
     Bad,
-    /// The exchange is to start over from its first block.
+    /// The exchange is to start over from its first block: the card is asked to.
     Resync,
+    /// The card asked to start the exchange over and the device answered: from the first
+    /// block again, with nothing else to do.
+    Restart,
+    /// The card ended the exchange (`S(ABORT)`): its session is over too.
+    Aborted,
     Unsupported,
 }
 
@@ -254,7 +280,9 @@ impl From<Fault> for TransportError {
         match fault {
             Fault::Bad => TransportError::MalformedResponse,
             Fault::Unsupported => TransportError::Unsupported,
-            Fault::Line | Fault::Silence | Fault::Resync => TransportError::CommunicationFailed,
+            Fault::Line | Fault::Silence | Fault::Resync | Fault::Restart | Fault::Aborted => {
+                TransportError::CommunicationFailed
+            }
         }
     }
 }
@@ -265,10 +293,24 @@ enum Due {
     Next,
     /// The block sent last, again.
     Again,
-    /// An R-block: the one awaited asked for again (`ack` false), or the one taken acknowledged.
-    Receive { ack: bool },
+    /// An R-block: the one awaited asked for again, for the error it names ([`R_EDC`],
+    /// [`R_OTHER`]), or the one taken acknowledged ([`R_ACK`]).
+    Receive { error: u8 },
     /// An S-block that answers a request of the card.
     Answer(Vec<u8>),
+}
+
+/// What a block of the card asks of the device.
+enum Heard {
+    /// What came was the block awaited, or the acknowledgment of one: to go on with what
+    /// [`Due`] says.
+    Took(Due),
+    /// A request of the card, granted: to go on.
+    On(Due),
+    /// The last block again: the card did not take it.
+    Again,
+    /// The one awaited again: what came is not it.
+    Bad(u8),
 }
 
 impl<C: Characters> T1<C> {
@@ -295,15 +337,29 @@ impl<C: Characters> T1<C> {
         self.atr.as_ref()
     }
 
+    /// The card without supply, and the session gone with it: the next command takes the
+    /// card from cold.
     pub fn deactivate(&mut self) {
         self.connected = false;
+        self.sent = 0;
+        self.awaited = 0;
         self.line.deactivate();
     }
 
     /// The card from cold, up to the point where it takes blocks: the ATR, the PPS, and the
-    /// size the device asks of it.
+    /// size the device asks of it. Always from cold, whatever came before: [`Self::reset`]
+    /// promises a card that lost its session, and a card reset with its supply on (a warm
+    /// reset) keeps what a cold one makes it forget.
     pub fn connect(&mut self) -> Result<(), TransportError> {
-        self.connected = false;
+        self.deactivate();
+        // what the receiver held from before (a character of an exchange cut inside a
+        // block) is not the ATR: dropped here, while the line has nothing on it
+        for _ in 0..STALE_CHARACTERS {
+            let now = self.line.now_ms();
+            if self.line.receive(now)?.is_none() {
+                break;
+            }
+        }
         self.atr = None;
         if !self.line.present()? {
             return Err(TransportError::CardAbsent);
@@ -322,33 +378,38 @@ impl<C: Characters> T1<C> {
         // the wait of an answer with a tenth on top
         self.bwt = etu_ms(11 + (960u64 << atr.t1.bwi).min(1 << 20)).saturating_mul(11) / 10;
         self.cwt = etu_ms(11 + (1u64 << atr.t1.cwi).min(1 << 20));
-        self.sent = 0;
-        self.awaited = 0;
         self.pps()?;
+        self.ask_ifs()?;
+        self.atr = Some(atr);
+        self.connected = true;
+        Ok(())
+    }
+
+    /// The device asks to take the most of the standard per block ([`IFSD`]): S(IFS
+    /// request), answered by S(IFS response) with the same size.
+    fn ask_ifs(&mut self) -> Result<(), TransportError> {
         let said = self.request(&frame(0xC0 | S_IFS, &[IFSD]))?;
         match Block::of(&said)? {
             Block::S {
                 response: true,
                 kind: S_IFS,
                 ..
-            } => {}
-            _ => return Err(TransportError::MalformedResponse),
+            } => Ok(()),
+            _ => Err(TransportError::MalformedResponse),
         }
-        self.atr = Some(atr);
-        self.connected = true;
-        Ok(())
     }
 
-    /// A request of the device and the block the card answers: a block that is not one is
-    /// asked for again, once.
+    /// A request of the device and the block the card answers: a request the card did not
+    /// answer with a block goes out once more, as the standard asks of an S-block.
     fn request(&mut self, request: &[u8]) -> Result<Vec<u8>, Fault> {
         self.put(request)?;
         match self.take(0) {
+            Ok(said) => Ok(said),
             Err(Fault::Bad) => {
-                self.put(&frame(0x80 | R_NACK, &[]))?;
+                self.put(request)?;
                 self.take(0)
             }
-            said => said,
+            Err(fault) => Err(fault),
         }
     }
 
@@ -431,6 +492,7 @@ impl<C: Characters> T1<C> {
         let mut starts = RESYNCS;
         loop {
             match self.once(command) {
+                Err(Fault::Restart) if starts > 0 => starts -= 1,
                 Err(Fault::Resync) if starts > 0 => {
                     starts -= 1;
                     self.resync()?;
@@ -440,7 +502,8 @@ impl<C: Characters> T1<C> {
         }
     }
 
-    /// The exchange starts over: the card is asked to, and answers that it did.
+    /// The exchange starts over: the card is asked to (S(RESYNCH request)), answers that it
+    /// did, and the session is as it was after the ATR.
     fn resync(&mut self) -> Result<(), TransportError> {
         let said = self.request(&frame(0xC0 | S_RESYNC, &[]))?;
         match Block::of(&said)? {
@@ -451,9 +514,16 @@ impl<C: Characters> T1<C> {
             } => {}
             _ => return Err(TransportError::CommunicationFailed),
         }
+        self.synchronized()
+    }
+
+    /// The session as a resynchronization leaves it: the numbers and the sizes at their
+    /// defaults, and the size the device takes asked for again.
+    fn synchronized(&mut self) -> Result<(), TransportError> {
+        self.ifsc = DEFAULT_IFSC as usize;
         self.sent = 0;
         self.awaited = 0;
-        Ok(())
+        self.ask_ifs()
     }
 
     /// The command in I-blocks, and the answer in I-blocks, with what the line puts between.
@@ -465,8 +535,6 @@ impl<C: Characters> T1<C> {
         let mut blocks = 0;
         let mut extension = 0;
         let mut due = Due::Next;
-        self.sent = 0;
-        self.awaited = 0;
         loop {
             blocks += 1;
             if blocks > MAX_BLOCKS {
@@ -486,30 +554,28 @@ impl<C: Characters> T1<C> {
                     block
                 }
                 Due::Again => last.clone().ok_or(Fault::Bad)?,
-                Due::Receive { ack } => frame(
-                    0x80 | if ack { 0 } else { R_NACK } | (self.awaited << 4),
-                    &[],
-                ),
+                Due::Receive { error } => frame(0x80 | error | (self.awaited << 4), &[]),
                 Due::Answer(block) => block,
             };
             self.put(&out)?;
             let said = match self.take(extension) {
-                // a block that is not one: the one awaited is asked for again. A card that
-                // says nothing costs more of the patience: twice, and it starts over
-                Err(Fault::Bad) => Err(1),
-                Err(Fault::Silence) => Err(RETRIES / 2),
+                // a block that is not one: the one awaited is asked for again, as one whose
+                // checksum failed. A card that says nothing costs more of the patience:
+                // twice, and it starts over
+                Err(Fault::Bad) => Err((R_EDC, 1)),
+                Err(Fault::Silence) => Err((R_OTHER, RETRIES / 2)),
                 Err(fault) => return Err(fault),
                 Ok(said) => Ok(said),
             };
             let said = match said {
                 Ok(said) => said,
-                Err(cost) => {
+                Err((error, cost)) => {
                     extension = 0;
                     faults += cost;
                     if faults > RETRIES {
                         return Err(Fault::Resync);
                     }
-                    due = Due::Receive { ack: false };
+                    due = Due::Receive { error };
                     continue;
                 }
             };
@@ -522,73 +588,92 @@ impl<C: Characters> T1<C> {
                     if faults > RETRIES {
                         return Err(Fault::Resync);
                     }
-                    due = Due::Receive { ack: false };
+                    due = Due::Receive { error: R_EDC };
                     continue;
                 }
                 Err(fault) => return Err(fault),
             };
-            match block {
+            let heard = match block {
                 Block::I { number, more, info } => {
                     if number != self.awaited {
-                        faults += 1;
-                        if faults > RETRIES {
-                            return Err(Fault::Resync);
+                        // a block out of turn: the one awaited is asked for again
+                        Heard::Bad(R_OTHER)
+                    } else {
+                        self.awaited ^= 1;
+                        answer.extend_from_slice(info);
+                        if more {
+                            Heard::Took(Due::Receive { error: R_ACK })
+                        } else {
+                            let split = answer.len().checked_sub(2).ok_or(Fault::Bad)?;
+                            return Ok(ApduResponse {
+                                sw: u16::from_be_bytes([answer[split], answer[split + 1]]),
+                                data: answer[..split].to_vec(),
+                            });
                         }
-                        due = Due::Receive { ack: false };
-                        continue;
                     }
-                    faults = 0;
-                    self.awaited ^= 1;
-                    answer.extend_from_slice(info);
-                    if more {
-                        due = Due::Receive { ack: true };
-                        continue;
-                    }
-                    let split = answer.len().checked_sub(2).ok_or(Fault::Bad)?;
-                    return Ok(ApduResponse {
-                        sw: u16::from_be_bytes([answer[split], answer[split + 1]]),
-                        data: answer[..split].to_vec(),
-                    });
                 }
-                Block::R { ack, number } => {
-                    // R(ACK) for the number of the next block: the card took the last one and
-                    // wants more, if there is more. Anything else asks for the last one again.
-                    let more = cursor < command.len();
-                    if ack && number == self.sent && more {
-                        faults = 0;
-                        due = Due::Next;
-                        continue;
+                // R(ACK) for the number of the next block, with a next block to send: the
+                // card took the last one and wants more. Anything else asks for the last
+                // one again: an R-block that names an error (the checksum of the last block
+                // failed, or anything else), or one that acknowledges what was not sent.
+                Block::R { error: R_ACK, number }
+                    if number == self.sent && cursor < command.len() =>
+                {
+                    Heard::Took(Due::Next)
+                }
+                Block::R { .. } => Heard::Again,
+                Block::S {
+                    response: false,
+                    kind,
+                    info,
+                } => match (kind, info) {
+                    // the time the card asks for is granted as it asked
+                    (S_WTX, [b2 @ 1..=255]) => {
+                        extension = u32::from(*b2);
+                        Heard::On(Due::Answer(frame(0xC0 | S_RESPONSE | S_WTX, info)))
                     }
+                    // the card takes less (or more) per block from now on
+                    (S_IFS, &[size]) if (1..=IFSD).contains(&size) => {
+                        self.ifsc = usize::from(size);
+                        Heard::On(Due::Answer(frame(0xC0 | S_RESPONSE | S_IFS, info)))
+                    }
+                    // the card starts its side over: the device answers that it did the
+                    // same, and the command goes from its first block again
+                    (S_RESYNC, []) => {
+                        self.put(&frame(0xC0 | S_RESPONSE | S_RESYNC, &[]))?;
+                        self.synchronized()?;
+                        return Err(Fault::Restart);
+                    }
+                    // the card ends the exchange, and its session with it
+                    (S_ABORT, []) => {
+                        self.put(&frame(0xC0 | S_RESPONSE | S_ABORT, &[]))?;
+                        return Err(Fault::Aborted);
+                    }
+                    _ => Heard::Bad(R_OTHER),
+                },
+                // an answer to a request the device did not make in this exchange
+                Block::S { response: true, .. } => Heard::Bad(R_OTHER),
+            };
+            match heard {
+                Heard::Took(next) => {
+                    faults = 0;
+                    due = next;
+                }
+                Heard::On(next) => due = next,
+                Heard::Again => {
                     faults += 1;
                     if faults > RETRIES {
                         return Err(Fault::Resync);
                     }
                     due = Due::Again;
                 }
-                Block::S {
-                    response: false,
-                    kind,
-                    info,
-                } => {
-                    match kind {
-                        S_WTX => extension = info.first().copied().unwrap_or(0) as u32,
-                        S_IFS => {
-                            // the card takes less (or more) per block from now on
-                            match info.first() {
-                                Some(size) if (1..=IFSD).contains(size) => {
-                                    self.ifsc = *size as usize
-                                }
-                                _ => return Err(Fault::Bad),
-                            }
-                        }
-                        S_RESYNC => return Err(Fault::Resync),
-                        _ => return Err(Fault::Unsupported),
+                Heard::Bad(error) => {
+                    faults += 1;
+                    if faults > RETRIES {
+                        return Err(Fault::Resync);
                     }
-                    let block = frame(0xC0 | S_RESPONSE | kind, info);
-                    due = Due::Answer(block);
+                    due = Due::Receive { error };
                 }
-                // an answer to a request the device did not make in this exchange
-                Block::S { response: true, .. } => return Err(Fault::Bad),
             }
         }
     }

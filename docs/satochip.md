@@ -14,7 +14,7 @@ with one handshake, and gates the commands that differ by the version the card r
 | the loopback of the host, a real card | `--wallet=real --smartcard=unix:<socket>`, the socket of a relay (`satochip-tool serve`) over a reader of pcscd | 10 journeys of 10 on a Gemalto J3R180 with the applet v0.14-0.2, on a bench reader, on 2026-12-14 (`satochip_journey.py`) |
 | the loopback of the host, the simulators | the same, the relay over `--sim` to jcardsim | the same 10 journeys of 10 on v0.14-0.2 and on v0.16-0.1, and the lifecycle of a card to the end (setup, block, unblock, reset, factory reset) |
 | the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (5) and `cross.rs` (2) | the flows of the model with a card behind the `Crypto` seam |
-| T=1 over a line of characters | `rust/satochip/tests/t1.rs` (6), a peer that speaks T=1 for `MockCard` | the protocol: ATR, the blocks, the chaining both ways, the faults of the line, the seats that are empty or deaf |
+| T=1 over a line of characters | `rust/satochip/tests/t1.rs` (12), a peer that speaks T=1 as a card does (the side of the standard, over `MockCard`) | the protocol: the ATR, the PPS, the sizes, the numbers of the blocks over a session, the chaining both ways, the S-blocks both ways, the faults of the line, the card taken from cold, the seats that are empty or deaf |
 | the tool | `satochip-tool` (`cargo run -p specte-satochip --features tool -- …`) | the commands of the applet from a host, on the real card and on the simulators |
 | the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **built, never run on a board** (below) |
 
@@ -37,12 +37,23 @@ with one handshake, and gates the commands that differ by the version the card r
    the factory. The account keys are asked of the card once and kept; the keys below an
    account are derived by the wallet, as the legacy does.
 - `iso7816.rs`: T=1, the protocol of the blocks, over a line of characters (`Characters`:
-   send one, receive one until a deadline, the clock, the card from cold, the guard time).
-   `T1` reads the ATR (and refuses a card that speaks T=0 only, a card in the specific
-   mode, a card that wants the CRC), does the PPS, asks for the size of the blocks the
-   device sends, and exchanges the I, R and S blocks with the LRC: a block that fails the
-   LRC is asked for again (R(NACK), ten times), an exchange that will not end starts over
-   (S(RESYNC), three times), and a card that asks for time (S(WTX)) gets it.
+   send one, receive one until a deadline, the clock, the card from cold and back without
+   supply, the guard time). `T1::reset` always takes the card from cold: the supply off for
+   the line's wait (`tDEACT` is 250 µs at most), then the activation. A reset with the
+   supply on is a warm reset, and the card keeps over it what a power cycle makes it forget
+   (the applet of v0.14 counts power cycles). `T1` reads the ATR (and refuses a card that
+   speaks T=0 only, a card in the specific mode, a card that wants the CRC), does the PPS,
+   asks for the size of the blocks the device sends, and exchanges the I, R and S blocks
+   with the LRC. The numbers of the blocks are the session's: a reset or a resynchronization
+   starts them over, a command does not. An R-block names the error of the block its sender
+   awaited (`0`: it took it, `1`: the checksum failed, `2`: anything else), and only the
+   first is an acknowledgment; a block that fails the LRC, comes out of turn, or does not
+   come is asked for again with that code, ten times, then the exchange starts over
+   (S(RESYNCH), three times: the sizes go back to 32, and the size the device takes is
+   asked for again). A card that asks to start over is answered, and the command goes again
+   from its first block; one that asks for time (S(WTX)) gets it; one that ends the
+   exchange (S(ABORT)) is answered, and the session is over: the next command takes the
+   card from cold.
 - `unix.rs`: a card reached through a socket of the host. The frame is a tag and a body:
    `0x01` transmits, `0x02` resets, `0x03` asks whether a card is there; `0x81` answers,
    `0x80` fails. The relay is the tool's `serve`.
@@ -131,6 +142,7 @@ The tests:
 ```
 cargo test -q -p specte-satochip                                   # the crate
 cargo test -q -p specte-satochip --test t1                         # T=1 over a line
+cargo test -q -p specte-satochip --test device_flow                # the model with a card
 cargo check -q -p specte-satochip --no-default-features --features crypto,low-memory
 cd rust/board && cargo build --release -p specte-board --features satochip
 ```
@@ -141,7 +153,9 @@ The feature `satochip` of `specte-board` puts USART2 in its smartcard mode
 (`rust/board/firmware/src/scard.rs`) and the card behind the wallet. The line is the one of
 the legacy's reader on the Specter Shield: `PA2` is the I/O line of the card (open drain,
 pulled up), `PA4` its clock, `PG10` its reset, `PC5` the `CMDVCC` of the ST8034HN, `PC2`
-its `OFF` pin (high while a card is in the seat). The clock of the card is 4.5 MHz (the
+its `OFF` pin (read while the card has no supply: high with a card in the seat, low without
+one). The card is always taken from cold: the supply goes off for a millisecond before
+every activation. The clock of the card is 4.5 MHz (the
 clock of APB1 by twice the prescaler of 5) and one element of time is 372 clocks of it, as
 the legacy leaves it; the ATR comes in 1.5 stop bits and a guard time of 16, the blocks of
 T=1 in one stop bit and the guard time the card asks for. The receiver is switched off
@@ -150,10 +164,14 @@ while a character goes out, so the line does not hear itself. The image with the
 
 **Nothing of it has run on a board.** The board has to show that the receiver hears the
 card on the one wire of the slot (the shield wires the I/O line to `PA2` alone, and the
-legacy heard its own characters until it switched its receiver off), that the card in the
-seat is seen on `OFF` (the unit of the bench read the pin low with a card seated), and the
-journey with a card in the slot of the board. Until then the card is proved on the loopback
-alone.
+legacy heard its own characters until it switched its receiver off), that `PC2` reads
+high with a card seated and the card unpowered, and the journey with a card in the slot of
+the board. The first check on the board is `PC2`: the datasheet of the ST8034HN says that
+outside a session `OFF` is low without a card and high with one (section 6.10), and `T1`
+asks for the pin before the supply comes. A note of the bench read the pin low with a card
+seated: a unit that reads it so makes every reset answer `CardAbsent`. Until the board is
+run, the card is proved on the loopback alone, and the framing of the line and the drain of
+its receiver at each activation (written, built, not read by a board) with it.
 
 ## Limits
 
