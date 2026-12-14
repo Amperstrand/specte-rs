@@ -1932,15 +1932,26 @@ def journey_qr_sign(
     core: Core | None,
     out: Path,
     formats: tuple[str, ...] | None = None,
+    via: str = "console",
 ) -> dict:
     """The camera as a host, end to end (#294): the wallet shows a PSBT of Core as codes made
-    by the encoders of the legacy (Text, Legacy BC-UR, Crypto-psbt), the device reads them
-    through the `qr` line, the review is confirmed, the wallet reads the signed transaction
-    back from the panel with `zbarimg` and `zxing-cpp` and assembles it without a line of the
-    port, the Text answer is the same bytes as `sign` over the console, and Core finalizes,
-    broadcasts and mines it."""
+    by the encoders of the legacy (Text, Legacy BC-UR, Crypto-psbt), the device reads them,
+    the review is confirmed, the wallet reads the signed transaction back from the panel with
+    `zbarimg` and `zxing-cpp` and assembles it without a line of the port, the Text answer is
+    the same bytes as `sign` over the console, and Core finalizes, broadcasts and mines it.
+    The codes reach the device through the `qr` line of the console, or, with `via="scanner"`,
+    through the source of codes the loopback was started with (`--scanner=`): the arm the
+    firmware's loop has for a frame of the module, run on the host."""
     import qr_sign
+    import scanner_source
 
+    source = None
+    if via == "scanner":
+        address = scanner_of(device)
+        if address is None:
+            raise JourneyError("--journey qr-sign --via scanner is for the loopback with its source of codes on a "
+                               f"port: the device was not started with {SCANNER_FLAG}=<host>:<port>")
+        source = scanner_source.Source(address)
     return qr_sign.run_journey(
         device,
         core,
@@ -1948,6 +1959,8 @@ def journey_qr_sign(
         TEST_FINGERPRINT,
         TEST_XPUB,
         formats=formats if formats is not None else qr_sign.FORMATS,
+        via=via,
+        source=source,
     )
 
 
@@ -1958,6 +1971,17 @@ def wire_of(device: Device) -> str | None:
     port = device.port
     argv = getattr(getattr(port, "child", None), "args", None) or []
     found = next((arg for arg in argv if isinstance(arg, str) and arg.startswith(USB_FLAG + "=")), None)
+    return found.split("=", 1)[1] if found else None
+
+
+def scanner_of(device: Device) -> str | None:
+    """The address of the device's source of codes, `HOST:PORT`: the port its loopback reads
+    codes from (`--scanner=`, `rust/board/README.md`, "The scanner of the camera host"), read
+    from the command it runs with. None for a device that has none: a board reads codes with its
+    module, and a loopback started without the argument has no source."""
+    port = device.port
+    argv = getattr(getattr(port, "child", None), "args", None) or []
+    found = next((arg for arg in argv if isinstance(arg, str) and arg.startswith(SCANNER_FLAG + "=")), None)
     return found.split("=", 1)[1] if found else None
 
 
@@ -2101,7 +2125,8 @@ def run(args, port) -> dict:
     A board whose boot report is still to come (`args.booted`) is read as it boots first.
     The console is closed at the end. Said: the report."""
     # the device of the loopback: with the real wallet where `--real` says so, with the card
-    # of the run where `--card` or `CARD_PROBES` says so, and with the wire it had
+    # of the run where `--card` or `CARD_PROBES` says so, and with the wire and the source of
+    # codes it had
     def restart() -> LoopbackPort:
         more = ["--wallet=real"] if args.real else []
         if args.card or args.probe in CARD_PROBES:
@@ -2109,6 +2134,9 @@ def run(args, port) -> dict:
         wire = wire_of(device)  # a device that starts over keeps the wire it had
         if wire is not None:
             more.append(f"--usb={wire}")
+        source = scanner_of(device)  # and its source of codes
+        if source is not None:
+            more.append(f"{SCANNER_FLAG}={source}")
         return LoopbackPort("regtest", more=more)
 
     device = Device(port, args.out, restart if args.loopback else None)
@@ -2181,6 +2209,7 @@ def run(args, port) -> dict:
                         core,
                         device.out,
                         formats=(args.qr_format,) if args.qr_format else None,
+                        via=getattr(args, "via", "console"),
                     )
                     if args.probe == "qr-sign"
                     else journey_usb_sign(device, core, device.out)
@@ -2269,6 +2298,14 @@ def main() -> int:
         choices=("text", "bcur", "crypto"),
         help="with --journey qr-sign: run only one legacy QR format instead of all three",
     )
+    parser.add_argument(
+        "--via",
+        choices=("console", "scanner"),
+        default="console",
+        help="with --journey qr-sign: the road the codes take to the device, the qr line of the console "
+             "(default) or the source of codes of the loopback (--scanner=<host>:<port>), the arm the "
+             "firmware's loop has for a frame of the module",
+    )
     parser.add_argument("--rpc-port", type=int, default=None, help="explicit localhost RPC port for the private regtest bitcoind")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
     args = parser.parse_args()
@@ -2289,6 +2326,11 @@ def main() -> int:
                      "loopback listens on, and the answer is signed by the wallet")
     if args.qr_format and args.probe != "qr-sign":
         parser.error("--qr-format is only for --journey qr-sign")
+    if args.via != "console" and args.probe != "qr-sign":
+        parser.error("--via is only for --journey qr-sign")
+    if args.via == "scanner" and args.probe == "qr-sign" and not (args.loopback and args.real):
+        parser.error("--journey qr-sign --via scanner is for --loopback with --real: the device's source of "
+                     "codes is the port its loopback listens on, and the answer is signed by the wallet")
     try:
         self_check()
     except JourneyError as error:
@@ -2305,19 +2347,23 @@ def main() -> int:
 
 
 USB_FLAG = "--usb"
+SCANNER_FLAG = "--scanner"
 
 
 def loopback_more(args) -> list[str]:
     """What the loopback of the run is started with, after its network: the real wallet, the
     card of the run, and for the journey that speaks to the device, its wire on a port of the
-    run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports."""
+    run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports; and, for
+    `qr-sign --via scanner`, its source of codes on a port too (`--scanner=<host>:<port>`)."""
     more = ["--wallet=real"] if args.real else []
     if args.card or args.probe in CARD_PROBES:
         more.append(f"--sd={args.out / 'card.img'}")
-    if args.probe == "usb-sign":
-        import usb_wire
+    import usb_wire
 
+    if args.probe == "usb-sign":
         more.append(f"{USB_FLAG}=127.0.0.1:{usb_wire.a_free_port()[1]}")
+    if args.probe == "qr-sign" and getattr(args, "via", "console") == "scanner":
+        more.append(f"{SCANNER_FLAG}=127.0.0.1:{usb_wire.a_free_port()[1]}")
     return more
 
 
