@@ -152,3 +152,17 @@ that decoded with the crate the encoder uses would be the crate agreeing with it
 PNG adapters stay one in `rust/sim` and one in `rust/board/render`, ten lines each on the one
 crate: the simulator cannot depend on the renderer of the board, whose pins it inherits from
 the workspace of the board (`workspace = true` resolves against the workspace of the build).
+
+### Evaluated and kept
+
+- **2026-12-14 (`#74`, read at `3c44105a`):** `rust/wallet/src/slip132.rs` and `HdKey` in
+  `rust/wallet/src/key.rs` stay. `slip132` `0.10.2` (`BP-WG/descriptor-wallet`, Apache-2.0, last
+  updated 2024-03-20, 197,455 downloads) carries the 20 version magic byte constants, but
+  requires `std` unconditionally (`use std::...`, no `no_std` feature), depends unconditionally on
+  `bitcoin ^0.29.2` with default (`std`) features alongside our `bitcoin = "=0.32.102"` plus
+  `amplify ^3.14.2`, and does not zeroize extended private keys on drop. Two other crates.io
+  candidates checked the same day — `xyzpub` `0.3.0` (MIT, `bitcoin ^0.29.0`) and `slip132-parser`
+  `0.1.0` (MIT, `bitcoin ^0.32`) — also enable `bitcoin`'s default `std` feature unconditionally
+  and cannot build for `thumbv7em-none-eabihf`. Keeping `rust/wallet/src/slip132.rs` (171 lines
+  of production code) and `HdKey` preserves `no_std` builds, MIT licensing, zeroization on drop,
+  and legacy `detect_version` account-path selection with zero added dependencies.
