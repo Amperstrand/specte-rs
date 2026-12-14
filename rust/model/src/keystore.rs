@@ -178,6 +178,13 @@ pub trait KeyStore: Send {
     fn wipe(&mut self) -> Result<(), KeystoreError>;
     /// Locks the keystore in memory and wipes `enc_secret` from RAM.
     fn lock(&mut self) {}
+    /// Whether this keystore keeps nothing from one start to the next ([`AbsentKeyStore`],
+    /// the device of today). The model then asks it nothing and leaves its variables as they
+    /// were given: they stand for what a keystore would keep. A keystore that keeps
+    /// something is asked, and what it answers is what the variables are.
+    fn keeps_nothing(&self) -> bool {
+        false
+    }
     /// Stand-in journal lines (`std` only); empty for [`FlashKeyStore`].
     #[cfg(feature = "std")]
     fn fallbacks(&self) -> Vec<Fallback> {
@@ -1106,6 +1113,10 @@ impl KeyStore for AbsentKeyStore {
     fn wipe(&mut self) -> Result<(), KeystoreError> {
         self.announce();
         Ok(())
+    }
+
+    fn keeps_nothing(&self) -> bool {
+        true
     }
 
     #[cfg(feature = "std")]
