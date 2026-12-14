@@ -56,6 +56,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 mod device_spec;
 mod crypto;
 mod host;
+mod hostlines;
 mod kept;
 pub mod keystore;
 mod page;
@@ -2125,7 +2126,7 @@ impl Model {
             && matches!(action, Action::Click(label) if normalize_label(&alias(label, &self.spec)) == normalize_label(sdhost::OPEN));
         if host_opens {
             if let Err(failed) = self.card_host_opens() {
-                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { sdhost::unexpected(&failed) };
+                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { hostlines::unexpected(&failed) };
                 return Ok(self.card_alert(&line));
             }
         }

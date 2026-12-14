@@ -38,6 +38,7 @@ use alloc::vec::Vec;
 use base64::Engine as _;
 use specte_qr_encode::{Error, PsbtQrDecoder, QrFormat, DEFAULT_MAX_PARTS};
 
+use crate::hostlines::{host_error, unexpected};
 use crate::{python_bytes, sdhost, Model, Snapshot, Var};
 
 /// The screen of the scan (`spec/flows/host.json`, `qr.scan`).
@@ -105,17 +106,6 @@ const SUCCESS: &str = "success";
 /// LVGL symbols, which have no font outside LVGL.
 const READ: &str = "#00F100 \u{F00C}# ";
 const MISSING: &str = "#FF9A00 \u{F00D}# ";
-
-/// The alert of the legacy for an error of its host (`raise HostError(str(e))`): the name
-/// of its class, and the message alone, as a `BaseError` prints it (src/errors.py).
-fn host_error(message: impl AsRef<str>) -> String {
-    format!("Host error: {}", message.as_ref())
-}
-
-/// The alert of the legacy for an error it did not expect (`gui.error`): what was said.
-fn unexpected(said: &str) -> String {
-    format!("Unknown error: {said}")
-}
 
 /// `m` and `n` of a word that says `p<m>of<n>`, as `parse_prefix` reads them
 /// (src/hosts/qr.py:1049-1058): `None` where the word does not start with `p`, has no
@@ -497,13 +487,5 @@ mod tests {
         }
         assert_eq!(beyond(&Error::InvalidBase64), None);
         assert_eq!(beyond(&Error::UrDecode), None);
-    }
-
-    #[test]
-    fn the_two_lines_of_an_error_are_the_legacy_s() {
-        assert_eq!(host_error("Invalid prefix"), "Host error: Invalid prefix");
-        assert_eq!(host_error(String::from("Invalid prefix")), "Host error: Invalid prefix");
-        assert_eq!(unexpected("Checksum mismatch"), "Unknown error: Checksum mismatch");
-        assert_eq!(unexpected(&String::from("invalid base64 QR payload")), "Unknown error: invalid base64 QR payload");
     }
 }
