@@ -161,6 +161,21 @@ cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py
     --loopback --real --journey qr-sign --out build/qr-sign
 ```
 
+To run it where the codes come in as the scanner brings them on the board, through the source
+of codes the loopback reads from a port:
+
+```
+cd rust && SPECTE_LOOPBACK=<as above> ../.venv/bin/python board/tools/journey.py \
+    --loopback --real --journey qr-sign --via scanner --out build/qr-sign-scanner
+```
+
+The tool starts the loopback with `--scanner=127.0.0.1:<a free port>` and writes each code
+to that port, one per line; the device says of each code it reads and counts them (`!status`).
+What runs there is what the firmware does with a frame of the scanner, the same code as on
+the board. It is not the module, its UART or its driver (those are the crate's,
+Amperstrand/gm65-scanner) and no board is on it. Read on 2026-12-14 at `564de04`: the three
+forms passed in 16.7 s with 58 checks.
+
 Two decoders (`zbarimg` and `zxing-cpp`) read each code from the pixels of the panel and
 have to agree, and a private Bitcoin Core has to mine what was signed. **On the board this
 does not run yet**: the firmware reads codes through the scanner of the rig since #57 (that

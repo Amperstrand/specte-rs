@@ -7,6 +7,8 @@
 
 #[path = "loopback/common.rs"]
 mod common;
+#[path = "loopback/scanner.rs"]
+mod scanner;
 #[path = "loopback/usb.rs"]
 mod usb;
 
@@ -18,7 +20,7 @@ use std::time::Duration;
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel, HEIGHT, WIDTH};
 use minifb::{MouseButton, MouseMode, Window, WindowOptions};
 use specte_device::pointer::{Phase, Pointer, Sample, Slide, MOVE_PX};
-use specte_device::Flow;
+use specte_device::{Flow, Scanner};
 
 struct WindowArgs {
     device: DeviceArgs,
@@ -167,6 +169,17 @@ fn main() {
 
     let (incoming, inbox) = mpsc::channel::<Incoming>();
     spawn_console(incoming.clone());
+    let mut scanner = Scanner::new();
+    if let Some(address) = args.device.scanner.as_deref() {
+        let listener = scanner::bind(address, &mut stdout);
+        let source = incoming.clone();
+        thread::spawn(move || scanner::serve(listener, source));
+        // what the firmware is told by its task of the scanner (`News::Said`): a line of the
+        // console, and what the board keeps of it
+        scanner.said(scanner::said(address));
+        panel.keeps_of_scanner(scanner.told());
+        say(&mut stdout, scanner.told().said_line().as_str());
+    }
     if let Some(address) = args.device.usb.as_deref() {
         let listener = bind_usb(address, &mut stdout);
         thread::spawn(move || usb::serve(listener, incoming));
@@ -233,6 +246,24 @@ fn main() {
                             "(the device starts over; this window ends here)",
                         );
                         break 'main;
+                    }
+                }
+                // what the source read: the arm the firmware's loop has for a frame (`gm65::News`)
+                Ok(Incoming::Scan(news)) => {
+                    scanner::heard(&mut scanner, &mut session, news, &mut out);
+                    panel.keeps_of_scanner(scanner.told());
+                    for answer in &out {
+                        say(&mut stdout, answer);
+                    }
+                    usb::route(&out, None, &mut waiting);
+                    out.clear();
+                    if session.take_screen().is_some() {
+                        panel.show(&session);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        if let Some(dir) = args.dump.as_deref() {
+                            dump_frame(&panel, dir, frame_index);
+                            frame_index += 1;
+                        }
                     }
                 }
                 Ok(Incoming::End) | Err(TryRecvError::Disconnected) => break 'main,
