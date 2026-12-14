@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:291",
  "counts": {
-  "not_waived": 371,
-  "open": 363,
+  "not_waived": 368,
+  "open": 360,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -37,14 +37,14 @@
     "waived": 0
    },
    "transition": {
-    "total": 99,
-    "open": 99,
+    "total": 97,
+    "open": 97,
     "in_course": 0,
     "waived": 0
    },
    "state": {
-    "total": 33,
-    "open": 33,
+    "total": 32,
+    "open": 32,
     "in_course": 0,
     "waived": 0
    },
@@ -68,7 +68,7 @@
    }
   },
   "stories": {
-   "total": 169,
+   "total": 170,
    "on_a_stand_in": 84,
    "in_the_gate": 66,
    "in_the_nightly": 18,
@@ -119,7 +119,7 @@
    "command": "tools/gate.sh",
    "rests_on": "recorded expectations and recorded answers on the spec model and on the legacy simulator; on the loopback the real wallet computes: a pass says the port behaves as the legacy did",
    "stories": {
-    "not run": 60,
+    "not run": 61,
     "pass": 109
    },
    "run": "the gate of 2026-12-13T18:38:48+01:00"
@@ -130,6 +130,7 @@
    "command": "rust/board/tools/loopback_shadow.py --loopback <built loopback binary> --sd <raw FAT card image> --gate-dir build --out build/loopback-shadow",
    "rests_on": "the recorded expectations of the stories; the answers are computed",
    "stories": {
+    "not run": 1,
     "pass": 169
    },
    "run": "B-2026-12-12-simulator-real-wallet-6187762"
@@ -140,6 +141,7 @@
    "command": "cargo build --release -p specte-board --features wallet; cargo host-test; rust/board/tools/loopback_console.py --real, then tools/run_stories.py --target serial --console socket://...",
    "rests_on": "the recorded expectations; the answers are computed; the session and the renderer of the board are in the way",
    "stories": {
+    "not run": 1,
     "pass": 169
    },
    "run": "C-2026-12-12-loopback-shadow-e003f7a"
@@ -150,7 +152,7 @@
    "command": "rust/board/tools/journey.py --image ... --real; rust/board/tools/commands.py --image ... --real; tools/run_stories.py --target serial --console socket://... --wipe",
    "rests_on": "the panel, the touch, the chip and its entropy: nothing stands in for them",
    "stories": {
-    "not run": 68,
+    "not run": 69,
     "pass": 96,
     "skipped": 5
    },
@@ -404,7 +406,6 @@
     "TRANS.prompt-mnemonic_overwrite_sd.click.Cancel",
     "TRANS.prompt-mnemonic_overwrite_sd.click.Confirm",
     "TRANS.host-settings-sd.toggle.Enable-SD-card",
-    "TRANS.sd-select_file.click.Cancel",
     "TRANS.sd-select_file.select.file",
     "TRANS.prompt-sd_saved.click.Cancel",
     "TRANS.prompt-sd_saved.click.Confirm",
@@ -420,8 +421,7 @@
     "STATE.prompt.mnemonic_overwrite_sd",
     "STATE.prompt.overwrite_sd",
     "STATE.prompt.sd_saved",
-    "STATE.prompt.xpubs_overwrite_sd",
-    "STATE.sd.select_file"
+    "STATE.prompt.xpubs_overwrite_sd"
    ],
    "why": "today neither `!status` nor `!identity` says a thing of it: storage on a card, files read and written, the QR of a file",
    "acceptance": "`!status` or `!identity` of the firmware reports it present, and a story or a journey that needs it passes on the board",
@@ -1560,25 +1560,6 @@
    "n": 65
   },
   {
-   "title": "stories for the 1 transition of `alert-wallet` no story fires",
-   "closes": [
-    "TRANS.alert-wallet_exported.click.Back"
-   ],
-   "why": "no story takes this way",
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "transition",
-   "n": 66
-  },
-  {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
    "closes": [
     "TRANS.prompt-wallet_nokey.click.Confirm"
@@ -1595,7 +1576,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 67
+   "n": 66
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1616,7 +1597,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 68
+   "n": 67
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1636,7 +1617,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 69
+   "n": 68
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1656,7 +1637,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 70
+   "n": 69
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1675,7 +1656,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 71
+   "n": 70
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -1694,7 +1675,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 72
+   "n": 71
   },
   {
    "title": "stories for the 5 states of `alert` no story reaches",
@@ -1717,7 +1698,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 73
+   "n": 72
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1736,7 +1717,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 74
+   "n": 73
   },
   {
    "title": "stories for the 1 state of `error` no story reaches",
@@ -1755,7 +1736,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 75
+   "n": 74
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1774,7 +1755,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 76
+   "n": 75
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1793,7 +1774,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 77
+   "n": 76
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1817,7 +1798,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 78
+   "n": 77
   },
   {
    "title": "port/map.json: the 47 rows that are `no test`: a story in each row's `tests`",
@@ -1881,7 +1862,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 79
+   "n": 78
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
@@ -1899,7 +1880,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 80
+   "n": 79
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1917,7 +1898,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 80
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1935,7 +1916,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 81
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1953,7 +1934,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 82
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1974,7 +1955,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1993,7 +1974,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 84
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -2011,7 +1992,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 85
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -2029,7 +2010,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 86
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -2047,7 +2028,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 87
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -2067,7 +2048,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 88
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -2085,7 +2066,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 89
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -2103,7 +2084,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 90
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2121,7 +2102,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 91
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -2139,7 +2120,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 92
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2157,7 +2138,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 93
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2175,7 +2156,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 94
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2193,7 +2174,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 95
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2211,7 +2192,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 96
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2229,7 +2210,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 97
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2247,7 +2228,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 98
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2265,7 +2246,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 99
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2283,7 +2264,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 100
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2301,7 +2282,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 101
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2319,7 +2300,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 102
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2337,7 +2318,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 103
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2357,7 +2338,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 105
+   "n": 104
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2375,7 +2356,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 106
+   "n": 105
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2393,7 +2374,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 107
+   "n": 106
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2411,7 +2392,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 108
+   "n": 107
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2429,7 +2410,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 109
+   "n": 108
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2447,7 +2428,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 110
+   "n": 109
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2466,7 +2447,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 111
+   "n": 110
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2480,7 +2461,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 111
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2494,7 +2475,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 112
   },
   {
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
@@ -2508,7 +2489,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 113
   },
   {
    "title": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
@@ -2522,7 +2503,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 114
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2536,7 +2517,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 115
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2550,7 +2531,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 116
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2564,7 +2545,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 117
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2578,7 +2559,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 118
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2592,7 +2573,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 119
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2606,7 +2587,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 120
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2620,7 +2601,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 121
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2634,7 +2615,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 122
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2648,7 +2629,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 123
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2662,7 +2643,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 124
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2676,7 +2657,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 125
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2690,7 +2671,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 126
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2704,7 +2685,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 127
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
@@ -2718,7 +2699,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 128
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2732,7 +2713,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 129
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2746,7 +2727,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 130
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2760,7 +2741,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 131
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2774,7 +2755,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 132
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2788,7 +2769,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 133
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2802,7 +2783,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 134
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2816,7 +2797,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 135
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2830,7 +2811,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 136
   },
   {
    "title": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
@@ -2844,7 +2825,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 138
+   "n": 137
   },
   {
    "title": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
@@ -2858,7 +2839,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 139
+   "n": 138
   },
   {
    "title": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:878-892; `show_xpub` asks it, rust/model/src/lib.rs:2133). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
@@ -2872,7 +2853,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 140
+   "n": 139
   }
  ],
  "journeys": [
@@ -4212,30 +4193,28 @@
   "transitions": {
    "total": 335,
    "keys": 259,
-   "status_fired": 160,
-   "ledger_never": 99,
+   "status_fired": 162,
+   "ledger_never": 97,
    "peripheral": 71,
-   "never_and_peripheral": 41
+   "never_and_peripheral": 40
   },
   "states": {
    "total": 114,
-   "status": 86,
-   "ledger": 81,
+   "status": 87,
+   "ledger": 82,
    "only_status": [
     "alert.key_loaded",
     "alert.xpubs_saved_all",
     "alert.xpubs_saved_all_cc",
     "error",
     "prompt.file_exists",
-    "sd.select_file",
     "storage.smartcard"
    ],
    "only_ledger": [
-    "alert.wallet_exported",
     "alert.xpub_saved"
    ],
    "hardware_only": 28,
-   "never": 33
+   "never": 32
   },
   "host_commands": {
    "total": 18,
@@ -4916,7 +4895,7 @@
     "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "proof": "rust/board/device/tests/review.rs:782 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:947 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/tests/confirmation.rs:225 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
@@ -11657,7 +11636,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11677,7 +11656,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11697,7 +11676,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11717,7 +11696,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11737,7 +11716,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:487",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11757,7 +11736,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:592",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11777,7 +11756,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11797,7 +11776,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:713",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11817,7 +11796,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:830",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11837,7 +11816,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11857,7 +11836,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1037",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11897,7 +11876,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11917,7 +11896,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1525",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11957,7 +11936,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -11977,7 +11956,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1798",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -12017,7 +11996,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:1894",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ],
    "kind": "row"
   },
@@ -12792,32 +12771,6 @@
     "CAP.qr-scanner"
    ],
    "ways": 3,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.sd-select_file.click.Cancel",
-   "category": "transition",
-   "title": "a transition no story fires: `sd.select_file` click `Cancel` -> $pop",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/host.json:430"
-   ],
-   "needs_peripheral": "an SD card",
-   "waits_on": [
-    "CAP.sd"
-   ],
-   "ways": 1,
    "why": "no story takes this way"
   },
   {
@@ -14236,30 +14189,6 @@
    "why": "no story takes this way"
   },
   {
-   "id": "TRANS.alert-wallet_exported.click.Back",
-   "category": "transition",
-   "title": "a transition no story fires: `alert.wallet_exported` click ` Back` -> wallet.export",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/wallets.json:357"
-   ],
-   "needs_peripheral": null,
-   "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
    "id": "TRANS.prompt-wallet_nokey.click.Confirm",
    "category": "transition",
    "title": "a transition no story fires: `prompt.wallet_nokey` click `Confirm` -> wallet.confirm",
@@ -15208,30 +15137,6 @@
    "source": "a state of the spec no story reaches",
    "evidence": [
     "spec/flows/keys.json:215"
-   ],
-   "needs_peripheral": "an SD card",
-   "waits_on": [
-    "CAP.sd"
-   ]
-  },
-  {
-   "id": "STATE.sd.select_file",
-   "category": "state",
-   "title": "a state no story reaches: `sd.select_file`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "loopback",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story reaches the state and judges what it shows",
-   "verification": "A; D too when the state needs a peripheral",
-   "dependencies": [],
-   "source": "a state of the spec no story reaches",
-   "evidence": [
-    "spec/flows/host.json:276"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -16327,7 +16232,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:153",
+    "spec/legacy-map.json:154",
     "no screen template in the spec",
     "port/map.json: 2 no test"
    ],
@@ -16355,7 +16260,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:338"
+    "spec/legacy-map.json:339"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:9",
@@ -16378,7 +16283,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:427",
+    "spec/legacy-map.json:428",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16404,7 +16309,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:467"
+    "spec/legacy-map.json:468"
    ],
    "open": [],
    "legacy": "src/gui/screens/settings.py:42",
@@ -16427,7 +16332,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:545",
+    "spec/legacy-map.json:546",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16453,7 +16358,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:600",
+    "spec/legacy-map.json:601",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16479,7 +16384,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:653"
+    "spec/legacy-map.json:654"
    ],
    "open": [],
    "legacy": "src/apps/wallets/liquid/manager.py:31",
@@ -16502,7 +16407,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:685",
+    "spec/legacy-map.json:686",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16528,7 +16433,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:890",
+    "spec/legacy-map.json:892",
     "no screen template in the spec"
    ],
    "open": [
@@ -16554,7 +16459,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:935"
+    "spec/legacy-map.json:937"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:27",
@@ -16577,7 +16482,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:969"
+    "spec/legacy-map.json:971"
    ],
    "open": [],
    "legacy": "src/gui/screens/mnemonic.py:9",
@@ -16600,7 +16505,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1158",
+    "spec/legacy-map.json:1161",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16626,7 +16531,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1232",
+    "spec/legacy-map.json:1235",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16652,7 +16557,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1438",
+    "spec/legacy-map.json:1442",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16678,7 +16583,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1478",
+    "spec/legacy-map.json:1482",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16704,7 +16609,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1535",
+    "spec/legacy-map.json:1539",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16730,7 +16635,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1585",
+    "spec/legacy-map.json:1589",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16756,7 +16661,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1632",
+    "spec/legacy-map.json:1636",
     "port/map.json: 1 no test"
    ],
    "open": [
@@ -16782,7 +16687,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1715",
+    "spec/legacy-map.json:1719",
     "no port/map.json row for its spec items"
    ],
    "open": [
@@ -16808,7 +16713,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1801",
+    "spec/legacy-map.json:1805",
     "no screen template in the spec",
     "port/map.json: 3 no test"
    ],
@@ -16836,7 +16741,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:1970"
+    "spec/legacy-map.json:1976"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:7",
@@ -16859,7 +16764,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2075",
+    "spec/legacy-map.json:2081",
     "no screen template in the spec",
     "port/map.json: 4 no test"
    ],
@@ -16887,7 +16792,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2238"
+    "spec/legacy-map.json:2244"
    ],
    "open": [],
    "legacy": "src/gui/async_gui.py:121",
@@ -16910,7 +16815,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2268"
+    "spec/legacy-map.json:2274"
    ],
    "open": [],
    "legacy": "src/apps/blindingkeys/app.py:31",
@@ -16933,7 +16838,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2308",
+    "spec/legacy-map.json:2314",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -16961,7 +16866,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2371",
+    "spec/legacy-map.json:2377",
     "no screen template in the spec"
    ],
    "open": [
@@ -16987,7 +16892,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2422"
+    "spec/legacy-map.json:2428"
    ],
    "open": [],
    "legacy": "src/keystore/memorycard.py:359",
@@ -17010,7 +16915,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2484",
+    "spec/legacy-map.json:2490",
     "no screen template in the spec"
    ],
    "open": [
@@ -17036,7 +16941,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2531"
+    "spec/legacy-map.json:2537"
    ],
    "open": [],
    "legacy": "src/keystore/sdcard.py:167",
@@ -17059,7 +16964,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2561",
+    "spec/legacy-map.json:2567",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17087,7 +16992,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2785",
+    "spec/legacy-map.json:2792",
     "no screen template in the spec"
    ],
    "open": [
@@ -17113,7 +17018,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:2976",
+    "spec/legacy-map.json:2984",
     "no screen template in the spec"
    ],
    "open": [
@@ -17139,7 +17044,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3065",
+    "spec/legacy-map.json:3073",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -17167,7 +17072,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3104",
+    "spec/legacy-map.json:3112",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17195,7 +17100,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3165",
+    "spec/legacy-map.json:3174",
     "no screen template in the spec"
    ],
    "open": [
@@ -17221,7 +17126,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3237",
+    "spec/legacy-map.json:3247",
     "no screen template in the spec",
     "no port/map.json row for its spec items"
    ],
@@ -17249,7 +17154,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3287"
+    "spec/legacy-map.json:3298"
    ],
    "open": [],
    "legacy": "src/apps/wallets/app.py:40",
@@ -17272,7 +17177,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3317",
+    "spec/legacy-map.json:3328",
     "no screen template in the spec",
     "port/map.json: 1 no test"
    ],
@@ -17300,7 +17205,7 @@
    "dependencies": [],
    "source": "an item of the legacy map stubbed, specified or missing",
    "evidence": [
-    "spec/legacy-map.json:3443",
+    "spec/legacy-map.json:3454",
     "no screen template in the spec"
    ],
    "open": [
@@ -17997,7 +17902,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/model/src/crypto.rs:916",
-    "rust/model/src/lib.rs:2389",
+    "rust/model/src/lib.rs:2402",
     "spec/flows/keys.json:452"
    ],
    "kind": "finding",
@@ -25357,6 +25262,34 @@
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md (tier C, e003f7a: the loopback example of specte-device with the real wallet (its default since #292) and a fresh FAT card image in every device, through rust/board/tools/loopback_shadow.py (#302), `--shards 4 --pacing events`: run 1 and run 2 of the record)"
    ]
   },
+  "sd_host.list_after_save": {
+   "suite": "sd_host_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [],
+   "judged": "",
+   "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/sd_host_v1.json:6"
+   ]
+  },
   "wallet_type.taproot_recommended": {
    "suite": "wallet_types_v1",
    "kind": "genuine",
@@ -30424,7 +30357,7 @@
    "sources": [
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/model/src/lib.rs:3639"
+    "rust/model/src/lib.rs:3652"
    ]
   },
   {
@@ -32164,7 +32097,7 @@
    "closes_when": "The wallet core derives the master public key of an account other than 0 and the port shows that key, with a test comparing it to what the legacy derives; or the owner keeps the stand-in on a word, and the reason is here.",
    "evidence": [
     "rust/model/src/crypto.rs:916",
-    "rust/model/src/lib.rs:2389",
+    "rust/model/src/lib.rs:2402",
     "spec/flows/keys.json:452"
    ],
    "issue": "#321",

@@ -564,39 +564,27 @@
    },
    "items": [
     {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".psbt files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".psbt files",
-     "value": null,
+     "value": "{{path}}",
      "when": true
     },
     {
-     "repeat": "wallets",
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".txt files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".txt files",
-     "value": null,
+     "value": "{{path}}",
      "when": true
     },
     {
-     "repeat": "wallets",
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
+     "empty_section": ".json files - No files",
+     "label": "{{truncated name}}",
+     "repeat": "card files",
      "section": ".json files",
-     "value": null,
-     "when": true
-    },
-    {
-     "repeat": "wallets",
+     "value": "{{path}}",
      "when": true
     }
    ],
@@ -1019,7 +1007,9 @@
     },
     {
      "empty_section": "No files found",
+     "label": "{{name}}",
      "repeat": "key files",
+     "value": "file:{{path}}",
      "when": true
     },
     {
@@ -1034,7 +1024,10 @@
      ]
     },
     {
-     "repeat": "wallets",
+     "empty_section": "No files found",
+     "label": "{{name}}",
+     "repeat": "sd key files",
+     "value": "file:{{path}}",
      "when": [
       "and",
       [
@@ -1253,7 +1246,9 @@
      "when": true
     },
     {
+     "label": "{{name}}",
      "repeat": "wallets",
+     "value": "wallet:{{name}}",
      "when": true
     },
     {
@@ -1268,7 +1263,9 @@
      ]
     },
     {
+     "label": "{{name}}",
      "repeat": "watchonly",
+     "value": "wallet:{{name}}",
      "when": true
     }
    ],

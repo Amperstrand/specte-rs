@@ -652,7 +652,8 @@
           "value": "file:{{path}}",
           "label": "{{name}}",
           "repeat": "specterdiy<hexid>.<name> files on the SD card",
-          "when": "SDKeyStore and sd_present"
+          "when": "SDKeyStore and sd_present",
+          "empty_section": "No files found"
         },
         {
           "section": "No SD card present",
@@ -715,27 +716,21 @@
       "source": "src/hosts/sd.py:71 (SDHost.select_file)",
       "items": [
         {
-          "section": ".psbt files"
-        },
-        {
+          "section": ".psbt files",
           "value": "{{path}}",
           "label": "{{truncated name}}",
           "repeat": "files on the card",
           "empty_section": ".psbt files - No files"
         },
         {
-          "section": ".txt files"
-        },
-        {
+          "section": ".txt files",
           "value": "{{path}}",
           "label": "{{truncated name}}",
           "repeat": "files on the card",
           "empty_section": ".txt files - No files"
         },
         {
-          "section": ".json files"
-        },
-        {
+          "section": ".json files",
           "value": "{{path}}",
           "label": "{{truncated name}}",
           "repeat": "files on the card",

@@ -21,7 +21,7 @@
     },
     "sd": {
       "request": "file selected on the card; a .psbt file is prefixed with 'sign ' unless it already starts with it",
-      "response": "written next to the input as <name>.signed.<fingerprint>.<ext>, then 'Show as QR code?' prompt",
+      "response": "written next to the input under the name completed_filename gives it (src/hosts/sd.py:102-111): a .psbt as <name>.signed.<fingerprint>.psbt, any other file as <name>.completed.<fingerprint>.<ext>, a name without a dot as <name>.completed<fingerprint>; then the 'Show as QR code?' prompt",
       "enabled_by_default": true,
       "source": "src/hosts/sd.py:43"
     }

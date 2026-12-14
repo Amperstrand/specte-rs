@@ -33,9 +33,7 @@ use base64::Engine as _;
 use serde_json::Value as J;
 use zeroize::Zeroizing;
 
-use alloc::collections::BTreeMap;
-
-use crate::{Button, Entry, Menu, MenuItem, Model, Snapshot, State, StorageError, Var, eval, normalize_label};
+use crate::{Button, Entry, Model, Snapshot, State, StorageError, Var, normalize_label};
 
 /// The extensions the legacy lets the user choose from, in the order it asks for them and
 /// shows them (`select_file([".psbt", ".txt", ".json"])`, src/hosts/sd.py:49).
@@ -54,9 +52,10 @@ pub(crate) const MENUS: [&str; 2] = ["menu.main", "import.source"];
 /// value of a file of the list is its path there (:94).
 const MOUNT: &str = "/sd";
 
-/// What the repeated entries of the menu of the list stand for (`spec/menus.json`,
-/// `sd.select_file`), one section per extension.
-pub(crate) const FILES: &str = "files on the card";
+/// What the three repeated entries of the menu of the list stand for, as the compiler
+/// names their kind (`tools/compile_spec.py`): the files of the card, one entry per kind
+/// of file, each under the section that names its kind (`spec/menus.json`, `sd.select_file`).
+pub(crate) const CARD_FILES: &str = "card files";
 
 /// Whether a title names a kind of file: `.psbt`, `.txt`, `.json`, a dot and no space.
 fn is_extension(title: &str) -> bool {
@@ -211,52 +210,11 @@ impl Model {
         file(button)
     }
 
-    /// The section the `nth` entry shown of a menu is repeated under: its title and the
-    /// extension it names (`.psbt files` → `.psbt`), the last section shown before it.
-    fn section_of<'a>(&self, menu: &'a Menu, nth: usize) -> Option<(&'a str, &'a str)> {
-        let shown = |item: &MenuItem| item.when.as_ref().map(|when| eval(when, &self.vars, &BTreeMap::new())).unwrap_or(true);
-        let mut count = 0usize;
-        let mut section: Option<&'a str> = None;
-        for item in &menu.items {
-            if !shown(item) {
-                continue;
-            }
-            if let Some(title) = item.section.as_deref() {
-                section = Some(title);
-            }
-            if count == nth {
-                return section.map(|title| (title.strip_suffix(" files").unwrap_or_default(), title));
-            }
-            count += 1;
-        }
-        None
-    }
-
-    /// Whether the `nth` entry shown of a menu repeats the files of the card, and under
-    /// which section: there by its `repeat` where the compiled spec says so, and by the
-    /// section it is repeated under where it does not. `spec/menus.json` says
-    /// `files on the card` for the three entries of `sd.select_file`; the compiler keeps
-    /// that for the files the keystore saved alone and folds every other repeated entry
-    /// into `wallets` (`tools/compile_spec.py:163-173`), so what tells these from a list
-    /// of wallets is the section above them, a kind of file and `files`.
-    pub(crate) fn files_section<'a>(&self, menu: &'a Menu, nth: usize) -> Option<(&'a str, &'a str)> {
-        let items = self.menu_items(menu);
-        let repeat = items.get(nth)?.repeat.as_deref()?;
-        if repeat != FILES && repeat != "wallets" {
-            return None;
-        }
-        let section = self.section_of(menu, nth)?;
-        (repeat == FILES || is_extension(section.0)).then_some(section)
-    }
-
-    /// Whether the entry shown right after the `nth` one repeats the files of the card and
-    /// its section has none to show: the legacy shows the line of that section in place of
-    /// its title, not under it (`buttons += [(None, "%s files - No files" % ext)]`,
-    /// src/hosts/sd.py:91-92).
-    pub(crate) fn card_section_without_files_after(&self, menu: &Menu, nth: usize) -> bool {
-        self.files_section(menu, nth + 1)
-            .map(|(extension, _)| self.card_files_of(extension).next().is_none())
-            .unwrap_or(false)
+    /// The kind of file a section of the list names: its title is `<ext> files`
+    /// (`ext + " files"`, src/hosts/sd.py:90), so `.psbt files` is `.psbt`.
+    pub(crate) fn extension_of(section: Option<&str>) -> Option<&str> {
+        let extension = section?.strip_suffix(" files")?;
+        is_extension(extension).then_some(extension)
     }
 
     /// The files of the list that end with `extension`, in the order of the list.
@@ -271,18 +229,6 @@ impl Model {
         self.card_files_of(extension)
             .map(|name| Button { text: truncated(name), value: Some(J::from(format!("{MOUNT}/{name}"))) })
             .collect()
-    }
-
-    /// The entry repeats the files of the card, and its section has none to show: the
-    /// line of the legacy says so (`%s files - No files`, src/hosts/sd.py:91-92), and it
-    /// stands where the title of the section would. The spec gives the line; where the
-    /// compiled spec lost it (`empty_section`), it is made as the legacy makes it, from the
-    /// title of the section.
-    pub(crate) fn card_section_empty_line(&self, menu: &Menu, nth: usize, empty_section: Option<&str>) -> Option<String> {
-        let (extension, section) = self.files_section(menu, nth)?;
-        self.card_files_of(extension).next().is_none().then(|| {
-            empty_section.map(str::to_string).unwrap_or_else(|| format!("{section} - No files"))
-        })
     }
 
     /// A file of the list is chosen: the card host runs what it holds as a request of the
