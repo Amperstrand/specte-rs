@@ -18,6 +18,12 @@
 //! says `"crypto": "recorded"` then. The arguments are read by `DeviceArgs::parse`
 //! (`loopback/common.rs`), which the `window` example reads the same way.
 //!
+//! The device keeps a keystore at rest with `--flash=<image>`: a file of 96 KiB that stands
+//! for sectors 2 to 4 of the internal flash of the board, made erased where there is none.
+//! A PIN set in one run is the one asked for in the next, and `!identity` says
+//! `"keystore": "flash"`. `--flash-fail=N` loses the power at the Nth erase or program of the
+//! run. Without the image the device keeps no PIN from one start to the next.
+//!
 //! The camera host has a source of codes here too, with `--scanner=<host>:<port>`
 //! (`loopback/scanner.rs`): a host writes one code per line to that port, and each one goes to
 //! the session through the arm the firmware's loop has for a frame of the module

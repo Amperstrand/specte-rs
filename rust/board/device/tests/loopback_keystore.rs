@@ -1,0 +1,1316 @@
+//! The keystore at rest on the loopback (`--flash=<image>`, #338 slice S5): the tests C, D, E,
+//! K, L, N and R of the design at the level of the device, behind its console
+//! (`docs/research/2026-12-13-keystore-at-rest.md`, section 3.2).
+//!
+//! The device is the one the example builds (`examples/loopback/common.rs`), with the real
+//! wallet. The flash is a file of 96 KiB that stands for sectors 2 to 4 of the board
+//! (`specte_card::nor`). A loss of power is the session forgotten where it stands: nothing
+//! more is asked of it, and the next device is built on the same image. `--flash-fail=N` is
+//! the injector: the power is lost at the Nth erase or program of the run.
+//!
+//! What a cut left is never read by the device under test: a copy of the image is opened by
+//! the seam alone (`FlashKeyStore::open`), another is read by the DOS tools of the host
+//! (`rust/board/tools/sdcard.py`); then the device is built again on the image, and its
+//! first screen and the PIN it takes are what the seam said it would find.
+//!
+//! What is not claimed here, and where it is:
+//! - the bytes of the keystore stay in the image after a wipe: `wipe` takes the files off
+//!   the volume, and the erase of the sectors is the board's step (slice S6). The tests
+//!   measure it and say it (`eprintln!`), and judge the files gone and the device new;
+//! - no key is ever on this image: a save of a key to the internal flash is not reachable
+//!   from a screen until slice S7, so the words are searched for in what the device says
+//!   and in its memory, never on the flash.
+
+#![allow(dead_code)]
+
+mod freed {
+    include!("../../../crypto/tests/support/freed.rs");
+}
+#[global_allocator]
+static DUMP: freed::Dumping = freed::Dumping;
+
+#[path = "../examples/loopback/common.rs"]
+mod common;
+#[path = "../examples/loopback/scanner.rs"]
+mod scanner;
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde_json::{Value as J, json};
+use specte_card::{Fat, FileBlocks, ImageSectors, open_flash};
+use specte_device::{Flow, Session};
+use specte_model::seal;
+use specte_model::{FlashKeyStore, KeyStore, Opened, RandomBytes, Storage, StorageError};
+
+use common::{DeviceArgs, Incoming, Panel, build_device, open_keystore, say};
+use freed::Freed;
+
+/// Sectors 2 to 4 of the STM32F469: the 96 KiB the keystore has.
+const FLASH: usize = 96 * 1024;
+/// The PIN the devices choose.
+const PIN: &str = "1234";
+/// The PIN a change leaves.
+const NEW: &str = "4321";
+const WRONG: &str = "0000";
+
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new(name: &str) -> Scratch {
+        let dir = std::env::temp_dir().join(format!(
+            "specte-loopback-keystore-{}-{name}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("the directory of the scratch");
+        Scratch(dir)
+    }
+
+    fn path(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// An image of a new chip: `FF` only.
+fn erased(path: &Path) {
+    fs::write(path, vec![0xFF; FLASH]).expect("the erased image");
+}
+
+/// A copy of an image, under a name of its own: what is read is never what the device holds.
+fn a_copy(image: &Path, scratch: &Scratch, name: &str) -> PathBuf {
+    let to = scratch.path(name);
+    fs::copy(image, &to).unwrap_or_else(|e| panic!("a copy of {}: {e}", image.display()));
+    to
+}
+
+/// The device the loopback builds, behind the lines of its console. `said` is every line it
+/// said, `answer` the lines of the last one it took.
+struct Device {
+    panel: Panel,
+    session: Session,
+    said: Vec<String>,
+    answer: Vec<String>,
+}
+
+impl Device {
+    /// The device started on an erased chip (the image is made where there is none).
+    fn none() -> Device {
+        Device::built(&["regtest".to_string()])
+    }
+
+    /// The device started on the flash image, the power lost from the `fail_from`-th erase or
+    /// program on where it is said, and on a card where one is named.
+    fn on(flash: &Path, fail_from: Option<u64>, card: Option<&Path>) -> Device {
+        let mut args = vec![
+            "regtest".to_string(),
+            format!("--flash={}", flash.display()),
+        ];
+        if let Some(from) = fail_from {
+            args.push(format!("--flash-fail={from}"));
+        }
+        if let Some(card) = card {
+            args.push(format!("--sd={}", card.display()));
+        }
+        Device::built(&args)
+    }
+
+    fn start(flash: &Path, fail_from: Option<u64>) -> Device {
+        Device::on(flash, fail_from, None)
+    }
+
+    fn built(args: &[String]) -> Device {
+        let (panel, mut session) = build_device("loopback", &DeviceArgs::parse(args));
+        // the first line of the console of the loopback: the screen the device comes up on
+        let opening = session.opening();
+        let mut device = Device {
+            panel,
+            session,
+            said: vec![opening],
+            answer: Vec::new(),
+        };
+        device.drawn();
+        device
+    }
+
+    /// What the loop does with a screen the session holds: it is drawn, and let go.
+    fn drawn(&mut self) {
+        if self.session.take_screen().is_some() {
+            self.panel.show(&self.session);
+        }
+    }
+
+    fn line(&mut self, line: &str) -> Flow {
+        let mut out = Vec::new();
+        let flow = self
+            .session
+            .command(line.as_bytes(), &mut out, &mut self.panel);
+        self.answer = out;
+        self.said.extend(self.answer.iter().cloned());
+        self.drawn();
+        flow
+    }
+
+    /// A line the device is expected to take without the console ending.
+    fn ask(&mut self, line: &str) {
+        assert_eq!(self.line(line), Flow::Open, "{line}");
+    }
+
+    /// The PIN typed, whatever the device answers.
+    fn enter(&mut self, pin: &str) {
+        self.ask(&json!({ "cmd": "pin", "value": pin }).to_string());
+    }
+
+    /// The PIN typed, and taken.
+    fn pin(&mut self, pin: &str) {
+        self.enter(pin);
+        self.taken("pin");
+    }
+
+    /// A button tapped by a part of its text, whatever the device answers.
+    fn press(&mut self, part: &str) {
+        let text = self
+            .session
+            .screen()
+            .buttons
+            .iter()
+            .find(|button| button.text.contains(part))
+            .map(|button| button.text.clone())
+            .unwrap_or_else(|| part.to_string());
+        self.ask(&json!({ "cmd": "click", "text": text }).to_string());
+    }
+
+    /// A button tapped, and taken.
+    fn tap(&mut self, part: &str) {
+        self.press(part);
+        self.taken("click");
+    }
+
+    /// Whether the device took the last command: its acknowledgement says so.
+    fn taken(&self, cmd: &str) -> bool {
+        let taken = self
+            .answer
+            .iter()
+            .filter_map(|line| serde_json::from_str::<J>(line).ok())
+            .any(|event| event["event"] == "ack" && event["cmd"] == cmd && event["ok"] == true);
+        assert!(
+            taken,
+            "{cmd} refused: {} on {}",
+            self.answer.join(" | "),
+            self.where_is()
+        );
+        taken
+    }
+
+    fn snapshot(&self) -> specte_model::Snapshot {
+        self.session.model().snapshot()
+    }
+
+    fn state(&self) -> String {
+        self.snapshot().state
+    }
+
+    fn title(&self) -> String {
+        self.snapshot().title
+    }
+
+    fn message(&self) -> String {
+        self.snapshot().message
+    }
+
+    fn where_is(&self) -> String {
+        let shown = self.snapshot();
+        format!(
+            "{} ({:?}), {:?}, {:?}",
+            shown.state,
+            shown.title,
+            shown.message,
+            shown
+                .buttons
+                .iter()
+                .map(|button| &button.text)
+                .collect::<Vec<_>>()
+        )
+    }
+
+    /// A request of the host, and what the device answered it.
+    fn host(&mut self, request: &str) -> String {
+        self.ask(&json!({ "cmd": "host", "request": request }).to_string());
+        self.answer
+            .iter()
+            .filter_map(|line| serde_json::from_str::<J>(line).ok())
+            .filter(|event| event["event"] == "host")
+            .last()
+            .map(|event| match event["result"].as_str() {
+                Some(result) => result.to_string(),
+                None => event["result"].to_string(),
+            })
+            .unwrap_or_else(|| panic!("no answer to {request}: {}", self.answer.join(" | ")))
+    }
+
+    fn event(&mut self, line: &str, event: &str) -> J {
+        self.ask(line);
+        self.answer
+            .iter()
+            .filter_map(|said| serde_json::from_str::<J>(said).ok())
+            .find(|said| said["event"] == event)
+            .unwrap_or_else(|| panic!("no {event} in {}", self.answer.join(" | ")))
+    }
+
+    fn status(&mut self) -> J {
+        self.event("!status", "status")
+    }
+
+    fn identity(&mut self) -> J {
+        self.event("!identity", "identity")
+    }
+
+    /// The erases and programs attempted on the image since the device started.
+    fn flash_ops(&self) -> u64 {
+        self.panel
+            .flash_ops()
+            .expect("the device counts the operations of its flash")
+    }
+}
+
+fn at_the_first_screen(device: &Device, title: &str) {
+    assert_eq!(
+        device.title(),
+        title,
+        "the first screen: {}",
+        device.where_is()
+    );
+}
+
+/// The PIN of a new device: chosen, confirmed, and the menu without a key.
+fn set_the_pin(device: &mut Device) {
+    at_the_first_screen(device, "Choose your PIN code");
+    device.pin(PIN);
+    assert_eq!(device.title(), "Confirm your PIN code");
+    device.pin(PIN);
+    assert_eq!(device.state(), "menu.init", "{}", device.where_is());
+}
+
+/// The device opened by its PIN: past the pad, on a menu of its own. Where the start warned
+/// of attempts spent, the right PIN lands on `menu.main` (the pop under a stack the warning
+/// left empty), and where it did not, on `menu.init`: the model's, and not this slice's.
+fn opened(device: &Device) -> bool {
+    device.state().starts_with("menu.")
+}
+
+/// A start on a keystore with a PIN: where attempts were spent, the warning of the legacy
+/// says how many are left; then the pad.
+fn at_the_pad(device: &mut Device) {
+    if device.title() == "Warning!" {
+        let message = device.message();
+        let (left, _) = message
+            .split_once(" of 10 attempts")
+            .expect("the warning says the count");
+        let left: u8 = left
+            .rsplit(' ')
+            .next()
+            .expect("the count")
+            .parse()
+            .expect("a number");
+        assert_eq!(
+            message,
+            format!("You only have {left} of 10 attempts\nto enter correct PIN code!")
+        );
+        assert!(left < 10, "the warning at a full count: {message}");
+        device.tap("OK");
+    }
+    at_the_first_screen(device, "Enter your PIN code");
+}
+
+/// A start on a keystore with a PIN, and the PIN that opens it.
+fn unlock(device: &mut Device) {
+    at_the_pad(device);
+    device.pin(PIN);
+    assert_eq!(
+        device.state(),
+        "menu.init",
+        "the PIN opens the device: {}",
+        device.where_is()
+    );
+}
+
+/// A wrong PIN: the alert of the legacy, with what is left, and the pad again.
+fn a_wrong_pin(device: &mut Device, left: u8) {
+    device.pin(WRONG);
+    assert_eq!(device.title(), "PIN error");
+    assert_eq!(
+        device.message(),
+        format!("Invalid PIN!\n{left} of 10 attempts left...")
+    );
+    device.tap("OK");
+    at_the_first_screen(device, "Enter your PIN code");
+}
+
+fn device_settings(device: &mut Device) {
+    unlock(device);
+    device.tap("Device settings");
+    assert_eq!(device.state(), "settings.device", "{}", device.where_is());
+}
+
+/// Settings, a change of the PIN: `PIN` then `NEW`.
+fn change_the_pin(device: &mut Device) {
+    device_settings(device);
+    change_the_pin_from_settings(device);
+}
+
+/// Settings, a change of the PIN, from the screen of the device: `PIN` then `NEW`.
+fn change_the_pin_from_settings(device: &mut Device) {
+    assert_eq!(device.state(), "settings.device", "{}", device.where_is());
+    device.tap("Change PIN code");
+    assert_eq!(device.title(), "First enter your old PIN code");
+    device.pin(PIN);
+    assert_eq!(device.title(), "Choose your PIN code");
+    device.pin(NEW);
+    assert_eq!(device.title(), "Confirm your PIN code");
+    device.pin(NEW);
+    assert_eq!(device.title(), "Success!");
+    device.tap("OK");
+}
+
+/// Settings, "Wipe the device", Confirm.
+fn wipe_by_the_user(device: &mut Device) {
+    device_settings(device);
+    device.tap("Wipe the device");
+    assert_eq!(
+        device.title(),
+        "Wiping the device will erase everything in the internal storage!"
+    );
+    device.tap("Confirm");
+    assert_eq!(
+        device.title(),
+        "Choose your PIN code",
+        "{}",
+        device.where_is()
+    );
+}
+
+/// What became of a device built again on what a cut left, once a PIN was tried.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Tried {
+    /// Opened by the first PIN tried.
+    First,
+    /// Opened by another of the PINs tried.
+    Another,
+    /// The PIN was taken for the new one where `enc_secret` was still the old one's: the
+    /// keystore wiped itself and fails closed (Q5 of the design).
+    Wiped,
+}
+
+/// Which of the PINs opens the device, from the pad the device came up on: the first that
+/// does; or the wipe of Q5.
+fn the_pin_that_opens(device: &mut Device, candidates: &[&str], said: &str) -> Tried {
+    at_the_pad(device);
+    for (at, pin) in candidates.iter().enumerate() {
+        device.pin(pin);
+        if opened(device) {
+            return if at == 0 {
+                Tried::First
+            } else {
+                Tried::Another
+            };
+        }
+        match device.state().as_str() {
+            "alert.pin_error" => {
+                device.tap("OK");
+                at_the_pad(device);
+            }
+            "alert.critical_wipe" => {
+                assert_eq!(
+                    device.message(),
+                    "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!"
+                );
+                device.tap("OK");
+                at_the_first_screen(device, "Choose your PIN code");
+                return Tried::Wiped;
+            }
+            _ => panic!("{said}: {pin}: {}", device.where_is()),
+        }
+    }
+    panic!("{said}: none of {candidates:?} opens the device")
+}
+
+/// A flash image as a device leaves it that started on an erased chip, chose its PIN and lost
+/// its power.
+fn with_a_pin(scratch: &Scratch) -> PathBuf {
+    let flash = scratch.path("flash.img");
+    erased(&flash);
+    let mut device = Device::start(&flash, None);
+    set_the_pin(&mut device);
+    flash
+}
+
+/// A flash image as a device leaves it that started on an erased chip and lost its power
+/// before choosing a PIN: the volume is made, the folder of the keystore holds no PIN.
+fn without_a_pin(scratch: &Scratch) -> PathBuf {
+    let flash = scratch.path("formatted.img");
+    erased(&flash);
+    let device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Choose your PIN code");
+    assert_eq!(kept(&flash, scratch), Kept::Fresh);
+    flash
+}
+
+/// The random bytes of a test: the byte at `n` is `n`.
+struct Counted(u64);
+
+impl RandomBytes for Counted {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        for byte in bytes.iter_mut() {
+            *byte = self.0 as u8;
+            self.0 += 1;
+        }
+        true
+    }
+}
+
+/// What the seam alone finds on an image.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Kept {
+    /// `FF` only: a new chip, or the state after the erase of the board.
+    Erased,
+    /// No PIN: the device without one.
+    Fresh,
+    /// A PIN is set, and `left` attempts are left.
+    Locked { left: u8 },
+    /// What does not hold together: wiped, as the legacy fails closed.
+    Corrupt,
+}
+
+/// A copy of the image opened by the keystore alone, as a start would read it.
+fn kept(image: &Path, scratch: &Scratch) -> Kept {
+    let copy = a_copy(image, scratch, "kept.img");
+    let raw = fs::read(&copy).expect("the copy");
+    let erased = raw.iter().all(|&byte| byte == 0xFF);
+    let mut keystore = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&copy).expect("the copy of the image opens"))
+            .expect("the volume"),
+        Counted(0),
+    );
+    match keystore
+        .open()
+        .expect("the keystore answers of what it finds")
+    {
+        Opened::Fresh if erased => Kept::Erased,
+        Opened::Fresh => Kept::Fresh,
+        Opened::Locked { left, .. } => Kept::Locked { left },
+        Opened::Corrupt => Kept::Corrupt,
+    }
+}
+
+/// The files of the folder of the keystore on the image, as they are: read on a copy by the
+/// storage alone, where no keystore was opened (an open makes a fresh folder, or wipes).
+fn files(image: &Path, scratch: &Scratch) -> Result<Vec<(String, Vec<u8>)>, StorageError> {
+    let copy = a_copy(image, scratch, "files.img");
+    let keystore = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&copy).expect("the copy of the image opens"))
+            .expect("the volume"),
+        Counted(0),
+    );
+    let mut storage = keystore.into_storage();
+    let mut read = Vec::new();
+    for entry in storage.list_dir("keystore")? {
+        if entry.directory {
+            continue;
+        }
+        let bytes = storage.read(&format!("keystore/{}", entry.name))?;
+        read.push((format!("keystore/{}", entry.name), bytes));
+    }
+    read.sort();
+    Ok(read)
+}
+
+fn names(files: &[(String, Vec<u8>)]) -> Vec<&str> {
+    files.iter().map(|(name, _)| name.as_str()).collect()
+}
+
+/// Whether the bytes are in the image, as they are.
+fn holds(image: &[u8], wanted: &[u8]) -> bool {
+    image.windows(wanted.len()).any(|at| at == wanted)
+}
+
+/// `secret` in clear, `enc_secret` opened, and the key `enc_secret` is sealed with: the three
+/// the keystore keeps, read on a copy of an image by the same arithmetic as the legacy
+/// (`rust/model/src/keystore.rs`).
+fn secrets_of(image: &Path, scratch: &Scratch, pin: &str) -> ([u8; 32], Vec<u8>, [u8; 32]) {
+    let files = files(image, scratch).expect("the folder of the keystore");
+    let secret: [u8; 32] = files
+        .iter()
+        .find(|(name, _)| name == "keystore/secret")
+        .map(|(_, bytes)| bytes.as_slice())
+        .filter(|bytes| bytes.len() == 32)
+        .and_then(|bytes| bytes.try_into().ok())
+        .expect("`keystore/secret`, 32 bytes");
+    let sealed = files
+        .iter()
+        .find(|(name, _)| name == "keystore/enc_secret")
+        .map(|(_, bytes)| bytes.clone())
+        .expect("`keystore/enc_secret`");
+    let pin_secret = seal::tagged_hash("pin", &[secret.as_slice(), pin.as_bytes()].concat());
+    let (_, opened) =
+        seal::aead_decrypt(&sealed, &pin_secret).expect("`enc_secret` opens under the PIN");
+    (secret, opened.to_vec(), pin_secret)
+}
+
+/// The injector: `whole` once on a copy of `base`, to know how many erases and programs the
+/// action takes; then `step` on a copy for each of them, the power lost at that one, and the
+/// session forgotten where it stands. Said for each cut: the image it left, and what the seam
+/// finds on it.
+fn every_cut(
+    base: &Path,
+    scratch: &Scratch,
+    name: &str,
+    whole: impl FnOnce(&mut Device),
+    step: impl Fn(&mut Device),
+) -> (u64, Vec<(u64, PathBuf, Kept)>) {
+    let probe = a_copy(base, scratch, &format!("{name}-whole.img"));
+    let mut device = Device::start(&probe, None);
+    whole(&mut device);
+    let total = device.flash_ops();
+    assert!(
+        total > 0,
+        "{name}: nothing was written to the flash, and the injector has nothing to cut"
+    );
+    drop(device);
+    let mut cuts = Vec::new();
+    for cut in 1..=total {
+        let image = a_copy(base, scratch, &format!("{name}-cut-{cut}.img"));
+        let mut device = Device::start(&image, Some(cut));
+        step(&mut device);
+        drop(device);
+        let found = kept(&image, scratch);
+        cuts.push((cut, image, found));
+    }
+    (total, cuts)
+}
+
+/// A device built again on what each cut left: its first screen and the PIN it takes are
+/// what the seam said it would find. Said: what became of the starts on a keystore with a PIN.
+fn started_again(
+    cuts: &[(u64, PathBuf, Kept)],
+    pins: &[&str],
+    said: &str,
+) -> BTreeMap<Tried, usize> {
+    let mut tried = BTreeMap::new();
+    for (cut, image, found) in cuts {
+        let mut device = Device::start(image, None);
+        match found {
+            Kept::Locked { .. } => {
+                *tried
+                    .entry(the_pin_that_opens(
+                        &mut device,
+                        pins,
+                        &format!("{said}, stop {cut}"),
+                    ))
+                    .or_insert(0) += 1;
+            }
+            Kept::Erased | Kept::Fresh | Kept::Corrupt => {
+                at_the_first_screen(&device, "Choose your PIN code");
+            }
+        }
+    }
+    tried
+}
+
+/// How many cuts gave each class.
+fn classes(cuts: &[(u64, PathBuf, Kept)]) -> BTreeMap<Kept, usize> {
+    let mut seen = BTreeMap::new();
+    for (_, _, found) in cuts {
+        *seen.entry(*found).or_insert(0) += 1;
+    }
+    seen
+}
+
+/// L: on the image a cut left, a missing `pin` beside an `enc_secret` or a key file is
+/// `Corrupt`, never `Fresh`: the port's one rule over the legacy.
+fn no_pin_beside_a_key(image: &Path, scratch: &Scratch, said: &str) {
+    let Ok(files) = files(image, scratch) else {
+        return;
+    };
+    let names = names(&files);
+    let key = names
+        .iter()
+        .any(|name| name.ends_with("/enc_secret") || name.contains("reckless"));
+    if key && !names.contains(&"keystore/pin") {
+        assert_eq!(
+            kept(image, scratch),
+            Kept::Corrupt,
+            "{said}: a missing `pin` beside a key file: {names:?}"
+        );
+    }
+}
+
+/// One call of `rust/board/tools/sdcard.py`: the DOS tools of the host, and never the code
+/// under test.
+fn dos(args: &[&str]) -> std::process::Output {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let own = root.join(".venv/bin/python");
+    let python = if own.is_file() {
+        own
+    } else {
+        PathBuf::from("python3")
+    };
+    Command::new(python)
+        .arg(root.join("rust/board/tools/sdcard.py"))
+        .args(args)
+        .output()
+        .expect("python3, for rust/board/tools/sdcard.py")
+}
+
+fn dos_said(output: &std::process::Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
+}
+
+fn fsck_is_clean(image: &Path) {
+    let checked = dos(&["fsck", &image.to_string_lossy()]);
+    assert!(
+        checked.status.success(),
+        "{}: {}",
+        image.display(),
+        dos_said(&checked)
+    );
+}
+
+/// The root of an image, as the DOS tools list it: the name of each entry, and whether it is
+/// a folder.
+fn root(image: &Path) -> Vec<(String, bool)> {
+    let listed = dos(&["list", &image.to_string_lossy()]);
+    assert!(
+        listed.status.success(),
+        "{}: {}",
+        image.display(),
+        dos_said(&listed)
+    );
+    String::from_utf8_lossy(&listed.stdout)
+        .lines()
+        .map(|line| serde_json::from_str::<J>(line).expect("one entry per line"))
+        .map(|entry| {
+            (
+                entry["name"].as_str().expect("the name").to_string(),
+                entry["directory"] == true,
+            )
+        })
+        .collect()
+}
+
+/// A text as the forms a line could carry a secret in: itself, its hex, its base64.
+fn forms(bytes: &[u8]) -> Vec<String> {
+    let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut base64 = String::new();
+    for three in bytes.chunks(3) {
+        let held = [
+            three[0],
+            *three.get(1).unwrap_or(&0),
+            *three.get(2).unwrap_or(&0),
+        ];
+        base64.push(TABLE[(held[0] >> 2) as usize] as char);
+        base64.push(TABLE[(((held[0] & 0x03) << 4) | (held[1] >> 4)) as usize] as char);
+        base64.push(if three.len() > 1 {
+            TABLE[(((held[1] & 0x0f) << 2) | (held[2] >> 6)) as usize] as char
+        } else {
+            '='
+        });
+        base64.push(if three.len() > 2 {
+            TABLE[(held[2] & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+    }
+    let mut said = vec![hex.to_lowercase(), hex.to_uppercase(), base64.clone()];
+    said.push(base64.trim_end_matches('=').to_string());
+    said.push(base64.replace('+', "-").replace('/', "_"));
+    said
+}
+
+/// Whether a line of the console holds a secret in any of its forms.
+fn line_holds(line: &str, secret: &[u8], forms: &[String]) -> Option<String> {
+    if line.as_bytes().windows(secret.len()).any(|at| at == secret) {
+        return Some("itself".to_string());
+    }
+    forms
+        .iter()
+        .find(|form| line.contains(form.as_str()))
+        .cloned()
+}
+
+/// R, and the flags: an image of `FF` is a new device; `!identity` says what keeps the PIN;
+/// without the image the device is what it was.
+#[test]
+fn an_erased_flash_is_a_fresh_device_and_the_flags_say_what_keeps_the_pin() {
+    let scratch = Scratch::new("fresh");
+    let flash = scratch.path("flash.img");
+    erased(&flash);
+    assert_eq!(
+        kept(&flash, &scratch),
+        Kept::Erased,
+        "before any device started on it"
+    );
+
+    let args = DeviceArgs::parse(&[
+        "regtest".to_string(),
+        format!("--flash={}", flash.display()),
+        "--flash-fail=3".to_string(),
+    ]);
+    assert_eq!(args.flash.as_deref(), Some(flash.to_str().unwrap()));
+    assert_eq!(args.flash_fail_from, Some(3));
+
+    let mut device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Choose your PIN code");
+    assert_eq!(device.identity()["keystore"], "flash");
+
+    // the filesystem is made, as the DOS tools read it; the folder holds the device secret
+    // and no PIN, no `enc_secret` and no key
+    fsck_is_clean(&flash);
+    assert_eq!(root(&flash), [("keystore".to_string(), true)]);
+    assert_eq!(
+        names(&files(&flash, &scratch).expect("the folder")),
+        ["keystore/pin", "keystore/secret"]
+    );
+    assert_eq!(kept(&flash, &scratch), Kept::Fresh);
+
+    // without the image: no keystore, and the device is what it was
+    let mut none = Device::none();
+    at_the_first_screen(&none, "Choose your PIN code");
+    assert_eq!(none.identity()["keystore"], "absent");
+}
+
+/// S5: the loopback twice on one image. The PIN is set in the first, and it is the one asked
+/// for in the second.
+#[test]
+fn the_pin_set_before_is_the_one_asked_for_at_the_next_start() {
+    let scratch = Scratch::new("twice");
+    let flash = scratch.path("flash.img");
+    erased(&flash);
+    {
+        let mut first = Device::start(&flash, None);
+        set_the_pin(&mut first);
+    }
+    let mut second = Device::start(&flash, None);
+    at_the_first_screen(&second, "Enter your PIN code");
+    assert_eq!(second.host("fingerprint"), "error: Device is locked");
+    assert_eq!(second.host("listwallets"), "error: Device is locked");
+    a_wrong_pin(&mut second, 9);
+    second.pin(PIN);
+    assert_eq!(second.state(), "menu.init");
+    assert_ne!(
+        second.host("listwallets"),
+        "error: Device is locked",
+        "the host is answered once the PIN is in"
+    );
+    drop(second);
+    let third = Device::start(&flash, None);
+    at_the_first_screen(&third, "Enter your PIN code");
+
+    // without an image the device keeps no PIN: as it was
+    {
+        let mut none = Device::none();
+        set_the_pin(&mut none);
+    }
+    let none = Device::none();
+    at_the_first_screen(&none, "Choose your PIN code");
+}
+
+/// C: a wrong PIN spends one attempt, and releases nothing.
+#[test]
+fn a_wrong_pin_spends_one_attempt_and_releases_nothing() {
+    let scratch = Scratch::new("wrong");
+    let flash = with_a_pin(&scratch);
+    let before = files(&flash, &scratch).expect("the folder of the keystore");
+
+    let mut device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Enter your PIN code");
+    let refused = "error: Device is locked";
+    for request in ["fingerprint", "xpub m/84h/1h/0h", "sign x", "listwallets"] {
+        assert_eq!(device.host(request), refused, "{request}");
+    }
+    assert_eq!(
+        device.title(),
+        "Enter your PIN code",
+        "no screen of a request opened"
+    );
+    let said_before = device.said.len();
+
+    a_wrong_pin(&mut device, 9);
+
+    let answer = device.said[said_before..].concat();
+    assert!(!answer.contains(PIN), "the PIN in an event: {answer}");
+    assert!(
+        !answer.contains(WRONG),
+        "the wrong PIN in an event: {answer}"
+    );
+    drop(device);
+
+    // no file changed but `pin`
+    let after = files(&flash, &scratch).expect("the folder of the keystore");
+    assert_eq!(names(&after), names(&before));
+    for (name, bytes) in &after {
+        let was = &before
+            .iter()
+            .find(|(was, _)| was == name)
+            .expect("the file was there")
+            .1;
+        if name == "keystore/pin" {
+            assert_ne!(bytes, was, "`pin` holds the count");
+        } else {
+            assert_eq!(bytes, was, "{name} changed");
+        }
+    }
+    // the count is on the image, and a new model on the same image sees it
+    assert_eq!(kept(&flash, &scratch), Kept::Locked { left: 9 });
+    let mut again = Device::start(&flash, None);
+    at_the_pad(&mut again);
+    a_wrong_pin(&mut again, 8);
+    // only the right PIN puts it back
+    again.pin(PIN);
+    assert!(
+        opened(&again),
+        "the PIN opens the device: {}",
+        again.where_is()
+    );
+    drop(again);
+    assert_eq!(kept(&flash, &scratch), Kept::Locked { left: 10 });
+}
+
+/// D: the count is on the image before the PIN is looked at. The injector stops after the
+/// write of `pin`, and the count is one less at the next start; stopped anywhere in the
+/// write, it leaves the keystore whole: as before, or gone as the legacy is in the window of
+/// an erase, never a count half written.
+#[test]
+fn the_count_is_spent_before_the_pin_is_checked() {
+    let scratch = Scratch::new("count");
+    let flash = with_a_pin(&scratch);
+    let (total, cuts) = every_cut(
+        &flash,
+        &scratch,
+        "count",
+        |device| a_wrong_pin(device, 9),
+        |device| device.enter(WRONG),
+    );
+    for (cut, image, found) in &cuts {
+        assert!(
+            matches!(
+                found,
+                Kept::Locked { left: 10 } | Kept::Erased | Kept::Corrupt
+            ),
+            "cut {cut} of {total}: {found:?}: the write of the count was cut in half"
+        );
+        let mut device = Device::start(image, None);
+        match found {
+            Kept::Locked { .. } => a_wrong_pin(&mut device, 9),
+            _ => at_the_first_screen(&device, "Choose your PIN code"),
+        }
+    }
+    eprintln!(
+        "a wrong PIN, the power lost at each of its {total} erases and programs: {:?}",
+        classes(&cuts)
+    );
+
+    // the injector stops after the write of `pin`: nothing more is written, and the next
+    // start finds one attempt less
+    let image = a_copy(&flash, &scratch, "after-pin.img");
+    let mut device = Device::start(&image, Some(total + 1));
+    a_wrong_pin(&mut device, 9);
+    assert_eq!(
+        device.flash_ops(),
+        total,
+        "something was written after the injector stopped"
+    );
+    drop(device);
+    assert_eq!(kept(&image, &scratch), Kept::Locked { left: 9 });
+    let mut next = Device::start(&image, None);
+    at_the_pad(&mut next);
+    a_wrong_pin(&mut next, 8);
+}
+
+/// E: the tenth wrong PIN takes the keystore off, and the device starts as new.
+#[test]
+fn the_tenth_wrong_pin_takes_the_keystore_off() {
+    let scratch = Scratch::new("tenth");
+    let flash = with_a_pin(&scratch);
+    let before = files(&flash, &scratch).expect("the folder of the keystore");
+    let (secret, _, _) = secrets_of(&flash, &scratch, PIN);
+
+    let mut device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Enter your PIN code");
+    for left in (1..=9).rev() {
+        a_wrong_pin(&mut device, left);
+    }
+    let sealed = before
+        .iter()
+        .find(|(name, _)| name == "keystore/enc_secret")
+        .map(|(_, bytes)| bytes.clone());
+    device.pin(WRONG);
+    assert_eq!(device.title(), "Error!");
+    assert_eq!(
+        device.message(),
+        "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!"
+    );
+    assert_eq!(
+        device.host("fingerprint"),
+        "error: Device is locked",
+        "the host is refused"
+    );
+    // the files are gone, read where the keystore is wiped and nothing made yet
+    assert!(
+        matches!(files(&flash, &scratch), Ok(gone) if gone.is_empty())
+            || files(&flash, &scratch) == Err(StorageError::NotFound),
+        "the files are gone"
+    );
+    // said, not judged: what the wipe leaves in the image until the board erases its sectors
+    // (slice S6)
+    let lingers = |name: &str| {
+        let raw = fs::read(&flash).expect("the image");
+        let there = match name {
+            "the device secret in clear" => holds(&raw, &secret),
+            _ => sealed
+                .as_ref()
+                .is_some_and(|bytes| holds(&raw, &bytes[..32])),
+        };
+        eprintln!("after the wipe the image holds {name}: {there}");
+    };
+    lingers("the device secret in clear");
+    lingers("a part of the sealed `enc_secret`");
+    device.tap("OK");
+    at_the_first_screen(&device, "Choose your PIN code");
+    assert_eq!(
+        device.host("listwallets"),
+        "error: Device is locked",
+        "the host is refused after it too"
+    );
+    drop(device);
+
+    // the device is new: no PIN, no `enc_secret`, no key
+    assert_eq!(kept(&flash, &scratch), Kept::Fresh);
+    let after = files(&flash, &scratch).expect("the folder of the keystore");
+    assert_eq!(names(&after), ["keystore/pin", "keystore/secret"]);
+    // the image holds the PIN nowhere in clear
+    let raw = fs::read(&flash).expect("the image");
+    assert!(
+        !holds(&raw, PIN.as_bytes()),
+        "the PIN in clear on the flash"
+    );
+    eprintln!(
+        "once the device is new the image holds the old device secret: {}",
+        holds(&raw, &secret)
+    );
+
+    // a new PIN can be chosen, and at the next start it is the one asked for
+    let mut device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Choose your PIN code");
+    device.pin(NEW);
+    device.pin(NEW);
+    assert_eq!(device.state(), "menu.init");
+    drop(device);
+    let mut next = Device::start(&flash, None);
+    assert_eq!(
+        the_pin_that_opens(&mut next, &[PIN, NEW], "after the wipe"),
+        Tried::Another,
+        "the old PIN must not open it"
+    );
+}
+
+/// K: the wipe of the user takes the keystore off and leaves the card; `!wipe` starts the
+/// device over.
+#[test]
+fn the_wipe_of_the_user_takes_the_keystore_off_and_leaves_the_card() {
+    let scratch = Scratch::new("wipe");
+    let flash = with_a_pin(&scratch);
+    let card = scratch.path("card.img");
+    volume(&card);
+    // the folder of step (a) on the card
+    Fat::new(
+        FileBlocks::open(card.to_str().expect("the path of the card"))
+            .expect("the image of the card"),
+    )
+    .write("specte-rs/label", b"Power cycle")
+    .expect("the folder of step (a)");
+    let before = fs::read(&card).expect("the card");
+
+    let mut device = Device::on(&flash, None, Some(&card));
+    // the wipe asked for and cancelled: nothing happens
+    device_settings(&mut device);
+    device.tap("Wipe the device");
+    device.tap("Cancel");
+    assert_eq!(
+        device.state(),
+        "menu.init",
+        "the prompt closed on the menu it came from"
+    );
+    assert_eq!(kept(&flash, &scratch), Kept::Locked { left: 10 });
+    device.tap("Device settings");
+    device.tap("Wipe the device");
+    assert_eq!(
+        device.title(),
+        "Wiping the device will erase everything in the internal storage!"
+    );
+    device.tap("Confirm");
+    at_the_first_screen(&device, "Choose your PIN code");
+    assert_eq!(kept(&flash, &scratch), Kept::Fresh);
+    drop(device);
+
+    // the card is untouched: byte for byte, and as the DOS tools read it
+    assert_eq!(
+        fs::read(&card).expect("the card"),
+        before,
+        "the card changed"
+    );
+    let label = dos(&["cat", &card.to_string_lossy(), "specte-rs/label"]);
+    assert!(label.status.success(), "{}", dos_said(&label));
+    assert_eq!(label.stdout, b"Power cycle");
+    fsck_is_clean(&card);
+
+    // `!wipe`: the device starts over, on the same images
+    let mut device = Device::on(&flash, None, Some(&card));
+    assert_eq!(device.line("!wipe"), Flow::Reset);
+    assert!(
+        device
+            .answer
+            .iter()
+            .any(|line| line.contains(r#""wiping":true"#)),
+        "{}",
+        device.answer.join(" | ")
+    );
+    let next = Device::on(&flash, None, Some(&card));
+    at_the_first_screen(&next, "Choose your PIN code");
+    assert_eq!(fs::read(&card).expect("the card"), before);
+}
+
+/// L: the injector stops after each erase and program of a write. The keystore is whole as
+/// before, or whole as new, or fails closed; and the PIN that works is the old one or the
+/// new one.
+#[test]
+fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
+    let scratch = Scratch::new("cuts");
+
+    // the first PIN
+    let formatted = without_a_pin(&scratch);
+    let (total, cuts) = every_cut(
+        &formatted,
+        &scratch,
+        "first",
+        |device| set_the_pin(device),
+        |device| {
+            device.enter(PIN);
+            device.enter(PIN);
+        },
+    );
+    let tried = started_again(&cuts, &[PIN], "the first PIN");
+    let seen = classes(&cuts);
+    eprintln!(
+        "the first PIN, the power lost at each of its {total} erases and programs: {seen:?}; the starts with a PIN: {tried:?}"
+    );
+    assert!(
+        seen.contains_key(&Kept::Fresh),
+        "a stop before the PIN is written leaves the device without one: {seen:?}"
+    );
+    assert!(
+        seen.contains_key(&Kept::Locked { left: 10 }),
+        "a stop after it leaves the PIN set: {seen:?}"
+    );
+    for (cut, image, _) in &cuts {
+        no_pin_beside_a_key(image, &scratch, &format!("the first PIN, stop {cut}"));
+    }
+
+    // a change of PIN
+    let with_pin = with_a_pin(&scratch);
+    let (total, cuts) = every_cut(
+        &with_pin,
+        &scratch,
+        "change",
+        |device| change_the_pin(device),
+        |device| {
+            device.enter(PIN);
+            device.press("Device settings");
+            device.press("Change PIN code");
+            device.enter(PIN);
+            device.enter(NEW);
+            device.enter(NEW);
+        },
+    );
+    let tried = started_again(&cuts, &[PIN, NEW], "a change of PIN");
+    let seen = classes(&cuts);
+    eprintln!(
+        "a change of PIN, the power lost at each of its {total} erases and programs: {seen:?}; the starts with a PIN: {tried:?}"
+    );
+    assert!(
+        tried.get(&Tried::First).copied().unwrap_or(0)
+            + tried.get(&Tried::Another).copied().unwrap_or(0)
+            > 0,
+        "no stop in a change leaves a PIN that opens: the old one or the new one, {seen:?}, {tried:?}"
+    );
+    for (cut, image, _) in &cuts {
+        no_pin_beside_a_key(image, &scratch, &format!("a change of PIN, stop {cut}"));
+    }
+
+    // the wipe
+    let (total, cuts) = every_cut(
+        &with_pin,
+        &scratch,
+        "wipe",
+        |device| wipe_by_the_user(device),
+        |device| {
+            device.enter(PIN);
+            device.press("Device settings");
+            device.press("Wipe the device");
+            device.press("Confirm");
+        },
+    );
+    let tried = started_again(&cuts, &[PIN], "the wipe");
+    let seen = classes(&cuts);
+    eprintln!(
+        "the wipe, the power lost at each of its {total} erases and programs: {seen:?}; the starts with a PIN: {tried:?}"
+    );
+    assert!(
+        seen.contains_key(&Kept::Fresh),
+        "a stop after the wipe leaves no PIN: {seen:?}"
+    );
+    for (cut, image, _) in &cuts {
+        no_pin_beside_a_key(image, &scratch, &format!("the wipe, stop {cut}"));
+    }
+}
+
+/// N: no byte of the keystore leaves by the console, and none stays in the memory the
+/// session let go of. The PIN itself is typed on the console (`{"cmd":"pin",...}`), so what
+/// is searched for in what the device says is the secret, `enc_secret` and the key it is
+/// sealed with, in every form a line could carry them.
+#[test]
+fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
+    let scratch = Scratch::new("leaks");
+    let flash = with_a_pin(&scratch);
+    let (secret, enc_secret, pin_secret) = secrets_of(&flash, &scratch, PIN);
+    let new_pin_secret = seal::tagged_hash("pin", &[secret.as_slice(), NEW.as_bytes()].concat());
+    let needles: [&[u8]; 4] = [&secret, &enc_secret, &pin_secret, &new_pin_secret];
+    let forms: Vec<Vec<String>> = needles.iter().map(|needle| forms(needle)).collect();
+
+    let mut device = Device::start(&flash, None);
+    a_wrong_pin(&mut device, 9);
+    device.pin(PIN);
+    device.tap("Device settings");
+    change_the_pin_from_settings(&mut device);
+    device.status();
+    device.identity();
+    // every line the device said, from the first screen of the boot on. The journal of the
+    // stand-ins is a build with `std` alone: this one has none, and `FlashKeyStore` keeps no
+    // journal in any
+    let lines = device.said.clone();
+
+    Freed::arm(&needles, &[], &[]);
+    device.session.start_over();
+    Freed::disarm();
+
+    for line in &lines {
+        for (needle, forms) in needles.iter().zip(&forms) {
+            assert!(
+                line_holds(line, needle, forms).is_none(),
+                "a line of the device holds the {} bytes of the keystore: {line}",
+                needle.len()
+            );
+        }
+    }
+    // said, not judged: what the memory a start lets go of still holds (the buffers of the
+    // filesystem are not the keystore's to wipe)
+    let holding = Freed::holding();
+    for (at, found) in holding.iter().enumerate() {
+        eprintln!(
+            "after `start_over`, blocks let go as they were that hold secret {at}: {}",
+            found.len()
+        );
+    }
+    for (at, found) in holding.iter().enumerate() {
+        assert!(
+            found.is_empty(),
+            "a block let go as it was holds the secret {at}: {found:?}"
+        );
+    }
+}
+
+/// The image of the flash is refused where it is not one: made erased where there is none,
+/// and a file of another size is left as it is.
+#[test]
+fn the_image_of_the_flash_is_made_erased_and_never_written_over() {
+    let scratch = Scratch::new("image");
+    // the power lost from an erase or program on, without an image to lose it on
+    let args = DeviceArgs::parse(&["regtest".to_string(), "--flash-fail=3".to_string()]);
+    let said = open_keystore(&args)
+        .err()
+        .expect("--flash-fail without --flash");
+    assert!(said.contains("--flash-fail"), "{said}");
+
+    // the power lost before the first erase or program is no cut
+    let flash = scratch.path("flash.img");
+    erased(&flash);
+    let args = DeviceArgs::parse(&[
+        "regtest".to_string(),
+        format!("--flash={}", flash.display()),
+        "--flash-fail=0".to_string(),
+    ]);
+    assert!(open_keystore(&args).err().is_some(), "--flash-fail=0");
+
+    // an image that is not there is made: 96 KiB, erased, and the volume made on it at
+    // once, as a device that starts on a new chip leaves it
+    let made = scratch.path("made.img");
+    let args = DeviceArgs::parse(&["regtest".to_string(), format!("--flash={}", made.display())]);
+    assert!(
+        open_keystore(&args)
+            .ok()
+            .expect("the image is made")
+            .is_some()
+    );
+    let raw = fs::read(&made).expect("the image made");
+    assert_eq!(raw.len(), FLASH, "the 96 KiB of the board");
+    // made erased, and the volume the board mounts is made on it at once
+    assert!(
+        raw.iter().all(|&byte| byte == 0xFF) || is_volume(&made),
+        "made erased, or the volume on it"
+    );
+
+    // a file of another size is refused, and not written over
+    let odd = scratch.path("odd.img");
+    fs::write(&odd, b"not a flash").expect("the file");
+    let args = DeviceArgs::parse(&["regtest".to_string(), format!("--flash={}", odd.display())]);
+    let said = open_keystore(&args).err().expect("a file of another size");
+    assert!(said.contains(&FLASH.to_string()), "{said}");
+    assert_eq!(fs::read(&odd).expect("the file"), b"not a flash");
+}
+
+/// Whether the DOS tools take the file for a FAT volume, with nothing wrong in it.
+fn is_volume(image: &Path) -> bool {
+    dos(&["fsck", &image.to_string_lossy()]).status.success()
+}
+
+/// An empty raw FAT volume in `image`, as `rust/board/tools/sdcard.py make` makes one: a file
+/// of the size, and `mkfs.vfat -I`.
+fn volume(image: &Path) {
+    let file = fs::File::create(image).expect("the image");
+    file.set_len(4 * 1024 * 1024).expect("sized");
+    drop(file);
+    let done = Command::new("mkfs.vfat")
+        .arg("-I")
+        .arg("-n")
+        .arg("SPECTE")
+        .arg(image)
+        .output()
+        .expect("mkfs.vfat, as rust/board/tools/sdcard.py needs it");
+    assert!(
+        done.status.success(),
+        "{}",
+        String::from_utf8_lossy(&done.stderr)
+    );
+}

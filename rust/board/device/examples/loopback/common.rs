@@ -1,27 +1,31 @@
 //! Shared host-side device plumbing for the `loopback` and `window` examples.
 //!
 //! The wallet behind the model's `Crypto` seam is the real one unless `--wallet=recorded`
-//! asks for the recorded answers (`specte_device::WalletMode`).
+//! asks for the recorded answers (`specte_device::WalletMode`). With `--flash=<image>` the
+//! device keeps a keystore at rest on a file that stands for the internal flash of the board
+//! (`open_keystore`), and without it it keeps no PIN from one start to the next.
 
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
 use std::net::TcpListener;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
 
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::Size;
 use serde_json::{json, Value as J};
-use specte_card::{BlockDevice, Fat, FileBlocks};
+use specte_card::{open_flash, BlockDevice, Fat, FileBlocks, ImageSectors, NorError, Sectors};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
 use specte_device::{Board, ScannerTold, Session, WalletMode};
-use specte_model::{Clock, Model, Spec, Storage, Var};
+use specte_model::{
+    AbsentKeyStore, Clock, FlashKeyStore, KeyStore, Model, RandomBytes, Spec, Storage, Var,
+};
 use specte_render::{draw as draw_screen, png, Canvas};
 
 pub const WIDTH: usize = 480;
@@ -37,6 +41,9 @@ pub struct Panel {
     stepped: Option<Stepped>,
     /// what the scanner said and read, where the device has a source of codes (`--scanner=`)
     scanner: Option<ScannerTold>,
+    /// the sectors of the image of the flash (`--flash=`), where the device has one: counted
+    /// for a test, and named in the identity
+    flash: Option<FlashImage>,
 }
 
 impl Panel {
@@ -56,7 +63,22 @@ impl Panel {
             card,
             stepped,
             scanner: None,
+            flash: None,
         }
+    }
+
+    /// What the board keeps of its internal flash: the image the keystore is at rest on.
+    /// Called once the device has one, and never without one: the lines of a device without
+    /// it are as they were.
+    pub fn keeps_of_flash(&mut self, image: FlashImage) {
+        self.flash = Some(image);
+    }
+
+    /// The erases and programs attempted on the image of the flash since the device was
+    /// built, the ones a cut of the power refused included; `None` without an image.
+    #[allow(dead_code)]
+    pub fn flash_ops(&self) -> Option<u64> {
+        self.flash.as_ref().map(FlashImage::ops)
     }
 
     /// What the board keeps of the scanner, as the firmware's `Facts` does after each news of
@@ -120,6 +142,7 @@ impl Board for Panel {
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
+            "keystore": if self.flash.is_some() { "flash" } else { "absent" },
             "console": "sync",
             "clock": if self.stepped.is_some() { "step" } else { "wall" },
         });
@@ -204,6 +227,47 @@ impl Entropy for HostEntropy {
     }
 }
 
+/// The random bytes of the keystore at rest (the device secret, `enc_secret`, the IVs) come
+/// from the host as well, where the loopback has a flash.
+impl RandomBytes for HostEntropy {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        Entropy::fill(self, bytes)
+    }
+}
+
+/// The sectors of the image of the flash (`--flash=<image>`): the image behind a lock, so that
+/// the panel reads the count of its operations while the model writes.
+#[derive(Clone)]
+pub struct FlashImage(Arc<Mutex<ImageSectors>>);
+
+impl Sectors for FlashImage {
+    fn erase(&mut self, sector: u8) -> Result<(), NorError> {
+        self.locked().erase(sector)
+    }
+
+    fn program(&mut self, address: u32, bytes: &[u8]) -> Result<(), NorError> {
+        self.locked().program(address, bytes)
+    }
+
+    fn read(&mut self, address: u32, into: &mut [u8]) {
+        self.locked().read(address, into)
+    }
+}
+
+impl FlashImage {
+    fn locked(&self) -> std::sync::MutexGuard<'_, ImageSectors> {
+        // a thread that held the image and panicked is gone: the image is whole, as a device is
+        // not made wrong by a thread that stopped
+        self.0.lock().unwrap_or_else(|held| held.into_inner())
+    }
+
+    /// The erases and programs attempted on the image, the ones a cut of the power refused
+    /// included.
+    pub fn ops(&self) -> u64 {
+        self.locked().ops()
+    }
+}
+
 impl Clock for Wallclock {
     fn now_ns(&mut self) -> u64 {
         std::time::SystemTime::now()
@@ -259,6 +323,11 @@ pub struct DeviceArgs {
     pub usb: Option<String>,
     /// where the codes of the camera host are written, with `--scanner=<host>:<port>`
     pub scanner: Option<String>,
+    /// the image that stands for the internal flash of the board (`--flash=<image>`): the
+    /// keystore is at rest on it
+    pub flash: Option<String>,
+    /// the erase or program of the flash the power is lost at (`--flash-fail=N`)
+    pub flash_fail_from: Option<u64>,
 }
 
 impl DeviceArgs {
@@ -294,6 +363,19 @@ impl DeviceArgs {
             .iter()
             .find_map(|arg| arg.strip_prefix("--scanner="))
             .map(str::to_string);
+        let flash = args
+            .iter()
+            .find_map(|arg| arg.strip_prefix("--flash="))
+            .map(str::to_string);
+        let flash_fail_from = args
+            .iter()
+            .find_map(|arg| arg.strip_prefix("--flash-fail="))
+            .map(|said| {
+                said.parse::<u64>().unwrap_or_else(|_| {
+                    eprintln!("--flash-fail={said}: the number of the erase or program the power is lost at is wanted");
+                    std::process::exit(2);
+                })
+            });
         Self {
             network,
             wallet,
@@ -302,8 +384,41 @@ impl DeviceArgs {
             fail_from,
             usb,
             scanner,
+            flash,
+            flash_fail_from,
         }
     }
+}
+
+/// The keystore at rest of the loopback. With `--flash=<image>` it is the keystore of the
+/// board (`FlashKeyStore`) over the volume the board mounts on sectors 2 to 4 of its internal
+/// flash, on a file of 96 KiB that stands for them: made erased where there is none, and
+/// never written over where it is not that. With `--flash-fail=N` the power is lost at the
+/// Nth erase or program of the run. Without `--flash` it is `None`: the device keeps no PIN
+/// from one start to the next. Said with the image, for the panel.
+pub fn open_keystore(
+    args: &DeviceArgs,
+) -> Result<Option<(Box<dyn KeyStore>, FlashImage)>, String> {
+    let Some(path) = args.flash.as_deref() else {
+        return match args.flash_fail_from {
+            None => Ok(None),
+            Some(_) => Err("--flash-fail=N: the image of the flash is wanted with it, --flash=<image>".to_string()),
+        };
+    };
+    if args.flash_fail_from == Some(0) {
+        return Err(format!(
+            "--flash={path}: --flash-fail=0 is no cut: the first erase or program is the first"
+        ));
+    }
+    let sectors = ImageSectors::open_or_create_erased(path)
+        .map_err(|why| format!("--flash={path}: {why}"))?
+        .with_fail_from(args.flash_fail_from);
+    let image = FlashImage(Arc::new(Mutex::new(sectors)));
+    let storage = open_flash(image.clone()).map_err(|why| format!("--flash={path}: {why}"))?;
+    Ok(Some((
+        Box::new(FlashKeyStore::new(storage, HostEntropy)) as Box<dyn KeyStore>,
+        image,
+    )))
 }
 
 pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) {
@@ -322,6 +437,10 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         },
     };
     let storage = if card.is_some() { "image" } else { "absent" };
+    let keystore = open_keystore(args).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        std::process::exit(2);
+    });
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str(args.network.clone()));
     vars.insert("pin_set".to_string(), Var::Bool(false));
@@ -332,13 +451,22 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     let real = args.wallet.is_real();
     let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
     let stepped = args.stepped.then(Stepped::default);
-    let panel = Panel::new(
+    let mut panel = Panel::new(
         board,
         spec.legacy_commit.clone(),
         stats.map(|stats| ("host-urandom", stats)),
         storage,
         stepped.clone(),
     );
+    // the keystore is the keystore's where the device has an image of the flash, and the one
+    // that keeps nothing where it has none: the device of before this flag
+    let keystore: Box<dyn KeyStore> = match keystore {
+        Some((keystore, image)) => {
+            panel.keeps_of_flash(image);
+            keystore
+        }
+        None => Box::new(AbsentKeyStore::new()),
+    };
     let card: Box<dyn Storage> = match card {
         Some(card) => Box::new(card),
         None => Box::new(specte_model::AbsentCard::new()),
@@ -366,13 +494,14 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         Some(clock) => Box::new(clock),
         None => Box::new(Wallclock),
     };
-    let session = Session::new(Model::with_storage(
+    let session = Session::new(Model::with_keystore(
         spec,
         "boot",
         vars,
         clock,
         wallet,
         card,
+        keystore,
     ));
     (panel, session)
 }
