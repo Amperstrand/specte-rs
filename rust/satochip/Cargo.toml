@@ -39,3 +39,7 @@ bitcoin = "=0.32.102"
 serde_json = "1"
 specte-wallet = { path = "../wallet" }
 specte-crypto = { path = "../crypto" }
+
+# The lints of the workspace are taken one crate per pull request (docs/development.md); this
+# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
+[lints]
