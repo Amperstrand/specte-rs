@@ -1,8 +1,9 @@
-//! No crate type holds an extended key of a version `bitcoin::bip32` cannot decode, and
-//! that is every SLIP-132 name the device shows (only `x` and `t` decode), so `HdKey`
-//! keeps the 78 raw bytes and leaves the cryptography to `bitcoin::bip32` and
-//! `secp256k1`. WIF private keys are here for the same reason: the prefix is the
-//! device's choice.
+//! No `no_std` crate compatible with `bitcoin = "=0.32.102"` holds an extended key of every
+//! SLIP-132 version the device shows (`bitcoin::bip32` decodes only `x` and `t`, and `slip132`
+//! 0.10.2 evaluated for #74 requires `std`, pins `bitcoin ^0.29.2`, and does not zeroize extended
+//! private keys on drop), so `HdKey` keeps the 78 raw zeroized bytes and leaves the cryptography
+//! to `bitcoin::bip32` and `secp256k1`. WIF private keys are here for the same reason: the prefix
+//! is the device's choice.
 //!
 //! Every operation that needs a secp256k1 context comes twice: the method named without
 //! a suffix makes a context of its own, and the one with the `_with` suffix takes the
