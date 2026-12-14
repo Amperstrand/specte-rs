@@ -1124,3 +1124,18 @@ impl KeyStore for AbsentKeyStore {
         self.journal.borrow().clone()
     }
 }
+
+#[cfg(test)]
+mod unhex_32_pin {
+    use super::*;
+
+    #[test]
+    fn the_thirty_two_bytes_of_a_text_of_hex() {
+        assert_eq!(unhex_32(&"ab".repeat(32)), Some([0xab; 32]));
+        assert_eq!(unhex_32(&"AB".repeat(32)), Some([0xab; 32]));
+        assert_eq!(unhex_32(&"ab".repeat(31)), None);
+        assert_eq!(unhex_32(&"ab".repeat(33)), None);
+        assert_eq!(unhex_32(&"zz".repeat(32)), None);
+        assert_eq!(unhex_32(""), None);
+    }
+}

@@ -572,6 +572,8 @@ mod tests {
     #[test]
     fn hex_is_read_two_characters_at_a_time() {
         assert_eq!(unhex("00A4").as_deref(), Some([0x00, 0xA4].as_slice()));
+        assert_eq!(unhex("00a4").as_deref(), Some([0x00, 0xa4].as_slice()));
+        assert_eq!(unhex("+A").as_deref(), Some([0x0a].as_slice()));
         assert_eq!(unhex("00a"), None);
         assert_eq!(unhex("00g4"), None);
         assert_eq!(unhex(""), Some(Vec::new()));

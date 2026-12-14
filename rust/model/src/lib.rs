@@ -3369,6 +3369,20 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
     text.as_bytes().chunks(2).map(|pair| Some(digit(pair[0])? as u8 * 16 + digit(pair[1])? as u8)).collect()
 }
 
+#[cfg(test)]
+mod unhex_pin {
+    use super::*;
+
+    #[test]
+    fn the_bytes_of_a_text_of_lowercase_hex() {
+        assert_eq!(unhex("00ff10"), Some(vec![0x00, 0xff, 0x10]));
+        assert_eq!(unhex(""), Some(Vec::new()));
+        assert_eq!(unhex("00FF"), None);
+        assert_eq!(unhex("00f"), None);
+        assert_eq!(unhex("00g0"), None);
+    }
+}
+
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
 /// (splitmix64), used when a model has no [`RandomBytes`] source or when that source refuses.
 pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
