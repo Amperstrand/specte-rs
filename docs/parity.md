@@ -33,9 +33,10 @@ Consequences:
 - A renderer is a small crate implementing "UI model + tokens -> screen", so
   changing it touches no core code and no test. `specte-render`
   (`rust/board/render`, embedded-graphics) draws for the firmware, the desktop
-  window and the loopback, from the pixels of the same framebuffer (`!fb`);
-  `rust/sim` keeps the Slint window of the first Rust executor (D11, 2026-12-12:
-  embedded-graphics is the one renderer, Slint is deferred, not dropped).
+  window and the loopback, from the pixels of the same framebuffer (`!fb`).
+  The Slint window of the first Rust executor (`rust/sim`) is deleted (D16);
+  Slint as a renderer of a later pass stays deferred, not dropped (D11,
+  2026-12-12).
 - A toolkit can be chosen per board (Slint needs more RAM and an allocator;
   embedded-graphics runs on the smallest MCUs) while the UX stays identical.
 - Legacy quirks that are behaviour (an always visible "Load key", "OK" on error

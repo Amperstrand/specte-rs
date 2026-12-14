@@ -82,7 +82,6 @@ frame of the panel, not a photograph of the board):
 | the board | the firmware (`rust/board/firmware`), for the STM32F469I-DISCO | the twelve journeys, 12 of 12, on the image of `main` at `cd4e6de` (2026-12-10); the story suites on the same bytes: 96 pass, 0 fail, 5 skipped for want of a card |
 | a desktop window | the same application, `examples/window.rs` | its tests; pixel for pixel what the loopback draws |
 | the loopback | the same application, all console, the real wallet, a card that is an image in a file | every story, 169 of 169; the journeys; Sparrow end to end |
-| the simulator | `rust/sim`: the Rust model behind the Slint window | no leg of the gate since 2026-12-13; 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
 
 One device application (`specte-device::Session`) runs on the board, in the window and on the
 loopback; only what it is given differs. `docs/architecture.md` shows the parts.
@@ -98,7 +97,6 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 |---|---|---|
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
 | `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
-| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | by hand only; in no gate, no nightly run and no ladder since 2026-12-13 |
 | `loopback` | `rust/board/device/examples/loopback.rs`: the device application itself on a host, the real wallet, a card in each | the same stories, on four loopbacks at once (`rust/board/tools/loopback_shadow.py`) |
 | `serial` | the STM32F469I-DISCO board over its console (`tools/run_stories.py`, `rust/board/tools/journey.py`) | by hand, when the owner runs the board; not in the gate |
 
@@ -114,7 +112,7 @@ without it the simulator reports `unknown`, `unix` and unlocked, as the project'
 story then ends as skipped before its first step that needs a card, as it does on the board
 (IMP-035); without it the simulator always has a card, as the project's own simulator does.
 
-`tools/gate.sh` runs the first three executors and the loopback, and refuses a stale spec, suite,
+`tools/gate.sh` runs the first two executors (`spec` and `legacy_sim`) and the loopback, and refuses a stale spec, suite,
 map or ledger (`quick` leaves out the legacy simulator and the loopback). Its leg on the legacy
 simulator runs on up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`,
 #186): one output stands for them all, and it is written only when every story of the suites ran
@@ -160,7 +158,6 @@ test that is their proof, the differences from the legacy, and every row nobody 
        qr-encode/          the three QR forms of the legacy, encoded and decoded
        smartcard/          the data format of the legacy applet, a keystore, a virtual card
        satochip/           the Satochip applet: the key on a card, T=1 over a line, a host tool (docs/satochip.md)
-       sim/                specte-sim: navigation + Slint renderer + snapshot protocol
      rust/board/           the workspace built for the board, and for the host where it can
        card/               the card: a FAT volume over a block device (no_std)
        device/             the session engine, and its two examples for a host: window, loopback
@@ -202,19 +199,18 @@ test that is their proof, the differences from the legacy, and every row nobody 
      .venv/bin/python tools/regen.py --check         the chain spec -> suites -> gate run -> maps -> ledger, in step
 
      cd rust && heavy cargo test --locked --offline            # the Rust workspace (the gate runs it too)
+     .venv/bin/python rust/board/tools/test_sdcard.py            # one file of the tests of the tools (the gate runs the fast ones as its last step; the nightly the slow ones: docs/verification.md)
      cd rust/board && heavy cargo host-test --locked --offline # the crates of the board, on the host
      cd rust/board && heavy cargo host-run -p specte-device --example window -- regtest --scale 1
-     cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
+      cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf   # the real wallet is a default feature
 
      tools/netns-exec .venv/bin/python tools/crawl_legacy.py crawl --seconds 1500   # record
      .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list
      .venv/bin/robot --pythonpath python --outputdir build/robot-spec tests/robot/generated
-     tools/netns-exec .venv/bin/robot --pythonpath python \
-         --variable SPECTER_TARGET:rust_sim tests/robot/generated   # the simulator: no leg of the gate since 2026-12-13
      .venv/bin/robot_shards.py plan tests/robot/generated   # how the gate's legacy leg deals the stories on Robots
 
 `tools/gate.sh` is the judge of a landing: the coordinator runs it on a pull request
-(`tools/land.sh`), a lane never runs it on its own work. The simulators run in a private
+(`tools/land.sh`), a lane never runs it on its own work. The legacy simulator runs in a private
 network namespace (`tools/netns-exec`): GUI port 8787, USB port 8789. The legacy simulator
 needs the legacy tree at `/root/src/specter-diy` (unix build).
 
@@ -225,7 +221,8 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
 
 - **The device runs, on a host, end to end.** Every one of the 169 stories passes on the
   loopback with the real wallet (tier C, on `e003f7a`) and on the simulator with the real
-  wallet (tier B, on `6187762`), both on 2026-12-12. 109 stories are proven in the gate on
+  wallet (tier B, on `6187762`: the Slint simulator `rust/sim`, deleted since, D16), both on
+  2026-12-12. 109 stories are proven in the gate on
   the three simulators (tier A); 60 are not, and 83 pass at tier A through a stand-in, the
   recorded answers of the spec.
 - **The board.** Milestone 1 is met (#53, closed 2026-12-10): the twelve journeys pass on the
@@ -244,7 +241,7 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
   6 missing.
 - **Rendering.** `specte-render` (embedded-graphics) draws for the firmware, the window and
   the loopback from one framebuffer. The Slint window (`rust/sim`), the first Rust executor,
-  still renders all 23 templates.
+  is deleted (D16); Slint as a renderer stays deferred (D11).
 - **The ledger.** 370 obligations are owed (362 open, 8 in course), none waived: among them
   29 open divergences from the legacy and 6 security invariants in course.
 - **Not done.** Nothing is kept over a power cycle. On the board, the card and the camera

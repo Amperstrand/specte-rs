@@ -4,9 +4,10 @@ A workspace of its own, nested under `rust/`: these crates are built for
 `thumbv7em-none-eabihf`, the workspace above is built for the host. The parts that
 touch no hardware build for the host as well and are tested there. `tools/gate.sh`
 runs those host tests (`specte-card`, `specte-device`, `specte-render`, `--locked`)
-and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf` with and
-without `--features wallet` (#192); a check does not link, so `build_image.py` still
-judges the image and its flash size.
+and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf`, the default image
+with the real wallet (#192; one image since the owner's decision of 2026-12-13, #50
+`7680190870`, where two were checked before); a check does not link, so `build_image.py`
+still judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
@@ -129,6 +130,25 @@ it since its slot had its driver (`firmware/src/slot.rs`;
 a card that answers is the storage of the model (`specte_card::Fat`), with `AbsentCard`
 where there is none. Built and tested on the host; nothing of it has run on a board.
 
+The loopback takes the internal flash too, since #384 (2026-12-14): `--flash=<image>` gives
+the device sectors 2 to 4 of the board as a file of 96 KiB (`rust/board/card/src/nor.rs`: a
+FAT volume behind `NorCache`, the filesystem the board mounts), made erased where there is no
+file and refused where the file is not that size. On it the device keeps its keystore at rest
+(`FlashKeyStore`, `rust/model/src/keystore.rs`): a PIN set in one run is asked for at the
+next start, the host is refused until it is given, and `!identity` says `"keystore": "flash"`.
+Since `4d4371f` (slice S7) a key saved from the screens (Settings, the storage, `Save key`,
+`Internal flash`) is on the image too, sealed under `enc_secret` as the legacy wrote it, and
+`Load key` on the list brings it back at the start after with no word typed: the device
+answers the fingerprint and the account key of the key, and signs for a coin of it.
+`--flash-fail=N` loses the power at the Nth erase or program of the run, and nothing more is
+written: `rust/board/device/tests/loopback_keystore.rs` cuts every write that way (a wrong
+PIN, a first PIN, a change of PIN, the wipe of the user, a save of a key) and holds what each
+cut leaves.
+Without the image the device keeps no PIN from one start to the next, as before; the journeys
+of `journey.py` give every loopback a flash of the run, so that their power cycle passes
+(`docs/research/experiments/2026-12-14-keystore-flash-loopback/`). The erase of the sectors
+at a wipe, and the firmware's keystore, are S6.
+
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
 0.2.0, the crate of the organization for the module, at the commit the workspace names
@@ -154,6 +174,24 @@ reader reads on. What the device does with a frame is tested on the host
 to the screens the `qr` line brings. Nothing of it has run on a board: the rig is the
 owner's to place (#57, #39).
 
+The loopback has that arm behind a TCP port of its own, for the journey of the camera with
+no module (`--scanner=<host>:<port>`, `device/examples/loopback/scanner.rs`). A host writes
+one code per line to the port, any bytes up to `\n`. A code may hold 8,192 bytes, twice what
+a scan takes, so a frame past the device's own bound reaches the device on this road (where
+the reader of the board lets it go at 2,048); a longer one is let go of and said to be, as
+the module's reader says of one. Each code is handed to the session by the same
+`Scanner::read` the firmware calls, with the same lines on the console, and `!status` and
+`!identity` carry `scanner` as on the board. The console says `scanner: a source of frames
+on <address>, reading` once, where the board says `scanner: GM65, reading`. Without the
+argument the loopback says nothing of a scanner. The journey runs through the port with
+`tools/journey.py --loopback --real --journey qr-sign --via scanner`: the tool starts the
+loopback with a free port of its own and writes each code to it (`tools/scanner_source.py`).
+What runs on the host is what the firmware does with a frame, and nothing more: the module,
+its UART and its driver are the crate's (Amperstrand/gm65-scanner, `firmware/src/gm65.rs`),
+they are not run on this road, and no board is. Read on 2026-12-14 at `564de04`: the three
+forms passed through the port in 16.7 s with 58 checks;
+`device/tests/loopback_scanner.rs` and `tools/test_scanner_sign.py` hold it.
+
 The scanner costs the image 15,360 bytes of the flash and 7,260 of the static memory with
 the recorded answers, 15,160 and 7,268 with the wallet (2026-12-13, at `99af8f1` and with
 the scanner on top of it, built as above: 644,572, 80 and 9,936 against 659,876, 136 and
@@ -167,9 +205,12 @@ and 15,172; 1,500,744, 140 and 17,852 against 1,501,072, 140 and 15,796; 1,434,7
 (some 5 KB): a task keeps what its state machine holds for as long as the device runs, and
 the ladder's is as large as the buffer of the reader twice over.
 
-The firmware carries the recorded answers by default. The real wallet is the feature
-`wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
+The firmware carries the real wallet by default: `wallet` is a default feature of
+`specte-board` since the owner's decision of 2026-12-13 (#50 `7680190870`), and it comes
+with the small tables of secp256k1 and of the
+hash functions (`low-memory` of `specte-crypto`). `--no-default-features` builds the recorded
+answers, where #288 keeps them; the entropy of the chip is wired either way, for the shuffled
+PIN keypad. The board's profile is `opt-level = "s"`
 (`rust/board/Cargo.toml`; the owner's decision of 2026-12-09, #45). At `opt-level = 3` that
 build does not link (5,856 bytes over the flash on `main` of 2026-12-09: 5,752 in `.rodata`
 and 5,836 in `.data`, the linker's figures), since `main` took the addresses of the wallets
@@ -177,9 +218,9 @@ and the lock (#30, #40) and the identity of the image, the figures of the wallet
 the entropy of the chip (#31). Both images are built the same way:
 
 ```
-cargo build --release -p specte-board   # the recorded answers
-cargo build --release -p specte-board --features wallet
-cargo build --release -p specte-board --features satochip   # the wallet, the key on a card
+cargo build --release -p specte-board                        # the real wallet: the default image
+cargo build --release -p specte-board --features satochip    # the wallet, the key on a card
+cargo build --release -p specte-board --no-default-features  # the recorded answers
 ```
 
 | firmware, release | text | data | bss | left in the flash |
@@ -247,12 +288,60 @@ bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84
 10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
 nothing gives the model a source: the drawing from bytes is linked, and the order stays
 the clock's.
+With the legacy AEAD seal in `specte-model::seal` (Refs #338, slice S1), built from `b721e65`
+on top of `8f78b28` on 2026-12-13: without the wallet 662,140, 136 and 15,172 (1,434,876 left
+in the flash), with it 1,500,704, 140 and 15,796 (596,308 left). Against `8f78b28` (662,140,
+136 and 15,172; 1,501,024, 140 and 15,796; 1,434,876 and 595,988 left), that is 0 bytes and
+320 bytes less of text and 0 bytes of static memory: nothing in the firmware calls
+`specte_model::seal` yet, so the linker drops the unused module until the keystore slices call
+it.
+With the virtual NOR flash peripheral (`specte-card::nor`: `Sectors`, `ImageSectors`,
+`NorCache`, `format_fat12`, `open_flash`) and the keystore seam (`specte-model::keystore`:
+`KeyStore`, `FlashKeyStore`, `MemoryKeyStore`, `AbsentKeyStore`) (Refs #338, slices S2 and
+S3), built from `6984245` on top of `564de04` on 2026-12-14: without the wallet 663,780, 136
+and 15,180 (1,433,236 left in the flash), with it 1,502,640, 140 and 15,820 (594,372 left).
+Against `564de04`, built the same day (663,828, 136 and 15,180; 1,502,656, 140 and 15,820;
+1,433,188 and 594,356 left), that is 48 bytes and 16 bytes less of text and 0 bytes of static
+memory. Read from the symbols of both images: none of `specte_card::nor`, of
+`specte_model::keystore` or of `specte_model::seal` is there, though `FlashKeyStore` calls
+the seal; nothing in the firmware calls the keystore yet (and `BlockDevice::flush` stays the
+default on `BoardSlot`, the device of the board), so the linker drops the unused modules
+until slices S4–S6 wire them in.
+With the model asking the seam of the keystore at rest (`Model::with_keystore`,
+`Model::keystore_opens`; `AbsentKeyStore` where none is given) (Refs #338, slice S4), built
+from `3ec8f44` on top of `4bf4447` on 2026-12-14: without the wallet 666,644, 136 and
+15,204 (1,430,372 left in the flash), with it 1,504,928, 140 and 15,844 (592,084 left).
+Against `4bf4447`, built the same day with the same tool (663,668, 136 and 15,180;
+1,502,456, 140 and 15,820; 1,433,348 and 594,556 left), that is 2,976 and 2,472 bytes of
+text more and 24 bytes of static memory more (the model has two fields more: the keystore,
+and the old PIN of a change in course). What the firmware links of it is the model's way to
+the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
+the PIN is still kept as before, in the variables of the session.
+With a key at rest on the flash, saved, listed, loaded and deleted through the seam of the
+keystore (`Model::keystore_step`, `Model::wallet_before`, `Model::keep_key_files`; Refs #338,
+slice S7), built from `4d4371f` on top of `00b46fb` on 2026-12-14: without the wallet
+670,148, 136 and 15,252 (1,426,868 left in the flash), with it 1,507,472, 140 and 15,844
+(589,540 left). Against `00b46fb`, built the same day with the same tool (668,228, 136 and
+15,252; 1,505,552, 140 and 15,844; 1,428,788 and 591,460 left), that is 1,920 bytes of text
+more in each and 0 bytes of static memory more. What the firmware links of it is the model's
+way to the seam, as before: nothing in the firmware gives the model another keystore than
+`AbsentKeyStore`, so no key is saved on a board until S6.
+With the wallet a default feature and the generator of the chip wired whatever the features
+(D18, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
+after the other in the same checkout, a plain build: the default image, with the wallet,
+1,505,112, 140 and 15,844 (591,892 left in the flash, by the length of the image: 1,505,260
+bytes), the size to the byte of `fced898` built with `--features wallet` (1,505,112, 140 and
+15,844; 1,505,260 bytes); `--features wallet` beside the default asks cargo for the same
+build, which it does not make again. `--no-default-features`, the recorded answers with the
+generator wired for the keypad, is 667,940, 136 and 15,252 (1,429,072 left), against
+666,756, 136 and 15,204 at `fced898` (666,896 bytes; 1,430,256 left): what the generator
+costs an image without the wallet is 1,184 bytes of text and 48 bytes of static memory.
 
 With the key on a Satochip in the slot of the board (the feature `satochip` of
 `specte-board`, on top of `wallet`; `firmware/src/scard.rs` and `docs/satochip.md`), built
-from `8f78b28` with the work of the card on top of it on 2026-12-14: with the wallet alone
-1,514,440, 140 and 15,796 (582,572 left), with the card 1,542,220, 140 and 15,796 (554,792
-left): 27,780 bytes of the text more, and the static memory as it was. The line of the slot
+from `ba51bb2` with the work of the card on top of it on 2026-12-14: with the wallet alone
+1,521,456, 140 and 15,844 (575,556 left), with the card 1,549,316, 140 and 15,844 (547,696
+left): 27,860 bytes of the text more, and the static memory as it was. The line of the slot
 is USART2 in its smartcard mode, with the registers of the legacy's reader; the T=1 over it
 is proved on the host (`satochip/tests/t1.rs`, against a peer that speaks it for the mock
 card). **Nothing of it has run on a board**: that the receiver hears the card on the one
@@ -306,8 +395,8 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself and,
-  with the `wallet` feature, for the order of the digits on a shuffled PIN keypad.
+- Random numbers: the generator of the chip (RNG), whatever the features, for the keys the
+  device makes itself and for the order of the digits on a shuffled PIN keypad.
   What is entropy and what is refused is decided apart from the registers
   (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
   registers (`firmware/src/entropy.rs`). One generator is brought up at boot and shared
@@ -315,8 +404,9 @@ not turn on.
   word in 50 ms, reports an error, or gives a word of zeroes for the key, is refused and the
   device stays up to say so. A fill is whole or not at all: one that stops leaves zeros, the
   wallet refuses the key, and the keypad falls back to the boot clock (`Upclock`) so the
-  layout still changes without adding a refusal screen. Without the `wallet` feature the
-  firmware has no RNG source and the keypad uses the clock as before.
+  layout still changes without adding a refusal screen. Without the `wallet` feature
+  (`--no-default-features`) the firmware has no wallet to make a key, and the keypad keeps
+  the generator: `!identity` says `entropy: stm32-rng` in both builds, or the refusal.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
@@ -352,8 +442,9 @@ thing it carries is the first screen. The rules are in the module docs of
   frame at a time with the legacy's marks on the screen, and a code read whole opens the
   review as the `host` command does, as screens and not popups. The answer of a signing
   request is the code on `alert.tx_signed`, in the form that came in: no `host` event is
-  sent. The scanner of the camera host reads codes into the same place since #57 (above);
-  this line is how a code reaches the session from a host and from the tests. The same line
+   sent. The scanner of the camera host reads codes into the same place since #57 (above),
+   and the source of codes of the loopback reads them there too (`--scanner=`, below);
+   this line is how a code reaches the session from a host and from the tests. The same line
   is taken under the name the spec gives the step, `{"cmd":"scan",..}`. Its acknowledgement
   says what became of
   the frame: a part read with `part` and `of`, a code read whole with `complete`, and a
@@ -423,9 +514,9 @@ thing it carries is the first screen. The rules are in the module docs of
 The device comes up with no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing of a key, so a reset starts it over as far as the key goes;
 since #345 the card keeps the wallets the host brought and the label, and they are back once
-the words are given again (#338). With the feature `wallet`
-a key made on the device ("Generate new key") comes from the generator of the chip; without
-it the screen shows the recorded words. `!wipe` is the legacy
+the words are given again (#338). A key made on the device ("Generate new key") comes from
+the generator of the chip in the default image, with the wallet; on the recorded answers
+(`--no-default-features`) the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
 board starts over, which leaves it as fresh as a wipe would. Before the reset the session
@@ -560,7 +651,9 @@ simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` reco
 and proves them against the port. A command may hold at most 1,048,576 bytes on this port; a
 longer one is acknowledged and then answered `error: command too long`. That limit is the
 port's, with its reason where it is named (`LIMIT`, `device/examples/loopback/usb.rs`): the
-legacy writes the command to a file on its card and has none of its own.
+legacy writes the command to a file on its card and has none of its own. The loopback takes a
+second port beside it, for the codes of the camera host: `--scanner=<host>:<port>`, said under
+the scanner above, one code per line (`device/examples/loopback/scanner.rs`).
 
 One of two commands puts a device on the address. Run both and the second to bind finds the
 address taken: the console tool then starts its device without its wire and says so on its

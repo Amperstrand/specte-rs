@@ -4,11 +4,12 @@ Read at `main` `541ae52`, on 2026-12-13. Each row says what a user does, and wha
 it; the last column says what is built but not proven, so that a pass is not read for more
 than it is. The numbers are those of `tools/status.py` at that commit. The row of a power
 cycle and the limit of persistence were read again at `main` `60b3502` (2026-12-13, after
-#336 and #345): the page says so where it does.
+#336 and #345), and the PIN over a cycle at `efad1b9` (2026-12-14, after #384): the page says
+so where it does.
 
 ## How to read "proven"
 
-The same device application (`specte-device::Session`, `docs/architecture.md`) runs on four
+The same device application (`specte-device::Session`, `docs/architecture.md`) runs on three
 things, and the evidence of one is not the evidence of another:
 
 | where | what it is | what ran there, and when |
@@ -16,7 +17,6 @@ things, and the evidence of one is not the evidence of another:
 | the board | the STM32F469I-DISCO, flashed with the image of `main` | 2026-12-10 only: the twelve journeys (12 of 12 pass) on the image of `cd4e6de` with the wallet, and the story suites on the same bytes at `7d4bf6e` (101 stories: 96 pass, 0 fail, 5 skipped for want of a card in the slot). Reports: `docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`, `docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md` |
 | the loopback | the same application on a host, all console, the real wallet, a card that is an image in a file | every story, 169 of 169, twice, on `e003f7a` (2026-12-12); the journeys `sd-host` and `qr-sign`; Sparrow by the card |
 | the window | the same application in a desktop window, pixel for pixel what the loopback draws | its tests, and the frames of the experiments of 2026-12-12; a mouse is the finger |
-| the simulator | `specte-sim`: the Rust model behind the Slint window | no leg of the gate since 2026-12-13; 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
 
 **Everything that reached `main` after the image of 2026-12-10 has run on a host and on no
 board**: the driver of the card slot, the order of the PIN keypad drawn from the chip, the
@@ -31,7 +31,7 @@ report under `docs/research/experiments/`.
 | Locks the device (`Lock device`) and unlocks it again | the journey `session`, on the board (2026-12-10) | |
 | Wipes, or resets: the device starts over | the stories `wipe.cancel`, `wipe.confirm`; `!wipe` and `!reset` on the console | |
 | Is answered nothing by the host before the PIN | the table of `tools/host_session_matrix.py` (a step of the gate); `rust/board/device/tests/session_authz.rs` | `INV.host-off-until-pin` is in course: two differences from the legacy stay open on #149, each a decision for the owner |
-| Keeps a key, wallets and a label over a power cycle | **the wallets the host brought and the label**, since #345 (read again at `60b3502`, 2026-12-13): kept on the card, under a folder of the port's own, and back once the words are given again; the journey `power-cycle` (#336) on the loopback: 30 of its 31 checks. **The key and the PIN are not kept**: nothing of a key is stored (`load_kept` refuses), and the words are asked at every start | `CAP.storage` stays open for the PIN set before (#338, step (b): the one check that fails) and for the key at rest (step (c): the owner's word); nothing of this ran on a board |
+| Keeps a key, wallets and a label over a power cycle | **the wallets the host brought, a wallet made on the device, and the label**: the first since #345 (read again at `60b3502`, 2026-12-13), the second since #374 (read again at `abdb52d`, 2026-12-13); kept on the card, under a folder of the port's own, and back once the words are given again; the journey `power-cycle` (#336) on the loopback proves both. **The PIN** (read again at `efad1b9`, 2026-12-14, after #384): a loopback started with `--flash=<image>` keeps its keystore at rest under its PIN on an image of the internal flash (`FlashKeyStore` over the FAT volume of the board), a start asks for the PIN set before and refuses the host until it is given, and the journey `power-cycle` passes whole there (a flash of the run is given to every loopback of `journey.py`). **The key at rest** (read again at `4d4371f`, 2026-12-14, slice S7): on a loopback started with `--flash=<image>`, Settings, the storage, `Save key`, `Internal flash` writes the words of the device sealed under `enc_secret` as `keystore/reckless.<name>`, the file the legacy wrote (`rust/model/tests/keystore-of-the-legacy/`, byte for byte through the screens); the start after opens by the PIN with no key in the wallet, and `Load key` on the list loads it with no word typed (the fingerprint, the account key and a signature are the key's: `rust/board/device/tests/loopback_keystore.rs`); a name kept already is asked about, `Delete key` takes the file off, and the wipe takes the keys with the PIN. The words are in no variable of the model, on no line of the console, and not in clear on the image. `load_kept` refuses as before: the key comes through the seam of the keystore (`Model::keystore_step`, `Model::wallet_before`), never from a storage of the wallet's own. On a board none of this runs: the firmware is S6 | `CAP.storage` stays open for the firmware of the keystore and the board: the key at rest (step (c): the owner's word of 2026-12-13, #50 comment 7679706499; the design is `docs/research/2026-12-13-keystore-at-rest.md`) and the PIN set before (step (b)) are proven on the loopback alone (`rust/board/device/tests/loopback_keystore.rs`: the journey `power-cycle`, and the power cycle with a key at rest; `docs/research/experiments/2026-12-14-keystore-flash-loopback/`); nothing of this ran on a board |
 
 ## Keys
 
@@ -98,8 +98,8 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
   the device on it (`docs/satochip.md`). It is proved on the loopback of the host, with a
   real card and with simulators; in the firmware it builds and has not run on a board
   (`satochip-key-on-a-card`).
-- **Persistence**: since #345 the wallets the host brought and the label survive a boot
-  (kept on the card); **no key and no PIN does** (`CAP.storage`: #338, steps (b) and (c)).
+- **Persistence**: since #345 the wallets the host brought and the label survive a boot, and
+  since #374 a wallet made on the device does too (kept on the card); **no key and no PIN does** (`CAP.storage`: #338, steps (b) and (c)).
 - **A fee limit**: none (#289).
 - **Mainnet**: the records are of regtest (the journeys, the stories, the proof of the
   wire); nothing has run on mainnet.

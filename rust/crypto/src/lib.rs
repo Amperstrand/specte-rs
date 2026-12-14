@@ -933,6 +933,34 @@ impl Crypto for RealCrypto {
         Ok(Some(self.checked(descriptor)?.policy()))
     }
 
+    fn device_wallet_descriptor(
+        &self,
+        wallet_type: &str,
+        derivation: &str,
+        network: &str,
+    ) -> Result<Option<String>, String> {
+        self.unlocked()?;
+        let key = self.key()?;
+        let network = self.network_of(network);
+        let shown = specte_wallet::xpub::export_with(
+            &self.secp,
+            &key.root,
+            derivation,
+            network,
+            key.fingerprint,
+        )
+        .map_err(|_| refused("Unknown error"))?;
+        let key_expr = format!("{}{}/{{0,1}}/*", shown.prefix, shown.canonical);
+        let descriptor = match wallet_type {
+            "Native Segwit" => format!("wpkh({key_expr})"),
+            "Nested Segwit" => format!("sh(wpkh({key_expr}))"),
+            "Legacy" => format!("pkh({key_expr})"),
+            "Taproot" => format!("tr({key_expr})"),
+            _ => return Ok(None),
+        };
+        Ok(Some(descriptor))
+    }
+
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {
         self.unlocked()?;
         if descriptor.is_empty() {

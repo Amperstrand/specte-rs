@@ -1,0 +1,228 @@
+{
+  "$comment": "Recorded stories (2026-12-14) for the card as a host (#270, #136): the list of the card the main menu opens (sd.select_file), the state no story had reached. Recorded on the legacy simulator at fa39eb7: the way was driven from a fresh device and every `expect` is what the simulator sent after the step (`expect_from` of tools/crawl_legacy.py). The device writes the descriptor of its wallet to the card first, so the card holds one file of an allowed kind when the list opens: the legacy shows its section under the title `.JSON FILES` and, for the two kinds it has no file of, the line of the legacy alone with no title above it (src/hosts/sd.py:88-95). A story cannot see those lines (it judges the screen, its title and its buttons); tools/specgen/test_card_files.py and rust/model/tests/sdhost.rs hold them. The two states further down the way, `prompt.sd_saved` and `menu.sd_qr_format`, need a request in a file of the card, and nothing a fresh device writes is one (the first word of the content of a file is what the legacy runs as a command, src/app.py:25-40): no story of a fresh device reaches them, and they stay with rust/model/tests/sdhost.rs and the journey `sd-host` of the board.",
+  "description": "The card as a host from the main menu: a wallet descriptor saved to the card, then the list of the files of the card and the way back",
+  "stories": [
+    {
+      "id": "sd_host.list_after_save",
+      "title": "SD card host: after the descriptor of the wallet is saved to the card, Open SD card file lists it under its kind and Cancel returns to the main menu",
+      "tags": [
+        "recorded",
+        "legacy_sim",
+        "sd"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Export wallet descriptor",
+          "expect": {
+            "screen": "menu",
+            "title": "Export wallet Default",
+            "buttons": [
+              "Show QR code",
+              "Save to SD card",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success!",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "Export wallet Default",
+            "buttons": [
+              "Show QR code",
+              "Save to SD card",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Open SD card file",
+          "expect": {
+            "screen": "menu",
+            "title": "Select a file",
+            "buttons": [
+              "Default.json",
+              "Cancel"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Cancel",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

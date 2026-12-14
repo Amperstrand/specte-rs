@@ -57,15 +57,18 @@ mod device_spec;
 mod crypto;
 mod host;
 mod kept;
+pub mod keystore;
 mod page;
 pub mod qr;
 mod qrhost;
 mod saves;
 mod sdhost;
+pub mod seal;
 mod smartcard;
 mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
@@ -702,6 +705,18 @@ pub trait RandomBytes: Send {
 }
 
 // -------------------------------------------------------------------- model
+/// Who says whether a PIN entry is the right one: the variables, where the keystore keeps
+/// nothing or the screen asks for a PIN no row judges; the keystore, where the screen has a
+/// row `correct` and a row `wrong`; or nobody, where the keystore was asked and did not
+/// answer: no row is taken then (`Model::find_transition`).
+#[derive(Clone, Copy, PartialEq)]
+enum PinVerdict {
+    Variables,
+    Right,
+    Wrong,
+    Refused,
+}
+
 pub struct Model {
     pub spec: Spec,
     pub vars: BTreeMap<String, Var>,
@@ -731,6 +746,16 @@ pub struct Model {
     storage: Box<dyn Storage>,
     /// the smartcard the key of the keystore can live on (see [`Smartcard`])
     smartcard: Box<dyn Smartcard>,
+    /// the keystore at rest: the PIN, its count of attempts and the keys of the internal
+    /// flash (see [`KeyStore`]). [`AbsentKeyStore`] where none is given: the device of
+    /// today, which the model asks nothing and whose variables stand for what a keystore
+    /// would keep (`Model::keystore_opens`)
+    keystore: Box<dyn KeyStore>,
+    /// the old PIN of a change in course, from the screen that asked for it until the row
+    /// that sets the new one, where the keystore asks for it again ([`KeyStore::change_pin`]).
+    /// What the local of the legacy holds meanwhile (`change_pin`, src/keystore/ram.py:353-365),
+    /// and let go of as soon as the flow leaves its screens
+    old_pin: Option<Zeroizing<String>>,
     /// the file a prompt of the card asks of the user while the prompt is up: the save
     /// and the place of the file among its files (see `saves`)
     card_ask: Option<(Save, usize)>,
@@ -806,6 +831,7 @@ pub struct Model {
     psbt_qr: Option<SignedPsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
+    device_wallet_descriptor: Option<String>,
 }
 
 impl Model {
@@ -917,7 +943,8 @@ impl Model {
 
     /// The model with every part of it given: the spec, the screen it starts on, the
     /// variables that differ from the spec's, its clock, its wallet, its card, its
-    /// smartcard and its optional keypad random source.
+    /// smartcard and its optional keypad random source. The keystore at rest is the one
+    /// that keeps nothing ([`AbsentKeyStore`]).
     #[allow(clippy::too_many_arguments)]
     fn with_parts(
         spec: Spec,
@@ -928,6 +955,48 @@ impl Model {
         storage: Box<dyn Storage>,
         smartcard: Box<dyn Smartcard>,
         random: Option<Box<dyn RandomBytes>>,
+    ) -> Model {
+        Model::with_every_part(spec, start, variables, clock, crypto, storage, smartcard, random, None)
+    }
+
+    /// The model with the keystore at rest of the caller too (see [`KeyStore`]): the one over
+    /// an image of the flash, a keystore in memory ([`MemoryKeyStore`]), or none
+    /// ([`AbsentKeyStore`]). The keystore is read before the first screen is entered, so a
+    /// boot asks for the PIN a locked keystore keeps, warns of spent attempts, or lets a PIN
+    /// be chosen ([`Model::keystore_opens`]). The card is the caller's; there is no smartcard.
+    pub fn with_keystore(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        keystore: Box<dyn KeyStore>,
+    ) -> Model {
+        Model::with_every_part(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            None,
+            Some(keystore),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn with_every_part(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        smartcard: Box<dyn Smartcard>,
+        random: Option<Box<dyn RandomBytes>>,
+        keystore: Option<Box<dyn KeyStore>>,
     ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
@@ -953,6 +1022,8 @@ impl Model {
             crypto,
             storage,
             smartcard,
+            keystore: keystore.unwrap_or_else(|| Box::new(AbsentKeyStore::new())),
+            old_pin: None,
             card_ask: None,
             card_files: vec![],
             sd_file: None,
@@ -978,9 +1049,135 @@ impl Model {
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
             qr_opened_ns: 0,
+            device_wallet_descriptor: None,
         };
+        // the keystore at rest is read before the first row is taken: the rows of the boot
+        // choose the screen from what it keeps
+        m.keystore_opens();
         m.enter(start, 1, "", None);
         m
+    }
+
+    /// Reads the keystore at rest as at a boot, before a row is taken: what it keeps is what
+    /// the variables say from here, and the rows of the boot choose the screen from them (the
+    /// PIN is asked, the spent attempts are warned of, or a PIN is chosen). A keystore that
+    /// keeps nothing is asked nothing: its variables stand as they were given. A keystore
+    /// that cannot be read is a device that waits for its PIN, closed to its host: never a
+    /// start without the PIN (docs/research/2026-12-13-keystore-at-rest.md, section 3.1, T3).
+    fn keystore_opens(&mut self) {
+        if self.keystore.keeps_nothing() {
+            return;
+        }
+        let (pin_set, left, max, files) = match self.keystore.open() {
+            Ok(Opened::Locked { left, max, files }) => (true, i64::from(left), i64::from(max), files),
+            // a corrupt keystore wiped itself and the device starts as new: the alert of the
+            // legacy for it is not shown (a finding on #338, the row S4)
+            Ok(Opened::Fresh) | Ok(Opened::Corrupt) => (false, 0, 0, Vec::new()),
+            Err(_) => {
+                self.set("pin_set", Var::Bool(true));
+                return;
+            }
+        };
+        let max = if pin_set { max } else { self.int_var("attempts_max").max(1) };
+        let left = if pin_set { left } else { max };
+        self.set("pin_set", Var::Bool(pin_set));
+        self.set("attempts_max", Var::Int(max));
+        self.set("attempts_left", Var::Int(left));
+        // a key saved to the flash is a file of the keystore (`is_key_saved`,
+        // src/keystore/flash.py:246-250)
+        self.set("key_saved", Var::Bool(!files.is_empty()));
+        self.set("key files", Var::List(files));
+    }
+
+    /// Who says whether a PIN entry is the right one: the variables, where the keystore keeps
+    /// nothing or the screen asks for a PIN no row judges; the keystore, where the screen has
+    /// a row `correct` and a row `wrong`; or nobody, where the keystore was asked and did not
+    /// answer: no row is taken then (`Model::find_transition`).
+
+    /// Asks the keystore for a PIN entry, once for the action: it spends an attempt before it
+    /// looks at the PIN, as the legacy does (`_unlock`, src/keystore/flash.py:115-125). The
+    /// count is what the keystore says: for a wrong PIN the rows read the count before the
+    /// entry and take one off themselves, so one more than it has left is written; for the
+    /// last attempt, or a keystore that found itself corrupt and wiped itself, none is left,
+    /// and the row of the critical alert is the one the rows take. The PIN goes in by
+    /// reference and is not kept.
+    fn keystore_verdict(&mut self, pin: &str) -> PinVerdict {
+        match self.keystore.verify(pin) {
+            Ok(Attempt::Verified) => PinVerdict::Right,
+            Ok(Attempt::Wrong { left, max }) => {
+                self.set("attempts_max", Var::Int(i64::from(max)));
+                self.set("attempts_left", Var::Int(i64::from(left) + 1));
+                PinVerdict::Wrong
+            }
+            Ok(Attempt::Exhausted) | Ok(Attempt::Corrupt) => {
+                self.set("attempts_left", Var::Int(0));
+                PinVerdict::Wrong
+            }
+            // nothing is counted by the model, and nothing of the PIN is kept
+            Err(_) => PinVerdict::Refused,
+        }
+    }
+
+    /// What a row asks of the keystore at rest, asked before anything of the row is set: the
+    /// rows that start the device over take the folder of the keystore off first (a wipe after
+    /// the last attempt, src/specter.py:133-136; the wipe of the user, :599-606); the screen
+    /// that confirms a PIN sets it in the keystore, or changes it where the old one was asked
+    /// (`setup_pin`, src/keystore/ram.py:289-294; `change_pin`, :351-365); the screen that
+    /// asked for the old PIN keeps it until then. A key is saved to the flash here, under the
+    /// name typed and with the words of the wallet, before the alert that says so: on the
+    /// Done of the name, or on the Confirm that answers the question about a file that is
+    /// there already, and nowhere where the user chose the SD card (`save_mnemonic`,
+    /// src/keystore/flash.py:216-243). A file chosen on the list is removed here before the
+    /// alert that says so, `chosen` being the file the list gave, and only a file of the
+    /// keystore (`delete_mnemonic`, :294-306). The legacy takes no empty name
+    /// (`min_length=1`, :315), and a keystore without a PIN has no `enc_secret` to seal
+    /// with (`is_ready`, :100-107): both refuse. A keystore that keeps nothing is asked
+    /// nothing: the variables stand for what it would keep. A keystore that refuses refuses
+    /// the row: nothing is set and the screen does not change, so no success screen stands for
+    /// what was not kept (section 2.4 of the design).
+    fn keystore_step(&mut self, t: &Transition, action: &Action, from: &str, chosen: Option<&J>) -> Result<(), String> {
+        if self.keystore.keeps_nothing() {
+            return Ok(());
+        }
+        if t.to.as_deref() == Some("boot") && matches!(from, "alert.critical_wipe" | "prompt.wipe") {
+            return self.keystore.wipe().map_err(|refused| format!("the keystore refused the wipe: {refused}"));
+        }
+        if t.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd" {
+            let name = self.str_var("seed name");
+            let words = Zeroizing::new(self.crypto.phrase()?);
+            return self
+                .keystore
+                .save_words(&name, &words)
+                .map_err(|refused| format!("the keystore refused the save: {refused}"));
+        }
+        if t.to.as_deref() == Some("alert.key_deleted") {
+            let Some(name) = chosen.and_then(J::as_str).and_then(Self::name_of_key_file) else {
+                return Err(String::from("the file chosen is not one of the keystore"));
+            };
+            return self
+                .keystore
+                .remove(name)
+                .map_err(|refused| format!("the keystore refused the delete: {refused}"));
+        }
+        if from == "settings.device" && t.to.as_deref() == Some("pin.change.old") {
+            self.old_pin = None;
+        }
+        let Action::Pin(pin) = action else { return Ok(()) };
+        if from == "pin.change.old" && t.arg.as_deref() == Some("correct") {
+            self.old_pin = Some(Zeroizing::new(pin.clone()));
+        }
+        if from == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
+            let refused = |e: KeystoreError| format!("the keystore refused the PIN: {e}");
+            if self.str_var("pin_flow") == "change" {
+                let Some(old) = self.old_pin.take() else {
+                    return Err("the old PIN of this change was not asked for".into());
+                };
+                self.keystore.change_pin(&old, pin).map_err(refused)?;
+            } else {
+                self.keystore.set_pin(pin).map_err(refused)?;
+            }
+        }
+        Ok(())
     }
 
     /// Whether a screen is one where the device waits for the PIN that opens it to its
@@ -1261,58 +1458,77 @@ impl Model {
         format!("file:reckless.{name}")
     }
 
+    /// The name a saved key goes under where `file` is the value of its button on the list
+    /// ([`Model::key_file`]), and nothing where the file is not one of the keystore.
+    fn name_of_key_file(file: &str) -> Option<&str> {
+        file.strip_prefix("file:reckless.")
+    }
+
     pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
         let flags = BTreeMap::new();
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
     }
 
+    /// What a repeated entry of a menu stands for: whether it has anything to list, and the
+    /// rows of it. Where it has nothing, the rows are the line the spec gives for an empty
+    /// section (`empty_section`), uppercased as a section is, and nothing where it gives none.
+    fn repeated_rows(&self, spec: &Spec, it: &MenuItem) -> (bool, Vec<MenuRow>) {
+        let line = |text: &str| MenuRow::Section(template(text, &self.vars, spec).to_ascii_uppercase());
+        let empty = |it: &MenuItem| it.empty_section.as_deref().map(line).into_iter().collect();
+        if it.repeat.as_deref() == Some("key files") {
+            let files = self.key_files();
+            if files.is_empty() {
+                return (false, empty(it));
+            }
+            let rows = files.into_iter().map(|name| {
+                let value = Self::key_file(&name);
+                MenuRow::Button(Button { text: name, value: Some(J::from(value)) })
+            }).collect();
+            return (true, rows);
+        }
+        if it.repeat.as_deref() == Some(sdhost::CARD_FILES) {
+            // the kind of file is the section the entry repeats under (`.psbt files` is `.psbt`)
+            let buttons = Self::extension_of(it.section.as_deref()).map(|extension| self.card_buttons(extension));
+            return match buttons {
+                Some(buttons) if !buttons.is_empty() => (true, buttons.into_iter().map(MenuRow::Button).collect()),
+                _ => (false, empty(it)),
+            };
+        }
+        if matches!(it.repeat.as_deref(), Some("wallets") | Some("watchonly")) {
+            let watchonly = it.repeat.as_deref() == Some("watchonly");
+            let rows: Vec<MenuRow> = match self.vars.get("wallets") {
+                Some(Var::List(l)) => l.clone(),
+                _ => vec![],
+            }
+            .into_iter()
+            .filter(|w| watchonly == w.ends_with(" (watch-only)"))
+            .map(|w| {
+                let value = format!("wallet:{}", w.trim_end_matches(" (watch-only)"));
+                MenuRow::Button(Button { text: w, value: Some(J::from(value)) })
+            })
+            .collect();
+            return (!rows.is_empty(), rows);
+        }
+        (false, empty(it))
+    }
+
     fn menu_rows(&self, spec: &Spec, menu: &Menu) -> Vec<MenuRow> {
         let mut out = vec![];
-        for (nth, it) in self.menu_items(menu).into_iter().enumerate() {
-            if let Some(s) = &it.section {
-                if !self.card_section_without_files_after(menu, nth) {
-                    out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
+        for it in self.menu_items(menu) {
+            if it.repeat.is_some() {
+                // an entry that repeats under a section of its own is a group of the menu of
+                // the legacy: the title stands over what it has, and where it has nothing the
+                // line of the entry stands alone, with no title above it (`select_file`,
+                // src/hosts/sd.py:88-95)
+                let (any, rows) = self.repeated_rows(spec, &it);
+                if let Some(title) = it.section.as_deref().filter(|_| any) {
+                    out.push(MenuRow::Section(template(title, &self.vars, spec).to_ascii_uppercase()));
                 }
+                out.extend(rows);
                 continue;
             }
-            if let Some(rep) = &it.repeat {
-                if rep == "key files" {
-                    let files = self.key_files();
-                    if files.is_empty() {
-                        if let Some(line) = &it.empty_section {
-                            out.push(MenuRow::Section(template(line, &self.vars, spec).to_ascii_uppercase()));
-                        }
-                    } else {
-                        for name in files {
-                            let value = Self::key_file(&name);
-                            out.push(MenuRow::Button(Button { text: name, value: Some(J::from(value)) }));
-                        }
-                    }
-                    continue;
-                }
-                if let Some((extension, _)) = self.files_section(menu, nth) {
-                    let buttons = self.card_buttons(extension);
-                    if buttons.is_empty() {
-                        if let Some(line) = self.card_section_empty_line(menu, nth, it.empty_section.as_deref()) {
-                            out.push(MenuRow::Section(line.to_ascii_uppercase()));
-                        }
-                    } else {
-                        out.extend(buttons.into_iter().map(MenuRow::Button));
-                    }
-                    continue;
-                }
-                let watchonly = rep == "watchonly";
-                for w in match self.vars.get("wallets") {
-                    Some(Var::List(l)) => l.clone(),
-                    _ => vec![],
-                } {
-                    if watchonly == w.ends_with(" (watch-only)") {
-                        out.push(MenuRow::Button(Button {
-                            text: w.clone(),
-                            value: Some(J::from(format!("wallet:{}", w.trim_end_matches(" (watch-only)")))),
-                        }));
-                    }
-                }
+            if let Some(s) = &it.section {
+                out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
                 continue;
             }
             if let Some(label) = &it.label {
@@ -1646,6 +1862,21 @@ impl Model {
             .and_then(|want| self.menu_value(want))
             .filter(|v| v.as_str().is_some_and(|file| file.starts_with("file:")));
         let mut value: Option<J> = None;
+        // A PIN entry is the keystore's to judge where the screen has a row `correct` and a
+        // row `wrong`: the keystore spends an attempt before it looks at the PIN, as the
+        // legacy does, so it is asked once for the action and its answer chooses the row.
+        // The screens that choose or confirm a new PIN judge nothing (`pin_tmp`)
+        let verdict = match pin_verdict {
+            Some(true) => PinVerdict::Right,
+            Some(false) => PinVerdict::Wrong,
+            None => match action {
+                Action::Pin(p) if self.screen_judges_a_pin() => match self.keystore.keeps_nothing() {
+                    true => PinVerdict::Variables,
+                    false => self.keystore_verdict(p),
+                },
+                _ => PinVerdict::Variables,
+            },
+        };
         for at in 0..self.spec.transitions.len() {
             let row = &self.spec.transitions[at];
             let select = row.do_.as_deref() == Some("select");
@@ -1679,15 +1910,24 @@ impl Model {
                     }
                 }
                 Action::Pin(p) => match row.arg.as_deref() {
-                    Some("correct") => match pin_verdict {
-                        Some(true) => {}
-                        Some(false) => continue,
-                        None => if *p != self.str_var("pin") { continue; },
+                    Some("correct") => match verdict {
+                        // the variables stand for the keystore: the PIN is the one they keep
+                        PinVerdict::Variables => {
+                            if *p != self.str_var("pin") {
+                                continue;
+                            }
+                        }
+                        PinVerdict::Right => {}
+                        PinVerdict::Wrong | PinVerdict::Refused => continue,
                     },
-                    Some("wrong") => match pin_verdict {
-                        Some(false) => {}
-                        Some(true) => continue,
-                        None => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
+                    Some("wrong") => match verdict {
+                        PinVerdict::Variables => {
+                            if *p == self.str_var("pin") || self.str_var("pin").is_empty() {
+                                continue;
+                            }
+                        }
+                        PinVerdict::Wrong => {}
+                        PinVerdict::Right | PinVerdict::Refused => continue,
                     },
                     _ => {}
                 },
@@ -1743,19 +1983,32 @@ impl Model {
         None
     }
 
+    /// Whether the screen shown has a row that judges a PIN entry (`correct`, `wrong`): the
+    /// entry, the old PIN of a change, and the PIN of a device the user locked or that asks
+    /// for it on a way to its key.
+    fn screen_judges_a_pin(&self) -> bool {
+        self.spec.transitions.iter().any(|t| {
+            t.from == self.state && t.do_.as_deref() == Some("pin") && matches!(t.arg.as_deref(), Some("correct" | "wrong"))
+        })
+    }
+
     /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
     /// no card is there; `file_exists` asks for the name the legacy would write from the
-    /// row (`Model::file_at`), the name the write takes if the row fires. A card that
-    /// cannot say has no file: the write that follows answers the error.
+    /// row (`Model::file_at`), the name the write takes if the row fires. A card that cannot
+    /// say has no file: the write that follows answers the error. For a key of the flash
+    /// the name typed is kept under, the keystore says whether the file is there
+    /// (`platform.file_exists(fullpath)`, src/keystore/flash.py:229). A keystore that
+    /// cannot say is asked about as if it did: nothing is written over without the user's
+    /// word, and the save that follows answers the error.
     fn card_flags(&mut self, when: &J, row: &Transition, flags: &mut BTreeMap<String, Val>) {
         if saves::reads(when, "sd_absent") {
             let absent = Val::Bool(!self.storage.present());
             flags.insert("sd_absent".into(), absent);
         }
         if saves::reads(when, "file_exists") {
-            // the card answers for a row that saves; another row that reads the name (the
-            // keystore of the flash asks whether its file is there) keeps the variable, as
-            // the Python model reads it
+            // the card answers for a row that saves; another row that reads the name keeps
+            // the variable, as the Python model reads it, where the keystore of the flash
+            // keeps nothing
             if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {
                 let there = self
                     .file_at(save, 0, &row.from)
@@ -1763,6 +2016,10 @@ impl Model {
                     .flatten()
                     .and_then(|name| self.storage.exists(&name).ok())
                     .unwrap_or(false);
+                flags.insert("file_exists".into(), Val::Bool(there));
+            } else if row.from == "storage.name" && self.str_var("media") != "sd" && !self.keystore.keeps_nothing() {
+                let name = self.str_var("seed name");
+                let there = self.keystore.files().map_or(true, |files| files.contains(&name));
                 flags.insert("file_exists".into(), Val::Bool(there));
             }
         }
@@ -1926,6 +2183,12 @@ impl Model {
                 }
             }
         }
+        // the keystore at rest is asked before anything of the row is set, and a keystore
+        // that refuses refuses the whole row (`keystore_step`): the file chosen on the list
+        // is the one it may remove
+        if !card_pin_changed {
+            self.keystore_step(&t, action, &prev_state, value.as_ref())?;
+        }
         // what the card host saved is let go of where the prompt that told of it, or the
         // code of it, is left (`sdhost`)
         if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
@@ -1950,7 +2213,7 @@ impl Model {
                 self.psbt_qr = None;
             }
         }
-        flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
+        flags.insert("$value".into(), value.as_ref().map(Val::from_json).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
         }
@@ -1960,7 +2223,7 @@ impl Model {
         if let Action::Click(l) = action {
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
-        self.wallet_before(&t)?;
+        self.wallet_before(&t, value.as_ref())?;
         if prev_state == "pin.enter"
             && pin_verdict == Some(true)
             && self.vars.get("mnemonic_loaded") != Some(&Var::Bool(true))
@@ -2005,6 +2268,9 @@ impl Model {
         // the user chose
         if t.to.as_deref() == Some("xpub.show") {
             self.show_xpub();
+        }
+        if t.to.as_deref() == Some("wallet.confirm") && !self.in_host_request {
+            self.show_device_wallet_confirm();
         }
         // a switch of the screen of a master public key was tapped: the caption and the code follow it
         if prev_state == "xpub.show" && t.to.as_deref() == Some("$self") {
@@ -2062,6 +2328,9 @@ impl Model {
             // No request can be open here: the three rows to `boot` start from alerts and
             // prompts of the device that no command of the host opens
             self.host_closed = true;
+            // the keystore at rest is read again as at a boot: the device starts over
+            // (`keystore_opens`)
+            self.keystore_opens();
         }
         // The confirmation of the review of a transaction the camera brought signs where it
         // signs over USB, and the camera host shows the answer as a code, in the form the
@@ -2179,14 +2448,21 @@ impl Model {
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
-                if card_pin_changed {
+                if card_pin_changed || !self.keystore.keeps_nothing() {
+                    // the PIN is the card's or keystore's: the entry that confirmed it
+                    // is let go of with the screen it was typed on
                     self.set("pin_tmp", Var::Null);
                 } else {
+                    // the variables stand for the keystore: the PIN is the one they keep
                     self.set("pin", Var::Str(p.clone()));
                 }
                 let max = if let Var::Int(m) = self.vars.get("attempts_max").cloned().unwrap_or(Var::Int(10)) { m } else { 10 };
                 self.set("attempts_left", Var::Int(max));
             }
+        }
+        // the old PIN of a change is kept for the screens of the change alone
+        if self.old_pin.is_some() && !matches!(self.state.as_str(), "pin.setup.choose" | "pin.setup.confirm" | "alert.pin_mismatch") {
+            self.old_pin = None;
         }
         self.words_leave_with_their_screens();
         Ok(snap)
@@ -2260,6 +2536,30 @@ impl Model {
         let key_part = if on("xpub.slip_on") && !slip132.is_empty() { slip132 } else { canonical };
         self.set("xpub.path_part", Var::Str(path_part));
         self.set("xpub.key_part", Var::Str(key_part));
+    }
+
+    fn show_device_wallet_confirm(&mut self) {
+        let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let derivation = derivation.trim_end_matches('/');
+        let wallet_type = self.str_var("wallet.type");
+        let network = self.str_var("network");
+        match self.crypto.device_wallet_descriptor(&wallet_type, derivation, &network) {
+            Ok(Some(descriptor)) => {
+                match self.crypto.wallet_policy(&descriptor) {
+                    Ok(Some(policy)) => self.set("policy", Var::Str(policy)),
+                    Ok(None) => {}
+                    Err(_) => self.set("policy", Var::Str(String::new())),
+                }
+                self.device_wallet_descriptor = Some(descriptor);
+            }
+            Ok(None) => {
+                self.device_wallet_descriptor = None;
+            }
+            Err(_) => {
+                self.device_wallet_descriptor = None;
+                self.set("policy", Var::Str(String::new()));
+            }
+        }
     }
 
     /// The screens with a `qrcode` row whose payload the legacy passes apart from the
@@ -2385,14 +2685,32 @@ impl Model {
     /// (`save_mnemonic`, src/keystore/flash.py:227-239), the row of a delete removes the file
     /// chosen on the list (`delete_mnemonic`, :295-306). The list of the selection reads them
     /// (`buttons_of`).
+    ///
+    /// Where the keystore at rest keeps the files, its list is the model's once the row is
+    /// done with the flash (`keystore_step`): a save on the flash, and a delete, after which
+    /// nothing is saved where nothing is left. Where it keeps nothing the list follows the
+    /// row alone.
     fn keep_key_files(&mut self, row: &Transition, chosen: Option<&J>) {
+        let saved_to_the_flash = row.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd";
+        let deleted = row.to.as_deref() == Some("alert.key_deleted");
+        if !self.keystore.keeps_nothing() {
+            if saved_to_the_flash || deleted {
+                if let Ok(files) = self.keystore.files() {
+                    self.set("key files", Var::List(files.clone()));
+                    if deleted {
+                        self.set("key_saved", Var::Bool(!files.is_empty()));
+                    }
+                }
+            }
+            return;
+        }
         let mut files = self.key_files();
         match row.to.as_deref() {
             Some("alert.key_stored") => {
                 // a key saved to the SD card is a file of the card, not of the flash
                 // (src/keystore/sdcard.py:61-91)
                 let name = self.str_var("seed name");
-                if self.str_var("media") != "sd" && !name.is_empty() && !files.contains(&name) {
+                if saved_to_the_flash && !name.is_empty() && !files.contains(&name) {
                     files.push(name);
                 }
             }
@@ -2408,7 +2726,29 @@ impl Model {
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
     /// never says a key is loaded, or a wallet added, that the wallet does not have.
-    fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
+    /// `chosen` is the value the list gave for the file clicked. A key at rest on the flash
+    /// is the keystore's to open: on the row of the list that chooses the file, from the
+    /// init menu or from the menu of the storage, the words go from the keystore to the
+    /// wallet before the alert that says the key is loaded (`load_mnemonic`,
+    /// src/keystore/flash.py:254-268), and the OK of the alert loads nothing again. The PIN
+    /// loads no key: the legacy takes the file out of the keystore where the user chooses
+    /// it, alone (src/specter.py:280-285). A file the keystore cannot open refuses the row,
+    /// and the wallet keeps the key it had. Where the keystore keeps nothing the wallet is
+    /// asked for the file of the SD card, as the Python model reads it.
+    fn wallet_before(&mut self, t: &Transition, chosen: Option<&J>) -> Result<(), String> {
+        if t.from == "storage.select_file" && matches!(t.to.as_deref(), Some("alert.key_loaded" | "alert.key_loaded_storage")) && !self.keystore.keeps_nothing() {
+            let name = chosen
+                .and_then(J::as_str)
+                .and_then(Self::name_of_key_file)
+                .ok_or(String::from("the file chosen is not one of the keystore"))?;
+            let words = self
+                .keystore
+                .load_words(name)
+                .map_err(|refused| format!("the keystore refused the load: {refused}"))?;
+            self.crypto.load_mnemonic(&words)?;
+            self.kept_key_came();
+            return Ok(());
+        }
         // the screen of a new key shows what the wallet makes for it: when the screen
         // opens, and again when the user asks for another count of words. Its Done makes
         // the words shown the key. A return to the screen (a popup over it closed) makes
@@ -2458,6 +2798,7 @@ impl Model {
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the way to the export asks for the PIN with the key locked, as the keystore of
@@ -2466,6 +2807,7 @@ impl Model {
         // the lock as below
         if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the way to another smartcard asks for the PIN of the card that is in place with the
@@ -2473,6 +2815,7 @@ impl Model {
         // so nothing is answered for the key until the PIN is right
         if t.from == "prompt.card_switch" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.keystore.lock();
             self.host_closed = true;
         }
         // the PIN was right: the key of a device the user locked is back (on a device that
@@ -2502,7 +2845,11 @@ impl Model {
             }
             // where the key comes from is the screen the row is on
             match t.from.as_str() {
-                "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
+                "storage.select_file" | "alert.key_loaded_storage" => {
+                    if self.keystore.keeps_nothing() {
+                        self.crypto.load_kept("storage")?;
+                    }
+                }
                 // the words the card gave when its alert was reached, where it gave any;
                 // a card that reads nothing leaves what the wallet kept for the device
                 "alert.card_key_loaded" => match self.card_key.take() {
@@ -2524,15 +2871,19 @@ impl Model {
             }
             self.kept_key_came();
         }
-        // both Confirm rows of the screen: the host's request, and a wallet made on the
-        // device from its own key, which carries no descriptor
         if t.from == "wallet.confirm" && t.arg.as_deref() == Some("Confirm") {
             if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
-                let (_, descriptor) = if self.in_host_request { self.host_wallet() } else { (String::new(), String::new()) };
+                let (_, descriptor) = if self.in_host_request {
+                    self.host_wallet()
+                } else {
+                    (String::new(), self.device_wallet_descriptor.take().unwrap_or_default())
+                };
                 self.crypto.add_wallet(&name, &descriptor)?;
                 // and the card keeps it, for the next start of the device (`kept`)
                 self.kept_wallet_stored(&name, &descriptor);
             }
+        } else if t.from == "wallet.confirm" {
+            self.device_wallet_descriptor = None;
         }
         Ok(())
     }
@@ -2701,6 +3052,7 @@ impl Model {
         self.host_args.zeroize();
         self.release_signed_psbt();
         self.card_key = None;
+        self.old_pin = None;
         self.card_forget();
         self.qr_forget();
     }
@@ -2969,7 +3321,8 @@ fn format_of(value: &J) -> Option<QrFormat> {
 
 // ------------------------------------------------------------- view model
 /// What a renderer draws: plain positioned widgets derived from the spec.
-/// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
+/// Toolkit-agnostic on purpose: `specte-render` (embedded-graphics) draws this, and a renderer
+/// of another toolkit is to draw the same.
 /// `opacity` is the text opacity in percent (100 = plain).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lbl {

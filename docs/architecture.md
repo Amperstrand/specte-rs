@@ -65,6 +65,7 @@ and a test is a trait it is given.
 | `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet, with its key on the device or on a Satochip (`RemoteKey`) |
 | `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
 | `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
+| `KeyStore` | `rust/model/src/keystore.rs` | the keystore at rest: the PIN, its count of attempts and the keys of the internal flash. Read before the first screen (`Model::with_keystore`); behind it `FlashKeyStore` over a `Storage` on the loopback started with `--flash=<image>` (#384, slice S5: the FAT volume of the board's sectors 2 to 4, in a file), `AbsentKeyStore` where the loopback has no image, and `MemoryKeyStore` in the tests; a key saved from the screens is written, listed, loaded and deleted through it since `4d4371f` (slice S7: `Model::keystore_step`, `Model::wallet_before`); the firmware is S6 |
 | `Clock`, `RandomBytes` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`); in the firmware the generator of the chip, with the boot clock as the fallback of the keypad |
 | `Entropy` | `rust/crypto/src/lib.rs` | what the wallet takes for a new key: `HostEntropy` (`/dev/urandom`) in the examples of the host, the generator of the chip in the firmware |
 
@@ -124,14 +125,15 @@ Three devices are built on it, and none keeps a rule of its own:
 | the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file | its standard input and output, a line at a time |
 
 The loopback and the window have the real wallet by default (`--wallet=recorded` for the
-stand-in). **The firmware is the other way round**: it carries the recorded answers by
-default, and the real wallet is its feature `wallet`.
+stand-in). **The firmware too, since 2026-12-13** (the owner's decision, #50 `7680190870`):
+the real wallet is its default feature `wallet` (`--no-default-features` for the recorded
+answers), and the generator of the chip is wired whatever the features.
 
-Two more executors stand beside them: the legacy simulator, the real MicroPython firmware
-of specter-diy under instrumentation, which is the oracle; and `specte-sim` (`rust/sim`), the
-Rust navigation with the Slint window, the `rust_sim` executor, which is in no gate, in no
-specgen ladder and in no nightly run since 2026-12-13 (started by hand only). The gate's three
-executors are the spec model, the legacy simulator and the loopback.
+One more executor stands beside them: the legacy simulator, the real MicroPython firmware
+of specter-diy under instrumentation, which is the oracle. The gate's three executors are
+the spec model, the legacy simulator and the loopback. The first Rust executor, the Slint
+simulator `rust/sim` (`rust_sim`), left the harness on 2026-12-13 and the tree with its
+deletion (D16).
 
 ## The firmware and the board
 

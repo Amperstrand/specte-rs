@@ -147,6 +147,17 @@ def compile_set(assigns: dict | None) -> list[dict]:
     return ops
 
 
+def repeat_kind(repeat: str) -> str:
+    """What a repeated entry of a menu repeats over, as the models name it."""
+    if repeat.startswith("saved key files"):
+        return "key files"
+    if repeat == "files on the card":
+        return "card files"
+    if repeat.startswith("specterdiy"):
+        return "sd key files"
+    return "watchonly" if "watchonly" in repeat.split("not")[-1] and "not watchonly" not in repeat else "wallets"
+
+
 def compile_spec(spec: dict) -> dict:
     states = {}
     for sid, st in spec["states"].items():
@@ -164,13 +175,12 @@ def compile_spec(spec: dict) -> dict:
                 # a repeated entry is shown where its `when` says, as any other entry (the files on
                 # the SD card of the keystore: with that keystore and a card there)
                 shown = {"when": compile_guard(it.get("when"))}
-                if it["repeat"].startswith("saved key files"):
-                    # the files the keystore saved, not the wallets: the models keep that list of
-                    # their own and show the line of the legacy where there is none (load_files,
-                    # src/keystore/flash.py:277-292)
-                    items.append({"repeat": "key files", "empty_section": it.get("empty_section"), **shown})
-                else:
-                    items.append({"repeat": "watchonly" if "watchonly" in it["repeat"].split("not")[-1] and "not watchonly" not in it["repeat"] else "wallets", **shown})
+                # what the entry says of what it repeats travels with its kind: the section it
+                # repeats under, the label and the value of one of its items, and the line the
+                # legacy shows where there is none (load_files, src/keystore/flash.py:277-292;
+                # select_file, src/hosts/sd.py:88-95)
+                shown.update({k: it[k] for k in ("section", "label", "value", "empty_section", "color") if k in it})
+                items.append({"repeat": repeat_kind(it["repeat"]), **shown})
                 continue
             items.append({
                 "section": it.get("section"), "label": it.get("label"), "value": it.get("value"), "color": it.get("color"),

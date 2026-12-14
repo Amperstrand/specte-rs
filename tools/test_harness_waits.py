@@ -19,7 +19,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from specter_harness import device, keywords, legacy_sim, rust_sim  # noqa: E402
+from specter_harness import device, keywords, legacy_sim  # noqa: E402
 
 NO_SUCH_PID = 4194303  # above every pid of Linux, so that a signal to it is refused and caught
 
@@ -69,9 +69,6 @@ class APortIsAskedOften(unittest.TestCase):
 
     def test_the_legacy_simulator_every_ten_milliseconds(self):
         self.assertEqual(self.refused_twice_then_open(legacy_sim.LegacySim(), legacy_sim), [0.01, 0.01])
-
-    def test_the_rust_simulator_every_five(self):
-        self.assertEqual(self.refused_twice_then_open(rust_sim.RustSim(), rust_sim), [0.005, 0.005])
 
 
 def _screen(seq: int, cls: str, title: str, buttons: list[str]) -> dict:
@@ -223,9 +220,9 @@ class TapWaitsForTheNextScreen(unittest.TestCase):
                 srv.send({"event": "ack", "cmd": "click", "ok": True, "seq": state["seq"]})
             elif cmd["cmd"] == "screen":
                 state["seq"] += 1
+                probed.set()
                 srv.send(_screen(state["seq"], "Menu", "Default", ["Export wallet descriptor"]))
                 srv.send({"event": "ack", "cmd": "screen", "ok": True, "seq": state["seq"]})
-                probed.set()
 
         srv, gui, session = self._connect(handle)
         lib = keywords.SpecterLibrary()

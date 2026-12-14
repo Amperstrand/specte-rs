@@ -324,17 +324,23 @@ def menu_items(menu: dict, variables: dict) -> list[dict]:
                     items.append({"section": it["empty_section"]})
                 continue
             if it["repeat"] == "files on the card":
-                section = items[-1]["section"] if items and "section" in items[-1] else ""
+                # the files of the card of one kind, under the section of the entry: the legacy
+                # shows the title where the kind has a file, and the line of the entry alone
+                # where it has none (select_file, src/hosts/sd.py:88-95)
+                section = it.get("section") or ""
                 ext = section[:-6] if section.endswith(" files") else ""
                 files = [name for name in _card_files(variables) if ext and name.lower().endswith(ext)]
                 if files:
+                    items.append({"section": section})
                     items.extend({"label": _truncate_card_name(name), "value": f"{CARD_MOUNT}/{name}"} for name in files)
                 else:
-                    empty = it.get("empty_section") or f"{section} - No files"
-                    if items and "section" in items[-1]:
-                        items[-1] = {"section": empty}
-                    else:
-                        items.append({"section": empty})
+                    items.append({"section": it.get("empty_section") or f"{section} - No files"})
+                continue
+            if it["repeat"].startswith("specterdiy"):
+                # the keys the keystore of the SD card keeps: the model keeps no list of them, so
+                # only the line of an empty section is shown (select_file, src/keystore/sdcard.py:131-141)
+                if it.get("empty_section"):
+                    items.append({"section": it["empty_section"]})
                 continue
             if it["repeat"].startswith("wallets where watchonly"):
                 for w in variables.get("wallets", []):

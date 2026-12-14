@@ -24,9 +24,25 @@
 //! then, and the real wallet asks it for public keys and signatures over the same `RemoteKey`
 //! the firmware's slot will (`specte_satochip::SatochipKey`): the device comes up asking for
 //! the PIN of the card, and never holds the seed. `!identity` says `"smartcard": "satochip"`.
+//!
+//! The device keeps a keystore at rest with `--flash=<image>`: a file of 96 KiB that stands
+//! for sectors 2 to 4 of the internal flash of the board, made erased where there is none.
+//! A PIN set in one run is the one asked for in the next, and `!identity` says
+//! `"keystore": "flash"`. `--flash-fail=N` loses the power at the Nth erase or program of the
+//! run. Without the image the device keeps no PIN from one start to the next.
+//!
+//! The camera host has a source of codes here too, with `--scanner=<host>:<port>`
+//! (`loopback/scanner.rs`): a host writes one code per line to that port, and each one goes to
+//! the session through the arm the firmware's loop has for a frame of the module
+//! (`Scanner::read`), with the lines of the console the board says for it. What runs on the
+//! host is what the firmware does with a frame; the module, its UART and its driver are the
+//! firmware's (`gm65-scanner`, `firmware/src/gm65.rs`) and are not here. Without the argument
+//! the device says nothing of a scanner, and does nothing with one.
 
 #[path = "loopback/common.rs"]
 mod common;
+#[path = "loopback/scanner.rs"]
+mod scanner;
 #[path = "loopback/usb.rs"]
 mod usb;
 
@@ -35,7 +51,7 @@ use std::thread;
 use std::time::Duration;
 
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming};
-use specte_device::Flow;
+use specte_device::{Flow, Scanner};
 
 const MIN_WAIT: Duration = Duration::from_millis(5);
 
@@ -64,6 +80,17 @@ fn main() {
 
     let (incoming, inbox) = mpsc::channel::<Incoming>();
     spawn_console(incoming.clone());
+    let mut scanner = Scanner::new();
+    if let Some(address) = args.scanner.as_deref() {
+        let listener = scanner::bind(address, &mut stdout);
+        let source = incoming.clone();
+        thread::spawn(move || scanner::serve(listener, source));
+        // what the firmware is told by its task of the scanner (`News::Said`): a line of the
+        // console, and what the board keeps of it
+        scanner.said(scanner::said(address));
+        panel.keeps_of_scanner(scanner.told());
+        say(&mut stdout, scanner.told().said_line().as_str());
+    }
     if let Some(address) = args.usb.as_deref() {
         let listener = bind_usb(address, &mut stdout);
         thread::spawn(move || usb::serve(listener, incoming));
@@ -99,12 +126,21 @@ fn main() {
         let Some(next) = next else {
             continue;
         };
-        let (line, asked) = match next {
-            Incoming::Console(line) => (line, None),
-            Incoming::Wire { request, reply } => (usb::console_line(&request), Some(reply)),
+        let mut asked = None;
+        let flow = match next {
+            Incoming::Console(line) => session.command(&line, &mut out, &mut panel),
+            Incoming::Wire { request, reply } => {
+                asked = Some(reply);
+                session.command(&usb::console_line(&request), &mut out, &mut panel)
+            }
+            // what the source read: the arm the firmware's loop has for a frame (`gm65::News`)
+            Incoming::Scan(news) => {
+                scanner::heard(&mut scanner, &mut session, news, &mut out);
+                panel.keeps_of_scanner(scanner.told());
+                Flow::Open
+            }
             Incoming::End => break,
         };
-        let flow = session.command(&line, &mut out, &mut panel);
         for answer in &out {
             say(&mut stdout, answer);
         }

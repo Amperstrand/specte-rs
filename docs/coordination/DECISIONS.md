@@ -115,3 +115,103 @@ explicitly recorded in `AGENTS.md`: taproot, Liquid (`addasset`, `dumpassets`), 
 `set_mnemonic` stay out of this build (`DIV.not-in-this-build`), and playbook parts concerning
 other repositories (Parts 04 to 08 and 11) and `tools/rewrite-harness/` are not worked until
 the Specter-DIY port is complete.
+
+## D15. Judging files during the block of 2026-12-13; one engine for the simulator (2026-12-13)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`.
+
+On files that judge or report (D1):
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+On the simulator's engine (#278, #279, #317):
+
+> Way (a): the loopback becomes the only engine and rust/sim is deleted; the two Rust workspaces
+> stay as they are.
+
+This authorizes landing retirement C3 (`python/specter_harness/{__init__,device,keywords,serial_board}.py`,
+deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/ab_report.py`)
+and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
+D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
+this entry as one commit.
+
+## D16. One engine: the loopback; rust/sim is deleted (2026-12-13)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`, section 4), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`. The word is the
+one D15 records; this entry is the record of what was done under it (retirement C4):
+
+> Way (a): the loopback becomes the only engine and rust/sim is deleted; the two Rust workspaces stay as they are.
+
+The crate `rust/sim` (`specte-sim`, the Slint window of the first Rust executor) leaves the
+workspace of `rust/`: the loopback of `rust/board` (`specte-device::Session`, the real wallet) is
+the one engine, and what named the simulator says what is true. The two Rust workspaces stay as
+they are. D11 does not change: Slint as a renderer of a later pass stays deferred, not dropped.
+D1 and D9 hold after `2026-12-14T05:00Z`; a different word of the owner reverts this as one commit.
+
+## D17. The tests of the tools: the fast ones in every gate, the slow ones in the nightly (2026-12-14)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`, on #342, the tests
+of the tools:
+
+> The fast ones in every gate; the slow suites (the 200-second USB-wire one and the like) in the
+> nightly.
+
+and on landing it in the block:
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+This authorizes landing, written by the lane `tools-tests-gate` (an opencode session, coordinator
+`w16:p4R`), the step "tools tests" of `tools/gate.sh` (an explicit list of the fast files, each
+run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
+`tools/supervisor.py` (the slow files, `_nightly_tools`) during the block with both runbook checks
+run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
+reverts any change made under this entry as one commit.
+## D18. The real wallet in every image; one firmware check in the gate (2026-12-13)
+
+Given 2026-12-13T20:38Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7680190870`, item 1, "the firmware's default image"), during the twelve-hour unattended block
+of 2026-12-13 (`docs/windows/2026-12-13-unattended-12h.md`):
+
+> The real wallet in every image: the wallet a default feature, the chip's entropy wired whatever the features, one image in the gate (about 839 KB more code; about 613 KB of 2 MiB left).
+
+What it makes, and it stands until a later entry here ends it: `wallet` is a default feature of
+`specte-board` (`rust/board/firmware/Cargo.toml`), and `--no-default-features` keeps the recorded
+answers where #288 keeps them; the entropy of the chip is wired whatever the features, for the
+wallet and for the shuffled PIN keypad; and the step of the firmware in `tools/gate.sh` checks
+one image, the default one.
+
+The change to `tools/gate.sh` is a change to a file D1 names, landed on the standing word of
+D15 (given 2026-12-13T20:21Z, #50 `7679706499`, item 2), which holds for that block, to about
+`2026-12-14T05:00Z`: "land them on a recorded decision with both runbook checks run by the
+session". Both runbook checks (the nightly tier and the ladder, on the gated union) are run by
+the session that lands it. After the block D1 and D9 hold unchanged, and a different word reverts
+what was landed under it as one commit.
+
+
+## D19. The card host: the list of the card as the legacy shows it; the compiler keeps what a repeat says (2026-12-14)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`, on #270 (items 1, 2,
+3 and 5), and on landing it in the block:
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+This authorizes landing, written by the lane `sd-host-spec-270` (an opencode session, coordinator
+`w16:p4R`), the change to the D1 files `tools/compile_spec.py` and `python/specter_harness/spec.py`
+that #270 asks for: a repeated entry of a menu keeps its section, its label, its value and the line
+of an empty section, under a kind of its own, so that the list of the card host (`sd.select_file`)
+is one entry per kind of file and shows the line of the legacy alone where a kind has no file
+(`select_file`, src/hosts/sd.py:88-95), in the spec, the spec model and the Rust model, with the
+recorded story `sd_host.list_after_save` (`spec/stories/sd_host_v1.json`) reaching the list. D1 and
+D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under this
+entry as one commit.

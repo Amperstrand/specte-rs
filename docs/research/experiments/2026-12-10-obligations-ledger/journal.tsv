@@ -248,6 +248,12 @@ edge.xpub-repeat	109	recorded	xpub_export	m/84h/1h/0h	-
 edge.xpub-repeat	113	recorded	xpub_export	m/84h/1h/0h	-
 edge.xpub-repeat	117	recorded	xpub_export	m/84h/1h/0h	-
 edge.xpub-repeat	121	recorded	xpub_export	m/84h/1h/0h	-
+sd_host.list_after_save	2	recorded	generate		-
+sd_host.list_after_save	5	placeholder	wallet_address	Default	-
+sd_host.list_after_save	8	shaped	saved	wallet descriptor	-
+sd_host.list_after_save	8	placeholder	storage	memory card	-
+sd_host.list_after_save	8	placeholder	storage.write	Default.json	-
+sd_host.list_after_save	10	placeholder	storage.write	Default.json	-
 wallet_type.taproot_recommended	2	recorded	generate		-
 wallet_type.taproot_recommended	6	recorded	xpub_export	m/86h/1h/0h	-
 wallet_type.nested_segwit_recommended	2	recorded	generate		-

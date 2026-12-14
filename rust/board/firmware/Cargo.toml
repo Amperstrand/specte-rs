@@ -39,13 +39,16 @@ static_cell = { workspace = true }
 stm32-metapac = { workspace = true }
 
 [features]
-default = []
+default = ["wallet"]
 # The real wallet behind the model's `Crypto` seam instead of the recorded answers, with
 # the small tables of secp256k1 and of the hash functions (`low-memory` of
-# `specte-crypto`). With the full tables the wallet does not link: 3,182,604 bytes of
-# flash, 1,085,452 over what the board has. With the small tables it links at
-# `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
-# figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
+# `specte-crypto`). A default feature since the owner's decision of 2026-12-13 (#50,
+# `7680190870`): the image a reader builds first has the wallet, and
+# `--no-default-features` builds the recorded answers, with the entropy of the chip wired
+# to the shuffled keypad all the same. With the full tables the wallet does not link:
+# 3,182,604 bytes of flash, 1,085,452 over what the board has. With the small tables it
+# links at `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has
+# the figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
 # The key on a Satochip in the slot of the board: the applet of the card behind USART2 in
 # its smartcard mode (`scard`), and the wallet with it. The wallet is needed for the keys

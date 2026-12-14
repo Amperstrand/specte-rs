@@ -17,8 +17,7 @@ USB host of the legacy answers it (the class of the exception is the title of th
 the device shows when its own menu fails; it is not on the wire).
 
 The crate builds without an operating system. The firmware links it behind the feature
-`wallet` of `specte-board`, the simulator behind its feature `wallet` and
-`SPECTER_WALLET=real`, and the loopback example has it by default (`--wallet=recorded`
+`wallet` of `specte-board`, and the loopback example has it by default (`--wallet=recorded`
 puts the recorded answers back behind the seam; #292).
 
 ## What is verified, and against what
@@ -33,7 +32,7 @@ puts the recorded answers back behind the seam; #292).
 | The fee in percent | `%.2f` of MicroPython, on the interpreter of the legacy built for a host (`ports/unix`), on 27,698 pairs of a fee and an amount | pass, exact (Python on a host rounds an exact half another way: 3.125 is 3.13 on the device) |
 | The lines of refusal | `hosts/usb.py` and `specter.py` of the legacy (`error: %s` with `str(e)` of the exception), the messages of its apps | pass, exact, in `tests/recorded.rs` and the unit tests (the tests of the model use the same lines) |
 | Every story of the spec, twice | `tests/stories.rs`: the 120 stories replayed with the recorded answers and with the real wallet, step by step | the same state, buttons and texts on every screen, except where the recorded answers have a placeholder of the spec and the real wallet says what it read: the transaction screen, and the prompt of a message signature (the message); the same 19 answers of the host; the one signed PSBT carries the recorded signature; the one message signature stands in for the placeholder of the spec |
-| The Robot suites of the legacy, against the Rust simulator with the real wallet | `SPECTER_WALLET=real` and the feature `wallet` of `specte-sim` | 61 of 61 pass (by hand, 2026-12-08; the default build of the simulator answers the recorded values) |
+| The Robot suites of the legacy, against the Rust simulator with the real wallet | `SPECTER_WALLET=real` and the feature `wallet` of `specte-sim` (the crate is deleted since, D16) | 61 of 61 pass (by hand, 2026-12-08; the default build of the simulator answers the recorded values) |
 | The console of the device | `cargo host-run -p specte-device --example loopback -- regtest --wallet=real`: PIN, recovery from the words, then the six commands of the host | by hand: `73c5da0a`, the `tpub` of the example, `["Default"]`, the signed PSBT, the message signature, the WIF |
 
 `cargo test -p specte-crypto` on 2026-12-08: 30 unit tests, 16 in `tests/recorded.rs`, 1 in
@@ -195,7 +194,9 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 
 ## Known limits
 
-- Nothing is stored: `load_kept` refuses. The wallets made on the device are not in this
+- Nothing is stored: `load_kept` refuses. A key at rest on the flash comes to the wallet as
+  words from the keystore of the model (`Model::wallet_before`, `load_mnemonic`, since
+  `4d4371f`), never from a storage of the wallet's own. The wallets made on the device are not in this
   build, nor `set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot.
 - A mnemonic reaches the device from the host as words: those of the legacy's backup
   request, or the first line of a text as its import reads it. The other forms its import
@@ -217,7 +218,7 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   the loopback and the window read `/dev/urandom` on the host.
 - **The transaction is shown whole, and read to its end by a slide.** The two pages are
   cut into rows of the width of the page by the model (`page lines` and `page2 lines`,
-  `rust/model/src/page.rs`); the renderer of the board and the simulator's window draw a
+  `rust/model/src/page.rs`); the renderer draws a
   window of whole rows with a thumb that says where the window is; on the board a slide of
   the finger moves the window, a row for a row (`Session::touch`, `Slide`; #144). The
   switch shows the second page (the inputs in detail, the outputs with their addresses,
@@ -228,11 +229,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   wallet. The pictures are in `docs/research/experiments/2026-12-10-tx-review/`.
 - **What the review does not do yet.** The slide moves by whole rows, with no animation
   (unit 11). It was read from pixels on the host and not yet tried on the board's own
-  panel: until it is, the firmware wallet is not for funds that matter. The simulator's
-  console and the loopback take the `slide` command (`Session::slide`): the journey `slide`
+  panel: until it is, the firmware wallet is not for funds that matter. The loopback
+  takes the `slide` command (`Session::slide`): the journey `slide`
   of `tools/journey.py` reads a review of 101 rows to its last line on the loopback
-  (`docs/research/experiments/2026-12-12-review-slide/`). No journey ran it on the
-  simulator yet, and no story uses it. The warning of the legacy on an index too far from the largest one
+  (`docs/research/experiments/2026-12-12-review-slide/`), and no story uses it. The warning of the legacy on an index too far from the largest one
   a wallet used is not ported (the device keeps no count of the indices). `Confirm` is
   there at every position of a page, as in the legacy.
 - A PSBT in Legacy BC-UR (`UR:BYTES/<code>`, `UR:BYTES/<digest>/<code>`) is decoded as the

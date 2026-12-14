@@ -31,6 +31,11 @@ pub trait BlockDevice {
     /// Releases the device after a volume unmount (e.g. clearing card state or powering
     /// down the slot). A device that needs no teardown leaves this as a no-op.
     fn release(&mut self) {}
+    /// Flushes any buffered writes (such as a NOR sector cache) to the underlying medium.
+    /// A device that writes straight through on `write` leaves this as `Ok(())`.
+    fn flush(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
     /// How many bytes a block holds.
     fn block_size(&self) -> u32;
     /// How many blocks the device holds.
@@ -54,6 +59,10 @@ impl<B: BlockDevice + ?Sized> BlockDevice for &mut B {
 
     fn release(&mut self) {
         (**self).release()
+    }
+
+    fn flush(&mut self) -> Result<(), Self::Error> {
+        (**self).flush()
     }
 
     fn block_size(&self) -> u32 {
@@ -134,7 +143,12 @@ impl<B: BlockDevice> Stream<B> {
     /// The stream over a device, at its first byte. The device is the stream's.
     pub fn new(device: B) -> Self {
         let block_size = u64::from(device.block_size());
-        Stream { device: Some(device), block_size, at: 0, held: None }
+        Stream {
+            device: Some(device),
+            block_size,
+            at: 0,
+            held: None,
+        }
     }
 
     /// The device, once the block in the cache is on it.
@@ -145,14 +159,18 @@ impl<B: BlockDevice> Stream<B> {
 
     /// The device: it is there for as long as the stream lives.
     fn device(&mut self) -> &mut B {
-        self.device.as_mut().expect("the device is behind the stream")
+        self.device
+            .as_mut()
+            .expect("the device is behind the stream")
     }
 
     /// Puts the block of the cache on the device if it was changed.
     fn store(&mut self) -> Result<(), StreamError> {
         if let Some(held) = self.held.take() {
             if held.dirty {
-                self.device().write(held.block, &held.data).map_err(failed)?;
+                self.device()
+                    .write(held.block, &held.data)
+                    .map_err(failed)?;
             }
         }
         Ok(())
@@ -164,14 +182,21 @@ impl<B: BlockDevice> Stream<B> {
             self.store()?;
             let mut data = alloc::vec![0; self.block_size as usize];
             self.device().read(block, &mut data).map_err(failed)?;
-            self.held = Some(Held { block, data, dirty: false });
+            self.held = Some(Held {
+                block,
+                data,
+                dirty: false,
+            });
         }
         Ok(())
     }
 
     /// The block and the offset in it of the byte the stream is at.
     fn here(&self) -> (u64, usize) {
-        (self.at / self.block_size, (self.at % self.block_size) as usize)
+        (
+            self.at / self.block_size,
+            (self.at % self.block_size) as usize,
+        )
     }
 
     fn read_bytes(&mut self, into: &mut [u8]) -> Result<usize, StreamError> {
@@ -181,7 +206,9 @@ impl<B: BlockDevice> Stream<B> {
             let wanted = (into.len() - done).min(self.block_size as usize - offset);
             if offset == 0 && wanted as u64 == self.block_size {
                 self.store()?;
-                self.device().read(block, &mut into[done..done + wanted]).map_err(failed)?;
+                self.device()
+                    .read(block, &mut into[done..done + wanted])
+                    .map_err(failed)?;
             } else {
                 self.hold(block)?;
                 let held = self.held.as_ref().expect("the block was held");
@@ -201,7 +228,9 @@ impl<B: BlockDevice> Stream<B> {
             if offset == 0 && wanted as u64 == self.block_size {
                 self.store()?;
                 self.held = None;
-                self.device().write(block, &from[done..done + wanted]).map_err(failed)?;
+                self.device()
+                    .write(block, &from[done..done + wanted])
+                    .map_err(failed)?;
             } else {
                 self.hold(block)?;
                 let held = self.held.as_mut().expect("the block was held");
@@ -216,7 +245,9 @@ impl<B: BlockDevice> Stream<B> {
 
     fn seek_to(&mut self, to: fatfs::SeekFrom) -> Result<u64, StreamError> {
         let at = match to {
-            fatfs::SeekFrom::Start(at) => i64::try_from(at).map_err(|_| StreamError::NegativeSeek)?,
+            fatfs::SeekFrom::Start(at) => {
+                i64::try_from(at).map_err(|_| StreamError::NegativeSeek)?
+            }
             fatfs::SeekFrom::Current(step) => i64::try_from(self.at)
                 .ok()
                 .and_then(|cur| cur.checked_add(step))
@@ -270,8 +301,14 @@ impl<B: BlockDevice> fatfs::Seek for Stream<B> {
 fn into_std_io(error: StreamError) -> std::io::Error {
     match error {
         StreamError::Device(text) => std::io::Error::other(text),
-        StreamError::NegativeSeek => std::io::Error::new(std::io::ErrorKind::InvalidInput, "a seek before the first byte"),
-        StreamError::UnexpectedEof => std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "unexpected end of device"),
+        StreamError::NegativeSeek => std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "a seek before the first byte",
+        ),
+        StreamError::UnexpectedEof => std::io::Error::new(
+            std::io::ErrorKind::UnexpectedEof,
+            "unexpected end of device",
+        ),
         StreamError::WriteZero => std::io::Error::new(std::io::ErrorKind::WriteZero, "write zero"),
     }
 }
@@ -342,7 +379,10 @@ pub mod host {
         fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
             match self {
                 NotAnImage::CannotOpen(error) => {
-                    write!(f, "the image cannot be opened for reading and writing: {error}")
+                    write!(
+                        f,
+                        "the image cannot be opened for reading and writing: {error}"
+                    )
                 }
                 NotAnImage::Empty => write!(f, "the image is empty: not a volume"),
             }
@@ -363,7 +403,10 @@ pub mod host {
             if bytes < BLOCK {
                 return Err(NotAnImage::Empty);
             }
-            Ok(FileBlocks { file, blocks: bytes / BLOCK })
+            Ok(FileBlocks {
+                file,
+                blocks: bytes / BLOCK,
+            })
         }
     }
 

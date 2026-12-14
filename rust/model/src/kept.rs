@@ -29,8 +29,6 @@
 //!
 //! - the default wallet: the wallet behind the seam makes it at each load of a key, and so
 //!   did the legacy before it kept it at `<n>` = `0` (`manager.py:98-100`, `create_default_wallet`);
-//! - a wallet made on the device from its own key: the real wallet refuses it as not in
-//!   this build, and the model holds no descriptor text for it;
 //! - `gaps` and `unused_recv`, which the `meta` of the legacy holds (`wallet.py:122-124`): the
 //!   port keeps none;
 //! - a rename of the default wallet, which has no folder;

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["model", "sim", "wallet", "wallet-vectors", "crypto", "qr-encode", "smartcard", "satochip"]
+members = ["model", "wallet", "wallet-vectors", "crypto", "qr-encode", "smartcard", "satochip"]
 
 [workspace.package]
 version = "0.1.0"

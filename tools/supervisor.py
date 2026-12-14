@@ -10,7 +10,7 @@
 A work unit is either a recorded path that the spec model does not replay but the
 legacy firmware does (the work list in build/crawl/legacy_sim/mismatches.json,
 screened by tools/replay_on_firmware.py) or, once that list is drained,
-a screen template with widget types the Slint port does not render yet.
+a screen template with widget types the panel's renderer (`specte-render`) does not draw yet.
 
 Per unit: a fresh git worktree on a branch from origin/main, one bounded
 `opencode run` with the brief docs/prompts/supervisor-brief.md, then the FULL
@@ -61,7 +61,7 @@ REPLAY_TIMEOUT = 300        # one story on the simulator, seconds
 REPLAY_CHUNK = 10           # stories per run of the replay
 
 # paths an agent may change; everything else in its diff makes the unit red
-ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "wireframes/", "tests/baselines/")
+ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "tests/baselines/")
 # regenerated files (rust/model/spec.json, tests/robot/) are rewritten by design and checked by
 # the staleness gates; a hand edit cannot be told from a regeneration, so they are not listed
 NEVER_TOUCH = (
@@ -70,7 +70,7 @@ NEVER_TOUCH = (
     "tools/gen_robot.py", "tools/coverage.py", "tools/status.py", "tools/crawl_legacy.py", "tools/ab_report.py",
     "python/specter_harness/keywords.py", "python/specter_harness/expectations.py",
     "python/specter_harness/device.py", "python/specter_harness/legacy_sim.py",
-    "python/specter_harness/rust_sim.py", "python/specter_harness/spec_driver.py",
+    "python/specter_harness/spec_driver.py",
     "port/map.json", "README.md", "docs/prompts/", "docs/windows/",
 )
 # in step with tools/status.py: the widget types the match arms of specte_model::snapshot_widgets draw
@@ -81,6 +81,16 @@ MAX_ATTEMPTS = 3
 PARK_FILE = OUT / "park_until"   # ISO instant: no dispatches before it (provider usage limit)
 LOOPBACK_BIN = Path("x86_64-unknown-linux-gnu") / "debug" / "examples" / "loopback"
 NIGHTLY_STORIES = ("spec/stories/recorded_edges.json", "spec/stories/research.json")
+# The slow tests of the tools (#342; the owner's word of 2026-12-13: "the slow suites (the
+# 200-second USB-wire one and the like) in the nightly"): one line each, with the seconds of a
+# run alone on 2026-12-14, and never a glob. A file is the gate's (tools/gate.sh, the list
+# tools_tests) while the worst of three runs alone is under the gate's TOOLS_TEST_SECONDS.
+NIGHTLY_TOOLS = (
+    "rust/board/tools/test_usb_wire.py",      # 194.5 s, 198.2 s, 199.7 s on main, 2026-12-14
+    "rust/board/tools/test_scanner_sign.py",  # 35.5 s, 34.5 s, 30.6 s
+    "tools/research/test_mutate_model.py",    # 56.9 s, 51.1 s, 65.1 s
+)
+NIGHTLY_TOOLS_TIMEOUT = 900  # one file of the nightly tools, seconds
 
 
 def utc() -> str:
@@ -291,15 +301,16 @@ def task_text(unit: dict) -> tuple[str, str]:
         return task, f"spec/stories/recorded.json (story {unit['story']}), spec/flows/*.json, python/specter_harness/spec.py"
     task = (f"Render the pending widget types {unit['pending']} of the screen template `{unit['template']}` "
             f"(spec/screens.json, legacy: {unit['legacy']}) in the port.\n"
-            "Extend the toolkit-neutral view model `specte_model::snapshot_widgets` in rust/model/src/lib.rs and the\n"
-            "generic Slint window rust/sim/ui/app.slint. Data-driven only: no screen strings and no theme values in the\n"
-            f".slint file; geometry and styles come from the compiled spec. Stories that visit this template: {unit['visitors']}.\n"
+            "Extend the toolkit-neutral view model `specte_model::snapshot_widgets` in rust/model/src/lib.rs where the widget is\n"
+            "missing, and the renderer of the panel, `specte-render` (rust/board/render/src/): one function per kind of the view\n"
+            "model in draw.rs, its text in text.rs. Data-driven only: no screen strings and no theme values in the renderer;\n"
+            f"geometry and styles come from the compiled spec. Stories that visit this template: {unit['visitors']}.\n"
             "They must still pass: `cd rust && cargo test` and `.venv/bin/python tools/validate_spec.py` report 0 failures,\n"
-            "and `cd rust && cargo build -p specte-sim` succeeds. Slint 1.15 facts: a Text with an explicit width or height\n"
-            "inside a `for` loop drew nothing (leave its size implicit); `Rgb8Pixel`, `Color::from_rgb_u8`, feature `compat-1-2`.\n"
-            "Keypad presses arrive through the existing protocol commands (pin, digits, key); on-screen buttons report\n"
-            "through the `button-clicked` callback of the window.")
-    return task, f"spec/screens.json (template {unit['template']}), rust/model/src/lib.rs, rust/sim/ui/app.slint"
+            "and in rust/board `cargo test --target x86_64-unknown-linux-gnu -p specte-render` passes. The tests that prove a\n"
+            "widget is drawn are in rust/board/render/tests/screens.rs, which draws every template on the host: give the template\n"
+            "a screen there and assert its pixels. Keypad presses arrive through the existing protocol commands (pin, digits, key).")
+    return task, ("spec/screens.json (template " + unit["template"] + "), rust/model/src/lib.rs, rust/board/render/src/draw.rs, "
+                  "rust/board/render/tests/screens.rs")
 
 
 def previous_summary(key: str) -> str:
@@ -593,10 +604,69 @@ def _nightly_loopback(wt: Path) -> tuple[bool, str]:
     return ok, text
 
 
+def _parse_unittest_summary(out: str) -> tuple[int, int, int] | None:
+    """What unittest said of one file, as the step "tools tests" of tools/gate.sh reads it:
+    (ran, failed, skipped) from its last "Ran N tests" line and the last line it printed
+    (OK, OK (skipped=N), FAILED (failures=F, errors=E, skipped=S)). None when it said neither."""
+    ran = re.findall(r"^Ran (\d+) tests? in [0-9.]+s$", out, re.M)
+    said = [line.strip() for line in out.splitlines() if line.strip()]
+    if not ran or not said:
+        return None
+    failed = 0
+    ok = re.fullmatch(r"OK(?: \(skipped=(\d+)\))?", said[-1])
+    if ok is None:
+        bad = re.fullmatch(r"FAILED \((?:failures=(\d+))?,? ?(?:errors=(\d+))?,? ?(?:skipped=(\d+))?\)", said[-1])
+        if bad is None:
+            return None
+        failed = int(bad.group(1) or 0) + int(bad.group(2) or 0)
+        skipped = int(bad.group(3) or 0)
+    else:
+        skipped = int(ok.group(1) or 0)
+    return int(ran[-1]), failed, skipped
+
+
+def _nightly_tools(wt: Path) -> tuple[bool, str]:
+    """The slow tests of the tools, each alone with the loopback the gate built, judged as the
+    step "tools tests" of tools/gate.sh judges a file: the exit status of unittest, at least one
+    test ran, and none failed or was skipped."""
+    try:
+        lb = loopback_binary(wt)
+    except RuntimeError as e:
+        return False, f"nightly tools: {e}"
+    env = {**os.environ, "SPECTE_LOOPBACK": str(lb), "PYTHONDONTWRITEBYTECODE": "1"}
+    files = tests = passed = 0
+    bad: list[str] = []
+    for name in NIGHTLY_TOOLS:
+        try:
+            r = sh([".venv/bin/python", name, "-v"], wt, NIGHTLY_TOOLS_TIMEOUT, env=env)
+        except subprocess.TimeoutExpired:
+            bad.append(f"{name}: timed out after {NIGHTLY_TOOLS_TIMEOUT}s")
+            continue
+        counts = _parse_unittest_summary(r.stdout + "\n" + r.stderr)
+        if r.returncode != 0:
+            bad.append(f"{name}: exit status {r.returncode}")
+        elif counts is None:
+            bad.append(f"{name}: no summary")
+        else:
+            files += 1
+            ran, failed, skipped = counts
+            tests += ran
+            passed += ran - failed - skipped
+            if ran < 1:
+                bad.append(f"{name}: no test ran")
+            if failed:
+                bad.append(f"{name}: {failed} failed")
+            if skipped:
+                bad.append(f"{name}: {skipped} skipped")
+    text = f"nightly tools: {files} files, {tests} tests, {passed} passed"
+    return (not bad), text + (f"; {', '.join(bad)}" if bad else "")
+
+
 def gate(wt: Path) -> tuple[bool, str, list[str]]:
     """The full gate in the worktree, then the nightly stories on the spec model and
-    on the loopback: the gate suite keeps one story per screen, the nightly tier
-    guards the rest of the paths. Returns (pass, summary lines, names of failed gates)."""
+    on the loopback, then the slow tests of the tools: the gate suite keeps one story
+    per screen, the nightly tier guards the rest of the paths. Returns (pass, summary
+    lines, names of failed gates)."""
     try:
         r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -616,6 +686,11 @@ def gate(wt: Path) -> tuple[bool, str, list[str]]:
             fails.append("nightly loopback")
         if not (spec_ok and lb_ok):
             return False, summary, fails
+        tools_ok, tools_summary = _nightly_tools(wt)
+        summary += " | " + tools_summary
+        if not tools_ok:
+            fails.append("nightly tools")
+            ok = False
     return ok, summary, fails
 
 
