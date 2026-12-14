@@ -71,16 +71,17 @@ For a pull request whose head is `H`:
 
 Generated files depend on each other in one canonical order (#214):
 
-    spec -> robot -> gate run -> port map -> legacy map -> obligations
+    spec -> rendered -> robot -> gate run -> port map -> legacy map -> obligations
 
 1. `tools/compile_spec.py` -> `rust/model/spec.json`
-2. `tools/gen_robot.py` -> `tests/robot/`
-3. `tools/gate.sh all` (run by the coordinator in the gate worktree) -> `build/robot-{spec,rust,legacy}/output.xml`
-4. `tools/gen_port_map.py` -> `port/map.json` (proven only from the gate outputs above)
-5. `tools/legacy_map.py --write` -> `spec/legacy-map.json` (reads `port/map.json`)
-6. `tools/obligations.py [--journal] --write [--accept-additions]` -> `port/obligations.json` and `docs/coordination/OBLIGATIONS.md` (reads `port/map.json`, `spec/legacy-map.json`, and the stand-in journal)
+2. `tools/rendered.py --write` -> `port/rendered.json`: what the panel draws of every template of the spec, read by the test `rendered` of `specte-render` from the code that draws (one call of cargo; the port map and the legacy map read the file, D20)
+3. `tools/gen_robot.py` -> `tests/robot/`
+4. `tools/gate.sh all` (run by the coordinator in the gate worktree) -> `build/robot-{spec,rust,legacy}/output.xml`
+5. `tools/gen_port_map.py` -> `port/map.json` (proven only from the gate outputs above)
+6. `tools/legacy_map.py --write` -> `spec/legacy-map.json` (reads `port/map.json`)
+7. `tools/obligations.py [--journal] --write [--accept-additions]` -> `port/obligations.json` and `docs/coordination/OBLIGATIONS.md` (reads `port/map.json`, `spec/legacy-map.json`, and the stand-in journal)
 
-`tools/regen.py` encodes that order in one place and ends with all six checks (`compile_spec`, `gen_robot`, `port_map` plus `gen_port_map` when gate evidence exists, `legacy_map`, `obligations`, `host_session_matrix`):
+`tools/regen.py` encodes that order in one place and ends with all seven checks (`compile_spec`, `rendered`, `gen_robot`, `port_map` plus `gen_port_map` when gate evidence exists, `legacy_map`, `obligations`, `host_session_matrix`):
 
     .venv/bin/python tools/regen.py --check
     .venv/bin/python tools/regen.py --write

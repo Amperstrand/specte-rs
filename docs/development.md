@@ -219,8 +219,9 @@ the same tool takes `--port`, `--booted` and `--image`, and the board is the own
 
 - Evidence goes under `docs/research/experiments/<date>-<name>/`, with the commit it was made
   at and what did not run. A picture of a frame is never edited: a new picture is taken.
-- Before a pull request: `tools/regen.py --check` holds the chain (spec, suites, gate run,
-  port map, legacy map, ledger) in step. A pull request that moves what the ledger reads
+- Before a pull request: `tools/regen.py --check` holds the chain (spec, what the panel draws,
+  suites, gate run, port map, legacy map, ledger) in step; the check of `port/rendered.json` runs
+  one test of `specte-render` with cargo (on a shared build host, through `heavy`). A pull request that moves what the ledger reads
   writes the ledger again with `tools/obligations.py --write`, in the same pull request.
 - The pull request says what was tested and what was not. The gate is the coordinator's
   (`tools/land.sh`); the merge is behind the claim of the integration point (#50).

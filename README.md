@@ -240,7 +240,10 @@ gate, on the tree of that commit, passed on 2026-12-13 at 07:53:44Z (the landing
   6 missing.
 - **Rendering.** `specte-render` (embedded-graphics) draws for the firmware, the window and
   the loopback from one framebuffer. The Slint window (`rust/sim`), the first Rust executor,
-  is deleted (D16); Slint as a renderer stays deferred (D11).
+  is deleted (D16); Slint as a renderer stays deferred (D11). What the panel draws of every
+  template of the spec is read by the test `rendered` of `specte-render` into `port/rendered.json`,
+  the one place the count of templates fully drawn comes from (D20); `tools/status.py` prints it
+  with the label rows no state gives their text.
 - **The ledger.** 370 obligations are owed (362 open, 8 in course), none waived: among them
   29 open divergences from the legacy and 6 security invariants in course.
 - **Not done.** Nothing is kept over a power cycle. On the board, the card and the camera

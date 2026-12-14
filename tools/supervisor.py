@@ -71,10 +71,8 @@ NEVER_TOUCH = (
     "python/specter_harness/keywords.py", "python/specter_harness/expectations.py",
     "python/specter_harness/device.py", "python/specter_harness/legacy_sim.py",
     "python/specter_harness/spec_driver.py",
-    "port/map.json", "README.md", "docs/prompts/", "docs/windows/",
+    "port/map.json", "port/rendered.json", "README.md", "docs/prompts/", "docs/windows/",
 )
-# in step with tools/status.py: the widget types the match arms of specte_model::snapshot_widgets draw
-RENDERED_WIDGET_TYPES = {"label", "btn", "page", "sw", "table", "ta", "btnm", "qrcode", "arc", "mbox"}
 AGENT_TIMEOUT = 1500      # one agent run, seconds
 GATE_TIMEOUT = 2400       # one full gate, seconds
 MAX_ATTEMPTS = 3
@@ -250,10 +248,13 @@ def units_from_worklist(replay: bool = True) -> list[dict]:
 
 def units_from_widgets() -> list[dict]:
     screens = json.loads((ROOT / "spec" / "screens.json").read_text())["screens"]
+    # what the panel draws of each template: port/rendered.json, written by the test `rendered` of
+    # specte-render (tools/rendered.py --write). A template the file does not know yet is one to draw
+    drawn = json.loads((ROOT / "port/rendered.json").read_text(encoding="utf-8"))["templates"]
     stories = [s for f in sorted((ROOT / "spec" / "stories").glob("*.json")) for s in json.loads(f.read_text()).get("stories", [])]
     out = []
     for tid, t in sorted(screens.items()):
-        pending = sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
+        pending = list(drawn[tid]["pending"]) if tid in drawn else sorted({w["type"] for w in t.get("widgets", [])})
         if not pending:
             continue
         visitors = [s["id"] for s in stories if any((st.get("expect") or {}).get("screen") == tid for st in s["steps"])]
@@ -757,7 +758,7 @@ def reconcile_recorded_stories() -> int:
         sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
         # the legacy map lists the stories that prove each item: it changes with them
         sh([".venv/bin/python", "tools/legacy_map.py", "--write"], wt, 120)
-        git("add", "spec/stories", "tests/robot", "rust/model/spec.json", "spec/legacy-map.json", cwd=wt)
+        git("add", "spec/stories", "tests/robot", "rust/model/spec.json", "port/rendered.json", "spec/legacy-map.json", cwd=wt)
         git("-c", "user.name=specte-supervisor", "-c", "user.email=supervisor@amperstrand.local",
             "commit", "-q", "-m", f"supervisor: recorded stories that replay after the latest spec fixes ({after - len(json.loads((ROOT / 'spec/stories/recorded.json').read_text()).get('stories', [])):+d} on this base)", cwd=wt)
         p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True, timeout=120)
