@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, on the loopback and on legacy_sim (build/robot-{spec,legacy}/output.xml and build/loopback-shadow/result.json, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-13T18:38:48+01:00",
-  "stories": 169,
-  "proven_stories": 109,
+  "gate_run": "2026-12-14T05:19:06+01:00",
+  "stories": 170,
+  "proven_stories": 110,
   "rows_by_status": {
-   "done": 106,
-   "no test": 47,
+   "done": 108,
+   "no test": 45,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -315,10 +315,12 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
-    "crawl.013"
+    "crawl.013",
+    "sd_host.list_after_save"
    ],
    "exercised_by": [
-    "crawl.013"
+    "crawl.013",
+    "sd_host.list_after_save"
    ],
    "source": "src/apps/wallets/wallet.py:99",
    "rendered": true
@@ -613,6 +615,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -784,6 +787,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -996,6 +1000,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1166,6 +1171,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1271,6 +1277,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1412,6 +1419,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1540,6 +1548,7 @@
     "host.setlabel",
     "onboarding.new_key",
     "onboarding.recover_wrong_pin",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1652,6 +1661,7 @@
     "host.setlabel",
     "onboarding.new_key",
     "onboarding.recover_wrong_pin",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2017,6 +2027,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2188,6 +2199,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2305,6 +2317,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2476,6 +2489,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2800,8 +2814,12 @@
   "sd.select_file": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "sd_host.list_after_save"
+   ],
+   "exercised_by": [
+    "sd_host.list_after_save"
+   ],
    "source": "src/hosts/sd.py:71 (SDHost.select_file)",
    "rendered": true
   },
@@ -3094,6 +3112,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3113,6 +3132,7 @@
     "edge.004",
     "edge.005",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3144,12 +3164,14 @@
     "crawl.001",
     "crawl.013",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
     "crawl.013",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -3197,6 +3219,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3213,6 +3236,7 @@
     "divergence.wallet_address_after_info",
     "edge.004",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3270,6 +3294,7 @@
     "divergence.wallet_address_after_info",
     "host.addwallet",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3291,6 +3316,7 @@
     "edge.006",
     "host.addwallet",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -3830,6 +3856,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -4000,6 +4027,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -4105,6 +4133,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -4246,6 +4275,7 @@
     "qr.xpub_nested_segwit",
     "qr.xpub_single_key",
     "qr.xpub_taproot",
+    "sd_host.list_after_save",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -4323,8 +4353,12 @@
   "sd.select_file": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "sd_host.list_after_save"
+   ],
+   "exercised_by": [
+    "sd_host.list_after_save"
+   ],
    "source": "src/hosts/sd.py:71 (SDHost.select_file)",
    "rendered": true
   },
@@ -4582,12 +4616,14 @@
     "crawl.001",
     "crawl.013",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
     "crawl.013",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -4604,6 +4640,7 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -4620,6 +4657,7 @@
     "divergence.wallet_address_after_info",
     "edge.004",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -4643,6 +4681,7 @@
     "divergence.wallet_address_after_info",
     "host.addwallet",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
@@ -4664,6 +4703,7 @@
     "edge.006",
     "host.addwallet",
     "qr.wallet_export",
+    "sd_host.list_after_save",
     "wallets.browse_default",
     "wallets.rename",
     "ways_back.delete_cancel",
