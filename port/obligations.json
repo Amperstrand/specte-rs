@@ -2892,7 +2892,7 @@
    "evidence": [
     "rust/crypto/README.md:217",
     "rust/crypto/README.md:228",
-    "rust/board/README.md:801",
+    "rust/board/README.md:815",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -2931,8 +2931,8 @@
    "verification": "C first (the loopback over a file image), then D.",
    "evidence": [
     "rust/crypto/README.md:197",
-    "rust/board/tools/journey.py:1157",
-    "rust/board/tools/journey.py:1443",
+    "rust/board/tools/journey.py:1166",
+    "rust/board/tools/journey.py:1452",
     "rust/model/src/kept.rs:10"
    ],
    "proven_by": [],

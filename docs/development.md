@@ -102,18 +102,22 @@ specte-device loopback: a device that is all console; console up
  stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose
  your PIN code", ..}
 {"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom",
- "event":"identity","renderer":"embedded-graphics","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
- "storage":"absent","version":"0.1.0","wallet":true}
+ "event":"identity","keystore":"absent","renderer":"embedded-graphics",
+ "spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
 ```
 
 `!identity` says what the device is. `"crypto":"specte-wallet"` and `"wallet":true` are the
-real wallet; `"crypto":"recorded"` is the stand-in, chosen with `--wallet=recorded`. The
-other flags:
+real wallet; `"crypto":"recorded"` is the stand-in, chosen with `--wallet=recorded`.
+`"keystore":"flash"` says the device keeps its PIN-protected keystore on an image of the
+flash given with `--flash` (#384, 2026-12-14): from one start to the next the PIN set
+before is asked for; `"keystore":"absent"` without one, and no PIN is kept. The other flags:
 
 | flag | what it gives |
 |---|---|
 | `--sd=<image>` | a card: a raw FAT image in a file (`sdcard.py make`); what the device saves is written into the image |
 | `--sd-fail=<n>` | a card that fails from its n-th write on, for the screens of an error |
+| `--flash=<image>` | the internal flash of the board (sectors 2 to 4, 96 KiB): a file made erased where there is none, refused where it is not that size; on it the device keeps its keystore at rest under its PIN, so the first start asks for a PIN to be chosen and the next for the one set before (#384) |
+| `--flash-fail=<n>` | a power lost at the n-th erase or program of the flash, after which nothing more is written: what a cut in a write leaves |
 | `--clock=step` | a clock that stands still until `{"cmd":"tick","ms":N}`: the frame of an animated code on demand |
 | `--usb=<host:port>` | the wire of Specter-DIY on this address, as the legacy simulator has it on `127.0.0.1:8789` |
 | `--count-turns` | counts the turns of the loop of the run |

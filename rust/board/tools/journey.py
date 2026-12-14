@@ -64,11 +64,12 @@ from the image.
 A fifteenth, where the card is in the slot (`--card`, or alone with `--probe power-cycle`): a power
 cycle (#334). A key is recovered, a wallet registered, a name given; **the device is stopped
 abruptly** (the process killed where it stands: neither its `quit` nor its `!reset`) and started
-again on the same card image. The panel asks the PIN; before it every request of the host gets
-the refusal and nothing of the key; after it the words again give the same key, and the
-transaction refused before is signed and mined by Core. What the port keeps over the cycle
-(the wallet, the name, a key to load) is asked and fails as known: the port stores nothing. A
-mutant puts an empty card in the slot between the stop and the start.
+again on the same card image and the same flash. The panel asks for the PIN set before, once
+(the loopback keeps its keystore at rest on an image of the flash, `--flash`, since #384); before
+it every request of the host gets the refusal and nothing of the key; after it the words again
+give the same key, and the transaction refused before is signed and mined by Core. What the
+port keeps over the cycle (the PIN, the wallet, the name, a key to load) is asked, and nothing
+of it is known. A mutant puts an empty card in the slot between the stop and the start.
 
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
@@ -829,10 +830,18 @@ def image_key(image: Path) -> tuple[int, int]:
     return (info.st_dev, info.st_ino)
 
 
+def enter_the_pin(device: Device) -> int:
+    """The PIN typed until the device is past its pad, as `card_drives.enter_the_pin` does it
+    with the call of the tool: once where the device keeps the PIN set before (the loopback
+    with an image of the flash, `--flash`, since #384), twice where it keeps nothing and asks
+    for one to be chosen and confirmed. Said: how many times it was typed."""
+    return card_drives.enter_the_pin(device.command)
+
+
 def pin_and_enter(device: Device, way: str) -> dict:
-    """A fresh device up to its key management menu, where a key is made or recovered."""
-    for _ in range(2):
-        device.command(json.dumps({"cmd": "pin", "value": PIN}))
+    """A device up to its key management menu, where a key is made or recovered: past its pad
+    (`enter_the_pin`), and `way` tapped."""
+    enter_the_pin(device)
     screen = device.command(json.dumps({"cmd": "click", "text": way}))
     return screen
 
@@ -1456,10 +1465,13 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
       refused before the PIN is signed by it and mined by Core (the refusal of
       `INV.locked-answers-nothing`, at a start).
 
-    What the port keeps over the cycle is asked, not assumed: the registered wallet, the name
-    of the device, and a key offered from what was stored. Those checks fail on the port as it
-    is (it stores nothing: `!wipe` and `Session::start_over` in `session.rs`), and are said as
-    known (`KNOWN`): the journey shows it, and the invariants above still count.
+    What the port keeps over the cycle is asked, not assumed: the PIN, the registered wallet,
+    the name of the device, and a key offered from what was stored. The PIN is kept since #384:
+    the loopback keeps its keystore at rest on an image of the flash (`--flash`, the keystore
+    of the board), the pad asks for the PIN set before, and it is typed once (`enter_the_pin`).
+    The wallets the host brought and the name are the card's since #338, step (a); a key is
+    not saved to the internal flash from any screen yet (slice S7). Nothing of this journey is
+    known (`KNOWN` is empty): every check counts.
 
     The mutant: the power is lost again, and an empty card is in the slot at the start (the
     file replaced, so it is another file). With it the registered wallet is gone: where the
@@ -1476,7 +1488,7 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     name = "Power cycle"
     screen = lambda: device.command(json.dumps({"cmd": "screen"}))  # noqa: E731
     click = lambda text: device.command(json.dumps({"cmd": "click", "text": text}))  # noqa: E731
-    pin = lambda: [device.command(json.dumps({"cmd": "pin", "value": PIN})) for _ in range(2)]  # noqa: E731
+    pin = lambda: enter_the_pin(device)  # noqa: E731
     on_card = lambda: {entry.name: entry.size for entry in sdcard.list_(image)}  # noqa: E731
 
     def recover() -> None:
@@ -1555,8 +1567,9 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     # signature, and no phrase (#356; the wallet may say at most whether it is locked)
     checks["no_key_was_loaded_before_the_pin"] = no_key_asked_before_the_pin(after["status"].get("crypto") or {})
 
-    # after the PIN: the init menu, the words again, the same key, and the transaction signed
-    pin()
+    # after the PIN: the init menu, the words again, the same key, and the transaction signed.
+    # The PIN is the one set before, and it is typed once: a start asks for it, not for a new one
+    after["pin_entries"] = pin()
     menu = screen()
     after["menu"] = [button.get("text") for button in menu.get("buttons") or []]
     recover()
@@ -1581,6 +1594,7 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     core.wallet = record["funded"]["wallet"]
     kept = {
         "the_pin_set_before_is_the_one_asked_for": str(first.get("title") or "").startswith("Enter your PIN"),
+        "the_pin_is_typed_once": after["pin_entries"] == 1,
         "the_registered_wallet_is_kept": "Registered" in after["wallets"],
         "the_registered_wallet_signs_again": isinstance(after["signed_for_the_registered_wallet"], dict)
         and after["signed_for_the_registered_wallet"].get("complete") is True,
@@ -2046,16 +2060,9 @@ CARD_PROBES = ("sd-host", "power-cycle")
 # count against the run while at least one of them fails; any other check of the journey that
 # fails is a FAIL, and when none of the known checks fail the entry is stale and the run fails
 # so a `KNOWN` entry cannot outlive its defect. The defect is named per journey, with its checks.
-KNOWN = {
-    "power-cycle": {
-        "why": "the port keeps no verifier of the PIN: a start asks for a PIN to be set anew "
-               "(rust/board/device/src/session.rs: `!wipe`, `Session::start_over`), where the legacy asks "
-               "for the one set before (`unlock`, src/specter.py:174-191, :637-647). The wallets the host "
-               "brought and the name of the device are the card's since #338, step (a) "
-               "(rust/model/src/kept.rs); the settings of the legacy are not kept",
-        "checks": ("the_pin_set_before_is_the_one_asked_for",),
-    },
-}
+# No journey is known: the last was `power-cycle` (the PIN was not kept over a start), taken off
+# by #384, the keystore at rest on the flash of the loopback.
+KNOWN: dict[str, dict] = {}
 
 
 def known_defect(name: str, record: dict) -> bool:
@@ -2117,7 +2124,7 @@ def run_ok(report: dict) -> bool:
     )
 
 
-FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
+FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51", "power-cycle": "#384"}
 
 
 def run(args, port) -> dict:
@@ -2137,6 +2144,7 @@ def run(args, port) -> dict:
         source = scanner_of(device)  # and its source of codes
         if source is not None:
             more.append(f"{SCANNER_FLAG}={source}")
+        more.append(flash_of(args))  # and its flash, with the PIN it keeps
         return LoopbackPort("regtest", more=more)
 
     device = Device(port, args.out, restart if args.loopback else None)
@@ -2342,19 +2350,35 @@ def main() -> int:
         # the card of the run: made here, so that the first device finds one; the journeys of
         # the card make it fresh again
         sdcard.make(args.out / "card.img")
+    if args.loopback:
+        # the flash of the run: a new chip (`FF` only), so that the first device sets its PIN
+        # where no PIN is kept, and the next start asks for it
+        (args.out / FLASH_NAME).write_bytes(b"\xff" * FLASH_BYTES)
     port = LoopbackPort("regtest", more=loopback_more(args)) if args.loopback else SerialPort(args.port, 115200)
     return 0 if run(args, port)["ok"] else 1
 
 
 USB_FLAG = "--usb"
 SCANNER_FLAG = "--scanner"
+FLASH_FLAG = "--flash"
+FLASH_NAME = "flash.img"
+# sectors 2 to 4 of the STM32F469: the 96 KiB the keystore of the board is at rest on
+FLASH_BYTES = 96 * 1024
+
+
+def flash_of(args) -> str:
+    """The argument that gives the loopback its flash: the image of the run, where the device
+    keeps its keystore from one start to the next (`--flash=<image>`, #338 slice S5)."""
+    return f"{FLASH_FLAG}={args.out / FLASH_NAME}"
 
 
 def loopback_more(args) -> list[str]:
     """What the loopback of the run is started with, after its network: the real wallet, the
     card of the run, and for the journey that speaks to the device, its wire on a port of the
-    run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports; and, for
-    `qr-sign --via scanner`, its source of codes on a port too (`--scanner=<host>:<port>`)."""
+    run's own (`--usb=<host>:<port>`), free and taken as the tool takes its ports; for
+    `qr-sign --via scanner`, its source of codes on a port too (`--scanner=<host>:<port>`); and
+    last, always, its flash. It is last: the journeys that name their wire or their source of
+    codes find them where they were."""
     more = ["--wallet=real"] if args.real else []
     if args.card or args.probe in CARD_PROBES:
         more.append(f"--sd={args.out / 'card.img'}")
@@ -2364,6 +2388,7 @@ def loopback_more(args) -> list[str]:
         more.append(f"{USB_FLAG}=127.0.0.1:{usb_wire.a_free_port()[1]}")
     if args.probe == "qr-sign" and getattr(args, "via", "console") == "scanner":
         more.append(f"{SCANNER_FLAG}=127.0.0.1:{usb_wire.a_free_port()[1]}")
+    more.append(flash_of(args))
     return more
 
 

@@ -129,6 +129,20 @@ it since its slot had its driver (`firmware/src/slot.rs`;
 a card that answers is the storage of the model (`specte_card::Fat`), with `AbsentCard`
 where there is none. Built and tested on the host; nothing of it has run on a board.
 
+The loopback takes the internal flash too, since #384 (2026-12-14): `--flash=<image>` gives
+the device sectors 2 to 4 of the board as a file of 96 KiB (`rust/board/card/src/nor.rs`: a
+FAT volume behind `NorCache`, the filesystem the board mounts), made erased where there is no
+file and refused where the file is not that size. On it the device keeps its keystore at rest
+(`FlashKeyStore`, `rust/model/src/keystore.rs`): a PIN set in one run is asked for at the
+next start, the host is refused until it is given, and `!identity` says `"keystore": "flash"`.
+`--flash-fail=N` loses the power at the Nth erase or program of the run, and nothing more is
+written: `rust/board/device/tests/loopback_keystore.rs` cuts every write that way (a wrong
+PIN, a first PIN, a change of PIN, the wipe of the user) and holds what each cut leaves.
+Without the image the device keeps no PIN from one start to the next, as before; the journeys
+of `journey.py` give every loopback a flash of the run, so that their power cycle passes
+(`docs/research/experiments/2026-12-14-keystore-flash-loopback/`). The erase of the sectors
+at a wipe, and the firmware's keystore, are S6.
+
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
 0.2.0, the crate of the organization for the module, at the commit the workspace names
