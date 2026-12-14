@@ -5,11 +5,11 @@
 //! the mock card (`tests/t1.rs`). What is decided here is the protocol; the registers are the
 //! board's.
 //!
-//! The line is the one of the legacy's driver (`f469-disco/usermods/scard`, and the matrix of
-//! its bench, `docs/t1-usart-fix.md`): the card at the default ratio of its clock (372 cycles
-//! to the element of time: `TA1` is not negotiated, the PPS asks for T=1 alone), the ATR in
-//! 1.5 stop bits and the blocks of T=1 in 1 stop bit with the guard time the card asks
-//! (`TC1`). The faults of the line are met as the standard says: a block that did not arrive
+//! The line is the one of the legacy's driver (`f469-disco/usermods/scard`): the card at the
+//! default ratio of its clock (372 cycles to the element of time: `TA1` is not negotiated,
+//! the PPS asks for T=1 alone), the ATR in 1.5 stop bits and the blocks of T=1 in 1 stop bit
+//! with the guard time the card asks (`TC1`). The faults of the line are met as the standard
+//! says: a block that did not arrive
 //! whole is asked for again (an R-block that names the error), a block the card did not take
 //! is sent again, the time the card asks for is granted (S(WTX)), the size it asks for is
 //! used (S(IFS)), and when either fails too often the exchange starts over (S(RESYNCH)).
@@ -400,7 +400,9 @@ impl<C: Characters> T1<C> {
     }
 
     /// A request of the device and the block the card answers: a request the card did not
-    /// answer with a block goes out once more, as the standard asks of an S-block.
+    /// answer with a block goes out once more, as the standard asks of an S-block. A card
+    /// that stays silent is not asked twice: the exchange fails, and the next command takes
+    /// the card from cold, which starts the session over more surely than a second request.
     fn request(&mut self, request: &[u8]) -> Result<Vec<u8>, Fault> {
         self.put(request)?;
         match self.take(0) {

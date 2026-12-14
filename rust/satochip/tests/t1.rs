@@ -277,8 +277,8 @@ impl Peer {
         if let Some(expected) = self.awaiting.take() {
             if control != expected {
                 self.note(format!(
-                    "the answer to a request of the card: {expected:#02X} was awaited, \
-                     {control:#02X} came"
+                    "the answer to a request of the card: {expected:#04X} was awaited, \
+                     {control:#04X} came"
                 ));
             }
         }
@@ -479,7 +479,7 @@ impl Peer {
             }
             (control, info) => self.note(format!(
                 "an S-block the standard does not have, or an answer to no request: \
-                 {control:#02X} with {info:?}"
+                 {control:#04X} with {info:?}"
             )),
         }
     }
