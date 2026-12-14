@@ -33,6 +33,7 @@ use base64::Engine as _;
 use serde_json::Value as J;
 use zeroize::Zeroizing;
 
+use crate::hostlines::{host_error, unexpected};
 use crate::{Button, Entry, Model, Snapshot, State, StorageError, Var, normalize_label};
 
 /// The extensions the legacy lets the user choose from, in the order it asks for them and
@@ -81,18 +82,6 @@ pub(crate) const OVERWRITE: &str = "dyn.sd_overwrite";
 /// go anywhere: the `False` and the `True` of the legacy's rule.
 const CANCELLED: &str = "error: User cancelled";
 const SUCCESS: &str = "success";
-
-/// The alert of the legacy for an error of a host (`raise HostError(str(e))`): the name
-/// of its class, and the message alone, as a `BaseError` prints it (src/errors.py).
-fn host_error(message: &str) -> String {
-    format!("Host error: {message}")
-}
-
-/// The alert of the legacy for an error it did not expect: a call on the card that is
-/// there raises in it, and what it says is what the card said.
-pub(crate) fn unexpected(failed: &StorageError) -> String {
-    format!("Unknown error: {failed}")
-}
 
 /// The line of the legacy for a card that is not there where the card host looks for one
 /// (`reset_and_mount`, src/hosts/sd.py:31-32).
