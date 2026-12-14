@@ -13,11 +13,13 @@
 //! - drawn: an arm of the builder handles it (the arm is there, whatever the state holds);
 //! - unhandled: a state reaches it and no arm draws it. These are the pending widget types of
 //!   a template: the ones a template is not fully drawn for;
-//! - unreached: no state of the spec reaches it (a template no state shows). Nothing is said
-//!   of whether the panel should draw it.
+//! - unreached: no state of the spec reaches it with its default variables: a template no state
+//!   shows (`menu`, `mnemonic`), or the rows after a code without a payload, where the builder
+//!   stops. Nothing is said of whether the panel should draw these.
 //!
-//! A label row of another role than title, note and message is a row not drawn while no state
-//! gives it its text: the builder draws such a row once the model holds a text of its role.
+//! A label row of another role than title, note and message, that no state draws, is a row not
+//! drawn: the builder draws such a row once the model holds a text of its role. A row among the
+//! unreached widgets counts here too, since no state reached it to give it a text.
 
 use std::collections::{BTreeMap, BTreeSet};
 

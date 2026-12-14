@@ -15,10 +15,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import regen  # noqa: E402
+import rendered  # noqa: E402
 
 
 def write_gate_evidence(
@@ -277,6 +279,29 @@ class RegenTest(unittest.TestCase):
         self.assertIsNotNone(said, out.getvalue())
         self.assertGreaterEqual(int(said.group(1)), len([link for link in regen.CHAIN if link.in_summary]))
         self.assertEqual(said.group(2), regen.CHAIN_ORDER)
+
+
+class RenderedToolTest(unittest.TestCase):
+    """tools/rendered.py, the link of the chain that calls cargo (D20)."""
+
+    def test_check_runs_the_tests_that_compare_and_write_the_one_that_writes(self) -> None:
+        check, write = rendered.command(write=False), rendered.command(write=True)
+        self.assertEqual(write, [*check, "--", "--ignored", "write_the_file"])
+        self.assertEqual(check[-2:], ["--test", "rendered"])
+        # the host target, as `cargo host-test` in rust/board and the gate name it
+        self.assertEqual(check[check.index("--target") + 1], "x86_64-unknown-linux-gnu")
+        self.assertEqual(check[check.index("-p") + 1], "specte-render")
+
+    def test_cargo_runs_in_rust_board_and_its_exit_status_is_the_answer(self) -> None:
+        for code in (0, 1, 101):
+            for mode in ("--check", "--write"):
+                with self.subTest(code=code, mode=mode), \
+                        mock.patch.object(rendered.subprocess, "run", return_value=mock.Mock(returncode=code)) as run, \
+                        contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(rendered.main([mode]), code)
+                    self.assertEqual(run.call_args.args[0], rendered.command(mode == "--write"))
+                    self.assertEqual(run.call_args.kwargs["cwd"], rendered.BOARD)
+                    self.assertEqual("FAILED" in err.getvalue(), code != 0)
 
 
 if __name__ == "__main__":
