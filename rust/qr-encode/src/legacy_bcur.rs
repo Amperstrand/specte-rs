@@ -371,6 +371,39 @@ pub(crate) fn decode_legacy_bcur_payload(
 mod tests {
     use super::*;
 
+    /// The numbers of a part, `<m>of<n>`: `of` in either case, digits only, and the part
+    /// one of `n`.
+    #[test]
+    fn the_numbers_of_a_part_are_digits_and_the_part_is_one_of_them_all() {
+        assert_eq!(parse_of("1of2"), Ok((1, 2)));
+        assert_eq!(parse_of("2OF4"), Ok((2, 4)));
+        assert_eq!(parse_of("2Of4"), Ok((2, 4)));
+        assert_eq!(parse_of("1oF1"), Ok((1, 1)));
+        assert_eq!(parse_of("007of7"), Ok((7, 7)));
+        assert_eq!(parse_of("1of007"), Ok((1, 7)));
+        // no part zero, none beyond the last, no number missing or no number
+        let refused = [
+            "0of2",
+            "3of2",
+            "1of0",
+            "of2",
+            "1of",
+            "o",
+            "",
+            "+1of2",
+            "-1of2",
+            "1 of2",
+            "1of2x",
+            "1of2of3",
+            "99999999999999999999of1",
+            "\u{660}of2",
+            "1of\u{660}",
+        ];
+        for word in refused {
+            assert_eq!(parse_of(word), Err(Error::InvalidLegacyBcur), "{word:?}");
+        }
+    }
+
     /// A code of more than 65535 bytes is read as the legacy reads it: behind the `0x60`
     /// the legacy writes, never behind the `0x5A` CBOR gives a byte string.
     #[test]

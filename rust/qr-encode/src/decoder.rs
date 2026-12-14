@@ -764,3 +764,39 @@ impl PsbtQrDecoder {
 pub fn decode_psbt_qr(frame: &str) -> Result<Option<Vec<u8>>, Error> {
     PsbtQrDecoder::new().receive(frame)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Where a frame of Text says it is: `p<m>of<n>` in lower case, digits only, the part
+    /// one of `n`, in the first word and in ten characters. A first word that does not
+    /// start so is a code in one frame; one that starts so and stands no way is refused.
+    #[test]
+    fn the_first_word_says_whether_a_frame_is_a_part_and_which_one() {
+        assert_eq!(text_part("p1of2 AAAA"), Ok(Some((1, 2, "AAAA"))));
+        assert_eq!(text_part("p01of2   AAAA  "), Ok(Some((1, 2, "AAAA"))));
+        assert_eq!(text_part("p2of2 A"), Ok(Some((2, 2, "A"))));
+        // no start of a part: a code in one frame, whatever follows
+        let one_frame = [
+            "AAAA",
+            "x1of2 AAAA",
+            "p AAAA",
+            "p1of2",
+            "p1OF2 AAAA",
+            "p1x2 AAAA",
+            "p1 of2 A",
+            "p123456789of2 AAAA",
+        ];
+        for frame in one_frame {
+            assert_eq!(text_part(frame), Ok(None), "{frame:?}");
+        }
+        // the start of a part whose numbers stand no way, or without its part
+        let refused = [
+            "p0of2 A", "p3of2 A", "p1of0 A", "p+1of2 A", "p-1of2 A", "p1of2 ",
+        ];
+        for frame in refused {
+            assert_eq!(text_part(frame), Err(Error::InvalidBase64), "{frame:?}");
+        }
+    }
+}
