@@ -608,20 +608,21 @@ class Core:
     def mine(self, count: int) -> None:
         self.call("generatetoaddress", str(count), self.call("getnewaddress", wallet="miner"), wallet="miner")
 
-    def watch(self, name: str, fingerprint: str, xpub: str, path: tuple[int, ...]) -> str:
+    def watch(self, name: str, fingerprint: str, xpub: str, path: tuple[int, ...], script: str = "wpkh") -> str:
         """A wallet that only watches an account of a public key of the device, as wallet
         software registers one. Said: the first receiving address Core derives from it."""
         self.call("createwallet", name, "true")
-        account = f"wpkh([{fingerprint}/{path_text(path)[2:]}]{xpub}"
+        body = f"[{fingerprint}/{path_text(path)[2:]}]{xpub}"
+        wrap = (lambda suffix: f"sh(wpkh({body}{suffix}))") if script == "sh(wpkh)" else (lambda suffix: f"{script}({body}{suffix})")
         # a descriptor is imported with its checksum, and a checksum covers the whole
         # descriptor: the range and the single derivation have one each
-        ranged = f"{account}/0/*)"
+        ranged = wrap("/0/*")
         self.call(
             "importdescriptors",
             json.dumps([{"desc": f"{ranged}#{self.ask('getdescriptorinfo', ranged)['checksum']}", "timestamp": 0}]),
             wallet=name,
         )
-        first = f"{account}/0/0)"
+        first = wrap("/0/0")
         return self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
 
     def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD, wallet: str = "registered") -> str:
@@ -629,17 +630,17 @@ class Core:
         address Core derives from it."""
         return self.watch(wallet, fingerprint, xpub, path)
 
-    def fund(self, fingerprint: str, xpub: str, path: tuple[int, ...] = ACCOUNT, wallet: str | None = None) -> dict:
+    def fund(self, fingerprint: str, xpub: str, path: tuple[int, ...] = ACCOUNT, wallet: str | None = None, script: str = "wpkh") -> dict:
         """A wallet that watches an account of the device's key (the registered one when its
         name is given), and a coin at its first address. Said: the wallet, the address and
         what it received."""
         if wallet is None:
             self.wallets += 1
             wallet = f"device{self.wallets}"
-            self.watch(wallet, fingerprint, xpub, path)
+            self.watch(wallet, fingerprint, xpub, path, script=script)
         name = wallet
-        account = f"wpkh([{fingerprint}/{path_text(path)[2:]}]{xpub}"
-        first = f"{account}/0/0)"
+        body = f"[{fingerprint}/{path_text(path)[2:]}]{xpub}"
+        first = f"sh(wpkh({body}/0/0))" if script == "sh(wpkh)" else f"{script}({body}/0/0)"
         address = self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
         self.call("sendtoaddress", address, "0.5", wallet="miner")
         self.mine(1)
@@ -1489,6 +1490,24 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     unlock_with(device, words)
     record["register"] = journey_register(device, core, fingerprint, words, wallet="power_cycle")
     checks.update({f"register: {key}": ok for key, ok in record["register"]["checks"].items()})
+    # a wallet made on the device from its own key: Native Segwit on account 1 (m/84h/1h/1h)
+    click("Master public keys")
+    click("Change account number")
+    device.command(json.dumps({"cmd": "key", "value": "1"}))
+    device.command(json.dumps({"cmd": "key", "value": OK}))
+    click("Single key")
+    click("\uf067 Create wallet")
+    click("Native Segwit")
+    device.command(json.dumps({"cmd": "type", "value": "OnDevice"}))
+    device_confirm = click(DONE)
+    record["device_wallet_confirm"] = {
+        "title": device_confirm.get("title"),
+        "labels": device_confirm.get("labels"),
+        "picture": (device.picture("wallet-on-device-confirm") or Path()).name,
+    }
+    checks["the_device_wallet_shows_its_policy"] = device_confirm.get("labels") == ["Policy: Native Segwit, single key"]
+    click("Confirm")
+    click(BACK)
     record["label"] = host_asking_the_user(device, f"setlabel {name}")
     key = key_of(device)
     before = {
@@ -1552,12 +1571,22 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
         after["signed_for_the_registered_wallet"] = sign(device, core, {}, psbt=core.psbt())
     except JourneyError as error:
         after["signed_for_the_registered_wallet"] = f"{error}"
+    # the transaction of the wallet made on the device before the cycle
+    _, xpub1 = account_of(words, (84, 1, 1))
+    core.fund(fingerprint, xpub1, path=(84, 1, 1))
+    try:
+        after["signed_for_the_device_wallet"] = sign(device, core, {}, psbt=core.psbt())
+    except JourneyError as error:
+        after["signed_for_the_device_wallet"] = f"{error}"
     core.wallet = record["funded"]["wallet"]
     kept = {
         "the_pin_set_before_is_the_one_asked_for": str(first.get("title") or "").startswith("Enter your PIN"),
         "the_registered_wallet_is_kept": "Registered" in after["wallets"],
         "the_registered_wallet_signs_again": isinstance(after["signed_for_the_registered_wallet"], dict)
         and after["signed_for_the_registered_wallet"].get("complete") is True,
+        "the_device_wallet_is_kept": "OnDevice" in after["wallets"],
+        "the_device_wallet_signs_again": isinstance(after["signed_for_the_device_wallet"], dict)
+        and after["signed_for_the_device_wallet"].get("complete") is True,
         "the_name_of_the_device_is_kept": after["label"] == name,
     }
     record["kept"] = kept
@@ -1589,8 +1618,12 @@ def journey_power_cycle(device: Device, core: Core | None, image: Path, words: s
     checks["the_mutant_starts_on_another_card"] = another != held and image_key(image) == another
     checks["the_mutant_asks_for_the_pin"] = mutant["asks_for_the_pin"]
     checks["with_an_empty_card_the_registered_wallet_is_gone"] = "Registered" not in mutant["wallets"]
+    checks["with_an_empty_card_the_device_wallet_is_gone"] = "OnDevice" not in mutant["wallets"]
     checks["it_is_the_card_that_keeps_the_wallet"] = (
-        kept["the_registered_wallet_is_kept"] and "Registered" not in mutant["wallets"]
+        kept["the_registered_wallet_is_kept"]
+        and "Registered" not in mutant["wallets"]
+        and kept["the_device_wallet_is_kept"]
+        and "OnDevice" not in mutant["wallets"]
     )
     record["seconds"] = round(time.monotonic() - began, 3)
     return record

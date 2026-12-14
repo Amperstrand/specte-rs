@@ -57,15 +57,18 @@ mod device_spec;
 mod crypto;
 mod host;
 mod kept;
+pub mod keystore;
 mod page;
 pub mod qr;
 mod qrhost;
 mod saves;
 mod sdhost;
+pub mod seal;
 mod smartcard;
 mod storage;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
@@ -806,6 +809,7 @@ pub struct Model {
     psbt_qr: Option<SignedPsbtQr>,
     /// the clock of the model at that moment: the frames of the code are counted from it
     qr_opened_ns: u64,
+    device_wallet_descriptor: Option<String>,
 }
 
 impl Model {
@@ -978,6 +982,7 @@ impl Model {
             sd_qr_format: QrFormat::Text,
             psbt_qr: None,
             qr_opened_ns: 0,
+            device_wallet_descriptor: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -1941,6 +1946,9 @@ impl Model {
         if t.to.as_deref() == Some("xpub.show") {
             self.show_xpub();
         }
+        if t.to.as_deref() == Some("wallet.confirm") && !self.in_host_request {
+            self.show_device_wallet_confirm();
+        }
         // a switch of the screen of a master public key was tapped: the caption and the code follow it
         if prev_state == "xpub.show" && t.to.as_deref() == Some("$self") {
             self.show_xpub_text();
@@ -2182,6 +2190,30 @@ impl Model {
         let key_part = if on("xpub.slip_on") && !slip132.is_empty() { slip132 } else { canonical };
         self.set("xpub.path_part", Var::Str(path_part));
         self.set("xpub.key_part", Var::Str(key_part));
+    }
+
+    fn show_device_wallet_confirm(&mut self) {
+        let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let derivation = derivation.trim_end_matches('/');
+        let wallet_type = self.str_var("wallet.type");
+        let network = self.str_var("network");
+        match self.crypto.device_wallet_descriptor(&wallet_type, derivation, &network) {
+            Ok(Some(descriptor)) => {
+                match self.crypto.wallet_policy(&descriptor) {
+                    Ok(Some(policy)) => self.set("policy", Var::Str(policy)),
+                    Ok(None) => {}
+                    Err(_) => self.set("policy", Var::Str(String::new())),
+                }
+                self.device_wallet_descriptor = Some(descriptor);
+            }
+            Ok(None) => {
+                self.device_wallet_descriptor = None;
+            }
+            Err(_) => {
+                self.device_wallet_descriptor = None;
+                self.set("policy", Var::Str(String::new()));
+            }
+        }
     }
 
     /// The screens with a `qrcode` row whose payload the legacy passes apart from the
@@ -2446,15 +2478,19 @@ impl Model {
             }
             self.kept_key_came();
         }
-        // both Confirm rows of the screen: the host's request, and a wallet made on the
-        // device from its own key, which carries no descriptor
         if t.from == "wallet.confirm" && t.arg.as_deref() == Some("Confirm") {
             if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
-                let (_, descriptor) = if self.in_host_request { self.host_wallet() } else { (String::new(), String::new()) };
+                let (_, descriptor) = if self.in_host_request {
+                    self.host_wallet()
+                } else {
+                    (String::new(), self.device_wallet_descriptor.take().unwrap_or_default())
+                };
                 self.crypto.add_wallet(&name, &descriptor)?;
                 // and the card keeps it, for the next start of the device (`kept`)
                 self.kept_wallet_stored(&name, &descriptor);
             }
+        } else if t.from == "wallet.confirm" {
+            self.device_wallet_descriptor = None;
         }
         Ok(())
     }

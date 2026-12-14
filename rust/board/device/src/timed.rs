@@ -101,6 +101,7 @@ pub enum Method {
     Slip77,
     CheckWallet,
     WalletPolicy,
+    DeviceWalletDescriptor,
     AddWallet,
     RenameWallet,
     RemoveWallet,
@@ -135,6 +136,7 @@ impl Method {
             Method::Slip77 => "slip77",
             Method::CheckWallet => "check_wallet",
             Method::WalletPolicy => "wallet_policy",
+            Method::DeviceWalletDescriptor => "device_wallet_descriptor",
             Method::AddWallet => "add_wallet",
             Method::RenameWallet => "rename_wallet",
             Method::RemoveWallet => "remove_wallet",
@@ -200,6 +202,7 @@ pub struct Stats {
     slip77: Stat,
     check_wallet: Stat,
     wallet_policy: Stat,
+    device_wallet_descriptor: Stat,
     add_wallet: Stat,
     rename_wallet: Stat,
     remove_wallet: Stat,
@@ -257,6 +260,7 @@ impl Stats {
             Method::Slip77 => &self.slip77,
             Method::CheckWallet => &self.check_wallet,
             Method::WalletPolicy => &self.wallet_policy,
+            Method::DeviceWalletDescriptor => &self.device_wallet_descriptor,
             Method::AddWallet => &self.add_wallet,
             Method::RenameWallet => &self.rename_wallet,
             Method::RemoveWallet => &self.remove_wallet,
@@ -368,6 +372,17 @@ impl Crypto for TimedCrypto {
 
     fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
         self.timed(Method::WalletPolicy, |wallet| wallet.wallet_policy(descriptor))
+    }
+
+    fn device_wallet_descriptor(
+        &self,
+        wallet_type: &str,
+        derivation: &str,
+        network: &str,
+    ) -> Result<Option<String>, String> {
+        self.timed(Method::DeviceWalletDescriptor, |wallet| {
+            wallet.device_wallet_descriptor(wallet_type, derivation, network)
+        })
     }
 
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {

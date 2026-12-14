@@ -285,3 +285,37 @@ fn a_wallet_asked_about_shows_its_policy_on_the_screen_of_confirmation() {
     assert_eq!(confirm.state, "wallet.confirm");
     assert_eq!(confirm.labels, [format!("Policy: {said}")]);
 }
+
+#[test]
+fn a_wallet_made_on_the_device_shows_its_policy_and_is_kept() {
+    let spec = Spec::load();
+    let vars = BTreeMap::from([
+        ("network".to_string(), Var::Str("regtest".into())),
+        ("wallets".to_string(), Var::List(vec!["Default".to_string()])),
+    ]);
+    let mut model = Model::new(spec, "xpubs.menu", vars);
+    model.crypto.load_mnemonic("").expect("a key came");
+    model.act(&Action::Click("Single key".into())).expect("single key");
+    model.act(&Action::Click("\u{F067} Create wallet".into())).expect("create wallet");
+    model.act(&Action::Click("Nested Segwit".into())).expect("choose type");
+    model.act(&Action::Text("OnDevice".into())).expect("name");
+    let confirm = model.act(&Action::Click("\u{F00C} Done".into())).expect("confirm screen");
+    assert_eq!(confirm.state, "wallet.confirm");
+    assert_eq!(confirm.labels, ["Policy: Nested Segwit, single key"]);
+    let confirm_vm = snapshot_widgets(&model.spec, &model, &confirm);
+    assert_eq!(
+        confirm_vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+        ["Add wallet \"OnDevice\"?", "Policy: Nested Segwit, single key"]
+    );
+    model.act(&Action::Click("Confirm".into())).expect("confirmed");
+    assert_eq!(
+        model.storage.read("specte-rs/73c5da0a/regtest/0/meta").expect("meta written"),
+        b"{\"name\": \"OnDevice\"}"
+    );
+    let desc = String::from_utf8(
+        model.storage.read("specte-rs/73c5da0a/regtest/0/descriptor").expect("descriptor written"),
+    )
+    .expect("utf8");
+    assert!(desc.starts_with("sh(wpkh([73c5da0a/84h/1h/0h]"), "{desc}");
+    assert!(desc.ends_with("/{0,1}/*))"), "{desc}");
+}

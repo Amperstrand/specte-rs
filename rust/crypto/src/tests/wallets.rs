@@ -67,6 +67,28 @@ fn the_policy_of_a_wallet_asked_about_is_its_own() {
     assert_eq!(shown.policy, "Legacy, single key");
 }
 
+#[test]
+fn a_wallet_made_on_the_device_builds_its_descriptor_policy_and_adds() {
+    let mut crypto = loaded(Network::Regtest);
+    let desc = crypto
+        .device_wallet_descriptor("Nested Segwit", "m/49h/1h/0h", "regtest")
+        .expect("descriptor")
+        .expect("some");
+    assert!(desc.starts_with("sh(wpkh([73c5da0a/49h/1h/0h]"), "{desc}");
+    assert!(desc.ends_with("/{0,1}/*))"), "{desc}");
+    assert_eq!(
+        crypto.wallet_policy(&desc),
+        Ok(Some(String::from("Nested Segwit, single key")))
+    );
+    crypto.add_wallet("OnDevice", &desc).expect("added");
+    assert_eq!(crypto.wallets(), ["Default", "OnDevice"]);
+    let shown = crypto
+        .wallet_address("OnDevice", 0, 0, "regtest")
+        .expect("address")
+        .expect("some");
+    assert_eq!(shown.policy, "Nested Segwit, single key");
+}
+
 /// The wallets the host adds: the descriptor has to parse, to be new, to be of the
 /// network, and one of its keys to be the device's.
 #[test]
