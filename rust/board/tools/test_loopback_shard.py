@@ -63,14 +63,19 @@ class ThePortsAndTheConsole(unittest.TestCase):
         self.assertGreaterEqual(port, 7200)
 
     def test_no_port_makes_it_say_so(self) -> None:
-        held = socket.socket()
-        held.bind(("", 0))
-        held.listen(1)
-        busy = held.getsockname()[1]
-        try:
-            self.assertEqual(ls.free_port(busy), busy + 1)
-        finally:
-            held.close()
+        for _ in range(20):
+            with contextlib.closing(socket.socket()) as held:
+                held.bind(("", 0))
+                held.listen(1)
+                busy = held.getsockname()[1]
+                with contextlib.closing(socket.socket()) as probe:
+                    try:
+                        probe.bind(("", busy + 1))
+                    except (OSError, OverflowError):
+                        continue
+                self.assertEqual(ls.free_port(busy), busy + 1)
+                return
+        self.skipTest("the host had no port whose next one is free, in 20 tries")
 
     def test_a_console_that_ends_before_its_url_is_an_error(self) -> None:
         read, write = os.pipe()
