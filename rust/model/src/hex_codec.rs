@@ -45,6 +45,7 @@ pub(crate) fn unhex_lower_only(text: &str) -> Option<Vec<u8>> {
 
 /// The bytes of a text of hex, either case; `None` for anything else (the key of a card
 /// as a transcript writes it).
+#[cfg(feature = "std")]
 pub(crate) fn unhex_ascii(text: &str) -> Option<Vec<u8>> {
     bytes_of(text, nibble)
 }
@@ -79,6 +80,7 @@ mod tests {
         assert_eq!(unhex_lower_only("00g0"), None);
     }
 
+    #[cfg(feature = "std")]
     #[test]
     fn the_bytes_of_a_text_of_hex_in_either_case() {
         assert_eq!(unhex_ascii("00A4"), Some(vec![0x00, 0xa4]));
