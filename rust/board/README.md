@@ -136,9 +136,14 @@ FAT volume behind `NorCache`, the filesystem the board mounts), made erased wher
 file and refused where the file is not that size. On it the device keeps its keystore at rest
 (`FlashKeyStore`, `rust/model/src/keystore.rs`): a PIN set in one run is asked for at the
 next start, the host is refused until it is given, and `!identity` says `"keystore": "flash"`.
+Since `4d4371f` (slice S7) a key saved from the screens (Settings, the storage, `Save key`,
+`Internal flash`) is on the image too, sealed under `enc_secret` as the legacy wrote it, and
+`Load key` on the list brings it back at the start after with no word typed: the device
+answers the fingerprint and the account key of the key, and signs for a coin of it.
 `--flash-fail=N` loses the power at the Nth erase or program of the run, and nothing more is
 written: `rust/board/device/tests/loopback_keystore.rs` cuts every write that way (a wrong
-PIN, a first PIN, a change of PIN, the wipe of the user) and holds what each cut leaves.
+PIN, a first PIN, a change of PIN, the wipe of the user, a save of a key) and holds what each
+cut leaves.
 Without the image the device keeps no PIN from one start to the next, as before; the journeys
 of `journey.py` give every loopback a flash of the run, so that their power cycle passes
 (`docs/research/experiments/2026-12-14-keystore-flash-loopback/`). The erase of the sectors
@@ -311,6 +316,15 @@ text more and 24 bytes of static memory more (the model has two fields more: the
 and the old PIN of a change in course). What the firmware links of it is the model's way to
 the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
 the PIN is still kept as before, in the variables of the session.
+With a key at rest on the flash, saved, listed, loaded and deleted through the seam of the
+keystore (`Model::keystore_step`, `Model::wallet_before`, `Model::keep_key_files`; Refs #338,
+slice S7), built from `4d4371f` on top of `00b46fb` on 2026-12-14: without the wallet
+670,148, 136 and 15,252 (1,426,868 left in the flash), with it 1,507,472, 140 and 15,844
+(589,540 left). Against `00b46fb`, built the same day with the same tool (668,228, 136 and
+15,252; 1,505,552, 140 and 15,844; 1,428,788 and 591,460 left), that is 1,920 bytes of text
+more in each and 0 bytes of static memory more. What the firmware links of it is the model's
+way to the seam, as before: nothing in the firmware gives the model another keystore than
+`AbsentKeyStore`, so no key is saved on a board until S6.
 With the wallet a default feature and the generator of the chip wired whatever the features
 (D18, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
 after the other in the same checkout, a plain build: the default image, with the wallet,

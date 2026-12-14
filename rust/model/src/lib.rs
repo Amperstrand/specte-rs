@@ -1123,16 +1123,41 @@ impl Model {
     /// the last attempt, src/specter.py:133-136; the wipe of the user, :599-606); the screen
     /// that confirms a PIN sets it in the keystore, or changes it where the old one was asked
     /// (`setup_pin`, src/keystore/ram.py:289-294; `change_pin`, :351-365); the screen that
-    /// asked for the old PIN keeps it until then. A keystore that keeps nothing is asked
+    /// asked for the old PIN keeps it until then. A key is saved to the flash here, under the
+    /// name typed and with the words of the wallet, before the alert that says so: on the
+    /// Done of the name, or on the Confirm that answers the question about a file that is
+    /// there already, and nowhere where the user chose the SD card (`save_mnemonic`,
+    /// src/keystore/flash.py:216-243). A file chosen on the list is removed here before the
+    /// alert that says so, `chosen` being the file the list gave, and only a file of the
+    /// keystore (`delete_mnemonic`, :294-306). The legacy takes no empty name
+    /// (`min_length=1`, :315), and a keystore without a PIN has no `enc_secret` to seal
+    /// with (`is_ready`, :100-107): both refuse. A keystore that keeps nothing is asked
     /// nothing: the variables stand for what it would keep. A keystore that refuses refuses
     /// the row: nothing is set and the screen does not change, so no success screen stands for
     /// what was not kept (section 2.4 of the design).
-    fn keystore_step(&mut self, t: &Transition, action: &Action, from: &str) -> Result<(), String> {
+    fn keystore_step(&mut self, t: &Transition, action: &Action, from: &str, chosen: Option<&J>) -> Result<(), String> {
         if self.keystore.keeps_nothing() {
             return Ok(());
         }
         if t.to.as_deref() == Some("boot") && matches!(from, "alert.critical_wipe" | "prompt.wipe") {
             return self.keystore.wipe().map_err(|refused| format!("the keystore refused the wipe: {refused}"));
+        }
+        if t.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd" {
+            let name = self.str_var("seed name");
+            let words = Zeroizing::new(self.crypto.phrase()?);
+            return self
+                .keystore
+                .save_words(&name, &words)
+                .map_err(|refused| format!("the keystore refused the save: {refused}"));
+        }
+        if t.to.as_deref() == Some("alert.key_deleted") {
+            let Some(name) = chosen.and_then(J::as_str).and_then(Self::name_of_key_file) else {
+                return Err(String::from("the file chosen is not one of the keystore"));
+            };
+            return self
+                .keystore
+                .remove(name)
+                .map_err(|refused| format!("the keystore refused the delete: {refused}"));
         }
         if from == "settings.device" && t.to.as_deref() == Some("pin.change.old") {
             self.old_pin = None;
@@ -1431,6 +1456,12 @@ impl Model {
     /// the flash the file is `reckless.<name>` (`fileprefix`, src/keystore/flash.py:208-213).
     fn key_file(name: &str) -> String {
         format!("file:reckless.{name}")
+    }
+
+    /// The name a saved key goes under where `file` is the value of its button on the list
+    /// ([`Model::key_file`]), and nothing where the file is not one of the keystore.
+    fn name_of_key_file(file: &str) -> Option<&str> {
+        file.strip_prefix("file:reckless.")
     }
 
     pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
@@ -1951,17 +1982,21 @@ impl Model {
 
     /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
     /// no card is there; `file_exists` asks for the name the legacy would write from the
-    /// row (`Model::file_at`), the name the write takes if the row fires. A card that
-    /// cannot say has no file: the write that follows answers the error.
+    /// row (`Model::file_at`), the name the write takes if the row fires. A card that cannot
+    /// say has no file: the write that follows answers the error. For a key of the flash
+    /// the name typed is kept under, the keystore says whether the file is there
+    /// (`platform.file_exists(fullpath)`, src/keystore/flash.py:229). A keystore that
+    /// cannot say is asked about as if it did: nothing is written over without the user's
+    /// word, and the save that follows answers the error.
     fn card_flags(&mut self, when: &J, row: &Transition, flags: &mut BTreeMap<String, Val>) {
         if saves::reads(when, "sd_absent") {
             let absent = Val::Bool(!self.storage.present());
             flags.insert("sd_absent".into(), absent);
         }
         if saves::reads(when, "file_exists") {
-            // the card answers for a row that saves; another row that reads the name (the
-            // keystore of the flash asks whether its file is there) keeps the variable, as
-            // the Python model reads it
+            // the card answers for a row that saves; another row that reads the name keeps
+            // the variable, as the Python model reads it, where the keystore of the flash
+            // keeps nothing
             if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {
                 let there = self
                     .file_at(save, 0, &row.from)
@@ -1969,6 +2004,10 @@ impl Model {
                     .flatten()
                     .and_then(|name| self.storage.exists(&name).ok())
                     .unwrap_or(false);
+                flags.insert("file_exists".into(), Val::Bool(there));
+            } else if row.from == "storage.name" && self.str_var("media") != "sd" && !self.keystore.keeps_nothing() {
+                let name = self.str_var("seed name");
+                let there = self.keystore.files().map_or(true, |files| files.contains(&name));
                 flags.insert("file_exists".into(), Val::Bool(there));
             }
         }
@@ -2101,8 +2140,9 @@ impl Model {
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
         // the keystore at rest is asked before anything of the row is set, and a keystore
-        // that refuses refuses the whole row (`keystore_step`)
-        self.keystore_step(&t, action, &prev_state)?;
+        // that refuses refuses the whole row (`keystore_step`): the file chosen on the list
+        // is the one it may remove
+        self.keystore_step(&t, action, &prev_state, value.as_ref())?;
         // what the card host saved is let go of where the prompt that told of it, or the
         // code of it, is left (`sdhost`)
         if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
@@ -2127,7 +2167,7 @@ impl Model {
                 self.psbt_qr = None;
             }
         }
-        flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
+        flags.insert("$value".into(), value.as_ref().map(Val::from_json).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
         }
@@ -2137,7 +2177,7 @@ impl Model {
         if let Action::Click(l) = action {
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
-        self.wallet_before(&t)?;
+        self.wallet_before(&t, value.as_ref())?;
         // the smartcard: what the row asks of the card is asked before anything of the row is
         // set, and a card that does not answer refuses the whole row (`smartcard`)
         let refused = self.card_refused.take();
@@ -2573,14 +2613,32 @@ impl Model {
     /// (`save_mnemonic`, src/keystore/flash.py:227-239), the row of a delete removes the file
     /// chosen on the list (`delete_mnemonic`, :295-306). The list of the selection reads them
     /// (`buttons_of`).
+    ///
+    /// Where the keystore at rest keeps the files, its list is the model's once the row is
+    /// done with the flash (`keystore_step`): a save on the flash, and a delete, after which
+    /// nothing is saved where nothing is left. Where it keeps nothing the list follows the
+    /// row alone.
     fn keep_key_files(&mut self, row: &Transition, chosen: Option<&J>) {
+        let saved_to_the_flash = row.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd";
+        let deleted = row.to.as_deref() == Some("alert.key_deleted");
+        if !self.keystore.keeps_nothing() {
+            if saved_to_the_flash || deleted {
+                if let Ok(files) = self.keystore.files() {
+                    self.set("key files", Var::List(files.clone()));
+                    if deleted {
+                        self.set("key_saved", Var::Bool(!files.is_empty()));
+                    }
+                }
+            }
+            return;
+        }
         let mut files = self.key_files();
         match row.to.as_deref() {
             Some("alert.key_stored") => {
                 // a key saved to the SD card is a file of the card, not of the flash
                 // (src/keystore/sdcard.py:61-91)
                 let name = self.str_var("seed name");
-                if self.str_var("media") != "sd" && !name.is_empty() && !files.contains(&name) {
+                if saved_to_the_flash && !name.is_empty() && !files.contains(&name) {
                     files.push(name);
                 }
             }
@@ -2596,7 +2654,29 @@ impl Model {
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
     /// never says a key is loaded, or a wallet added, that the wallet does not have.
-    fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
+    /// `chosen` is the value the list gave for the file clicked. A key at rest on the flash
+    /// is the keystore's to open: on the row of the list that chooses the file, from the
+    /// init menu or from the menu of the storage, the words go from the keystore to the
+    /// wallet before the alert that says the key is loaded (`load_mnemonic`,
+    /// src/keystore/flash.py:254-268), and the OK of the alert loads nothing again. The PIN
+    /// loads no key: the legacy takes the file out of the keystore where the user chooses
+    /// it, alone (src/specter.py:280-285). A file the keystore cannot open refuses the row,
+    /// and the wallet keeps the key it had. Where the keystore keeps nothing the wallet is
+    /// asked for the file of the SD card, as the Python model reads it.
+    fn wallet_before(&mut self, t: &Transition, chosen: Option<&J>) -> Result<(), String> {
+        if t.from == "storage.select_file" && matches!(t.to.as_deref(), Some("alert.key_loaded" | "alert.key_loaded_storage")) && !self.keystore.keeps_nothing() {
+            let name = chosen
+                .and_then(J::as_str)
+                .and_then(Self::name_of_key_file)
+                .ok_or(String::from("the file chosen is not one of the keystore"))?;
+            let words = self
+                .keystore
+                .load_words(name)
+                .map_err(|refused| format!("the keystore refused the load: {refused}"))?;
+            self.crypto.load_mnemonic(&words)?;
+            self.kept_key_came();
+            return Ok(());
+        }
         // the screen of a new key shows what the wallet makes for it: when the screen
         // opens, and again when the user asks for another count of words. Its Done makes
         // the words shown the key. A return to the screen (a popup over it closed) makes
@@ -2693,7 +2773,11 @@ impl Model {
             }
             // where the key comes from is the screen the row is on
             match t.from.as_str() {
-                "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
+                "storage.select_file" | "alert.key_loaded_storage" => {
+                    if self.keystore.keeps_nothing() {
+                        self.crypto.load_kept("storage")?;
+                    }
+                }
                 // the words the card gave when its alert was reached, where it gave any;
                 // a card that reads nothing leaves what the wallet kept for the device
                 "alert.card_key_loaded" => match self.card_key.take() {
