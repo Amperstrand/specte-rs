@@ -153,7 +153,28 @@ the one engine, and what named the simulator says what is true. The two Rust wor
 they are. D11 does not change: Slint as a renderer of a later pass stays deferred, not dropped.
 D1 and D9 hold after `2026-12-14T05:00Z`; a different word of the owner reverts this as one commit.
 
-## D17. The real wallet in every image; one firmware check in the gate (2026-12-13)
+## D17. The tests of the tools: the fast ones in every gate, the slow ones in the nightly (2026-12-14)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`, on #342, the tests
+of the tools:
+
+> The fast ones in every gate; the slow suites (the 200-second USB-wire one and the like) in the
+> nightly.
+
+and on landing it in the block:
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+This authorizes landing, written by the lane `tools-tests-gate` (an opencode session, coordinator
+`w16:p4R`), the step "tools tests" of `tools/gate.sh` (an explicit list of the fast files, each
+run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
+`tools/supervisor.py` (the slow files, `_nightly_tools`) during the block with both runbook checks
+run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
+reverts any change made under this entry as one commit.
+## D18. The real wallet in every image; one firmware check in the gate (2026-12-13)
 
 Given 2026-12-13T20:38Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
 `7680190870`, item 1, "the firmware's default image"), during the twelve-hour unattended block
@@ -170,6 +191,6 @@ one image, the default one.
 The change to `tools/gate.sh` is a change to a file D1 names, landed on the standing word of
 D15 (given 2026-12-13T20:21Z, #50 `7679706499`, item 2), which holds for that block, to about
 `2026-12-14T05:00Z`: "land them on a recorded decision with both runbook checks run by the
-session". Both checks are run by the session that lands it (`tools/obligations.py --check` and
-`tools/regen.py --check`). After the block D1 and D9 hold unchanged, and a different word reverts
+session". Both runbook checks (the nightly tier and the ladder, on the gated union) are run by
+the session that lands it. After the block D1 and D9 hold unchanged, and a different word reverts
 what was landed under it as one commit.

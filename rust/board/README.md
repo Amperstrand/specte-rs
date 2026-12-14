@@ -298,7 +298,7 @@ and the old PIN of a change in course). What the firmware links of it is the mod
 the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
 the PIN is still kept as before, in the variables of the session.
 With the wallet a default feature and the generator of the chip wired whatever the features
-(D17, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
+(D18, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
 after the other in the same checkout, a plain build: the default image, with the wallet,
 1,505,112, 140 and 15,844 (591,892 left in the flash, by the length of the image: 1,505,260
 bytes), the size to the byte of `fced898` built with `--features wallet` (1,505,112, 140 and

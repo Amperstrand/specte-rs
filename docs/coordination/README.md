@@ -180,6 +180,18 @@ refuses a run in which a story did not run exactly once):
 
     .venv/bin/python tools/robot_shards.py run --executor legacy_sim --outputdir build/robot-nightly-legacy tests/robot/nightly -- env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
 
+The nightly runs the slow tests of the tools too, since 2026-12-14 (#342): the list `NIGHTLY_TOOLS`
+of `tools/supervisor.py` (`_nightly_tools`, called by `gate()` after the loopback leg, from
+`rust/board/tools/test_usb_wire.py`, `rust/board/tools/test_scanner_sign.py` and
+`tools/research/test_mutate_model.py` on that day). Each file runs alone and verbose, with the
+loopback the gate built, and is judged as the gate's step "tools tests" judges a file, and
+stricter: a test that was skipped is a red nightly, as it is for the Robot legs. The summary says
+`nightly tools: N files, T tests, P passed`, then what was wrong, file by file. By hand:
+
+    SPECTE_LOOPBACK=<loopback binary> .venv/bin/python rust/board/tools/test_usb_wire.py -v
+
+The fast ones are the gate's: step 17, `docs/verification.md`.
+
 ## Banking
 
 Work that is finished but uncommitted in a worktree is banked, not reviewed: commit it on
