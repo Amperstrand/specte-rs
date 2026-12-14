@@ -108,7 +108,8 @@ verdict.
 A story's `buttons` expectation is a subset test, so it never reports a button that must
 not be there. With `--exact-buttons` the stories compare the whole list, in order. Between the
 two models that costs nothing (0 of 2,606 steps differ in the Rust model; 43 of 45 on the
-spec model and on rust_sim, which the ladder ran until 2026-12-13) and kills 14 of the 15
+spec model and on rust_sim, which the ladder ran until 2026-12-13, the day its crate `rust/sim`
+was deleted, D16) and kills 14 of the 15
 applicable seeded defects instead of 12.
 On the firmware simulator no story passes then: the firmware lists the keys of its keyboards
 among the buttons, and 42 of 387 screen checks differ beyond the keys: 32 by two properties

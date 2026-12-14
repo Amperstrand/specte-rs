@@ -8,7 +8,7 @@ cycle and the limit of persistence were read again at `main` `60b3502` (2026-12-
 
 ## How to read "proven"
 
-The same device application (`specte-device::Session`, `docs/architecture.md`) runs on four
+The same device application (`specte-device::Session`, `docs/architecture.md`) runs on three
 things, and the evidence of one is not the evidence of another:
 
 | where | what it is | what ran there, and when |
@@ -16,7 +16,6 @@ things, and the evidence of one is not the evidence of another:
 | the board | the STM32F469I-DISCO, flashed with the image of `main` | 2026-12-10 only: the twelve journeys (12 of 12 pass) on the image of `cd4e6de` with the wallet, and the story suites on the same bytes at `7d4bf6e` (101 stories: 96 pass, 0 fail, 5 skipped for want of a card in the slot). Reports: `docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`, `docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md` |
 | the loopback | the same application on a host, all console, the real wallet, a card that is an image in a file | every story, 169 of 169, twice, on `e003f7a` (2026-12-12); the journeys `sd-host` and `qr-sign`; Sparrow by the card |
 | the window | the same application in a desktop window, pixel for pixel what the loopback draws | its tests, and the frames of the experiments of 2026-12-12; a mouse is the finger |
-| the simulator | `specte-sim`: the Rust model behind the Slint window | no leg of the gate since 2026-12-13; 169 of 169 stories with the real wallet on `6187762` (2026-12-12) |
 
 **Everything that reached `main` after the image of 2026-12-10 has run on a host and on no
 board**: the driver of the card slot, the order of the PIN keypad drawn from the chip, the

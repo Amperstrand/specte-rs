@@ -1,7 +1,6 @@
-//! Text in its box, laid out the way the simulator's window lays it out
-//! (`rust/sim/ui/app.slint`): a label fills its box from the top, wrapping in the width of the
-//! box or, when it does not wrap, cut with three dots; a key, a button or a text area holds one
-//! line in its middle.
+//! Text in its box: a label fills its box from the top, wrapping in the width of the box or,
+//! when it does not wrap, cut with three dots; a key, a button or a text area holds one line in
+//! its middle.
 
 use embedded_graphics::geometry::{Point, Size};
 use embedded_graphics::mono_font::ascii::{

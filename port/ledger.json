@@ -318,7 +318,7 @@
       "tier": "B",
       "executors": [
         "cargo test -p specte-crypto",
-        "rust_sim+wallet"
+        "loopback"
       ],
       "source": [
         {
@@ -719,7 +719,7 @@
       "tier": "B",
       "executors": [
         "cargo test -p specte-crypto",
-        "rust_sim+wallet"
+        "loopback"
       ],
       "source": [
         {
