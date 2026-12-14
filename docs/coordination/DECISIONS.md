@@ -215,3 +215,22 @@ is one entry per kind of file and shows the line of the legacy alone where a kin
 recorded story `sd_host.list_after_save` (`spec/stories/sd_host_v1.json`) reaching the list. D1 and
 D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under this
 entry as one commit.
+
+## D20. What the panel draws is read from the renderer: one generated file, no list kept by hand (2026-12-14)
+
+Given about `2026-12-14T06:57Z` by the owner, in the session `w16:p5H` (an opencode session,
+coordinator `w16:p4R`), recorded on #50 `7690409396`, answering the two questions of #279
+(`7690283592`):
+
+> i will go with your recomendation. make progress. co-ordinate with the co-ordinator as appropriate via herdr
+
+This decides, for #279: (1) the count of the templates the panel draws completely is read from
+the renderer through one generated file, written by a test of the side that draws (the arms of
+the builder of the widgets in specte-model and the pixels of specte-render: `port/rendered.json`),
+per template the widget types drawn and the rows not drawn; `tools/status.py`,
+`tools/gen_port_map.py`, `tools/legacy_map.py` and `tools/supervisor.py` read it and keep no list
+of widget types of their own; (2) "rendered completely" keeps its meaning for the verdict of a row
+(every widget type of the template is drawn), and the rows not drawn are printed beside the figure.
+The word covers the change to the D1 files `tools/status.py` and `tools/supervisor.py` that this
+asks for, and nothing else of D1. D1 and D9 hold unchanged otherwise; a different word reverts any
+change made under this entry as one commit.
