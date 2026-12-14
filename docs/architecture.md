@@ -124,9 +124,10 @@ the real wallet is its default feature `wallet` (`--no-default-features` for the
 answers), and the generator of the chip is wired whatever the features.
 
 One more executor stands beside them: the legacy simulator, the real MicroPython firmware
-of specter-diy under instrumentation, which is the oracle (the `rust_sim` target was removed
-from the harness on 2026-12-13; `rust/sim` remains in the tree until its removal). The gate's
-three executors are the spec model, the legacy simulator and the loopback.
+of specter-diy under instrumentation, which is the oracle. The gate's three executors are
+the spec model, the legacy simulator and the loopback. The first Rust executor, the Slint
+simulator `rust/sim` (`rust_sim`), left the harness on 2026-12-13 and the tree with its
+deletion (D16).
 
 ## The firmware and the board
 

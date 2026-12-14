@@ -1,6 +1,6 @@
-//! The screens of the port, drawn on the host and looked at. Pixels are asserted where the
-//! simulator's own test asserts them (`rust/sim/src/render.rs`), and the pictures are written
-//! out to be seen: one file per test, and one sheet holding every state of the spec.
+//! The screens of the port, drawn on the host and looked at. Pixels are asserted in the tests
+//! below, and the pictures are written out to be seen: one file per test, and one sheet holding
+//! every state of the spec.
 //! `SPECTE_RENDER_OUT` names the directory (a folder in the system's temporary directory
 //! otherwise).
 
@@ -23,7 +23,7 @@ const BUTTON: Rgb888 = Rgb888::new(0x50, 0x60, 0x72);
 const TEXT: Rgb888 = Rgb888::new(0xEE, 0xEE, 0xEE);
 const NOTE: Rgb888 = Rgb888::new(0x8B, 0x9A, 0xA5);
 
-/// The variables the simulator starts a model with.
+/// The variables a model is started with in these tests: the network.
 fn vars() -> BTreeMap<String, Var> {
     BTreeMap::from([("network".to_string(), Var::Str("regtest".into()))])
 }
@@ -623,9 +623,9 @@ fn every_state_of_the_spec_draws_into_one_sheet() {
 #[test]
 fn the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file() {
     // The message of the state is a sentence, a blank line and the file:
-    // "Public keys are saved to the file:\n\n{{file}}". The simulator's own test asserts the
-    // two bands of it in the Slint window (`rust/sim/src/render.rs`), and no test asserted
-    // it of the panel.
+    // "Public keys are saved to the file:\n\n{{file}}". This test asserts the two bands of it
+    // on the pixels of the panel; the first Rust executor's own test, which asserted them in
+    // its window, left the tree with `rust/sim` (D16).
     let alert = picture_with("alert.xpub_saved", &[], &[("file", "73c5da0a-84h-1h-0h.txt")]);
     save("alert-xpub-saved", &alert.pixels, Size::new(W, H));
     let label = alert.vm.labels.iter().find(|l| l.wrap).expect("the message label");
@@ -654,9 +654,9 @@ fn the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file() {
 fn the_thumb_of_a_page_says_where_the_window_is() {
     // The page of a review longer than its box: a thumb at the right of the box for the part
     // of the page that is on the screen, at the top of its way while the window is at the top
-    // and at the bottom of its way while the window is at the end. The simulator's own test
-    // asserts it of the Slint window (`rust/sim/src/render.rs`), and no test asserted it of the
-    // panel, which draws the thumb (`rust/board/render/src/draw.rs`).
+    // and at the bottom of its way while the window is at the end. This test asserts it of the
+    // panel, which draws the thumb (`rust/board/render/src/draw.rs`); the first Rust executor's
+    // own test, which asserted it of its window, left the tree with `rust/sim` (D16).
     let lines = (0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect::<Vec<_>>();
     let mut vars = vars();
     vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));

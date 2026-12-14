@@ -30,7 +30,7 @@ ScreenCapLibrary (github.com/rticau/ScreenCapLibrary, rticau.github.io/ScreenCap
 
 `tools/ab_report.py` replays a story on two executors through the existing
 harness (default A = the legacy firmware in its simulator, B = the Rust port
-with Slint) and writes `build/ab/<story>/index.html`:
+on its loopback) and writes `build/ab/<story>/index.html`:
 
 - a **filmstrip**: one frame per step, A above B, so the transitions read left
   to right;

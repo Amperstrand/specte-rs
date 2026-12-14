@@ -16,16 +16,11 @@
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
   "renderers": {
-   "slint": {
+   "embedded-graphics": {
     "status": "in progress",
     "priority": 1,
-    "reason": "declarative UI, desktop simulator for the same Robot suite, toolkit-level styling from spec/theme.json",
-    "note": "rust/sim: generic data-driven window (rust/sim/ui/app.slint) renders the view model of specte_model::snapshot_widgets; menus, alerts and prompts done, keypads/QR/mnemonic grids pending"
-   },
-   "embedded-graphics": {
-    "status": "planned",
-    "priority": 2,
-    "reason": "no allocator, smallest boards; second backend to prove renderer independence"
+    "reason": "no allocator, smallest boards; the one renderer since 2026-12-12 (D11)",
+    "note": "rust/board/render: specte-render draws the view model of specte_model::snapshot_widgets for the firmware, the window and the loopback, from one framebuffer"
    }
   }
  },

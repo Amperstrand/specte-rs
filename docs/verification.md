@@ -50,9 +50,9 @@ a lane never runs it on its own work. In mode `all` it takes sixteen steps, in t
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
 
-The gate, the nightly run and the specgen ladder run no leg of `rust_sim`, and the `rust_sim`
-target was removed from the harness on 2026-12-13 (the crate `rust/sim` remains in the tree until
-its removal). Steps 13 and 14 are left out in mode `quick`,
+The gate, the nightly run and the specgen ladder run no leg of `rust_sim`: the `rust_sim`
+target was removed from the harness on 2026-12-13, and its crate, `rust/sim`, is deleted (D16).
+Steps 13 and 14 are left out in mode `quick`,
 and 15 and 16 with them. The last full gate
 on the tree of `main` passed on 2026-12-13 at 07:53:44Z, on the tree of `541ae52` (the
 landing of #337): 2,882 cargo tests in 42 targets in `rust/`, 247 in 18 targets in
@@ -66,7 +66,7 @@ One suite, four places where it runs. Each tier answers a question the one befor
 | tier | where | what it answers | at `541ae52` |
 |---|---|---|---|
 | A | the gate: the spec model, the legacy simulator and the loopback (`specte-sim` until 2026-12-13) | are the screens, the texts and the steps those of the legacy? | 109 of 169 stories proven; 60 are not proven at tier A. 83 stories pass at tier A through a stand-in beyond the key fixture (the recorded answers of the spec): 65 in the gate, 18 in the nightly suite |
-| B | `specte-sim` with the real wallet (`--features wallet`, `SPECTER_WALLET=real`) | does the Rust wallet compute what the story compares? | 169 of 169, on `6187762` (2026-12-12) |
+| B | the simulator with the real wallet: the loopback (`rust/board/tools/loopback_shadow.py`) since `rust/sim` was deleted (D16); the run recorded at this tier is of the Slint simulator `specte-sim` (`--features wallet`, `SPECTER_WALLET=real`) | does the Rust wallet compute what the story compares? | 169 of 169, on `6187762` (2026-12-12) |
 | C | the loopback: the device application itself on a host, the real wallet, a card image in every device | does the application a user meets run the story, end to end, with no stand-in on the way? | 169 of 169, twice, on `e003f7a` (2026-12-12) |
 | D | the board, from an image of `main` with the wallet | does it run where the hardware is? | 96 of 169 on the image of `cd4e6de` (2026-12-10); 68 not run at tier D; 5 skipped for want of a card in the slot |
 
