@@ -2176,7 +2176,7 @@ impl Model {
                         }
                         PinOutcome::Error(line) => {
                             let msg = line.strip_prefix("error: ").unwrap_or(&line);
-                            let text = format!("Smartcard error: {msg}");
+                            let text = hostlines::smartcard_error(msg);
                             if self.crypto.is_locked() {
                                 self.host_closed = true;
                             }
@@ -2333,8 +2333,9 @@ impl Model {
         // is not what is shown
         if target == "alert.critical_wipe" && pin_verdict == Some(false) && self.vars.get("attempts_left") == Some(&Var::Int(1)) {
             target = String::from("error");
-            error = Some(String::from(
-                "Smartcard error: The PIN of the smartcard is blocked.\n\nNo more PIN attempts! Unblock it with its PUK code.",
+            error = Some(hostlines::smartcard_error(
+                "The PIN of the smartcard is blocked.\n\nNo more PIN attempts! Unblock it with \
+                 its PUK code.",
             ));
         }
         let depth = self.depth_of(&t);

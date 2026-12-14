@@ -2,7 +2,9 @@
 //! `BaseError` prints it (src/errors.py): the alert of a `HostError` that a host raises
 //! ([`host_error`]), and the alert of an error the legacy did not expect
 //! ([`unexpected`]). Until this module each host of the model wrote the two its own way
-//! (`sdhost`, `qrhost`); the lines are the legacy's, so they are written here once.
+//! (`sdhost`, `qrhost`); the lines are the legacy's, so they are written here once. The
+//! line of the port for an error of the smartcard the key of the device is on
+//! ([`smartcard_error`]) stands beside them: it is the port's own, and written once too.
 
 use alloc::format;
 use alloc::string::String;
@@ -19,6 +21,14 @@ pub(crate) fn host_error(message: impl fmt::Display) -> String {
 /// card said; a frame the camera host refuses says what the decoder said.
 pub(crate) fn unexpected(said: impl fmt::Display) -> String {
     format!("Unknown error: {said}")
+}
+
+/// The alert of the port for an error of the smartcard the key of the device is on (the
+/// Satochip): the title, then what the card said. The title is not the legacy's: the
+/// legacy has no Satochip, and a keystore of the legacy raises a `BaseError` that prints
+/// the name of its class (`Keystore error`, `PIN error`, src/keystore/core.py).
+pub(crate) fn smartcard_error(said: impl fmt::Display) -> String {
+    format!("Smartcard error: {said}")
 }
 
 #[cfg(test)]
@@ -54,6 +64,16 @@ mod tests {
         assert_eq!(
             unexpected(&StorageError::Failed(String::from("I/O"))),
             "Unknown error: the card failed: I/O"
+        );
+    }
+
+    /// The line of the port for the smartcard the key of the device is on: what the
+    /// model shows for a PIN the card is not given (`Error::InvalidPin` of the client).
+    #[test]
+    fn the_line_of_an_error_of_the_smartcard_is_the_port_s() {
+        assert_eq!(
+            smartcard_error("a PIN is 4 to 16 bytes"),
+            "Smartcard error: a PIN is 4 to 16 bytes"
         );
     }
 }
