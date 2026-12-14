@@ -61,7 +61,7 @@ REPLAY_TIMEOUT = 300        # one story on the simulator, seconds
 REPLAY_CHUNK = 10           # stories per run of the replay
 
 # paths an agent may change; everything else in its diff makes the unit red
-ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "wireframes/", "tests/baselines/")
+ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "tests/baselines/")
 # regenerated files (rust/model/spec.json, tests/robot/) are rewritten by design and checked by
 # the staleness gates; a hand edit cannot be told from a regeneration, so they are not listed
 NEVER_TOUCH = (
@@ -70,7 +70,7 @@ NEVER_TOUCH = (
     "tools/gen_robot.py", "tools/coverage.py", "tools/status.py", "tools/crawl_legacy.py", "tools/ab_report.py",
     "python/specter_harness/keywords.py", "python/specter_harness/expectations.py",
     "python/specter_harness/device.py", "python/specter_harness/legacy_sim.py",
-    "python/specter_harness/rust_sim.py", "python/specter_harness/spec_driver.py",
+    "python/specter_harness/spec_driver.py",
     "port/map.json", "README.md", "docs/prompts/", "docs/windows/",
 )
 # in step with tools/status.py: the widget types the match arms of specte_model::snapshot_widgets draw

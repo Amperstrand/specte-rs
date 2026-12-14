@@ -122,11 +122,10 @@ The loopback and the window have the real wallet by default (`--wallet=recorded`
 stand-in). **The firmware is the other way round**: it carries the recorded answers by
 default, and the real wallet is its feature `wallet`.
 
-Two more executors stand beside them: the legacy simulator, the real MicroPython firmware
-of specter-diy under instrumentation, which is the oracle; and `specte-sim` (`rust/sim`), the
-Rust navigation with the Slint window, the `rust_sim` executor, which is in no gate, in no
-specgen ladder and in no nightly run since 2026-12-13 (started by hand only). The gate's three
-executors are the spec model, the legacy simulator and the loopback.
+One more executor stands beside them: the legacy simulator, the real MicroPython firmware
+of specter-diy under instrumentation, which is the oracle (the `rust_sim` target was removed
+from the harness on 2026-12-13; `rust/sim` remains in the tree until its removal). The gate's
+three executors are the spec model, the legacy simulator and the loopback.
 
 ## The firmware and the board
 

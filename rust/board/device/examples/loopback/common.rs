@@ -20,7 +20,7 @@ use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
-use specte_device::{Board, Session, WalletMode};
+use specte_device::{Board, ScannerTold, Session, WalletMode};
 use specte_model::{Clock, Model, Spec, Storage, Var};
 use specte_render::{draw as draw_screen, png, Canvas};
 
@@ -35,6 +35,8 @@ pub struct Panel {
     wallet: Option<(&'static str, &'static Stats)>,
     card: &'static str,
     stepped: Option<Stepped>,
+    /// what the scanner said and read, where the device has a source of codes (`--scanner=`)
+    scanner: Option<ScannerTold>,
 }
 
 impl Panel {
@@ -53,7 +55,16 @@ impl Panel {
             wallet,
             card,
             stepped,
+            scanner: None,
         }
+    }
+
+    /// What the board keeps of the scanner, as the firmware's `Facts` does after each news of
+    /// it: a copy, so that `!status` and `!identity` say what it said and read while the
+    /// scanner goes on counting. Called once the device has a source of codes, and never
+    /// without one: the lines of a device without it are as they were.
+    pub fn keeps_of_scanner(&mut self, told: ScannerTold) {
+        self.scanner = Some(told);
     }
 
     pub fn show(&mut self, session: &Session) {
@@ -88,14 +99,19 @@ impl Panel {
 
 impl Board for Panel {
     fn status(&mut self) -> J {
-        json!({
+        let mut event = json!({
             "sd": self.card == "image",
             "crypto": Stats::status_field(self.wallet.map(|(_, stats)| stats)),
-        })
+        });
+        // the field the firmware's `Facts` has for the scanner, where there is one
+        if let Some(scanner) = self.scanner {
+            event["scanner"] = scanner.status_json();
+        }
+        event
     }
 
     fn identity(&mut self) -> J {
-        json!({
+        let mut event = json!({
             "board": self.board,
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
@@ -106,7 +122,12 @@ impl Board for Panel {
             "storage": self.card,
             "console": "sync",
             "clock": if self.stepped.is_some() { "step" } else { "wall" },
-        })
+        });
+        // whether codes are read by the scanner, as the firmware says it
+        if let Some(scanner) = self.scanner {
+            event["scanner"] = json!(scanner.is_reading());
+        }
+        event
     }
 
     fn framebuffer(&mut self) -> Result<Frame<'_>, String> {
@@ -210,6 +231,8 @@ pub enum Incoming {
         request: Vec<u8>,
         reply: mpsc::Sender<String>,
     },
+    /// what the source of codes read (`--scanner=`, `loopback/scanner.rs`)
+    Scan(crate::scanner::News),
     End,
 }
 
@@ -234,6 +257,8 @@ pub struct DeviceArgs {
     pub image: Option<String>,
     pub fail_from: Option<u64>,
     pub usb: Option<String>,
+    /// where the codes of the camera host are written, with `--scanner=<host>:<port>`
+    pub scanner: Option<String>,
 }
 
 impl DeviceArgs {
@@ -265,6 +290,10 @@ impl DeviceArgs {
             .iter()
             .find_map(|arg| arg.strip_prefix("--usb="))
             .map(str::to_string);
+        let scanner = args
+            .iter()
+            .find_map(|arg| arg.strip_prefix("--scanner="))
+            .map(str::to_string);
         Self {
             network,
             wallet,
@@ -272,6 +301,7 @@ impl DeviceArgs {
             image,
             fail_from,
             usb,
+            scanner,
         }
     }
 }

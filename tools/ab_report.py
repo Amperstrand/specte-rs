@@ -3,11 +3,11 @@
 
   .venv/bin/python tools/ab_report.py wallets.browse_default crawl.009     # one report per story
   .venv/bin/python tools/ab_report.py --suite spec/stories/legacy_v1.json  # every story of a file
-  .venv/bin/python tools/ab_report.py crawl.009 --b spec                   # legacy vs the spec model
 
 For each story the tool replays the same actions on two executors (default A =
-the legacy firmware in its simulator, B = the Rust port with Slint), captures
-the screen after every step on both, and writes build/ab/<story>/index.html:
+the legacy firmware in its simulator, B = `serial`: the Rust port of the
+firmware on its loopback), captures the screen after every step on both, and
+writes build/ab/<story>/index.html:
 
 - a filmstrip of the whole story (A above, B below, one frame per step), which
   shows the transitions;
@@ -22,11 +22,23 @@ Pixel identity is not a goal of the project (docs/parity.md): the diff is a
 review aid for look and feel, not a gate. `--max-diff P` turns it into one.
 
 The tool re-executes itself inside a network namespace (tools/netns-exec)
-because the simulators use fixed ports.
+because the legacy simulator uses fixed ports.
+
+`serial` is a firmware over the console of its serial line
+(python/specter_harness/serial_board.py), found through SPECTER_BOARD_CONSOLE.
+Left unset, the tool serves the Rust port itself in that namespace: the loopback
+of rust/board behind rust/board/tools/loopback_console.py, a fresh card in it
+and the real wallet. That takes the example built for the host (the one
+SPECTER_LOOPBACK names, else where cargo put it). A board is outside the
+namespace: to compare with one, give its console in SPECTER_BOARD_CONSOLE and
+run with SPECTER_AB_NETNS=1, which stays out of the namespace (the simulator
+then takes the ports of the host). The spec model has no screen to capture: it
+is no executor of this tool.
 """
 from __future__ import annotations
 
 import argparse
+import atexit
 import html
 import json
 import os
@@ -50,6 +62,8 @@ from specter_harness.device import DeviceSession, screen_summary  # noqa: E402
 from specter_harness.spec import SYMBOL_ALIASES, load_spec  # noqa: E402
 
 OUT = ROOT / "build" / "ab"
+BOARD_TOOLS = ROOT / "rust" / "board" / "tools"
+LOOPBACK_BIN = Path("x86_64-unknown-linux-gnu") / "debug" / "examples" / "loopback"
 SETTLE = 0.6      # seconds between an action and its capture
 
 
@@ -80,7 +94,7 @@ def perform(d: DeviceSession, step: dict) -> None:
 
 class Recorder:
     """Screen recording of one executor. The legacy simulator is captured live
-    (ffmpeg x11grab on its private X server); the Rust port has no continuous
+    (ffmpeg x11grab on its private X server); a console target has no continuous
     video, so its step frames are held for the measured duration of each step."""
 
     def __init__(self, target: str, workdir: Path, display: str | None, enabled: bool):
@@ -154,6 +168,46 @@ def record(target: str, story: dict, workdir: Path, video: bool) -> dict:
         d.close()
     result["raw_video"] = str(raw.relative_to(workdir)) if raw else None
     return result
+
+
+def loopback_program() -> Path:
+    """The example of the loopback built for the host: the one SPECTER_LOOPBACK names, else where
+    cargo put it (tools/supervisor.py looks the same way)."""
+    named = os.environ.get("SPECTER_LOOPBACK")
+    candidates: list[Path] = [Path(named)] if named else []
+    try:
+        said = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps"], cwd=BOARD_TOOLS.parent,
+                              capture_output=True, text=True, timeout=20, check=False).stdout
+        target = json.loads(said).get("target_directory")
+        if target:
+            candidates.append(Path(target) / LOOPBACK_BIN)
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        pass
+    candidates.append(BOARD_TOOLS.parent / "target" / LOOPBACK_BIN)
+    program = next((c for c in candidates if c.is_file()), None)
+    if program is None:
+        raise SystemExit("no loopback built for the host: build it in rust/board (cargo build -p specte-device "
+                         "--example loopback --target x86_64-unknown-linux-gnu) or name one in SPECTER_LOOPBACK")
+    return program
+
+
+def serve_loopback() -> str:
+    """The Rust port of the firmware as the console of target `serial`, ended with this process: its
+    loopback behind rust/board/tools/loopback_console.py, a fresh card in it, the real wallet.
+    The URL of the console."""
+    sys.path.append(str(BOARD_TOOLS))
+    import loopback_shard
+    import sdcard
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    try:
+        card: Path | None = sdcard.make(OUT / "sd.img", 8)
+    except OSError as e:
+        print(f"no card in the loopback: {e}", file=sys.stderr, flush=True)
+        card = None
+    console, url = loopback_shard.start_console(loopback_program(), loopback_shard.free_port(7100), True, card)
+    atexit.register(loopback_shard.stop_console, console)
+    return url
 
 
 # ------------------------------------------------------------------- images
@@ -298,7 +352,7 @@ def main() -> int:
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--suite", help="process every story of a story file")
     ap.add_argument("--a", default="legacy_sim")
-    ap.add_argument("--b", default="rust_sim")
+    ap.add_argument("--b", default="serial")
     ap.add_argument("--threshold", type=int, default=32, help="max channel delta for a pixel to count as different")
     ap.add_argument("--max-diff", type=float, help="exit 1 when any step differs by more than this percentage")
     ap.add_argument("--no-video", action="store_true")
@@ -313,6 +367,10 @@ def main() -> int:
     if not ids:
         ap.error("give story ids or --suite")
     out_root = Path(args.out)
+    if "serial" in (args.a, args.b) and not os.environ.get("SPECTER_BOARD_CONSOLE"):
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        os.environ["SPECTER_BOARD_CONSOLE"] = serve_loopback()
+        print(f"loopback console: {os.environ['SPECTER_BOARD_CONSOLE']}", flush=True)
     index = []
     worst = 0.0
     for sid in ids:

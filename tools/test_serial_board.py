@@ -192,6 +192,22 @@ class WhatTheReaderHandsOver(unittest.TestCase):
             self.assertGreaterEqual(took, 0.29)
             self.assertTrue(gui._thread.is_alive())
 
+    def test_framebuffer_keeps_ack_when_unrelated_events_precede_it(self):
+        dump = (
+            b'{"event":"screen","seq":1}\n'
+            b'{"event":"fb","w":1,"lines":1,"bpp":4,"pitch":4,"pf":0,"bg":"0x0","fmt":"rle"}\n'
+            b'{"event":"fb","part":1,"data":"AQAAAA=="}\n'
+            b'{"event":"ack","cmd":"fb","ok":true,"parts":1,"seq":1}\n'
+        )
+        with console(answered(dump)) as gui:
+            board = SerialBoard(url=gui.url)
+            board.gui = gui
+            header, parts, ack = board.framebuffer(timeout=2.0)
+            self.assertEqual(header["w"], 1)
+            self.assertEqual(parts, {1: "AQAAAA=="})
+            self.assertEqual(ack["parts"], 1)
+            self.assertEqual(event_of(gui)["event"], "screen")
+
 
 class TheReaderEndsWhenThePortIsClosed(unittest.TestCase):
     def test_close_ends_the_reader_at_once_and_without_an_error(self):

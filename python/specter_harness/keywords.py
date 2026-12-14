@@ -5,7 +5,7 @@
 
     *** Test Cases ***
     First boot
-        Start Device    target=spec           # spec | legacy_sim | rust_sim | serial
+        Start Device    target=spec           # spec | legacy_sim | serial
         Enter PIN       1234
         Device Should Show    screen=pin    title=Confirm your PIN code
         Enter PIN       1234
@@ -16,8 +16,10 @@
 the stories assert must hold there first. `target=legacy_sim` runs the real
 legacy MicroPython simulator through tools/legacy_sim/trace_sim.py (needs the
 simulator built in the legacy tree and TCP ports 8787/8789 free - see
-tools/netns-exec). The Rust build will implement the same wire protocol and be
-selected with `target=rust_sim` or `target=serial`.
+tools/netns-exec). `target=serial` runs a firmware on its console
+(python/specter_harness/serial_board.py): the legacy firmware on a board over
+the trace console of its serial line, or the Rust port of it on a board or on a
+loopback served as one.
 """
 
 from __future__ import annotations
@@ -45,7 +47,7 @@ HOST_SCREEN_GRACE = 0.5
 class HostAnswer:
     """What the keyword can read of the answer to a request of the host while the request is open.
 
-    The channels of the two simulators keep every line they receive (`raw_log`). The
+    The channels of the legacy simulator keep every line they receive (`raw_log`). The
     acknowledgement of the request is read before the keyword confirms anything, so a line
     logged after `begin()` is the answer. A target whose channel keeps no such log is known by
     `readable` False: the spec model makes its answer when the keyword is done, and the

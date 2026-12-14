@@ -347,8 +347,8 @@ class SerialBoard:
                 else:
                     pending.append(ev)
         finally:
-            for ev in pending:
-                gui.events.put(ev)
+            for other in pending:
+                gui.events.put(other)
         if header is None:
             raise RuntimeError(f"the board at {self.url} sent no framebuffer header: {ev}")
         missing = sorted(set(range(1, ev["parts"] + 1)) - set(parts))
