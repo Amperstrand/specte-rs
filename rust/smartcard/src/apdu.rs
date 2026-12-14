@@ -71,6 +71,8 @@ pub enum TransportError {
     MalformedResponse,
     UnexpectedApdu,
     TranscriptExhausted,
+    /// The transport has no such operation: a simulator has no power cycle.
+    Unsupported,
 }
 
 impl fmt::Display for TransportError {
@@ -81,6 +83,7 @@ impl fmt::Display for TransportError {
             Self::MalformedResponse => write!(f, "malformed APDU response"),
             Self::UnexpectedApdu => write!(f, "APDU did not match recorded transcript"),
             Self::TranscriptExhausted => write!(f, "recorded transcript has no more exchanges"),
+            Self::Unsupported => write!(f, "the transport cannot do that"),
         }
     }
 }
@@ -94,6 +97,37 @@ pub trait CardTransport {
     /// [`TransportError::CardAbsent`] at its first command.
     fn present(&mut self) -> Result<bool, TransportError> {
         Ok(true)
+    }
+}
+
+/// A transport behind a mutable reference is the transport: a caller that holds the card
+/// for other work lends it.
+impl<T: CardTransport + ?Sized> CardTransport for &mut T {
+    fn transmit(&mut self, apdu: &[u8]) -> Result<ApduResponse, TransportError> {
+        (**self).transmit(apdu)
+    }
+
+    fn reset(&mut self) -> Result<Vec<u8>, TransportError> {
+        (**self).reset()
+    }
+
+    fn present(&mut self) -> Result<bool, TransportError> {
+        (**self).present()
+    }
+}
+
+/// A transport in a box is the transport.
+impl<T: CardTransport + ?Sized> CardTransport for alloc::boxed::Box<T> {
+    fn transmit(&mut self, apdu: &[u8]) -> Result<ApduResponse, TransportError> {
+        (**self).transmit(apdu)
+    }
+
+    fn reset(&mut self) -> Result<Vec<u8>, TransportError> {
+        (**self).reset()
+    }
+
+    fn present(&mut self) -> Result<bool, TransportError> {
+        (**self).present()
     }
 }
 

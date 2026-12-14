@@ -1,0 +1,41 @@
+[package]
+name = "specte-satochip"
+version = "0.1.0"
+edition = "2021"
+description = "Satochip JavaCard applet client behind the CardTransport of specte-smartcard: secure channel, PIN, BIP-32 public keys and signatures, with the seed on the card"
+license = "MIT"
+publish = false
+
+[dependencies]
+specte-smartcard = { path = "../smartcard", default-features = false }
+specte-model = { path = "../model", default-features = false }
+specte-crypto = { path = "../crypto", default-features = false, optional = true }
+specte-wallet = { path = "../wallet", default-features = false, optional = true }
+secp256k1 = { version = "=0.29.100", default-features = false, features = ["alloc", "recovery"] }
+bitcoin_hashes = { version = "=0.14.101", default-features = false, features = ["alloc"] }
+aes = { version = "=0.9.3", default-features = false }
+cbc = { version = "=0.2.1", default-features = false }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+# The host alone: a card through pcscd, and the base58 of an xpub for the tool.
+pcsc = { version = "2.9", optional = true }
+
+[[bin]]
+name = "satochip-tool"
+path = "src/bin/satochip-tool.rs"
+required-features = ["tool"]
+
+[features]
+default = ["std", "crypto", "mock"]
+std = ["specte-smartcard/std", "secp256k1/std", "bitcoin_hashes/std", "specte-wallet?/std", "specte-crypto?/std"]
+crypto = ["dep:specte-crypto", "dep:specte-wallet"]
+low-memory = ["secp256k1/lowmemory", "specte-wallet?/low-memory", "specte-crypto?/low-memory"]
+mock = ["dep:specte-wallet"]
+# The tool of the host (`satochip-tool`): a reader of pcscd, and the xpubs in base58.
+tool = ["dep:pcsc", "dep:specte-wallet", "std"]
+
+[dev-dependencies]
+base64 = "0.22.1"
+bitcoin = "=0.32.102"
+serde_json = "1"
+specte-wallet = { path = "../wallet" }
+specte-crypto = { path = "../crypto" }

@@ -1462,6 +1462,14 @@ impl Model {
             self.set("error_message", Var::Str(message));
         }
         self.state = target;
+        if self.state == "boot" {
+            if let Some((left, max)) = self.crypto.card_pin_tries() {
+                self.set("pin_set", Var::Bool(true));
+                self.set("first_boot", Var::Bool(true));
+                self.set("attempts_left", Var::Int(i64::from(left)));
+                self.set("attempts_max", Var::Int(i64::from(max)));
+            }
+        }
         // automatic transitions (boot)
         for _ in 0..10 {
             let auto = self.spec.transitions.iter().find(|t| {
@@ -1619,7 +1627,7 @@ impl Model {
     /// guard reads them, not before: the card is asked nothing on a screen whose rows do
     /// not name it. `file_exists` asks for the name the legacy would write from this row
     /// (`Model::file_at`), the name the write takes if the row fires.
-    fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
+    fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>, pin_verdict: Option<bool>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
         let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
             flags.insert("host request".into(), Val::Bool(true));
@@ -1671,8 +1679,16 @@ impl Model {
                     }
                 }
                 Action::Pin(p) => match row.arg.as_deref() {
-                    Some("correct") => if *p != self.str_var("pin") { continue; },
-                    Some("wrong") => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
+                    Some("correct") => match pin_verdict {
+                        Some(true) => {}
+                        Some(false) => continue,
+                        None => if *p != self.str_var("pin") { continue; },
+                    },
+                    Some("wrong") => match pin_verdict {
+                        Some(false) => {}
+                        Some(true) => continue,
+                        None => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
+                    },
                     _ => {}
                 },
                 Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
@@ -1876,8 +1892,40 @@ impl Model {
         let was_closed = self.host_closed;
         // what the smartcard says to a guard is said to this action alone
         self.card_refused = None;
-        let (t, mut flags, value) = self.find_transition(action, overlay)
+        let mut pin_verdict = None;
+        let mut card_loaded = false;
+        if matches!(self.state.as_str(), "pin.enter" | "pin.change.old") {
+            if let Action::Pin(p) = action {
+                if let Some(check) = self.crypto.verify_pin(p) {
+                    match check {
+                        Ok(loaded) => {
+                            pin_verdict = Some(true);
+                            card_loaded = loaded;
+                        }
+                        Err(tries_left) => {
+                            pin_verdict = Some(false);
+                            self.set("attempts_left", Var::Int(i64::from(tries_left) + 1));
+                        }
+                    }
+                }
+            }
+        }
+        let (t, mut flags, value) = self.find_transition(action, overlay, pin_verdict)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        let mut card_pin_changed = false;
+        if prev_state == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
+            if let Action::Pin(p) = action {
+                if self.str_var("pin_flow") == "change" {
+                    if let Some(res) = self.crypto.change_pin(p) {
+                        res?;
+                        card_pin_changed = true;
+                    }
+                } else if let Some(res) = self.crypto.card_setup(p) {
+                    res?;
+                    card_pin_changed = true;
+                }
+            }
+        }
         // what the card host saved is let go of where the prompt that told of it, or the
         // code of it, is left (`sdhost`)
         if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
@@ -1913,6 +1961,23 @@ impl Model {
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
         self.wallet_before(&t)?;
+        if prev_state == "pin.enter"
+            && pin_verdict == Some(true)
+            && self.vars.get("mnemonic_loaded") != Some(&Var::Bool(true))
+        {
+            if card_loaded {
+                if self.stack.last().map(String::as_str) == Some("menu.init") {
+                    if let Some(top) = self.stack.last_mut() {
+                        *top = String::from("menu.main");
+                    }
+                }
+                self.set("mnemonic_loaded", Var::Bool(true));
+                self.set("wallets", Var::List(vec![String::from("Default")]));
+                self.kept_key_came();
+            } else if self.stack.is_empty() {
+                self.stack.push(String::from("menu.init"));
+            }
+        }
         // the smartcard: what the row asks of the card is asked before anything of the row is
         // set, and a card that does not answer refuses the whole row (`smartcard`)
         let refused = self.card_refused.take();
@@ -1977,6 +2042,15 @@ impl Model {
                 Ok(Some(Gone::Prompt { state })) => target = state,
                 Ok(None) => {}
             },
+        }
+        // a smartcard whose PIN has no try left is blocked, not wiped: its seed is safe
+        // and its PUK unblocks it, so the alert of the wipe of the keystore of the device
+        // is not what is shown
+        if target == "alert.critical_wipe" && pin_verdict == Some(false) && self.vars.get("attempts_left") == Some(&Var::Int(1)) {
+            target = String::from("error");
+            error = Some(String::from(
+                "Smartcard error: The PIN of the smartcard is blocked.\n\nNo more PIN attempts! Unblock it with its PUK code.",
+            ));
         }
         let depth = self.depth_of(&t);
         if let Some(push) = &push {
@@ -2105,7 +2179,11 @@ impl Model {
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
-                self.set("pin", Var::Str(p.clone()));
+                if card_pin_changed {
+                    self.set("pin_tmp", Var::Null);
+                } else {
+                    self.set("pin", Var::Str(p.clone()));
+                }
                 let max = if let Var::Int(m) = self.vars.get("attempts_max").cloned().unwrap_or(Var::Int(10)) { m } else { 10 };
                 self.set("attempts_left", Var::Int(max));
             }

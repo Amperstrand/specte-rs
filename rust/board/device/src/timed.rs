@@ -465,6 +465,24 @@ impl Crypto for TimedCrypto {
             wallet.xpub_export(derivation, network)
         })
     }
+
+    fn card_pin_tries(&mut self) -> Option<(u8, u8)> {
+        // not one of the figures: a question of the boot, answered once
+        self.inner.card_pin_tries()
+    }
+
+    fn verify_pin(&mut self, pin: &str) -> Option<Result<bool, u8>> {
+        // not one of the figures: the PIN is not logged, and neither is its answer
+        self.inner.verify_pin(pin)
+    }
+
+    fn change_pin(&mut self, new_pin: &str) -> Option<Result<(), String>> {
+        self.inner.change_pin(new_pin)
+    }
+
+    fn card_setup(&mut self, pin: &str) -> Option<Result<(), String>> {
+        self.inner.card_setup(pin)
+    }
 }
 
 #[cfg(test)]

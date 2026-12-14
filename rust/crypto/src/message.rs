@@ -12,9 +12,10 @@ use crate::stripped;
 
 use bitcoin::hashes::{sha256d, Hash, HashEngine};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
+use bitcoin::secp256k1::ecdsa::{RecoverableSignature, RecoveryId};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
 use bitcoin::secp256k1::hashes::sha512;
-use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing};
+use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing, Verification};
 use specte_wallet::key::Wif;
 use specte_wallet::network::Network;
 use specte_wallet::path::{self, HARDENED};
@@ -22,7 +23,7 @@ use zeroize::Zeroizing;
 
 use specte_model::ShownMessage;
 
-use crate::{base64, refused, Loaded};
+use crate::{base64, refused, Loaded, RemoteKey};
 
 /// The hash a message is signed over: SHA-256d of the prefix Electrum defined, the length
 /// of the message as a CompactSize in front of it.
@@ -62,7 +63,7 @@ pub fn sign_message<C: Signing>(
     key: &Loaded,
     request: &str,
 ) -> Result<String, String> {
-    let (derivation, message) = read(Some(key), request)?;
+    let (derivation, message) = read(Some(key.fingerprint()), request)?;
     let secret = key
         .derive_with(secp, &derivation)
         .and_then(|key| key.secret_key())
@@ -77,12 +78,44 @@ pub fn sign_message<C: Signing>(
     Ok(base64::encode(&ser))
 }
 
+/// Signs a message using a hardware-backed [`RemoteKey`], recovering the Electrum recovery
+/// id against the card's derived public key.
+pub fn sign_message_by<C: Signing + Verification>(
+    secp: &Secp256k1<C>,
+    fingerprint: [u8; 4],
+    card: &mut dyn RemoteKey,
+    request: &str,
+) -> Result<String, String> {
+    let (derivation, message) = read(Some(fingerprint), request)?;
+    let digest = message_hash(&message);
+    let msg = Message::from_digest(digest);
+    let mut signature = card.sign_hash(&derivation, &digest)?;
+    signature.normalize_s();
+    let pubkey = card
+        .extended_public(&derivation)?
+        .public_key_with(secp)
+        .map_err(|_| refused("Unknown error"))?;
+    let compact = signature.serialize_compact();
+    let rec_id = (0..4)
+        .find_map(|id| {
+            let rid = RecoveryId::from_i32(id).ok()?;
+            let rec = RecoverableSignature::from_compact(&compact, rid).ok()?;
+            let recovered = secp.recover_ecdsa(&msg, &rec).ok()?;
+            (recovered == pubkey.inner).then_some(id as u8)
+        })
+        .ok_or_else(|| refused("Unknown error"))?;
+    let mut ser = Vec::with_capacity(65);
+    ser.push(27 + rec_id + 4);
+    ser.extend_from_slice(&compact);
+    Ok(base64::encode(&ser))
+}
+
 /// A request of a message signature as the legacy reads it: the steps of the path and the
 /// bytes of the message. A path that starts with the fingerprint of the device instead of
 /// `m` has to name the key of the device, so a device without a key refuses it (the
 /// legacy cannot be asked anything then: this is the line of its other apps); a path that
 /// does not parse is refused the way the legacy's host answers a `ValueError`.
-fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), String> {
+fn read(fingerprint: Option<[u8; 4]>, request: &str) -> Result<(Vec<u32>, Vec<u8>), String> {
     // the legacy splits the stripped request at the first space
     let request = stripped(request);
     let (token, message) = request
@@ -95,10 +128,10 @@ fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), Stri
         // after a fingerprint of fewer than eight characters) is a `binascii` error in
         // the legacy, answered as an exception it does not know; fewer than four bytes
         // are not the fingerprint of the device
-        let fingerprint = Vec::<u8>::from_hex(token.get(..8).unwrap_or(token))
+        let asked = Vec::<u8>::from_hex(token.get(..8).unwrap_or(token))
             .map_err(|_| refused("Unknown error"))?;
-        let key = key.ok_or_else(|| refused("Device is locked"))?;
-        if fingerprint != key.fingerprint() {
+        let mine = fingerprint.ok_or_else(|| refused("Device is locked"))?;
+        if asked != mine {
             return Err(refused("Not my fingerprint"));
         }
         String::from(token.get(8..).unwrap_or(""))
@@ -122,8 +155,8 @@ fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), Stri
 /// decoded as text, or `Hex message:` with their hex when they are not UTF-8 (the
 /// MicroPython of the device checks no other encoding than UTF-8, whatever the name it
 /// is given).
-pub fn show(key: Option<&Loaded>, request: &str) -> Result<ShownMessage, String> {
-    let (steps, message) = read(key, request)?;
+pub fn show(fingerprint: Option<[u8; 4]>, request: &str) -> Result<ShownMessage, String> {
+    let (steps, message) = read(fingerprint, request)?;
     let path = core::iter::once(String::from("m"))
         .chain(steps.iter().map(|step| {
             if *step >= HARDENED {
@@ -329,7 +362,7 @@ mod tests {
     #[test]
     fn the_screen_of_a_message_signature_shows_the_message() {
         let key = Loaded::load(WORDS).expect("key");
-        let shown = |request: &str| show(Some(&key), request);
+        let shown = |request: &str| show(Some(key.fingerprint()), request);
         // stripped as the legacy strips bytes: the whitespace of ASCII, a vertical tab
         // included
         assert_eq!(shown(" m/0/1 ascii:hi\x0b\n").expect("shown").message, "hi");

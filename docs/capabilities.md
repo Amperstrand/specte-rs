@@ -94,6 +94,10 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
 - **The smart card**: `specte-smartcard` holds the data format of the legacy applet, a
   keystore and a virtual card, all built and tested. No host boots with it: a user reaches
   none of it (`CAP.smartcard` in course, `DIV.smartcard-keystore-not-legacy`, #137).
+  The Satochip is another card, and one a device reaches: `specte-satochip` puts the key of
+  the device on it (`docs/satochip.md`). It is proved on the loopback of the host, with a
+  real card and with simulators; in the firmware it builds and has not run on a board
+  (`satochip-key-on-a-card`).
 - **Persistence**: since #345 the wallets the host brought and the label survive a boot
   (kept on the card); **no key and no PIN does** (`CAP.storage`: #338, steps (b) and (c)).
 - **A fee limit**: none (#289).

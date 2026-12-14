@@ -17,6 +17,13 @@
 //! recorded answers (`specte_model::VectorCrypto`) behind the seam instead, and `!identity`
 //! says `"crypto": "recorded"` then. The arguments are read by `DeviceArgs::parse`
 //! (`loopback/common.rs`), which the `window` example reads the same way.
+//!
+//! `--smartcard=unix:<path>` puts a Satochip in the slot of the smartcard: `path` is the
+//! socket of a relay that holds the card (`satochip-tool serve --reader <name> --socket
+//! <path>`, or `--sim <host:port>` for the simulator of the applet). The key is the card's
+//! then, and the real wallet asks it for public keys and signatures over the same `RemoteKey`
+//! the firmware's slot will (`specte_satochip::SatochipKey`): the device comes up asking for
+//! the PIN of the card, and never holds the seed. `!identity` says `"smartcard": "satochip"`.
 
 #[path = "loopback/common.rs"]
 mod common;

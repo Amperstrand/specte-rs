@@ -5,7 +5,8 @@
 //! (`specte-render`) come together here with the hardware they run on: the panel, the touch
 //! controller, the scanner of the camera host (USART6: PG14 sends, PG9 receives, 115200
 //! 8N1; `gm65`) and the ST-LINK virtual COM port (USART3: PB10 sends, PB11 receives,
-//! 115200 8N1).
+//! 115200 8N1). With the feature `satochip`, the slot of the smartcard too (USART2 in its
+//! smartcard mode; `scard`): the key of the device is the one on the card.
 //!
 //! Over the console: at boot what the board found out about itself, then the line protocol
 //! the harness speaks with the simulator, on the carrier of the legacy board's trace console
@@ -29,6 +30,8 @@ extern crate alloc;
 mod entropy;
 mod gm65;
 mod image;
+#[cfg(feature = "satochip")]
+mod scard;
 mod slot;
 
 use alloc::boxed::Box;
@@ -266,6 +269,11 @@ impl Board for Facts {
             "sd": self.card.is_ready(),
             "scanner": self.scanner.is_reading(),
         });
+        // the slot of the smartcard, where the build has it: the key is the card's
+        #[cfg(feature = "satochip")]
+        if let J::Object(event) = &mut event {
+            event.insert("smartcard".to_string(), J::String("satochip".to_string()));
+        }
         // the image says of itself what it can: its length, its CRC, whether the unit agreed
         if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
             event.extend(image);
@@ -490,9 +498,11 @@ async fn main(spawner: Spawner) {
     let legacy = spec.legacy_commit.clone();
     // The wallet, where the build has it: the real one behind the model's `Crypto` seam, a
     // key made from the entropy of the chip or from words, and every call of it timed for
-    // `!status` (the figures live apart from the wallet the model holds). The same hardware
-    // generator is shared with the model's `RandomBytes` seam to shuffle PIN keypads. Without
-    // the feature the model keeps the recorded answers and the clock-seeded shuffle.
+    // `!status` (the figures live apart from the wallet the model holds). With the feature
+    // `satochip` the key is the one on the card in the slot instead, and the wallet starts
+    // locked on the PIN of the card (`scard`). The same hardware generator is shared with
+    // the model's `RandomBytes` seam to shuffle PIN keypads. Without the feature the model
+    // keeps the recorded answers and the clock-seeded shuffle.
     #[cfg(feature = "wallet")]
     static WALLET_STATS: StaticCell<Stats> = StaticCell::new();
     #[cfg(feature = "wallet")]
@@ -531,6 +541,25 @@ async fn main(spawner: Spawner) {
     };
     #[cfg(not(feature = "wallet"))]
     let recorded: Box<dyn specte_model::Crypto> = Box::new(specte_model::VectorCrypto::new(&spec));
+    #[cfg(all(feature = "wallet", not(feature = "satochip")))]
+    let wallet = specte_crypto::RealCrypto::with_entropy(
+        specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+        Box::new(shared_entropy),
+    );
+    // the card in the slot takes the pins of its line for as long as the board runs
+    #[cfg(all(feature = "wallet", feature = "satochip"))]
+    let wallet = scard::wallet(
+        specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+        shared_entropy,
+        scard::Slot {
+            usart: p.USART2,
+            io: p.PA2,
+            clock: p.PA4,
+            reset: p.PG10,
+            supply: p.PC5,
+            seat: p.PC2,
+        },
+    );
     #[cfg(feature = "wallet")]
     let model = Model::with_random_bytes(
         spec,
@@ -538,10 +567,7 @@ async fn main(spawner: Spawner) {
         vars,
         Box::new(Upclock),
         Box::new(TimedCrypto::new(
-            Box::new(specte_crypto::RealCrypto::with_entropy(
-                specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
-                Box::new(shared_entropy),
-            )),
+            Box::new(wallet),
             Box::new(|| Instant::now().as_micros()),
             wallet_stats,
         )),
@@ -549,14 +575,7 @@ async fn main(spawner: Spawner) {
         Box::new(shared_entropy),
     );
     #[cfg(not(feature = "wallet"))]
-    let model = Model::with_storage(
-        spec,
-        "boot",
-        vars,
-        Box::new(Upclock),
-        recorded,
-        storage,
-    );
+    let model = Model::with_storage(spec, "boot", vars, Box::new(Upclock), recorded, storage);
     let mut session = Session::new(model);
     let model_ms = began.elapsed().as_millis();
     let used = ALLOCATOR.lock().used();

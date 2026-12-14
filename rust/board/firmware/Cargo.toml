@@ -33,6 +33,8 @@ specte-crypto = { path = "../../crypto", default-features = false, optional = tr
 specte-device = { path = "../device" }
 specte-model = { workspace = true }
 specte-render = { path = "../render" }
+specte-smartcard = { path = "../../smartcard", default-features = false, optional = true }
+specte-satochip = { path = "../../satochip", default-features = false, features = ["crypto", "low-memory"], optional = true }
 static_cell = { workspace = true }
 stm32-metapac = { workspace = true }
 
@@ -45,6 +47,11 @@ default = []
 # `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
 # figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
+# The key on a Satochip in the slot of the board: the applet of the card behind USART2 in
+# its smartcard mode (`scard`), and the wallet with it. The wallet is needed for the keys
+# the card derives. The line is the one of the legacy's reader and has not run on the
+# board yet: the README of the board says what was proved, and where.
+satochip = ["wallet", "dep:specte-smartcard", "dep:specte-satochip"]
 # Builds `examples/card.rs` alone: the card (`specte-card`) linked for the board, over a
 # block device in memory.
 card-proof = []

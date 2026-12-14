@@ -561,6 +561,29 @@ pub trait Crypto: Send {
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
+    /// Remaining and maximum PIN attempts for a hardware-backed keystore (such as a Satochip
+    /// smartcard) that is already set up at boot. `None` for software/RAM keystores.
+    fn card_pin_tries(&mut self) -> Option<(u8, u8)> {
+        None
+    }
+    /// Verifies a PIN against a hardware-backed keystore (`pin.enter` / `pin.change.old`).
+    /// `None` means the model checks against its own `pin` variable as usual. `Some(Ok(true))`
+    /// means the card verified the PIN and already has a seed loaded; `Some(Ok(false))` means
+    /// verified with no seed yet; `Some(Err(tries_left))` means wrong PIN.
+    fn verify_pin(&mut self, _pin: &str) -> Option<Result<bool, u8>> {
+        None
+    }
+    /// Changes the PIN on a hardware-backed keystore after `pin.change.old` verified the old
+    /// PIN. `None` means the model keeps the new PIN locally as usual.
+    fn change_pin(&mut self, _new_pin: &str) -> Option<Result<(), String>> {
+        None
+    }
+    /// A PIN is chosen on a device whose keystore is a hardware card that has none yet
+    /// (`pin.setup.choose`). `None` means the keystore is the model's own; `Some(Err(line))`
+    /// refuses the row with the line, as a card that has to be set up from a host is.
+    fn card_setup(&mut self, _pin: &str) -> Option<Result<(), String>> {
+        None
+    }
 }
 
 /// The answers the spec records, where the model used to keep them: what the

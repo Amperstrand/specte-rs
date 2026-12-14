@@ -110,19 +110,15 @@ pub fn export(
     )
 }
 
-/// The same, with a context of the caller.
-pub fn export_with<C: Signing>(
-    secp: &Secp256k1<C>,
-    root: &HdKey,
+/// Formats an already-derived public extended key at `derivation` for the export screen.
+pub fn export_from_key(
+    xpub: &HdKey,
     derivation: &str,
     network: Network,
     legacy_fingerprint: [u8; 4],
 ) -> Result<XpubExport, Error> {
     let derivation = derivation.trim_end_matches('/');
     let indexes = path::parse(derivation)?;
-    let xpub = root
-        .derive_private_with(&indexes, secp)?
-        .to_public_with(secp)?;
     let account_version = slip132::detect_version(&indexes, "xpub", Some(network))?;
     let plain = network.version("xpub").ok_or(Error::ValueError)?;
     let canonical = xpub.to_base58(Some(plain))?;
@@ -144,6 +140,22 @@ pub fn export_with<C: Signing>(
     })
 }
 
+/// The same, with a context of the caller.
+pub fn export_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    derivation: &str,
+    network: Network,
+    legacy_fingerprint: [u8; 4],
+) -> Result<XpubExport, Error> {
+    let derivation = derivation.trim_end_matches('/');
+    let indexes = path::parse(derivation)?;
+    let xpub = root
+        .derive_private_with(&indexes, secp)?
+        .to_public_with(secp)?;
+    export_from_key(&xpub, derivation, network, legacy_fingerprint)
+}
+
 /// The account file of the device: one `[fingerprint/84h/0h/0h]xpub` line per account type.
 pub fn account_file(
     root: &HdKey,
@@ -160,10 +172,9 @@ pub fn account_file(
     )
 }
 
-/// The same, with a context of the caller.
-pub fn account_file_with<C: Signing>(
-    secp: &Secp256k1<C>,
-    root: &HdKey,
+/// The account file built by deriving public keys through `derive`.
+pub fn account_file_by(
+    mut derive: impl FnMut(&[u32]) -> Result<HdKey, Error>,
     network: Network,
     account: u32,
     legacy_fingerprint: [u8; 4],
@@ -173,9 +184,7 @@ pub fn account_file_with<C: Signing>(
         .iter()
         .map(|account_type| {
             let derivation = account_path(account_type, network, account);
-            let xpub = root
-                .derive_private_with(&path::parse(&derivation)?, secp)?
-                .to_public_with(secp)?;
+            let xpub = derive(&path::parse(&derivation)?)?;
             let shown = derivation.replace("m/", "").replace('\'', "h");
             let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
             Ok(format!(
@@ -184,6 +193,37 @@ pub fn account_file_with<C: Signing>(
             ))
         })
         .collect()
+}
+
+/// The same, with a context of the caller.
+pub fn account_file_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<Vec<String>, Error> {
+    account_file_by(
+        |indexes| root.derive_private_with(indexes, secp)?.to_public_with(secp),
+        network,
+        account,
+        legacy_fingerprint,
+    )
+}
+
+/// The account file text built by deriving public keys through `derive`.
+pub fn account_file_text_by(
+    derive: impl FnMut(&[u32]) -> Result<HdKey, Error>,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    let mut text = String::new();
+    for line in account_file_by(derive, network, account, legacy_fingerprint)? {
+        text.push_str(&line);
+        text.push('\n');
+    }
+    Ok(text)
 }
 
 /// The account file in the format of Specter-DIY, as the BIP-85 app of the legacy writes
@@ -263,10 +303,9 @@ pub fn coldcard_file(
     )
 }
 
-/// The same, with a context of the caller.
-pub fn coldcard_file_with<C: Signing>(
-    secp: &Secp256k1<C>,
-    root: &HdKey,
+/// The Coldcard JSON file built by deriving public keys through `derive` (where `&[]` is master).
+pub fn coldcard_file_by(
+    mut derive: impl FnMut(&[u32]) -> Result<HdKey, Error>,
     network: Network,
     account: u32,
     legacy_fingerprint: [u8; 4],
@@ -274,7 +313,7 @@ pub fn coldcard_file_with<C: Signing>(
     let plain = network.version("xpub").ok_or(Error::ValueError)?;
     let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
     let base58 = |key: &HdKey, version: [u8; 4]| key.to_base58(Some(version));
-    let master = root.to_public_with(secp)?;
+    let master = derive(&[])?;
     let mut text = format!(
         "{{\"xpub\": {}, \"xfp\": \"{}\", \"account\": {}, \"chain\": \"{}\"",
         json_string(&base58(&master, plain)?),
@@ -285,9 +324,7 @@ pub fn coldcard_file_with<C: Signing>(
     for account_type in &ACCOUNT_TYPES {
         let derivation = account_path(account_type, network, account);
         let indexes = path::parse(&derivation)?;
-        let xpub = root
-            .derive_private_with(&indexes, secp)?
-            .to_public_with(secp)?;
+        let xpub = derive(&indexes)?;
         let slip132 = slip132::detect_version(&indexes, "xpub", Some(network))?;
         text.push_str(&format!(
             ", \"{}\": {{\"name\": {}, \"deriv\": {}, \"xpub\": {}, \"_pub\": {}}}",
@@ -300,6 +337,28 @@ pub fn coldcard_file_with<C: Signing>(
     }
     text.push('}');
     Ok(text)
+}
+
+/// The same, with a context of the caller.
+pub fn coldcard_file_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<String, Error> {
+    coldcard_file_by(
+        |indexes| {
+            if indexes.is_empty() {
+                root.to_public_with(secp)
+            } else {
+                root.derive_private_with(indexes, secp)?.to_public_with(secp)
+            }
+        },
+        network,
+        account,
+        legacy_fingerprint,
+    )
 }
 
 #[cfg(test)]

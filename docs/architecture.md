@@ -34,7 +34,7 @@ device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
 Two cargo workspaces, because they build for two targets:
 
 - `rust/` is built for the host: `model`, `sim`, `wallet`, `wallet-vectors`, `crypto`,
-  `qr-encode`, `smartcard`.
+  `qr-encode`, `smartcard`, `satochip`.
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
   `render`, `firmware`. The crates that touch no hardware also build for the host, where
   their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
@@ -62,7 +62,7 @@ and a test is a trait it is given.
 
 | seam | file | what stands behind it |
 |---|---|---|
-| `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet |
+| `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet, with its key on the device or on a Satochip (`RemoteKey`) |
 | `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
 | `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
 | `Clock`, `RandomBytes` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`); in the firmware the generator of the chip, with the boot clock as the fallback of the keypad |
@@ -99,6 +99,12 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
   transport (`CardTransport`), the secure channel, `MemoryCardClient` and `CardKeystore`.
   It is built and tested, and behind no device: a user reaches none of it
   (`DIV.smartcard-keystore-not-legacy`, #137).
+- **`specte-satochip`** (`rust/satochip`): the Satochip applet of a JavaCard, the key on a
+  card (`docs/satochip.md`). The secure channel, the commands the wallet needs, `SatochipKey`
+  behind `RemoteKey` of `specte-crypto`, T=1 over a line of characters (`iso7816.rs`) for
+  the reader the firmware has (`rust/board/firmware/src/scard.rs`, not run on a board yet),
+  a mock of the applet, and the tool of a host. On the loopback it is reached through a
+  socket, with the tool as the relay to a reader or a simulator.
 
 ## One session engine
 

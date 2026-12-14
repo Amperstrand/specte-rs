@@ -159,6 +159,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
        crypto/             the real wallet behind the model's `Crypto` seam
        qr-encode/          the three QR forms of the legacy, encoded and decoded
        smartcard/          the data format of the legacy applet, a keystore, a virtual card
+       satochip/           the Satochip applet: the key on a card, T=1 over a line, a host tool (docs/satochip.md)
        sim/                specte-sim: navigation + Slint renderer + snapshot protocol
      rust/board/           the workspace built for the board, and for the host where it can
        card/               the card: a FAT volume over a block device (no_std)

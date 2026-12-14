@@ -1,7 +1,9 @@
 //! Shared host-side device plumbing for the `loopback` and `window` examples.
 //!
 //! The wallet behind the model's `Crypto` seam is the real one unless `--wallet=recorded`
-//! asks for the recorded answers (`specte_device::WalletMode`).
+//! asks for the recorded answers (`specte_device::WalletMode`). With `--smartcard=unix:<path>`
+//! the key of the real wallet is a Satochip's, reached through the socket of a relay
+//! (`satochip-tool serve --socket`): [`build_device`] connects it before anything else is made.
 
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};
@@ -16,7 +18,7 @@ use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::Size;
 use serde_json::{json, Value as J};
 use specte_card::{BlockDevice, Fat, FileBlocks};
-use specte_crypto::{Entropy, Network, RealCrypto};
+use specte_crypto::{Entropy, Network, RealCrypto, RemoteKey};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
@@ -34,6 +36,8 @@ pub struct Panel {
     spec: String,
     wallet: Option<(&'static str, &'static Stats)>,
     card: &'static str,
+    /// what is in the slot for a smartcard: the applet's name, or `absent`
+    smartcard: &'static str,
     stepped: Option<Stepped>,
 }
 
@@ -43,6 +47,7 @@ impl Panel {
         spec: String,
         wallet: Option<(&'static str, &'static Stats)>,
         card: &'static str,
+        smartcard: &'static str,
         stepped: Option<Stepped>,
     ) -> Panel {
         Panel {
@@ -52,6 +57,7 @@ impl Panel {
             spec,
             wallet,
             card,
+            smartcard,
             stepped,
         }
     }
@@ -104,6 +110,7 @@ impl Board for Panel {
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
             "storage": self.card,
+            "smartcard": self.smartcard,
             "console": "sync",
             "clock": if self.stepped.is_some() { "step" } else { "wall" },
         })
@@ -234,6 +241,10 @@ pub struct DeviceArgs {
     pub image: Option<String>,
     pub fail_from: Option<u64>,
     pub usb: Option<String>,
+    /// the smartcard in the slot: the socket of a relay (`satochip-tool serve`), when
+    /// `--smartcard=unix:<path>` was given. The key is the card's then: it never enters
+    /// the device.
+    pub smartcard: Option<String>,
 }
 
 impl DeviceArgs {
@@ -265,6 +276,13 @@ impl DeviceArgs {
             .iter()
             .find_map(|arg| arg.strip_prefix("--usb="))
             .map(str::to_string);
+        let smartcard = args.iter().find_map(|arg| arg.strip_prefix("--smartcard=")).map(|said| {
+            if !said.starts_with("unix:") {
+                eprintln!("--smartcard={said}: a smartcard is reached as unix:<path>, the socket of a relay");
+                std::process::exit(2);
+            }
+            said.to_string()
+        });
         Self {
             network,
             wallet,
@@ -272,7 +290,20 @@ impl DeviceArgs {
             image,
             fail_from,
             usb,
+            smartcard,
         }
+    }
+}
+
+/// Random bytes for the handshake of the smartcard's secure channel: the random device of
+/// the kernel, as [`HostEntropy`] is the entropy of a new key.
+pub struct HostRandom;
+
+impl specte_model::RandomBytes for HostRandom {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        std::fs::File::open("/dev/urandom")
+            .and_then(|mut file| file.read_exact(bytes))
+            .is_ok()
     }
 }
 
@@ -292,6 +323,31 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         },
     };
     let storage = if card.is_some() { "image" } else { "absent" };
+    // the smartcard of the slot, connected before anything else is made: a card that
+    // cannot be reached is said and nothing starts
+    let network = Network::from_name(&args.network).unwrap_or_else(|| {
+        panic!(
+            "a network the device knows (main, test, signet, regtest), not {:?}",
+            args.network
+        )
+    });
+    let smartcard: Option<Box<dyn RemoteKey>> = args.smartcard.as_deref().map(|said| {
+        let path = &said["unix:".len()..];
+        if !args.wallet.is_real() {
+            eprintln!("--smartcard={said}: the card's key is the real wallet's (not --wallet=recorded)");
+            std::process::exit(2);
+        }
+        match specte_satochip::unix::UnixCard::connect(path) {
+            Ok(card) => {
+                Box::new(specte_satochip::SatochipKey::new(card, HostRandom)) as Box<dyn RemoteKey>
+            }
+            Err(why) => {
+                eprintln!("--smartcard={said}: {why}");
+                std::process::exit(2);
+            }
+        }
+    });
+    let slot = if smartcard.is_some() { "satochip" } else { "absent" };
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str(args.network.clone()));
     vars.insert("pin_set".to_string(), Var::Bool(false));
@@ -307,6 +363,7 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         spec.legacy_commit.clone(),
         stats.map(|stats| ("host-urandom", stats)),
         storage,
+        slot,
         stepped.clone(),
     );
     let card: Box<dyn Storage> = match card {
@@ -315,14 +372,10 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     };
     let wallet: Box<dyn specte_model::Crypto> = match stats {
         Some(stats) => {
-            let real = Network::from_name(&args.network)
-                .map(|network| RealCrypto::with_entropy(network, Box::new(HostEntropy)))
-                .unwrap_or_else(|| {
-                    panic!(
-                        "a network the device knows (main, test, signet, regtest), not {:?}",
-                        args.network
-                    )
-                });
+            let real = match smartcard {
+                Some(card) => RealCrypto::with_card(network, Some(Box::new(HostEntropy)), card),
+                None => RealCrypto::with_entropy(network, Box::new(HostEntropy)),
+            };
             let began = Instant::now();
             Box::new(TimedCrypto::new(
                 Box::new(real),

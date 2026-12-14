@@ -179,6 +179,7 @@ the entropy of the chip (#31). Both images are built the same way:
 ```
 cargo build --release -p specte-board   # the recorded answers
 cargo build --release -p specte-board --features wallet
+cargo build --release -p specte-board --features satochip   # the wallet, the key on a card
 ```
 
 | firmware, release | text | data | bss | left in the flash |
@@ -246,6 +247,17 @@ bytes of the image more than on `main` (588,392, 80 and 9,800, and 1,426,324, 84
 10,360), and 8 and 40 bytes of the static memory more. In the image without the wallet
 nothing gives the model a source: the drawing from bytes is linked, and the order stays
 the clock's.
+
+With the key on a Satochip in the slot of the board (the feature `satochip` of
+`specte-board`, on top of `wallet`; `firmware/src/scard.rs` and `docs/satochip.md`), built
+from `8f78b28` with the work of the card on top of it on 2026-12-14: with the wallet alone
+1,514,440, 140 and 15,796 (582,572 left), with the card 1,542,220, 140 and 15,796 (554,792
+left): 27,780 bytes of the text more, and the static memory as it was. The line of the slot
+is USART2 in its smartcard mode, with the registers of the legacy's reader; the T=1 over it
+is proved on the host (`satochip/tests/t1.rs`, against a peer that speaks it for the mock
+card). **Nothing of it has run on a board**: that the receiver hears the card on the one
+wire of the slot, that the seat is seen by the `OFF` pin, and the journey with a card are
+the board's to show.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
