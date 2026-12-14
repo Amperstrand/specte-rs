@@ -29,10 +29,24 @@ def main_menu(screen: dict) -> bool:
     ]
 
 
+def enter_the_pin(command) -> int:
+    """The PIN typed until the device is past its pad. Said: how many times it was typed. A
+    device that keeps its PIN from one start to the next (the loopback with an image of the
+    flash, `--flash`) asks for the one set before, and one entry opens it; a device that keeps
+    nothing asks for a PIN to be chosen and confirmed, and the entry is typed twice (the pad
+    asks again between the two). No screen is asked of the device on the way: some tests read
+    the lines the tool sends. A start that warns of attempts spent is not opened from here (the
+    tests spend none): its pad refuses the PIN, and the journey ends there."""
+    for typed in (1, 2):
+        if command(json.dumps({"cmd": "pin", "value": PIN})).get("template") != "pin":
+            return typed
+    return 2
+
+
 def unlocked(click, command, words: str, screen) -> None:
-    """A fresh device up to its main menu, with `words` for key (as `unlock_with` of the journeys)."""
-    for _ in range(2):
-        command(json.dumps({"cmd": "pin", "value": PIN}))
+    """A device up to its main menu, past its pad (`enter_the_pin`), with `words` for key (as
+    `unlock_with` of the journeys)."""
+    enter_the_pin(command)
     click("Enter recovery phrase")
     command(json.dumps({"cmd": "mnemonic", "value": words}))
     click(DONE)

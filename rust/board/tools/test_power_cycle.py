@@ -20,8 +20,13 @@ What is not the port is judged here, with a stand-in where the device would be:
 - the signature after the PIN is given to Core: what the device signed is what Core judges,
   and a device that refuses to sign ends the journey instead of a verdict;
 - the words of the key are looked for in the bytes of the card;
-- the journey says as known only the checks of the defect it names: any other check that
-  fails is a FAIL, and the invariants keep counting.
+- the PIN is typed as many times as the device asks for it: once where the device keeps the
+  PIN set before (the loopback with its image of the flash, since #384), twice where it keeps
+  nothing and asks for one to be chosen and confirmed; and the image of the flash is given to
+  the loopback last, after its card, its wire and its source of codes;
+- a journey is said as known only where the checks that fail are the defect's own: any other
+  check that fails is a FAIL, and the invariants keep counting. No journey is known since
+  #384 (`KNOWN` is empty and `FIXED` names it): the mechanism is judged with a stand-in entry.
 
 Nothing here starts Bitcoin Core or a wallet: the journey for real is `journey.py
 --loopback --real --probe power-cycle`.
@@ -38,6 +43,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -331,69 +337,195 @@ class TheSignatureIsJudgedByCore(unittest.TestCase):
             journey.sign(SignedOnce(taps=9), core, {})
 
 
-class KnownSaysTheDefectAlone(unittest.TestCase):
-    """A journey is said known only where the checks that fail are the defect's own."""
+class NoJourneyIsKnown(unittest.TestCase):
+    """The defect of the power cycle is gone: the loopback keeps the PIN set before (#384, the
+    keystore at rest on an image of the flash), and the journey counts whole."""
 
-    DEFECT = dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], False)
-
-    def test_the_checks_of_the_defect_alone_are_known(self) -> None:
-        self.assertTrue(journey.known_defect("power-cycle", {"checks": {**self.DEFECT, "asks_for_the_pin": True}}))
-
-    def test_an_invariant_that_fails_is_not_known(self) -> None:
-        for check in ("asks_for_the_pin", "the_identity_is_the_one_of_before", "before_the_pin_sign_is_refused",
-                      "no_key_was_loaded_before_the_pin", "core_mined", "the_stop_is_abrupt"):
-            self.assertFalse(journey.known_defect("power-cycle", {"checks": {**self.DEFECT, check: False}}), check)
-
-    def test_a_journey_that_went_wrong_is_not_known(self) -> None:
-        self.assertFalse(journey.known_defect("power-cycle", {"checks": self.DEFECT, "error": "JourneyError: no answer"}))
-
-    def test_another_journey_is_never_known(self) -> None:
-        self.assertFalse(journey.known_defect("reset", {"checks": {"asks_for_a_pin": False}}))
+    def test_no_journey_is_known_and_the_power_cycle_names_what_fixed_it(self) -> None:
+        self.assertEqual(journey.KNOWN, {})
+        self.assertEqual(journey.FIXED["power-cycle"], "#384")
 
     def test_the_journey_is_registered_with_the_card(self) -> None:
-        self.assertEqual(set(journey.KNOWN), {"power-cycle"})
         self.assertIn("power-cycle", journey.PROBES)
         self.assertIn("power-cycle", journey.CARD_PROBES)
         self.assertEqual(journey.CARD_PROBES, ("sd-host", "power-cycle"))
 
-    def test_a_known_defect_whose_checks_all_pass_is_stale_and_fails(self) -> None:
-        all_pass = {**dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], True), "asks_for_the_pin": True}
-        record = {"name": "power-cycle", "checks": all_pass, "seconds": 1.2}
+    def test_nothing_is_known_so_no_check_is_excused(self) -> None:
+        checks = {"asks_for_the_pin": False}
+        record = {"name": "power-cycle", "checks": checks, "seconds": 1.2}
         self.assertFalse(journey.known_defect("power-cycle", record))
-        self.assertTrue(journey.known_is_stale("power-cycle", record))
+        self.assertFalse(journey.known_is_stale("power-cycle", record))
         line = journey.judge_probe("power-cycle", record)
+        self.assertNotIn("KNOWN", line)
+        self.assertFalse(record["ok"])
+        self.assertFalse(journey.run_ok({"journeys": [record]}), "a failing check fails the run")
+
+
+class ThePinIsTypedAsOftenAsTheDeviceAsks(unittest.TestCase):
+    """`enter_the_pin` with a stand-in for the device: the screens it answers to the lines
+    sent in a row are written here (the last one again where more lines come), and every line
+    it was sent is kept."""
+
+    class Pad:
+        def __init__(self, answers: list[dict]) -> None:
+            self.answers = answers
+            self.sent: list[dict] = []
+
+        def command(self, line: str, timeout: float = 60.0) -> dict:
+            self.sent.append(json.loads(line))
+            return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+
+    MENU = {"event": "screen", "template": "menu", "title": "What do you want to do?"}
+    CONFIRM = {"event": "screen", "template": "pin", "screen": "PinScreen", "title": "Confirm your PIN code"}
+
+    def test_a_device_that_keeps_its_pin_is_asked_once(self) -> None:
+        # the device of the loopback since #384: the image of the flash holds the PIN, the
+        # entry opens the device
+        device = self.Pad([self.MENU])
+        self.assertEqual(journey.enter_the_pin(device), 1)
+        self.assertEqual([sent["cmd"] for sent in device.sent], ["pin"])
+
+    def test_a_device_that_keeps_nothing_asks_for_one_twice(self) -> None:
+        # the device without an image of the flash: the entry is taken for the confirmation
+        # of the PIN chosen, and the second opens the device
+        device = self.Pad([self.CONFIRM, self.MENU])
+        self.assertEqual(journey.enter_the_pin(device), 2)
+        self.assertEqual([sent["cmd"] for sent in device.sent], ["pin", "pin"])
+
+    def test_an_alert_over_the_pad_is_left_to_the_journey(self) -> None:
+        # the alert of a wrong PIN after one entry: said as typed once, and the journey goes
+        # on to what the device shows
+        alert = {"event": "screen", "template": "alert", "title": "PIN error"}
+        device = self.Pad([alert])
+        self.assertEqual(journey.enter_the_pin(device), 1)
+        self.assertEqual(len(device.sent), 1)
+
+    def test_the_journey_goes_on_from_the_menu_the_pin_opens(self) -> None:
+        device = self.Pad([self.MENU, {"event": "screen", "template": "menu", "title": "Tools"}])
+        screen = journey.pin_and_enter(device, "Enter recovery phrase")
+        self.assertEqual(screen.get("title"), "Tools")
+        self.assertEqual(device.sent[-1], {"cmd": "click", "text": "Enter recovery phrase"})
+
+
+class KnownSaysTheDefectAlone(unittest.TestCase):
+    """A journey is said known only where the checks that fail are the defect's own. No journey
+    is known (`KNOWN` is empty since #384): the mechanism is judged with a stand-in entry, put
+    in `KNOWN` for the tests of this class alone and taken out after."""
+
+    # the stand-in: a journey of nobody, with the two checks the defect of the power cycle had
+    STAND_IN = {
+        "a-journey": {
+            "why": "a stand-in for a defect the port still has",
+            "checks": ("the_pin_set_before_is_the_one_asked_for", "a_key_offered_is_kept"),
+        },
+    }
+    DEFECT = {"the_pin_set_before_is_the_one_asked_for": False, "a_key_offered_is_kept": False}
+
+    def setUp(self) -> None:
+        patcher = mock.patch.dict(journey.KNOWN, self.STAND_IN, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_checks_of_the_defect_alone_are_known(self) -> None:
+        self.assertTrue(journey.known_defect("a-journey", {"checks": {**self.DEFECT, "asks_for_the_pin": True}}))
+
+    def test_an_invariant_that_fails_is_not_known(self) -> None:
+        for check in ("asks_for_the_pin", "the_identity_is_the_one_of_before", "before_the_pin_sign_is_refused",
+                      "no_key_was_loaded_before_the_pin", "core_mined", "the_stop_is_abrupt"):
+            self.assertFalse(journey.known_defect("a-journey", {"checks": {**self.DEFECT, check: False}}), check)
+
+    def test_a_journey_that_went_wrong_is_not_known(self) -> None:
+        self.assertFalse(journey.known_defect("a-journey", {"checks": self.DEFECT, "error": "JourneyError: no answer"}))
+
+    def test_another_journey_is_never_known(self) -> None:
+        self.assertFalse(journey.known_defect("reset", {"checks": {"asks_for_a_pin": False}}))
+
+    def test_a_known_defect_whose_checks_all_pass_is_stale_and_fails(self) -> None:
+        all_pass = {"the_pin_set_before_is_the_one_asked_for": True, "a_key_offered_is_kept": True, "asks_for_the_pin": True}
+        record = {"name": "a-journey", "checks": all_pass, "seconds": 1.2}
+        self.assertFalse(journey.known_defect("a-journey", record))
+        self.assertTrue(journey.known_is_stale("a-journey", record))
+        line = journey.judge_probe("a-journey", record)
         self.assertNotIn("KNOWN FAIL", line)
         self.assertNotIn("PASS", line)
-        self.assertIn("KNOWN is stale: the defect of power-cycle is gone, remove its entry", line)
+        self.assertIn("KNOWN is stale: the defect of a-journey is gone, remove its entry", line)
         self.assertFalse(record["ok"], "a stale KNOWN entry is not a silent PASS")
         self.assertNotIn("known", record, "a stale KNOWN entry does not count as KNOWN FAIL")
         self.assertFalse(journey.run_ok({"journeys": [record]}), "the run exits non-zero when KNOWN is stale")
 
     def test_only_some_of_the_known_checks_failing_stays_known_fail(self) -> None:
-        # the checks that fail are among the known ones (the PIN since #338, step (a), kept
-        # the rest): stays KNOWN FAIL and does not fail the run
-        checks = {**dict.fromkeys(journey.KNOWN["power-cycle"]["checks"], True), "asks_for_the_pin": True}
-        checks["the_pin_set_before_is_the_one_asked_for"] = False
-        record = {"name": "power-cycle", "checks": checks, "seconds": 1.2}
-        self.assertTrue(journey.known_defect("power-cycle", record))
-        self.assertFalse(journey.known_is_stale("power-cycle", record))
-        line = journey.judge_probe("power-cycle", record)
+        # one of the known checks fails and the other passes: stays KNOWN FAIL, and does not
+        # fail the run (what the power cycle was between #338, step (a), and #384)
+        checks = {"the_pin_set_before_is_the_one_asked_for": False, "a_key_offered_is_kept": True, "asks_for_the_pin": True}
+        record = {"name": "a-journey", "checks": checks, "seconds": 1.2}
+        self.assertTrue(journey.known_defect("a-journey", record))
+        self.assertFalse(journey.known_is_stale("a-journey", record))
+        line = journey.judge_probe("a-journey", record)
         self.assertIn("KNOWN FAIL", line)
         self.assertNotIn("stale", line)
         self.assertIn("known", record)
         self.assertFalse(record["ok"])
         self.assertTrue(journey.run_ok({"journeys": [record]}), "partial KNOWN FAIL still exits 0")
 
-    def test_loopback_more_gives_card_and_wire_where_needed(self) -> None:
+    def test_the_stand_in_is_taken_out_with_the_class(self) -> None:
+        self.assertEqual(set(journey.KNOWN), {"a-journey"})
+
+
+class TheLoopbackIsGivenItsFlash(unittest.TestCase):
+    def test_loopback_more_gives_card_wire_and_flash_where_needed(self) -> None:
         import argparse
 
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
+            flash = f"{journey.FLASH_FLAG}={out / journey.FLASH_NAME}"
             pc = journey.loopback_more(argparse.Namespace(real=True, card=False, probe="power-cycle", out=out))
-            self.assertEqual(pc, ["--wallet=real", f"--sd={out / 'card.img'}"])
+            # since #384 the flash follows the card: the device keeps its PIN from start to start
+            self.assertEqual(pc, ["--wallet=real", f"--sd={out / 'card.img'}", flash])
             both = journey.loopback_more(argparse.Namespace(real=True, card=True, probe="usb-sign", out=out))
             self.assertEqual(both[:2], ["--wallet=real", f"--sd={out / 'card.img'}"])
             self.assertTrue(both[2].startswith(f"{journey.USB_FLAG}=127.0.0.1:"), both)
+            self.assertEqual(both[-1], flash)
+            self.assertEqual(len(both), 4, both)
+
+    def test_the_flash_is_last_after_the_wire_and_the_source_of_codes(self) -> None:
+        import argparse
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            scanner = journey.loopback_more(argparse.Namespace(real=True, card=False, probe="qr-sign", out=out, via="scanner"))
+            self.assertEqual(scanner[0], "--wallet=real")
+            self.assertTrue(scanner[1].startswith(f"{journey.SCANNER_FLAG}=127.0.0.1:"), scanner)
+            self.assertEqual(scanner[2], f"{journey.FLASH_FLAG}={out / journey.FLASH_NAME}")
+            bare = journey.loopback_more(argparse.Namespace(real=False, card=False, probe="export", out=out))
+            self.assertEqual(bare, [f"{journey.FLASH_FLAG}={out / journey.FLASH_NAME}"], "a run without the card or a wire has the flash alone")
+
+    def test_the_start_names_the_card_and_the_flash_it_was_given(self) -> None:
+        """The command of the loopback carries each image as the example reads it (`--sd=`, `--flash=`)."""
+        with tempfile.TemporaryDirectory() as directory:
+            image, flash = Path(directory) / "card.img", Path(directory) / "flash.img"
+            sdcard.make(image)
+            read, write = os.pipe()
+            seen: dict = {}
+
+            class Stand:
+                def __init__(self, command, **_):
+                    seen["command"] = command
+                    self.stdout = os.fdopen(write, "w")
+
+                def wait(self, timeout=None):
+                    return 0
+
+                def poll(self):
+                    return 0
+
+            real = journey.subprocess.Popen
+            journey.subprocess.Popen = Stand
+            try:
+                journey.LoopbackPort("regtest", more=["--wallet=real", f"--sd={image}", f"--flash={flash}"])
+            finally:
+                journey.subprocess.Popen = real
+                os.close(read)
+            self.assertEqual(seen["command"][-3:], ["--wallet=real", f"--sd={image}", f"--flash={flash}"])
 
 
 if __name__ == "__main__":
