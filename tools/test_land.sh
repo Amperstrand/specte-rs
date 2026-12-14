@@ -103,7 +103,6 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 test result: ok. 210 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 LOG
 printf '\n' > build/gate-board-check.log
-printf '\n' > build/gate-board-check-wallet.log
 
 RESULT="${STUB_GATE_RESULT:-PASS}"
 cat > build/gate.log <<LOG
@@ -120,7 +119,7 @@ test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 == rust/board: the host tests of the board workspace (card, device, render)
 test result: ok. 224 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
 
-== rust/board: the firmware checks for its target, with and without the wallet
+== rust/board: the firmware checks for its target, the default image with the wallet
 
 == Robot: target=spec
 2 tests, 2 passed, 0 failed
@@ -419,7 +418,7 @@ assert_contains "gate stubbed PASS: prints union tree" "$out" "union_tree:  $PR4
 assert_contains "gate stubbed PASS: prints test counts" "$out" "board-host-test=224/224"
 assert_contains "gate stubbed PASS: prints cargo counts" "$out" "cargo-test=12/12"
 assert_contains "gate stubbed PASS: prints robot counts" "$out" "spec=2/2"
-assert_contains "gate stubbed PASS: prints firmware checks" "$out" "board-check=PASS board-check-wallet=PASS"
+assert_contains "gate stubbed PASS: prints firmware checks" "$out" "checks:      board-check=PASS"
 assert_eq "gate stubbed PASS: wrote union file" "$( [ -s "$TMP/out/gate-42.union" ] && echo yes || echo no )" "yes"
 assert_contains "gate stubbed PASS: union file records tree" "$(cat "$TMP/out/gate-42.union")" "union_tree=$PR42_UNION_TREE"
 assert_eq "gate stubbed PASS: wrote manifest json" "$( [ -s "$TMP/out/manifest-42.json" ] && echo yes || echo no )" "yes"

@@ -119,8 +119,9 @@ Three devices are built on it, and none keeps a rule of its own:
 | the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file | its standard input and output, a line at a time |
 
 The loopback and the window have the real wallet by default (`--wallet=recorded` for the
-stand-in). **The firmware is the other way round**: it carries the recorded answers by
-default, and the real wallet is its feature `wallet`.
+stand-in). **The firmware too, since 2026-12-13** (the owner's decision, #50 `7680190870`):
+the real wallet is its default feature `wallet` (`--no-default-features` for the recorded
+answers), and the generator of the chip is wired whatever the features.
 
 One more executor stands beside them: the legacy simulator, the real MicroPython firmware
 of specter-diy under instrumentation, which is the oracle. The gate's three executors are

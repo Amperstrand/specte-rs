@@ -16,13 +16,9 @@ cat > "$tmp/bin/cargo" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "${FAKE_CARGO_ARGS:-/dev/null}"
 printf '%s\n' "${RUSTUP_TOOLCHAIN-<unset>}" >> "${FAKE_CARGO_ENV:-/dev/null}"
-if [[ "${FAKE_FAIL_ON:-}" == wallet && " $* " == *" --features wallet "* ]]; then
+if [[ -n ${FAKE_CARGO_FAIL_EXIT:-} ]]; then
   printf '%s\n' "${FAKE_CARGO_FAIL_OUT:-}"
-  exit "${FAKE_CARGO_FAIL_EXIT:-101}"
-fi
-if [[ "${FAKE_FAIL_ON:-}" == plain && " $* " != *" --features "* ]]; then
-  printf '%s\n' "${FAKE_CARGO_FAIL_OUT:-}"
-  exit "${FAKE_CARGO_FAIL_EXIT:-101}"
+  exit "$FAKE_CARGO_FAIL_EXIT"
 fi
 if [[ -n ${FAKE_CARGO_OUT_FILE:-} ]]; then
   cat "$FAKE_CARGO_OUT_FILE"
@@ -104,30 +100,32 @@ check_fw() {
   fi
 }
 
-check_fw "firmware check: both plain and wallet pass" 0 "" "FAKE_CARGO_EXIT=0"
+check_fw "firmware check: the default image passes" 0 "" "FAKE_CARGO_EXIT=0"
 cases=$((cases + 1))
-if [[ $(wc -l < "$tmp/asked") -eq 2 ]] \
-  && grep -qF -- "check -q --locked -p specte-board --target thumbv7em-none-eabihf" "$tmp/asked" \
-  && grep -qF -- "check -q --locked -p specte-board --target thumbv7em-none-eabihf --features wallet" "$tmp/asked"; then
-  echo "ok   firmware check runs twice: without and with --features wallet, --locked, thumbv7em-none-eabihf"
+if [[ -f "$tmp/work/build/gate-board-check.log" && ! -e "$tmp/work/build/gate-board-check-wallet.log" ]]; then
+  echo "ok   firmware check writes gate-board-check.log alone: one image is checked"
+else
+  bad=$((bad + 1)); echo "FAIL firmware check does not write gate-board-check.log alone: $(ls "$tmp/work/build")"
+fi
+cases=$((cases + 1))
+if [[ $(wc -l < "$tmp/asked") -eq 1 && $(cat "$tmp/asked") == "check -q --locked -p specte-board --target thumbv7em-none-eabihf" ]]; then
+  echo "ok   firmware check runs once: --locked, thumbv7em-none-eabihf, the default features (neither --features nor --no-default-features)"
 else
   bad=$((bad + 1)); echo "FAIL firmware check args wrong: $(cat "$tmp/asked")"
 fi
 cases=$((cases + 1))
-if [[ "$(tr '\n' ' ' < "$tmp/env")" == "<unset> <unset> " ]]; then
-  echo "ok   firmware check unsets RUSTUP_TOOLCHAIN on both runs"
+if [[ "$(cat "$tmp/env")" == "<unset>" ]]; then
+  echo "ok   firmware check unsets RUSTUP_TOOLCHAIN so rust-toolchain.toml applies"
 else
   bad=$((bad + 1)); echo "FAIL firmware check saw RUSTUP_TOOLCHAIN: $(cat "$tmp/env")"
 fi
 
-check_fw "firmware check: plain fails" 1 "GATE FAILED: firmware check (exit status 101)" \
-  "FAKE_FAIL_ON=plain" "FAKE_CARGO_FAIL_OUT=error: could not compile \`specte-board\`" "FAKE_CARGO_FAIL_EXIT=101"
-check_fw "firmware check: wallet fails while plain passes" 1 "GATE FAILED: firmware check (wallet) (exit status 101)" \
-  "FAKE_FAIL_ON=wallet" "FAKE_CARGO_FAIL_OUT=error: could not compile \`specte-board\`" "FAKE_CARGO_FAIL_EXIT=101"
+check_fw "firmware check: fails with exit 101" 1 "GATE FAILED: firmware check (exit status 101)" \
+  "FAKE_CARGO_FAIL_OUT=error: could not compile \`specte-board\`" "FAKE_CARGO_FAIL_EXIT=101"
 check_fw "firmware check: exit 0 with error line fails" 1 "error: could not compile" \
   "FAKE_CARGO_OUT=error: could not compile \`specte-board\`" "FAKE_CARGO_EXIT=0"
 check_fw "firmware check: killed without error line fails" 1 "GATE FAILED: firmware check (exit status 137)" \
-  "FAKE_FAIL_ON=plain" "FAKE_CARGO_FAIL_OUT=" "FAKE_CARGO_FAIL_EXIT=137"
+  "FAKE_CARGO_FAIL_OUT=" "FAKE_CARGO_FAIL_EXIT=137"
 
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]

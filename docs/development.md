@@ -60,13 +60,16 @@ and the second 247 in 18 targets (2026-12-13, both by hand).
 The firmware:
 
 ```
-cd rust/board && heavy cargo check --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
-cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf --features wallet
+cd rust/board && heavy cargo check --locked -p specte-board --target thumbv7em-none-eabihf
+cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf
 arm-none-eabi-size build/cargo-target/thumbv7em-none-eabihf/release/specte-board
 ```
 
-Without `--features wallet` the firmware carries the recorded answers: an image for the
-board is built with the feature. If `RUSTUP_TOOLCHAIN` is set in your environment, take it
+The real wallet is a default feature of `specte-board` since 2026-12-13 (the owner's
+decision, #50 `7680190870`), so these commands build the image of the board with it, and
+the gate checks that image alone. `--no-default-features` builds the firmware on the recorded
+answers, with the entropy of the chip wired to the shuffled keypad all the same. If
+`RUSTUP_TOOLCHAIN` is set in your environment, take it
 away in `rust/board` as the gate does (`env -u RUSTUP_TOOLCHAIN cargo ..`), or another
 toolchain stands in for the pin.
 

@@ -174,3 +174,23 @@ run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
 `tools/supervisor.py` (the slow files, `_nightly_tools`) during the block with both runbook checks
 run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
 reverts any change made under this entry as one commit.
+## D18. The real wallet in every image; one firmware check in the gate (2026-12-13)
+
+Given 2026-12-13T20:38Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7680190870`, item 1, "the firmware's default image"), during the twelve-hour unattended block
+of 2026-12-13 (`docs/windows/2026-12-13-unattended-12h.md`):
+
+> The real wallet in every image: the wallet a default feature, the chip's entropy wired whatever the features, one image in the gate (about 839 KB more code; about 613 KB of 2 MiB left).
+
+What it makes, and it stands until a later entry here ends it: `wallet` is a default feature of
+`specte-board` (`rust/board/firmware/Cargo.toml`), and `--no-default-features` keeps the recorded
+answers where #288 keeps them; the entropy of the chip is wired whatever the features, for the
+wallet and for the shuffled PIN keypad; and the step of the firmware in `tools/gate.sh` checks
+one image, the default one.
+
+The change to `tools/gate.sh` is a change to a file D1 names, landed on the standing word of
+D15 (given 2026-12-13T20:21Z, #50 `7679706499`, item 2), which holds for that block, to about
+`2026-12-14T05:00Z`: "land them on a recorded decision with both runbook checks run by the
+session". Both runbook checks (the nightly tier and the ladder, on the gated union) are run by
+the session that lands it. After the block D1 and D9 hold unchanged, and a different word reverts
+what was landed under it as one commit.

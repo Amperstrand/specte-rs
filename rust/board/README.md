@@ -4,9 +4,10 @@ A workspace of its own, nested under `rust/`: these crates are built for
 `thumbv7em-none-eabihf`, the workspace above is built for the host. The parts that
 touch no hardware build for the host as well and are tested there. `tools/gate.sh`
 runs those host tests (`specte-card`, `specte-device`, `specte-render`, `--locked`)
-and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf` with and
-without `--features wallet` (#192); a check does not link, so `build_image.py` still
-judges the image and its flash size.
+and `cargo check --locked` on `specte-board` for `thumbv7em-none-eabihf`, the default image
+with the real wallet (#192; one image since the owner's decision of 2026-12-13, #50
+`7680190870`, where two were checked before); a check does not link, so `build_image.py`
+still judges the image and its flash size.
 
 | crate | runs on | holds |
 |---|---|---|
@@ -199,9 +200,12 @@ and 15,172; 1,500,744, 140 and 17,852 against 1,501,072, 140 and 15,796; 1,434,7
 (some 5 KB): a task keeps what its state machine holds for as long as the device runs, and
 the ladder's is as large as the buffer of the reader twice over.
 
-The firmware carries the recorded answers by default. The real wallet is the feature
-`wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
+The firmware carries the real wallet by default: `wallet` is a default feature of
+`specte-board` since the owner's decision of 2026-12-13 (#50 `7680190870`), and it comes
+with the small tables of secp256k1 and of the
+hash functions (`low-memory` of `specte-crypto`). `--no-default-features` builds the recorded
+answers, where #288 keeps them; the entropy of the chip is wired either way, for the shuffled
+PIN keypad. The board's profile is `opt-level = "s"`
 (`rust/board/Cargo.toml`; the owner's decision of 2026-12-09, #45). At `opt-level = 3` that
 build does not link (5,856 bytes over the flash on `main` of 2026-12-09: 5,752 in `.rodata`
 and 5,836 in `.data`, the linker's figures), since `main` took the addresses of the wallets
@@ -209,8 +213,8 @@ and the lock (#30, #40) and the identity of the image, the figures of the wallet
 the entropy of the chip (#31). Both images are built the same way:
 
 ```
-cargo build --release -p specte-board   # the recorded answers
-cargo build --release -p specte-board --features wallet
+cargo build --release -p specte-board                        # the real wallet: the default image
+cargo build --release -p specte-board --no-default-features   # the recorded answers
 ```
 
 | firmware, release | text | data | bss | left in the flash |
@@ -307,6 +311,16 @@ text more and 24 bytes of static memory more (the model has two fields more: the
 and the old PIN of a change in course). What the firmware links of it is the model's way to
 the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
 the PIN is still kept as before, in the variables of the session.
+With the wallet a default feature and the generator of the chip wired whatever the features
+(D18, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
+after the other in the same checkout, a plain build: the default image, with the wallet,
+1,505,112, 140 and 15,844 (591,892 left in the flash, by the length of the image: 1,505,260
+bytes), the size to the byte of `fced898` built with `--features wallet` (1,505,112, 140 and
+15,844; 1,505,260 bytes); `--features wallet` beside the default asks cargo for the same
+build, which it does not make again. `--no-default-features`, the recorded answers with the
+generator wired for the keypad, is 667,940, 136 and 15,252 (1,429,072 left), against
+666,756, 136 and 15,204 at `fced898` (666,896 bytes; 1,430,256 left): what the generator
+costs an image without the wallet is 1,184 bytes of text and 48 bytes of static memory.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -355,8 +369,8 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself and,
-  with the `wallet` feature, for the order of the digits on a shuffled PIN keypad.
+- Random numbers: the generator of the chip (RNG), whatever the features, for the keys the
+  device makes itself and for the order of the digits on a shuffled PIN keypad.
   What is entropy and what is refused is decided apart from the registers
   (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
   registers (`firmware/src/entropy.rs`). One generator is brought up at boot and shared
@@ -364,8 +378,9 @@ not turn on.
   word in 50 ms, reports an error, or gives a word of zeroes for the key, is refused and the
   device stays up to say so. A fill is whole or not at all: one that stops leaves zeros, the
   wallet refuses the key, and the keypad falls back to the boot clock (`Upclock`) so the
-  layout still changes without adding a refusal screen. Without the `wallet` feature the
-  firmware has no RNG source and the keypad uses the clock as before.
+  layout still changes without adding a refusal screen. Without the `wallet` feature
+  (`--no-default-features`) the firmware has no wallet to make a key, and the keypad keeps
+  the generator: `!identity` says `entropy: stm32-rng` in both builds, or the refusal.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
@@ -473,9 +488,9 @@ thing it carries is the first screen. The rules are in the module docs of
 The device comes up with no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing of a key, so a reset starts it over as far as the key goes;
 since #345 the card keeps the wallets the host brought and the label, and they are back once
-the words are given again (#338). With the feature `wallet`
-a key made on the device ("Generate new key") comes from the generator of the chip; without
-it the screen shows the recorded words. `!wipe` is the legacy
+the words are given again (#338). A key made on the device ("Generate new key") comes from
+the generator of the chip in the default image, with the wallet; on the recorded answers
+(`--no-default-features`) the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
 board starts over, which leaves it as fresh as a wipe would. Before the reset the session
