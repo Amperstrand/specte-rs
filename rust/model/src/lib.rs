@@ -68,7 +68,7 @@ pub mod seal;
 mod smartcard;
 mod storage;
 
-pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, PinOutcome, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
 pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
@@ -2132,6 +2132,30 @@ impl Model {
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
         let was_closed = self.host_closed;
+        // The key of the device is on a smartcard that lost its session (card pulled,
+        // transport error, wrong card): the keystore is locked from that moment, and the
+        // next action, on whatever screen, takes the device back to its PIN screen. An
+        // error shown while the card keystore of a device with a PIN is locked (a blocked
+        // card, a card that is not there) ends there too, and not in a menu that needs
+        // the key of the device
+        let pin_set = self.vars.get("pin_set") == Some(&Var::Bool(true));
+        if self.state == "error" && self.crypto.on_card() && pin_set && self.crypto.is_locked()
+        {
+            if let Action::Click(label) = action {
+                if normalize_label(&alias(label, &self.spec)) == "OK" {
+                    self.leave_request();
+                    self.host_closed = true;
+                    self.stack.clear();
+                    return Ok(self.enter("pin.enter", 1, "", None));
+                }
+            }
+        } else if self.crypto.card_session_lost() && !self.host_closed {
+            self.leave_request();
+            self.crypto.lock();
+            self.host_closed = true;
+            self.stack.clear();
+            return Ok(self.enter("pin.enter", 1, "", None));
+        }
         // what the smartcard says to a guard is said to this action alone
         self.card_refused = None;
         let mut pin_verdict = None;
@@ -2140,13 +2164,21 @@ impl Model {
             if let Action::Pin(p) = action {
                 if let Some(check) = self.crypto.verify_pin(p) {
                     match check {
-                        Ok(loaded) => {
+                        PinOutcome::Verified { loaded } => {
                             pin_verdict = Some(true);
                             card_loaded = loaded;
                         }
-                        Err(tries_left) => {
+                        PinOutcome::Wrong { tries_left } => {
                             pin_verdict = Some(false);
                             self.set("attempts_left", Var::Int(i64::from(tries_left) + 1));
+                        }
+                        PinOutcome::Error(line) => {
+                            let msg = line.strip_prefix("error: ").unwrap_or(&line);
+                            let text = format!("Smartcard error: {msg}");
+                            if self.crypto.is_locked() {
+                                self.host_closed = true;
+                            }
+                            return Ok(self.enter("error", 1, "", Some(&text)));
                         }
                     }
                 }

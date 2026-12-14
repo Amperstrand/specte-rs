@@ -40,7 +40,10 @@ use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
-use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, ANOTHER_TRANSACTION};
+use specte_model::{
+    Bip85, Crypto, PinOutcome, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub,
+    Sighash, ANOTHER_TRANSACTION,
+};
 use specte_wallet::descriptor::{self, Descriptor};
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
@@ -219,6 +222,15 @@ pub trait RemoteKey: Send {
     fn change_pin(&mut self, new_pin: &[u8]) -> Result<(), String>;
     /// Logs out of the card (clears verified PIN state; never wipes the seed).
     fn logout(&mut self);
+    /// The card's authentikey, once known from the handshake (v0.16) or `EXPORT_AUTHENTIKEY`
+    /// (v0.14).
+    fn authentikey(&self) -> Option<bitcoin::secp256k1::PublicKey>;
+    /// Pins the expected authentikey of the card: any card answering with another key is
+    /// refused before credentials are sent to it.
+    fn pin_authentikey(&mut self, key: bitcoin::secp256k1::PublicKey);
+    /// Whether the card session was lost (transport failure, card removed, or wrong card)
+    /// and requires a fresh PIN verification before further use.
+    fn session_lost(&self) -> bool;
     /// Imports a 64-byte BIP-39 seed onto an unseeded card.
     fn import_seed(&mut self, seed: &[u8; 64]) -> Result<(), String>;
     /// Master key fingerprint (first 4 bytes of HASH160 of the master public key).
@@ -251,6 +263,9 @@ pub struct RealCrypto {
     card: Option<RefCell<Box<dyn RemoteKey>>>,
     /// Master fingerprint of the unlocked card key, when one is loaded.
     card_fingerprint: Option<[u8; 4]>,
+    /// Pinned authentikey of the smartcard bound to this device session (or restored from
+    /// persistent storage via [`Self::pin_card_authentikey`]); preserved across lock/unlock.
+    card_authentikey: Option<bitcoin::secp256k1::PublicKey>,
     /// The wallets of the session, in the order the device lists them.
     wallets: Vec<Wallet>,
     /// The transaction read for the signature and not signed or closed yet.
@@ -273,6 +288,7 @@ impl RealCrypto {
             key: None,
             card: None,
             card_fingerprint: None,
+            card_authentikey: None,
             wallets: Vec::new(),
             pending: None,
             entropy: None,
@@ -313,14 +329,30 @@ impl RealCrypto {
         self.key.is_some() || self.card_fingerprint.is_some()
     }
 
-    /// Whether the user locked the device and the PIN was not entered again.
+    /// Whether the user locked the device and the PIN was not entered again, or the
+    /// smartcard session was lost (transport failure, card removed, or wrong card).
+    /// A software keystore is never locked by a lost session.
     pub fn is_locked(&self) -> bool {
-        self.locked
+        self.locked || self.card_session_lost()
+    }
+
+    /// The authentikey of the smartcard bound to this wallet, once known.
+    pub fn card_authentikey(&self) -> Option<bitcoin::secp256k1::PublicKey> {
+        self.card_authentikey
+    }
+
+    /// Pins the expected smartcard authentikey (for example from persistent storage at boot).
+    /// Any card answering with another authentikey is refused before the PIN is sent to it.
+    pub fn pin_card_authentikey(&mut self, key: bitcoin::secp256k1::PublicKey) {
+        self.card_authentikey = Some(key);
+        if let Some(card) = self.card.as_ref() {
+            card.borrow_mut().pin_authentikey(key);
+        }
     }
 
     /// Active master fingerprint (local or hardware card), or `Device is locked`.
     fn active_fingerprint(&self) -> Result<[u8; 4], String> {
-        if self.locked {
+        if self.is_locked() {
             return Err(refused("Device is locked"));
         }
         if let Some(key) = self.key.as_deref() {
@@ -334,7 +366,7 @@ impl RealCrypto {
 
     /// Public extended key at `derivation` from either the loaded local root or the card.
     fn public_at(&self, derivation: &[u32]) -> Result<HdKey, String> {
-        if self.locked {
+        if self.is_locked() {
             return Err(refused("Device is locked"));
         }
         if let Some(key) = self.key.as_deref() {
@@ -364,22 +396,47 @@ impl RealCrypto {
             .map_err(|_| refused("Unknown error"))
     }
 
-    /// Populates `card_fingerprint` and the Default wallet from an unlocked, seeded card.
+    /// Checks or binds the smartcard authentikey after PIN verification: the first card
+    /// names it is kept, and a card that names another one is refused.
+    fn bind_card_authentikey(&mut self) -> Result<(), String> {
+        let card = self
+            .card
+            .as_ref()
+            .ok_or_else(|| refused("No smartcard attached"))?;
+        let seen = card.borrow().authentikey();
+        match (seen, self.card_authentikey) {
+            // a card of v0.14 names none before it is set up: nothing is on it yet
+            (None, None) => Ok(()),
+            (Some(key), None) => {
+                self.card_authentikey = Some(key);
+                card.borrow_mut().pin_authentikey(key);
+                Ok(())
+            }
+            (Some(key), Some(expected)) if key == expected => Ok(()),
+            _ => Err(refused("The card is not the one that was provisioned")),
+        }
+    }
+
+    /// Populates or reconciles `card_fingerprint` and the Default wallet from an unlocked,
+    /// seeded card. Preserves loaded wallets across lock/unlock only when the master
+    /// fingerprint still matches; resets wallets and pending state if it changed.
     fn load_card_key(&mut self) -> Result<(), String> {
         let card = self
             .card
             .as_ref()
             .ok_or_else(|| refused("No smartcard attached"))?;
         let fingerprint = card.borrow_mut().fingerprint()?;
-        let derivation = [
-            84 + HARDENED,
-            self.network.bip32_coin_type() + HARDENED,
-            HARDENED,
-        ];
-        let xpub = card.borrow_mut().extended_public(&derivation)?;
-        let wallet = default_wallet_from(&self.secp, fingerprint, &xpub, self.network)?;
-        self.wallets = vec![wallet];
-        self.card_fingerprint = Some(fingerprint);
+        if self.card_fingerprint != Some(fingerprint) || self.wallets.is_empty() {
+            let derivation = [
+                84 + HARDENED,
+                self.network.bip32_coin_type() + HARDENED,
+                HARDENED,
+            ];
+            let xpub = card.borrow_mut().extended_public(&derivation)?;
+            let wallet = default_wallet_from(&self.secp, fingerprint, &xpub, self.network)?;
+            self.wallets = vec![wallet];
+            self.card_fingerprint = Some(fingerprint);
+        }
         self.pending = None;
         self.locked = false;
         Ok(())
@@ -452,7 +509,7 @@ impl RealCrypto {
     /// the user locked.
     pub fn key(&self) -> Result<&Loaded, String> {
         match self.key.as_deref() {
-            Some(key) if !self.locked => Ok(key),
+            Some(key) if !self.is_locked() => Ok(key),
             _ => Err(refused("Device is locked")),
         }
     }
@@ -461,7 +518,7 @@ impl RealCrypto {
     /// the line of its xpubs app): the host of the legacy is disabled meanwhile, and
     /// answers nothing at all.
     fn unlocked(&self) -> Result<(), String> {
-        if self.locked {
+        if self.is_locked() {
             Err(refused("Device is locked"))
         } else {
             Ok(())
@@ -985,7 +1042,7 @@ impl Crypto for RealCrypto {
     }
 
     fn rename_wallet(&mut self, from: &str, to: &str) {
-        if self.locked {
+        if self.is_locked() {
             return;
         }
         let to = to.trim();
@@ -999,7 +1056,7 @@ impl Crypto for RealCrypto {
     }
 
     fn remove_wallet(&mut self, name: &str) {
-        if self.locked {
+        if self.is_locked() {
             return;
         }
         let before = self.wallets.len();
@@ -1085,7 +1142,9 @@ impl Crypto for RealCrypto {
     }
 
     fn unlock(&mut self) {
-        self.locked = false;
+        if self.card.is_none() {
+            self.locked = false;
+        }
     }
 
     fn is_locked(&self) -> bool {
@@ -1307,35 +1366,54 @@ impl Crypto for RealCrypto {
         card.borrow_mut().pin_tries().ok().flatten()
     }
 
-    fn verify_pin(&mut self, pin: &str) -> Option<Result<bool, u8>> {
+    fn verify_pin(&mut self, pin: &str) -> Option<PinOutcome> {
         let result = {
             let card = self.card.as_ref()?;
-            card.borrow_mut().verify_pin(pin.as_bytes())
+            let mut card = card.borrow_mut();
+            if let Some(expected) = self.card_authentikey {
+                card.pin_authentikey(expected);
+            }
+            card.verify_pin(pin.as_bytes())
         };
         match result {
             Ok(PinCheck::Verified { seeded }) => {
-                if seeded && self.card_fingerprint.is_none() && self.load_card_key().is_err() {
-                    return Some(Err(0));
+                if let Err(line) = self.bind_card_authentikey() {
+                    self.lock();
+                    return Some(PinOutcome::Error(line));
                 }
-                self.locked = false;
-                Some(Ok(self.card_fingerprint.is_some()))
+                if seeded {
+                    if let Err(line) = self.load_card_key() {
+                        self.lock();
+                        return Some(PinOutcome::Error(line));
+                    }
+                } else {
+                    self.card_fingerprint = None;
+                    self.wallets.clear();
+                    self.pending = None;
+                    self.locked = false;
+                }
+                Some(PinOutcome::Verified {
+                    loaded: self.card_fingerprint.is_some(),
+                })
             }
-            Ok(PinCheck::Wrong { tries_left }) => Some(Err(tries_left)),
-            Err(_) => {
-                let left = self
-                    .card
-                    .as_ref()
-                    .and_then(|card| card.borrow_mut().pin_tries().ok().flatten())
-                    .map(|(left, _)| left)
-                    .unwrap_or(0);
-                Some(Err(left))
-            }
+            Ok(PinCheck::Wrong { tries_left }) => Some(PinOutcome::Wrong { tries_left }),
+            Err(line) => Some(PinOutcome::Error(line)),
         }
     }
 
     fn change_pin(&mut self, new_pin: &str) -> Option<Result<(), String>> {
         let card = self.card.as_ref()?;
         Some(card.borrow_mut().change_pin(new_pin.as_bytes()))
+    }
+
+    fn on_card(&self) -> bool {
+        self.card.is_some()
+    }
+
+    fn card_session_lost(&self) -> bool {
+        self.card
+            .as_ref()
+            .is_some_and(|card| card.borrow().session_lost())
     }
 
     fn card_setup(&mut self, _pin: &str) -> Option<Result<(), String>> {

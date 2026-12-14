@@ -388,6 +388,18 @@ impl Saved<'_> {
     }
 }
 
+/// The result of verifying a PIN against a hardware-backed keystore ([`Crypto::verify_pin`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PinOutcome {
+    /// PIN accepted; `loaded` is true when a seed is present and its key is loaded.
+    Verified { loaded: bool },
+    /// Wrong PIN; `tries_left` remaining before the card blocks the PIN (`0` means blocked).
+    Wrong { tries_left: u8 },
+    /// A card, channel, or identity error (card absent, wrong card, invalid PIN length,
+    /// transport failure): not a wrong PIN and not a wipe.
+    Error(String),
+}
+
 /// The wallet behind the device.
 ///
 /// A `Send` wallet: the simulator shares one model between its threads. The methods
@@ -575,16 +587,25 @@ pub trait Crypto: Send {
         None
     }
     /// Verifies a PIN against a hardware-backed keystore (`pin.enter` / `pin.change.old`).
-    /// `None` means the model checks against its own `pin` variable as usual. `Some(Ok(true))`
-    /// means the card verified the PIN and already has a seed loaded; `Some(Ok(false))` means
-    /// verified with no seed yet; `Some(Err(tries_left))` means wrong PIN.
-    fn verify_pin(&mut self, _pin: &str) -> Option<Result<bool, u8>> {
+    /// `None` means the model checks against its own `pin` variable as usual.
+    fn verify_pin(&mut self, _pin: &str) -> Option<PinOutcome> {
         None
     }
     /// Changes the PIN on a hardware-backed keystore after `pin.change.old` verified the old
     /// PIN. `None` means the model keeps the new PIN locally as usual.
     fn change_pin(&mut self, _new_pin: &str) -> Option<Result<(), String>> {
         None
+    }
+    /// Whether the key of the device is on a hardware card (such as a Satochip smartcard),
+    /// in its seat or not. Always `false` for software/RAM keystores.
+    fn on_card(&self) -> bool {
+        false
+    }
+    /// Whether a hardware-backed keystore (such as a Satochip smartcard) lost its session
+    /// asynchronously (card removed, transport error, wrong card) and must return to
+    /// `pin.enter`. Always `false` for software/RAM keystores.
+    fn card_session_lost(&self) -> bool {
+        false
     }
     /// A PIN is chosen on a device whose keystore is a hardware card that has none yet
     /// (`pin.setup.choose`). `None` means the keystore is the model's own; `Some(Err(line))`

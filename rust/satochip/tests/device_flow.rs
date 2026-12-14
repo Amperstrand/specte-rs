@@ -108,7 +108,7 @@ fn seeded_card_full_device_lifecycle() {
     let signed = psbt::decode(&STANDARD.decode(&signed_b64).expect("resp b64")).expect("resp psbt");
     assert!(!signed.inputs[0].partial_sigs.is_empty());
     combined.combine(signed).expect("combine");
-    let finalized = psbt::finalize(&mut combined).expect("finalize");
+    let finalized = psbt::finalize(&combined).expect("finalize");
     let tx = finalized.extract_tx().expect("extract tx");
     assert!(!tx.input[0].witness.is_empty());
 
@@ -287,6 +287,13 @@ fn blocked_card_pin_is_an_error_not_a_wipe() {
         host_answer(&mut model, "fingerprint", None),
         "error: Device is locked"
     );
+    // dismissing the error while locked returns to pin.enter, never menu.main/menu.init
+    let back = model.act(&Action::Click("OK".into())).expect("ok");
+    assert_eq!(back.state, "pin.enter");
+    assert_eq!(
+        host_answer(&mut model, "fingerprint", None),
+        "error: Device is locked"
+    );
 }
 
 #[test]
@@ -323,9 +330,246 @@ fn words_are_made_for_a_card_without_a_seed_only() {
         crypto.generate(24),
         Err("error: Device is locked".to_string())
     );
-    assert!(matches!(crypto.verify_pin("1234"), Some(Ok(true))));
+    assert!(matches!(
+        crypto.verify_pin("1234"),
+        Some(specte_model::PinOutcome::Verified { loaded: true })
+    ));
     assert_eq!(
         crypto.generate(24),
         Err("error: The smartcard has a seed already".to_string())
+    );
+}
+
+struct SharedSlot {
+    card: std::sync::Arc<std::sync::Mutex<Option<MockCard>>>,
+    wrapped_on_swapped: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    counting: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl specte_smartcard::CardTransport for SharedSlot {
+    fn transmit(
+        &mut self,
+        apdu: &[u8],
+    ) -> Result<specte_smartcard::ApduResponse, specte_smartcard::TransportError> {
+        if self.counting.load(std::sync::atomic::Ordering::SeqCst)
+            && apdu.get(1) == Some(&specte_satochip::protocol::ins::PROCESS_SECURE_CHANNEL)
+        {
+            self.wrapped_on_swapped
+                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+        let mut guard = self.card.lock().expect("slot lock");
+        let card = guard
+            .as_mut()
+            .ok_or(specte_smartcard::TransportError::CardAbsent)?;
+        card.transmit(apdu)
+    }
+
+    fn reset(&mut self) -> Result<Vec<u8>, specte_smartcard::TransportError> {
+        let mut guard = self.card.lock().expect("slot lock");
+        let card = guard
+            .as_mut()
+            .ok_or(specte_smartcard::TransportError::CardAbsent)?;
+        card.reset()
+    }
+}
+
+/// A device over a card the test can take out of its seat and put back: the model, the
+/// card in the slot, whether the slot counts the commands it wraps (for a card that must
+/// not be given the PIN), and what it counted.
+type InTheSlot = (
+    Model,
+    std::sync::Arc<std::sync::Mutex<Option<MockCard>>>,
+    std::sync::Arc<std::sync::atomic::AtomicBool>,
+    std::sync::Arc<std::sync::atomic::AtomicUsize>,
+);
+
+fn boot_with_slot(card: MockCard) -> InTheSlot {
+    let slot_card = std::sync::Arc::new(std::sync::Mutex::new(Some(card)));
+    let counting = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let wrapped = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let transport = SharedSlot {
+        card: slot_card.clone(),
+        wrapped_on_swapped: wrapped.clone(),
+        counting: counting.clone(),
+    };
+    let key = SatochipKey::new(transport, DetRandom(1));
+    let crypto = RealCrypto::with_card(Network::Regtest, Some(Box::new(OsEntropy)), Box::new(key));
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".to_string()));
+    let model = Model::with_crypto(
+        Spec::load(),
+        "boot",
+        vars,
+        Box::new(SystemClock),
+        Box::new(crypto),
+    );
+    (model, slot_card, counting, wrapped)
+}
+
+#[test]
+fn card_absent_or_invalid_pin_length_shows_error_not_blocked_and_ok_returns_to_pin_enter() {
+    let seed = mnemonic::to_seed(WORDS, "").expect("seed");
+    let (mut model, slot_card, _, _) = boot_with_slot(MockCard::v014(&seed, b"1234"));
+    assert_eq!(model.state, "pin.enter");
+    assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(5)));
+
+    // 1. Policy error (short PIN): distinct error screen, attempts_left untouched, OK -> pin.enter.
+    let snap = model.act(&Action::Pin("12".into())).expect("short pin");
+    assert_eq!(snap.state, "error");
+    assert!(!model.str_var("error_message").contains("blocked"));
+    assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(5)));
+    let back = model.act(&Action::Click("OK".into())).expect("ok");
+    assert_eq!(back.state, "pin.enter");
+
+    // 2. Card pulled before PIN entry: distinct error screen, not blocked, OK -> pin.enter.
+    let removed = slot_card.lock().unwrap().take().unwrap();
+    let snap = model.act(&Action::Pin("1234".into())).expect("absent");
+    assert_eq!(snap.state, "error");
+    assert!(!model.str_var("error_message").contains("blocked"));
+    let back = model.act(&Action::Click("OK".into())).expect("ok");
+    assert_eq!(back.state, "pin.enter");
+    assert_eq!(
+        host_answer(&mut model, "fingerprint", None),
+        "error: Device is locked"
+    );
+
+    // 3. Card re-inserted: unlocks normally.
+    *slot_card.lock().unwrap() = Some(removed);
+    let snap = model.act(&Action::Pin("1234".into())).expect("unlock");
+    assert_eq!(snap.state, "menu.main");
+    assert_eq!(host_answer(&mut model, "fingerprint", None), "73c5da0a");
+}
+
+#[test]
+fn card_removal_mid_session_locks_host_and_returns_ui_to_pin_enter() {
+    let seed = mnemonic::to_seed(WORDS, "").expect("seed");
+    let (mut model, slot_card, _, _) = boot_with_slot(MockCard::v014(&seed, b"1234"));
+    model.act(&Action::Pin("1234".into())).expect("unlock");
+    assert_eq!(model.state, "menu.main");
+    assert_eq!(host_answer(&mut model, "fingerprint", None), "73c5da0a");
+
+    // Pull the card mid-session: an uncached card-touching host call fails and invalidates the
+    // session.
+    let removed = slot_card.lock().unwrap().take().unwrap();
+    let xpub_err = host_answer(&mut model, "xpub m/84h/1h/1h", None);
+    assert!(xpub_err.starts_with("error:"), "got: {xpub_err}");
+
+    // Immediately afterward, even cached host commands see the device as locked.
+    assert_eq!(
+        host_answer(&mut model, "fingerprint", None),
+        "error: Device is locked"
+    );
+
+    // And the next UI action forces the model back to pin.enter.
+    let snap = model
+        .act(&Action::Click("Settings".into()))
+        .expect("locked redirect");
+    assert_eq!(snap.state, "pin.enter");
+
+    // Re-insert the card and re-verify PIN: session recovers cleanly.
+    *slot_card.lock().unwrap() = Some(removed);
+    let snap = model.act(&Action::Pin("1234".into())).expect("re-unlock");
+    assert_eq!(snap.state, "menu.main");
+    assert_eq!(host_answer(&mut model, "fingerprint", None), "73c5da0a");
+}
+
+#[test]
+fn swapped_card_is_refused_on_unlock_before_pin_is_sent() {
+    let seed = mnemonic::to_seed(WORDS, "").expect("seed");
+    let (mut model, slot_card, counting, wrapped) = boot_with_slot(MockCard::v014(&seed, b"1234"));
+    model.act(&Action::Pin("1234".into())).expect("unlock");
+    assert_eq!(model.state, "menu.main");
+    model
+        .act(&Action::Click("Lock device".into()))
+        .expect("lock");
+    assert_eq!(model.state, "pin.enter");
+
+    // Swap in a different card (different authentikey, even with the same PIN).
+    let mut intruder = MockCard::v014(&seed, b"1234");
+    intruder.another_authentikey();
+    let original = slot_card.lock().unwrap().replace(intruder).unwrap();
+    counting.store(true, std::sync::atomic::Ordering::SeqCst);
+
+    let snap = model.act(&Action::Pin("1234".into())).expect("refused");
+    assert_eq!(snap.state, "error");
+    assert_eq!(
+        wrapped.load(std::sync::atomic::Ordering::SeqCst),
+        0,
+        "PIN must never be transmitted to a card whose authentikey fails handshake"
+    );
+    let back = model.act(&Action::Click("OK".into())).expect("ok");
+    assert_eq!(back.state, "pin.enter");
+    assert_eq!(
+        host_answer(&mut model, "fingerprint", None),
+        "error: Device is locked"
+    );
+
+    // Restore original card: unlocks cleanly.
+    counting.store(false, std::sync::atomic::Ordering::SeqCst);
+    *slot_card.lock().unwrap() = Some(original);
+    let snap = model.act(&Action::Pin("1234".into())).expect("unlock");
+    assert_eq!(snap.state, "menu.main");
+    assert_eq!(host_answer(&mut model, "fingerprint", None), "73c5da0a");
+}
+
+#[test]
+fn card_authentikey_persistence_hook_refuses_other_card_at_first_unlock() {
+    let seed = mnemonic::to_seed(WORDS, "").expect("seed");
+    let card_a = MockCard::v014(&seed, b"1234");
+    let pinned_ak = card_a.authentikey_public();
+
+    let mut card_b = MockCard::v014(&seed, b"1234");
+    card_b.another_authentikey();
+    let key = SatochipKey::new(card_b, DetRandom(1));
+    let mut crypto =
+        RealCrypto::with_card(Network::Regtest, Some(Box::new(OsEntropy)), Box::new(key));
+    crypto.pin_card_authentikey(pinned_ak);
+    assert_eq!(crypto.card_authentikey(), Some(pinned_ak));
+
+    assert!(matches!(
+        crypto.verify_pin("1234"),
+        Some(specte_model::PinOutcome::Error(_))
+    ));
+    assert!(crypto.is_locked());
+}
+
+#[test]
+fn seed_change_on_same_card_resets_wallets_on_unlock() {
+    let seed1 = mnemonic::to_seed(WORDS, "").expect("seed1");
+    let words2 = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
+    let seed2 = mnemonic::to_seed(words2, "").expect("seed2");
+    let mut card = MockCard::v016_fresh();
+    {
+        let mut client = specte_satochip::Satochip::new(&mut card, DetRandom(9));
+        client.detect().expect("detect");
+        client.setup(b"1234", b"123456789012").expect("setup");
+        client.verify_pin(b"1234").expect("pin");
+        client.import_seed(&seed1).expect("import seed1");
+        client.logout().expect("logout");
+    }
+    let (mut model, slot_card, _, _) = boot_with_slot(card);
+    model.act(&Action::Pin("1234".into())).expect("unlock 1");
+    assert_eq!(host_answer(&mut model, "fingerprint", None), "73c5da0a");
+
+    // Lock, replace seed on the SAME card (same authentikey), and unlock again.
+    model
+        .act(&Action::Click("Lock device".into()))
+        .expect("lock");
+    {
+        let mut guard = slot_card.lock().unwrap();
+        let card = guard.as_mut().unwrap();
+        let mut client = specte_satochip::Satochip::new(card, DetRandom(11));
+        client.detect().expect("detect");
+        client.reset_seed(b"1234").expect("reset seed");
+        client.verify_pin(b"1234").expect("pin");
+        client.import_seed(&seed2).expect("import seed2");
+        client.logout().expect("logout");
+    }
+    model.act(&Action::Pin("1234".into())).expect("unlock 2");
+    let fp2 = host_answer(&mut model, "fingerprint", None);
+    assert_ne!(fp2, "73c5da0a");
+    assert_eq!(
+        host_answer(&mut model, "listwallets", None),
+        "[\"Default\"]"
     );
 }

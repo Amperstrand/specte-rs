@@ -41,6 +41,10 @@ impl<C: CardTransport, R: RandomBytes> SatochipKey<C, R> {
     }
 
     fn ensure_detected(&mut self) -> Result<(), String> {
+        if self.client.session_lost() {
+            self.detected = false;
+            self.cache.clear();
+        }
         if !self.detected {
             self.client.detect().map_err(|e| refused(e.to_string()))?;
             self.detected = true;
@@ -140,7 +144,20 @@ impl<C: CardTransport + Send, R: RandomBytes + Send> RemoteKey for SatochipKey<C
 
     fn logout(&mut self) {
         self.cache.clear();
+        self.detected = false;
         let _ = self.client.logout();
+    }
+
+    fn authentikey(&self) -> Option<secp256k1::PublicKey> {
+        self.client.authentikey()
+    }
+
+    fn pin_authentikey(&mut self, key: secp256k1::PublicKey) {
+        self.client.pin_authentikey(key);
+    }
+
+    fn session_lost(&self) -> bool {
+        self.client.session_lost()
     }
 
     fn import_seed(&mut self, seed: &[u8; 64]) -> Result<(), String> {
