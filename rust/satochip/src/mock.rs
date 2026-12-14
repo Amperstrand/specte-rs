@@ -418,6 +418,7 @@ impl MockCard {
                 }
                 if data[1..1 + len] != self.pin.clone().unwrap_or_default() {
                     self.tries -= 1;
+                    self.verified = false;
                     return Err(0x63C0 | u16::from(self.tries));
                 }
                 let at = 1 + len;
@@ -553,6 +554,7 @@ impl CardTransport for MockCard {
                 self.session = None;
                 match apdu.get(5..) {
                     Some(aid) if aid == APPLET_AID || aid == PACKAGE_AID => {
+                        self.verified = false;
                         Ok(ApduResponse::ok(Vec::new()))
                     }
                     _ => status(sw::FILE_NOT_FOUND),
@@ -599,6 +601,7 @@ impl CardTransport for MockCard {
     fn reset(&mut self) -> Result<Vec<u8>, TransportError> {
         self.first_after_reset = true;
         self.session = None;
+        self.verified = false;
         Ok(vec![0x3B, 0xD5])
     }
 

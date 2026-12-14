@@ -7,7 +7,9 @@
 //!
 //! - `protocol`: the instructions, the status words and the AIDs.
 //! - `channel`: the secure channel (INS 0x81 and 0x82).
-//! - `client`: the commands of the applet a wallet needs, with the retries of `pysatochip`.
+//! - `client`: the commands of the applet a wallet needs, and the session: what is asked
+//!   again of a card that lost the channel or the PIN, at most once, and when a session is
+//!   lost for good.
 //! - `unix`: a card reached through a socket of the host (the tool relays a reader).
 //! - `pcsc`, `sim`: the cards of the host tool, a reader of pcscd and a simulator.
 //! - `iso7816`: the T=1 protocol over a byte-level line, for the reader on the board.

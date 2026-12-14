@@ -1,6 +1,9 @@
-//! The commands of the applet a wallet needs, inside the secure channel, with the retries
-//! of `pysatochip`: a command the card refuses for a channel it lost is sent once more
-//! over a new handshake, with the PIN verified again where the card was given one.
+//! The commands of the applet a wallet needs, inside the secure channel. A command the
+//! card refuses for a lost channel or a forgotten PIN is asked again at most once: for a
+//! command of the wallet and for every command it needed together, one new handshake and
+//! one PIN again, never more. The PIN again is the one of the session, never the one a
+//! command carries; a signature is never sent twice; and nothing is asked again during a
+//! logout, or once the transport failed or the card is not the one known.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -8,7 +11,7 @@ use core::fmt;
 
 use secp256k1::{ecdsa::Signature, All, Message, PublicKey, Secp256k1, SecretKey};
 use specte_model::RandomBytes;
-use specte_smartcard::{ApduResponse, CardTransport};
+use specte_smartcard::{ApduResponse, CardTransport, TransportError};
 use zeroize::Zeroizing;
 
 use crate::channel::{self, Channel};
@@ -85,21 +88,43 @@ pub struct ExtendedKey {
     pub chaincode: [u8; 32],
 }
 
+/// Whether a command sent inside the secure channel is recovered where the card says it
+/// lost the channel (`9C20` to `9C23`) or forgot the PIN (`9C06`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Again {
+    /// Once: a SELECT and a new handshake, the PIN of the session given again after it,
+    /// and the command once more; on `9C06`, the PIN once and the command once more.
+    Once,
+    /// Never: the first refusal is the answer (the logout, a signature).
+    Never,
+}
+
 /// The applet on a card, over a transport. The seed is the card's: nothing here holds it.
 pub struct Satochip<T, R> {
     transport: T,
     random: R,
     secp: Secp256k1<All>,
-    /// `None` until the card was selected; a transport that reset its card makes it stale.
+    /// `false` until the card was selected; a transport failure or logout clears it.
     selected: bool,
+    /// Set when the card said it has no channel of ours: it may have been taken from cold
+    /// by the transport, so the channel is opened again behind a SELECT.
+    reselect: bool,
     channel: Option<Channel>,
     status: Status,
-    /// The PIN the card took, for the session alone: the card forgets it where it opens a
-    /// channel anew (protocol v0.16) and after some commands, and it is sent again.
+    /// The PIN the card took, for the session alone: the card forgets it where it is
+    /// selected or opens a channel anew (protocol v0.16) and after some commands, and it
+    /// is sent again, to the card it was verified on and once per command at most.
     pin: Option<Zeroizing<Vec<u8>>>,
     /// The authentikey of the card once the card named it or signed with it: every record
     /// it signs afterwards is checked against it.
     authentikey: Option<PublicKey>,
+    /// Set when the session was dropped by a transport error or an identity/signature
+    /// failure; cleared only after a fresh `verify_pin` succeeds.
+    session_lost: bool,
+    /// Nesting depth and recovery budgets for the current outermost `send` call.
+    depth: u8,
+    handshakes: u8,
+    replays: u8,
 }
 
 fn pin_policy(pin: &[u8]) -> Result<(), Error> {
@@ -117,6 +142,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             random,
             secp: Secp256k1::new(),
             selected: false,
+            reselect: false,
             channel: None,
             status: Status {
                 protocol: (0, 0),
@@ -129,6 +155,10 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             },
             pin: None,
             authentikey: None,
+            session_lost: false,
+            depth: 0,
+            handshakes: 0,
+            replays: 0,
         }
     }
 
@@ -163,8 +193,52 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         self.pin.is_some()
     }
 
+    /// Whether the session was invalidated by a transport error, wrong card, or signature
+    /// failure and has not been re-authenticated with a fresh PIN yet.
+    pub fn session_lost(&self) -> bool {
+        self.session_lost
+    }
+
+    fn session_gone(&mut self) {
+        self.channel = None;
+        self.pin = None;
+        self.selected = false;
+        self.reselect = false;
+        self.session_lost = true;
+    }
+
+    /// Forgets the PIN here as the card forgets it: the session is lost from here on,
+    /// unless the PIN is verified again.
+    fn drop_pin(&mut self) {
+        if self.pin.take().is_some() {
+            self.session_lost = true;
+        }
+    }
+
+    fn check_authentikey(&mut self, key: PublicKey) -> Result<PublicKey, Error> {
+        match self.authentikey {
+            Some(pinned) if pinned != key => {
+                self.session_gone();
+                Err(Error::WrongCard)
+            }
+            Some(pinned) => Ok(pinned),
+            None => {
+                self.authentikey = Some(key);
+                Ok(key)
+            }
+        }
+    }
+
+    fn carry<O>(&mut self, result: Result<O, TransportError>) -> Result<O, Error> {
+        result.map_err(|error| {
+            self.session_gone();
+            Error::Transport(error)
+        })
+    }
+
     fn transmit(&mut self, apdu: &[u8]) -> Result<ApduResponse, Error> {
-        Ok(self.transport.transmit(apdu)?)
+        let response = self.transport.transmit(apdu);
+        self.carry(response)
     }
 
     fn error_of(&self, status: u16) -> Error {
@@ -192,9 +266,20 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
     }
 
     /// Selects the applet by its AID, and by the AID of its package where a JCRE knows it
-    /// under that alone (`pysatochip` selects the package). The card closes its channel on
-    /// a SELECT.
+    /// under that alone (`pysatochip` selects the package). A SELECT is a logout on both
+    /// protocols: the card forgets the PIN and closes its channel. The PIN of the session
+    /// is the card's no longer, and the session is lost from here.
     pub fn select(&mut self) -> Result<(), Error> {
+        self.drop_pin();
+        self.select_applet()
+    }
+
+    /// The SELECT alone, for a caller that keeps the PIN of the session apart and gives it
+    /// again in the channel that follows.
+    fn select_applet(&mut self) -> Result<(), Error> {
+        self.channel = None;
+        self.selected = false;
+        self.reselect = false;
         let mut apdu = vec![0x00, 0xA4, 0x04, 0x00, APPLET_AID.len() as u8];
         apdu.extend_from_slice(&APPLET_AID);
         let mut response = self.transmit(&apdu)?;
@@ -206,7 +291,6 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         if response.sw != sw::OK {
             return Err(Error::NotFound);
         }
-        self.channel = None;
         self.selected = true;
         Ok(())
     }
@@ -224,6 +308,10 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         Ok(self.status)
     }
 
+    fn refresh(&mut self) -> Result<(), Error> {
+        self.get_status().map(|_| ())
+    }
+
     /// Selects the applet and reads its status: whether the card in the seat is a Satochip,
     /// and what state it is in.
     pub fn detect(&mut self) -> Result<Status, Error> {
@@ -233,57 +321,93 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
     /// The handshake (INS 0x81) with a new ephemeral key of ours. The card forgets the PIN
     /// with it on protocol v0.16.
     pub fn open_channel(&mut self) -> Result<(), Error> {
+        self.channel = None;
         let bytes = Zeroizing::new(self.random::<32>()?);
         let secret = SecretKey::from_slice(&bytes[..]).map_err(|_| Error::NoRandomness)?;
         let response = self.transmit(&channel::init_request(&secret, &self.secp))?;
         if response.sw != sw::OK {
-            self.channel = None;
+            // the card is not where the client believes it is: the next command selects
+            // the applet again, and the PIN of the session with it
+            self.selected = false;
             return Err(self.error_of(response.sw));
         }
-        let handshake = channel::init_response(
+        let handshake = match channel::init_response(
             &self.secp,
             &secret,
             &response.data,
             self.authentikey.as_ref(),
-        )?;
-        if handshake.authentikey.is_some() {
-            self.authentikey = handshake.authentikey;
+        ) {
+            Ok(handshake) => handshake,
+            Err(error) => {
+                self.session_gone();
+                return Err(error);
+            }
+        };
+        if let Some(key) = handshake.authentikey {
+            self.check_authentikey(key)?;
         }
         self.channel = Some(handshake.channel);
         Ok(())
     }
 
+    /// The channel a command needs: opened where the client has none, and opened again
+    /// behind a SELECT where the card said it has none of ours (the transport may have
+    /// taken it from cold on its own, and an applet that was not selected answers no
+    /// handshake). That one is a handshake of the command, and counts as its one.
     fn ensure_channel(&mut self) -> Result<(), Error> {
-        if self.channel.is_none() {
+        if !self.selected {
+            // no PIN is held while the applet is not selected
+            self.select()?;
+        }
+        if self.reselect {
+            self.reopen()?;
+        } else if self.channel.is_none() {
             self.open_channel()?;
         }
         Ok(())
     }
 
-    /// A new handshake, with the PIN given again where one was verified in this session.
+    /// A SELECT and a new handshake, with the PIN of the session given again where the
+    /// session holds one. Counts against the handshake budget of the outermost command.
     fn reopen(&mut self) -> Result<(), Error> {
-        if !self.selected {
-            self.select()?;
+        self.handshakes += 1;
+        // the PIN is kept apart while the card is selected anew (a SELECT is a logout): it
+        // is given again in the new channel, and lost where that fails
+        let pin = self.pin.take();
+        if pin.is_some() {
+            self.session_lost = true;
         }
+        self.select_applet()?;
         self.open_channel()?;
-        if let Some(pin) = self.pin.clone() {
+        if let Some(pin) = pin {
             self.verify_pin_inner(&pin)?;
         }
         Ok(())
     }
 
-    /// Sends a command inside the channel and gives what came before the status word. Lost
-    /// channel (`9C20` to `9C23`): a new handshake, and once more. A PIN the card forgot
-    /// (`9C06`): given again, and once more.
-    fn secure(&mut self, inner: &[u8]) -> Result<Vec<u8>, Error> {
+    /// Sends a command inside the channel with bounded recovery across nested calls: at
+    /// most one new handshake and one PIN again in all, for the command and for every
+    /// command it needed.
+    fn send(&mut self, inner: &[u8], again: Again) -> Result<Vec<u8>, Error> {
+        let outermost = self.depth == 0;
+        if outermost {
+            self.handshakes = 0;
+            self.replays = 0;
+        }
+        self.depth = self.depth.saturating_add(1);
+        let outcome = self.send_inner(inner, again);
+        self.depth -= 1;
+        if matches!(outcome, Err(Error::WrongCard | Error::SignatureInvalid)) {
+            self.session_gone();
+        }
+        outcome
+    }
+
+    fn send_inner(&mut self, inner: &[u8], again: Again) -> Result<Vec<u8>, Error> {
         if self.status.needs_2fa {
             return Err(Error::TwoFactor);
         }
-        if !self.selected {
-            self.select()?;
-        }
         self.ensure_channel()?;
-        let (mut reopened, mut verified) = (false, false);
         loop {
             let random = self.random::<12>()?;
             let apdu = self
@@ -292,53 +416,71 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
                 .ok_or(Error::Channel)?
                 .wrap(inner, &random)?;
             let response = self.transmit(&apdu)?;
-            let outcome = match response.sw {
-                sw::OK => Some(match response.data.is_empty() {
-                    true => Ok(Vec::new()),
-                    false => self
-                        .channel
-                        .as_ref()
-                        .ok_or(Error::Channel)?
-                        .unwrap(&response.data)
-                        .map(|data| data.to_vec()),
-                }),
-                sw::SECURE_CHANNEL_REQUIRED..=sw::SECURE_CHANNEL_WRONG_MAC if !reopened => {
-                    reopened = true;
-                    self.reopen()?;
-                    None
+            match response.sw {
+                sw::OK => {
+                    return match response.data.is_empty() {
+                        true => Ok(Vec::new()),
+                        false => self
+                            .channel
+                            .as_ref()
+                            .ok_or(Error::Channel)?
+                            .unwrap(&response.data)
+                            .map(|data| data.to_vec()),
+                    };
                 }
-                sw::UNAUTHORIZED if !verified && self.pin.is_some() => {
-                    verified = true;
-                    if let Some(pin) = self.pin.clone() {
-                        self.verify_pin_inner(&pin)?;
+                sw::SECURE_CHANNEL_REQUIRED..=sw::SECURE_CHANNEL_WRONG_MAC => {
+                    // the channel the client holds is not the card's, whatever comes next:
+                    // the next one is opened behind a SELECT
+                    self.channel = None;
+                    self.reselect = true;
+                    if self.handshakes >= 1 || again == Again::Never {
+                        return Err(Error::Channel);
                     }
-                    None
+                    self.reopen()?;
                 }
-                status => Some(Err(self.error_of(status))),
-            };
-            if let Some(outcome) = outcome {
-                return outcome;
+                sw::UNAUTHORIZED => {
+                    // replayed only from a PIN the session was given by a `verify_pin` of
+                    // its own, never the one a command carries
+                    if self.replays >= 1 || again == Again::Never {
+                        return Err(Error::Unauthenticated);
+                    }
+                    let Some(pin) = self.pin.clone() else {
+                        return Err(Error::Unauthenticated);
+                    };
+                    self.replays += 1;
+                    self.verify_pin_inner(&pin)?;
+                }
+                status => return Err(self.error_of(status)),
             }
         }
     }
 
+    /// Sends a normal authenticated command inside the secure channel.
+    fn secure(&mut self, inner: &[u8]) -> Result<Vec<u8>, Error> {
+        self.send(inner, Again::Once)
+    }
+
     fn verify_pin_inner(&mut self, pin: &[u8]) -> Result<(), Error> {
+        self.drop_pin();
         let inner = Zeroizing::new(protocol::command(ins::VERIFY_PIN, 0, 0, pin));
-        match self.secure(&inner) {
+        match self.send(&inner, Again::Once) {
             Ok(_) => {
-                self.pin = Some(Zeroizing::new(pin.to_vec()));
-                // the tries of the card start over: read what it says
-                let _ = self.get_status();
+                self.refresh()?;
                 // a card of v0.14 does not name its authentikey in the handshake: read it,
                 // so that every record it signs from here on is checked
                 if self.authentikey.is_none() && self.status.setup_done {
-                    let _ = self.get_authentikey();
+                    if let Err(error) = self.get_authentikey() {
+                        self.session_gone();
+                        return Err(error);
+                    }
                 }
+                self.pin = Some(Zeroizing::new(pin.to_vec()));
+                self.session_lost = false;
                 Ok(())
             }
             Err(error @ (Error::WrongPin(_) | Error::Blocked)) => {
                 self.pin = None;
-                let _ = self.get_status();
+                let _ = self.refresh();
                 Err(error)
             }
             Err(error) => Err(error),
@@ -351,7 +493,8 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         self.verify_pin_inner(pin)
     }
 
-    /// Changes the PIN (`0x44`): the card checks the old one itself.
+    /// Changes the PIN (`0x44`): the card checks the old one itself and resets its
+    /// validated flag, so the new PIN is verified immediately on success.
     pub fn change_pin(&mut self, old: &[u8], new: &[u8]) -> Result<(), Error> {
         pin_policy(old)?;
         pin_policy(new)?;
@@ -359,9 +502,13 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         data.extend_from_slice(old);
         data.push(new.len() as u8);
         data.extend_from_slice(new);
-        self.secure(&protocol::command(ins::CHANGE_PIN, 0, 0, &data))?;
-        self.pin = Some(Zeroizing::new(new.to_vec()));
-        Ok(())
+        let inner = Zeroizing::new(protocol::command(ins::CHANGE_PIN, 0, 0, &data));
+        self.drop_pin();
+        if let Err(error) = self.send(&inner, Again::Once) {
+            let _ = self.refresh();
+            return Err(error);
+        }
+        self.verify_pin_inner(new)
     }
 
     /// Changes the PIN using the PIN already verified in this session.
@@ -384,7 +531,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             }
         }
         let mut data = Zeroizing::new(Vec::new());
-        let mut p1 = 0;
+        let p1 = 0;
         if self.status.at_least(0, 16) {
             data.push(puk.len() as u8);
             data.extend_from_slice(puk);
@@ -394,21 +541,41 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             }
         } else {
             data.extend_from_slice(puk);
-            p1 = 0;
         }
-        self.secure(&protocol::command(ins::UNBLOCK_PIN, p1, 0, &data))?;
+        let inner = Zeroizing::new(protocol::command(ins::UNBLOCK_PIN, p1, 0, &data));
+        self.drop_pin();
+        if let Err(error) = self.send(&inner, Again::Once) {
+            let _ = self.refresh();
+            return Err(error);
+        }
+        self.refresh()?;
         if let Some(new_pin) = new_pin {
-            self.pin = Some(Zeroizing::new(new_pin.to_vec()));
+            self.verify_pin_inner(new_pin)?;
         }
-        self.status.pin_tries = 5;
         Ok(())
     }
 
-    /// Forgets the PIN on the card (`0x60`) and here. The channel stays.
+    /// Forgets the PIN on the card and here, and the channel with it. The PIN goes first,
+    /// so that nothing below can give it again: `LOGOUT_ALL` (`0x60`) is sent once, where
+    /// a channel is open, and never over a channel opened for it. The SELECT that ends
+    /// the logout is one on both protocols (the `select()` of the applet calls
+    /// `LogOutAll()`), and needs neither a channel nor a PIN.
     pub fn logout(&mut self) -> Result<(), Error> {
-        self.secure(&protocol::command(ins::LOGOUT_ALL, 0, 0, &[]))?;
         self.pin = None;
-        Ok(())
+        let mut refusal = None;
+        if self.selected && self.channel.is_some() {
+            match self.send(&protocol::command(ins::LOGOUT_ALL, 0, 0, &[]), Again::Never) {
+                // the card has no PIN left to forget, or no channel to hear the command
+                Ok(_) | Err(Error::Unauthenticated | Error::Channel) => {}
+                Err(error) => refusal = Some(error),
+            }
+        }
+        let selected = self.select();
+        match (selected, refusal) {
+            (Ok(()), None) => Ok(()),
+            (_, Some(error)) => Err(error),
+            (Err(error), None) => Err(error),
+        }
     }
 
     /// Sets a card up (`0x2A`): the PIN and the PUK it takes from here on, five tries for
@@ -436,11 +603,10 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         data.extend_from_slice(&32u16.to_be_bytes());
         data.extend_from_slice(&0u16.to_be_bytes());
         data.extend_from_slice(&[1, 1, 1]);
-        self.secure(&protocol::command(ins::SETUP, 0, 0, &data))?;
-        self.pin = None;
-        self.status.setup_done = true;
-        self.status.pin_tries = 5;
-        self.status.puk_tries = 3;
+        let inner = Zeroizing::new(protocol::command(ins::SETUP, 0, 0, &data));
+        self.drop_pin();
+        self.send(&inner, Again::Once)?;
+        self.refresh()?;
         Ok(())
     }
 
@@ -457,7 +623,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             seed,
         ))?);
         let (authentikey, _) = channel::recover_record(&self.secp, &data, 0)?;
-        self.authentikey = Some(authentikey);
+        let authentikey = self.check_authentikey(authentikey)?;
         self.status.seeded = true;
         Ok(authentikey)
     }
@@ -480,8 +646,13 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             0,
             pin,
         ));
-        self.secure(&inner)?;
-        self.status.seeded = false;
+        // the applet logs out after the reset: the PIN is not held past the command
+        self.drop_pin();
+        if let Err(error) = self.send(&inner, Again::Once) {
+            let _ = self.refresh();
+            return Err(error);
+        }
+        self.refresh()?;
         Ok(())
     }
 
@@ -490,8 +661,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
     pub fn get_authentikey(&mut self) -> Result<PublicKey, Error> {
         let data = self.secure(&protocol::command(ins::EXPORT_AUTHENTIKEY, 0, 0, &[]))?;
         let (authentikey, _) = channel::recover_record(&self.secp, &data, 0)?;
-        self.authentikey = Some(authentikey);
-        Ok(authentikey)
+        self.check_authentikey(authentikey)
     }
 
     /// The extended public key at a path (`0x6D`), at most ten steps deep. Both signatures
@@ -544,6 +714,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
                 signature,
                 authentikey,
             ) {
+                self.session_gone();
                 return Err(Error::WrongCard);
             }
         }
@@ -561,18 +732,25 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
     /// the key before it is given back: the card does not make its S low, and a fault is not
     /// a signature.
     pub fn sign_hash(&mut self, path: &[u32], digest: &[u8; 32]) -> Result<Vec<u8>, Error> {
+        // the key is left on the card for the signature that follows it in its channel:
+        // where the channel was lost in between, the key goes first and both go again, once
         let key = self.extended_key(path, true)?;
-        self.sign_staged(&key, digest)
+        match self.sign_staged(&key, digest) {
+            Err(Error::Channel) => {
+                let key = self.extended_key(path, true)?;
+                self.sign_staged(&key, digest)
+            }
+            signature => signature,
+        }
     }
 
-    /// The signature with the key the last [`Self::extended_key`] left for signing.
+    /// The signature with the key the last [`Self::extended_key`] left for signing. It is
+    /// sent once: over a channel opened anew the card no longer holds that key.
     fn sign_staged(&mut self, key: &ExtendedKey, digest: &[u8; 32]) -> Result<Vec<u8>, Error> {
-        let der = self.secure(&protocol::command(
-            ins::SIGN_TRANSACTION_HASH,
-            0xFF,
-            0,
-            digest,
-        ))?;
+        let der = self.send(
+            &protocol::command(ins::SIGN_TRANSACTION_HASH, 0xFF, 0, digest),
+            Again::Never,
+        )?;
         let mut signature = Signature::from_der(&der)
             .map_err(|_| Error::Protocol("a signature that does not parse"))?;
         signature.normalize_s();
@@ -581,6 +759,7 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             .verify_ecdsa(&Message::from_digest(*digest), &signature, &key.public)
             .is_err()
         {
+            self.session_gone();
             return Err(Error::SignatureInvalid);
         }
         Ok(signature.serialize_der().to_vec())
@@ -594,16 +773,22 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
         if !self.status.setup_done {
             return Err(Error::NotSetUp);
         }
+        // the PIN goes with the card's setup: it is not held past the reset
+        self.drop_pin();
         if self.status.at_least(0, 16) {
-            self.secure(&protocol::command(
-                ins::RESET_TO_FACTORY,
-                FACTORY_RESET_P1,
-                FACTORY_RESET_P2,
-                &[],
-            ))?;
+            self.send(
+                &protocol::command(
+                    ins::RESET_TO_FACTORY,
+                    FACTORY_RESET_P1,
+                    FACTORY_RESET_P2,
+                    &[],
+                ),
+                Again::Once,
+            )?;
         } else {
             for left in (0..5u16).rev() {
-                self.transport.reset()?;
+                let atr = self.transport.reset();
+                self.carry(atr)?;
                 self.select()?;
                 let response = self.transmit(&[CLA, ins::RESET_TO_FACTORY_OLD, 0, 0, 0])?;
                 if response.sw != sw::RESET_DONE | left {
@@ -612,7 +797,8 @@ impl<T: CardTransport, R: RandomBytes> Satochip<T, R> {
             }
         }
         self.channel = None;
-        self.pin = None;
+        self.selected = false;
+        self.reselect = false;
         self.status = Status {
             seeded: false,
             setup_done: false,

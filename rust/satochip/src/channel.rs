@@ -261,13 +261,14 @@ pub fn init_response(
         None => {
             // v0.16 names the authentikey after its signature
             match after.get(2 + auth_sig.len()..) {
+                None | Some([]) => None,
                 Some([0x00, 0x20, coordx @ ..]) if coordx.len() == 32 => {
                     let coordx: &[u8; 32] = coordx
                         .try_into()
                         .map_err(|_| Error::Protocol("a handshake of another shape"))?;
-                    recover(secp, digest, coordx, auth_sig).ok()
+                    Some(recover(secp, digest, coordx, auth_sig)?)
                 }
-                _ => None,
+                Some(_) => return Err(Error::Protocol("a handshake of another shape")),
             }
         }
     };
