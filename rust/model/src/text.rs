@@ -1,6 +1,7 @@
 //! Text as the model shows it or says it: what the legacy's LVGL drew with private-use
-//! glyphs and colour markup, made plain ([`plain`], [`plain_lines`]); and a string as
-//! `json.dumps` of Python writes it ([`json_string`]), the line a host command answers.
+//! glyphs and colour markup, made plain ([`plain`], [`plain_lines`]); and a string, or a
+//! list of strings, as `json.dumps` of Python writes it ([`json_string`],
+//! [`json_string_list`]), the line a host command answers.
 
 use alloc::format;
 use alloc::string::String;
@@ -92,4 +93,42 @@ pub fn json_string(text: &str) -> String {
     }
     out.push('"');
     out
+}
+
+/// A list of strings as `json.dumps` of Python writes it: `[` and `]` around the strings
+/// as [`json_string`] gives them, joined by `, ` (the answer of `listwallets`).
+pub fn json_string_list(items: &[String]) -> String {
+    format!(
+        "[{}]",
+        items
+            .iter()
+            .map(|item| json_string(item))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A list as `json.dumps` of Python writes it, the line `listwallets` answers in
+    /// both hosts (the model and the wallet): nothing, one name, and names with what
+    /// JSON escapes.
+    #[test]
+    fn a_list_is_written_as_json_dumps_writes_it() {
+        assert_eq!(json_string_list(&[]), "[]");
+        let one = [String::from("Default")];
+        assert_eq!(json_string_list(&one), "[\"Default\"]");
+        let names = [
+            String::from("Default"),
+            String::from("My \"Wallet\""),
+            String::from("Back\\slash"),
+            String::from("\u{c9}coin"),
+        ];
+        assert_eq!(
+            json_string_list(&names),
+            "[\"Default\", \"My \\\"Wallet\\\"\", \"Back\\\\slash\", \"\\u00c9coin\"]"
+        );
+    }
 }

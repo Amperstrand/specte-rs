@@ -72,6 +72,7 @@ mod storage;
 mod text;
 
 pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use hostlines::no_app_knows_line;
 pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
 pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
@@ -81,7 +82,7 @@ pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
-pub use text::{json_string, plain, plain_lines};
+pub use text::{json_string, json_string_list, plain, plain_lines};
 use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
 
 /// `FRAME_SIZE` of the QR code of the legacy (src/gui/components/qrcode.py:27): the
