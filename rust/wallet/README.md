@@ -23,7 +23,7 @@ clean for the two crates; `tools/gate.sh all` passes over the workspace; the boa
 caught one `std::` path in the finalizer in the second run, fixed; ledger 10); `cargo fmt --check`
 and `cargo clippy --all-targets -- -D warnings` are clean for the two crates of this lane
 (`-p specte-wallet -p specte-wallet-vectors`). For the whole workspace both fail: `cargo fmt
---all --check` in `rust/model` (2 files) and `rust/sim` (3 files), `cargo clippy --workspace
+--all --check` in `rust/model` (2 files) and `rust/sim` (3 files; the crate is deleted since, D16), `cargo clippy --workspace
 --all-targets -- -D warnings` in `rust/model/src/lib.rs` (`rust/sim` is not reached after those
 errors); files this lane did not touch and does not change. `miniscript` 13.2.0 builds without
 `std` as it is used here: the board build is the proof.

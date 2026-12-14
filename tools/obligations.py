@@ -107,7 +107,7 @@ OUTCOME = {"PASS": "pass", "FAIL": "failed", "SKIP": "skipped"}  # the verdicts 
 CATEGORIES = OrderedDict([
     ("invariant", dict(
         label="a security invariant without a test",
-        executors=["rust_sim+wallet", "loopback", "board"],
+        executors=["loopback", "board"],
         acceptance="the test that would prove the invariant is in the tree, passes, and fails when the property is broken",
         verification="the tier the invariant names")),
     ("capability", dict(
@@ -117,12 +117,12 @@ CATEGORIES = OrderedDict([
         verification="D (C for the first half: the loopback says it is there and a story passes)")),
     ("stand-in", dict(
         label="a story whose pass rests on a stand-in",
-        executors=["rust_sim+wallet", "loopback", "board"],
+        executors=["loopback", "board"],
         acceptance="the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
         verification="B, then C, then D")),
     ("host-command", dict(
         label="a host command no story sends",
-        executors=["spec", "loopback", "legacy_sim", "rust_sim+wallet"],
+        executors=["spec", "loopback", "legacy_sim"],
         acceptance="a story sends the command and judges its answer and its panel",
         verification="A for the shape of the answer and the panel, B for the value")),
     ("renderer", dict(
@@ -166,8 +166,11 @@ TIERS = OrderedDict([
                rests_on="recorded expectations and recorded answers on the spec model and on the legacy simulator; on the "
                         "loopback the real wallet computes: a pass says the port behaves as the legacy did")),
     ("B", dict(name="the simulator with the real wallet",
-               executors="rust_sim built with the feature `wallet`, SPECTER_WALLET=real",
-               command="cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly",
+               executors="the loopback with the real wallet, the device application on a host (rust/board/tools/loopback_shadow.py: "
+                         "the real wallet is its default). The runs recorded at this tier are of the Slint simulator `rust/sim`, "
+                         "built with the feature `wallet`, SPECTER_WALLET=real, before the crate was deleted (D16)",
+               command="rust/board/tools/loopback_shadow.py --loopback <built loopback binary> --sd <raw FAT card image> "
+                       "--gate-dir build --out build/loopback-shadow",
                rests_on="the recorded expectations of the stories; the answers are computed")),
     ("C", dict(name="the firmware compiled, and the device crate on the host",
                executors="the image of the board; the loopback example of specte-device with --wallet=real",
@@ -178,6 +181,9 @@ TIERS = OrderedDict([
                command="rust/board/tools/journey.py --image ... --real; rust/board/tools/commands.py --image ... --real; tools/run_stories.py --target serial --console socket://... --wipe",
                rests_on="the panel, the touch, the chip and its entropy: nothing stands in for them")),
 ])
+SLINT_SIMULATOR_COMMAND = ("cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real "
+                           "tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim "
+                           "tests/robot/generated, and the same for tests/robot/nightly")
 
 # What the legacy device has, and the fields a board would report it by in `!status` or
 # `!identity`: `true` says present, `false` says absent, and a field neither names says nothing.
@@ -1223,7 +1229,7 @@ def build(root: Path = ROOT) -> OrderedDict:
         journey_runs=journey_runs, images=images,
         beside=beside_status(spec, fired_keys, seen_states, words, commands,
                              OrderedDict(sorted(Counter(r["port_map"] for r in port_rows.values()).items()))),
-        simulator=OrderedDict(command=TIERS["B"]["command"], probes=probes, measured=measured, builds=builds),
+        simulator=OrderedDict(command=SLINT_SIMULATOR_COMMAND, probes=probes, measured=measured, builds=builds),
         obligations=out, stories=story_rows, port_map_rows=port_rows, invariants=invariants, divergences=divergences,
     )
     # the tool asks itself: a transition tools/coverage.py calls hardware is one that needs a peripheral here
@@ -1653,8 +1659,9 @@ def render(ledger: OrderedDict) -> str:
     sim = ledger.get("simulator")
     if sim and sim["probes"]:
         L += ["", "## The simulator with the real wallet: how it is started, and what it answers", "",
-              "Measured, not read (`probe_simulator.py` in the directory of the experiment): the binary is started the way the harness "
-              "starts it, the device gets the PIN of the stories and a key recovered from the words of a public vector, and the host "
+              "Measured, not read (`probe_simulator.py` in the directory of the experiment): the binary of the simulator of that day "
+              "was started the way the harness started it, the device gets the PIN of the stories and a key recovered from the words "
+              "of a public vector, and the host "
               "asks its requests. `ok` and `FAILS` are the host's own judgement, by a derivation of its own (`hashlib`, `hmac` and the "
               "arithmetic of secp256k1 in pure Python): neither the Rust wallet nor the table of the recorded answers. `not judged` is "
               "written as the device said it. The words are public vectors: nobody's key.", ""]
@@ -1676,7 +1683,7 @@ def render(ledger: OrderedDict) -> str:
                 sha, changed, asked = b["binary_sha256"], len(b["changed_by_the_variable"]), b["asked_together"]
                 L.append(f"- For {words} words, `{b['same_binary']}` and `{b['real']}` are one binary, sha256 `{sha}`. "
                          f"`SPECTER_WALLET=real` in the environment of the run changes the answer of {changed} of {asked} requests "
-                         f"({t['B']['command']}).")
+                         f"({SLINT_SIMULATOR_COMMAND}).")
             elif b["real"]:
                 L.append(f"- For {words} words, no probe ran the binary of `{b['real']}` without `SPECTER_WALLET=real`: what the "
                          "variable alone changes is not measured.")
@@ -1688,8 +1695,10 @@ def render(ledger: OrderedDict) -> str:
         judged_real = [m for m in sim["measured"].values() if m["wallet"] == "real" and m["not_judged"]]
         L += ["", "What this says. Until 2026-12-13 the gate built its simulator without the feature `wallet`; it answered "
               "with the recorded table, and a pass of its leg `rust_sim` rested on that. The gate runs that leg no more: its "
-              "executors are the spec model, the legacy simulator and the loopback. A pass "
-              "at tier B rests on the binary built with `wallet` and on `SPECTER_WALLET=real` in the environment of the run."
+              "executors are the spec model, the legacy simulator and the loopback. The probes above were answered by that "
+              "simulator, the Slint window of `rust/sim`, and the run recorded at tier B passed on its binary built with `wallet` "
+              "and on `SPECTER_WALLET=real` in the environment of the run; the crate is deleted (D16). The simulator with the real "
+              "wallet since then is the loopback (`rust/board/tools/loopback_shadow.py`)."
               + (" Not judged by the probe, as the device said them: "
                  + "; ".join(f"{m['words']} words: {', '.join(f'`{x}`' for x in m['not_judged'])}" for m in judged_real)
                  + ". The signature of a PSBT the stories judge (`psbt_signatures_match`, in the Robot suite of tier B); of the "

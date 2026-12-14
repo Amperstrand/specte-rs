@@ -45,7 +45,7 @@ CITATION = re.compile(r"^(?P<path>[^:(]+):(?P<line>\d+)(?:\s*\((?P<sym>[^)]*)\))
 LEGEND = {
     "ported": "finished in the new repo: at least one story proves it (the stories pass on the spec model, "
               "on the legacy simulator and on the Rust model: tools/gate.sh), every screen template it uses "
-              "renders completely in the Slint window, and port/map.json names a Rust module, a UI element "
+              "is drawn completely by the panel's renderer (`specte-render`), and port/map.json names a Rust module, a UI element "
               "and a story for each of its spec rows",
     "stubbed": "proven by stories on the Rust model, but not finished there: a screen template is missing "
                "or needs a widget type the renderer does not have yet, or its port/map.json row is unfilled. "
@@ -253,7 +253,7 @@ def build() -> dict:
             if not templates:
                 open_points.append("no screen template in the spec")
             elif not rendered:
-                open_points.append("widget types the Slint window does not draw yet: " + ", ".join(lacks))
+                open_points.append("widget types the panel's renderer does not draw yet: " + ", ".join(lacks))
             if not rows:
                 open_points.append("no port/map.json row for its spec items")
             elif not mapped:
@@ -268,7 +268,7 @@ def build() -> dict:
                      "stories": sorted(stories)},
             "new": {"model": "rust/model" if (states or transitions) else None,
                     "modules": modules,
-                    "renderer": {"slint": "rendered" if rendered else ("partial" if templates else "none"),
+                    "renderer": {"specte-render": "rendered" if rendered else ("partial" if templates else "none"),
                                  "pending_widget_types": lacks},
                     "port_map": rows},
             "open": open_points,
@@ -318,7 +318,7 @@ def main() -> int:
     for kind, row in sorted(m["summary"]["by_kind"].items()):
         print(f"  {kind:<7} total {row['total']:<3} " + " ".join(f"{s} {row[s]}" for s in STATUSES))
     r, p = m["summary"]["renderer"], m["summary"]["port_map"]
-    print(f"  new repo: screen templates rendered completely by the Slint window "
+    print(f"  new repo: screen templates rendered completely by the panel's renderer (specte-render) "
           f"{r['rendered_completely']}/{r['templates']} (pending widget types: {', '.join(r['pending_widget_types']) or 'none'}); "
           f"port/map.json rows: " + ", ".join(f"{n} {s}" for s, n in p.items()))
     if args.list:

@@ -77,7 +77,7 @@ class _FakeDevice:
     """Answers one request of the host with its popups, each for its own tap.
 
     A popup nobody taps is answered `error: Device is busy` after `watchdog` seconds, as the
-    Rust simulator answers after sixty (rust/sim/src/main.rs:403-406). The last tap is
+    first Rust executor answered after sixty (`rust/sim`, deleted since: D16). The last tap is
     answered `answer`; `later` is a popup shown after that answer, as an alert that follows
     a request; `refused` is an answer given with no screen at all."""
 

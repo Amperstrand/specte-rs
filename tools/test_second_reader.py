@@ -245,7 +245,7 @@ class SecondReaderTest(unittest.TestCase):
         self.assertIn("D1 files touched", md)
 
     def test_non_sensitive_rust_not_flagged_for_second_reader(self):
-        self.write_file("rust/sim/src/main.rs", "fn main() { Some(1).unwrap(); }\n")
+        self.write_file("rust/model/src/lib.rs", "fn main() { Some(1).unwrap(); }\n")
         head = self.commit("sim only")
         code, raw, err = self.run_cli("--base", self.base, "--head", head, "--cwd", str(self.repo), "--json")
         self.assertEqual(code, 0, err)

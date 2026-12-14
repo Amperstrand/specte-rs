@@ -1,6 +1,5 @@
-//! The review pictures the tests write on the host, as PNG files, written by the `png` crate
-//! (the same crate as the screenshots of `rust/sim`). The firmware does not build this
-//! module: the crate needs `std`.
+//! The review pictures the tests write on the host, as PNG files, written by the `png` crate.
+//! The firmware does not build this module: the crate needs `std`.
 
 use alloc::vec::Vec;
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
