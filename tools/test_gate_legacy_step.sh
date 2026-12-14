@@ -113,6 +113,9 @@ run_step() {
   shift
   (
     cd "$tmp/work" || exit 2
+    # a case that names no knob must find none (the gate that runs this file may carry
+    # GATE_ROBOTS=1 or GATE_LOOPBACKS=2 of its own): they go before the case's own
+    unset GATE_ROBOTS GATE_LOOPBACKS
     export LOG="$tmp/gate.log" rc=0 expect_tests="$whole" legacy_oracle_ok=1 FAKE_ROBOT="$mode" "$@"
     : > "$LOG"
     eval "$funcs"

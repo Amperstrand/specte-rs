@@ -103,6 +103,9 @@ run_step() {
     export FAKE_CARGO_EXIT="${CEXIT:-0}"
     export FAKE_LOOPBACK_OUT="$lout" FAKE_LOOPBACK_EXIT="${lexit:-0}"
     export RUSTUP_TOOLCHAIN=stable
+    # a case that names no knob must find none: the gate that runs this file may have
+    # been started with GATE_LOOPBACKS=2 or GATE_ROBOTS=1, and that is not this case's
+    unset GATE_ROBOTS GATE_LOOPBACKS
     if (( $# > 0 )); then export "$@"; fi
     rm -f "$tmp/asked" "$tmp/cargo.args" "$tmp/cargo.env"
     rm -rf "$work/build"
