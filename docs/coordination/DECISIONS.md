@@ -175,7 +175,7 @@ run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
 run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
 reverts any change made under this entry as one commit.
 
-## D18. The card host: the list of the card as the legacy shows it; the compiler keeps what a repeat says (2026-12-14)
+## D19. The card host: the list of the card as the legacy shows it; the compiler keeps what a repeat says (2026-12-14)
 
 Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
 `7679706499`), for the twelve-hour unattended block of 2026-12-13
