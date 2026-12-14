@@ -265,6 +265,16 @@ memory. Read from the symbols of both images: none of `specte_card::nor`, of
 the seal; nothing in the firmware calls the keystore yet (and `BlockDevice::flush` stays the
 default on `BoardSlot`, the device of the board), so the linker drops the unused modules
 until slices S4–S6 wire them in.
+With the model asking the seam of the keystore at rest (`Model::with_keystore`,
+`Model::keystore_opens`; `AbsentKeyStore` where none is given) (Refs #338, slice S4), built
+from `3ec8f44` on top of `4bf4447` on 2026-12-14: without the wallet 666,644, 136 and
+15,204 (1,430,372 left in the flash), with it 1,504,928, 140 and 15,844 (592,084 left).
+Against `4bf4447`, built the same day with the same tool (663,668, 136 and 15,180;
+1,502,456, 140 and 15,820; 1,433,348 and 594,556 left), that is 2,976 and 2,472 bytes of
+text more and 24 bytes of static memory more (the model has two fields more: the keystore,
+and the old PIN of a change in course). What the firmware links of it is the model's way to
+the seam and `AbsentKeyStore`: nothing in the firmware gives the model another keystore, so
+the PIN is still kept as before, in the variables of the session.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than

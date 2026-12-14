@@ -65,6 +65,7 @@ and a test is a trait it is given.
 | `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet |
 | `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
 | `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
+| `KeyStore` | `rust/model/src/keystore.rs` | the keystore at rest: the PIN, its count of attempts and the keys of the internal flash. Read before the first screen (`Model::with_keystore`); behind it `AbsentKeyStore` everywhere today (the variables stand for what it would keep), `FlashKeyStore` over a `Storage` and `MemoryKeyStore` in the tests (#338, slices S3 and S4; the loopback and the firmware are S5 and S6) |
 | `Clock`, `RandomBytes` | `rust/model/src/lib.rs` | the wall clock, or one a line steps (`--clock=step`); in the firmware the generator of the chip, with the boot clock as the fallback of the keypad |
 | `Entropy` | `rust/crypto/src/lib.rs` | what the wallet takes for a new key: `HostEntropy` (`/dev/urandom`) in the examples of the host, the generator of the chip in the firmware |
 
