@@ -113,8 +113,13 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
 (`session.rs`) holds the model, the screen last shown and the sequence number, and takes
 three kinds of input: a touch (`touch`, `slide`), a console line (`command`), and the
 passing of time (`tick`, `refresh`). It answers with events on its output: the screen it
-led to, its acknowledgement, the answer of a host. It knows no board, no transport and no
-toolkit: what the device has is the `Board` trait.
+led to, its acknowledgement, the answer of a host. It knows no board and no
+toolkit: what the device has is the `Board` trait. One part of it talks to something
+outside, the glue of the scanner (`gm65.rs`, since 2026-12-14): it is written over the
+`embedded-io-async` traits and `gm65-scanner` and is given its UART by the one who calls
+it, so that the firmware gives it USART6 and a test gives it the virtual module of the
+crate. It brings the crate and `embedded-io-async` into the dependencies of
+`specte-device`; `sim` is a dev-dependency of it alone, and the firmware never gets it.
 
 Three devices are built on it, and none keeps a rule of its own:
 
@@ -154,11 +159,16 @@ embassy) uses it so (`rust/board/README.md`, "The board, as the firmware uses it
   the CRC of the image it runs, and whether the unit agreed (`image_unit`).
 - **Scanner**: a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through
   `gm65-scanner`, the crate of the organization for the module (`gm65.rs`), at the commit
-  the workspace names. Its ladder of the bauds finds the module in a task of its own, so
-  that a board without the rig boots as it did, and reads from then on without end. What
-  becomes of a frame is the device's and is tested on the host (`specte_device::scanner`):
-  the session gets it where a scan is open, as it gets the frame of the `qr` line. Nothing
-  of it has run on a board: the rig is #57.
+  the workspace names. The glue is cut in two (`device/src/gm65.rs`): `specte_device::gm65`
+  is the half that knows no board, the ladder of the bauds over any async UART, the start
+  of scanning and each read told as a frame, a code too long or an error of the UART; the
+  firmware keeps the UART of the HAL, the waits and the channel. The ladder finds the
+  module in a task of its own, so that a board without the rig boots as it did, and reads
+  from then on without end. The glue is tested on the host against the virtual module of
+  the crate (`device/tests/gm65_glue.rs`). What becomes of a frame is the device's and is
+  tested on the host too (`specte_device::scanner`): the session gets it where a scan is
+  open, as it gets the frame of the `qr` line. Nothing of it has run on a board: the rig
+  is #57.
 - **Not in the firmware**: a USB device driver. A code reaches the session by the scanner
   where it reads, and by the `qr` line of the console.
 

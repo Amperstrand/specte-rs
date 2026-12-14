@@ -14,6 +14,7 @@ extern crate std;
 
 pub mod entropy;
 pub mod frame;
+pub mod gm65;
 pub mod identity;
 pub mod lines;
 pub mod pointer;

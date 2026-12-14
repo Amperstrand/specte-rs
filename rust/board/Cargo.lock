@@ -1039,7 +1039,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=5a163a6a07b43651326dc80ebcd0335cf2fae497#5a163a6a07b43651326dc80ebcd0335cf2fae497"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=62e13f5704fb88fa961dcec03c71db04bfe3a95d#62e13f5704fb88fa961dcec03c71db04bfe3a95d"
 dependencies = [
  "bitflags 2.13.2",
  "embassy-time",
@@ -1791,6 +1791,8 @@ dependencies = [
  "base64 0.22.1",
  "bitcoin",
  "embedded-graphics",
+ "embedded-io-async 0.7.0",
+ "gm65-scanner",
  "minifb",
  "serde_json",
  "specte-card",
