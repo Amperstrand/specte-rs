@@ -81,6 +81,16 @@ MAX_ATTEMPTS = 3
 PARK_FILE = OUT / "park_until"   # ISO instant: no dispatches before it (provider usage limit)
 LOOPBACK_BIN = Path("x86_64-unknown-linux-gnu") / "debug" / "examples" / "loopback"
 NIGHTLY_STORIES = ("spec/stories/recorded_edges.json", "spec/stories/research.json")
+# The slow tests of the tools (#342; the owner's word of 2026-12-13: "the slow suites (the
+# 200-second USB-wire one and the like) in the nightly"): one line each, with the seconds of a
+# run alone on 2026-12-14, and never a glob. A file is the gate's (tools/gate.sh, the list
+# tools_tests) while the worst of three runs alone is under the gate's TOOLS_TEST_SECONDS.
+NIGHTLY_TOOLS = (
+    "rust/board/tools/test_usb_wire.py",      # 194.5 s, 198.2 s, 199.7 s on main, 2026-12-14
+    "rust/board/tools/test_scanner_sign.py",  # 35.5 s, 34.5 s, 30.6 s
+    "tools/research/test_mutate_model.py",    # 56.9 s, 51.1 s, 65.1 s
+)
+NIGHTLY_TOOLS_TIMEOUT = 900  # one file of the nightly tools, seconds
 
 
 def utc() -> str:
@@ -593,10 +603,69 @@ def _nightly_loopback(wt: Path) -> tuple[bool, str]:
     return ok, text
 
 
+def _parse_unittest_summary(out: str) -> tuple[int, int, int] | None:
+    """What unittest said of one file, as the step "tools tests" of tools/gate.sh reads it:
+    (ran, failed, skipped) from its last "Ran N tests" line and the last line it printed
+    (OK, OK (skipped=N), FAILED (failures=F, errors=E, skipped=S)). None when it said neither."""
+    ran = re.findall(r"^Ran (\d+) tests? in [0-9.]+s$", out, re.M)
+    said = [line.strip() for line in out.splitlines() if line.strip()]
+    if not ran or not said:
+        return None
+    failed = 0
+    ok = re.fullmatch(r"OK(?: \(skipped=(\d+)\))?", said[-1])
+    if ok is None:
+        bad = re.fullmatch(r"FAILED \((?:failures=(\d+))?,? ?(?:errors=(\d+))?,? ?(?:skipped=(\d+))?\)", said[-1])
+        if bad is None:
+            return None
+        failed = int(bad.group(1) or 0) + int(bad.group(2) or 0)
+        skipped = int(bad.group(3) or 0)
+    else:
+        skipped = int(ok.group(1) or 0)
+    return int(ran[-1]), failed, skipped
+
+
+def _nightly_tools(wt: Path) -> tuple[bool, str]:
+    """The slow tests of the tools, each alone with the loopback the gate built, judged as the
+    step "tools tests" of tools/gate.sh judges a file: the exit status of unittest, at least one
+    test ran, and none failed or was skipped."""
+    try:
+        lb = loopback_binary(wt)
+    except RuntimeError as e:
+        return False, f"nightly tools: {e}"
+    env = {**os.environ, "SPECTE_LOOPBACK": str(lb), "PYTHONDONTWRITEBYTECODE": "1"}
+    files = tests = passed = 0
+    bad: list[str] = []
+    for name in NIGHTLY_TOOLS:
+        try:
+            r = sh([".venv/bin/python", name, "-v"], wt, NIGHTLY_TOOLS_TIMEOUT, env=env)
+        except subprocess.TimeoutExpired:
+            bad.append(f"{name}: timed out after {NIGHTLY_TOOLS_TIMEOUT}s")
+            continue
+        counts = _parse_unittest_summary(r.stdout + "\n" + r.stderr)
+        if r.returncode != 0:
+            bad.append(f"{name}: exit status {r.returncode}")
+        elif counts is None:
+            bad.append(f"{name}: no summary")
+        else:
+            files += 1
+            ran, failed, skipped = counts
+            tests += ran
+            passed += ran - failed - skipped
+            if ran < 1:
+                bad.append(f"{name}: no test ran")
+            if failed:
+                bad.append(f"{name}: {failed} failed")
+            if skipped:
+                bad.append(f"{name}: {skipped} skipped")
+    text = f"nightly tools: {files} files, {tests} tests, {passed} passed"
+    return (not bad), text + (f"; {', '.join(bad)}" if bad else "")
+
+
 def gate(wt: Path) -> tuple[bool, str, list[str]]:
     """The full gate in the worktree, then the nightly stories on the spec model and
-    on the loopback: the gate suite keeps one story per screen, the nightly tier
-    guards the rest of the paths. Returns (pass, summary lines, names of failed gates)."""
+    on the loopback, then the slow tests of the tools: the gate suite keeps one story
+    per screen, the nightly tier guards the rest of the paths. Returns (pass, summary
+    lines, names of failed gates)."""
     try:
         r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -616,6 +685,11 @@ def gate(wt: Path) -> tuple[bool, str, list[str]]:
             fails.append("nightly loopback")
         if not (spec_ok and lb_ok):
             return False, summary, fails
+        tools_ok, tools_summary = _nightly_tools(wt)
+        summary += " | " + tools_summary
+        if not tools_ok:
+            fails.append("nightly tools")
+            ok = False
     return ok, summary, fails
 
 

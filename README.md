@@ -200,6 +200,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
      .venv/bin/python tools/regen.py --check         the chain spec -> suites -> gate run -> maps -> ledger, in step
 
      cd rust && heavy cargo test --locked --offline            # the Rust workspace (the gate runs it too)
+     .venv/bin/python rust/board/tools/test_sdcard.py            # one file of the tests of the tools (the gate runs the fast ones as its last step; the nightly the slow ones: docs/verification.md)
      cd rust/board && heavy cargo host-test --locked --offline # the crates of the board, on the host
      cd rust/board && heavy cargo host-run -p specte-device --example window -- regtest --scale 1
      cd rust/board && heavy cargo build --release --locked -p specte-board --target thumbv7em-none-eabihf --features wallet

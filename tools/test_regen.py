@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -263,7 +264,13 @@ class RegenTest(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             rc = regen.main(["--check"])
         self.assertEqual(rc, 0, out.getvalue() + err.getvalue())
-        self.assertIn("regen: OK (6 checks passed", out.getvalue())
+        # what the chain checked, not a fixed count: the six links of the chain, and gen_port_map
+        # with them where the checkout holds the outputs of a gate (seven in the worktree a gate
+        # ran in, as the step "tools tests" of tools/gate.sh runs this file in, #342)
+        said = re.search(r"^regen: OK \((\d+) checks passed; chain: (.+)\)$", out.getvalue(), re.M)
+        self.assertIsNotNone(said, out.getvalue())
+        self.assertGreaterEqual(int(said.group(1)), len([link for link in regen.CHAIN if link.in_summary]))
+        self.assertEqual(said.group(2), regen.CHAIN_ORDER)
 
 
 if __name__ == "__main__":

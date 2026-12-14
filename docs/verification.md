@@ -29,7 +29,7 @@ legacy firmware, and 59 edge stories that make the nightly suite
 ## The gate
 
 `tools/gate.sh` is the judge of a landing. The coordinator runs it (`tools/land.sh gate`);
-a lane never runs it on its own work. In mode `all` it takes sixteen steps, in this order:
+a lane never runs it on its own work. In mode `all` it takes seventeen steps, in this order:
 
 | # | step | what it holds |
 |---|---|---|
@@ -49,11 +49,13 @@ a lane never runs it on its own work. In mode `all` it takes sixteen steps, in t
 | 14 | Robot, target `legacy_sim` | the real legacy firmware, up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`); one union, written only when every story ran exactly once |
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
+| 17 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why |
 
 The gate, the nightly run and the specgen ladder run no leg of `rust_sim`, and the `rust_sim`
 target was removed from the harness on 2026-12-13 (the crate `rust/sim` remains in the tree until
 its removal). Steps 13 and 14 are left out in mode `quick`,
-and 15 and 16 with them. The last full gate
+and 15 and 16 with them; step 17 runs in each mode, and skips there, saying why, the files that
+need what the mode does not give. The last full gate
 on the tree of `main` passed on 2026-12-13 at 07:53:44Z, on the tree of `541ae52` (the
 landing of #337): 2,882 cargo tests in 42 targets in `rust/`, 247 in 18 targets in
 `rust/board/`, and 109 of 109 stories on each of the four executors. What a run cost in time is read by
@@ -194,6 +196,33 @@ The panels of `docs/workflows.md` were taken on that tree. Two things came out o
 besides the passes: the panel drew no name of a file in `Select a file` (#341; it draws them
 since 2026-12-13, `docs/research/experiments/2026-12-13-sd-select-file/`), and the
 tests of the tools are not in the gate (#342).
+
+They are since 2026-12-14 (#342, `docs/coordination/DECISIONS.md` D17), each file alone, and
+every `test_*.py` of `rust/board/tools/`, `tools/` and `python/` is in one of three places:
+
+- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 64 files (the `test_*.py` of
+  `rust/board/tools/`, `tools/specgen/` and `tools/`, and the thirteen `tools/test_*.sh`),
+  798 unittest tests in 50 files of Python, 109 s of the sum of the medians on 2026-12-14, the
+  slowest at 13.3 s. A file goes in the list when the worst of three runs alone is under thirty
+  seconds (`TOOLS_TEST_SECONDS`; the reason is in the script), and never by a glob.
+- the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
+  `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
+  (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).
+- in neither, and named here: `tools/test_harness_confirm.py` (5.7 s), red in one of three runs
+  under a load of one busy process per CPU (`test_two_taps_when_the_device_shows_two_screens`: no
+  popup screen came within 2.0 s) and green in three at rest, until its wait is no bound of the
+  clock; the six `tools/rewrite-harness/tests/test_*.py`, which need pytest, not in the
+  interpreter of the repository, and belong to a tool deferred by D14; the six
+  `tools/rewrite-harness/examples/**/test_*.py`, the worked examples of that tool and the inputs
+  of its tests. `python/` holds no `test_*.py`.
+
+What a file needs of the host is said after its name in the list: `loopback` is the binary step 15
+builds (skipped, with the reason, in the modes that build none), `oracle` the checkout step 13
+names (skipped in mode `quick`). Three tests are skipped by their own file on a host without the
+fixture, and the line of the gate says so with the reason: `test_qr_evidence.py` has one that
+needs a Python with the legacy's `embit` (`SPECTER_QR_EMBIT_PYTHON`), `test_vcard.py` one that
+needs the bench host (`SPECTE_VCARD_SEAT=1`), and `test_usb_wire.py`, in the nightly, one that
+needs `pyserial` and `hwilib`: the nightly counts that skip as red.
 
 ## Reading a claim in a report
 

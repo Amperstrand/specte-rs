@@ -137,3 +137,25 @@ deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/
 and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
 D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
 this entry as one commit.
+
+## D17. The tests of the tools: the fast ones in every gate, the slow ones in the nightly (2026-12-14)
+
+Given 2026-12-13T20:21Z, the owner interviewed by the second session (Hermes `w16:p4S`, #50
+`7679706499`), for the twelve-hour unattended block of 2026-12-13
+(`docs/windows/2026-12-13-unattended-12h.md`), to about `2026-12-14T05:00Z`, on #342, the tests
+of the tools:
+
+> The fast ones in every gate; the slow suites (the 200-second USB-wire one and the like) in the
+> nightly.
+
+and on landing it in the block:
+
+> Yes, until 05:00Z: land them on a recorded decision with both runbook checks run by the session,
+> as #339 was today.
+
+This authorizes landing, written by the lane `tools-tests-gate` (an opencode session, coordinator
+`w16:p4R`), the step "tools tests" of `tools/gate.sh` (an explicit list of the fast files, each
+run alone and judged as unittest says) and the nightly list `NIGHTLY_TOOLS` of
+`tools/supervisor.py` (the slow files, `_nightly_tools`) during the block with both runbook checks
+run by the landing session. D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word
+reverts any change made under this entry as one commit.
