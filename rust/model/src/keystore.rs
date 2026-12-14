@@ -216,29 +216,6 @@ fn hex_lower(bytes: &[u8]) -> String {
     out
 }
 
-fn unhex_32(text: &str) -> Option<[u8; 32]> {
-    let bytes = text.as_bytes();
-    if bytes.len() != 64 {
-        return None;
-    }
-    let mut out = [0u8; 32];
-    for (i, slot) in out.iter_mut().enumerate() {
-        let hi = hex_nibble(bytes[2 * i])?;
-        let lo = hex_nibble(bytes[2 * i + 1])?;
-        *slot = (hi << 4) | lo;
-    }
-    Some(out)
-}
-
-fn hex_nibble(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
-    }
-}
-
 fn compute_pin_verifier(secret: &[u8; 32], pin: &str) -> [u8; 32] {
     let key = Zeroizing::new(seal::tagged_hash("pin", secret));
     seal::hmac_sha256(key.as_ref(), &[pin.as_bytes()])
@@ -303,7 +280,7 @@ fn parse_pin_file(raw: &[u8], secret: &[u8; 32]) -> Result<PinState, ()> {
     }
     let pin = match parsed.pin {
         None => None,
-        Some(hex_str) => Some(unhex_32(&hex_str).ok_or(())?),
+        Some(hex_str) => Some(crate::hex_codec::unhex_32(&hex_str).ok_or(())?),
     };
     Ok(PinState {
         pin,
@@ -1122,20 +1099,5 @@ impl KeyStore for AbsentKeyStore {
     #[cfg(feature = "std")]
     fn fallbacks(&self) -> Vec<Fallback> {
         self.journal.borrow().clone()
-    }
-}
-
-#[cfg(test)]
-mod unhex_32_pin {
-    use super::*;
-
-    #[test]
-    fn the_thirty_two_bytes_of_a_text_of_hex() {
-        assert_eq!(unhex_32(&"ab".repeat(32)), Some([0xab; 32]));
-        assert_eq!(unhex_32(&"AB".repeat(32)), Some([0xab; 32]));
-        assert_eq!(unhex_32(&"ab".repeat(31)), None);
-        assert_eq!(unhex_32(&"ab".repeat(33)), None);
-        assert_eq!(unhex_32(&"zz".repeat(32)), None);
-        assert_eq!(unhex_32(""), None);
     }
 }

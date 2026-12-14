@@ -55,6 +55,7 @@ pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.
 #[cfg(test)]
 mod device_spec;
 mod crypto;
+mod hex_codec;
 mod host;
 mod kept;
 pub mod keystore;
@@ -2544,7 +2545,7 @@ impl Model {
             }
             Ok(None) => {
                 let text = self.str_var("mnemonic qr message");
-                let bytes = if form == SeedQr::Compact { unhex(&text).unwrap_or_default() } else { text.clone().into_bytes() };
+                let bytes = if form == SeedQr::Compact { hex_codec::unhex_lower_only(&text).unwrap_or_default() } else { text.clone().into_bytes() };
                 self.hold_code(&text, bytes);
             }
             Err(_) => {
@@ -3360,29 +3361,6 @@ fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
 }
 
-/// The bytes of a text of lowercase hex, two digits per byte; `None` for anything else.
-fn unhex(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 || !text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return None;
-    }
-    let digit = |byte: u8| (byte as char).to_digit(16);
-    text.as_bytes().chunks(2).map(|pair| Some(digit(pair[0])? as u8 * 16 + digit(pair[1])? as u8)).collect()
-}
-
-#[cfg(test)]
-mod unhex_pin {
-    use super::*;
-
-    #[test]
-    fn the_bytes_of_a_text_of_lowercase_hex() {
-        assert_eq!(unhex("00ff10"), Some(vec![0x00, 0xff, 0x10]));
-        assert_eq!(unhex(""), Some(Vec::new()));
-        assert_eq!(unhex("00FF"), None);
-        assert_eq!(unhex("00f"), None);
-        assert_eq!(unhex("00g0"), None);
-    }
-}
-
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
 /// (splitmix64), used when a model has no [`RandomBytes`] source or when that source refuses.
 pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
@@ -3977,7 +3955,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                     template(qr_row["hex"].as_str().unwrap_or(""), &device, spec)
                 };
                 let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
-                    match unhex(&hex) {
+                    match hex_codec::unhex_lower_only(&hex) {
                         Some(bytes) => bytes,
                         None => return out,
                     }
