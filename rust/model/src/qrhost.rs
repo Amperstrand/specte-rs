@@ -190,7 +190,11 @@ fn read_out(decoder: &PsbtQrDecoder) -> String {
     match decoder.format() {
         None => String::new(),
         Some(QrFormat::CryptoPsbt) => {
-            (read > 0 && total > 0).then(|| format!("{}%", read * 100 / total)).unwrap_or_default()
+            if read > 0 && total > 0 {
+                format!("{}%", read * 100 / total)
+            } else {
+                String::new()
+            }
         }
         Some(QrFormat::Text | QrFormat::LegacyBcur) => decoder
             .parts_read()
@@ -210,7 +214,7 @@ fn read_out(decoder: &PsbtQrDecoder) -> String {
 /// the legacy did not expect, which says what the decoder said.
 fn refused(frame: &str, said: Error, held: usize) -> String {
     let encoding = |field: &str| host_error(format!("Invalid QR code part encoding: {}", python_bytes(field)));
-    let other = || unexpected(&said.to_string());
+    let other = || unexpected(said.to_string());
     let lower = frame.to_ascii_lowercase();
     if lower.starts_with("ur:bytes/") {
         // a part of Legacy BC-UR: the word that says where it is, then the digest, printed
@@ -246,7 +250,7 @@ fn refused(frame: &str, said: Error, held: usize) -> String {
     // :990-999, :1030-1032)
     let bytes = frame.as_bytes();
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(10)]).into_owned();
-    return match head.split_once(' ') {
+    match head.split_once(' ') {
         // no space in what was read: a part was expected (`char is None`)
         None if held > 0 => encoding(&head),
         None => other(),
@@ -261,7 +265,7 @@ fn refused(frame: &str, said: Error, held: usize) -> String {
             Some((m, n)) if held == 0 || stands(m, n) && n as usize == held => other(),
             Some(_) => host_error("Invalid prefix"),
         },
-    };
+    }
 }
 
 impl Model {
@@ -340,7 +344,7 @@ impl Model {
     /// other bounds are the port's. The line names the kind first.
     fn scan_over(&mut self, kind: ScanRefused, said: &str) -> Snapshot {
         self.qr_last_refused = Some(kind);
-        self.qr_alert(&unexpected(&format!("{}: {said}", kind.kind())))
+        self.qr_alert(&unexpected(format!("{}: {said}", kind.kind())))
     }
 
     /// How far the scan is: the parts of the code read and how many it has. `None` where

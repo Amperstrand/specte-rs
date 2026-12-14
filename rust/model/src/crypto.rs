@@ -516,7 +516,7 @@ pub trait Crypto: Send {
     /// `network` names. Nothing is written here: the model writes what this answers
     /// through [`crate::Storage`]. A wallet that cannot make the file says so: `Err` is
     /// the line of the legacy for it, and no file is written and no success shown.
-    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+    fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
         let _ = network;
         Err(format!("error: Unknown error: the wallet makes no {}", what.asked()))
     }
@@ -933,7 +933,7 @@ impl Crypto for VectorCrypto {
     /// of an account and the private material of BIP-85 are recorded nowhere in the spec;
     /// the mnemonic of BIP-85 is the recorded phrase, which is what the screen shows
     /// where the wallet derives none.
-    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+    fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
         let kind = if matches!(what, Saved::Bip85Mnemonic { .. }) { FallbackKind::Recorded } else { FallbackKind::Shaped };
         self.record(kind, "saved", what.asked());
         Ok(match what {

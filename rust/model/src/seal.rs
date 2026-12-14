@@ -244,11 +244,11 @@ pub fn aead_encrypt(key: &[u8; 32], adata: &[u8], plaintext: &[u8], iv: &[u8; IV
     data
 }
 
+/// What [`aead_decrypt`] gives: the associated data, and the plaintext.
+pub type Decrypted = (Zeroizing<Vec<u8>>, Zeroizing<Vec<u8>>);
+
 /// `helpers.aead_decrypt` (helpers.py:85-106): the associated data and the plaintext.
-pub fn aead_decrypt(
-    data: &[u8],
-    key: &[u8; 32],
-) -> Result<(Zeroizing<Vec<u8>>, Zeroizing<Vec<u8>>), SealError> {
+pub fn aead_decrypt(data: &[u8], key: &[u8; 32]) -> Result<Decrypted, SealError> {
     // the last 32 bytes are the MAC, the rest is what it is the MAC of; less than 32 bytes
     // is a MAC that matches nothing
     let split = data.len().saturating_sub(MAC_SIZE);

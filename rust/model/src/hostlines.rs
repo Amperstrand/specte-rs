@@ -61,7 +61,7 @@ mod tests {
             "Unknown error: Checksum mismatch"
         );
         assert_eq!(
-            unexpected(&String::from("invalid base64 QR payload")),
+            unexpected(String::from("invalid base64 QR payload")),
             "Unknown error: invalid base64 QR payload"
         );
         assert_eq!(
@@ -69,7 +69,7 @@ mod tests {
             "Unknown error: the card is not present"
         );
         assert_eq!(
-            unexpected(&StorageError::Failed(String::from("I/O"))),
+            unexpected(StorageError::Failed(String::from("I/O"))),
             "Unknown error: the card failed: I/O"
         );
     }

@@ -17944,7 +17944,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:291",
+    "rust/model/src/qrhost.rs:295",
     "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "kind": "finding",
@@ -17970,7 +17970,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/model/src/qrhost.rs:419",
+    "rust/model/src/qrhost.rs:423",
     "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "kind": "finding",
@@ -32226,7 +32226,7 @@
    "kind": "finding",
    "closes_when": "The model reads a mnemonic from a code on `import.source` as the legacy does, with a test on the screens of the legacy; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:291",
+    "rust/model/src/qrhost.rs:295",
     "rust/model/tests/qr_scan.rs:559 (`a_frame_changes_nothing_where_no_scan_is_open`)"
    ],
    "issue": "#294",
@@ -32247,7 +32247,7 @@
    "kind": "finding",
    "closes_when": "The model shows any answer of the camera host as the legacy does, with a test on a request without screens read from a code; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
-    "rust/model/src/qrhost.rs:419",
+    "rust/model/src/qrhost.rs:423",
     "rust/model/tests/qr_scan.rs:328 (`the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in`)"
    ],
    "issue": "#294",

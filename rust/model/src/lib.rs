@@ -587,8 +587,8 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
     // network names come from the compiled spec (spec/menus.json), never from a table here
     let net = || vars.get("network").map(|v| v.as_str()).unwrap_or_default();
     match key {
-        "network_name" => spec.network_names.get(&net()).cloned().unwrap_or_else(|| net()),
-        "network_short" => spec.network_short_names.get(&net()).cloned().unwrap_or_else(|| net()),
+        "network_name" => spec.network_names.get(&net()).cloned().unwrap_or_else(net),
+        "network_short" => spec.network_short_names.get(&net()).cloned().unwrap_or_else(net),
         "coin" => match net().as_str() {
             "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
             _ => "0".to_string(),
@@ -1083,7 +1083,7 @@ impl Model {
     /// nothing or the screen asks for a PIN no row judges; the keystore, where the screen has
     /// a row `correct` and a row `wrong`; or nobody, where the keystore was asked and did not
     /// answer: no row is taken then (`Model::find_transition`).
-
+    ///
     /// Asks the keystore for a PIN entry, once for the action: it spends an attempt before it
     /// looks at the PIN, as the legacy does (`_unlock`, src/keystore/flash.py:115-125). The
     /// count is what the keystore says: for a wrong PIN the rows read the count before the
@@ -1619,7 +1619,7 @@ impl Model {
             title: template(&title, &self.vars, &self.spec),
             note: note.map(|n| template(&n, &self.vars, &self.spec)).unwrap_or_default(),
             message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
-            labels: self.labels_of(st).iter().map(|l| l.clone()).collect(),
+            labels: self.labels_of(st).to_vec(),
             buttons: self.buttons_of(st),
             popup: st.modal || self.as_popup,
             state: self.state.clone(),
@@ -1910,7 +1910,7 @@ impl Model {
                     _ => {}
                 },
                 Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
-                Action::Key(k) => if row.arg.as_deref() != Some(k.as_str()) { continue; },
+                Action::Key(k) if row.arg.as_deref() != Some(k.as_str()) => continue,
                 _ => {}
             }
             let guard_vars = self.vars.clone();
@@ -3525,7 +3525,7 @@ fn widgets_of(
             }
         }
         if menu.back.is_some() {
-            let text = plain(&menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string());
+            let text = plain(menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back"));
             trace_entry(trace, usize::MAX, "btn", "back", true, true);
             out.buttons.push(BtnVm { x: pad, y: 700, w: width, h: bh, text, color: button_color, text_color: text_button, enabled: true });
         }
@@ -3570,7 +3570,7 @@ fn widgets_of(
             .collect()
     };
     let open = |t: &Transition| t.when.as_ref().map(|w| eval(w, &model.vars, &BTreeMap::new())).unwrap_or(true);
-    let turns_off = |t: &Transition| t.set.iter().any(|op| op["op"] == "set" && op["value"] == J::from(false));
+    let turns_off = |t: &Transition| t.set.iter().any(|op| op["op"] == "set" && op["value"] == false);
     let controls: Vec<(&Transition, String)> = spec.transitions.iter()
         .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
         .map(|t| (t, template(t.arg.as_deref().unwrap_or(""), &model.vars, spec)))
@@ -3627,7 +3627,7 @@ fn widgets_of(
     let switch_ranks: Vec<usize> = widgets.iter().enumerate()
         .filter(|(_, w)| w["repeat"].as_str() != Some("controls") && w["type"] == "sw").map(|(i, _)| i).collect();
     let caption_rows: Vec<usize> = switch_ranks.iter().copied()
-        .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label") != "")
+        .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && !s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label").is_empty())
         .map(|i| i - 1).collect();
     // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
     let mut mbox_row: Option<[i64; 5]> = None;
