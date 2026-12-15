@@ -377,9 +377,10 @@ from `a2324a2` on 2026-12-15: with the wallet alone 1,521,440, 140 and 15,852 (5
 the card 1,551,696, 140 and 15,852 (545,316 left): 30,256 bytes of the text more, and the static
 memory as it was. The line of the slot is USART2 in its smartcard mode, with the registers of the
 legacy's reader; the T=1 over it is proved on the host (`satochip/tests/t1.rs`, against a peer
-that speaks it for the mock card). **Nothing of it has run on a board**: that the receiver hears
-the card on the one wire of the slot, that the seat is seen by the `OFF` pin, and the journey with
-a card are the board's to show.
+that speaks it for the mock card). **On a bench unit the line spoke to the card** (`SCEN` written after the enable of the USART,
+without which the receiver hears nothing): the seat seen by the `OFF` pin, the ATR, and the answer
+of the applet (`docs/satochip.md`). The journeys with a card in the slot are the board's still to
+show: the card of the unit has no seed, and nothing there sets it up.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than

@@ -52,8 +52,9 @@ default = ["wallet"]
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
 # The key on a Satochip in the slot of the board: the applet of the card behind USART2 in
 # its smartcard mode (`scard`), and the wallet with it. The wallet is needed for the keys
-# the card derives. The line is the one of the legacy's reader and has not run on the
-# board yet: the README of the board says what was proved, and where.
+# the card derives. The line is the one of the legacy's reader; it spoke T=1 to a card on
+# a bench unit (`SCEN` after the enable of the USART). The README of the board says what
+# was proved, and where.
 satochip = ["wallet", "dep:specte-smartcard", "dep:specte-satochip"]
 # Builds `examples/card.rs` alone: the card (`specte-card`) linked for the board, over a
 # block device in memory.

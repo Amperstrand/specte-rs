@@ -1834,7 +1834,7 @@
         },
         {
           "file": "docs/satochip.md",
-          "find": "**Nothing of it has run on a board.**"
+          "find": "**The line ran on a bench unit; the journeys did not run on a board.**"
         },
         {
           "file": "rust/crypto/src/lib.rs",

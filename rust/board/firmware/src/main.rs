@@ -537,7 +537,7 @@ async fn main(spawner: Spawner) {
     );
     // the card in the slot takes the pins of its line for as long as the board runs
     #[cfg(all(feature = "wallet", feature = "satochip"))]
-    let wallet = scard::wallet(
+    let (wallet, slot_said) = scard::wallet(
         specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
         shared_entropy,
         scard::Slot {
@@ -549,6 +549,8 @@ async fn main(spawner: Spawner) {
             seat: p.PC2,
         },
     );
+    #[cfg(all(feature = "wallet", feature = "satochip"))]
+    console.text(&slot_said).await;
     #[cfg(feature = "wallet")]
     let model = Model::with_random_bytes(
         spec,
