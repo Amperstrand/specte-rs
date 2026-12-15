@@ -8,31 +8,50 @@ use super::*;
 impl Model {
     pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
         let flags = BTreeMap::new();
-        menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
+        menu.items
+            .iter()
+            .filter(|it| {
+                it.when
+                    .as_ref()
+                    .map(|w| eval(w, &self.vars, &flags))
+                    .unwrap_or(true)
+            })
+            .cloned()
+            .collect()
     }
 
     /// What a repeated entry of a menu stands for: whether it has anything to list, and the
     /// rows of it. Where it has nothing, the rows are the line the spec gives for an empty
     /// section (`empty_section`), uppercased as a section is, and nothing where it gives none.
     fn repeated_rows(&self, spec: &Spec, it: &MenuItem) -> (bool, Vec<MenuRow>) {
-        let line = |text: &str| MenuRow::Section(template(text, &self.vars, spec).to_ascii_uppercase());
+        let line =
+            |text: &str| MenuRow::Section(template(text, &self.vars, spec).to_ascii_uppercase());
         let empty = |it: &MenuItem| it.empty_section.as_deref().map(line).into_iter().collect();
         if it.repeat.as_deref() == Some("key files") {
             let files = self.key_files();
             if files.is_empty() {
                 return (false, empty(it));
             }
-            let rows = files.into_iter().map(|name| {
-                let value = Self::key_file(&name);
-                MenuRow::Button(Button { text: name, value: Some(J::from(value)) })
-            }).collect();
+            let rows = files
+                .into_iter()
+                .map(|name| {
+                    let value = Self::key_file(&name);
+                    MenuRow::Button(Button {
+                        text: name,
+                        value: Some(J::from(value)),
+                    })
+                })
+                .collect();
             return (true, rows);
         }
         if it.repeat.as_deref() == Some(sdhost::CARD_FILES) {
             // the kind of file is the section the entry repeats under (`.psbt files` is `.psbt`)
-            let buttons = Self::extension_of(it.section.as_deref()).map(|extension| self.card_buttons(extension));
+            let buttons = Self::extension_of(it.section.as_deref())
+                .map(|extension| self.card_buttons(extension));
             return match buttons {
-                Some(buttons) if !buttons.is_empty() => (true, buttons.into_iter().map(MenuRow::Button).collect()),
+                Some(buttons) if !buttons.is_empty() => {
+                    (true, buttons.into_iter().map(MenuRow::Button).collect())
+                }
                 _ => (false, empty(it)),
             };
         }
@@ -46,7 +65,10 @@ impl Model {
             .filter(|w| watchonly == w.ends_with(" (watch-only)"))
             .map(|w| {
                 let value = format!("wallet:{}", w.trim_end_matches(" (watch-only)"));
-                MenuRow::Button(Button { text: w, value: Some(J::from(value)) })
+                MenuRow::Button(Button {
+                    text: w,
+                    value: Some(J::from(value)),
+                })
             })
             .collect();
             return (!rows.is_empty(), rows);
@@ -64,13 +86,17 @@ impl Model {
                 // src/hosts/sd.py:88-95)
                 let (any, rows) = self.repeated_rows(spec, &it);
                 if let Some(title) = it.section.as_deref().filter(|_| any) {
-                    out.push(MenuRow::Section(template(title, &self.vars, spec).to_ascii_uppercase()));
+                    out.push(MenuRow::Section(
+                        template(title, &self.vars, spec).to_ascii_uppercase(),
+                    ));
                 }
                 out.extend(rows);
                 continue;
             }
             if let Some(s) = &it.section {
-                out.push(MenuRow::Section(template(s, &self.vars, spec).to_ascii_uppercase()));
+                out.push(MenuRow::Section(
+                    template(s, &self.vars, spec).to_ascii_uppercase(),
+                ));
                 continue;
             }
             if let Some(label) = &it.label {
@@ -89,20 +115,37 @@ impl Model {
     pub fn buttons_of(&self, st: &State) -> Vec<Button> {
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
-            let mut out: Vec<Button> = self.menu_rows(&self.spec, menu).into_iter().filter_map(|row| match row {
-                MenuRow::Button(button) => Some(button),
-                MenuRow::Section(_) | MenuRow::Spacer => None,
-            }).collect();
+            let mut out: Vec<Button> = self
+                .menu_rows(&self.spec, menu)
+                .into_iter()
+                .filter_map(|row| match row {
+                    MenuRow::Button(button) => Some(button),
+                    MenuRow::Section(_) | MenuRow::Spacer => None,
+                })
+                .collect();
             if let Some(back) = &menu.back {
-                let label = back.get("label").and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string();
-                out.push(Button { text: label, value: back.get("value").cloned() });
+                let label = back
+                    .get("label")
+                    .and_then(|l| l.as_str())
+                    .unwrap_or("\u{F053} Back")
+                    .to_string();
+                out.push(Button {
+                    text: label,
+                    value: back.get("value").cloned(),
+                });
             }
             return out;
         }
-        st.buttons.iter().map(|b| {
-            let a = alias(b, &self.spec);
-            Button { text: template(&a, &self.vars, &self.spec), value: None }
-        }).collect()
+        st.buttons
+            .iter()
+            .map(|b| {
+                let a = alias(b, &self.spec);
+                Button {
+                    text: template(&a, &self.vars, &self.spec),
+                    value: None,
+                }
+            })
+            .collect()
     }
 
     /// What a label row of another role shows, as [`labels_of`](Self::labels_of) lists it and
@@ -114,7 +157,9 @@ impl Model {
     /// filled in. A row whose variable is empty, or is not a text, shows nothing.
     pub(crate) fn label_text(&self, spec: &Spec, row: &J) -> Option<String> {
         let role = row["role"].as_str()?;
-        let Var::Str(value) = self.vars.get(role)? else { return None };
+        let Var::Str(value) = self.vars.get(role)? else {
+            return None;
+        };
         if value.is_empty() {
             return None;
         }
@@ -136,15 +181,25 @@ impl Model {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
             let menu = &self.spec.menus[mid];
-            return self.menu_rows(&self.spec, menu).into_iter().filter_map(|row| match row {
-                MenuRow::Section(text) => Some(text),
-                MenuRow::Button(_) | MenuRow::Spacer => None,
-            }).collect();
+            return self
+                .menu_rows(&self.spec, menu)
+                .into_iter()
+                .filter_map(|row| match row {
+                    MenuRow::Section(text) => Some(text),
+                    MenuRow::Button(_) | MenuRow::Spacer => None,
+                })
+                .collect();
         }
         if let Some(screen) = st.screen.as_deref() {
-            let rows = self.spec.templates.get(screen).and_then(|t| t["widgets"].as_array());
+            let rows = self
+                .spec
+                .templates
+                .get(screen)
+                .and_then(|t| t["widgets"].as_array());
             for row in rows.into_iter().flatten() {
-                if row["type"].as_str() != Some("label") || matches!(row["role"].as_str(), Some("title" | "note" | "message")) {
+                if row["type"].as_str() != Some("label")
+                    || matches!(row["role"].as_str(), Some("title" | "note" | "message"))
+                {
                     continue;
                 }
                 if let Some(text) = self.label_text(&self.spec, row) {
