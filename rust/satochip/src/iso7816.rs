@@ -365,6 +365,16 @@ impl<C: Characters> T1<C> {
             return Err(TransportError::CardAbsent);
         }
         self.line.activate()?;
+        let up = self.bring_up();
+        if up.is_err() {
+            // the card is not left with its supply and its reset released for nothing
+            self.deactivate();
+        }
+        up
+    }
+
+    /// The rest of [`Self::connect`] once the card has its supply.
+    fn bring_up(&mut self) -> Result<(), TransportError> {
         let bytes = self.take_atr()?;
         let atr = Atr::parse(&bytes)?;
         self.line.block_mode(atr.guard)?;

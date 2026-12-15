@@ -1,17 +1,21 @@
 //! The slot of the smartcard on the board: USART2 in its smartcard mode, behind the
 //! `Characters` of `specte-satochip` (`iso7816`). Built with the feature `satochip`.
 //!
-//! **Not run on the board yet.** The T=1 above it is proved on the host, against a peer
-//! that speaks it as a card does (`rust/satochip/tests/t1.rs`); the registers here are
-//! those of the legacy's reader (`f469-disco` `usermods/scard`, `util.py:15-23`, and the
-//! netlist of the Specter Shield), read and not written by a board of ours, the framing
-//! of the line at each activation included. What the board
-//! has to show: that the receiver hears the card on the one wire of the slot. The shield
-//! wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy its board
-//! does not route: so the legacy hears the card through the pin of its transmitter, keeps
-//! the receiver on and drops its own characters as they come back
+//! **The line ran on a bench unit; the journeys did not run on a board.** The T=1 above it
+//! is proved on the host, against a peer that speaks it as a card does
+//! (`rust/satochip/tests/t1.rs`); the registers here are those of the legacy's reader
+//! (`f469-disco` `usermods/scard`, `util.py:15-23`, and the netlist of the Specter Shield).
+//! On a unit of the bench, a JavaCard in the slot, the line heard the ATR of the card, its
+//! answer to the PPS request and the applet's `detect`: the boot report says what the slot
+//! holds ([`wallet`]). The journeys with the card, its PIN and a signature, ran on the
+//! loopback of the host alone (`docs/satochip.md`).
+//!
+//! The shield wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy
+//! its board does not route: so the legacy hears the card through the pin of its transmitter,
+//! keeps the receiver on and drops its own characters as they come back
 //! (`ports/stm32/scard_io.c:292`, `358-363`), where [`Usart2Chars::send`] switches the
-//! receiver off for a character. And that `PC2` reads
+//! receiver off for a character. The smartcard mode is set after the USART is enabled
+//! ([`Slot::into_line`]): written before, the unit heard nothing at all. And `PC2` reads
 //! high with a card seated and the card unpowered, before the first reset of it (the
 //! datasheet says so, section 6.10: outside a session `OFF` is low without a card and high
 //! with one; a unit of the bench that reads it low with a card seated makes every reset
@@ -192,9 +196,10 @@ impl Slot {
             w.set_lbcl(true);
             w.set_linen(false);
         });
-        // the smartcard mode, and no NACK: a character heard wrong is left to the checksum
+        // no NACK: a character heard wrong is left to the checksum. The smartcard mode
+        // itself comes after the enable
         USART2.cr3().write(|w| {
-            w.set_scen(true);
+            w.set_scen(false);
             w.set_nack(false);
             w.set_rtse(false);
             w.set_ctse(false);
@@ -206,6 +211,12 @@ impl Slot {
             w.set_gt(ATR_GUARD);
         });
         USART2.cr1().modify(|w| w.set_ue(true));
+        // the smartcard mode with the USART enabled: set before the enable, the receiver
+        // never hears the pin of its own line, neither the ATR of the card nor the
+        // characters the line sends itself. The HAL of the legacy enables the USART first
+        // and sets `SCEN` afterwards (`HAL_SMARTCARD_Init`); the bench unit hears again
+        // as soon as it does the same
+        USART2.cr3().modify(|w| w.set_scen(true));
 
         Usart2Chars {
             _held: (usart, io, clock, reset, supply, seat),
@@ -308,13 +319,32 @@ impl Characters for Usart2Chars {
 
 /// The wallet on the key of the card in the slot: the line, T=1 over it, the applet, and
 /// the real wallet behind the model with the key of the card where it keeps a key. The
-/// device asks for the PIN of the card at boot.
+/// device asks for the PIN of the card at boot. With it, what the slot said when it was
+/// asked: the line of the boot report.
 pub fn wallet(
     network: specte_crypto::Network,
     entropy: impl specte_crypto::Entropy + Clone + specte_model::RandomBytes + 'static,
     slot: Slot,
-) -> specte_crypto::RealCrypto {
+) -> (specte_crypto::RealCrypto, alloc::string::String) {
     let card = specte_satochip::iso7816::T1::new(slot.into_line(), CARD_CLOCK_HZ);
-    let key = SatochipKey::new(card, entropy.clone());
-    specte_crypto::RealCrypto::with_card(network, Some(Box::new(entropy)), Box::new(key))
+    let mut key = SatochipKey::new(card, entropy.clone());
+    let said = slot_said(specte_crypto::RemoteKey::pin_tries(&mut key));
+    (
+        specte_crypto::RealCrypto::with_card(network, Some(Box::new(entropy)), Box::new(key)),
+        said,
+    )
+}
+
+/// The line of the boot report: the card as the applet tells of it, or why it cannot.
+fn slot_said(tries: Result<Option<(u8, u8)>, alloc::string::String>) -> alloc::string::String {
+    match tries {
+        Ok(Some((left, most))) => {
+            alloc::format!("smartcard: in the slot, {left} of {most} PIN tries left")
+        }
+        Ok(None) => alloc::format!("smartcard: in the slot, without a seed"),
+        Err(said) => alloc::format!(
+            "smartcard: {}",
+            said.strip_prefix("error: ").unwrap_or(&said)
+        ),
+    }
 }

@@ -16,7 +16,7 @@ with one handshake, and gates the commands that differ by the version the card r
 | the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (10) and `cross.rs` (2), and the tests of the crate over the mock (22) | the flows of the model with a card behind the `Crypto` seam, and the session of the client: its bounds, a card that leaves or is swapped, a channel that is lost, a card the transport took from cold |
 | T=1 over a line of characters | `rust/satochip/tests/t1.rs` (12), a peer that speaks T=1 as a card does (the side of the standard, over `MockCard`) | the protocol: the ATR, the PPS, the sizes, the numbers of the blocks over a session, the chaining both ways, the S-blocks both ways, the faults of the line, the card taken from cold, the seats that are empty or deaf |
 | the tool | `satochip-tool` (`cargo run -p specte-satochip --features tool -- …`) | the commands of the applet from a host, on the real card and on the simulators |
-| the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **built, never run on a board** (below) |
+| the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **the line on a bench unit; the journeys never on a board** (below) |
 
 ## The parts
 
@@ -206,22 +206,31 @@ T=1 in one stop bit and the guard time the card asks for. The receiver is switch
 while a character goes out, so the line does not hear itself. The image with the card takes
 30,256 bytes of the flash more than the image with the wallet alone (`rust/board/README.md`).
 
-**Nothing of it has run on a board.** The board has to show that the receiver hears the
-card on the one wire of the slot. The shield gives the line to `PA2` alone (`SC_IO`, pin 6 of
-`J12`, the pin its sheet names `USART2_TX`: `shield/03_Peripherals.pdf` of the legacy), and
-the legacy declares `PA3`, the receiver of `USART2`, a dummy that the board does not route
-(`mpconfigboard.h` of its `STM32F469DISC`). So the legacy hears the card through the pin of
-its transmitter. It keeps its receiver on and drops as many characters as it wrote, since its
-own come back on the line; switching the receiver off made it miss a quick answer, it says
-(`ports/stm32/scard_io.c:292`, `358-363`). This line switches the receiver off for the time a
-character goes out and on when the line is done with it. The board has to show too that
-`PC2` reads high with a card seated and the card unpowered, and the journey with a card in
-the slot of the board. The first check on the board is `PC2`: the datasheet of the ST8034HN
-says that outside a session `OFF` is low without a card and high with one (section 6.10), and
-`T1` asks for the pin before the supply comes. A note of the bench read the pin low with a
-card seated: a unit that reads it so makes every reset answer `CardAbsent`. Until the board
-is run, the card is proved on the loopback alone, and the framing of the line and the drain
-of its receiver at each activation (written, built, not read by a board) with it.
+**The line ran on a bench unit; the journeys did not run on a board.** The shield gives the line
+to `PA2` alone (`SC_IO`, pin 6 of `J12`, the pin its sheet names `USART2_TX`:
+`shield/03_Peripherals.pdf` of the legacy), and the legacy declares `PA3`, the receiver of
+`USART2`, a dummy that the board does not route (`mpconfigboard.h` of its `STM32F469DISC`). So the
+legacy hears the card through the pin of its transmitter. It keeps its receiver on and drops as
+many characters as it wrote, since its own come back on the line; switching the receiver off made
+it miss a quick answer, it says (`ports/stm32/scard_io.c:292`, `358-363`). This line switches the
+receiver off for the time a character goes out and on when the line is done with it. The unit (an
+STM32F469I with the Specter Shield, and a card in its slot that is neither of the test cards) read
+`PC2` high with the card seated and unpowered, and heard the card through that pin: the ATR (`3B
+D5 18 FF 81 91 FE 1F C3 80 73 C8 21 10 0A`, T=1 with 254 bytes to a block), the PPS, the answer to
+the `S(IFS request)`, and the answer of the applet to `detect`, a card with the applet and without
+a seed. The boot report says of the slot what it found (`smartcard: in the slot, without a seed`;
+the tries of the PIN when the card has one; why it cannot be asked otherwise). It heard all that
+with `SCEN` written after the enable of the USART, the order of `HAL_SMARTCARD_Init`: written
+before it, as the firmware had it, the receiver heard nothing at all, neither the card nor the
+characters the line sends itself, with every register as the legacy leaves it (the diagnostic
+images of the unit say it; in its half duplex mode the line heard itself). The unit heard its own
+characters when the receiver stayed on, as the legacy says. A note of the bench read `PC2` low
+with a card seated: a unit that reads it so makes every reset answer `CardAbsent`; this one reads
+it high. What the board still has to show: the journeys with a card set up in the slot (the device
+does not set a card up, `satochip-tool setup` does it from a host, and the unit has no line from a
+host to its slot), and what a wrong PIN or a reset of the card leaves on the line. Until then the
+signing is proved on the loopback alone, and the framing of the line and the drain of its receiver
+at each activation (taken on the unit by `connect` alone) with it.
 
 ## Limits
 
