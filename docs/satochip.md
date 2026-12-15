@@ -204,7 +204,7 @@ clock of APB1 by twice the prescaler of 5) and one element of time is 372 clocks
 the legacy leaves it; the ATR comes in 1.5 stop bits and a guard time of 16, the blocks of
 T=1 in one stop bit and the guard time the card asks for. The receiver is switched off
 while a character goes out, so the line does not hear itself. The image with the card takes
-30,248 bytes of the flash more than the image with the wallet alone (`rust/board/README.md`).
+30,256 bytes of the flash more than the image with the wallet alone (`rust/board/README.md`).
 
 **Nothing of it has run on a board.** The board has to show that the receiver hears the
 card on the one wire of the slot (the shield wires the I/O line to `PA2` alone, and the

@@ -373,8 +373,8 @@ costs an image without the wallet is 1,184 bytes of text and 48 bytes of static 
 
 With the key on a Satochip in the slot of the board (the feature `satochip` of
 `specte-board`, on top of `wallet`; `firmware/src/scard.rs` and `docs/satochip.md`), built
-from `8e35905` on 2026-12-15: with the wallet alone 1,521,464, 140 and 15,852 (575,548 left), with
-the card 1,551,712, 140 and 15,852 (545,300 left): 30,248 bytes of the text more, and the static
+from `a2324a2` on 2026-12-15: with the wallet alone 1,521,440, 140 and 15,852 (575,572 left), with
+the card 1,551,696, 140 and 15,852 (545,316 left): 30,256 bytes of the text more, and the static
 memory as it was. The line of the slot is USART2 in its smartcard mode, with the registers of the
 legacy's reader; the T=1 over it is proved on the host (`satochip/tests/t1.rs`, against a peer
 that speaks it for the mock card). **Nothing of it has run on a board**: that the receiver hears
