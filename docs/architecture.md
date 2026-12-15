@@ -109,7 +109,8 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
 - **`specte-satochip`** (`rust/satochip`): the Satochip applet of a JavaCard, the key on a
   card (`docs/satochip.md`). The secure channel, the commands the wallet needs, `SatochipKey`
   behind `RemoteKey` of `specte-crypto`, T=1 over a line of characters (`iso7816.rs`) for
-  the reader the firmware has (`rust/board/firmware/src/scard.rs`, not run on a board yet),
+  the reader the firmware has (`rust/board/firmware/src/scard.rs`: its line spoke to a card
+  on a bench unit, and the journeys with it did not run on a board),
   a mock of the applet, and the tool of a host. On the loopback it is reached through a
   socket, with the tool as the relay to a reader or a simulator.
 

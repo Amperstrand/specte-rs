@@ -1,17 +1,21 @@
 //! The slot of the smartcard on the board: USART2 in its smartcard mode, behind the
 //! `Characters` of `specte-satochip` (`iso7816`). Built with the feature `satochip`.
 //!
-//! **Not run on the board yet.** The T=1 above it is proved on the host, against a peer
-//! that speaks it as a card does (`rust/satochip/tests/t1.rs`); the registers here are
-//! those of the legacy's reader (`f469-disco` `usermods/scard`, `util.py:15-23`, and the
-//! netlist of the Specter Shield), read and not written by a board of ours, the framing
-//! of the line at each activation included. What the board
-//! has to show: that the receiver hears the card on the one wire of the slot. The shield
-//! wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy its board
-//! does not route: so the legacy hears the card through the pin of its transmitter, keeps
-//! the receiver on and drops its own characters as they come back
+//! **The line ran on a bench unit; the journeys did not run on a board.** The T=1 above it
+//! is proved on the host, against a peer that speaks it as a card does
+//! (`rust/satochip/tests/t1.rs`); the registers here are those of the legacy's reader
+//! (`f469-disco` `usermods/scard`, `util.py:15-23`, and the netlist of the Specter Shield).
+//! On a unit of the bench, a JavaCard in the slot, the line heard the ATR of the card, its
+//! answer to the PPS request and the applet's `detect`: the boot report says what the slot
+//! holds ([`wallet`]). The journeys with the card, its PIN and a signature, ran on the
+//! loopback of the host alone (`docs/satochip.md`).
+//!
+//! The shield wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy
+//! its board does not route: so the legacy hears the card through the pin of its transmitter,
+//! keeps the receiver on and drops its own characters as they come back
 //! (`ports/stm32/scard_io.c:292`, `358-363`), where [`Usart2Chars::send`] switches the
-//! receiver off for a character. And that `PC2` reads
+//! receiver off for a character. The smartcard mode is set after the USART is enabled
+//! ([`Slot::into_line`]): written before, the unit heard nothing at all. And `PC2` reads
 //! high with a card seated and the card unpowered, before the first reset of it (the
 //! datasheet says so, section 6.10: outside a session `OFF` is low without a card and high
 //! with one; a unit of the bench that reads it low with a card seated makes every reset
