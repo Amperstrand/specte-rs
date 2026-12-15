@@ -6,9 +6,12 @@
 //! those of the legacy's reader (`f469-disco` `usermods/scard`, `util.py:15-23`, and the
 //! netlist of the Specter Shield), read and not written by a board of ours, the framing
 //! of the line at each activation included. What the board
-//! has to show: that the receiver hears the card on the one wire of the slot (the shield
-//! wires `SC_IO` to `PA2` alone: the legacy hears its own characters unless it switches the
-//! receiver off, which is what [`Usart2Chars::send`] does too), and that `PC2` reads
+//! has to show: that the receiver hears the card on the one wire of the slot. The shield
+//! wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy its board
+//! does not route: so the legacy hears the card through the pin of its transmitter, keeps
+//! the receiver on and drops its own characters as they come back
+//! (`ports/stm32/scard_io.c:292`, `358-363`), where [`Usart2Chars::send`] switches the
+//! receiver off for a character. And that `PC2` reads
 //! high with a card seated and the card unpowered, before the first reset of it (the
 //! datasheet says so, section 6.10: outside a session `OFF` is low without a card and high
 //! with one; a unit of the bench that reads it low with a card seated makes every reset

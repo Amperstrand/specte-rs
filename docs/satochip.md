@@ -207,15 +207,21 @@ while a character goes out, so the line does not hear itself. The image with the
 30,256 bytes of the flash more than the image with the wallet alone (`rust/board/README.md`).
 
 **Nothing of it has run on a board.** The board has to show that the receiver hears the
-card on the one wire of the slot (the shield wires the I/O line to `PA2` alone, and the
-legacy heard its own characters until it switched its receiver off), that `PC2` reads
-high with a card seated and the card unpowered, and the journey with a card in the slot of
-the board. The first check on the board is `PC2`: the datasheet of the ST8034HN says that
-outside a session `OFF` is low without a card and high with one (section 6.10), and `T1`
-asks for the pin before the supply comes. A note of the bench read the pin low with a card
-seated: a unit that reads it so makes every reset answer `CardAbsent`. Until the board is
-run, the card is proved on the loopback alone, and the framing of the line and the drain of
-its receiver at each activation (written, built, not read by a board) with it.
+card on the one wire of the slot. The shield gives the line to `PA2` alone (`SC_IO`, pin 6 of
+`J12`, the pin its sheet names `USART2_TX`: `shield/03_Peripherals.pdf` of the legacy), and
+the legacy declares `PA3`, the receiver of `USART2`, a dummy that the board does not route
+(`mpconfigboard.h` of its `STM32F469DISC`). So the legacy hears the card through the pin of
+its transmitter. It keeps its receiver on and drops as many characters as it wrote, since its
+own come back on the line; switching the receiver off made it miss a quick answer, it says
+(`ports/stm32/scard_io.c:292`, `358-363`). This line switches the receiver off for the time a
+character goes out and on when the line is done with it. The board has to show too that
+`PC2` reads high with a card seated and the card unpowered, and the journey with a card in
+the slot of the board. The first check on the board is `PC2`: the datasheet of the ST8034HN
+says that outside a session `OFF` is low without a card and high with one (section 6.10), and
+`T1` asks for the pin before the supply comes. A note of the bench read the pin low with a
+card seated: a unit that reads it so makes every reset answer `CardAbsent`. Until the board
+is run, the card is proved on the loopback alone, and the framing of the line and the drain
+of its receiver at each activation (written, built, not read by a board) with it.
 
 ## Limits
 
