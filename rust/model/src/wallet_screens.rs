@@ -18,7 +18,11 @@ impl Model {
         let index = self.int_var("index").max(0) as u32;
         let branch = match self.str_var("branch").as_str() {
             "Change" => 1,
-            branch => branch.trim_start_matches("Branch ").trim().parse().unwrap_or(0),
+            branch => branch
+                .trim_start_matches("Branch ")
+                .trim()
+                .parse()
+                .unwrap_or(0),
         };
         let network = self.str_var("network");
         match self.crypto.wallet_address(&wallet, index, branch, &network) {
@@ -69,10 +73,22 @@ impl Model {
     /// path is on; the key is in its SLIP-132 form while that switch is on and the path has
     /// one, and in its canonical form otherwise.
     pub fn show_xpub_text(&mut self) {
-        let (canonical, slip132, origin) = (self.str_var("xpub.canonical"), self.str_var("xpub.slip132"), self.str_var("xpub.origin"));
+        let (canonical, slip132, origin) = (
+            self.str_var("xpub.canonical"),
+            self.str_var("xpub.slip132"),
+            self.str_var("xpub.origin"),
+        );
         let on = |name: &str| self.vars.get(name) == Some(&Var::Bool(true));
-        let path_part = if on("xpub.path_on") { origin } else { String::new() };
-        let key_part = if on("xpub.slip_on") && !slip132.is_empty() { slip132 } else { canonical };
+        let path_part = if on("xpub.path_on") {
+            origin
+        } else {
+            String::new()
+        };
+        let key_part = if on("xpub.slip_on") && !slip132.is_empty() {
+            slip132
+        } else {
+            canonical
+        };
         self.set("xpub.path_part", Var::Str(path_part));
         self.set("xpub.key_part", Var::Str(key_part));
     }
@@ -82,7 +98,10 @@ impl Model {
         let derivation = derivation.trim_end_matches('/');
         let wallet_type = self.str_var("wallet.type");
         let network = self.str_var("network");
-        match self.crypto.device_wallet_descriptor(&wallet_type, derivation, &network) {
+        match self
+            .crypto
+            .device_wallet_descriptor(&wallet_type, derivation, &network)
+        {
             Ok(Some(descriptor)) => {
                 match self.crypto.wallet_policy(&descriptor) {
                     Ok(Some(policy)) => self.set("policy", Var::Str(policy)),
@@ -110,7 +129,9 @@ impl Model {
     pub fn show_code(&mut self, target: &str) {
         match target {
             "qr.mnemonic" => self.show_mnemonic_qr(),
-            "bip85.mnemonic" | "bip85.qr" | "bip85.wif" | "bip85.xprv" | "bip85.entropy" => self.show_bip85(target),
+            "bip85.mnemonic" | "bip85.qr" | "bip85.wif" | "bip85.xprv" | "bip85.entropy" => {
+                self.show_bip85(target)
+            }
             "wallet.export.qr" => self.show_wallet_export(),
             _ => {}
         }
@@ -118,8 +139,15 @@ impl Model {
 
     /// The screens that hold a payload of a code, and keep it while they are shown, a
     /// popup of the host over them included.
-    pub(crate) const CODE_SCREENS: [&'static str; 7] =
-        ["qr.mnemonic", "bip85.mnemonic", "bip85.qr", "bip85.wif", "bip85.xprv", "bip85.entropy", "wallet.export.qr"];
+    pub(crate) const CODE_SCREENS: [&'static str; 7] = [
+        "qr.mnemonic",
+        "bip85.mnemonic",
+        "bip85.qr",
+        "bip85.wif",
+        "bip85.xprv",
+        "bip85.entropy",
+        "wallet.export.qr",
+    ];
 
     /// Keeps the payload of the code of the screen shown: as the text the screen shows
     /// where the code holds that text, and as lowercase hex where it holds other bytes (the
@@ -155,7 +183,11 @@ impl Model {
             }
             Ok(None) => {
                 let text = self.str_var("mnemonic qr message");
-                let bytes = if form == SeedQr::Compact { hex_codec::unhex_lower_only(&text).unwrap_or_default() } else { text.clone().into_bytes() };
+                let bytes = if form == SeedQr::Compact {
+                    hex_codec::unhex_lower_only(&text).unwrap_or_default()
+                } else {
+                    text.clone().into_bytes()
+                };
                 self.hold_code(&text, bytes);
             }
             Err(_) => {
