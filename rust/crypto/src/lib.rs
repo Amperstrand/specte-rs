@@ -34,13 +34,17 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 use bip39::{Language, Mnemonic};
 use bitcoin::hex::error::HexToBytesError;
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
-use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, ANOTHER_TRANSACTION};
+use specte_model::{
+    Bip85, Crypto, PinOutcome, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub,
+    Sighash, ANOTHER_TRANSACTION,
+};
 use specte_wallet::descriptor::{self, Descriptor};
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
@@ -198,6 +202,50 @@ struct Wallet {
     gaps: Vec<u32>,
 }
 
+/// Result of verifying a PIN against an external hardware keystore (such as a Satochip card).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PinCheck {
+    /// PIN accepted; `seeded` is true when a seed is already present on the card.
+    Verified { seeded: bool },
+    /// Wrong PIN; `tries_left` remaining before the card blocks the PIN.
+    Wrong { tries_left: u8 },
+}
+
+/// An external key backend whose seed never leaves its own hardware (for example a Satochip
+/// JavaCard applet). The device asks it for PIN verification, BIP-32 public keys and 32-byte
+/// ECDSA signatures.
+pub trait RemoteKey: Send {
+    /// Remaining and maximum PIN attempts at boot when the card is set up; `None` if not set up.
+    fn pin_tries(&mut self) -> Result<Option<(u8, u8)>, String>;
+    /// Verifies the PIN against the card.
+    fn verify_pin(&mut self, pin: &[u8]) -> Result<PinCheck, String>;
+    /// Changes the card PIN using the PIN already verified in this session.
+    fn change_pin(&mut self, new_pin: &[u8]) -> Result<(), String>;
+    /// Logs out of the card (clears verified PIN state; never wipes the seed).
+    fn logout(&mut self);
+    /// The card's authentikey, once known from the handshake (v0.16) or `EXPORT_AUTHENTIKEY`
+    /// (v0.14).
+    fn authentikey(&self) -> Option<bitcoin::secp256k1::PublicKey>;
+    /// Pins the expected authentikey of the card: any card answering with another key is
+    /// refused before credentials are sent to it.
+    fn pin_authentikey(&mut self, key: bitcoin::secp256k1::PublicKey);
+    /// Whether the card session was lost (transport failure, card removed, or wrong card)
+    /// and requires a fresh PIN verification before further use.
+    fn session_lost(&self) -> bool;
+    /// Imports a 64-byte BIP-39 seed onto an unseeded card.
+    fn import_seed(&mut self, seed: &[u8; 64]) -> Result<(), String>;
+    /// Master key fingerprint (first 4 bytes of HASH160 of the master public key).
+    fn fingerprint(&mut self) -> Result<[u8; 4], String>;
+    /// Public extended key at `derivation` (`&[]` is the master public key).
+    fn extended_public(&mut self, derivation: &[u32]) -> Result<HdKey, String>;
+    /// Signs a 32-byte ECDSA digest with the key at `derivation`.
+    fn sign_hash(
+        &mut self,
+        derivation: &[u32],
+        digest: &[u8; 32],
+    ) -> Result<bitcoin::secp256k1::ecdsa::Signature, String>;
+}
+
 /// The wallet of the device: one key, the wallets made from it or added by the host, on
 /// the network the device is on.
 pub struct RealCrypto {
@@ -211,6 +259,14 @@ pub struct RealCrypto {
     /// would answer as well; it would not wipe as well: `None` assigned over it writes the
     /// bytes of a temporary of the stack where the key was.
     key: Option<Box<Loaded>>,
+    /// An external hardware keystore (Satochip), when the device boots with one. Its seed
+    /// never enters RAM; only its master fingerprint and public derivations do.
+    card: Option<RefCell<Box<dyn RemoteKey>>>,
+    /// Master fingerprint of the unlocked card key, when one is loaded.
+    card_fingerprint: Option<[u8; 4]>,
+    /// Pinned authentikey of the smartcard bound to this device session (or restored from
+    /// persistent storage via [`Self::pin_card_authentikey`]); preserved across lock/unlock.
+    card_authentikey: Option<bitcoin::secp256k1::PublicKey>,
     /// The wallets of the session, in the order the device lists them.
     wallets: Vec<Wallet>,
     /// The transaction read for the signature and not signed or closed yet.
@@ -231,6 +287,9 @@ impl RealCrypto {
             network,
             secp: Secp256k1::new(),
             key: None,
+            card: None,
+            card_fingerprint: None,
+            card_authentikey: None,
             wallets: Vec::new(),
             pending: None,
             entropy: None,
@@ -246,6 +305,21 @@ impl RealCrypto {
         }
     }
 
+    /// The wallet backed by an external hardware key (such as a Satochip smartcard).
+    /// Starts locked until the card PIN is verified.
+    pub fn with_card(
+        network: Network,
+        entropy: Option<Box<dyn Entropy + Send>>,
+        card: Box<dyn RemoteKey>,
+    ) -> Self {
+        RealCrypto {
+            entropy,
+            card: Some(RefCell::new(card)),
+            locked: true,
+            ..Self::new(network)
+        }
+    }
+
     /// The network the device is on.
     pub fn network(&self) -> Network {
         self.network
@@ -253,12 +327,120 @@ impl RealCrypto {
 
     /// Whether a key is loaded.
     pub fn has_key(&self) -> bool {
-        self.key.is_some()
+        self.key.is_some() || self.card_fingerprint.is_some()
     }
 
-    /// Whether the user locked the device and the PIN was not entered again.
+    /// Whether the user locked the device and the PIN was not entered again, or the
+    /// smartcard session was lost (transport failure, card removed, or wrong card).
+    /// A software keystore is never locked by a lost session.
     pub fn is_locked(&self) -> bool {
-        self.locked
+        self.locked || self.card_session_lost()
+    }
+
+    /// The authentikey of the smartcard bound to this wallet, once known.
+    pub fn card_authentikey(&self) -> Option<bitcoin::secp256k1::PublicKey> {
+        self.card_authentikey
+    }
+
+    /// Pins the expected smartcard authentikey (for example from persistent storage at boot).
+    /// Any card answering with another authentikey is refused before the PIN is sent to it.
+    pub fn pin_card_authentikey(&mut self, key: bitcoin::secp256k1::PublicKey) {
+        self.card_authentikey = Some(key);
+        if let Some(card) = self.card.as_ref() {
+            card.borrow_mut().pin_authentikey(key);
+        }
+    }
+
+    /// Active master fingerprint (local or hardware card), or `Device is locked`.
+    fn active_fingerprint(&self) -> Result<[u8; 4], String> {
+        if self.is_locked() {
+            return Err(refused("Device is locked"));
+        }
+        if let Some(key) = self.key.as_deref() {
+            Ok(key.fingerprint())
+        } else if let Some(fp) = self.card_fingerprint {
+            Ok(fp)
+        } else {
+            Err(refused("Device is locked"))
+        }
+    }
+
+    /// Public extended key at `derivation` from either the loaded local root or the card.
+    fn public_at(&self, derivation: &[u32]) -> Result<HdKey, String> {
+        if self.is_locked() {
+            return Err(refused("Device is locked"));
+        }
+        if let Some(key) = self.key.as_deref() {
+            let derived = if derivation.is_empty() {
+                key.root.to_public_with(&self.secp)
+            } else {
+                key.root
+                    .derive_private_with(derivation, &self.secp)
+                    .and_then(|k| k.to_public_with(&self.secp))
+            };
+            derived.map_err(|_| refused("Unknown error"))
+        } else if self.card_fingerprint.is_some() {
+            let card = self
+                .card
+                .as_ref()
+                .ok_or_else(|| refused("Device is locked"))?;
+            card.borrow_mut().extended_public(derivation)
+        } else {
+            Err(refused("Device is locked"))
+        }
+    }
+
+    /// Compressed public key at `derivation` from either the loaded local root or the card.
+    fn public_key_at(&self, derivation: &[u32]) -> Result<bitcoin::PublicKey, String> {
+        self.public_at(derivation)?
+            .public_key_with(&self.secp)
+            .map_err(|_| refused("Unknown error"))
+    }
+
+    /// Checks or binds the smartcard authentikey after PIN verification: the first card
+    /// names it is kept, and a card that names another one is refused.
+    fn bind_card_authentikey(&mut self) -> Result<(), String> {
+        let card = self
+            .card
+            .as_ref()
+            .ok_or_else(|| refused("No smartcard attached"))?;
+        let seen = card.borrow().authentikey();
+        match (seen, self.card_authentikey) {
+            // a card of v0.14 names none before it is set up: nothing is on it yet
+            (None, None) => Ok(()),
+            (Some(key), None) => {
+                self.card_authentikey = Some(key);
+                card.borrow_mut().pin_authentikey(key);
+                Ok(())
+            }
+            (Some(key), Some(expected)) if key == expected => Ok(()),
+            _ => Err(refused("The card is not the one that was provisioned")),
+        }
+    }
+
+    /// Populates or reconciles `card_fingerprint` and the Default wallet from an unlocked,
+    /// seeded card. Preserves loaded wallets across lock/unlock only when the master
+    /// fingerprint still matches; resets wallets and pending state if it changed.
+    fn load_card_key(&mut self) -> Result<(), String> {
+        let card = self
+            .card
+            .as_ref()
+            .ok_or_else(|| refused("No smartcard attached"))?;
+        let fingerprint = card.borrow_mut().fingerprint()?;
+        if self.card_fingerprint != Some(fingerprint) || self.wallets.is_empty() {
+            let derivation = [
+                84 + HARDENED,
+                self.network.bip32_coin_type() + HARDENED,
+                HARDENED,
+            ];
+            let xpub = card.borrow_mut().extended_public(&derivation)?;
+            let wallet = default_wallet_from(&self.secp, fingerprint, &xpub, self.network)?;
+            self.wallets = vec![wallet];
+            self.card_fingerprint = Some(fingerprint);
+        }
+        self.pending = None;
+        self.locked = false;
+        Ok(())
     }
 
     /// The digest of the transaction the wallet holds for the signature, as the review of
@@ -279,6 +461,13 @@ impl RealCrypto {
 
     /// The key loaded, as [`Crypto::load_mnemonic`] loads it.
     pub fn load_words(&mut self, words: &str) -> Result<(), String> {
+        if let Some(card) = self.card.as_ref() {
+            let seed = Zeroizing::new(
+                mnemonic::to_seed(words, "").map_err(|_| refused("Invalid mnemonic"))?,
+            );
+            card.borrow_mut().import_seed(&seed)?;
+            return self.load_card_key();
+        }
         let key = Loaded::load_with(&self.secp, words, "")?;
         let wallet = default_wallet(&self.secp, &key, self.network)?;
         self.wallets = vec![wallet];
@@ -301,6 +490,9 @@ impl RealCrypto {
     /// start. Nothing is loaded, or the user locked the device: the refusal of [`Self::key`].
     /// Says whether the key is another one than it was.
     pub fn with_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
+        if self.card_fingerprint.is_some() && self.key.is_none() {
+            return Err(refused("Not available with a smartcard key"));
+        }
         let words = self.key()?.words();
         let key = Loaded::load_with(&self.secp, &words, passphrase)?;
         let before = self.key.as_deref().map(Loaded::fingerprint);
@@ -318,7 +510,7 @@ impl RealCrypto {
     /// the user locked.
     pub fn key(&self) -> Result<&Loaded, String> {
         match self.key.as_deref() {
-            Some(key) if !self.locked => Ok(key),
+            Some(key) if !self.is_locked() => Ok(key),
             _ => Err(refused("Device is locked")),
         }
     }
@@ -327,7 +519,7 @@ impl RealCrypto {
     /// the line of its xpubs app): the host of the legacy is disabled meanwhile, and
     /// answers nothing at all.
     fn unlocked(&self) -> Result<(), String> {
-        if self.locked {
+        if self.is_locked() {
             Err(refused("Device is locked"))
         } else {
             Ok(())
@@ -343,7 +535,7 @@ impl RealCrypto {
     /// refuses for one without a key).
     fn answered(&self, command: &str, args: &str, network: &str) -> Result<String, String> {
         match command {
-            "fingerprint" => Ok(self.key()?.fingerprint_text()),
+            "fingerprint" => Ok(self.active_fingerprint()?.to_hex_string(Case::Lower)),
             "xpub" => self.xpub(args, self.network_of(network)),
             "getrandom" => self.random(args),
             // the names as the legacy writes them: `json.dumps` of Python
@@ -370,15 +562,13 @@ impl RealCrypto {
     /// extended key, with the version of the network. The device says first whether it
     /// is locked, as the legacy does, then reads the path.
     fn xpub(&self, args: &str, network: Network) -> Result<String, String> {
-        self.key()?;
+        self.active_fingerprint()?;
         let path = stripped(args);
         let derivation =
             path::parse(path).map_err(|_| refused(format!("Invalid path: \"{path}\"")))?;
-        self.key()?
-            .root
-            .derive_private_with(&derivation, &self.secp)
-            .and_then(|key| key.to_public_with(&self.secp))
-            .and_then(|key| key.with_version(version(network)).to_base58(None))
+        self.public_at(&derivation)?
+            .with_version(version(network))
+            .to_base58(None)
             // the derivation of a path that parses does not fail; if it does the legacy
             // answers with the line it has for an exception it does not know
             .map_err(|_| refused("Unknown error"))
@@ -433,7 +623,7 @@ impl RealCrypto {
         // a fingerprint that is not four bytes names no key of any wallet
         let (fingerprint, derivation) = if path.starts_with('m') {
             (
-                Some(self.key()?.fingerprint()),
+                Some(self.active_fingerprint()?),
                 path::parse(path).map_err(|_| refused("Unknown error"))?,
             )
         } else {
@@ -493,12 +683,7 @@ impl RealCrypto {
                     path::parse(&format!("m{}", path.get(8..).unwrap_or("")))
                 }
                 .map_err(|_| refused("Unknown error"))?;
-                let public = self
-                    .key()?
-                    .root
-                    .derive_private_with(&derivation, &self.secp)
-                    .and_then(|key| key.public_key_with(&self.secp))
-                    .map_err(|_| refused("Unknown error"))?;
+                let public = self.public_key_at(&derivation)?;
                 match script_type {
                     "wpkh" => p2wpkh(&public),
                     "sh-wpkh" => p2sh(&p2wpkh(&public)),
@@ -604,7 +789,7 @@ impl RealCrypto {
     /// legacy): a key without an origin has to be the root key itself, one with the
     /// fingerprint of the device has to be what the device derives at the origin's path.
     fn owns(&self, descriptor: &Descriptor) -> Result<bool, String> {
-        let key = self.key()?;
+        let my_fingerprint = self.active_fingerprint()?;
         for text in descriptor.keys() {
             // the optional `[fingerprint/path]`, then the key, then its derivation
             let (origin, rest) = match text.strip_prefix('[') {
@@ -620,16 +805,17 @@ impl RealCrypto {
                 continue;
             };
             let mine = match origin {
-                Some(Ok(origin)) if origin.fingerprint == key.fingerprint => {
-                    key.root.derive_private_with(&origin.derivation, &self.secp)
+                Some(Ok(origin)) if origin.fingerprint == my_fingerprint => {
+                    self.public_at(&origin.derivation)
                 }
                 Some(_) => continue,
-                None => Ok(key.root.clone()),
+                None => self.public_at(&[]),
             };
-            let Ok(mine) = mine
-                .and_then(|mine| mine.to_public_with(&self.secp))
-                .and_then(|mine| mine.with_version(theirs.version()).to_base58(None))
-            else {
+            let Ok(mine) = mine.and_then(|mine| {
+                mine.with_version(theirs.version())
+                    .to_base58(None)
+                    .map_err(|_| refused("Unknown error"))
+            }) else {
                 continue;
             };
             if mine == extended {
@@ -675,18 +861,32 @@ fn default_wallet(secp: &Secp256k1<All>, key: &Loaded, network: Network) -> Resu
         .root
         .derive_private_with(&derivation, secp)
         .and_then(|key| key.to_public_with(secp))
-        .and_then(|key| {
-            key.with_version(
-                network
-                    .version("xpub")
-                    .ok_or(specte_wallet::Error::WalletError)?,
-            )
-            .to_base58(None)
-        })
+        .map_err(|_| refused("Unknown error"))?;
+    default_wallet_from(secp, key.fingerprint, &xpub, network)
+}
+
+fn default_wallet_from(
+    secp: &Secp256k1<All>,
+    fingerprint: [u8; 4],
+    account_xpub: &HdKey,
+    network: Network,
+) -> Result<Wallet, String> {
+    let derivation = [
+        84 + HARDENED,
+        network.bip32_coin_type() + HARDENED,
+        HARDENED,
+    ];
+    let xpub = account_xpub
+        .with_version(
+            network
+                .version("xpub")
+                .ok_or_else(|| refused("Unknown error"))?,
+        )
+        .to_base58(None)
         .map_err(|_| refused("Unknown error"))?;
     let text = format!(
         "wpkh([{}]{}/{{0,1}}/*)",
-        path::with_fingerprint(key.fingerprint, &derivation),
+        path::with_fingerprint(fingerprint, &derivation),
         xpub
     );
     // the descriptor of the default wallet parses: its text is made here
@@ -710,12 +910,24 @@ impl Crypto for RealCrypto {
     }
 
     fn sign_message(&self, request: &str, _network: &str) -> Result<String, String> {
-        message::sign_message(&self.secp, self.key()?, request)
+        self.unlocked()?;
+        if let Some(key) = self.key.as_deref() {
+            message::sign_message(&self.secp, key, request)
+        } else if let (Some(fp), Some(card)) = (self.card_fingerprint, self.card.as_ref()) {
+            message::sign_message_by(&self.secp, fp, &mut **card.borrow_mut(), request)
+        } else {
+            Err(refused("Device is locked"))
+        }
     }
 
     fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
         self.unlocked()?;
-        message::show(self.key.as_deref(), request)
+        let fp = self
+            .key
+            .as_deref()
+            .map(Loaded::fingerprint)
+            .or(self.card_fingerprint);
+        message::show(fp, request)
     }
 
     fn wallet_address(
@@ -752,6 +964,9 @@ impl Crypto for RealCrypto {
     }
 
     fn slip77(&self) -> Result<String, String> {
+        if self.card_fingerprint.is_some() && self.key.is_none() {
+            return Err(refused("Not available with a smartcard key"));
+        }
         message::blinding_wif(self.key()?, self.network)
     }
 
@@ -820,7 +1035,7 @@ impl Crypto for RealCrypto {
     }
 
     fn rename_wallet(&mut self, from: &str, to: &str) {
-        if self.locked {
+        if self.is_locked() {
             return;
         }
         let to = to.trim();
@@ -834,7 +1049,7 @@ impl Crypto for RealCrypto {
     }
 
     fn remove_wallet(&mut self, name: &str) {
-        if self.locked {
+        if self.is_locked() {
             return;
         }
         let before = self.wallets.len();
@@ -848,6 +1063,15 @@ impl Crypto for RealCrypto {
         // 32 bits of entropy for every three words, and only the counts of BIP-39
         if !words.is_multiple_of(3) || !(12..=24).contains(&words) {
             return Err(refused("Invalid mnemonic length"));
+        }
+        if self.card.is_some() {
+            // the card is the key: words are made for a card without a seed, to be written
+            // to it. On a locked card, or one with a seed, the words shown would not be the
+            // key of the device, so none are shown
+            self.unlocked()?;
+            if self.card_fingerprint.is_some() {
+                return Err(refused("The smartcard has a seed already"));
+            }
         }
         let mut entropy = Zeroizing::new(vec![0u8; words * 4 / 3]);
         if !self
@@ -863,6 +1087,9 @@ impl Crypto for RealCrypto {
     }
 
     fn phrase(&self) -> Result<String, String> {
+        if self.card_fingerprint.is_some() && self.key.is_none() {
+            return Err(refused("Not available with a smartcard key"));
+        }
         Ok(self.key()?.words.to_string())
     }
 
@@ -886,19 +1113,31 @@ impl Crypto for RealCrypto {
 
     fn unload(&mut self) {
         self.key = None;
+        self.card_fingerprint = None;
         self.wallets.clear();
         self.pending = None;
-        self.locked = false;
+        if let Some(card) = self.card.as_ref() {
+            // Log out the card without ever wiping its seed or PIN.
+            card.borrow_mut().logout();
+            self.locked = true;
+        } else {
+            self.locked = false;
+        }
     }
 
     fn lock(&mut self) {
         self.locked = true;
         // a transaction read for the signature and not signed is not signed after the PIN
         self.pending = None;
+        if let Some(card) = self.card.as_ref() {
+            card.borrow_mut().logout();
+        }
     }
 
     fn unlock(&mut self) {
-        self.locked = false;
+        if self.card.is_none() {
+            self.locked = false;
+        }
     }
 
     fn is_locked(&self) -> bool {
@@ -909,11 +1148,13 @@ impl Crypto for RealCrypto {
         self.unlocked()?;
         // a transaction read before is not the one read now
         self.pending = None;
-        let key = self.key()?;
+        let fingerprint = self.active_fingerprint()?;
+        let mut derive_pubkey = |derivation: &[u32]| self.public_key_at(derivation);
         let (mut review, pending) = sign::review(
             &self.secp,
             &self.wallets,
-            key,
+            fingerprint,
+            &mut derive_pubkey,
             self.network_of(network),
             psbt,
         )?;
@@ -938,11 +1179,26 @@ impl Crypto for RealCrypto {
         // placed, before anything is signed, as in the legacy (`sign_psbtview`): they move
         // when no signature is added all the same
         pending.moves_gaps(&mut self.wallets);
-        sign::sign(&self.secp, self.key()?, pending, sighash)
+        if let Some(key) = self.key.as_deref() {
+            sign::sign(&self.secp, sign::SignWith::Local(key), pending, sighash)
+        } else if let (Some(fingerprint), Some(card)) = (self.card_fingerprint, self.card.as_ref())
+        {
+            sign::sign(
+                &self.secp,
+                sign::SignWith::Card { fingerprint, card },
+                pending,
+                sighash,
+            )
+        } else {
+            Err(refused("Device is locked"))
+        }
     }
 
     fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
         self.unlocked()?;
+        if self.card_fingerprint.is_some() && self.key.is_none() {
+            return Err(refused("Not available with a smartcard key"));
+        }
         let words = self.key()?.words();
         let shown = specte_wallet::mnemonic::seed_qr(&words, seed_form(form)).map_err(|_| refused("Invalid mnemonic"))?;
         Ok(Some(shown))
@@ -950,6 +1206,9 @@ impl Crypto for RealCrypto {
 
     fn bip85(&self, what: Bip85, index: u32) -> Result<Option<String>, String> {
         self.unlocked()?;
+        if self.card_fingerprint.is_some() && self.key.is_none() {
+            return Err(refused("Not available with a smartcard key"));
+        }
         let root = &self.key()?.root;
         // what the app refuses it refuses before a screen (a count of words or of bytes the
         // BIP has no form for, an index from 2^31 on): the screens of the model keep those
@@ -976,16 +1235,13 @@ impl Crypto for RealCrypto {
 
     fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
         self.unlocked()?;
-        let key = self.key()?;
+        let fingerprint = self.active_fingerprint()?;
         let network = self.network_of(network);
-        let shown = specte_wallet::xpub::export_with(
-            &self.secp,
-            &key.root,
-            derivation,
-            network,
-            key.fingerprint,
-        )
-        .map_err(|_| refused("Unknown error"))?;
+        let trimmed = derivation.trim_end_matches('/');
+        let indexes = path::parse(trimmed).map_err(|_| refused("Unknown error"))?;
+        let xpub = self.public_at(&indexes)?;
+        let shown = specte_wallet::xpub::export_from_key(&xpub, trimmed, network, fingerprint)
+            .map_err(|_| refused("Unknown error"))?;
         Ok(Some(ShownXpub {
             canonical: shown.canonical,
             slip132: shown.slip132.unwrap_or_default(),
@@ -1035,39 +1291,43 @@ impl Crypto for RealCrypto {
                 ))
             }
             Saved::AccountKeys { format, account } => {
-                let key = self.key()?;
+                let fingerprint = self.active_fingerprint()?;
+                let derive = |indexes: &[u32]| {
+                    self.public_at(indexes)
+                        .map_err(|_| specte_wallet::Error::WalletError)
+                };
                 let made = if format == "specter-diy" {
-                    xpub::account_file_text_with(
-                        &self.secp,
-                        &key.root,
-                        self.network,
-                        account,
-                        key.fingerprint(),
-                    )
+                    xpub::account_file_text_by(derive, self.network, account, fingerprint)
                 } else {
-                    xpub::coldcard_file_with(
-                        &self.secp,
-                        &key.root,
-                        self.network,
-                        account,
-                        key.fingerprint(),
-                    )
+                    xpub::coldcard_file_by(derive, self.network, account, fingerprint)
                 };
                 made.map_err(|_| refused("Unknown error"))
             }
             Saved::Bip85Mnemonic { words, index } => {
+                if self.card_fingerprint.is_some() && self.key.is_none() {
+                    return Err(refused("Not available with a smartcard key"));
+                }
                 bip85::derive_mnemonic_with(&self.secp, &self.key()?.root, words, index)
                     .map_err(|_| refused("Unknown error"))
             }
             Saved::Bip85Wif { index } => {
+                if self.card_fingerprint.is_some() && self.key.is_none() {
+                    return Err(refused("Not available with a smartcard key"));
+                }
                 bip85::derive_wif_with(&self.secp, &self.key()?.root, index)
                     .map_err(|_| refused("Unknown error"))
             }
             Saved::Bip85Xprv { index } => {
+                if self.card_fingerprint.is_some() && self.key.is_none() {
+                    return Err(refused("Not available with a smartcard key"));
+                }
                 bip85::derive_xprv_with(&self.secp, &self.key()?.root, index)
                     .map_err(|_| refused("Unknown error"))
             }
             Saved::Bip85Entropy { bytes, index } => {
+                if self.card_fingerprint.is_some() && self.key.is_none() {
+                    return Err(refused("Not available with a smartcard key"));
+                }
                 bip85::derive_hex_with(&self.secp, &self.key()?.root, bytes, index)
                     .map(|raw| bip85::hex_text(&raw))
                     .map_err(|_| refused("Unknown error"))
@@ -1075,22 +1335,90 @@ impl Crypto for RealCrypto {
             // the text of the screen of the legacy: the origin, then the key in the version
             // of its account type where SLIP-132 has one (`XPubScreen.__init__`)
             Saved::SingleKey { derivation } => {
-                let key = self.key()?;
-                let shown = xpub::export_with(
-                    &self.secp,
-                    &key.root,
-                    derivation,
-                    self.network,
-                    key.fingerprint(),
-                )
-                .map_err(|_| refused("Unknown error"))?;
-                Ok(format!("{}{}", shown.prefix, shown.slip132.as_deref().unwrap_or(&shown.canonical)))
+                let fingerprint = self.active_fingerprint()?;
+                let trimmed = derivation.trim_end_matches('/');
+                let indexes = path::parse(trimmed).map_err(|_| refused("Unknown error"))?;
+                let xpub = self.public_at(&indexes)?;
+                let shown = xpub::export_from_key(&xpub, trimmed, self.network, fingerprint)
+                    .map_err(|_| refused("Unknown error"))?;
+                Ok(format!(
+                    "{}{}",
+                    shown.prefix,
+                    shown.slip132.as_deref().unwrap_or(&shown.canonical)
+                ))
             }
         }
     }
 
     fn cancel(&mut self) {
         self.pending = None;
+    }
+
+    fn card_pin_tries(&mut self) -> Option<(u8, u8)> {
+        let card = self.card.as_ref()?;
+        card.borrow_mut().pin_tries().ok().flatten()
+    }
+
+    fn verify_pin(&mut self, pin: &str) -> Option<PinOutcome> {
+        let result = {
+            let card = self.card.as_ref()?;
+            let mut card = card.borrow_mut();
+            if let Some(expected) = self.card_authentikey {
+                card.pin_authentikey(expected);
+            }
+            card.verify_pin(pin.as_bytes())
+        };
+        match result {
+            Ok(PinCheck::Verified { seeded }) => {
+                if let Err(line) = self.bind_card_authentikey() {
+                    self.lock();
+                    return Some(PinOutcome::Error(line));
+                }
+                if seeded {
+                    if let Err(line) = self.load_card_key() {
+                        self.lock();
+                        return Some(PinOutcome::Error(line));
+                    }
+                } else {
+                    self.card_fingerprint = None;
+                    self.wallets.clear();
+                    self.pending = None;
+                    self.locked = false;
+                }
+                Some(PinOutcome::Verified {
+                    loaded: self.card_fingerprint.is_some(),
+                })
+            }
+            Ok(PinCheck::Wrong { tries_left }) => Some(PinOutcome::Wrong { tries_left }),
+            Err(line) => Some(PinOutcome::Error(line)),
+        }
+    }
+
+    fn change_pin(&mut self, new_pin: &str) -> Option<Result<(), String>> {
+        let card = self.card.as_ref()?;
+        Some(card.borrow_mut().change_pin(new_pin.as_bytes()))
+    }
+
+    fn on_card(&self) -> bool {
+        self.card.is_some()
+    }
+
+    fn card_session_lost(&self) -> bool {
+        self.card
+            .as_ref()
+            .is_some_and(|card| card.borrow().session_lost())
+    }
+
+    fn card_setup(&mut self, _pin: &str) -> Option<Result<(), String>> {
+        let card = self.card.as_ref()?;
+        let setup = card.borrow_mut().pin_tries();
+        Some(match setup {
+            Ok(Some(_)) => Err(refused("The smartcard has a PIN already")),
+            // the PUK of the card is made by the host that sets it up, and shown there
+            _ => Err(refused(
+                "The smartcard is not set up.\n\nSet it up from a host first (satochip-tool setup), then enter its PIN here.",
+            )),
+        })
     }
 }
 

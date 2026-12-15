@@ -589,6 +589,79 @@ impl Signer {
     }
 }
 
+/// An external ECDSA signer whose private keys never leave its own hardware (such as a
+/// Satochip smartcard).
+pub trait HashSigner {
+    fn fingerprint(&self) -> [u8; 4];
+    fn sign_hash(
+        &mut self,
+        path: &[u32],
+        pubkey: &PublicKey,
+        digest: [u8; 32],
+    ) -> Result<bitcoin::secp256k1::ecdsa::Signature, Error>;
+}
+
+/// Signs one input using an external [`HashSigner`], normalizing each signature to low-S
+/// and verifying it against the derivation's public key before inserting it into the PSBT.
+pub fn sign_input_by<C: Verification, S: HashSigner>(
+    secp: &Secp256k1<C>,
+    signer: &mut S,
+    psbt: &mut Psbt,
+    index: usize,
+    required: Option<u32>,
+) -> Result<Vec<Signed>, Error> {
+    let _spent = checked(psbt, index)?;
+    let Some(number) = input_sighash_type(&psbt.inputs[index], required) else {
+        return Ok(Vec::new());
+    };
+    let fingerprint = signer.fingerprint();
+    let targets: Vec<(bitcoin::secp256k1::PublicKey, Vec<u32>)> = psbt.inputs[index]
+        .bip32_derivation
+        .iter()
+        .filter(|(_, (derivation_fingerprint, _))| {
+            *derivation_fingerprint.as_bytes() == fingerprint
+        })
+        .map(|(pubkey, (_, derivation))| {
+            let path = derivation
+                .into_iter()
+                .map(|step| match step {
+                    ChildNumber::Normal { index } => *index,
+                    ChildNumber::Hardened { index } => *index + HARDENED,
+                })
+                .collect();
+            (*pubkey, path)
+        })
+        .collect();
+    if targets.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut cache = SighashCache::new(psbt.unsigned_tx.clone());
+    let message = message(psbt, index, &mut cache, number)?;
+    let digest: [u8; 32] = *message.as_ref();
+    let mut signed = Vec::new();
+    for (raw_pubkey, path) in targets {
+        let pubkey = PublicKey::new(raw_pubkey);
+        let mut sig = signer.sign_hash(&path, &pubkey, digest)?;
+        sig.normalize_s();
+        secp.verify_ecdsa(&message, &sig, &raw_pubkey)
+            .map_err(|_| Error::PSBTError)?;
+        let signature = Signature {
+            signature: sig,
+            sighash_type: sighash_type(number)?,
+        };
+        psbt.inputs[index].partial_sigs.insert(pubkey, signature);
+        let mut bytes = signature.signature.serialize_der().to_vec();
+        bytes.push(number as u8);
+        signed.push(Signed {
+            input: index,
+            pubkey,
+            sighash_type: number,
+            signature: bytes,
+        });
+    }
+    Ok(signed)
+}
+
 /// `k` and the keys of a bare `multi` script, `None` for any other script. Written here
 /// because no crate function returns them from script bytes.
 fn multisig(script: &Script) -> Option<(u32, Vec<PublicKey>)> {

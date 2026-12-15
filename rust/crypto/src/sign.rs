@@ -18,10 +18,12 @@
 
 mod format;
 
+use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint};
 use bitcoin::hashes::{sha256, Hash};
@@ -30,11 +32,12 @@ use bitcoin::secp256k1::{All, PublicKey, Secp256k1};
 use bitcoin::{ScriptBuf, Sequence, TxOut};
 use specte_model::{Review, Sighash, WARNED};
 use specte_wallet::descriptor::Descriptor;
+use specte_wallet::error::Error as WalletError;
 use specte_wallet::network::Network;
-use specte_wallet::psbt::{self, Signer};
+use specte_wallet::psbt::{self, HashSigner, Signer};
 use specte_wallet::signing::{Policy, Request};
 
-use crate::{base64, refused, Loaded, Wallet};
+use crate::{base64, refused, Loaded, RemoteKey, Wallet};
 use format::{
     coins, format_addr, hundredths, is_relative_locktime, paid, relative_locktime, sequence_text,
     utc,
@@ -167,7 +170,8 @@ pub fn psbt_bytes(text: &str) -> Result<Vec<u8>, String> {
 pub fn review(
     secp: &Secp256k1<All>,
     wallets: &[Wallet],
-    key: &Loaded,
+    fingerprint: [u8; 4],
+    derive_pubkey: &mut dyn FnMut(&[u32]) -> Result<bitcoin::PublicKey, String>,
     network: Network,
     text: &str,
 ) -> Result<(Review, Pending), String> {
@@ -176,7 +180,7 @@ pub fn review(
     let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
     // what the device filled is what the user reads, and what is signed
-    let bytes = if fill_zero_fingerprints(secp, &mut psbt, key) {
+    let bytes = if fill_zero_fingerprints(&mut psbt, fingerprint, derive_pubkey) {
         psbt::encode(&psbt)
     } else {
         bytes
@@ -264,6 +268,38 @@ pub fn review(
     ))
 }
 
+/// Which key signs a reviewed transaction: a local software key or an external hardware card.
+pub enum SignWith<'a> {
+    Local(&'a Loaded),
+    Card {
+        fingerprint: [u8; 4],
+        card: &'a RefCell<Box<dyn RemoteKey>>,
+    },
+}
+
+struct CardHashSigner<'a> {
+    fingerprint: [u8; 4],
+    card: &'a RefCell<Box<dyn RemoteKey>>,
+}
+
+impl HashSigner for CardHashSigner<'_> {
+    fn fingerprint(&self) -> [u8; 4] {
+        self.fingerprint
+    }
+
+    fn sign_hash(
+        &mut self,
+        path: &[u32],
+        _pubkey: &bitcoin::PublicKey,
+        digest: [u8; 32],
+    ) -> Result<bitcoin::secp256k1::ecdsa::Signature, WalletError> {
+        self.card
+            .borrow_mut()
+            .sign_hash(path, &digest)
+            .map_err(|_| WalletError::PSBTError)
+    }
+}
+
 /// Signs the transaction that was read, under what the user chose: the PSBT with a
 /// signature on every input of the wallets of the device the wallet crate can sign for,
 /// with the maps the legacy answers with ([`psbt::strip_for_response`]: no non-witness
@@ -272,7 +308,7 @@ pub fn review(
 /// answered as it came.
 pub fn sign(
     secp: &Secp256k1<All>,
-    key: &Loaded,
+    with: SignWith<'_>,
     pending: Pending,
     sighash: Sighash,
 ) -> Result<String, String> {
@@ -285,7 +321,12 @@ pub fn sign(
         signers,
         ..
     } = pending;
-    let signer = Signer::new_with(secp, &key.root).map_err(|_| refused("Unknown error"))?;
+    let local_signer = match with {
+        SignWith::Local(key) => {
+            Some(Signer::new_with(secp, &key.root).map_err(|_| refused("Unknown error"))?)
+        }
+        SignWith::Card { .. } => None,
+    };
     let mut current =
         psbt::decode(&bytes).map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
     let mut signatures = 0;
@@ -317,16 +358,24 @@ pub fn sign(
         }
         // a wallet that cannot sign what the review accepted adds nothing: the signatures
         // of the others are counted, and without any the request fails as in the legacy
-        let Ok(signed) = request
-            .authorize()
-            .map_err(|denied| {
-                refused(format!(
-                    "{}: {}",
-                    denied.finding.code, denied.finding.detail
-                ))
-            })?
-            .sign(&signer, secp)
-        else {
+        let auth = request.authorize().map_err(|denied| {
+            refused(format!(
+                "{}: {}",
+                denied.finding.code, denied.finding.detail
+            ))
+        })?;
+        let signed = match (&local_signer, &with) {
+            (Some(signer), _) => auth.sign(signer, secp),
+            (None, SignWith::Card { fingerprint, card }) => {
+                let mut card_signer = CardHashSigner {
+                    fingerprint: *fingerprint,
+                    card,
+                };
+                auth.sign_by(&mut card_signer, secp)
+            }
+            (None, SignWith::Local(_)) => unreachable!(),
+        };
+        let Ok(signed) = signed else {
             continue;
         };
         signatures += signed.signatures.len();
@@ -722,9 +771,13 @@ fn screens(
 /// replaces it with the fingerprint of the device where the key is the device's at that
 /// derivation (`fill_zero_fingerprint`), in the inputs and in the outputs: whether
 /// anything was filled.
-fn fill_zero_fingerprints(secp: &Secp256k1<All>, psbt: &mut Psbt, key: &Loaded) -> bool {
+fn fill_zero_fingerprints(
+    psbt: &mut Psbt,
+    fingerprint: [u8; 4],
+    derive_pubkey: &mut dyn FnMut(&[u32]) -> Result<bitcoin::PublicKey, String>,
+) -> bool {
     let zero = Fingerprint::from([0; 4]);
-    let mine = Fingerprint::from(key.fingerprint());
+    let mine = Fingerprint::from(fingerprint);
     let mut filled = false;
     for derivations in psbt
         .inputs
@@ -736,15 +789,13 @@ fn fill_zero_fingerprints(secp: &Secp256k1<All>, psbt: &mut Psbt, key: &Loaded) 
                 .map(|output| &mut output.bip32_derivation),
         )
     {
-        for (pubkey, (fingerprint, derivation)) in derivations.iter_mut() {
-            if *fingerprint != zero {
+        for (pubkey, (fp, derivation)) in derivations.iter_mut() {
+            if *fp != zero {
                 continue;
             }
-            let derived = key
-                .derive_with(secp, &steps(derivation))
-                .and_then(|key| key.public_key_with(secp));
+            let derived = derive_pubkey(&steps(derivation));
             if derived.is_ok_and(|derived| derived.inner == *pubkey) {
-                *fingerprint = mine;
+                *fp = mine;
                 filled = true;
             }
         }

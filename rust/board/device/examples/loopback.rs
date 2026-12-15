@@ -18,6 +18,13 @@
 //! says `"crypto": "recorded"` then. The arguments are read by `DeviceArgs::parse`
 //! (`loopback/common.rs`), which the `window` example reads the same way.
 //!
+//! `--smartcard=unix:<path>` puts a Satochip in the slot of the smartcard: `path` is the
+//! socket of a relay that holds the card (`satochip-tool serve --reader <name> --socket
+//! <path>`, or `--sim <host:port>` for the simulator of the applet). The key is the card's
+//! then, and the real wallet asks it for public keys and signatures over the same `RemoteKey`
+//! the firmware's slot will (`specte_satochip::SatochipKey`): the device comes up asking for
+//! the PIN of the card, and never holds the seed. `!identity` says `"smartcard": "satochip"`.
+//!
 //! The device keeps a keystore at rest with `--flash=<image>`: a file of 96 KiB that stands
 //! for sectors 2 to 4 of the internal flash of the board, made erased where there is none.
 //! A PIN set in one run is the one asked for in the next, and `!identity` says

@@ -28,6 +28,9 @@ specte-render = { path = "../render", features = ["png"] }
 # The loopback example runs with the real wallet behind the model's `Crypto` seam as
 # well: without default features, as the firmware links it.
 specte-crypto = { path = "../../crypto", default-features = false }
+# And with a Satochip smartcard in the slot (`--smartcard=unix:<path>`): the applet client
+# with its socket card, `std` only. The host alone: the slot of the board has no driver yet.
+specte-satochip = { path = "../../satochip", default-features = false, features = ["std", "crypto"] }
 # And with a card: the FAT image of the host behind the model's `Storage` seam, when the
 # example is given `--sd=<image>`. The host alone: it is `std`.
 specte-card = { path = "../card" }

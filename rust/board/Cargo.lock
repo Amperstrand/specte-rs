@@ -1754,6 +1754,8 @@ dependencies = [
  "specte-device",
  "specte-model",
  "specte-render",
+ "specte-satochip",
+ "specte-smartcard",
  "static_cell",
  "stm32-metapac",
 ]
@@ -1796,6 +1798,7 @@ dependencies = [
  "specte-model",
  "specte-qr-encode",
  "specte-render",
+ "specte-satochip",
  "specte-wallet",
 ]
 
@@ -1833,6 +1836,32 @@ dependencies = [
  "serde_json",
  "specte-model",
  "specte-render",
+]
+
+[[package]]
+name = "specte-satochip"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "bitcoin_hashes 0.14.101",
+ "cbc",
+ "secp256k1",
+ "specte-crypto",
+ "specte-model",
+ "specte-smartcard",
+ "specte-wallet",
+ "zeroize",
+]
+
+[[package]]
+name = "specte-smartcard"
+version = "0.1.0"
+dependencies = [
+ "bip39",
+ "bitcoin_hashes 0.14.101",
+ "secp256k1",
+ "specte-model",
+ "zeroize",
 ]
 
 [[package]]

@@ -1815,6 +1815,57 @@
       "issue": "#321",
       "about": [],
       "tier": "A, B"
+    },
+    {
+      "id": "satochip-key-on-a-card",
+      "what": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+      "between": [
+        "the smartcard keystore of the legacy (the MemoryCard applet of its devkit)",
+        "the Satochip as the key on a card in the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "decision",
+      "closes_when": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
+      "evidence": [
+        {
+          "file": "docs/satochip.md",
+          "find": "## Differences from the legacy"
+        },
+        {
+          "file": "docs/satochip.md",
+          "find": "**Nothing of it has run on a board.**"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "find": "Not available with a smartcard key"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "find": "The smartcard is not set up.\\n\\nSet it up from a host first (satochip-tool setup)"
+        },
+        {
+          "file": "rust/satochip/tests/device_flow.rs",
+          "find": "fn blocked_card_pin_is_an_error_not_a_wipe"
+        },
+        {
+          "file": "rust/satochip/tests/device_flow.rs",
+          "find": "fn words_are_made_for_a_card_without_a_seed_only"
+        },
+        {
+          "file": "rust/satochip/tests/t1.rs",
+          "find": "fn the_faults_of_the_line_are_met_and_every_command_arrives_once"
+        },
+        {
+          "file": "rust/board/firmware/src/scard.rs",
+          "find": "Not run on the board yet"
+        }
+      ],
+      "issue": "",
+      "about": [
+        "CAP.smartcard"
+      ],
+      "tier": "A, D"
     }
   ],
   "runs": [

@@ -38,7 +38,7 @@ use crate::{
     error::Error,
     network::{self, Network},
     path::HARDENED,
-    psbt::{self, Signed, Signer},
+    psbt::{self, HashSigner, Signed, Signer},
 };
 
 /// What a request may do. Built from the wallet, then narrowed by the user's limits.
@@ -770,6 +770,38 @@ impl Authorization {
             let signed = signer.sign_input_with(secp, &mut psbt, reviewed.index, None);
             psbt.inputs[reviewed.index].bip32_derivation = derivations;
             // The policy has read the sighash types: every input signs with its own.
+            signatures.extend(signed?);
+            if signatures.len() == before {
+                return Err(Error::AppError);
+            }
+        }
+        Ok(SignedTransaction {
+            psbt,
+            signatures,
+            digest: self.request.digest,
+        })
+    }
+
+    /// Signs the inputs of this wallet and nothing else using an external [`HashSigner`],
+    /// preserving the same review-bound key filtering as [`Self::sign`].
+    pub fn sign_by<C: Verification, S: HashSigner>(
+        self,
+        signer: &mut S,
+        secp: &Secp256k1<C>,
+    ) -> Result<SignedTransaction, Error> {
+        let mut psbt = self.request.psbt;
+        let mut signatures = Vec::new();
+        for reviewed in &self.request.ours {
+            let input = &mut psbt.inputs[reviewed.index];
+            let derivations = core::mem::take(&mut input.bip32_derivation);
+            input.bip32_derivation = derivations
+                .iter()
+                .filter(|(pubkey, _)| reviewed.keys.contains(pubkey))
+                .map(|(pubkey, derivation)| (*pubkey, derivation.clone()))
+                .collect();
+            let before = signatures.len();
+            let signed = psbt::sign_input_by(secp, signer, &mut psbt, reviewed.index, None);
+            psbt.inputs[reviewed.index].bip32_derivation = derivations;
             signatures.extend(signed?);
             if signatures.len() == before {
                 return Err(Error::AppError);

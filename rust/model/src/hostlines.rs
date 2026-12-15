@@ -7,6 +7,10 @@
 //! The third line is what the legacy says of a request no app knows
 //! ([`no_app_knows_line`]). The model wrote it in `Model::no_app_knows` and the wallet
 //! wrote it in its `answer`; each still puts its own `error: ` in front of it.
+//!
+//! The line of the port for an error of the smartcard the key of the device is on
+//! ([`smartcard_error`]) stands beside the three: it is the port's own, and written once
+//! too.
 
 use alloc::format;
 use alloc::string::String;
@@ -36,6 +40,14 @@ pub fn no_app_knows_line(request: &str) -> String {
         "Can't find matching app for this request:\n\n {}",
         python_bytes(request)
     )
+}
+
+/// The alert of the port for an error of the smartcard the key of the device is on (the
+/// Satochip): the title, then what the card said. The title is not the legacy's: the
+/// legacy has no Satochip, and a keystore of the legacy raises a `BaseError` that prints
+/// the name of its class (`Keystore error`, `PIN error`, src/keystore/core.py).
+pub(crate) fn smartcard_error(said: impl fmt::Display) -> String {
+    format!("Smartcard error: {said}")
 }
 
 #[cfg(test)]
@@ -108,6 +120,16 @@ mod tests {
         assert_eq!(
             no_app_knows_line("it's"),
             "Can't find matching app for this request:\n\n b\"it's\""
+        );
+    }
+
+    /// The line of the port for the smartcard the key of the device is on: what the
+    /// model shows for a PIN the card is not given (`Error::InvalidPin` of the client).
+    #[test]
+    fn the_line_of_an_error_of_the_smartcard_is_the_port_s() {
+        assert_eq!(
+            smartcard_error("a PIN is 4 to 16 bytes"),
+            "Smartcard error: a PIN is 4 to 16 bytes"
         );
     }
 }

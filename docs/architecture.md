@@ -34,7 +34,7 @@ device" means is `docs/parity.md`; how it is proven is `docs/verification.md`.
 Two cargo workspaces, because they build for two targets:
 
 - `rust/` is built for the host: `model`, `wallet`, `wallet-vectors`, `crypto`,
-  `qr-encode`, `smartcard` (`sim` was deleted in #381, D16).
+  `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
   `render`, `firmware`. The crates that touch no hardware also build for the host, where
   their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
@@ -64,7 +64,7 @@ and a test is a trait it is given.
 
 | seam | file | what stands behind it |
 |---|---|---|
-| `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet |
+| `Crypto` | `rust/model/src/crypto.rs` | `VectorCrypto`: the recorded answers of the spec (the stand-in); `RealCrypto` of `rust/crypto`: the real wallet, with its key on the device or on a Satochip (`RemoteKey`) |
 | `Storage` | `rust/model/src/storage.rs` | `AbsentCard`; a card of `specte-card`: a FAT volume over a block device |
 | `Smartcard` | `rust/model/src/smartcard.rs` | `CardKeystore` of `rust/smartcard`; no host boots with it today |
 | `KeyStore` | `rust/model/src/keystore.rs` | the keystore at rest: the PIN, its count of attempts and the keys of the internal flash. Read before the first screen (`Model::with_keystore`); behind it `FlashKeyStore` over a `Storage` on the loopback started with `--flash=<image>` (#384, slice S5: the FAT volume of the board's sectors 2 to 4, in a file), `AbsentKeyStore` where the loopback has no image, and `MemoryKeyStore` in the tests; a key saved from the screens is written, listed, loaded and deleted through it since #391 (`ba51bb2`, slice S7: `Model::keystore_step`, `Model::wallet_before`); the firmware is S6 |
@@ -106,6 +106,12 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
   transport (`CardTransport`), the secure channel, `MemoryCardClient` and `CardKeystore`.
   It is built and tested, and behind no device: a user reaches none of it
   (`DIV.smartcard-keystore-not-legacy`, #137).
+- **`specte-satochip`** (`rust/satochip`): the Satochip applet of a JavaCard, the key on a
+  card (`docs/satochip.md`). The secure channel, the commands the wallet needs, `SatochipKey`
+  behind `RemoteKey` of `specte-crypto`, T=1 over a line of characters (`iso7816.rs`) for
+  the reader the firmware has (`rust/board/firmware/src/scard.rs`, not run on a board yet),
+  a mock of the applet, and the tool of a host. On the loopback it is reached through a
+  socket, with the tool as the relay to a reader or a simulator.
 
 ## One session engine
 

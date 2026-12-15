@@ -156,8 +156,9 @@ test that is their proof, the differences from the legacy, and every row nobody 
        wallet/             BIP-39 and BIP-32 keys, descriptors, the signing of a PSBT
        crypto/             the real wallet behind the model's `Crypto` seam
        qr-encode/          the three QR forms of the legacy, encoded and decoded
-        smartcard/          the data format of the legacy applet, a keystore, a virtual card
-      rust/board/           the workspace built for the board, and for the host where it can
+       smartcard/          the data format of the legacy applet, a keystore, a virtual card
+       satochip/           the Satochip applet: the key on a card, T=1 over a line, a host tool (docs/satochip.md)
+     rust/board/           the workspace built for the board, and for the host where it can
        card/               the card: a FAT volume over a block device (no_std)
        device/             the session engine, and its two examples for a host: window, loopback
        render/             embedded-graphics: the one renderer
