@@ -55,9 +55,9 @@ fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e
 # `embedded-io-async` UART (`specte_device::gm65`, wired in `firmware/src/gm65.rs`);
 # `specte-device` enables `sim` in dev-dependencies only, for host tests against the
 # virtual module (the README of the board says the rest).
-# The commit is the merge of Amperstrand/gm65-scanner#122: the virtual module, on the
-# main of the crate.
-gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "62e13f5704fb88fa961dcec03c71db04bfe3a95d", default-features = false, features = ["async"] }
+# The commit is the main of the crate (2026-12-15): #122 the virtual module, #123 the
+# blocking read, #124 and #126 the decoder on the ecosystem's crates, #127 the twins.
+gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "a2eac014fee08258d9518123a1e3404412b8be9e", default-features = false, features = ["async"] }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
 # `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the
