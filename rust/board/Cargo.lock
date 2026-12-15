@@ -1045,14 +1045,12 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=a2eac014fee08258d9518123a1e3404412b8be9e#a2eac014fee08258d9518123a1e3404412b8be9e"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=67ad08c7efb0e82509bc0bba53edaa9002f9cf89#67ad08c7efb0e82509bc0bba53edaa9002f9cf89"
 dependencies = [
  "bech32 0.12.0",
- "bitflags 2.13.2",
  "embassy-time",
  "embedded-hal 0.2.7",
  "embedded-io-async 0.7.0",
- "maybe-async",
  "minicbor",
  "nb 1.1.0",
  "ur",
@@ -1245,17 +1243,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1525a2a28c7f4fa0fc98bb91ae755d1e2d1505079e05539e35bc876b5d65ae9"
 dependencies = [
  "regex-automata",
-]
-
-[[package]]
-name = "maybe-async"
-version = "0.2.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "746873a384ad60adc5db74471dfaba74bd278afbdcfd81db93fafcdfc8b5ca0c"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
