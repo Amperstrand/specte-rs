@@ -32,7 +32,11 @@ impl Model {
         };
         // what the user chose on the prompt about sighash flags is the spec's variable
         // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
-        let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
+        let sighash = if self.str_var("sighash") == "ALL" {
+            Sighash::DefaultOnly
+        } else {
+            Sighash::Provided
+        };
         match self.crypto.sign(sighash, confirmed.digest) {
             Ok(answer) => {
                 self.host_result = Some(answer.clone());
@@ -56,7 +60,10 @@ impl Model {
     /// The name and the descriptor of the wallet the host wants to add.
     pub(crate) fn host_wallet(&self) -> (String, String) {
         // a payload with no name in it is all descriptor, and the wallet is "Imported"
-        let (name, descriptor) = self.host_args.split_once('&').unwrap_or(("Imported", self.host_args.as_str()));
+        let (name, descriptor) = self
+            .host_args
+            .split_once('&')
+            .unwrap_or(("Imported", self.host_args.as_str()));
         let name = if name.is_empty() { "Imported" } else { name };
         (name.to_string(), descriptor.to_string())
     }
@@ -65,7 +72,10 @@ impl Model {
         // the placeholders of the flow tables: what the wallet answers to the request
         let refused = |r: Result<String, String>| r.unwrap_or_else(|refused| refused);
         match result {
-            Some("<base64 signature>") => Some(refused(self.crypto.sign_message(&self.host_args, &self.str_var("network")))),
+            Some("<base64 signature>") => Some(refused(
+                self.crypto
+                    .sign_message(&self.host_args, &self.str_var("network")),
+            )),
             Some("<wif>") => Some(refused(self.crypto.slip77())),
             Some("<label>") => Some(self.str_var("label")),
             other => other.map(str::to_string),
@@ -94,11 +104,17 @@ impl Model {
                         "changed" => Val::Bool(true),
                         "-1" => Val::Int(self.int_var("attempts_left") - 1),
                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
-                        "account_input or 0" => Val::Int(typed_number(&self.str_var("account_input")).unwrap_or(0)),
-                        "account_input or account" => Val::Int(typed_number(&self.str_var("account_input"))
-                            .unwrap_or_else(|| self.int_var("account"))),
+                        "account_input or 0" => {
+                            Val::Int(typed_number(&self.str_var("account_input")).unwrap_or(0))
+                        }
+                        "account_input or account" => Val::Int(
+                            typed_number(&self.str_var("account_input"))
+                                .unwrap_or_else(|| self.int_var("account")),
+                        ),
                         "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
-                        "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
+                        "12 + 6*item for mnemonics" => {
+                            Val::Int(12 + 6 * self.int_var("bip85.item"))
+                        }
                         "derived" => Val::Str("derived mnemonic".into()),
                         "payload" => Val::Str(String::new()),
                         "mnemonic" => fval("$text"),
@@ -118,7 +134,9 @@ impl Model {
                         let new = self.str_var("rename_text");
                         if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
                             for w in l.iter_mut() {
-                                if *w == old { *w = new.clone(); }
+                                if *w == old {
+                                    *w = new.clone();
+                                }
                             }
                         }
                         if old != new {
@@ -140,7 +158,9 @@ impl Model {
                     });
                     self.set(key, Var::Int(v));
                 }
-                "derive_path" => self.set(key, Var::Str(typed_path(&self.str_var("account_input")))),
+                "derive_path" => {
+                    self.set(key, Var::Str(typed_path(&self.str_var("account_input"))))
+                }
                 "wallet_remove_current" => {
                     let name = self.str_var(key);
                     if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
