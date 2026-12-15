@@ -1804,7 +1804,7 @@
           "find": "one xpub the spec holds, in no SLIP-132 form, under the origin of the derivation"
         },
         {
-          "file": "rust/model/src/lib.rs",
+          "file": "rust/model/src/wallet_screens.rs",
           "find": "self.crypto.xpub_export(derivation, &network)"
         },
         {
