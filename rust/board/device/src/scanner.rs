@@ -1,12 +1,14 @@
 //! The scanner of the camera host, a GM65 on a UART of the board: what it said of itself,
 //! and what the device does with a frame it read.
 //!
-//! The driver of the module is the crate of the organization (`gm65-scanner`), linked by
-//! the firmware alone (`firmware/src/gm65.rs`): nothing here knows a UART, a register or
-//! a baud. Here is the half that touches no hardware, so the host runs in tests what the
-//! board runs (`tests/scanner.rs`); and every source of frames hands them the same way: the
-//! module, a line of the console (`{"cmd":"qr",..}`, which reaches the same
-//! [`Session::scan`]), or a tool that replays frames the legacy made.
+//! The driver of the module is the crate of the organization (`gm65-scanner`), wired
+//! through [`crate::gm65`] (the baud ladder, scan policy and read-to-news glue, tested on
+//! the host against a virtual module) and `firmware/src/gm65.rs` (the board's USART6,
+//! timers and channel). Here is the half that turns what the scanner said and read into
+//! console lines, `!status` / `!identity` fields, and [`Session::scan`] calls (`tests/scanner.rs`);
+//! every source of frames hands them the same way: the module, a line of the console
+//! (`{"cmd":"qr",..}`, which reaches the same [`Session::scan`]), or a tool that replays
+//! frames the legacy made.
 //!
 //! - What the scanner said of itself ([`ScannerSaid`]): the line of the console once the
 //!   ladder of the crate is over, the field `scanner` of `!status` ([`ScannerTold`]), and

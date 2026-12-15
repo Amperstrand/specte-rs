@@ -28,7 +28,7 @@ fn lower_nibble(byte: u8) -> Option<u8> {
 /// count of digits is odd or a character is no digit.
 fn bytes_of(text: &str, digit: fn(u8) -> Option<u8>) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
-    if bytes.len() % 2 != 0 {
+    if !bytes.len().is_multiple_of(2) {
         return None;
     }
     bytes
