@@ -806,20 +806,13 @@ fn is_digit(key: &str) -> bool {
 /// The bytes of a line of hex, in either case; blanks between them are fine. `Err` for a
 /// line that is not hex: a character that is not a digit of hex, or a byte of one digit.
 fn from_hex(text: &str) -> Result<Vec<u8>, String> {
-    if let Some(odd) = text
-        .chars()
-        .find(|c| !c.is_whitespace() && c.to_digit(16).is_none())
-    {
-        return Err(format!("the apdu is not hex: {odd}"));
-    }
-    let digits: Vec<u32> = text
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .map(|c| {
+    let mut digits: Vec<u32> = Vec::new();
+    for c in text.chars().filter(|c| !c.is_whitespace()) {
+        digits.push(
             c.to_digit(16)
-                .expect("a digit of hex: the line was searched for another")
-        })
-        .collect();
+                .ok_or_else(|| format!("the apdu is not hex: {c}"))?,
+        );
+    }
     if digits.len() % 2 != 0 {
         return Err("the apdu is not hex: a byte of one digit".into());
     }
