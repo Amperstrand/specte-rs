@@ -170,7 +170,6 @@ tools_tests=(
   "rust/board/tools/test_animated_redraw.py loopback oracle"  # 13.2 s / 13.3 s: Xvfb, zbarimg, the oracle
   "rust/board/tools/test_build_image.py"                      # 0.1 s / 0.1 s
   "rust/board/tools/test_card_record.py"                      # 0.1 s / 0.1 s
-  "rust/board/tools/test_console.py"                          # 0.1 s / 0.0 s
   "rust/board/tools/test_fb_window.py loopback"               # 1.5 s / 1.5 s: Xvfb; builds the window by cargo
   "rust/board/tools/test_hw_worker.py"                        # 0.1 s / 0.2 s
   "rust/board/tools/test_loopback_console.py loopback"        # 0.3 s / 0.4 s

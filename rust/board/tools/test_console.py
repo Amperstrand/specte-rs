@@ -5,7 +5,9 @@ the console of a board) and which counts how many of them it was made to wait.
 
     python3 rust/board/tools/test_console.py
 
-In the list of the tools' tests of `tools/gate.sh`.
+Not in the list of the tools' tests of `tools/gate.sh` yet: that file is one of D1, and the note
+of the window of #426 says that no file of D1 is changed in the window. The owner's word is
+asked for there.
 """
 
 from __future__ import annotations
