@@ -155,7 +155,7 @@ fn page<C: TrueColor>(canvas: &mut Canvas<'_, C>, p: &PageVm) {
         return;
     }
     let height = p.h as i32;
-    let thumb = (height as u64 * p.shown as u64 / total as u64 as u64) as i32;
+    let thumb = (height as u64 * p.shown as u64 / total as u64) as i32;
     let thumb = thumb.max(THUMB_LEAST).min(height);
     let room = (height - thumb) as i64;
     let y = p.y + room * p.first as i64 / (total - p.shown) as i64;
