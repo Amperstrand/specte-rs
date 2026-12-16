@@ -127,7 +127,7 @@ fn put_raw(bytes: &[u8]) {
 }
 
 #[panic_handler]
-fn panic(info: &core::panic::PanicInfo) -> ! {
+fn panic(info: &core::panic::PanicInfo<'_>) -> ! {
     if CONSOLE_UP.load(Ordering::Relaxed) {
         let mut line = LineBuf::<192>::new();
         let _ = write!(line, "[specte-board] panic: {info}");
