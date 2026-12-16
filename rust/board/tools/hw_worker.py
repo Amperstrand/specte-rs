@@ -413,15 +413,13 @@ def main() -> int:
             bring_up(args, expected, port, device, report)
         finally:
             device.log.close()
-        # what the journey runner reads of its own command line
-        args.port, args.booted, args.loopback, args.real = report["console"], False, False, False
-        args.probe = None
         if args.no_journey:
             port.close()
             # brought up, which is all that was asked: a run that succeeded says so
             code = 0
         else:
-            report["journey"] = journey.run(args, port)
+            journeys = journey.board_arguments(report["console"], args.image, args.out, args.no_core, args.bitcoind)
+            report["journey"] = journey.run(journeys, port)
             code = 0 if report["journey"]["ok"] else 1
         if args.then:
             command = shlex.split(args.then.replace("{console}", report["console"]))
