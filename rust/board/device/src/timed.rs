@@ -457,7 +457,7 @@ impl Crypto for TimedCrypto {
         self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash, confirmed))
     }
 
-    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+    fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
         // not one of the figures: a file of the card is neither an answer to the host nor
         // a screen, and what a save takes is the write of the card
         self.inner.saved(what, network)

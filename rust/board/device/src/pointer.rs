@@ -200,6 +200,12 @@ impl Slide {
     }
 }
 
+impl Default for Slide {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// The readings of a finger that slides `rows` rows of a page whose rows are `line_h` pixels
 /// tall, for the fingers that are not on the panel: it comes down at (`x`, `y`), goes straight
 /// up (`rows` above zero: what stands below the screen comes up) or down by whole rows, and

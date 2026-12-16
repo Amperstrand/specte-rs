@@ -227,6 +227,12 @@ impl Receiver {
     }
 }
 
+impl Default for Receiver {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// `eol * 2` (usb.py:128), in an array as long as the longest of them doubled: said with its length.
 fn twice(eol: &[u8]) -> ([u8; 2 * 2], usize) {
     let mut out = [0u8; 2 * 2];
