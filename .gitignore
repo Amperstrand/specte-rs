@@ -6,3 +6,6 @@ __pycache__/
 rust/target/
 tests/robot-*/**/*.png
 artifacts/
+
+core
+.opencode/
