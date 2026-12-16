@@ -1,0 +1,7 @@
+{
+  "journeys": [],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-provision1",
+  "error": "the PIN of the card did not open the main menu: {'title': 'What do you want to do?', 'message': '', 'popup': False, 'buttons': ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']}",
+  "ok": false
+}

@@ -1,0 +1,43 @@
+{
+  "journeys": [
+    {
+      "name": "signmessage",
+      "checks": {
+        "answered": true,
+        "signature_recovers_to_the_key_derived_here": true
+      },
+      "request": "signmessage m/84h/1h/0h/0/0 ascii:hello from the host",
+      "taps": 1,
+      "panel": {
+        "screen": "Prompt",
+        "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+        "message": "Message:\n\n__________________________________\nhello from the host\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+        "popup": true
+      },
+      "picture": "01-satochip-signmessage.png",
+      "tapped": "Confirm",
+      "answer": "HzRI9VbihDDRpmyZaoPbW3SO3/VaCHZAlcOqfvLqHPPYVInOs2i1SC5Wa7P4GT34J1FFpn9zdqYcfsNQzazoGlE=",
+      "kind": "answered",
+      "seconds": 5.696,
+      "note": ""
+    },
+    {
+      "name": "refusals",
+      "checks": {
+        "slip77_is_refused": true,
+        "the_recovery_phrase_is_refused": true
+      },
+      "slip77": "error: Not available with a smartcard key",
+      "phrase": {
+        "ok": false,
+        "error": "error: Not available with a smartcard key"
+      },
+      "picture": "02-phrase-refused.png",
+      "seconds": 7.257,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-sign2",
+  "ok": true
+}

@@ -1,0 +1,52 @@
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "<pin>"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":3}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":3}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Lock device"}
+< scanner: absent (nothing answered where the scanner would be)
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":4,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":4}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"error: Device is locked","seq":4}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAXyusICzhT70sGsvAOUhDeF1EhVT0bbe9hL8bNT3XgzPAAAAAAD9////AoCWmAAAAAAAFgAUzeIJnV8Kaaig1npLvSX842L1xBdzWWICAAAAABYAFK+I9TBIH+q7HBU+sNZGJeMZuKQ1AAAAAAABAHECAAAAAQbY2R96GnnU5FoQba5/lKxBup+Q3svLOngv7+MiR86xAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFN9U5zI8i9zhmegfbZgmC4GKmzFYZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"event":"host","result":"error: Device is locked","seq":4}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "pin", "value": "<pin>"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "pin", "value": "<pin>"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":4,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":4}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":4}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":4}

@@ -109,8 +109,8 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
 - **`specte-satochip`** (`rust/satochip`): the Satochip applet of a JavaCard, the key on a
   card (`docs/satochip.md`). The secure channel, the commands the wallet needs, `SatochipKey`
   behind `RemoteKey` of `specte-crypto`, T=1 over a line of characters (`iso7816.rs`) for
-  the reader the firmware has (`rust/board/firmware/src/scard.rs`: its line spoke to a card
-  on a bench unit, and the journeys with it did not run on a board),
+  the reader the firmware has (`rust/board/firmware/src/scard.rs`: on the board of a bench
+  unit its line spoke to the card, and the journeys ran),
   a mock of the applet, and the tool of a host. On the loopback it is reached through a
   socket, with the tool as the relay to a reader or a simulator.
 
@@ -197,6 +197,7 @@ The rules are in the module docs of `specte_device::session` and in `rust/board/
 | `{"cmd":"qr","frame":".."}` (or `"scan"`) | one frame the scanner read; a code in parts is read a frame at a time |
 | `{"cmd":"screen"}` | the screen as it is, as a snapshot |
 | `{"cmd":"tick","ms":N}` | steps a clock that stands still (`--clock=step`) |
+| `{"cmd":"card","apdu":"00 A4 .."}` (or `"reset":true`, or `"present":true`) | the card in the slot to a host: the line of the bench, in an image with `card-relay` (`rust/board/README.md`, "The console line") |
 | `!status`, `!identity` | what the device has (a card or not) and what it is (wallet, entropy, storage, clock) |
 | `!fb` | the pixels of the panel |
 | `!reset`, `!wipe` | the device starts over, as `quit` does, and `!wipe` says `wiping` as the legacy board does. On the loopback with `--flash`, `!wipe` does not yet erase the internal flash keystore (erasing the sectors at wipe is the `Board` hook of slice S6; user-initiated wipe from the screens removes the keystore files). What the card keeps (since #345/#374: the wallets and the label) it leaves, as the legacy's wipe leaves the files of its card |

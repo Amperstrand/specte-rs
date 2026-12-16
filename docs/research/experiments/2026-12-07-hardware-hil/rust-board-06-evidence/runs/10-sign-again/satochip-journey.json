@@ -1,0 +1,55 @@
+{
+  "journeys": [
+    {
+      "name": "sign",
+      "checks": {
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 6,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/satochip-f3/board-sign3/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "63b0386b318bc0a09d674a191377b54bf70b459eb8e23a1c5323b74a60c6437e",
+        "confirmations": 1
+      },
+      "seconds": 18.87,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-sign3",
+  "core": {
+    "port": 44271
+  },
+  "ok": true
+}

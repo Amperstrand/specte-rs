@@ -2855,7 +2855,7 @@
    "n": 139
   },
   {
-   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode: on a unit of the bench the line spoke to the card and the journeys of the card ran on the board (report 6, `docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`); the card of the unit was set up from a host over the console of the board, a way of a bench (`card-relay`), for a user has no line from a host to the slot.",
    "closes": [
     "DIV.satochip-key-on-a-card"
    ],
@@ -2886,7 +2886,7 @@
    "evidence": [
     "rust/crypto/README.md:219",
     "rust/crypto/README.md:230",
-    "rust/board/README.md:890",
+    "rust/board/README.md:912",
     "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md:35"
    ],
    "proven_by": [
@@ -2971,7 +2971,7 @@
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:60",
     "docs/research/experiments/2026-12-12-loopback-shadow-ledger/README.md:74",
     "docs/research/experiments/2026-12-12-card-for-the-board/README.md:11",
-    "rust/board/firmware/src/main.rs:249",
+    "rust/board/firmware/src/main.rs:262",
     "docs/research/experiments/2026-12-10-virtual-board.md:56"
    ],
    "proven_by": [],
@@ -5058,8 +5058,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:237 (`!status`: `sd` is self.card.status_sd(slot::detect_present()))",
-    "rust/board/firmware/src/main.rs:254 (`!identity`: `sd` is self.card.is_ready())"
+    "rust/board/firmware/src/main.rs:250 (`!status`: `sd` is self.card.status_sd(slot::detect_present()))",
+    "rust/board/firmware/src/main.rs:267 (`!identity`: `sd` is self.card.is_ready())"
    ],
    "fields": [
     "sd"
@@ -5085,8 +5085,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:237 (`!status`: `scanner` is self.scanner.status_json())",
-    "rust/board/firmware/src/main.rs:254 (`!identity`: `scanner` is self.scanner.is_reading())"
+    "rust/board/firmware/src/main.rs:250 (`!status`: `scanner` is self.scanner.status_json())",
+    "rust/board/firmware/src/main.rs:267 (`!identity`: `scanner` is self.scanner.is_reading())"
    ],
    "fields": [
     "qr",
@@ -5110,8 +5110,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:237 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:254 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:250 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:267 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "card",
@@ -5139,8 +5139,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:237 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:254 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:250 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:267 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "storage",
@@ -5163,8 +5163,8 @@
    "dependencies": [],
    "source": "a capability the board does not report having",
    "evidence": [
-    "rust/board/firmware/src/main.rs:237 (`!status`: names none of its fields)",
-    "rust/board/firmware/src/main.rs:254 (`!identity`: names none of its fields)"
+    "rust/board/firmware/src/main.rs:250 (`!status`: names none of its fields)",
+    "rust/board/firmware/src/main.rs:267 (`!identity`: names none of its fields)"
    ],
    "fields": [
     "touch"
@@ -18026,7 +18026,7 @@
   {
    "id": "DIV.satochip-key-on-a-card",
    "category": "divergence",
-   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode: on a unit of the bench the line spoke to the card and the journeys of the card ran on the board (report 6, `docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`); the card of the unit was set up from a host over the console of the board, a way of a bench (`card-relay`), for a user has no line from a host to the slot.",
    "status": "open",
    "tier": "A, D",
    "executors": [],
@@ -18036,13 +18036,14 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "docs/satochip.md:130",
-    "docs/satochip.md:209",
+    "docs/satochip.md:215",
     "rust/crypto/src/lib.rs:494",
     "rust/crypto/src/lib.rs:1419",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
     "rust/satochip/tests/t1.rs:792",
-    "rust/board/firmware/src/scard.rs:4"
+    "rust/board/firmware/src/scard.rs:4",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md:8"
    ],
    "kind": "decision",
    "between": [
@@ -31473,7 +31474,7 @@
    ],
    "proof_where": "rust/board/device/src/session/tests/tap.rs:27 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session/tests/tap.rs:37 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session/tests/host_requests.rs:135 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:142 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
    "sources": [
-    "rust/board/device/src/session.rs:41"
+    "rust/board/device/src/session.rs:45"
    ]
   },
   {
@@ -31509,7 +31510,7 @@
    ],
    "proof_where": "rust/board/device/src/session/tests/host_requests.rs:27 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session/tests/host_requests.rs:60 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session/tests/host_requests.rs:94 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session/tests/host_requests.rs:165 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
    "sources": [
-    "rust/board/device/src/session.rs:574"
+    "rust/board/device/src/session.rs:629"
    ]
   },
   {
@@ -31537,7 +31538,7 @@
    ],
    "proof_where": "rust/board/device/src/session/tests/spike.rs:160 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
    "sources": [
-    "rust/board/device/src/session.rs:30"
+    "rust/board/device/src/session.rs:34"
    ]
   },
   {
@@ -32351,7 +32352,7 @@
   },
   {
    "id": "satochip-key-on-a-card",
-   "what": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode, written and not run on a board.",
+   "what": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode: on a unit of the bench the line spoke to the card and the journeys of the card ran on the board (report 6, `docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`); the card of the unit was set up from a host over the console of the board, a way of a bench (`card-relay`), for a user has no line from a host to the slot.",
    "between": [
     "the smartcard keystore of the legacy (the MemoryCard applet of its devkit)",
     "the Satochip as the key on a card in the port"
@@ -32362,13 +32363,14 @@
    "closes_when": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
    "evidence": [
     "docs/satochip.md:130",
-    "docs/satochip.md:209",
+    "docs/satochip.md:215",
     "rust/crypto/src/lib.rs:494",
     "rust/crypto/src/lib.rs:1419",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
     "rust/satochip/tests/t1.rs:792",
-    "rust/board/firmware/src/scard.rs:4"
+    "rust/board/firmware/src/scard.rs:4",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md:8"
    ],
    "issue": "",
    "about": [

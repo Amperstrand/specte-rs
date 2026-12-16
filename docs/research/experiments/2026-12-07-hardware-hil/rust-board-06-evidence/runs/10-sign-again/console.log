@@ -1,0 +1,26 @@
+> {"cmd": "screen"}
+< {"buttons":[{"text":"OK","value":null}],"event":"screen","labels":[],"message":"You only have 4 of 5 attempts\nto enter correct PIN code!","note":"","popup":false,"screen":"Alert","seq":2,"template":"alert","title":"Warning!"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"OK","value":null}],"event":"screen","labels":[],"message":"You only have 4 of 5 attempts\nto enter correct PIN code!","note":"","popup":false,"screen":"Alert","seq":3,"template":"alert","title":"Warning!"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"OK","value":null}],"event":"screen","labels":[],"message":"You only have 4 of 5 attempts\nto enter correct PIN code!","note":"","popup":false,"screen":"Alert","seq":2,"template":"alert","title":"Warning!"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "click", "text": "OK"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":4,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "pin", "value": "<pin>"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAZDvZWPZgANzSJ+rKm7lPdIkN1eHRAsEs4EFFkNCF3BAAAAAAAD9////AoCWmAAAAAAAFgAUwvGtD1VQDRAlHu/bVzxQRhABcypzWWICAAAAABYAFMk5l1MFXeNpBEXje6VtJ9l8uUusAAAAAAABAHECAAAAAZIL/9I6KJgsZeoQfkhY8BOa+EO2YlVRLEOMOpHmndqcAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFCXsCGAgIs5OEW3fbmV7EjQKBPNxZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< scanner: absent (nothing answered where the scanner would be)
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":6,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAAZDvZWPZgANzSJ+rKm7lPdIkN1eHRAsEs4EFFkNCF3BAAAAAAAD9////AoCWmAAAAAAAFgAUwvGtD1VQDRAlHu/bVzxQRhABcypzWWICAAAAABYAFMk5l1MFXeNpBEXje6VtJ9l8uUusAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIB4QJbxJGHuxSVxqYDUN/Ke187VFRvXlaStpx3gSJ297AiBd+cQ6OJDRr8a4ubmzAQUED1YLZeKx8OIVBC3dVkW91QEAAAA=","seq":7}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}

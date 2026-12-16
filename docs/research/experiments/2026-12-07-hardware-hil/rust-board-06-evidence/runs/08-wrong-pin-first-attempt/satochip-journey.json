@@ -1,0 +1,13 @@
+{
+  "journeys": [
+    {
+      "name": "wrong-pin",
+      "checks": {},
+      "error": "JourneyError: the screen shows no button 'OK': it shows ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']",
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-wrongpin1",
+  "ok": false
+}

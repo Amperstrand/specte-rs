@@ -1,0 +1,26 @@
+{
+  "journeys": [
+    {
+      "name": "wrong-pin",
+      "checks": {
+        "says_pin_error": true,
+        "counts_the_tries_of_the_card": true,
+        "asks_for_the_pin_again": true
+      },
+      "alert": {
+        "title": "PIN error",
+        "message": "Invalid PIN!\n4 of 5 attempts left...",
+        "popup": false,
+        "buttons": [
+          "OK"
+        ]
+      },
+      "picture": "01-pin-error.png",
+      "seconds": 4.016,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-wrongpin2",
+  "ok": true
+}

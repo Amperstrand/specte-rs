@@ -32,6 +32,13 @@ A run writes what it saw to a directory: every line of the console, the pictures
 one `satochip-journey.json` that says of each journey whether it passed, and what it measured.
 The exit code is 0 when every journey passed.
 
+On a board: `SPECTE_LOOPBACK` names a program that is the console of the board over its standard
+streams (a line in, its lines out; the arguments of the loopback are its own and are not the
+board's), and the journeys run as they do on the loopback. A board one reaches in turns, for a
+bench that keeps it to itself between them, is run with `--only`: the journeys named, comma
+apart, in as many runs as there are turns. Before them the device is unlocked where it asks for
+the PIN, unless the run is of a device as it boots (`boot`, `wrong-pin`, or `provision`).
+
     python3 rust/board/tools/satochip_journey.py --socket /tmp/satochip.sock --pin 1234 --out /tmp/satochip-journey
     python3 rust/board/tools/satochip_journey.py --socket /tmp/satochip.sock --pin 1234 --provision --wrong-pin \\
         --change-pin 5678 --wipe-device
@@ -86,9 +93,13 @@ def screen_now(device: j.Device) -> dict:
 
 
 def unlocked(device: j.Device, pin: str) -> bool:
-    """The device at its main menu, the PIN entered where it was asked for. Said: whether it
-    is the menu (and not an alert, or the menu that asks for a key to be made)."""
+    """The device at its main menu, the PIN entered where it was asked for (after the warning
+    of a card with tries spent, where it boots on one). Said: whether it is the menu (and not
+    an alert, or the menu that asks for a key to be made)."""
     screen = screen_now(device)
+    if "attempts" in str(screen.get("message")) and OK in texts(screen):
+        click(device, OK)
+        screen = screen_now(device)
     if screen.get("title") == PIN_ENTRY:
         screen = enter_pin(device, pin)
     return "Lock device" in texts(screen)
@@ -165,7 +176,9 @@ def journey_unlock(device: j.Device, pin: str, provision: bool) -> dict:
     recovery screen."""
     record = {"name": "provision" if provision else "unlock", "checks": {}}
     began = time.monotonic()
-    screen = enter_pin(device, pin)
+    screen = screen_now(device)
+    if screen.get("title") == PIN_ENTRY:
+        screen = enter_pin(device, pin)
     record["after_the_pin"] = seen(screen)
     buttons = texts(screen)
     if "Generate new key" in buttons:
@@ -382,7 +395,20 @@ def main() -> int:
     parser.add_argument("--wipe-device", action="store_true", help="the device is wiped at the end (the card keeps everything)")
     parser.add_argument("--rpc-port", type=int, default=None, help="explicit localhost RPC port for the private regtest bitcoind")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
+    parser.add_argument("--only", default="",
+                        help="the journeys to run, by name and comma apart (default: every one the flags ask for);"
+                             " before them the device is unlocked, unless boot, wrong-pin or provision is one of them")
     args = parser.parse_args()
+    only = set(filter(None, args.only.split(",")))
+    known = {"boot", "wrong-pin", "unlock", "provision", "key", "sign", "signmessage", "refusals",
+             "session", "change-pin", "wipe-device"}
+    unknown = only - known
+    if unknown:
+        parser.error(f"no journey of that name: {', '.join(sorted(unknown))}")
+
+    def wanted(name: str) -> bool:
+        """Whether a journey is of this run: every one by default, the named ones with `--only`."""
+        return not only or name in only
 
     args.out.mkdir(parents=True, exist_ok=True)
     more = ["--wallet=real", f"{SMARTCARD_FLAG}{args.socket}"]
@@ -394,7 +420,7 @@ def main() -> int:
     core = None
     port = None
     try:
-        if not args.no_core:
+        if not args.no_core and (wanted("sign") or wanted("session")):
             core = j.Core(args.bitcoind, args.rpc_port, datadir=args.out)
             report["core"] = {"port": core.port}
         port = start()
@@ -419,26 +445,40 @@ def main() -> int:
             done(record)
             return record
 
-        boot = journey("boot", journey_boot, device)
-        if boot.get("error"):
-            return 1
-        if args.wrong_pin:
+        opened_name = "provision" if args.provision else "unlock"
+        # the journeys that are of a device as it boots keep it where it asks for the PIN
+        from_boot = (wanted("boot") or wanted("wrong-pin")
+                     or (args.provision and wanted("provision")))
+        if wanted("boot"):
+            boot = journey("boot", journey_boot, device)
+            if boot.get("error"):
+                return 1
+        elif not from_boot and not unlocked(device, args.pin):
+            raise j.JourneyError(f"the PIN of the card did not open the main menu: {seen(screen_now(device))}")
+        if args.wrong_pin and wanted("wrong-pin"):
             journey("wrong-pin", journey_wrong_pin, device, args.pin)
-        opened = journey("provision" if args.provision else "unlock", journey_unlock, device, args.pin, args.provision)
-        if opened.get("error"):
-            return 1
-        journey("key", journey_key, device)
-        psbt = None
+        if wanted(opened_name):
+            opened = journey(opened_name, journey_unlock, device, args.pin, args.provision)
+            if opened.get("error"):
+                return 1
+        if wanted("key"):
+            journey("key", journey_key, device)
         if core is not None:
-            journey("sign", journey_sign, device, core)
+            if wanted("sign"):
+                journey("sign", journey_sign, device, core)
             # a coin of its own for the transaction the locked device is asked for
             psbt = j.a_transaction_of_the_device(core)
-        journey("signmessage", journey_message, device)
-        journey("refusals", journey_refusals, device)
-        journey("session", journey_session, device, psbt, args.pin)
-        if args.change_pin:
+        else:
+            psbt = None
+        if wanted("signmessage"):
+            journey("signmessage", journey_message, device)
+        if wanted("refusals"):
+            journey("refusals", journey_refusals, device)
+        if wanted("session"):
+            journey("session", journey_session, device, psbt, args.pin)
+        if args.change_pin and wanted("change-pin"):
             journey("change-pin", journey_change_pin, device, args.pin, args.change_pin)
-        if args.wipe_device:
+        if args.wipe_device and wanted("wipe-device"):
             journey("wipe-device", journey_wipe, device, args.pin)
     except j.JourneyError as error:
         print(f"!! {error}", file=sys.stderr)
