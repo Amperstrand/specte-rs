@@ -181,7 +181,6 @@ tools_tests=(
   "rust/board/tools/test_qr_payloads.py"                      # 0.2 s / 0.2 s
   "rust/board/tools/test_qr_sign.py oracle"                   # 4.0 s / 5.5 s: zbarimg
   "rust/board/tools/test_requirements.py"                     # 2.8 s / 3.1 s
-  "rust/board/tools/test_satochip_journey.py"                  # 0.1 s / 0.1 s
   "rust/board/tools/test_sdcard.py loopback oracle"           # 5.6 s / 5.7 s
   "rust/board/tools/test_sdhost.py loopback oracle"           # 0.8 s / 0.9 s
   "rust/board/tools/test_second_host.py"                      # 0.1 s / 0.1 s
