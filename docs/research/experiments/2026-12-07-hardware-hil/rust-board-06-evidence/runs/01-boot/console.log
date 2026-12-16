@@ -1,0 +1,15 @@
+> !identity
+< {"board":"STM32F469I-DISCO","card":"absent","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1555820,"crc32":"0x0f3e466b"},"image_ms":41,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","scanner":false,"sd":false,"smartcard":"satochip","spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","version":"0.1.0","wallet":true}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< scanner: absent (nothing answered where the scanner would be)
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "listwallets"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}

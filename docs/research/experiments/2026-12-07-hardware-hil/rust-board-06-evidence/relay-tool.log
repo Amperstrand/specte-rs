@@ -1,0 +1,23 @@
+# satochip-tool through the board: the relay (tools/w6-relay.py) over the console of the board running
+# the image with the feature card-relay, the socket of the relay in the place of a reader. As the tool
+# answered on 2026-12-16 after the journeys (the card has the test vector then), the clock of the
+# bench host (CET). The PIN is left out of the lines.
+# Before the journeys, at 01:09:54-01:10:05, the same two commands and setup answered (the record
+# of the session, kept by hand):
+#   $ satochip-tool --socket <socket> status            -> status: protocol 0.16, applet 0.2, PIN tries 0, PUK tries 0, no seed, not set up
+#   $ satochip-tool --socket <socket> setup --pin <pin> --puk <puk>   (5 s) -> set up: PIN and PUK of the card are set
+#   $ satochip-tool --socket <socket> status            -> status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
+#   $ satochip-tool --socket <socket> info --pin <pin>  -> PIN: verified, 5 tries left; authentikey: 027a52b0000e3afee79dc95af650f9b2959ad834cd1a8385fb800bd7378f041fc9
+$ satochip-tool --socket <socket> status   # 01:38:31
+socket: /tmp/satochip-board-relay.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up
+$ satochip-tool --socket <socket> info --pin <pin>   # 01:38:33
+socket: /tmp/satochip-board-relay.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up
+PIN: verified, 5 tries left
+authentikey: 027a52b0000e3afee79dc95af650f9b2959ad834cd1a8385fb800bd7378f041fc9
+master fingerprint: 73c5da0a
+master xpub: xpub661MyMwAqRbcFkPHucMnrGNzDwb6teAX1RbKQmqtEF8kK3Z7LZ59qafCjB9eCRLiTVG3uxBxgKvRgbubRhqSKXnGGb1aoaqLrpMBDrVxga8
+$ satochip-tool --socket <socket> status   # 01:38:40
+socket: /tmp/satochip-board-relay.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up

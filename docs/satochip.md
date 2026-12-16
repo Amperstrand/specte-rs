@@ -16,7 +16,7 @@ with one handshake, and gates the commands that differ by the version the card r
 | the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (10) and `cross.rs` (2), and the tests of the crate over the mock (22) | the flows of the model with a card behind the `Crypto` seam, and the session of the client: its bounds, a card that leaves or is swapped, a channel that is lost, a card the transport took from cold |
 | T=1 over a line of characters | `rust/satochip/tests/t1.rs` (12), a peer that speaks T=1 as a card does (the side of the standard, over `MockCard`) | the protocol: the ATR, the PPS, the sizes, the numbers of the blocks over a session, the chaining both ways, the S-blocks both ways, the faults of the line, the card taken from cold, the seats that are empty or deaf |
 | the tool | `satochip-tool` (`cargo run -p specte-satochip --features tool -- …`) | the commands of the applet from a host, on the real card and on the simulators |
-| the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **the line on a bench unit; the journeys never on a board** (below) |
+| the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **on the board of a bench unit: the ten journeys in one run, 37 checks of 37** (report 6, below) |
 
 ## The parts
 
@@ -179,7 +179,13 @@ On a simulator the journey runs whole, with the lifecycle of the card at the end
 card, `reset-seed` and `factory-reset` are never run. It ran whole on the simulators of
 v0.14-0.2 and of v0.16-0.1 (37 checks of 37 on each), and on the real card of v0.14-0.2 the
 part that leaves the card as it is: the boot, the unlock, the key, the signature, the signed
-message, the refusals and the session (25 checks of 25).
+message, the refusals and the session (25 checks of 25). **On the board** of a bench unit, with
+a real card in the slot of its shield, the ten journeys ran in one run on 2026-12-16 (37 checks of
+37), and `provision` once before, on the card without a seed (report 6,
+`docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`). On a
+board one reaches in turns (a bench that keeps it to itself between them) the journeys are run
+with `--only boot,unlock,key` and the like, in as many runs as there are turns; a run that leaves
+`boot` out unlocks the device where it asks for the PIN.
 
 The tests:
 
@@ -206,8 +212,9 @@ T=1 in one stop bit and the guard time the card asks for. The receiver is switch
 while a character goes out, so the line does not hear itself. The image with the card takes
 30,256 bytes of the flash more than the image with the wallet alone (`rust/board/README.md`).
 
-**The line ran on a bench unit; the journeys did not run on a board.** The shield gives the line
-to `PA2` alone (`SC_IO`, pin 6 of `J12`, the pin its sheet names `USART2_TX`:
+**On a unit of the bench the line spoke to the card, and the journeys ran on the board** (report
+6, `docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`). The
+shield gives the line to `PA2` alone (`SC_IO`, pin 6 of `J12`, the pin its sheet names `USART2_TX`:
 `shield/03_Peripherals.pdf` of the legacy), and the legacy declares `PA3`, the receiver of
 `USART2`, a dummy that the board does not route (`mpconfigboard.h` of its `STM32F469DISC`). So the
 legacy hears the card through the pin of its transmitter. It keeps its receiver on and drops as
@@ -226,11 +233,31 @@ characters the line sends itself, with every register as the legacy leaves it (t
 images of the unit say it; in its half duplex mode the line heard itself). The unit heard its own
 characters when the receiver stayed on, as the legacy says. A note of the bench read `PC2` low
 with a card seated: a unit that reads it so makes every reset answer `CardAbsent`; this one reads
-it high. What the board still has to show: the journeys with a card set up in the slot (the device
-does not set a card up, `satochip-tool setup` does it from a host, and the unit has no line from a
-host to its slot), and what a wrong PIN or a reset of the card leaves on the line. Until then the
-signing is proved on the loopback alone, and the framing of the line and the drain of its receiver
-at each activation (taken on the unit by `connect` alone) with it.
+it high. The device does not set a card up (`satochip-tool setup` does it from a host), and the
+unit has no line from a host to its slot: the card was set up over the console of the board, with
+the feature `card-relay` (below), and from there the journeys ran on the board: the test vector
+written from the recovery screen of the device, a signature judged by Bitcoin Core, a wrong PIN
+(counted by the card, 4 of 5 left), the change of the PIN, a reset in the middle of a session. What
+the board still has to show: what a cut of the supply of the card in the middle of an exchange
+leaves on the line, and a soak. The framing of the line and the drain of its receiver at each
+activation are taken on the unit by `connect` alone and by the journeys.
+
+## The card in the slot to a host
+
+The feature `card-relay` of `specte-board` (on top of `satochip`) is of a bench: the wallet does
+not take the card (it is the entropy wallet of the chip, `!identity` says `"smartcard":"reader"`)
+and the console command `card` reaches the slot (`firmware/src/scard.rs`, `Reader`):
+`{"cmd":"card","apdu":"<hex>"}` answers `{"event":"card","seq":N,"hex":"<data and status word>"}`,
+`{"cmd":"card","reset":true}` the ATR, and `{"cmd":"card","present":true}` `01` or `00`; a failure
+of the line is `{"event":"card","seq":N,"error":".."}`. **The PIN of the card travels on the
+console in the clear**: no image of a user has the feature. On a host, a relay turns the frames
+of `unix.rs` (the socket `satochip-tool --socket <path>` speaks to) into these commands, and the
+tool runs as it does over a reader: `setup` sets the PIN and the PUK of the card, `status` and
+`info` read it. With the card set up, an image without the feature takes it as its key, and the
+journeys run. The feature `bench-console` goes with it on a bench whose console daemon reads the
+port in blocks: a keeper of 1,024 bytes every half a second keeps the daemon answering in a
+second instead of ten (`rust/board/README.md`, "The console line"). The runs of the board, and the
+scripts of the bench as they ran, are report 6.
 
 ## Limits
 

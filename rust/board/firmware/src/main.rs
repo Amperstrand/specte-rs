@@ -6,7 +6,10 @@
 //! controller, the scanner of the camera host (USART6: PG14 sends, PG9 receives, 115200
 //! 8N1; `gm65`) and the ST-LINK virtual COM port (USART3: PB10 sends, PB11 receives,
 //! 115200 8N1). With the feature `satochip`, the slot of the smartcard too (USART2 in its
-//! smartcard mode; `scard`): the key of the device is the one on the card.
+//! smartcard mode; `scard`): the key of the device is the one on the card. With
+//! `card-relay` on top of it, the console takes a host to that card as a reader does, and
+//! the key is the chip's own; with `bench-console`, a line each half second keeps the one
+//! reader of a bench turning.
 //!
 //! Over the console: at boot what the board found out about itself, then the line protocol
 //! the harness speaks with the simulator, on the carrier of the legacy board's trace console
@@ -83,6 +86,13 @@ const PF_ARGB8888: u32 = 0;
 /// A finger must travel this many pixels before it counts as a move.
 const MOVE_THRESHOLD_PX: i32 = 8;
 const TOUCH_POLL: Duration = Duration::from_millis(20);
+/// The console of a bench is kept turning with a line of this many bytes, its end of line
+/// counted, every [`KEEPER_TICKS`] (the feature `bench-console`): the one reader of that
+/// bench takes the port in reads of 1024 bytes, which end after ten seconds without them.
+#[cfg(feature = "bench-console")]
+const KEEPER_BYTES: usize = 1024;
+#[cfg(feature = "bench-console")]
+const KEEPER_TICKS: u32 = 25;
 /// Where the SDRAM is on this board.
 const SDRAM_BASE: usize = 0xC000_0000;
 const HEARTBEAT_TICKS: u32 = 25;
@@ -231,6 +241,9 @@ struct Facts {
     card: specte_device::slot::CardSaid,
     /// what the scanner said of itself and what it read, as the loop last heard it
     scanner: ScannerTold,
+    /// the slot as the reader of a host (`card-relay`)
+    #[cfg(feature = "card-relay")]
+    reader: scard::Reader,
 }
 
 impl Board for Facts {
@@ -265,10 +278,15 @@ impl Board for Facts {
             "sd": self.card.is_ready(),
             "scanner": self.scanner.is_reading(),
         });
-        // the slot of the smartcard, where the build has it: the key is the card's
-        #[cfg(feature = "satochip")]
+        // the slot of the smartcard, where the build has it: the key is the card's, or a
+        // reader of a host takes it (`card-relay`)
+        #[cfg(all(feature = "satochip", not(feature = "card-relay")))]
         if let J::Object(event) = &mut event {
             event.insert("smartcard".to_string(), J::String("satochip".to_string()));
+        }
+        #[cfg(feature = "card-relay")]
+        if let J::Object(event) = &mut event {
+            event.insert("smartcard".to_string(), J::String("reader".to_string()));
         }
         // the image says of itself what it can: its length, its CRC, whether the unit agreed
         if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
@@ -318,6 +336,12 @@ impl Board for Facts {
 
     fn now_ms(&mut self) -> u64 {
         Instant::now().duration_since(self.started).as_millis()
+    }
+
+    /// The card of the slot, as the reader of a host asks it (`card-relay`).
+    #[cfg(feature = "card-relay")]
+    fn card(&mut self, ask: specte_device::session::CardAsk) -> Result<Vec<u8>, String> {
+        self.reader.ask(ask)
     }
 }
 
@@ -536,7 +560,7 @@ async fn main(spawner: Spawner) {
         Box::new(shared_entropy),
     );
     // the card in the slot takes the pins of its line for as long as the board runs
-    #[cfg(all(feature = "wallet", feature = "satochip"))]
+    #[cfg(all(feature = "wallet", feature = "satochip", not(feature = "card-relay")))]
     let (wallet, slot_said) = scard::wallet(
         specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
         shared_entropy,
@@ -549,8 +573,24 @@ async fn main(spawner: Spawner) {
             seat: p.PC2,
         },
     );
-    #[cfg(all(feature = "wallet", feature = "satochip"))]
+    #[cfg(all(feature = "wallet", feature = "satochip", not(feature = "card-relay")))]
     console.text(&slot_said).await;
+    // the slot is the reader of a host (`card-relay`): the key is the chip's own, as it is
+    // without a card, and the pins of the line are the reader's for as long as the board runs
+    #[cfg(feature = "card-relay")]
+    let wallet = specte_crypto::RealCrypto::with_entropy(
+        specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+        Box::new(shared_entropy),
+    );
+    #[cfg(feature = "card-relay")]
+    let reader = scard::Reader::new(scard::Slot {
+        usart: p.USART2,
+        io: p.PA2,
+        clock: p.PA4,
+        reset: p.PG10,
+        supply: p.PC5,
+        seat: p.PC2,
+    });
     #[cfg(feature = "wallet")]
     let model = Model::with_random_bytes(
         spec,
@@ -619,6 +659,8 @@ async fn main(spawner: Spawner) {
         image,
         card: card_said,
         scanner: scanner.told(),
+        #[cfg(feature = "card-relay")]
+        reader,
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
     // shown once: the loop does not need to draw it again
@@ -692,6 +734,15 @@ async fn main(spawner: Spawner) {
                 ticks = ticks.wrapping_add(1);
                 if ticks.is_multiple_of(HEARTBEAT_TICKS) {
                     green.toggle();
+                }
+                // the one reader of the console on a bench is kept turning (`bench-console`)
+                #[cfg(feature = "bench-console")]
+                if ticks.is_multiple_of(KEEPER_TICKS) {
+                    let said = format!("keep {:>9}", facts.now_ms());
+                    let blanks = KEEPER_BYTES.saturating_sub(said.len() + EOL.len());
+                    console
+                        .text(&format!("{said}{blank}", blank = " ".repeat(blanks)))
+                        .await;
                 }
                 let reading = touch.get_touch().ok().flatten().map(|t| Sample {
                     x: t.x as i32,

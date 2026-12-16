@@ -1,0 +1,9 @@
+> {"cmd": "pin", "value": "<pin>"}
+< {"buttons":[{"text":"OK","value":null}],"event":"screen","labels":[],"message":"Invalid PIN!\n4 of 5 attempts left...","note":"","popup":false,"screen":"Alert","seq":2,"template":"alert","title":"PIN error"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "click", "text": "OK"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":3,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":4,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":4}

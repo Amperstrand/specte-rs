@@ -94,8 +94,9 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
   none of it (`CAP.smartcard` in course, `DIV.smartcard-keystore-not-legacy`, #137).
   The Satochip is another card, and one a device reaches: `specte-satochip` puts the key of
   the device on it (`docs/satochip.md`). It is proved on the loopback of the host, with a
-  real card and with simulators; in the firmware the line spoke to a card on a bench unit,
-  and the journeys with it did not run on a board (`satochip-key-on-a-card`).
+  real card and with simulators, and on the board of a bench unit with a real card in the
+  slot of its shield: the ten journeys in one run, 37 checks of 37 (report 6;
+  `satochip-key-on-a-card`).
 - **Persistence on the board**: on the loopback with `--sd` and `--flash`, wallets from the
   host (#345), wallets made on the device (#374), and the label survive on the card, the PIN
   and attempt count survive in the internal flash keystore (#384, S5), and a key saved from

@@ -1,0 +1,63 @@
+{
+  "journeys": [
+    {
+      "name": "provision",
+      "checks": {
+        "opens_the_main_menu": true
+      },
+      "after_the_pin": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Generate new key",
+          "Enter recovery phrase",
+          "Import recovery phrase",
+          "Load key",
+          "Device settings"
+        ]
+      },
+      "card": "no seed before",
+      "after_the_words": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "picture": "01-main-menu.png",
+      "seconds": 12.135,
+      "note": ""
+    },
+    {
+      "name": "key",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "the_default_wallet_is_there": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "wallets": "[\"Default\"]",
+      "derived": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "seconds": 0.698,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-provision2",
+  "ok": true
+}

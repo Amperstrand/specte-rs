@@ -1,0 +1,108 @@
+{
+  "journeys": [
+    {
+      "name": "change-pin",
+      "checks": {
+        "the_alert_says_it_changed": true,
+        "the_old_pin_is_refused": true,
+        "the_new_pin_opens_the_menu": true,
+        "changed_back": true,
+        "the_old_pin_opens_again": true
+      },
+      "to_new": {
+        "old": {
+          "title": "Choose your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "new": {
+          "title": "Confirm your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "again": {
+          "title": "Success!",
+          "message": "PIN code is successfully changed!",
+          "popup": false,
+          "buttons": [
+            "OK"
+          ]
+        }
+      },
+      "picture": "01-pin-changed.png",
+      "old_after": {
+        "title": "PIN error",
+        "message": "Invalid PIN!\n4 of 5 attempts left...",
+        "popup": false,
+        "buttons": [
+          "OK"
+        ]
+      },
+      "new_after": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "to_old": {
+        "old": {
+          "title": "Choose your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "new": {
+          "title": "Confirm your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "again": {
+          "title": "Success!",
+          "message": "PIN code is successfully changed!",
+          "popup": false,
+          "buttons": [
+            "OK"
+          ]
+        }
+      },
+      "old_opens_again": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "seconds": 41.227,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/satochip-board-relay.sock",
+  "out": "/tmp/opencode/satochip-f3/board-changepin1",
+  "ok": true
+}

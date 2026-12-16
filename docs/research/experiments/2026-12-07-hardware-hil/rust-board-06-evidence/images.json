@@ -1,0 +1,26 @@
+{
+  "note": "The two images of the window, built from the working tree of the pull request on main 7493472 before its commit, with `cargo build --release --offline -p specte-board --features <features>` in rust/board: the figures of rust/board/tools/firmware.py (image_identity), the ones !identity says. After the build, and before the commit, two comments of the firmware changed and no code: the module doc of `firmware/src/scard.rs` and the comment of the feature `bench-console` in `firmware/Cargo.toml`.",
+  "relay": {
+    "file": "specte-board-relay1.bin",
+    "features": [
+      "wallet",
+      "satochip",
+      "card-relay",
+      "bench-console"
+    ],
+    "bytes": 1530684,
+    "crc32": "0x42465ce8",
+    "sha256": "a534496337972d00b0d56ceb727f5c298cdac9ee417af6c7df5b257f6e3ff471"
+  },
+  "keeper": {
+    "file": "specte-board-keeper1.bin",
+    "features": [
+      "wallet",
+      "satochip",
+      "bench-console"
+    ],
+    "bytes": 1555820,
+    "crc32": "0x0f3e466b",
+    "sha256": "5236b05ee70797b380041e06028a3d0b464c485c5e4a0be6735f4d174f062670"
+  }
+}

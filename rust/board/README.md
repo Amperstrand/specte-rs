@@ -254,6 +254,7 @@ the entropy of the chip (#31). Both images are built the same way:
 ```
 cargo build --release -p specte-board                        # the real wallet: the default image
 cargo build --release -p specte-board --features satochip    # the wallet, the key on a card
+cargo build --release -p specte-board --features satochip,card-relay,bench-console  # a bench (below)
 cargo build --release -p specte-board --no-default-features  # the recorded answers
 ```
 
@@ -379,8 +380,22 @@ memory as it was. The line of the slot is USART2 in its smartcard mode, with the
 legacy's reader; the T=1 over it is proved on the host (`satochip/tests/t1.rs`, against a peer
 that speaks it for the mock card). **On a bench unit the line spoke to the card** (`SCEN` written after the enable of the USART,
 without which the receiver hears nothing): the seat seen by the `OFF` pin, the ATR, and the answer
-of the applet (`docs/satochip.md`). The journeys with a card in the slot are the board's still to
-show: the card of the unit has no seed, and nothing there sets it up.
+of the applet (`docs/satochip.md`). **The journeys ran on the board** on 2026-12-16 (report 6,
+`docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`): the
+test vector written to the card from the recovery screen, a signature judged by Bitcoin Core, a
+signed message, the refusals, the session, a wrong PIN, the change of the PIN and the wipe, ten
+journeys of ten in one run of 129 s, 37 checks of 37.
+
+Two features of `specte-board` are of a bench, and no image of a user has them. `card-relay` (on
+top of `satochip`) makes the card in the slot the host's: the wallet does not take it, `!identity`
+says `"smartcard":"reader"`, and the console command `card` reaches the slot (`firmware/src/scard.rs`,
+`Reader`), so that a host sets the card up and reads it over the console of the board
+(`satochip-tool --socket <path>`, and a relay that turns its frames into the command); **the PIN of
+the card travels on the console in the clear**. `bench-console` puts a keeper on the console: a line
+of 1,024 bytes every half a second (`KEEPER_BYTES`, `KEEPER_TICKS` in `firmware/src/main.rs`), for a
+console daemon of a bench that reads the port in blocks of 1,024 bytes with a timeout of 10 s and
+looks at what a tool wrote only between two reads: without it every line costs such a daemon 10 to
+20 s. A tool leaves the keeper's lines out (they start with `keep `).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -459,7 +474,8 @@ thing it carries is the first screen. The rules are in the module docs of
 `specte_device::session`; in short:
 
 - A command is a JSON object on one line, the same commands the simulator takes
-  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`, `slide`). A line can be
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`, `slide`, and
+  `card` in an image with `card-relay`). A line can be
   4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
   512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
@@ -886,6 +902,12 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   alone, and `--probe passphrase` said `KNOWN FAIL`. #51 takes it on `main`: the probe
   passes on the loopback, and judges too that the key of the words alone is answered again
   with no passphrase typed.
+
+- With the key on a Satochip in the slot of the shield (report 6,
+  `rust-board-06-satochip-on-the-board.md`): the ten journeys of `tools/satochip_journey.py`
+  in one run on the board, 37 checks of 37, and the signature again in two runs of their own
+  after restarts of the board; the card set up from the host through the console of the
+  board (the feature `card-relay`).
 
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
 mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
