@@ -113,7 +113,11 @@ the same place and in the order of the first build, each is the same byte for by
   hex, is refused with the sequence unchanged. The firmware wires it to the slot only in an
   image with `card-relay`: there the wallet is the entropy wallet of the chip, `!identity`
   says `"smartcard":"reader"`, and the boot report has no line of the slot. **It is an image
-  of a bench**: the PIN of the card travels on the console in the clear. In the other images
+  of a bench**: every command of the applet but `GET_STATUS` goes over the console inside the
+  secure channel of the card, and no PIN in the clear. (This report said first that the PIN
+  travelled in the clear: it was wrong;
+  [the card asked](../2026-12-16-satochip-the-card-asked/README.md) says what does.) In the
+  other images
   the command is refused (`this board has no card a host can speak to`). Six tests of the
   device crate are of it (`session/tests/card.rs`).
 - **`--only` in the journey tool**, for the turns of such a board: the journeys named, comma

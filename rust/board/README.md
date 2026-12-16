@@ -388,14 +388,17 @@ journeys of ten in one run of 129 s, 37 checks of 37.
 
 Two features of `specte-board` are of a bench, and no image of a user has them. `card-relay` (on
 top of `satochip`) makes the card in the slot the host's: the wallet does not take it, `!identity`
-says `"smartcard":"reader"`, and the console command `card` reaches the slot (`firmware/src/scard.rs`,
-`Reader`), so that a host sets the card up and reads it over the console of the board
-(`satochip-tool --socket <path>`, and a relay that turns its frames into the command); **the PIN of
-the card travels on the console in the clear**. `bench-console` puts a keeper on the console: a line
-of 1,024 bytes every half a second (`KEEPER_BYTES`, `KEEPER_TICKS` in `firmware/src/main.rs`), for a
-console daemon of a bench that reads the port in blocks of 1,024 bytes with a timeout of 10 s and
-looks at what a tool wrote only between two reads: without it every line costs such a daemon 10 to
-20 s. A tool leaves the keeper's lines out (they start with `keep `).
+says `"smartcard":"reader"`, and the console command `card` reaches the slot
+(`firmware/src/scard.rs`, `Reader`), so that a host sets the card up and reads it over the
+console of the board (`satochip-tool --socket <path>`, and a relay that turns its frames into
+the command); every command of the applet but `GET_STATUS` goes inside the secure channel of
+the card, so **no PIN is on the console in the clear** (an earlier sentence here said it was;
+the note `docs/research/experiments/2026-12-16-satochip-the-card-asked/README.md` says what
+does). `bench-console` puts a keeper on the console: a line of 1,024 bytes every half second
+(`KEEPER_BYTES`, `KEEPER_TICKS` in `firmware/src/main.rs`), for a console daemon of a bench
+that reads the port in blocks of 1,024 bytes with a timeout of 10 s and looks at what a tool
+wrote only between two reads: without it every line costs such a daemon 10 to 20 s. A tool
+leaves the keeper's lines out (they start with `keep `).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
