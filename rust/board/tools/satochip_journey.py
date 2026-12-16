@@ -45,10 +45,10 @@ the PIN, unless the run is of a device as it boots (`boot`, `wrong-pin`, or `pro
 
 On a board with a Satochip in its slot (the feature `satochip` of `specte-board`), once
 `hw_worker.py --no-journey` brought it up: `--port` is the console that the `--then` of the
-worker got, and there is no socket, the board talks to its card itself. The board is not
-started again, so a journey that wants a device as it boots (`boot`, `wrong-pin`,
-`provision`) wants a board that nobody unlocked yet; `--booted` is for a board whose boot
-report is still to come.
+worker got, and there is no socket, the board talks to its card itself. The board is reset over
+its console before the journeys, as the loopback is started anew, so a journey that wants a
+device as it boots (`boot`, `wrong-pin`, `provision`) finds one whatever the last run left;
+`--booted` is for a board that was reset already and whose boot report is still to come.
 
     python3 rust/board/tools/satochip_journey.py --port 'rfc2217://host:port' --pin 1234 --out /tmp/satochip-journey
 """
@@ -408,7 +408,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Drive the journeys of a device whose key is on a Satochip, and judge them from the host.")
     parser.add_argument("--socket", help="the socket of the relay that holds the card (satochip-tool serve --socket)")
     parser.add_argument("--port", help="a board with a Satochip in its slot: its console, as tools/console.py takes it")
-    parser.add_argument("--booted", action="store_true", help="with --port: the boot report of the board is still to come")
+    parser.add_argument("--booted", action="store_true",
+                        help="with --port: the board was reset already and its boot report is still to come")
     parser.add_argument("--pin", default=j.PIN, help="the PIN of the card")
     parser.add_argument("--out", type=Path, default=Path("/tmp/satochip-journey"))
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
@@ -451,8 +452,13 @@ def main() -> int:
             report["core"] = {"port": core.port}
         port, restart = open_console(args)
         device = j.Device(port, args.out, restart=restart)
-        if (restart is not None or args.booted) and not wait_for_boot(port, 120.0):
-            raise j.JourneyError("the device did not come up in 120 s")
+        if args.booted or restart is not None:
+            if not wait_for_boot(port, 120.0):
+                raise j.JourneyError("the device did not come up in 120 s")
+        else:
+            # a board is not started again: it comes up as it boots over its console, where
+            # `!reset` takes it (the loopback comes up where it starts)
+            device.fresh()
 
         def done(record: dict, note: str = "") -> None:
             record["note"] = note

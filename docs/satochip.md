@@ -188,9 +188,9 @@ with `--only boot,unlock,key` and the like, in as many runs as there are turns; 
 `boot` out unlocks the device where it asks for the PIN. On a board whose console a tool hands on
 (`hw_worker.py --no-journey --then`; `{console}` is the URL of that console), `--port <url>` runs
 the journeys on the board itself, with neither a loopback nor a socket: the board speaks to its
-card, and is not started again, so `boot` wants a board nobody unlocked yet, and `--booted` waits
-for the boot report of one that is still coming. `rust/board/tools/test_satochip_journey.py`
-keeps the two consoles apart.
+card, and is reset over its console before the journeys, as the loopback is started anew, so every
+run finds a device as it boots; `--booted` is for a board that was reset already, whose boot report
+is still to come. `rust/board/tools/test_satochip_journey.py` keeps the two consoles apart.
 
 The tests:
 
