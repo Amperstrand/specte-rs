@@ -10,7 +10,7 @@
  "legacy": {
   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
   "screens": 23,
-  "apps": 7
+  "apps": 11
  },
  "summary": {
   "by_kind": {
@@ -24,28 +24,28 @@
    },
    "app": {
     "ported": 0,
-    "stubbed": 4,
-    "specified": 1,
+    "stubbed": 7,
+    "specified": 3,
     "hardware-only": 0,
-    "missing": 2,
-    "total": 7
+    "missing": 1,
+    "total": 11
    },
    "menu": {
     "ported": 0,
-    "stubbed": 12,
+    "stubbed": 13,
     "specified": 2,
     "hardware-only": 0,
     "missing": 3,
-    "total": 17
+    "total": 18
    }
   },
   "total": {
    "ported": 7,
-   "stubbed": 29,
-   "specified": 5,
+   "stubbed": 33,
+   "specified": 7,
    "hardware-only": 0,
-   "missing": 6,
-   "total": 47
+   "missing": 5,
+   "total": 52
   },
   "stories": 170,
   "states": 114,
@@ -96,6 +96,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.index_too_large",
       "crawl.005",
@@ -151,12 +152,62 @@
     "notes": []
    },
    {
-    "id": "src/apps/label.py:App",
+    "id": "src/apps/backup.py:App",
     "kind": "app",
     "status": "stubbed",
     "legacy": {
-     "file": "src/apps/label.py",
+     "file": "src/apps/backup.py",
      "line": 12,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [
+      "prompt.backup"
+     ],
+     "transitions": [
+      "prompt.backup: click Cancel",
+      "prompt.backup: click Confirm"
+     ],
+     "commands": [
+      "backup"
+     ],
+     "stories": [
+      "host.backup"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:prompt.backup": "done",
+      "commands:backup": "no test"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/bip85.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/bip85.py",
+     "line": 56,
      "bases": [
       "BaseApp"
      ],
@@ -178,9 +229,7 @@
       "bip85.xprv",
       "numeric.bip85_bytes",
       "numeric.bip85_index",
-      "prompt.backup",
-      "prompt.bip85_overwrite_sd",
-      "prompt.setlabel"
+      "prompt.bip85_overwrite_sd"
      ],
      "transitions": [
       "alert.bip85_saved: click Close",
@@ -203,14 +252,11 @@
       "bip85.xprv: click Save to SD card",
       "numeric.bip85_bytes: key ",
       "numeric.bip85_index: key ",
-      "prompt.backup: click Cancel",
-      "prompt.backup: click Confirm",
       "prompt.bip85_overwrite_sd: click Cancel",
       "prompt.bip85_overwrite_sd: click Confirm",
-      "prompt.set_mnemonic: click Cancel",
-      "prompt.setlabel: click Cancel",
-      "prompt.setlabel: click Confirm"
+      "prompt.set_mnemonic: click Cancel"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -227,7 +273,6 @@
       "edge.043",
       "edge.044",
       "edge.045",
-      "host.backup",
       "qr.bip85_entropy32",
       "qr.bip85_mnemonic12",
       "qr.bip85_mnemonic18",
@@ -261,15 +306,13 @@
       "states:bip85.xprv": "done",
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
-      "states:prompt.backup": "done",
       "states:prompt.bip85_overwrite_sd": "no test",
-      "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -280,6 +323,140 @@
      "16 <= N <= 64. Default: 32",
      "Default: 0"
     ]
+   },
+   {
+    "id": "src/apps/compatibility.py:App",
+    "kind": "app",
+    "status": "specified",
+    "legacy": {
+     "file": "src/apps/compatibility.py",
+     "line": 84,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [],
+     "transitions": [],
+     "commands": [
+      "coldcard / specter / bluewallet exports"
+     ],
+     "stories": []
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "commands:coldcard / specter / bluewallet exports": "no test"
+     }
+    },
+    "open": [],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/getrandom.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/getrandom.py",
+     "line": 13,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [],
+     "transitions": [],
+     "commands": [
+      "getrandom"
+     ],
+     "stories": [
+      "host.getrandom"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "commands:getrandom": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/label.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/label.py",
+     "line": 12,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [
+      "prompt.setlabel"
+     ],
+     "transitions": [
+      "prompt.setlabel: click Cancel",
+      "prompt.setlabel: click Confirm"
+     ],
+     "commands": [
+      "getlabel",
+      "setlabel"
+     ],
+     "stories": [
+      "host.setlabel"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:prompt.setlabel": "no test",
+      "commands:getlabel": "done",
+      "commands:setlabel": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
    },
    {
     "id": "src/apps/bip85.py:Bip85MnemonicScreen",
@@ -302,6 +479,7 @@
       "bip85.mnemonic"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -359,6 +537,9 @@
       "prompt.slip77: click Cancel",
       "prompt.slip77: click Confirm"
      ],
+     "commands": [
+      "slip77"
+     ],
      "stories": []
     },
     "new": {
@@ -372,7 +553,8 @@
      },
      "port_map": {
       "states:blinding.key": "no test",
-      "states:prompt.slip77": "no test"
+      "states:prompt.slip77": "no test",
+      "commands:slip77": "no test"
      }
     },
     "open": [],
@@ -402,6 +584,7 @@
       "wallet.confirm"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "host.addwallet",
       "xpubs.wallet_confirm"
@@ -443,6 +626,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.027",
       "qr.xpub_custom",
@@ -481,6 +665,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -517,6 +702,7 @@
       "mnemonic.export"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "edge.048",
       "qr.mnemonic_compact",
@@ -569,6 +755,7 @@
       "host.settings.usb: click Cancel",
       "host.settings.usb: toggle Enable USB communication"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "crawl.030",
@@ -621,6 +808,7 @@
       "wallet.name_input: text $text",
       "wallet.rename: text $text"
      ],
+     "commands": [],
      "stories": [
       "crawl.006",
       "crawl.007",
@@ -653,7 +841,7 @@
    {
     "id": "src/apps/wallets/liquid/manager.py:LWalletManager",
     "kind": "app",
-    "status": "missing",
+    "status": "specified",
     "legacy": {
      "file": "src/apps/wallets/liquid/manager.py",
      "line": 31,
@@ -667,16 +855,25 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [
+      "addasset",
+      "dumpassets"
+     ],
      "stories": []
     },
     "new": {
-     "model": null,
-     "modules": [],
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "specte-render": "none",
       "pending_widget_types": []
      },
-     "port_map": {}
+     "port_map": {
+      "commands:addasset": "no test",
+      "commands:dumpassets": "no test"
+     }
     },
     "open": [],
     "legacy_quirks": 0,
@@ -701,6 +898,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -910,6 +1108,9 @@
       "prompt.signmessage: click Cancel",
       "prompt.signmessage: click Confirm"
      ],
+     "commands": [
+      "signmessage"
+     ],
      "stories": [
       "host.signmessage"
      ]
@@ -924,7 +1125,8 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:prompt.signmessage": "done"
+      "states:prompt.signmessage": "done",
+      "commands:signmessage": "done"
      }
     },
     "open": [
@@ -952,6 +1154,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -986,6 +1189,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -1024,6 +1228,7 @@
      "transitions": [
       "mnemonic.new: click toggle"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1178,6 +1383,7 @@
      "transitions": [
       "numeric.account: text $digits"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1250,6 +1456,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1457,6 +1664,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.012",
       "edge.010",
@@ -1497,6 +1705,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.003",
       "crawl.008",
@@ -1556,6 +1765,7 @@
      "transitions": [
       "qr.mnemonic: click Toggle transcribe"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.018",
@@ -1604,6 +1814,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.index_too_large",
       "divergence.bip85_bytes_refused",
@@ -1661,6 +1872,7 @@
       "modal.mnemonic_exit: click No, stay here",
       "modal.mnemonic_exit: click Yes, leave"
      ],
+     "commands": [],
      "stories": [
       "crawl.039",
       "edge.009",
@@ -1736,6 +1948,7 @@
      "transitions": [
       "tx.confirm: click toggle"
      ],
+     "commands": [],
      "stories": [
       "host.sign_cancel",
       "host.sign_confirm"
@@ -1777,6 +1990,7 @@
       "wallet.info"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.014",
       "divergence.wallet_address_after_info",
@@ -1851,6 +2065,13 @@
       "wallets.list: click {{wallet name}}",
       "wallets.list: click  Back"
      ],
+     "commands": [
+      "addwallet",
+      "listwallets",
+      "showaddr",
+      "sign",
+      "verify_address"
+     ],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -1867,6 +2088,7 @@
       "host.addwallet_foreign",
       "host.sign_cancel",
       "host.sign_confirm",
+      "onboarding.recover",
       "qr.wallet_export",
       "sd_host.list_after_save",
       "wallets.browse_default",
@@ -1896,12 +2118,17 @@
       "states:tx.confirm": "done",
       "states:wallet.rename": "done",
       "states:wallets.list": "done",
-      "menus:wallets.list": "done"
+      "menus:wallets.list": "done",
+      "commands:addwallet": "done",
+      "commands:listwallets": "done",
+      "commands:showaddr": "no test",
+      "commands:sign": "done",
+      "commands:verify_address": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 3 no test"
+     "port/map.json: 5 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1932,6 +2159,7 @@
       "wallet.address: click ",
       "wallet.address: click "
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -1989,6 +2217,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2028,6 +2257,7 @@
       "xpub.show: click Show derivation path",
       "xpub.show: click Use SLIP-132"
      ],
+     "commands": [],
      "stories": [
       "crawl.006",
       "crawl.020",
@@ -2153,6 +2383,10 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [
+      "fingerprint",
+      "xpub"
+     ],
      "stories": [
       "crawl.002",
       "crawl.006",
@@ -2177,6 +2411,7 @@
       "edge.054",
       "edge.055",
       "edge.xpub-repeat",
+      "onboarding.recover",
       "qr.xpub_account1",
       "qr.xpub_custom",
       "qr.xpub_multisig",
@@ -2192,6 +2427,7 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
+      "wipe.cancel",
       "xpubs.account_too_large",
       "xpubs.range_too_large",
       "xpubs.single_key",
@@ -2226,7 +2462,9 @@
       "menus:xpubs.create_wallet": "done",
       "menus:xpubs.menu": "done",
       "menus:xpubs.menu_more": "done",
-      "menus:xpubs.save_format": "done"
+      "menus:xpubs.save_format": "done",
+      "commands:fingerprint": "done",
+      "commands:xpub": "done"
      }
     },
     "open": [
@@ -2238,6 +2476,127 @@
      "Current account number: {{account}}",
      "Current account number: {{account}}",
      "Current account number: {{account}}"
+    ]
+   },
+   {
+    "id": "src/apps/bip85.py:App.menu",
+    "kind": "menu",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/bip85.py",
+     "line": 66,
+     "class": "App",
+     "method": "menu"
+    },
+    "spec": {
+     "templates": [],
+     "menus": [
+      "bip85.menu"
+     ],
+     "states": [
+      "alert.bip85_bytes",
+      "alert.bip85_index",
+      "alert.bip85_saved",
+      "bip85.entropy",
+      "bip85.menu",
+      "bip85.qr",
+      "bip85.wif",
+      "bip85.xprv",
+      "numeric.bip85_bytes",
+      "numeric.bip85_index",
+      "prompt.bip85_overwrite_sd"
+     ],
+     "transitions": [
+      "alert.bip85_saved: click Close",
+      "bip85.entropy: auto None",
+      "bip85.entropy: click Close",
+      "bip85.entropy: click Save to SD card",
+      "bip85.menu: click {{item}}",
+      "bip85.menu: click  Back",
+      "bip85.mnemonic: auto None",
+      "bip85.mnemonic: click OK",
+      "bip85.mnemonic: click Save to SD card",
+      "bip85.mnemonic: click Show QR code",
+      "bip85.mnemonic: click Use now (load to device)",
+      "bip85.qr: click Close",
+      "bip85.wif: auto None",
+      "bip85.wif: click Close",
+      "bip85.wif: click Save to SD card",
+      "bip85.xprv: auto None",
+      "bip85.xprv: click Close",
+      "bip85.xprv: click Save to SD card",
+      "numeric.bip85_bytes: key ",
+      "numeric.bip85_index: key ",
+      "prompt.bip85_overwrite_sd: click Cancel",
+      "prompt.bip85_overwrite_sd: click Confirm",
+      "prompt.set_mnemonic: click Cancel"
+     ],
+     "commands": [],
+     "stories": [
+      "bip85.derive_mnemonic",
+      "bip85.index_too_large",
+      "crawl.003",
+      "crawl.018",
+      "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "edge.021",
+      "edge.022",
+      "edge.041",
+      "edge.042",
+      "edge.043",
+      "edge.044",
+      "edge.045",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:alert.bip85_bytes": "done",
+      "states:alert.bip85_index": "done",
+      "states:alert.bip85_saved": "done",
+      "states:bip85.entropy": "done",
+      "states:bip85.menu": "done",
+      "states:bip85.qr": "done",
+      "states:bip85.wif": "done",
+      "states:bip85.xprv": "done",
+      "states:numeric.bip85_bytes": "done",
+      "states:numeric.bip85_index": "done",
+      "states:prompt.bip85_overwrite_sd": "no test",
+      "menus:bip85.menu": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": [
+     "index: {{index}}",
+     "index: {{index}}",
+     "index: {{index}}",
+     "index: {{index}}",
+     "16 <= N <= 64. Default: 32",
+     "Default: 0"
     ]
    },
    {
@@ -2255,6 +2614,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2289,6 +2649,7 @@
      "transitions": [
       "blinding.key: click Close"
      ],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2340,6 +2701,7 @@
       "storage.flash: click  Back",
       "storage.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "crawl.007",
       "divergence.storage_delete_cancel",
@@ -2394,6 +2756,7 @@
       "host.settings.sd: click Cancel",
       "host.settings.sd: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "crawl.031",
@@ -2461,6 +2824,7 @@
       "storage.smartcard: click  Get card info",
       "storage.smartcard: click  Back"
      ],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2506,6 +2870,7 @@
       "host.settings.qr: click Cancel",
       "host.settings.qr: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.030",
       "edge.016",
@@ -2548,6 +2913,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2594,6 +2960,7 @@
       "mnemonic.recover: click  Done",
       "storage.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -2817,6 +3184,7 @@
       "qr.scan: scan $payload",
       "sd.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -3009,6 +3377,7 @@
       "settings: click {{keystore.storage_button}}",
       "settings: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.004",
       "crawl.007",
@@ -3086,6 +3455,7 @@
      "transitions": [
       "host.settings.usb: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "divergence.settings_usb_error_with_key",
@@ -3138,6 +3508,7 @@
       "wallet.export: click Show QR code",
       "wallet.export: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.013",
@@ -3198,6 +3569,7 @@
       "wallets.list: click {{wallet name}}",
       "wallets.list: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -3260,6 +3632,7 @@
      "transitions": [
       "wallet.address: click  Settings"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -3309,6 +3682,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -3372,6 +3746,7 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.002",
       "crawl.006",
@@ -3473,6 +3848,7 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [],
      "stories": [
       "edge.036",
       "edge.037",

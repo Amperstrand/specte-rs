@@ -143,9 +143,10 @@ Read from `tools/coverage.py` and `tools/status.py` at `2dafb20`:
 - **Port map** (`port/map.json`): 108 of 154 rows done (states 79 of 114, menus 20 of 22,
   commands 9 of 18); 45 have no test; 1 has no UI element; 12 of the done rows are done on a
   stand-in.
-- **The legacy map** (`spec/legacy-map.json`): of 47 items of the legacy's user experience,
-  7 are ported, 29 stubbed, 5 specified, 6 missing; 23 of 23 screen templates are rendered
-  completely (`port/rendered.json`, D20).
+- **The legacy map** (`spec/legacy-map.json`): of 52 items of the legacy's user experience
+  (47 until 2026-12-16, #442: the five apps named `App` were one item, and a host command was
+  no item's), 7 are ported, 33 stubbed, 7 specified, 5 missing; 23 of 23 screen templates are
+  rendered completely (`port/rendered.json`, D20).
 
 These are counts of what the stories reach, not of what is built: a screen can be built and
 tested by the tests of a crate, and count as not reached because no story walks through it.

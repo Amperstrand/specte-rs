@@ -7,17 +7,25 @@
   python3 tools/legacy_map.py --check    # exit 1 when the committed map is stale
 
 Legacy-first. Every screen class, app class and menu method of the legacy firmware
-(`spec/legacy/inventory.json`) is one item. The spec cites the legacy tree in every
-`source` field (`src/specter.py:243 (Specter.initmenu)`); each citation is resolved to
-the class and the method that contain that line, so every item knows which spec states,
-transitions, menus and screen templates stand for it. The stories are then replayed
-through the spec model (as `tools/coverage.py` does) to learn which of those are
-actually exercised. Then the new repo is read for the same item: `port/map.json` names
-the Rust module, the UI element and the story of each of its spec rows, and
-`spec/screens.json` lists the widget types its screen templates need.
+(`spec/legacy/inventory.json`) is one item. A class is told apart by its file and its
+name: five apps of the legacy are named App (backup, bip85, compatibility, getrandom,
+label), and a map that knew the name alone had one item for the five, and counted the
+rows of the spec that cite bip85.py and backup.py for the label app (#442). The spec
+cites the legacy tree in every `source` field (`src/specter.py:243 (Specter.initmenu)`);
+each citation is resolved to the class and the method that contain that line, so every
+item knows which spec states, transitions, menus and screen templates stand for it. A
+host command is an app's two ways: by the line its row cites, and by the app its row
+names (`app`), which is the `name` the class of the legacy declares (`name = "random"`
+in src/apps/getrandom.py) and by which the firmware's root knows which app takes a
+request. The stories are then replayed through the spec model (as `tools/coverage.py`
+does) to learn which of those are actually exercised, the commands a story sends among
+them. Then the new repo is read for the same item: `port/map.json` names the Rust
+module, the UI element and the story of each of its spec rows, and `spec/screens.json`
+lists the widget types its screen templates need.
 
-The map covers the UX surface only. Tests and features (miniscript, BIP85, ...) are
-planned areas and stay "not inventoried" until they get a generator.
+The map covers the UX surface only: the classes, their menus and the commands of the
+host. The functions behind them (miniscript, BIP85, ...) are planned areas and stay
+"not inventoried" until they get a generator.
 """
 from __future__ import annotations
 
@@ -59,12 +67,19 @@ STATUSES = tuple(LEGEND)
 PROVEN = ("ported", "stubbed")
 
 
+def class_key(path: str, name: str) -> str:
+    """A class of the legacy, told apart by its file and its name (five apps are named App)."""
+    return f"{path}:{name}"
+
+
 def descendants(classes: dict, base: str) -> set[str]:
+    """Keys of the classes that descend from the class named `base`: a base is given by its name."""
     out, frontier = set(), {base}
     while frontier:
-        frontier = {n for n, c in classes.items() if any(b in out or b in frontier for b in c["bases"])} - out
+        named = {classes[k]["name"] for k in out} | frontier
+        frontier = {k for k, c in classes.items() if any(b in named for b in c["bases"])} - out
         out |= frontier
-    return out - {base}
+    return out
 
 
 def legacy_items(inventory: dict) -> tuple[list[dict], dict]:
@@ -78,26 +93,28 @@ def legacy_items(inventory: dict) -> tuple[list[dict], dict]:
             methods = sorted(c.get("methods", []), key=lambda x: x["line"])
             for j, x in enumerate(methods):
                 x["end"] = methods[j + 1]["line"] if j + 1 < len(methods) else end
-            classes[c["name"]] = {"name": c["name"], "file": m["path"], "line": c["line"], "end": end,
-                                  "bases": c.get("bases", []), "methods": methods}
+            k = class_key(m["path"], c["name"])
+            classes[k] = {"name": c["name"], "file": m["path"], "line": c["line"], "end": end,
+                          "bases": c.get("bases", []), "attributes": c.get("attributes", {}), "methods": methods}
     screens, apps = descendants(classes, SCREEN_BASE), descendants(classes, APP_BASE)
     items: list[dict] = []
-    for name in sorted(screens | apps):
-        c = classes[name]
-        items.append({"id": f"{c['file']}:{name}", "kind": "screen" if name in screens else "app", "class": c,
+    for k in sorted(screens | apps, key=lambda k: (classes[k]["name"], k)):
+        c = classes[k]
+        items.append({"id": k, "kind": "screen" if k in screens else "app", "class": c,
                       "legacy": {"file": c["file"], "line": c["line"], "bases": c["bases"],
-                                 "leaf": not any(name in classes[o]["bases"] for o in classes)}})
-    for name in sorted(classes):
-        c = classes[name]
+                                 "leaf": not any(c["name"] in classes[o]["bases"] for o in classes)}})
+    for k in sorted(classes, key=lambda k: (classes[k]["name"], k)):
+        c = classes[k]
         for x in c["methods"]:
             if "menu" in x["name"].lower():
-                items.append({"id": f"{c['file']}:{name}.{x['name']}", "kind": "menu", "class": c, "method": x,
-                              "legacy": {"file": c["file"], "line": x["line"], "class": name, "method": x["name"]}})
+                items.append({"id": f"{k}.{x['name']}", "kind": "menu", "class": c, "method": x,
+                              "legacy": {"file": c["file"], "line": x["line"], "class": c["name"], "method": x["name"]}})
     return items, {"by_file": by_file, "classes": classes, "screens": screens, "apps": apps}
 
 
 def resolve(citation: str, index: dict) -> tuple[dict | None, dict | None]:
-    """(class, method) containing a cited line, or (None, None) when the citation leaves the inventory."""
+    """(class, method) containing a cited line, or (None, None) when the citation leaves the inventory.
+    The class is the one of the file the citation names, whatever other class has its name."""
     m = CITATION.match(citation or "")
     if not m:
         return None, None
@@ -106,7 +123,7 @@ def resolve(citation: str, index: dict) -> tuple[dict | None, dict | None]:
         return None, None
     line = int(m["line"])
     cs = sorted(mod.get("classes", []), key=lambda c: c["line"])
-    cls = next((index["classes"][c["name"]] for i, c in enumerate(cs)
+    cls = next((index["classes"].get(class_key(m["path"], c["name"])) for i, c in enumerate(cs)
                 if c["line"] <= line < (cs[i + 1]["line"] if i + 1 < len(cs) else mod["lines"] + 1)), None)
     if cls is None:
         return None, None
@@ -118,7 +135,8 @@ def resolve(citation: str, index: dict) -> tuple[dict | None, dict | None]:
 
 
 class Recording(validate_spec.SpecModel):
-    """SpecModel that records every transition it fires (same trick as tools/coverage.py)."""
+    """SpecModel that records every transition it fires and every row of the command table a
+    request of the host takes (same trick as tools/coverage.py)."""
 
     def _find_transition(self, action):  # type: ignore[override]
         t = super()._find_transition(action)
@@ -126,18 +144,27 @@ class Recording(validate_spec.SpecModel):
             self.fired.append(t)
         return t
 
+    def _host_command(self, request: str) -> str:  # type: ignore[override]
+        cmd = super()._host_command(request)
+        self.sent.append(cmd)
+        return cmd
 
-def replay_stories(spec: dict) -> tuple[dict, dict]:
-    """(transition keys fired per story, state names seen per story)."""
+
+def replay_all(spec: dict) -> dict:
+    """What each story does in the spec model: the transition keys it fires, the state names it
+    sees, and the rows of the command table its requests of the host take."""
     orig = validate_spec.SpecModel
     fired: dict[str, set] = {}
     seen: dict[str, set] = {}
+    sent: dict[str, set] = {}
     for story in spec["stories"]:
         recs: list = []
+        cmds: list = []
 
         def factory(*a, **k):
             model = Recording(*a, **k)
             model.fired = recs
+            model.sent = cmds
             return model
 
         validate_spec.SpecModel = factory
@@ -153,7 +180,14 @@ def replay_stories(spec: dict) -> tuple[dict, dict]:
                 if nxt and not str(nxt).startswith("$"):
                     states.add(nxt)
         seen[story["id"]] = states
-    return fired, seen
+        sent[story["id"]] = set(cmds)
+    return {"fired": fired, "seen": seen, "sent": sent}
+
+
+def replay_stories(spec: dict) -> tuple[dict, dict]:
+    """(transition keys fired per story, state names seen per story)."""
+    r = replay_all(spec)
+    return r["fired"], r["seen"]
 
 
 def build() -> dict:
@@ -169,23 +203,28 @@ def build() -> dict:
     rows_all = Counter(row_status(port_map.get(table, {}).get(i), story_ids) for table, ids in tables for i in ids)
 
     items, index = legacy_items(inventory)
-    fired, seen = replay_stories(spec)
+    replay = replay_all(spec)
+    fired, seen, sent = replay["fired"], replay["seen"], replay["sent"]
     transition_by_key = {key(t): t for t in spec["transitions"]}
     stories_of_t: dict = {}
     stories_of_s: dict = {}
+    stories_of_c: dict = {}
     for sid, ks in fired.items():
         for k in ks:
             stories_of_t.setdefault(k, []).append(sid)
     for sid, ss in seen.items():
         for s in ss:
             stories_of_s.setdefault(s, []).append(sid)
+    for sid, cs in sent.items():
+        for c in cs:
+            stories_of_c.setdefault(c, []).append(sid)
 
     def menu_stories(mid: str) -> set[str]:
         out = {sid for sid, ks in fired.items() if any(transition_by_key.get(k, {}).get("push") == mid for k in ks)}
         out |= {sid for sid, ss in seen.items() if any(spec["states"].get(x, {}).get("menu") == mid for x in ss)}
         return out
 
-    cited: list[tuple[str, str, str, object]] = []  # (target item id, collection, spec item id, replay handle)
+    cited: list[tuple[str, str, str, object]] = []  # (citation, collection, spec item id, replay handle)
     for sid, st in spec["states"].items():
         cited.append((st.get("source", ""), "state", sid, sid))
     for t in spec["transitions"]:
@@ -194,44 +233,58 @@ def build() -> dict:
         cited.append((menu.get("source", ""), "menu", mid, mid))
     for tid, tpl in spec["screens"]["screens"].items():
         cited.append((tpl.get("source", ""), "template", tid, None))
+    for cid, cmd in spec["commands"].items():
+        cited.append((cmd.get("source", ""), "command", cid, cid))
 
-    attr: dict[str, dict[str, list]] = {it["id"]: {"state": [], "transition": [], "menu": [], "template": []} for it in items}
+    attr: dict[str, dict[str, list]] = {it["id"]: {"state": [], "transition": [], "menu": [], "template": [], "command": []}
+                                        for it in items}
     for citation, collection, iid, handle in cited:
         cls, meth = resolve(citation, index)
         if cls is None:
             continue
-        for target in (f"{cls['file']}:{cls['name']}", f"{cls['file']}:{cls['name']}.{meth['name']}" if meth else None):
+        for target in (class_key(cls["file"], cls["name"]),
+                       f"{class_key(cls['file'], cls['name'])}.{meth['name']}" if meth else None):
             if target in attr:
                 attr[target][collection].append((iid, handle))
     # A template names the legacy class it mirrors; its citation line can sit above the
     # class statement (a decorator, a comment), so trust the name over the line.
     for tid, tpl in spec["screens"]["screens"].items():
-        explicit = f"{tpl.get('module')}:{tpl.get('legacy_class')}"
+        explicit = class_key(tpl.get("module"), tpl.get("legacy_class"))
         if explicit in attr:
             attr[explicit]["template"].append((tid, None))
+    # A host command names the app that takes it (`app`), and that is the `name` the class of
+    # the legacy declares: the root of the firmware asks each app by that (src/app.py,
+    # `prefixes`; src/specter.py, `process_host_request`). A row that cites no line of its own
+    # (the compatibility app, detected by what the payload looks like) is an app's this way alone.
+    by_app_name = {c["attributes"]["name"]: k for k, c in index["classes"].items() if c["attributes"].get("name")}
+    for cid, cmd in spec["commands"].items():
+        k = by_app_name.get(cmd.get("app"))
+        if k in attr and not any(iid == cid for iid, _ in attr[k]["command"]):
+            attr[k]["command"].append((cid, cid))
 
     result: list[dict] = []
     summary: dict[str, dict[str, int]] = {}
     for it in items:
         a = attr[it["id"]]
         uniq = lambda c: sorted({iid for iid, _ in a[c]})  # noqa: E731
-        states, menus, templates = uniq("state"), uniq("menu"), uniq("template")
+        states, menus, templates, commands = uniq("state"), uniq("menu"), uniq("template"), uniq("command")
         t_pairs = sorted(set(a["transition"]), key=lambda p: str(p[0]))
         transitions = [iid for iid, _ in t_pairs]
         stories = {sid for _, h in t_pairs for sid in stories_of_t.get(h, [])}
         stories |= {sid for s in states for sid in stories_of_s.get(s, [])}
         stories |= {sid for m in menus for sid in menu_stories(m)}
+        stories |= {sid for c in commands for sid in stories_of_c.get(c, [])}
         stories |= {sid for t in templates for sid in seen
                     if any(spec["states"].get(x, {}).get("screen") == t for x in seen[sid])}
         hw = [1 for _, h in t_pairs
               if hardware_transition(transition_by_key.get(h, {"from": "", "to": None}), spec["states"])]
         hw += [1 for s in states if hardware_transition({"from": s, "to": None}, spec["states"])]
-        behavioural = transitions + states + menus
+        behavioural = transitions + states + menus + commands
 
         # The same item in the new repo: the port map rows of its spec items, and its screen templates.
-        rows = {f"{table}:{i}": row_status(port_map.get(table, {}).get(i), story_ids)
-                for table, ids in (("states", states), ("menus", menus)) for i in ids}
-        modules = sorted({port_map[table][i]["rust"] for table, i in (("states", s) for s in states)
+        own_rows = [("states", s) for s in states] + [("menus", m) for m in menus] + [("commands", c) for c in commands]
+        rows = {f"{table}:{i}": row_status(port_map.get(table, {}).get(i), story_ids) for table, i in own_rows}
+        modules = sorted({port_map[table][i]["rust"] for table, i in own_rows
                           if port_map.get(table, {}).get(i, {}).get("rust")})
         tmpl_pending = {t: pending[t] for t in templates if pending.get(t)}
         lacks = sorted({k for v in tmpl_pending.values() for k in v})
@@ -265,8 +318,8 @@ def build() -> dict:
         result.append({
             "id": it["id"], "kind": it["kind"], "status": status, "legacy": it["legacy"],
             "spec": {"templates": templates, "menus": menus, "states": states, "transitions": transitions,
-                     "stories": sorted(stories)},
-            "new": {"model": "rust/model" if (states or transitions) else None,
+                     "commands": commands, "stories": sorted(stories)},
+            "new": {"model": "rust/model" if (states or transitions or commands) else None,
                     "modules": modules,
                     "renderer": {"specte-render": "rendered" if rendered else ("partial" if templates else "none"),
                                  "pending_widget_types": lacks},
@@ -331,7 +384,8 @@ def main() -> int:
                 continue
             p = it["spec"]
             parts = [(k, n) for k, n in (("states", len(p["states"])), ("transitions", len(p["transitions"])),
-                                         ("menus", len(p["menus"])), ("templates", len(p["templates"]))) if n]
+                                          ("menus", len(p["menus"])), ("commands", len(p["commands"])),
+                                          ("templates", len(p["templates"]))) if n]
             have = ", ".join(f"{n} {k}" for k, n in parts) or "nothing in the spec"
             tail = f"; open: {'; '.join(it['open'])}" if it["open"] else ""
             print(f"  {it['status']:<13} {it['kind']:<6} {it['id']}  ({have}; stories: {len(p['stories'])}){tail}")
