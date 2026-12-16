@@ -42,6 +42,15 @@ the PIN, unless the run is of a device as it boots (`boot`, `wrong-pin`, or `pro
     python3 rust/board/tools/satochip_journey.py --socket /tmp/satochip.sock --pin 1234 --out /tmp/satochip-journey
     python3 rust/board/tools/satochip_journey.py --socket /tmp/satochip.sock --pin 1234 --provision --wrong-pin \\
         --change-pin 5678 --wipe-device
+
+On a board with a Satochip in its slot (the feature `satochip` of `specte-board`), once
+`hw_worker.py --no-journey` brought it up: `--port` is the console that the `--then` of the
+worker got, and there is no socket, the board talks to its card itself. The board is reset over
+its console before the journeys, as the loopback is started anew, so a journey that wants a
+device as it boots (`boot`, `wrong-pin`, `provision`) finds one whatever the last run left;
+`--booted` is for a board that was reset already and whose boot report is still to come.
+
+    python3 rust/board/tools/satochip_journey.py --port 'rfc2217://host:port' --pin 1234 --out /tmp/satochip-journey
 """
 
 from __future__ import annotations
@@ -59,7 +68,7 @@ sys.path.insert(0, str(HERE))
 
 import commands as c  # noqa: E402
 import journey as j  # noqa: E402
-from console import LoopbackPort, wait_for_boot  # noqa: E402
+from console import LoopbackPort, SerialPort, wait_for_boot  # noqa: E402
 
 PIN_ENTRY = "Enter your PIN code"
 PIN_SETUP = "Choose your PIN code"
@@ -381,9 +390,26 @@ def table(report: dict) -> str:
     return "\n".join(lines)
 
 
+def open_console(args) -> tuple[object, object]:
+    """The console the journeys run on, and what starts it again (none for a board). With
+    `--port` the device is a board with its card; without it, the loopback with the card that
+    the socket names, which starts again for each journey that wants a device as it boots."""
+    if args.port:
+        return SerialPort(args.port, 115200), None
+    more = ["--wallet=real", f"{SMARTCARD_FLAG}{args.socket}"]
+
+    def start() -> LoopbackPort:
+        return LoopbackPort("regtest", more=more)
+
+    return start(), start
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Drive the journeys of a device whose key is on a Satochip, and judge them from the host.")
-    parser.add_argument("--socket", required=True, help="the socket of the relay that holds the card (satochip-tool serve --socket)")
+    parser.add_argument("--socket", help="the socket of the relay that holds the card (satochip-tool serve --socket)")
+    parser.add_argument("--port", help="a board with a Satochip in its slot: its console, as tools/console.py takes it")
+    parser.add_argument("--booted", action="store_true",
+                        help="with --port: the board was reset already and its boot report is still to come")
     parser.add_argument("--pin", default=j.PIN, help="the PIN of the card")
     parser.add_argument("--out", type=Path, default=Path("/tmp/satochip-journey"))
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
@@ -399,6 +425,12 @@ def main() -> int:
                         help="the journeys to run, by name and comma apart (default: every one the flags ask for);"
                              " before them the device is unlocked, unless boot, wrong-pin or provision is one of them")
     args = parser.parse_args()
+    if not args.socket and not args.port:
+        parser.error("one of --socket (the loopback) or --port (a board)")
+    if args.socket and args.port:
+        parser.error("one of --socket or --port, not both")
+    if args.booted and not args.port:
+        parser.error("--booted is for a board (--port)")
     only = set(filter(None, args.only.split(",")))
     known = {"boot", "wrong-pin", "unlock", "provision", "key", "sign", "signmessage", "refusals",
              "session", "change-pin", "wipe-device"}
@@ -411,22 +443,22 @@ def main() -> int:
         return not only or name in only
 
     args.out.mkdir(parents=True, exist_ok=True)
-    more = ["--wallet=real", f"{SMARTCARD_FLAG}{args.socket}"]
-
-    def start() -> LoopbackPort:
-        return LoopbackPort("regtest", more=more)
-
-    report: dict = {"journeys": [], "socket": args.socket, "out": str(args.out)}
+    report: dict = {"journeys": [], "socket": args.socket, "port": args.port, "out": str(args.out)}
     core = None
     port = None
     try:
         if not args.no_core and (wanted("sign") or wanted("session")):
             core = j.Core(args.bitcoind, args.rpc_port, datadir=args.out)
             report["core"] = {"port": core.port}
-        port = start()
-        device = j.Device(port, args.out, restart=start)
-        if not wait_for_boot(port, 120.0):
-            raise j.JourneyError("the device did not come up in 120 s")
+        port, restart = open_console(args)
+        device = j.Device(port, args.out, restart=restart)
+        if args.booted or restart is not None:
+            if not wait_for_boot(port, 120.0):
+                raise j.JourneyError("the device did not come up in 120 s")
+        else:
+            # a board is not started again: it comes up as it boots over its console, where
+            # `!reset` takes it (the loopback comes up where it starts)
+            device.fresh()
 
         def done(record: dict, note: str = "") -> None:
             record["note"] = note
