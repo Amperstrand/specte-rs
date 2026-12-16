@@ -52,6 +52,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 #[cfg(target_os = "none")]
 pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.json"));
 
+mod clock;
 mod compiled_spec;
 mod crypto;
 #[cfg(test)]
@@ -75,12 +76,16 @@ mod sdhost;
 pub mod seal;
 mod signed_psbt_qr;
 mod smartcard;
+mod snapshot;
 mod storage;
 mod text;
 mod transition_search;
 mod wallet_before;
 mod wallet_screens;
 
+pub use clock::Clock;
+#[cfg(feature = "std")]
+pub use clock::SystemClock;
 use compiled_spec::MenuRow;
 pub use compiled_spec::{
     alias, eval, is_symbol, normalize_label, recommended_type, template, typed_number, typed_path,
@@ -104,16 +109,10 @@ use signed_psbt_qr::SignedPsbtQr;
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{RecordedApplet, RecordedSmartcard, J3R180, J3R180_HEXID};
+pub use snapshot::{Action, Button, Confirmation, Snapshot};
 use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use text::{json_string, json_string_list, plain, plain_lines};
-
-// ------------------------------------------------------------------ snapshot
-#[derive(Clone, Debug, PartialEq)]
-pub struct Button {
-    pub text: String,
-    pub value: Option<J>,
-}
 
 /// The transaction a review showed, and what it showed of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -123,88 +122,6 @@ struct Reviewed {
     /// The lines of the two pages, as the review gave them.
     page: Vec<String>,
     page2: Vec<String>,
-}
-
-/// The confirmation the user gave at the confirmation of a transaction.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Confirmation {
-    /// The transaction it names: the digest of the bytes the wallet read.
-    pub digest: [u8; 32],
-    /// The page that was up (`true`: the details) and its row at the top of the screen.
-    pub details: bool,
-    pub first: usize,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct Snapshot {
-    pub template: String,
-    pub legacy_class: String,
-    pub title: String,
-    pub note: String,
-    pub message: String,
-    pub labels: Vec<String>,
-    pub buttons: Vec<Button>,
-    pub popup: bool,
-    pub state: String,
-}
-
-#[derive(Clone, Debug)]
-pub enum Action {
-    Click(String),
-    Pin(String),
-    Text(String),
-    Digits(String),
-    Mnemonic(String),
-    Key(String),
-    Host {
-        request: String,
-        confirm: Option<String>,
-    },
-    /// A frame the camera read, while the device is on its scan screen (`qrhost`).
-    Scan(String),
-}
-
-impl Action {
-    pub fn kind(&self) -> &'static str {
-        match self {
-            Action::Click(_) => "click",
-            Action::Pin(_) => "pin",
-            Action::Text(_) => "text",
-            Action::Digits(_) => "digits",
-            Action::Mnemonic(_) => "mnemonic",
-            Action::Key(_) => "key",
-            Action::Host { .. } => "host",
-            Action::Scan(_) => "scan",
-        }
-    }
-}
-
-// -------------------------------------------------------------------- clock
-/// The time the model needs: the timing of an animated signed-transaction QR code
-/// ([`Model::signed_psbt_frame`]), and the fallback seed of a shuffled keypad when the model has
-/// no [`RandomBytes`] source or when that source returns `false`. With the `std` feature the model
-/// reads the system clock (`SystemClock`); without it there is no clock to read and the caller
-/// supplies one in [`Model::with_clock`] (or [`Model::with_crypto`], [`Model::with_storage`],
-/// [`Model::with_random_bytes`]).
-///
-/// The model asks for a `Send` clock: the simulator shares one model between its threads.
-pub trait Clock: Send {
-    /// Nanoseconds since the Unix epoch, or any other number that changes on every call.
-    fn now_ns(&mut self) -> u64;
-}
-
-/// The clock of the host: the system clock (`std` only).
-#[cfg(feature = "std")]
-pub struct SystemClock;
-
-#[cfg(feature = "std")]
-impl Clock for SystemClock {
-    fn now_ns(&mut self) -> u64 {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(0)
-    }
 }
 
 // -------------------------------------------------------------------- model
