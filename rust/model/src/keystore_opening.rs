@@ -17,7 +17,9 @@ impl Model {
             return;
         }
         let (pin_set, left, max, files) = match self.keystore.open() {
-            Ok(Opened::Locked { left, max, files }) => (true, i64::from(left), i64::from(max), files),
+            Ok(Opened::Locked { left, max, files }) => {
+                (true, i64::from(left), i64::from(max), files)
+            }
             // a corrupt keystore wiped itself and the device starts as new: the alert of the
             // legacy for it is not shown (a finding on #338, the row S4)
             Ok(Opened::Fresh) | Ok(Opened::Corrupt) => (false, 0, 0, Vec::new()),
@@ -26,7 +28,11 @@ impl Model {
                 return;
             }
         };
-        let max = if pin_set { max } else { self.int_var("attempts_max").max(1) };
+        let max = if pin_set {
+            max
+        } else {
+            self.int_var("attempts_max").max(1)
+        };
         let left = if pin_set { left } else { max };
         self.set("pin_set", Var::Bool(pin_set));
         self.set("attempts_max", Var::Int(max));
@@ -83,12 +89,22 @@ impl Model {
     /// nothing: the variables stand for what it would keep. A keystore that refuses refuses
     /// the row: nothing is set and the screen does not change, so no success screen stands for
     /// what was not kept (section 2.4 of the design).
-    pub(crate) fn keystore_step(&mut self, t: &Transition, action: &Action, from: &str, chosen: Option<&J>) -> Result<(), String> {
+    pub(crate) fn keystore_step(
+        &mut self,
+        t: &Transition,
+        action: &Action,
+        from: &str,
+        chosen: Option<&J>,
+    ) -> Result<(), String> {
         if self.keystore.keeps_nothing() {
             return Ok(());
         }
-        if t.to.as_deref() == Some("boot") && matches!(from, "alert.critical_wipe" | "prompt.wipe") {
-            return self.keystore.wipe().map_err(|refused| format!("the keystore refused the wipe: {refused}"));
+        if t.to.as_deref() == Some("boot") && matches!(from, "alert.critical_wipe" | "prompt.wipe")
+        {
+            return self
+                .keystore
+                .wipe()
+                .map_err(|refused| format!("the keystore refused the wipe: {refused}"));
         }
         if t.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd" {
             let name = self.str_var("seed name");
@@ -110,7 +126,9 @@ impl Model {
         if from == "settings.device" && t.to.as_deref() == Some("pin.change.old") {
             self.old_pin = None;
         }
-        let Action::Pin(pin) = action else { return Ok(()) };
+        let Action::Pin(pin) = action else {
+            return Ok(());
+        };
         if from == "pin.change.old" && t.arg.as_deref() == Some("correct") {
             self.old_pin = Some(Zeroizing::new(pin.clone()));
         }
