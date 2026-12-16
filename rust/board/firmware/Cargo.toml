@@ -3,6 +3,7 @@ name = "specte-board"
 description = "specte-rs on the STM32F469I-DISCO board: embassy and the Amperstrand BSP, the spec, the model, the session and the renderer wired to the panel, the touch controller, the scanner and the console"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
