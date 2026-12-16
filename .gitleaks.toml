@@ -29,6 +29,23 @@ regexes = [
 description = "The key vectors of the lab: vectors/legacy and vectors/external."
 paths = ['''^vectors/(legacy|external)/''']
 
+# The dummy values of the lab for public things (owner's word, 2026-12-16: a well-known
+# constant is not a defect when it is a dummy value for a public thing): the PIN of the test
+# wallet and of the cards of the lab, the wrong PIN of the tests, the PUK of the cards, the
+# mnemonic and the passphrases of the public test vectors. They are short, and no rule of
+# the default set finds them today; they are listed so that the whitelist names them.
+[[allowlists]]
+description = "Dummy values for public things: PINs, PUK, mnemonic, passphrases of the tests."
+regexTarget = "secret"
+regexes = [
+  '''^1234$''',
+  '''^9999$''',
+  '''^1234567890123456$''',
+  '''^abandon( abandon){10} about$''',
+  '''^TREZOR$''',
+  '''^correct horse battery staple$''',
+]
+
 # Fixtures, generated pages and evidence made of the same material: the data of the test
 # card, the spec model (generated), the capability map (a commit id read as a key), and the
 # backlog of the research.
