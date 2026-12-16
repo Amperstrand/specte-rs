@@ -488,7 +488,7 @@ fn screens(
     secp: &Secp256k1<All>,
     wallets: &[Wallet],
     network: Network,
-    amounts: &Amounts,
+    amounts: &Amounts<'_>,
     custom: &[(usize, &'static str)],
     review: &mut Review,
 ) -> Vec<(usize, u32, u32)> {
@@ -530,14 +530,13 @@ fn screens(
     // that was read for its amount.
     let mut used: Vec<(usize, u32, u32)> = Vec::new();
     let mut spends: Vec<Option<usize>> = Vec::with_capacity(count);
-    for index in 0..count {
-        let placed =
-            places_input(index, &inputs[index].script_pubkey).map(|(at, (index_of, branch))| {
-                let gap = &mut allowed[at][branch as usize];
-                *gap = (*gap).max(index_of + GAP_LIMIT + 1);
-                used.push((at, index_of, branch));
-                at
-            });
+    for (index, input) in inputs.iter().enumerate() {
+        let placed = places_input(index, &input.script_pubkey).map(|(at, (index_of, branch))| {
+            let gap = &mut allowed[at][branch as usize];
+            *gap = (*gap).max(index_of + GAP_LIMIT + 1);
+            used.push((at, index_of, branch));
+            at
+        });
         spends.push(placed);
     }
     let mut order: Vec<Option<usize>> = Vec::new();

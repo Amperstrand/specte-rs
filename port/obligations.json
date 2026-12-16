@@ -17388,7 +17388,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "rust/crypto/README.md:242",
-    "rust/crypto/tests/bcur_sign.rs:1191 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
+    "rust/crypto/tests/bcur_sign.rs:1192 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
    ],
    "kind": "finding",
    "between": [
@@ -31696,7 +31696,7 @@
    "closes_when": "The model hands the wallet the form the host sent and the wallet answers as the legacy, with a test on `sign UR:BYTES/<code>`; or the owner keeps the difference on a word, and the reason is here.",
    "evidence": [
     "rust/crypto/README.md:242",
-    "rust/crypto/tests/bcur_sign.rs:1191 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
+    "rust/crypto/tests/bcur_sign.rs:1192 (`a_code_under_the_command_word_is_signed_too_where_the_legacy_refuses_it`)"
    ],
    "issue": "#201",
    "about": [
