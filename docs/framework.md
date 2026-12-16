@@ -9,7 +9,7 @@ specific to one project, so the second port starts from the general part.
 
 | step | tool (specter-diy instance) | output | general? |
 |---|---|---|---|
-| 1. Inventory | `tools/extract_inventory.py` (AST) | every module, class, function, GUI call site, string | yes for Python firmware; C firmware needs a different front end |
+| 1. Inventory | `tools/extract_inventory.py` (AST; `--check` holds the files to the tree) | every module, class, function (end line, fingerprint), GUI call site (each once), string (docstring, text of a screen, other) | yes for Python firmware; C firmware needs a different front end |
 | 2. Tap | `tools/legacy_sim/trace_sim.py` + the unix build | input injection and a screen snapshot protocol | per UI toolkit: LVGL here, canvas drawing for Krux, Qt for SeedSigner |
 | 3. Crawl | `tools/crawl_legacy.py` | every reachable path, recorded from the device itself | yes, given a tap; the per-project table is small (PIN screen, keyboards, buttons never to press) |
 | 4. Host crawl | `tools/crawl_legacy.py host` | every host command, confirmed and declined | yes; the request list comes from the spec's command table |
