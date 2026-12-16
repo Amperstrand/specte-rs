@@ -125,7 +125,8 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
 - Hardware is owner-gated: no flashing and no device action without the owner's word for
   that action. Nothing waits for the bench or an SD card (D6, D10; bench requests live on #39).
 - Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
-  is typed, pasted, committed or sent to a model provider.
+  is typed, pasted, committed or sent to a model provider. The lab's keys are public, and are
+  OK to be public (owner's word, 2026-12-16): `.gitleaks.toml` whitelists them for gitleaks.
 - `build/` is not committed. A finding keeps its evidence under `docs/research/experiments/`.
 - What this is: a mirror of existing wallets on a Rust backend (README, "What this
   is, and what it is not"), an experiment in agentic porting and in auditing by

@@ -1,0 +1,42 @@
+# specte-rs secret scanning for gitleaks. Extends the default rules (a bare config scans
+# with ZERO rules; never replace, always extend). Run `gitleaks detect --no-git --source .`
+# for the tree, `gitleaks detect --source .` for the history: the file is found at the root.
+#
+# The lab's keys are public, and are OK to be public (owner's word, 2026-12-16). What the
+# default rules find in this tree is that material and nothing else: on 2026-12-16, 586
+# findings of `generic-api-key`, each in the allowlists below. What they do not list stays
+# a finding: a private key outside `vectors/`, a key in another shape, a token, a password.
+
+[extend]
+useDefault = true
+
+# Public keys, by shape, wherever they are: a public key cannot be a secret. Extended
+# public keys (xpub, tpub, ypub, zpub, upub, vpub, with the capitals the tools write) and
+# a compressed secp256k1 public key in hex (the authentikey of a card, a key of a fixture).
+[[allowlists]]
+description = "Public keys by shape: extended public keys and compressed public keys in hex."
+regexTarget = "secret"
+regexes = [
+  '''^[xXtTyYzZuUvV][pP][uU][bB][1-9A-HJ-NP-Za-km-z]{100,111}$''',
+  '''^0[23][0-9a-f]{64}$''',
+]
+
+# The key vectors of the wallets under test: harvested from the legacy wallet, from its
+# documentation and from the public test vectors of the standards (BIP-32, BIP-84, ...).
+# They carry the private keys too, on purpose: they are public, and the tools check the
+# port against them.
+[[allowlists]]
+description = "The key vectors of the lab: vectors/legacy and vectors/external."
+paths = ['''^vectors/(legacy|external)/''']
+
+# Fixtures, generated pages and evidence made of the same material: the data of the test
+# card, the spec model (generated), the capability map (a commit id read as a key), and the
+# backlog of the research.
+[[allowlists]]
+description = "Fixtures and generated files of the lab's test material."
+paths = [
+  '''^rust/smartcard/tests/fixtures/''',
+  '''^rust/model/spec\.json$''',
+  '''^docs/playbook/capability-map/''',
+  '''^docs/research/experiment-backlog\.json$''',
+]
