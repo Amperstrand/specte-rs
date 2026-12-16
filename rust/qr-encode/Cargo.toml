@@ -2,6 +2,7 @@
 name = "specte-qr-encode"
 version = "0.1.0"
 edition = "2024"
+rust-version.workspace = true
 description = "Animated QR and BC-UR encoders and decoders for PSBTs (Base64, Legacy BC-UR 1.0, BC-UR 2.0 crypto-psbt)"
 license = "MIT"
 repository = "https://github.com/Amperstrand/specte-rs"

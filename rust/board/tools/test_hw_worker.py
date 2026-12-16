@@ -14,8 +14,11 @@ first contact under reset reached a board at `0x0` (#113).
 
 from __future__ import annotations
 
+import ast
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -23,6 +26,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hw_worker  # noqa: E402
+import journey  # noqa: E402
 
 START = (
     f"nohup st-util --serial {hw_worker.STLINK} -n -p {hw_worker.GDB_PORT}"
@@ -257,6 +261,68 @@ class AfterAWrite(unittest.TestCase):
         self.assertEqual(waits, [hw_worker.BOOT_AFTER_WRITE, hw_worker.BOOT_ON_OWN_RESET])
         self.assertEqual(report, {})
         self.assertNotIn(hw_worker.DBGMCU_CR, " ".join(bench.commands))
+
+
+def arguments_the_journeys_read() -> set[str]:
+    """Every `args.<name>` the module of the journeys reads."""
+    tree = ast.parse(Path(journey.__file__).read_text(encoding="utf-8"))
+    return {
+        node.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "args"
+    }
+
+
+class TheJourneysTheWorkerRuns(unittest.TestCase):
+    """What the worker hands `journey.run` once the board is up.
+
+    Before 2026-12-16 the worker handed the journeys its own options, with four values changed;
+    `card` was not among them, and the journeys read it first, so every run of the worker with
+    the journeys stopped on the board (`AttributeError: 'Namespace' object has no attribute
+    'card'`, after the board had been driven for a minute).
+    """
+
+    def test_every_argument_the_journeys_read_is_on_their_command_line(self) -> None:
+        given = vars(journey.board_arguments("rfc2217://host:1", "board.bin", "out"))
+        self.assertEqual(set(), arguments_the_journeys_read() - set(given))
+
+    def test_what_the_worker_knows_is_on_it_and_nothing_of_a_loopback(self) -> None:
+        with tempfile.TemporaryDirectory() as out:
+            given = journey.board_arguments("rfc2217://host:2", "board.bin", out, True, "/where/bitcoind")
+        self.assertEqual("rfc2217://host:2", given.port)
+        self.assertEqual(Path("board.bin"), given.image)
+        self.assertEqual(Path(out), given.out)
+        self.assertTrue(given.no_core)
+        self.assertEqual("/where/bitcoind", given.bitcoind)
+        self.assertFalse(given.booted or given.loopback or given.real or given.card)
+        self.assertIsNone(given.probe)
+
+    def test_a_run_with_the_journeys_hands_them_that_and_not_the_options_of_the_worker(self) -> None:
+        seen = {}
+
+        def run(args, port):
+            seen.update(args=vars(args), port=port)
+            return {"ok": True}
+
+        with tempfile.TemporaryDirectory() as out:
+            argv = ["hw_worker.py", "--image", "board.bin", "--out", out, "--as", "specte-rs#t~est=1m~t"]
+            with (
+                mock.patch.object(sys, "argv", argv),
+                mock.patch("importlib.util.find_spec", return_value=True),
+                mock.patch.object(hw_worker, "image_identity", return_value={"crc32": "0x1"}),
+                mock.patch.object(hw_worker, "labgrid"),
+                mock.patch.object(hw_worker, "console_url", return_value="rfc2217://host:3"),
+                mock.patch.object(hw_worker, "SerialPort"),
+                mock.patch.object(hw_worker.journey, "Device"),
+                mock.patch.object(hw_worker, "bring_up"),
+                mock.patch.object(hw_worker.journey, "run", side_effect=run),
+            ):
+                self.assertEqual(0, hw_worker.main())
+            report = json.loads((Path(out) / "board.json").read_text(encoding="utf-8"))
+        self.assertEqual("rfc2217://host:3", seen["args"]["port"])
+        self.assertNotIn("identity", seen["args"])
+        self.assertEqual(set(), arguments_the_journeys_read() - set(seen["args"]))
+        self.assertEqual({"ok": True}, report["journey"])
 
 
 if __name__ == "__main__":

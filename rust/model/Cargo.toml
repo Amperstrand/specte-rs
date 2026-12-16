@@ -3,6 +3,7 @@ name = "specte-model"
 description = "Executable model of the specter-diy user experience, compiled from spec/*.json (navigation reference for the Rust firmware)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true

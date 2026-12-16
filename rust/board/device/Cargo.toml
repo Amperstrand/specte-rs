@@ -3,9 +3,14 @@ name = "specte-device"
 description = "The device side of specte-rs that touches no hardware: pointer events, the line protocol and the session behind it"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+# The lints of the workspace are taken one crate per pull request (docs/development.md); this
+# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
+[lints]
 
 [dependencies]
 # All `no_std` (without default features where needed), so they link into the firmware.

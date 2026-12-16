@@ -3,9 +3,14 @@ name = "specte-render"
 description = "Draws the view model of specte-model with embedded-graphics, the same code on the host as on the board"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+# The lints of the workspace are taken one crate per pull request (docs/development.md); this
+# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
+[lints]
 
 [dependencies]
 specte-model = { workspace = true }

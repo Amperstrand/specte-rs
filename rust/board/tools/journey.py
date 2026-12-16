@@ -2283,7 +2283,8 @@ def run(args, port) -> dict:
     return report
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """The command line of the journeys, as `main` reads it and as `board_arguments` fills it."""
     parser = argparse.ArgumentParser(description="Drive the wallet journeys on a device, and judge them from the host.")
     parser.add_argument("--loopback", action="store_true", help="the device that is all console on the host")
     parser.add_argument("--real", action="store_true", help="with the real wallet (needs --loopback)")
@@ -2316,6 +2317,22 @@ def main() -> int:
     )
     parser.add_argument("--rpc-port", type=int, default=None, help="explicit localhost RPC port for the private regtest bitcoind")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
+    return parser
+
+
+def board_arguments(port: str, image: Path, out: Path, no_core: bool = False, bitcoind: str | None = None):
+    """What `run` reads on a board that `hw_worker.py` brought up: the command line of the
+    journeys with its defaults, and what the worker knows. Every option of the command line
+    is on it, so that a journey may read any of them."""
+    args = build_parser().parse_args(["--port", port, "--image", str(image), "--out", str(out)])
+    args.no_core = no_core
+    if bitcoind is not None:
+        args.bitcoind = bitcoind
+    return args
+
+
+def main() -> int:
+    parser = build_parser()
     args = parser.parse_args()
     if args.loopback == bool(args.port):
         parser.error("one of --loopback or --port")
