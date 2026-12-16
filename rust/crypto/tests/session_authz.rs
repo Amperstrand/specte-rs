@@ -132,7 +132,7 @@ fn kind(answer: &str) -> String {
         return String::from("a wif");
     }
     if !trimmed.is_empty()
-        && trimmed.len() % 2 == 0
+        && trimmed.len().is_multiple_of(2)
         && trimmed.bytes().all(|b| b.is_ascii_hexdigit())
     {
         return format!("{} hex chars", trimmed.len());

@@ -46,7 +46,7 @@ const LEGACY_CODE: &str = concat!(
 );
 
 /// The digest the legacy makes with it.
-const LEGACY_DIGEST: &str = concat!("C2T6E7JWR743HTHXTEHLE6UMAY3FKXRLSH7ZK69YWHJ2P37XUPDSCPC6AY",);
+const LEGACY_DIGEST: &str = "C2T6E7JWR743HTHXTEHLE6UMAY3FKXRLSH7ZK69YWHJ2P37XUPDSCPC6AY";
 
 /// The `request` of the example of `sign`: the PSBT in base64.
 fn request() -> String {
@@ -149,7 +149,7 @@ type Row<'a> = (
 );
 
 /// The request of a row.
-fn request_of(row: &Row) -> String {
+fn request_of(row: &Row<'_>) -> String {
     let (_, before, skip, take, at, put, after, case, _) = row;
     // the last part of a code in parts is shorter than the others
     let rest = &LEGACY_CODE[*skip..];
@@ -182,7 +182,7 @@ fn request_of(row: &Row) -> String {
 #[test]
 fn the_wallet_makes_of_a_request_what_the_wallets_app_of_the_legacy_makes() {
     let psbt = STANDARD.decode(request()).expect("base64");
-    let table: Vec<Row> = vec![
+    let table: Vec<Row<'_>> = vec![
         // what the request is, what comes before the code, where the code starts, how much
         // of it there is, where something is put in it, what is put in, what comes after, and
         // the case of the code (0 as it is, 1 lower, 2 one of each)
@@ -1119,7 +1119,8 @@ fn what_is_refused_over_usb_is_refused_with_the_line_of_the_legacy() {
     );
 
     // a code that decodes to what is no PSBT: the line of the PSBT reader
-    for not_a_psbt in [&no_psbt] {
+    {
+        let not_a_psbt = &no_psbt;
         assert_eq!(
             crypto.review(not_a_psbt, "regtest").err().as_deref(),
             Some("error: Invalid PSBT:\n\nthe bytes are not a PSBT"),
