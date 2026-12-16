@@ -8,9 +8,8 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# The lints of the workspace are taken one crate per pull request (docs/development.md); this
-# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
 [lints]
+workspace = true
 
 [dependencies]
 # All `no_std` (without default features where needed), so they link into the firmware.

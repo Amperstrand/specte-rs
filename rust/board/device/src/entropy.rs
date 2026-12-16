@@ -186,8 +186,8 @@ impl<R: Registers> Generator<R> {
             let (groups, rest) = bytes.as_chunks_mut::<4>();
             groups
                 .iter_mut()
-                .all(|group| filled(group, &mut *registers, &mut *state))
-                && (rest.is_empty() || filled(rest, &mut *registers, &mut *state))
+                .all(|group| filled(group, &mut *registers, &mut state))
+                && (rest.is_empty() || filled(rest, &mut *registers, &mut state))
         };
         whole
     }

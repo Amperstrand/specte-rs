@@ -842,7 +842,7 @@ fn from_hex(text: &str) -> Result<Vec<u8>, String> {
                 .ok_or_else(|| format!("the apdu is not hex: {c}"))?,
         );
     }
-    if digits.len() % 2 != 0 {
+    if !digits.len().is_multiple_of(2) {
         return Err("the apdu is not hex: a byte of one digit".into());
     }
     Ok(digits

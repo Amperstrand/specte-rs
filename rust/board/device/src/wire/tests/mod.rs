@@ -36,7 +36,7 @@ impl Legacy {
     }
 }
 
-fn sent(answer: impl Fn(&mut Sender)) -> Written {
+fn sent(answer: impl Fn(&mut Sender<'_>)) -> Written {
     let mut written = Written::default();
     answer(&mut Sender::new(&mut written));
     written
