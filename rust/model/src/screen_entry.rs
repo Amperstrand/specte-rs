@@ -7,11 +7,21 @@
 use super::*;
 
 impl Model {
-    pub(crate) fn enter(&mut self, target: &str, depth: usize, pipeline: &str, error: Option<&str>) -> Snapshot {
+    pub(crate) fn enter(
+        &mut self,
+        target: &str,
+        depth: usize,
+        pipeline: &str,
+        error: Option<&str>,
+    ) -> Snapshot {
         let mut target = target.to_string();
         if target == "$pop" {
             let depth = depth.min(self.stack.len()).max(1);
-            target = if self.stack.is_empty() { "menu.main".into() } else { self.stack[self.stack.len() - depth].clone() };
+            target = if self.stack.is_empty() {
+                "menu.main".into()
+            } else {
+                self.stack[self.stack.len() - depth].clone()
+            };
             for _ in 0..depth {
                 self.stack.pop();
             }
@@ -34,7 +44,10 @@ impl Model {
             let text = error.unwrap_or("Unknown error");
             let (title, message) = text.split_once(": ").unwrap_or((text, ""));
             let (title, message) = if title == "Unknown error" {
-                (String::from("Error!"), format!("Something unexpected happened...\n\n{message}"))
+                (
+                    String::from("Error!"),
+                    format!("Something unexpected happened...\n\n{message}"),
+                )
             } else {
                 (title.to_string(), message.to_string())
             };
@@ -52,9 +65,19 @@ impl Model {
         }
         // automatic transitions (boot)
         for _ in 0..10 {
-            let auto = self.spec.transitions.iter().find(|t| {
-                t.from == self.state && t.do_ == Some("auto".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)
-            }).cloned();
+            let auto = self
+                .spec
+                .transitions
+                .iter()
+                .find(|t| {
+                    t.from == self.state
+                        && t.do_ == Some("auto".into())
+                        && t.when
+                            .as_ref()
+                            .map(|w| eval(w, &self.vars, &BTreeMap::new()))
+                            .unwrap_or(true)
+                })
+                .cloned();
             match auto {
                 Some(t) => {
                     if let Some(p) = &t.push {
@@ -79,7 +102,10 @@ impl Model {
     /// this state (the spec names it; numeric screens use "account_input"). Not the variable
     /// of an `input` screen, which its `text` row fills (`text_row_buffer`).
     pub(crate) fn input_buffer(&self, state: &str) -> String {
-        self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+        self.text_area(state)["buffer"]
+            .as_str()
+            .unwrap_or("account_input")
+            .to_string()
     }
 
     /// The variable the `text` row of a state fills: what the text area of an input screen
@@ -87,16 +113,24 @@ impl Model {
     /// such a row. The compiled spec writes `{"var": "$text"}` as an operation of its own
     /// (`tools/compile_spec.py`): `{"op": "set_from", "from": "text", "key": "var"}`.
     pub(crate) fn text_row_buffer(&self, state: &str) -> Option<String> {
-        self.spec.transitions.iter()
+        self.spec
+            .transitions
+            .iter()
             .find(|t| t.from == state && t.do_.as_deref() == Some("text"))
             .and_then(|t| {
-                t.set.iter().find(|s| s["op"] == "set_from" && s["from"] == "text").and_then(|s| s["key"].as_str().map(str::to_string))
+                t.set
+                    .iter()
+                    .find(|s| s["op"] == "set_from" && s["from"] == "text")
+                    .and_then(|s| s["key"].as_str().map(str::to_string))
             })
     }
 
     /// The template of a state's screen, or nothing for a state without one.
     pub(crate) fn template_of(&self, state: &str) -> Option<&str> {
-        self.spec.states.get(state).and_then(|st| st.screen.as_deref())
+        self.spec
+            .states
+            .get(state)
+            .and_then(|st| st.screen.as_deref())
     }
 
     /// Takes a key of this screen's keypad ahead of the rows of the flow tables, as the
@@ -153,11 +187,20 @@ impl Model {
         }
         self.pad = vec![];
         let kb = &self.spec.theme["layout"]["keypads"][self.template_of(&self.state).unwrap_or("")];
-        let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        let mut keys: Vec<String> = kb["keys"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|k| k.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
             // the digits change cells, the clear key and the blank keep theirs
-            let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
+            let digits: Vec<usize> = (0..keys.len())
+                .filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit()))
+                .collect();
             let spec_digits: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
             let from_random = self
                 .random
@@ -182,12 +225,25 @@ impl Model {
 
     pub(crate) fn start_pipeline(&mut self, name: &str) {
         let flags = self.host_flags.clone();
-        let stages: Vec<String> = self.spec.pipelines[name]["stages"].as_array().map(|a| {
-            a.iter().filter(|s| s.get("when").map(|w| eval(w, &self.vars, &flags)).unwrap_or(true))
-                .filter_map(|s| s["state"].as_str().map(str::to_string)).collect()
-        }).unwrap_or_default();
+        let stages: Vec<String> = self.spec.pipelines[name]["stages"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter(|s| {
+                        s.get("when")
+                            .map(|w| eval(w, &self.vars, &flags))
+                            .unwrap_or(true)
+                    })
+                    .filter_map(|s| s["state"].as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
         let mut stages = stages;
-        self.state = if stages.is_empty() { "tx.confirm".into() } else { stages.remove(0) };
+        self.state = if stages.is_empty() {
+            "tx.confirm".into()
+        } else {
+            stages.remove(0)
+        };
         self.pipeline_stages = stages;
         self.emit();
     }
@@ -197,7 +253,10 @@ impl Model {
             self.state = self.pipeline_stages.remove(0);
             self.emit()
         } else {
-            self.state = self.pipeline_after.take().unwrap_or_else(|| "alert.tx_signed".into());
+            self.state = self
+                .pipeline_after
+                .take()
+                .unwrap_or_else(|| "alert.tx_signed".into());
             self.emit()
         }
     }
