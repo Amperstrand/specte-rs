@@ -132,7 +132,11 @@ so a row is done only when a story that passed on every executor exercises it.
 `spec/legacy-map.json` is the map of the other side: `tools/legacy_map.py` says for every
 legacy screen, app and menu whether it is ported, stubbed, specified, hardware-only or missing.
 A class is told apart by its file and its name (five apps of the legacy are named `App`), and a
-host command belongs to the app the spec names for it.
+host command belongs to the app the spec names for it. The map also accounts for every call of
+the legacy that opens a screen (163 of its 210 GUI calls; 41 only present a screen built at
+another call, 6 call another app): the screen, the literal words it passes, the spec states
+cited in the function it is in, the stories that show one of them, and whether a state or a
+menu of the spec shows the same words (`tools/legacy_map.py --list --screens`).
 
 The recording crawler (`tools/crawl_legacy.py`) walks the legacy firmware like a user and turns
 what it records into stories (`spec/stories/recorded.json`). A recorded path the spec model
