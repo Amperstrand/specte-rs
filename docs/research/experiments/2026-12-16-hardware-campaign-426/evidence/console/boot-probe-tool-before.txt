@@ -1,0 +1,13 @@
+  1.000 s  {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+  2.000 s  specte-board: booting, sysclk 180 MHz
+  3.000 s  scanner: USART6 at 115200, waiting for the module to answer
+  4.000 s  sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+  5.001 s  display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+  6.001 s  touch: FT6X06 vendor 0x11, model 0x64
+  7.001 s  card: absent
+  8.001 s  smartcard: in the slot, 5 of 5 PIN tries left
+  9.001 s  model: spec fa39eb7f9787c59a2a7f47e7970b2f281be606cd parsed, 513 ms, 574224 bytes of heap in use; st
+ 10.001 s  image: {"image":{"bytes":1552508,"crc32":"0x04ca3ff1"},"image_ms":37,"image_unit":"PASS"}
+ 11.002 s  specte-board: up; the first screen took 70 ms to draw, 171 ms to present; console up
+ 12.002 s  {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do y
+first line after 1.0 s; first screen event after 12.002 s

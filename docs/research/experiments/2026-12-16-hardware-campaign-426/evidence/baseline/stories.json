@@ -1,0 +1,616 @@
+{
+  "recorded": {
+    "passed": 35,
+    "failed": 0,
+    "skipped": 3,
+    "not_judged": 0,
+    "board": {
+      "sd": false
+    },
+    "stories": {
+      "crawl.001": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.2,
+        "steps_passed": 9
+      },
+      "crawl.002": {
+        "ok": true,
+        "steps_total": 11,
+        "seconds": 10.6,
+        "steps_passed": 11
+      },
+      "crawl.003": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.0,
+        "steps_passed": 9
+      },
+      "crawl.004": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.2,
+        "steps_passed": 8
+      },
+      "crawl.005": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.4,
+        "steps_passed": 6
+      },
+      "crawl.006": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.2,
+        "steps_passed": 8
+      },
+      "crawl.007": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.2,
+        "steps_passed": 8
+      },
+      "crawl.008": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.0,
+        "steps_passed": 9
+      },
+      "crawl.009": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.3,
+        "steps_passed": 8
+      },
+      "crawl.011": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.3,
+        "steps_passed": 8
+      },
+      "crawl.012": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.013": {
+        "ok": "skip",
+        "steps_total": 9,
+        "seconds": 8.1,
+        "steps_passed": 8,
+        "skipped_at": 8,
+        "reason": "needs an SD card; the target reports none"
+      },
+      "crawl.014": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "crawl.015": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "crawl.016": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.0,
+        "steps_passed": 9
+      },
+      "crawl.017": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 8.9,
+        "steps_passed": 9
+      },
+      "crawl.018": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.2,
+        "steps_passed": 9
+      },
+      "crawl.019": {
+        "ok": "skip",
+        "steps_total": 9,
+        "seconds": 8.1,
+        "steps_passed": 8,
+        "skipped_at": 8,
+        "reason": "needs an SD card; the target reports none"
+      },
+      "crawl.020": {
+        "ok": "skip",
+        "steps_total": 7,
+        "seconds": 6.4,
+        "steps_passed": 6,
+        "skipped_at": 6,
+        "reason": "needs an SD card; the target reports none"
+      },
+      "crawl.021": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "crawl.022": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "crawl.023": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "crawl.024": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "crawl.025": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.5,
+        "steps_passed": 7
+      },
+      "crawl.026": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.4,
+        "steps_passed": 6
+      },
+      "crawl.027": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.4,
+        "steps_passed": 6
+      },
+      "crawl.028": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "crawl.029": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "crawl.030": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 5.4,
+        "steps_passed": 5
+      },
+      "crawl.031": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "crawl.032": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 5.4,
+        "steps_passed": 5
+      },
+      "crawl.033": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.034": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.035": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.036": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.037": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "crawl.038": {
+        "ok": true,
+        "steps_total": 3,
+        "seconds": 2.8,
+        "steps_passed": 3
+      },
+      "crawl.039": {
+        "ok": true,
+        "steps_total": 3,
+        "seconds": 2.8,
+        "steps_passed": 3
+      }
+    }
+  },
+  "edges": {
+    "passed": 57,
+    "failed": 0,
+    "skipped": 2,
+    "not_judged": 0,
+    "board": {
+      "sd": false
+    },
+    "stories": {
+      "edge.001": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "edge.002": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 6.3,
+        "steps_passed": 7
+      },
+      "edge.003": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.3,
+        "steps_passed": 8
+      },
+      "edge.004": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.2,
+        "steps_passed": 9
+      },
+      "edge.005": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.6,
+        "steps_passed": 7
+      },
+      "edge.006": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.007": {
+        "ok": "skip",
+        "steps_total": 8,
+        "seconds": 6.4,
+        "steps_passed": 6,
+        "skipped_at": 6,
+        "reason": "needs an SD card; the target reports none"
+      },
+      "edge.008": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.5,
+        "steps_passed": 6
+      },
+      "edge.009": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "edge.010": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.011": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.012": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.013": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "edge.014": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.015": {
+        "ok": true,
+        "steps_total": 4,
+        "seconds": 3.7,
+        "steps_passed": 4
+      },
+      "edge.016": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.4,
+        "steps_passed": 6
+      },
+      "edge.017": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.5,
+        "steps_passed": 6
+      },
+      "edge.018": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.019": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.8,
+        "steps_passed": 5
+      },
+      "edge.020": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 4.6,
+        "steps_passed": 5
+      },
+      "edge.021": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.0,
+        "steps_passed": 9
+      },
+      "edge.022": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.023": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 5.4,
+        "steps_passed": 5
+      },
+      "edge.024": {
+        "ok": true,
+        "steps_total": 5,
+        "seconds": 5.6,
+        "steps_passed": 5
+      },
+      "edge.025": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "edge.026": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "edge.027": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.3,
+        "steps_passed": 8
+      },
+      "edge.028": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "edge.029": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.2,
+        "steps_passed": 7
+      },
+      "edge.030": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.031": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.4,
+        "steps_passed": 6
+      },
+      "edge.032": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.8,
+        "steps_passed": 6
+      },
+      "edge.033": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 5.4,
+        "steps_passed": 6
+      },
+      "edge.034": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "edge.035": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "edge.036": {
+        "ok": "skip",
+        "steps_total": 7,
+        "seconds": 6.3,
+        "steps_passed": 6,
+        "skipped_at": 6,
+        "reason": "needs an SD card; the target reports none"
+      },
+      "edge.037": {
+        "ok": true,
+        "steps_total": 10,
+        "seconds": 9.9,
+        "steps_passed": 10
+      },
+      "edge.039": {
+        "ok": true,
+        "steps_total": 9,
+        "seconds": 9.5,
+        "steps_passed": 9
+      },
+      "edge.040": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.041": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.4,
+        "steps_passed": 6
+      },
+      "edge.042": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.043": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.044": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.045": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.046": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.6,
+        "steps_passed": 6
+      },
+      "edge.047": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.3,
+        "steps_passed": 6
+      },
+      "edge.048": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.2,
+        "steps_passed": 7
+      },
+      "edge.049": {
+        "ok": true,
+        "steps_total": 6,
+        "seconds": 6.4,
+        "steps_passed": 6
+      },
+      "edge.050": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.4,
+        "steps_passed": 7
+      },
+      "edge.051": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.4,
+        "steps_passed": 7
+      },
+      "edge.052": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "edge.053": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.3,
+        "steps_passed": 7
+      },
+      "edge.054": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.4,
+        "steps_passed": 7
+      },
+      "edge.055": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.2,
+        "steps_passed": 7
+      },
+      "edge.056": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "edge.057": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.3,
+        "steps_passed": 8
+      },
+      "edge.058": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.2,
+        "steps_passed": 7
+      },
+      "edge.059": {
+        "ok": true,
+        "steps_total": 8,
+        "seconds": 8.1,
+        "steps_passed": 8
+      },
+      "edge.060": {
+        "ok": true,
+        "steps_total": 7,
+        "seconds": 7.4,
+        "steps_passed": 7
+      }
+    }
+  }
+}
