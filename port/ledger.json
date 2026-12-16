@@ -1841,7 +1841,7 @@
           "find": "Not available with a smartcard key"
         },
         {
-          "file": "rust/crypto/src/lib.rs",
+          "file": "rust/crypto/src/seam.rs",
           "find": "The smartcard is not set up.\\n\\nSet it up from a host first (satochip-tool setup)"
         },
         {
