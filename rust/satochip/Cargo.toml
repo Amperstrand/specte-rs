@@ -2,6 +2,7 @@
 name = "specte-satochip"
 version = "0.1.0"
 edition = "2021"
+rust-version.workspace = true
 description = "Satochip JavaCard applet client behind the CardTransport of specte-smartcard: secure channel, PIN, BIP-32 public keys and signatures, with the seed on the card"
 license = "MIT"
 publish = false
