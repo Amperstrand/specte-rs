@@ -528,3 +528,50 @@ impl Crypto for RealCrypto {
         })
     }
 }
+
+/// The form of the code of the recovery phrase, as the wallet crate names it.
+fn seed_form(form: SeedQr) -> specte_wallet::mnemonic::SeedQr {
+    match form {
+        SeedQr::Digits => specte_wallet::mnemonic::SeedQr::Digits,
+        SeedQr::Compact => specte_wallet::mnemonic::SeedQr::Compact,
+        SeedQr::Plaintext => specte_wallet::mnemonic::SeedQr::Plaintext,
+    }
+}
+
+/// What the legacy encodes for the export of a wallet (`export_menu`,
+/// src/apps/wallets/wallet.py:78-87): `json.dumps(obj)`, an object of the descriptor of the
+/// first branch with its checksum (`add_checksum(str(self.descriptor.branch(0)))`) and the
+/// label, with the descriptors of every branch besides where the wallet has more than two.
+fn exported(descriptor: &Descriptor, name: &str) -> Result<String, String> {
+    let first = descriptor.branch(0).map_err(|_| refused("Unknown error"))?;
+    let first =
+        specte_wallet::descriptor::add_checksum(&first).map_err(|_| refused("Unknown error"))?;
+    let mut text = format!(
+        "{{\"descriptor\": {}, \"label\": {}}}",
+        specte_model::json_string(&first),
+        specte_model::json_string(name)
+    );
+    if descriptor.num_branches() > 2 {
+        let mut branches = Vec::new();
+        for branch in 0..descriptor.num_branches() {
+            let text = descriptor
+                .branch(branch as u32)
+                .map_err(|_| refused("Unknown error"))?;
+            branches.push(
+                specte_wallet::descriptor::add_checksum(&text)
+                    .map_err(|_| refused("Unknown error"))?,
+            );
+        }
+        text.pop();
+        text.push_str(", \"branches\": [");
+        text.push_str(
+            &branches
+                .iter()
+                .map(|branch| specte_model::json_string(branch))
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
+        text.push_str("]}");
+    }
+    Ok(text)
+}
