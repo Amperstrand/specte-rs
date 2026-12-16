@@ -27,6 +27,7 @@ mod message;
 /// What the wallet leaves in the memory it used: tests alone (`INV.no-byte-left`).
 #[cfg(all(test, feature = "std"))]
 mod no_byte_left;
+mod ports;
 mod seam;
 mod sign;
 
@@ -60,6 +61,11 @@ pub use specte_wallet::network::Network;
 /// [`Crypto::review`] reads first.
 pub use sign::psbt_bytes;
 
+pub use ports::{Entropy, PinCheck, RemoteKey};
+
+#[cfg(feature = "std")]
+pub use ports::OsEntropy;
+
 /// The line of a refusal, as the legacy's USB host answers an exception of the device
 /// (`error: %s` with what the exception says).
 pub fn refused(what: impl AsRef<str>) -> String {
@@ -84,27 +90,6 @@ fn unhex(text: &str) -> Result<Vec<u8>, String> {
             HexToBytesError::InvalidChar(_) => "Unknown error non-hex digit found",
         })
     })
-}
-
-/// Where the entropy of a new key and of `getrandom` comes from.
-pub trait Entropy {
-    /// Fills `bytes` with entropy, and says whether it did: a source that cannot makes
-    /// the caller refuse instead of showing a key that is not random.
-    fn fill(&self, bytes: &mut [u8]) -> bool;
-}
-
-/// The source of entropy of a host: the random device of the kernel.
-#[cfg(feature = "std")]
-pub struct OsEntropy;
-
-#[cfg(feature = "std")]
-impl Entropy for OsEntropy {
-    fn fill(&self, bytes: &mut [u8]) -> bool {
-        use std::io::Read;
-        std::fs::File::open("/dev/urandom")
-            .and_then(|mut file| file.read_exact(bytes))
-            .is_ok()
-    }
 }
 
 /// The key of the device while it is loaded.
@@ -201,50 +186,6 @@ struct Wallet {
     /// over it once it signed (`Wallet.gaps` of the legacy, src/apps/wallets/wallet.py:38).
     /// Kept for the session alone: nothing is stored.
     gaps: Vec<u32>,
-}
-
-/// Result of verifying a PIN against an external hardware keystore (such as a Satochip card).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PinCheck {
-    /// PIN accepted; `seeded` is true when a seed is already present on the card.
-    Verified { seeded: bool },
-    /// Wrong PIN; `tries_left` remaining before the card blocks the PIN.
-    Wrong { tries_left: u8 },
-}
-
-/// An external key backend whose seed never leaves its own hardware (for example a Satochip
-/// JavaCard applet). The device asks it for PIN verification, BIP-32 public keys and 32-byte
-/// ECDSA signatures.
-pub trait RemoteKey: Send {
-    /// Remaining and maximum PIN attempts at boot when the card is set up; `None` if not set up.
-    fn pin_tries(&mut self) -> Result<Option<(u8, u8)>, String>;
-    /// Verifies the PIN against the card.
-    fn verify_pin(&mut self, pin: &[u8]) -> Result<PinCheck, String>;
-    /// Changes the card PIN using the PIN already verified in this session.
-    fn change_pin(&mut self, new_pin: &[u8]) -> Result<(), String>;
-    /// Logs out of the card (clears verified PIN state; never wipes the seed).
-    fn logout(&mut self);
-    /// The card's authentikey, once known from the handshake (v0.16) or `EXPORT_AUTHENTIKEY`
-    /// (v0.14).
-    fn authentikey(&self) -> Option<bitcoin::secp256k1::PublicKey>;
-    /// Pins the expected authentikey of the card: any card answering with another key is
-    /// refused before credentials are sent to it.
-    fn pin_authentikey(&mut self, key: bitcoin::secp256k1::PublicKey);
-    /// Whether the card session was lost (transport failure, card removed, or wrong card)
-    /// and requires a fresh PIN verification before further use.
-    fn session_lost(&self) -> bool;
-    /// Imports a 64-byte BIP-39 seed onto an unseeded card.
-    fn import_seed(&mut self, seed: &[u8; 64]) -> Result<(), String>;
-    /// Master key fingerprint (first 4 bytes of HASH160 of the master public key).
-    fn fingerprint(&mut self) -> Result<[u8; 4], String>;
-    /// Public extended key at `derivation` (`&[]` is the master public key).
-    fn extended_public(&mut self, derivation: &[u32]) -> Result<HdKey, String>;
-    /// Signs a 32-byte ECDSA digest with the key at `derivation`.
-    fn sign_hash(
-        &mut self,
-        derivation: &[u32],
-        digest: &[u8; 32],
-    ) -> Result<bitcoin::secp256k1::ecdsa::Signature, String>;
 }
 
 /// The wallet of the device: one key, the wallets made from it or added by the host, on
@@ -900,53 +841,6 @@ fn default_wallet_from(
         signable: true,
         gaps,
     })
-}
-
-/// The form of the code of the recovery phrase, as the wallet crate names it.
-fn seed_form(form: SeedQr) -> specte_wallet::mnemonic::SeedQr {
-    match form {
-        SeedQr::Digits => specte_wallet::mnemonic::SeedQr::Digits,
-        SeedQr::Compact => specte_wallet::mnemonic::SeedQr::Compact,
-        SeedQr::Plaintext => specte_wallet::mnemonic::SeedQr::Plaintext,
-    }
-}
-
-/// What the legacy encodes for the export of a wallet (`export_menu`,
-/// src/apps/wallets/wallet.py:78-87): `json.dumps(obj)`, an object of the descriptor of the
-/// first branch with its checksum (`add_checksum(str(self.descriptor.branch(0)))`) and the
-/// label, with the descriptors of every branch besides where the wallet has more than two.
-fn exported(descriptor: &Descriptor, name: &str) -> Result<String, String> {
-    let first = descriptor.branch(0).map_err(|_| refused("Unknown error"))?;
-    let first =
-        specte_wallet::descriptor::add_checksum(&first).map_err(|_| refused("Unknown error"))?;
-    let mut text = format!(
-        "{{\"descriptor\": {}, \"label\": {}}}",
-        specte_model::json_string(&first),
-        specte_model::json_string(name)
-    );
-    if descriptor.num_branches() > 2 {
-        let mut branches = Vec::new();
-        for branch in 0..descriptor.num_branches() {
-            let text = descriptor
-                .branch(branch as u32)
-                .map_err(|_| refused("Unknown error"))?;
-            branches.push(
-                specte_wallet::descriptor::add_checksum(&text)
-                    .map_err(|_| refused("Unknown error"))?,
-            );
-        }
-        text.pop();
-        text.push_str(", \"branches\": [");
-        text.push_str(
-            &branches
-                .iter()
-                .map(|branch| specte_model::json_string(branch))
-                .collect::<Vec<_>>()
-                .join(", "),
-        );
-        text.push_str("]}");
-    }
-    Ok(text)
 }
 
 #[cfg(test)]
