@@ -26,6 +26,17 @@ lists the widget types its screen templates need.
 The map covers the UX surface only: the classes, their menus and the commands of the
 host. The functions behind them (miniscript, BIP85, ...) are planned areas and stay
 "not inventoried" until they get a generator.
+
+Besides the items, the block `screens` accounts for every call of the legacy that opens a
+screen (`python3 tools/legacy_map.py --list --screens`): the inventory tells 210 GUI calls
+apart as 163 that open a screen, 41 that only present a screen built at another call and 6
+that call another app. Each of the 163 is one row: where it is, the screen it opens and the
+literal texts it passes (what the legacy shows there), the spec states cited in the function
+it is in, the stories that show one of them, and whether a state of the spec shows the same
+words (title, note, message: compared without case, whitespace or end punctuation; a
+placeholder of the spec agrees with anything). A screen the spec has no state for is
+`uncited`, or `cited` when the function is cited by a menu or a transition only; the 29
+loaders (`show_loader`) are told apart, as the spec has two progress states.
 """
 from __future__ import annotations
 
@@ -65,6 +76,19 @@ LEGEND = {
 }
 STATUSES = tuple(LEGEND)
 PROVEN = ("ported", "stubbed")
+SCREEN_LEGEND = {
+    "reached": "a story shows one of the spec states cited in the function the call is in",
+    "specified": "the function is cited by spec states, and no story shows one of them",
+    "cited": "the spec cites the function by a menu, a transition, a template or a command only: "
+             "no state stands for the screen",
+    "uncited": "no row of the spec cites the function the call is in",
+    "template": "the GUI layer's own implementation of a screen (src/gui): what a screen template "
+                "mirrors, not a screen of an app",
+    "out of scope": "Liquid (src/apps/wallets/liquid): not in this build (D14)",
+}
+SCREEN_STATUSES = tuple(SCREEN_LEGEND)
+OUT_OF_SCOPE = ("src/apps/wallets/liquid/",)
+ROLES = ("title", "note", "message")
 
 
 def class_key(path: str, name: str) -> str:
@@ -190,6 +214,89 @@ def replay_stories(spec: dict) -> tuple[dict, dict]:
     return r["fired"], r["seen"]
 
 
+def norm(text: str | None) -> str:
+    """A text as the words of it: one space between the words, no case, no end punctuation."""
+    return re.sub(r"[\s?!.]+$", "", " ".join((text or "").split())).lower()
+
+
+def shown_by(sid: str, spec: dict) -> dict:
+    """What a state of the spec shows: its title, note and message -- and for a menu state, which has
+    no title of its own, the title and the note of its menu (spec/menus.json)."""
+    st = spec["states"].get(sid) or {}
+    texts = {r: st.get(r) for r in ROLES if st.get(r)}
+    menu = spec["menus"]["menus"].get(st.get("menu")) if st.get("menu") else None
+    if menu:
+        for r in ("title", "note"):
+            texts.setdefault(r, menu.get(r))
+    return {r: v for r, v in texts.items() if v}
+
+
+def texts_match(texts: dict, states: list, menus: list, spec: dict) -> bool | None:
+    """Whether a state or a menu cited in the same function as the call shows the texts the call
+    passes, role by role (title, note, message). True: one does; False: none does; None: nothing to
+    compare."""
+    roles = {r: texts[r] for r in ROLES if texts.get(r)}
+    if not roles or not (states or menus):
+        return None
+    candidates = [shown_by(sid, spec) for sid in states]
+    candidates += [{r: v for r, v in (spec["menus"]["menus"].get(mid) or {}).items() if r in ROLES and v}
+                   for mid in menus]
+    verdicts = []
+    for cand in candidates:
+        shared = [r for r in roles if cand.get(r)]
+        if shared:
+            verdicts.append(all("{{" in cand[r] or norm(cand[r]) == norm(roles[r]) for r in shared))
+    return any(verdicts) if verdicts else None
+
+
+def screen_rows(inventory: dict, cites: dict, spec: dict, stories_of_state: dict) -> dict:
+    """The block `screens` of the map: one row for each call of the legacy that opens a screen.
+    `cites` is what the spec cites, by the function it cites: (file, class or None, function)."""
+    spec_states = spec["states"]
+    holders: list[tuple[str, str | None, dict]] = []
+    for mod in inventory["modules"]:
+        holders += [(mod["path"], c["name"], mt) for c in mod.get("classes", []) for mt in c.get("methods", [])]
+        holders += [(mod["path"], None, f) for f in mod.get("functions", [])]
+    rows: list[dict] = []
+    for path, cls, fn in holders:
+        for g in fn.get("gui_calls", []):
+            if g.get("kind", "screen") != "screen":
+                continue
+            c = cites.get((path, cls, fn["name"]), {})
+            states, menus = sorted(set(c.get("state", []))), sorted(set(c.get("menu", [])))
+            stories = sorted({sid for s in states for sid in stories_of_state.get(s, [])})
+            if path.startswith(OUT_OF_SCOPE):
+                status = "out of scope"
+            elif path.startswith("src/gui/"):
+                status = "template"
+            elif stories:
+                status = "reached"
+            elif states:
+                status = "specified"
+            elif any(c.get(k) for k in ("menu", "transition", "template", "command")):
+                status = "cited"
+            else:
+                status = "uncited"
+            rows.append({
+                "file": path, "line": g["line"], "call": g["call"], "screen": g.get("screen"),
+                "loader": g.get("screen") == "show_loader",
+                "in": f"{path}:{cls + '.' if cls else ''}{fn['name']}",
+                "texts": g.get("texts", {}), "states": states, "menus": menus, "stories": stories,
+                "status": status, "texts_match": texts_match(g.get("texts", {}), states, menus, spec),
+            })
+    rows.sort(key=lambda r: (r["file"], r["line"], r["call"]))
+    by_status = {s: sum(1 for r in rows if r["status"] == s) for s in SCREEN_STATUSES}
+    loaders = [r for r in rows if r["loader"]]
+    verdicts = Counter(r["texts_match"] for r in rows)
+    return {
+        "legend": SCREEN_LEGEND, "total": len(rows), "by_status": by_status,
+        "loaders": {"total": len(loaders), "by_status": {s: sum(1 for r in loaders if r["status"] == s) for s in SCREEN_STATUSES}},
+        "texts": {"comparable": verdicts[True] + verdicts[False], "match": verdicts[True],
+                  "differ": verdicts[False], "not_comparable": verdicts[None]},
+        "rows": rows,
+    }
+
+
 def build() -> dict:
     inventory = json.loads((ROOT / "spec" / "legacy" / "inventory.json").read_text(encoding="utf-8"))
     spec = load_spec()
@@ -238,10 +345,15 @@ def build() -> dict:
 
     attr: dict[str, dict[str, list]] = {it["id"]: {"state": [], "transition": [], "menu": [], "template": [], "command": []}
                                         for it in items}
+    # what the spec cites, for every function of the legacy and not the items' alone (the screens)
+    cites: dict[tuple, dict[str, list]] = {}
     for citation, collection, iid, handle in cited:
         cls, meth = resolve(citation, index)
         if cls is None:
             continue
+        c = cites.setdefault((cls["file"], cls["name"], meth["name"] if meth else None),
+                             {"state": [], "transition": [], "menu": [], "template": [], "command": []})
+        c[collection].append(iid)
         for target in (class_key(cls["file"], cls["name"]),
                        f"{class_key(cls['file'], cls['name'])}.{meth['name']}" if meth else None):
             if target in attr:
@@ -335,6 +447,7 @@ def build() -> dict:
     total["total"] = sum(total.values())
     exercised_t = {k for ks in fired.values() for k in ks}
     exercised_s = {x for ss in seen.values() for x in ss} & set(spec["states"])
+    screens = screen_rows(inventory, cites, spec, stories_of_s)
     return {
         "$comment": "Generated by tools/legacy_map.py; do not edit. Legacy UX surface -> spec items -> stories "
                     "-> new repo (Rust model, renderer, port map).",
@@ -348,6 +461,7 @@ def build() -> dict:
                                  "pending_widget_types": sorted({k for v in pending.values() for k in v})},
                     "port_map": dict(sorted(rows_all.items(), key=lambda p: -p[1]))},
         "areas": {"ux": result},
+        "screens": screens,   # after the items: the ledger (tools/obligations.py) holds the line of each item
         "planned_areas": [{"id": "tests", "status": "not inventoried"},
                           {"id": "features", "status": "not inventoried", "examples": ["miniscript", "bip85"]}],
     }
@@ -360,6 +474,7 @@ def render(m: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--screens", action="store_true", help="with --list: the screens alone, those that are open")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
@@ -378,7 +493,23 @@ def main() -> int:
           f"over {sum(1 for t in drawn.values() if t['rows_not_drawn'])} templates "
           "(read from port/rendered.json, written by the test `rendered` of specte-render); "
           f"port/map.json rows: " + ", ".join(f"{n} {s}" for s, n in p.items()))
-    if args.list:
+    sc = m["screens"]
+    print(f"  screens: {sc['total']} calls of the legacy open a screen -> "
+          + ", ".join(f"{s} {n}" for s, n in sc["by_status"].items())
+          + f"; loaders {sc['loaders']['total']} (" + ", ".join(f"{s} {n}" for s, n in sc["loaders"]["by_status"].items() if n)
+          + f"); texts: {sc['texts']['match']} of {sc['texts']['comparable']} comparable agree with a state of the spec, "
+          f"{sc['texts']['differ']} differ, {sc['texts']['not_comparable']} have no literal text or no state")
+    if args.list and args.screens:
+        for r in sc["rows"]:
+            if r["status"] in ("reached", "template", "out of scope") and r["texts_match"] is not False:
+                continue
+            shown = ", ".join(f"{role} {v!r}" for role, v in r["texts"].items())
+            verdict = {True: "the words of a state of the spec", False: "no state of its function shows these words",
+                       None: "no literal text to compare"}[r["texts_match"]]
+            print(f"  {r['status']:<13} {r['file'].replace('src/', '')}:{r['line']:<4} {r['call']} ({r['screen']}) in {r['in'].split(':', 1)[1]}"
+                  f"  {shown or '(texts are variables)'} | states: {', '.join(r['states']) or 'none'}"
+                  f"{' (loader)' if r['loader'] else ''} | stories: {len(r['stories'])} | {verdict}")
+    elif args.list:
         for it in m["areas"]["ux"]:
             if it["status"] == "ported":
                 continue

@@ -147,6 +147,12 @@ Read from `tools/coverage.py` and `tools/status.py` at `2dafb20`:
   (47 until 2026-12-16, #442: the five apps named `App` were one item, and a host command was
   no item's), 7 are ported, 33 stubbed, 7 specified, 5 missing; 23 of 23 screen templates are
   rendered completely (`port/rendered.json`, D20).
+- **The screens of the legacy** (the block `screens` of the map, since 2026-12-16, #442): of the
+  163 calls of the legacy that open a screen, 89 are reached by a story, 31 are specified, 8 are
+  cited with no state for the screen, 12 are uncited, 11 are the GUI layer's own implementation
+  and 12 are Liquid (out of the build, D14). 29 are loaders, 12 of those in the build without a
+  state of the spec. Of the 84 calls that pass literal words, 73 agree with a state or a menu of
+  the spec and 11 do not.
 
 These are counts of what the stories reach, not of what is built: a screen can be built and
 tested by the tests of a crate, and count as not reached because no story walks through it.

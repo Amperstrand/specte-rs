@@ -163,5 +163,147 @@ class HostCommandsOfTheTree(unittest.TestCase):
                 self.assertGreaterEqual(held[cid], 1, f"no app of the legacy is the item of the command {cid}")
 
 
+def site(line: int, call: str, screen: str | None = "Alert", kind: str = "screen", texts: dict | None = None) -> dict:
+    """One GUI call of an inventory, as tools/extract_inventory.py records it."""
+    return {"line": line, "kind": kind, "call": call, "screen": screen, "texts": texts or {}, "source": f"src/{line}"}
+
+
+def module(path: str, cls: str | None, bases: list, methods: list, functions: list | None = None) -> dict:
+    classes = [{"name": cls, "line": 3, "bases": bases, "doc": None, "attributes": {}, "methods": methods}] if cls else []
+    return {"path": path, "lines": 99, "classes": classes, "functions": functions or [], "gui_calls": []}
+
+
+DEMO = "src/apps/demo.py"
+GUI = "src/gui/async_gui.py"
+LIQUID = "src/apps/wallets/liquid/manager.py"
+SITES = {"modules": [
+    module(DEMO, "App", ["BaseApp"], [
+        method("menu", 10, [site(11, "menu", "Menu", texts={"title": "What do you want to do?"}),
+                            site(12, "alert", texts={"title": "Error!", "message": "Failed!"}),
+                            site(13, "show", None, "presenting"), site(14, "communicate", None, "cross-app")]),
+        method("wipe", 20, [site(21, "Prompt", "Prompt", texts={"title": "Wipe the device?"}),
+                            site(22, "show_loader", "show_loader", texts={"title": "Wiping the device..."})]),
+        method("quiet", 30, [site(31, "alert", texts={"title": "Tada!"})])]),
+    module(GUI, "AsyncGUI", [], [method("alert", 10, [site(11, "Alert")])]),
+    module(LIQUID, "LWalletManager", ["BaseApp"], [method("menu", 10, [site(11, "menu", "Menu", texts={"title": "Liquid"})])]),
+    module("src/specter.py", None, [], [], [method("standalone", 50, [site(51, "alert", texts={"title": "Hello", "message": "From a function"})])]),
+]}
+
+
+def cites(states=(), menus=(), templates=(), commands=(), transitions=()) -> dict:
+    return {"state": list(states), "menu": list(menus), "template": list(templates), "command": list(commands),
+            "transition": list(transitions)}
+
+
+CITES = {(DEMO, "App", "menu"): cites(["demo.menu", "alert.failed"]),
+         (DEMO, "App", "wipe"): cites(["prompt.wipe"]),
+         (DEMO, "App", "quiet"): cites(menus=["settings.device"]),
+         (GUI, "AsyncGUI", "alert"): cites(templates=["alert"]),
+         (LIQUID, "LWalletManager", "menu"): cites(["liquid.menu"])}
+STATES = {"demo.menu": {"title": "What do you want to do?", "note": None, "message": None, "buttons": ["One", "Close"]},
+          "alert.failed": {"title": "Error!", "note": None, "message": "Failed!", "buttons": ["OK"]},
+          "prompt.wipe": {"title": "Wipe?", "note": None, "message": None, "buttons": ["Yes", "No"]},
+          "liquid.menu": {"title": "Liquid", "note": None, "message": None, "buttons": []},
+          "placeholder": {"title": "{{error}}", "note": None, "message": None, "buttons": []}}
+MENUS = {"demo.pick": {"title": "Select the key", "note": None, "items": []}}
+STATES["pick.state"] = {"title": None, "note": None, "message": None, "buttons": [], "menu": "demo.pick"}
+SPEC = {"states": STATES, "menus": {"menus": MENUS}}
+STORIES = {"demo.menu": ["story.a"], "alert.failed": ["story.b"]}
+
+
+class TheScreensOfTheLegacy(unittest.TestCase):
+    """Of the 221 GUI calls of the legacy 173 open a screen. Each is one row of the map, with the
+    spec states cited in the function it is in and the stories that show one of them."""
+
+    def setUp(self) -> None:
+        self.block = legacy_map.screen_rows(copy.deepcopy(SITES), copy.deepcopy(CITES), SPEC, STORIES)
+        self.rows = {(r["file"], r["line"]): r for r in self.block["rows"]}
+
+    def test_a_row_for_each_call_that_opens_a_screen_and_no_other(self) -> None:
+        self.assertEqual(self.block["total"], 8)
+        self.assertEqual(set(self.rows), {(DEMO, 11), (DEMO, 12), (DEMO, 21), (DEMO, 22), (DEMO, 31), (GUI, 11), (LIQUID, 11),
+                                          ("src/specter.py", 51)})
+
+    def test_what_a_row_says(self) -> None:
+        r = self.rows[(DEMO, 12)]
+        self.assertEqual((r["file"], r["line"], r["call"], r["screen"], r["in"]), (DEMO, 12, "alert", "Alert", f"{DEMO}:App.menu"))
+        self.assertEqual(r["texts"], {"title": "Error!", "message": "Failed!"})
+        self.assertEqual((r["states"], r["stories"], r["status"]), (["alert.failed", "demo.menu"], ["story.a", "story.b"], "reached"),
+                         "the states are the ones cited in the function the call is in")
+        self.assertEqual(self.rows[("src/specter.py", 51)]["in"], "src/specter.py:standalone")
+
+    def test_the_status_of_each(self) -> None:
+        self.assertEqual({k: r["status"] for k, r in self.rows.items()}, {
+            (DEMO, 11): "reached", (DEMO, 12): "reached",
+            (DEMO, 21): "specified", (DEMO, 22): "specified",     # cited by a state, no story shows it
+            (DEMO, 31): "cited",                                  # the function is cited by a menu only
+            (GUI, 11): "template",                                # the GUI layer's own implementation
+            (LIQUID, 11): "out of scope",                         # Liquid, D14
+            ("src/specter.py", 51): "uncited"})
+        self.assertEqual(self.block["by_status"], {"reached": 2, "specified": 2, "cited": 1, "uncited": 1, "template": 1, "out of scope": 1})
+        self.assertEqual(set(self.block["by_status"]), set(legacy_map.SCREEN_LEGEND))
+        self.assertEqual(sum(self.block["by_status"].values()), self.block["total"])
+
+    def test_the_loader_is_told_apart(self) -> None:
+        self.assertEqual(self.block["loaders"]["total"], 1)
+        self.assertEqual({s: n for s, n in self.block["loaders"]["by_status"].items() if n}, {"specified": 1})
+        self.assertEqual(set(self.block["loaders"]["by_status"]), set(legacy_map.SCREEN_LEGEND))
+        self.assertEqual(self.rows[(DEMO, 22)]["loader"], True)
+
+    def test_the_texts_a_call_passes_against_the_states_of_its_function(self) -> None:
+        verdict = {(DEMO, 11): True, (DEMO, 12): True, (DEMO, 21): False, (DEMO, 22): False, (DEMO, 31): None,
+                   (GUI, 11): None, (LIQUID, 11): True, ("src/specter.py", 51): None}
+        self.assertEqual({k: r["texts_match"] for k, r in self.rows.items()}, verdict)
+        self.assertEqual(self.block["texts"], {"comparable": 5, "match": 3, "differ": 2, "not_comparable": 3})
+
+    def test_the_texts_compare_without_case_whitespace_or_end_punctuation(self) -> None:
+        self.assertEqual(legacy_map.norm("  Wipe   the Device? "), "wipe the device")
+        self.assertEqual(legacy_map.norm("Error!"), legacy_map.norm("error !"))
+
+    def test_a_placeholder_of_the_spec_agrees_with_any_text(self) -> None:
+        block = legacy_map.screen_rows(copy.deepcopy(SITES), {(DEMO, "App", "quiet"): cites(["placeholder"])}, SPEC, {})
+        row = next(r for r in block["rows"] if (r["file"], r["line"]) == (DEMO, 31))
+        self.assertEqual((row["status"], row["texts_match"]), ("specified", True))
+
+    def test_a_menu_state_shows_the_title_of_its_menu(self) -> None:
+        """A menu state of the spec has no title of its own: the title and the note are its menu's."""
+        self.assertEqual(legacy_map.shown_by("pick.state", SPEC), {"title": "Select the key"})
+        self.assertEqual(legacy_map.shown_by("alert.failed", SPEC), {"title": "Error!", "message": "Failed!"})
+        inv = copy.deepcopy(SITES)
+        inv["modules"][0]["classes"][0]["methods"][2]["gui_calls"] = [
+            {"line": 31, "kind": "screen", "call": "Menu", "screen": "Menu", "texts": {"title": "select the key"}, "source": ""}]
+        block = legacy_map.screen_rows(inv, {(DEMO, "App", "quiet"): cites(["pick.state"])}, SPEC, {})
+        row = next(r for r in block["rows"] if (r["file"], r["line"]) == (DEMO, 31))
+        self.assertEqual((row["status"], row["texts_match"]), ("specified", True))
+        by_menu = legacy_map.screen_rows(inv, {(DEMO, "App", "quiet"): cites(menus=["demo.pick"])}, SPEC, {})
+        row = next(r for r in by_menu["rows"] if (r["file"], r["line"]) == (DEMO, 31))
+        self.assertEqual((row["status"], row["texts_match"]), ("cited", True), "a menu of the function shows these words")
+
+    def test_a_call_whose_texts_are_variables_is_not_compared(self) -> None:
+        """Nothing to compare is not a match: it is not counted either way."""
+        block = legacy_map.screen_rows(copy.deepcopy(SITES), {(DEMO, "App", "wipe"): cites(["prompt.wipe"])}, SPEC, {})
+        row = next(r for r in block["rows"] if (r["file"], r["line"]) == (DEMO, 21))
+        self.assertEqual((row["status"], row["texts_match"]), ("specified", False), "the words differ from the state's")
+        plain = legacy_map.screen_rows(copy.deepcopy(SITES), {(GUI, "AsyncGUI", "alert"): cites(["prompt.wipe"])}, SPEC, {})
+        self.assertIsNone(next(r for r in plain["rows"] if (r["file"], r["line"]) == (GUI, 11))["texts_match"])
+        self.assertEqual(block["texts"], {"comparable": 2, "match": 0, "differ": 2, "not_comparable": 6})
+
+    def test_on_the_tree_every_screen_of_the_legacy_is_a_row(self) -> None:
+        m = legacy_map.build()
+        inv = json.loads((legacy_map.ROOT / "spec" / "legacy" / "inventory.json").read_text(encoding="utf-8"))
+        sites = [g for mod in inv["modules"] for g in mod["gui_calls"] if g["kind"] == "screen"]
+        block = m["screens"]
+        self.assertEqual(block["total"], len(sites))
+        self.assertEqual(len(block["rows"]), len(sites))
+        self.assertEqual(sum(block["by_status"].values()), block["total"])
+        self.assertEqual(sum(block["loaders"]["by_status"].values()), block["loaders"]["total"])
+        functions = {(mod["path"], c["name"], mt["name"]) for mod in inv["modules"] for c in mod["classes"] for mt in c["methods"]}
+        functions |= {(mod["path"], None, f["name"]) for mod in inv["modules"] for f in mod["functions"]}
+        for row in block["rows"]:
+            path, _, rest = row["in"].rpartition(":")
+            self.assertIn((path, *rest.rsplit(".", 1)) if "." in rest else (path, None, rest), functions, row["in"])
+        self.assertNotIn("screens", m["summary"], "the totals are in the block; the summary stays as the ledger's lines are")
+
+
 if __name__ == "__main__":
     unittest.main()
