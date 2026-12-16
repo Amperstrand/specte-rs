@@ -246,7 +246,7 @@ impl Save {
 /// the spec writes a bare name of `spec/menus.json` as `["flag", name]` where a table
 /// calls it a flag, and as `["var", name]` where a row says it as a word
 /// (`tools/compile_spec.py`); the model reads both from the flags first
-/// ([`crate::value_of`]).
+/// ([`crate::compiled_spec::value_of`]).
 pub fn reads(expr: &J, flag: &str) -> bool {
     match expr.as_array() {
         Some(parts) if !parts.is_empty() => {
