@@ -1,0 +1,18 @@
+# The two images of images.json, built again on 2026-12-16 from the tree of the commit of the pull request, with
+# the two comments as they were at the flash (the module doc of firmware/src/scard.rs, the comment of the
+# feature bench-console in firmware/Cargo.toml: the difference of that tree to the commit is comments alone),
+# in the order of the first build and in the same place; the tree put back after. The output of the script.
+the tree with the two comments as at the flash:
+   rust/board/firmware/Cargo.toml   |  6 +++---
+    rust/board/firmware/src/scard.rs | 21 ++++++---------------
+    2 files changed, 9 insertions(+), 18 deletions(-)
+lines of the difference that are not comments: 0
+build relay [satochip,card-relay,bench-console] exit 0
+relay: built again 1530684 bytes a534496337972d00b0d56ceb727f5c298cdac9ee417af6c7df5b257f6e3ff471
+relay: flashed      1530684 bytes a534496337972d00b0d56ceb727f5c298cdac9ee417af6c7df5b257f6e3ff471
+relay: THE SAME
+build keeper [satochip,bench-console] exit 0
+keeper: built again 1555820 bytes 5236b05ee70797b380041e06028a3d0b464c485c5e4a0be6735f4d174f062670
+keeper: flashed      1555820 bytes 5236b05ee70797b380041e06028a3d0b464c485c5e4a0be6735f4d174f062670
+keeper: THE SAME
+tree put back: ''

@@ -27,7 +27,11 @@ Everything below was taken on two images, the figures of `tools/firmware.py`, th
 
 The relay image is the smaller: with `card-relay` the wallet does not take the card (it is
 the entropy wallet of the chip, and the card is the host's to speak to), so the client of the
-applet is not in that image.
+applet is not in that image. Both were built before the commit, and before two comments of the
+firmware changed (the module doc of `scard.rs`, the comment of the feature in `Cargo.toml`);
+built again from the tree of the commit with those two comments as they were at the flash, in
+the same place and in the order of the first build, each is the same byte for byte
+([images-built-again.txt](rust-board-06-evidence/images-built-again.txt)).
 
 ## Outcome
 
