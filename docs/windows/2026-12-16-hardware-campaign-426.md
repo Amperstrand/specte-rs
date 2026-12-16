@@ -75,8 +75,8 @@ not: a cryptographic campaign, a penetration test, a new simulator, a new policy
 
 ## 4. State at open
 
-- `origin/main` at the open: `8e59479` (#430). Open pull requests: #431 (a draft) and #432,
-  neither of this lane. The lane owns #426 only.
+- `origin/main` at the open: `b787379` (#431). One pull request open, #432, not of this lane.
+  The lane owns #426 only.
 - `tools/status.py` on `38e1d77`: the spec has 114 states, 335 transitions and 18 host
   commands; 53 stories are hand-written and 58 recorded; 162 of 335 transitions fired (131 of
   the 188 the simulator can test), 87 of 114 states seen.
