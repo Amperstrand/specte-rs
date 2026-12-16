@@ -7,26 +7,26 @@
 //! same at the model, in the three forms).
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
-use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
 use bitcoin::absolute::LockTime;
 use bitcoin::bip32::{ChildNumber, Fingerprint};
-use bitcoin::hashes::{Hash, sha256d};
+use bitcoin::hashes::{sha256d, Hash};
 use bitcoin::psbt::{Input, Psbt};
 use bitcoin::secp256k1::{Secp256k1, SecretKey};
 use bitcoin::transaction::Version;
 use bitcoin::{Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid};
 use embedded_graphics::geometry::Size;
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
-use serde_json::{Value as J, json};
+use serde_json::{json, Value as J};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::{Board, Flow, Session};
 use specte_model::{Clock, Model, Spec, Var};
 use specte_qr_encode::PsbtQrDecoder;
-use specte_render::{Canvas, draw};
+use specte_render::{draw, Canvas};
 use specte_wallet::network::p2wpkh;
 use specte_wallet::path::HARDENED;
 use specte_wallet::psbt;
@@ -72,7 +72,7 @@ impl Board for SteppedBoard {
 
     fn step_clock(&mut self, ms: u64) -> bool {
         self.0
-            .0
+             .0
             .fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
         true
     }
@@ -204,7 +204,11 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
     ));
     session.opening();
 
-    let open = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Scan QR code"}));
+    let open = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Scan QR code"}),
+    );
     assert_eq!(open[0]["template"], "progress");
     assert_eq!(open[0]["title"], "Scanning...");
 
@@ -234,31 +238,71 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
             assert_eq!(refused[0]["title"], "Host error");
             let ack = &refused[1];
             assert_eq!(
-                (ack["cmd"].clone(), ack["ok"].clone(), ack["refused"].clone(), ack["part"].clone(), ack["of"].clone()),
-                (json!("scan"), json!(false), json!("conflict"), json!(1), json!(total_in))
+                (
+                    ack["cmd"].clone(),
+                    ack["ok"].clone(),
+                    ack["refused"].clone(),
+                    ack["part"].clone(),
+                    ack["of"].clone()
+                ),
+                (
+                    json!("scan"),
+                    json!(false),
+                    json!("conflict"),
+                    json!(1),
+                    json!(total_in)
+                )
             );
-            assert_eq!(ack["error"], refused[0]["message"], "the acknowledgement carries the line of the alert");
+            assert_eq!(
+                ack["error"], refused[0]["message"],
+                "the acknowledgement carries the line of the alert"
+            );
             assert_eq!(session.seq(), seq_before + 1, "the alert is a screen shown");
-            assert!(!session.model().in_host_request(), "nothing reached the wallet");
+            assert!(
+                !session.model().in_host_request(),
+                "nothing reached the wallet"
+            );
             // its OK is the menu the scan was opened from, and the scan starts over
-            let back = send(&mut session, &mut board, &json!({"cmd": "click", "text": "OK"}));
+            let back = send(
+                &mut session,
+                &mut board,
+                &json!({"cmd": "click", "text": "OK"}),
+            );
             assert_eq!(back[0]["template"], "menu");
-            let open = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Scan QR code"}));
+            let open = send(
+                &mut session,
+                &mut board,
+                &json!({"cmd": "click", "text": "Scan QR code"}),
+            );
             assert_eq!(open[0]["template"], "progress");
             idx = 0;
         }
         let part = format!("p{}of{} {}", idx + 1, total_in, chunks[idx]);
-        let out = send(&mut session, &mut board, &json!({"cmd": "scan", "frame": part}));
+        let out = send(
+            &mut session,
+            &mut board,
+            &json!({"cmd": "scan", "frame": part}),
+        );
         assert_eq!(out.len(), 2, "{out:?}");
         if idx + 1 < total_in {
             // the screen of the scan says how far the code is: a mark for each part, green
             // where it is read
             assert_eq!(out[0]["template"], "progress");
-            let labels = out[0]["labels"].as_array().expect("the labels of the screen");
+            let labels = out[0]["labels"]
+                .as_array()
+                .expect("the labels of the screen");
             assert_eq!(labels.len(), 1, "{out:?}");
             let marks = labels[0].as_str().expect("marks");
-            assert_eq!(marks.matches("# ").count(), total_in, "a mark for each part of the code");
-            assert_eq!(marks.matches("#00F100").count(), idx + 1, "green where a part is read");
+            assert_eq!(
+                marks.matches("# ").count(),
+                total_in,
+                "a mark for each part of the code"
+            );
+            assert_eq!(
+                marks.matches("#00F100").count(),
+                idx + 1,
+                "green where a part is read"
+            );
             assert_eq!(
                 out[1],
                 json!({"event": "ack", "cmd": "scan", "ok": true, "error": null, "seq": out[0]["seq"], "part": idx + 1, "of": total_in}),
@@ -276,22 +320,38 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
     }
 
     // Slide the review page and toggle details before authorizing
-    let slid = send(&mut session, &mut board, &json!({"cmd": "slide", "rows": 4}));
+    let slid = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "slide", "rows": 4}),
+    );
     assert_eq!(slid[1]["ok"], true);
     assert_eq!(slid[1]["moved"], 4);
-    let toggled = send(&mut session, &mut board, &json!({"cmd": "click", "text": "toggle"}));
+    let toggled = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "toggle"}),
+    );
     assert_eq!(toggled[0]["template"], "transaction");
     assert!(session.model().in_host_request());
 
     // Confirm signs with the real wallet and opens alert.tx_signed (no host event)
-    let confirmed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Confirm"}));
+    let confirmed = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Confirm"}),
+    );
     assert_eq!(confirmed.len(), 2, "{confirmed:?}");
     assert!(confirmed.iter().all(|e| e["event"] != "host"));
     assert_eq!(confirmed[0]["template"], "qr_alert");
     assert_eq!(confirmed[0]["title"], "Transaction is signed!");
 
     let frame0 = session.model().signed_psbt_frame().expect("frame 0");
-    assert!(frame0.total > 1, "expected multi-part signed QR, got {}", frame0.total);
+    assert!(
+        frame0.total > 1,
+        "expected multi-part signed QR, got {}",
+        frame0.total
+    );
     assert_eq!(frame0.part, 1);
     assert_eq!(session.screen().qrs.len(), 1);
     let mut rendered = vec![render_png(&session)];
@@ -318,7 +378,10 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
     // Every animated frame renders distinct pixels
     for i in 0..rendered.len() {
         for j in (i + 1)..rendered.len() {
-            assert_ne!(rendered[i], rendered[j], "frames {i} and {j} rendered identically");
+            assert_ne!(
+                rendered[i], rendered[j],
+                "frames {i} and {j} rendered identically"
+            );
         }
     }
     // One more 500ms tick wraps back to part 1 with identical pixels
@@ -342,8 +405,7 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
     assert_eq!(joined.last().unwrap().as_deref(), Some(signed_b64));
     // ... and the ECDSA signature is the input key's
     let signed_psbt = psbt::decode_base64(signed_b64).expect("signed psbt");
-    let sig = signed_psbt
-        .inputs[0]
+    let sig = signed_psbt.inputs[0]
         .partial_sigs
         .get(&in_pub)
         .expect("partial signature");
@@ -352,7 +414,11 @@ fn a_code_comes_in_part_by_part_is_signed_and_leaves_as_an_animated_code_frame_b
         "ECDSA signature invalid"
     );
 
-    let closed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Close"}));
+    let closed = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Close"}),
+    );
     assert_eq!(closed[0]["template"], "menu");
     assert!(!session.model().has_signed_psbt());
 }
@@ -384,11 +450,19 @@ fn refresh_redraws_crypto_psbt_fountain_without_screen_command() {
     assert!(session.take_screen().is_some());
     assert!(!session.refresh());
 
-    send(&mut session, &mut board, &json!({"cmd": "click", "text": "Scan QR code"}));
+    send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Scan QR code"}),
+    );
     let _ = session.take_screen();
     for idx in 0..64 {
         let frame = encoder.part_at(idx);
-        let out = send(&mut session, &mut board, &json!({"cmd": "qr", "frame": frame}));
+        let out = send(
+            &mut session,
+            &mut board,
+            &json!({"cmd": "qr", "frame": frame}),
+        );
         let _ = session.take_screen();
         if out[1].get("complete") == Some(&json!(true)) {
             break;
@@ -399,7 +473,11 @@ fn refresh_redraws_crypto_psbt_fountain_without_screen_command() {
     assert!(!session.refresh(), "review screen is not animated");
     assert!(session.take_screen().is_none());
 
-    let confirmed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Confirm"}));
+    let confirmed = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Confirm"}),
+    );
     assert_eq!(confirmed[0]["template"], "qr_alert");
     assert!(session.take_screen().is_some());
     let seq_at_alert = session.seq();
@@ -418,7 +496,10 @@ fn refresh_redraws_crypto_psbt_fountain_without_screen_command() {
         assert!(f.total > 1);
         texts.push(f.text);
         rendered.push(render_png(&session));
-        assert!(!session.refresh(), "second poll at same time does not redraw");
+        assert!(
+            !session.refresh(),
+            "second poll at same time does not redraw"
+        );
     }
 
     for i in 0..rendered.len() {
@@ -446,10 +527,17 @@ fn refresh_redraws_crypto_psbt_fountain_without_screen_command() {
     }
     let signed_b64 = decoded_b64.expect("fountain decoded");
     let signed_psbt = psbt::decode_base64(&signed_b64).expect("signed psbt");
-    let sig = signed_psbt.inputs[0].partial_sigs.get(&in_pub).expect("partial sig");
+    let sig = signed_psbt.inputs[0]
+        .partial_sigs
+        .get(&in_pub)
+        .expect("partial sig");
     assert!(psbt::verify_signature(&signed_psbt, 0, &in_pub, &der(sig)).expect("verify"));
 
-    let closed = send(&mut session, &mut board, &json!({"cmd": "click", "text": "Close"}));
+    let closed = send(
+        &mut session,
+        &mut board,
+        &json!({"cmd": "click", "text": "Close"}),
+    );
     assert_eq!(closed[0]["template"], "menu");
     let _ = session.take_screen();
     board.step_clock(1_000);

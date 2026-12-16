@@ -57,8 +57,13 @@ enum Fault {
 
 /// The place of a block of the card.
 fn place(block: u64) -> Result<Range<usize>, Fault> {
-    let at = usize::try_from(block).ok().and_then(|block| block.checked_mul(BLOCK)).ok_or(Fault::PastTheEnd)?;
-    at.checked_add(BLOCK).ok_or(Fault::PastTheEnd).map(|end| at..end)
+    let at = usize::try_from(block)
+        .ok()
+        .and_then(|block| block.checked_mul(BLOCK))
+        .ok_or(Fault::PastTheEnd)?;
+    at.checked_add(BLOCK)
+        .ok_or(Fault::PastTheEnd)
+        .map(|end| at..end)
 }
 
 /// A card as the board holds one in its slot: whole blocks, read and written in place.
@@ -83,7 +88,10 @@ impl BlockDevice for Memory {
     }
 
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
-        self.held.get_mut(place(block)?).ok_or(Fault::PastTheEnd)?.copy_from_slice(from);
+        self.held
+            .get_mut(place(block)?)
+            .ok_or(Fault::PastTheEnd)?
+            .copy_from_slice(from);
         Ok(())
     }
 }
@@ -131,9 +139,15 @@ fn prove() -> u32 {
         }};
     }
     // SAFETY: the card is used from this function alone, which takes the only reference to it.
-    let held = unsafe { core::slice::from_raw_parts_mut(core::ptr::addr_of_mut!(CARD).cast(), CARD_BYTES) };
+    let held = unsafe {
+        core::slice::from_raw_parts_mut(core::ptr::addr_of_mut!(CARD).cast(), CARD_BYTES)
+    };
     let mut device = Memory { held };
-    holds!(fatfs::format_volume(&mut Stream::new(&mut device), fatfs::FormatVolumeOptions::new()).is_ok());
+    holds!(fatfs::format_volume(
+        &mut Stream::new(&mut device),
+        fatfs::FormatVolumeOptions::new()
+    )
+    .is_ok());
     let mut fat = Fat::new(device);
     let card: &mut dyn Storage = &mut fat;
     holds!(card.present());
@@ -142,7 +156,14 @@ fn prove() -> u32 {
     holds!(card.write("Default.json", &file) == Ok(()));
     holds!(card.exists("default.json") == Ok(true));
     holds!(card.read("Default.json") == Ok(file.clone()));
-    holds!(card.list() == Ok(vec![Entry { name: "Default.json".to_string(), directory: false, size: file.len() as u32 }]));
+    holds!(
+        card.list()
+            == Ok(vec![Entry {
+                name: "Default.json".to_string(),
+                directory: false,
+                size: file.len() as u32
+            }])
+    );
     holds!(card.remove("Default.json") == Ok(()));
     holds!(card.exists("Default.json") == Ok(false));
     let mut fat = Fat::new(Empty);
@@ -158,7 +179,8 @@ fn main() -> ! {
     // SAFETY: the heap is given its memory once, before anything allocates, and no other
     // reference to it is taken.
     unsafe {
-        let heap = core::slice::from_raw_parts_mut(core::ptr::addr_of_mut!(HEAP).cast(), HEAP_BYTES);
+        let heap =
+            core::slice::from_raw_parts_mut(core::ptr::addr_of_mut!(HEAP).cast(), HEAP_BYTES);
         ALLOCATOR.lock().init(heap.as_mut_ptr(), heap.len());
     }
     let said = prove();

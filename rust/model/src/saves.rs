@@ -35,7 +35,7 @@ use alloc::string::{String, ToString};
 
 use serde_json::Value as J;
 
-use crate::{Model, Saved, StorageError, Transition, Var, template};
+use crate::{template, Model, Saved, StorageError, Transition, Var};
 
 /// The format of an account file, as `save_menu` of the legacy names it
 /// (`src/apps/xpubs/xpubs.py:390-403`), and a third: no format chosen, which is what Back
@@ -157,9 +157,22 @@ impl Save {
         let on_format_menu = matches!(from, "xpubs.save_format" if matches!(arg, "Specter-DIY (plaintext)" | "Cold Card (json)" | BACK));
         match (from, arg) {
             // src/apps/wallets/wallet.py:88-99
-            ("wallet.export", "Save to SD card") if ends(&["alert.wallet_exported"], WALLET_PROMPT) => Some(Save::WalletDescriptor),
+            ("wallet.export", "Save to SD card")
+                if ends(&["alert.wallet_exported"], WALLET_PROMPT) =>
+            {
+                Some(Save::WalletDescriptor)
+            }
             // src/apps/xpubs/xpubs.py:101-104 (one account) and :132-135 (several)
-            _ if on_format_menu && ends(&["alert.xpub_saved", "alert.xpubs_saved_all", "alert.xpubs_saved_all_cc"], XPUBS_PROMPT) => {
+            _ if on_format_menu
+                && ends(
+                    &[
+                        "alert.xpub_saved",
+                        "alert.xpubs_saved_all",
+                        "alert.xpubs_saved_all_cc",
+                    ],
+                    XPUBS_PROMPT,
+                ) =>
+            {
                 Some(if export == "range" || arg == BACK {
                     Save::Accounts { format }
                 } else {
@@ -169,10 +182,20 @@ impl Save {
             // src/apps/xpubs/xpubs.py:300-309
             ("xpub.show", SAVE) if to == "alert.xpub_saved_single" => Some(Save::SingleKey),
             // src/apps/bip85.py:118-136, then :176-187
-            ("bip85.mnemonic", "Save to SD card") if ends(&["alert.bip85_saved"], BIP85_PROMPT) => Some(Save::Bip85Mnemonic),
-            ("bip85.wif" | "bip85.xprv" | "bip85.entropy", "Save to SD card") if to == "alert.bip85_saved" => Some(Save::Bip85Data),
+            ("bip85.mnemonic", "Save to SD card") if ends(&["alert.bip85_saved"], BIP85_PROMPT) => {
+                Some(Save::Bip85Mnemonic)
+            }
+            ("bip85.wif" | "bip85.xprv" | "bip85.entropy", "Save to SD card")
+                if to == "alert.bip85_saved" =>
+            {
+                Some(Save::Bip85Data)
+            }
             // src/keystore/ram.py:400-409
-            ("prompt.mnemonic_sd_warning", "Confirm") if ends(&["alert.mnemonic_saved"], MNEMONIC_PROMPT) => Some(Save::Mnemonic),
+            ("prompt.mnemonic_sd_warning", "Confirm")
+                if ends(&["alert.mnemonic_saved"], MNEMONIC_PROMPT) =>
+            {
+                Some(Save::Mnemonic)
+            }
             _ => None,
         }
     }
@@ -201,16 +224,20 @@ impl Save {
             // src/apps/xpubs/xpubs.py:150-151: the save of one account, and that of every
             // account of a range in the format of Cold Card, which goes through it
             // (`save_all_to_sd`, :196-199)
-            Save::Account { .. } | Save::Accounts { format: Format::ColdCard | Format::None } => {
-                "Application error: Please insert SD card"
-            }
+            Save::Account { .. }
+            | Save::Accounts {
+                format: Format::ColdCard | Format::None,
+            } => "Application error: Please insert SD card",
             // src/keystore/ram.py:398-399
             Save::Mnemonic => "Keystore error: SD card is not present",
             // no check of the app: the mount raises (the range of Specter-DIY is one file,
             // `export_multiple_accounts_xpubs`, src/apps/xpubs/xpubs.py:180-181)
-            Save::Accounts { format: Format::SpecterDiy } | Save::SingleKey | Save::Bip85Mnemonic | Save::Bip85Data => {
-                "Unknown error: SD card is not present"
+            Save::Accounts {
+                format: Format::SpecterDiy,
             }
+            | Save::SingleKey
+            | Save::Bip85Mnemonic
+            | Save::Bip85Data => "Unknown error: SD card is not present",
         }
     }
 }
@@ -296,17 +323,26 @@ const TOO_LARGE: u32 = 0x8000_0000;
 
 /// An account number as the app of the xpubs takes it, or the line of the legacy.
 fn account_number(value: i64) -> Result<u32, String> {
-    u32::try_from(value).ok().filter(|value| *value < TOO_LARGE).ok_or_else(account_too_large)
+    u32::try_from(value)
+        .ok()
+        .filter(|value| *value < TOO_LARGE)
+        .ok_or_else(account_too_large)
 }
 
 /// An index of BIP-85 as its embit takes it, or the line of the legacy.
 fn bip85_index(value: i64) -> Result<u32, String> {
-    u32::try_from(value).ok().filter(|value| *value < TOO_LARGE).ok_or_else(index_too_large)
+    u32::try_from(value)
+        .ok()
+        .filter(|value| *value < TOO_LARGE)
+        .ok_or_else(index_too_large)
 }
 
 /// A count of bytes of BIP-85, 16 to 64, or the line of the legacy.
 fn bip85_bytes(value: i64) -> Result<u32, String> {
-    u32::try_from(value).ok().filter(|value| (16..=64).contains(value)).ok_or_else(bytes_outside)
+    u32::try_from(value)
+        .ok()
+        .filter(|value| (16..=64).contains(value))
+        .ok_or_else(bytes_outside)
 }
 
 /// The line for a row of the spec that ends on a save the model knows no file for: the port
@@ -319,8 +355,15 @@ fn not_a_save() -> String {
 /// wallet gives nothing, and shows the error it did not expect (`handle_exception`,
 /// src/specter.py:150-156). The line of the USB host (`error: …`) carries only the message.
 pub(crate) fn raised(answer: String) -> String {
-    let message = answer.strip_prefix("error: ").unwrap_or(&answer).to_string();
-    if message.contains(": ") { message } else { format!("Unknown error: {message}") }
+    let message = answer
+        .strip_prefix("error: ")
+        .unwrap_or(&answer)
+        .to_string();
+    if message.contains(": ") {
+        message
+    } else {
+        format!("Unknown error: {message}")
+    }
 }
 
 impl Model {
@@ -361,14 +404,21 @@ impl Model {
     /// past the last.
     fn account_at(&self, which: usize) -> Option<i64> {
         let (from, to) = self.range();
-        from.checked_add(i64::try_from(which).ok()?).filter(|account| *account <= to)
+        from.checked_add(i64::try_from(which).ok()?)
+            .filter(|account| *account <= to)
     }
 
     /// `<format>-<fingerprint>-<from>-<to>.txt`: the one file of Specter-DIY
     /// (src/apps/xpubs/xpubs.py:177-179).
     fn accounts_file(&self, format: Format) -> Result<String, String> {
         let (from, to) = self.range();
-        Ok(format!("{}-{}-{}-{}.txt", format.prefix(), self.fingerprint()?, from, to))
+        Ok(format!(
+            "{}-{}-{}-{}.txt",
+            format.prefix(),
+            self.fingerprint()?,
+            from,
+            to
+        ))
     }
 
     /// `<fingerprint>-<derivation>.txt`: the derivation without its `m/` and with `-` for
@@ -382,7 +432,10 @@ impl Model {
         Ok(format!(
             "{}-{}.txt",
             self.fingerprint()?,
-            derivation.strip_prefix("m/").unwrap_or(derivation).replace('/', "-")
+            derivation
+                .strip_prefix("m/")
+                .unwrap_or(derivation)
+                .replace('/', "-")
         ))
     }
 
@@ -404,14 +457,22 @@ impl Model {
             "bip85.xprv" => String::from("xprv"),
             _ => format!("hex-{}", self.int_var("bytes")),
         };
-        Ok(format!("bip85-{}-{what}-{}.txt", self.fingerprint()?, self.int_var("index")))
+        Ok(format!(
+            "bip85-{}-{what}-{}.txt",
+            self.fingerprint()?,
+            self.int_var("index")
+        ))
     }
 
     /// The words of the device for the file of the mnemonic: the wallet's, or the recorded
     /// phrase where the wallet names none, as the export of the key shows them.
     fn mnemonic_words(&mut self) -> Result<String, String> {
         let held = self.crypto.phrase()?;
-        Ok(if held.is_empty() { self.recorded_phrase() } else { held })
+        Ok(if held.is_empty() {
+            self.recorded_phrase()
+        } else {
+            held
+        })
     }
 
     /// The name of the file at `which` among those of the save, and `None` past the last:
@@ -422,17 +483,31 @@ impl Model {
     /// of the card. `screen` is the state the save was begun on: it says which of the three
     /// BIP-85 screens saves. `Err` where the wallet gives no fingerprint or no words: the
     /// legacy raises there too, before it opens a file.
-    pub fn file_at(&mut self, save: Save, which: usize, screen: &str) -> Result<Option<String>, String> {
+    pub fn file_at(
+        &mut self,
+        save: Save,
+        which: usize,
+        screen: &str,
+    ) -> Result<Option<String>, String> {
         // every save is one file but the range of Cold Card: past it there is nothing, and
         // the wallet is asked for nothing
-        if which > 0 && !matches!(save, Save::Accounts { format: Format::ColdCard | Format::None }) {
+        if which > 0
+            && !matches!(
+                save,
+                Save::Accounts {
+                    format: Format::ColdCard | Format::None
+                }
+            )
+        {
             return Ok(None);
         }
         Ok(Some(match save {
             Save::WalletDescriptor => self.wallet_file(),
             // the current account (`self.account` of the app)
             Save::Account { format } => self.account_file(format, self.int_var("account"))?,
-            Save::Accounts { format: Format::SpecterDiy } => self.accounts_file(Format::SpecterDiy)?,
+            Save::Accounts {
+                format: Format::SpecterDiy,
+            } => self.accounts_file(Format::SpecterDiy)?,
             // the account of this file: the loop of the legacy is at the `which`-th of the
             // range, the smaller first
             Save::Accounts { format } => match self.account_at(which) {
@@ -470,9 +545,13 @@ impl Model {
                 let wallet = self.str_var("wallet.name");
                 self.saved(Saved::WalletDescriptor { wallet: &wallet }, &network)
             }
-            Save::Account { format } => {
-                self.saved(Saved::AccountKeys { format: format.asked(), account: account_number(self.int_var("account"))? }, &network)
-            }
+            Save::Account { format } => self.saved(
+                Saved::AccountKeys {
+                    format: format.asked(),
+                    account: account_number(self.int_var("account"))?,
+                },
+                &network,
+            ),
             // one file per account, or every account of the range appended to one file
             // (`for account in range(...)`, src/apps/xpubs/xpubs.py:186-188, :197-199)
             Save::Accounts { format } => {
@@ -483,7 +562,10 @@ impl Model {
                     let mut text = String::new();
                     for account in from..=to {
                         text.push_str(&self.saved(
-                            Saved::AccountKeys { format: "specter-diy", account: account_number(account)? },
+                            Saved::AccountKeys {
+                                format: "specter-diy",
+                                account: account_number(account)?,
+                            },
                             &network,
                         )?);
                         // The legacy writes its lines to the card until the card is full and
@@ -497,8 +579,16 @@ impl Model {
                     }
                     Ok(text)
                 } else {
-                    let account = self.account_at(which).ok_or_else(|| Self::card_failed(save, &StorageError::NotFound))?;
-                    self.saved(Saved::AccountKeys { format: "ckcc", account: account_number(account)? }, &network)
+                    let account = self
+                        .account_at(which)
+                        .ok_or_else(|| Self::card_failed(save, &StorageError::NotFound))?;
+                    self.saved(
+                        Saved::AccountKeys {
+                            format: "ckcc",
+                            account: account_number(account)?,
+                        },
+                        &network,
+                    )
                 }
             }
             // the key as its screen shows it: the text of the message is what is saved
@@ -506,17 +596,32 @@ impl Model {
             // the key, as the wallet composes them for the screen of the legacy
             Save::SingleKey => {
                 let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
-                self.saved(Saved::SingleKey { derivation: derivation.trim_end_matches('/') }, &network)
+                self.saved(
+                    Saved::SingleKey {
+                        derivation: derivation.trim_end_matches('/'),
+                    },
+                    &network,
+                )
             }
-            Save::Bip85Mnemonic => {
-                self.saved(Saved::Bip85Mnemonic { words: self.int_var("n") as usize, index: bip85_index(self.int_var("index"))? }, &network)
-            }
+            Save::Bip85Mnemonic => self.saved(
+                Saved::Bip85Mnemonic {
+                    words: self.int_var("n") as usize,
+                    index: bip85_index(self.int_var("index"))?,
+                },
+                &network,
+            ),
             Save::Bip85Data => {
                 let index = bip85_index(self.int_var("index"))?;
                 match screen {
                     "bip85.wif" => self.saved(Saved::Bip85Wif { index }, &network),
                     "bip85.xprv" => self.saved(Saved::Bip85Xprv { index }, &network),
-                    _ => self.saved(Saved::Bip85Entropy { bytes: bip85_bytes(self.int_var("bytes"))? as usize, index }, &network),
+                    _ => self.saved(
+                        Saved::Bip85Entropy {
+                            bytes: bip85_bytes(self.int_var("bytes"))? as usize,
+                            index,
+                        },
+                        &network,
+                    ),
                 }
             }
             // the words are the device's own: nothing to refuse
@@ -552,11 +657,18 @@ impl Model {
             // what the prompt that is up asked is the model's: one prompt serving several
             // saves. Nothing (a model set on the prompt by hand): nothing is written, and
             // the row goes where it says
-            let Some((save, asked)) = self.card_ask.take() else { return Ok(None) };
+            let Some((save, asked)) = self.card_ask.take() else {
+                return Ok(None);
+            };
             let confirm = row.arg.as_deref() == Some("Confirm");
             let (first, confirmed) = match (save, confirm) {
                 // a cancel in a range of Cold Card leaves that file; the loop goes on
-                (Save::Accounts { format: Format::ColdCard | Format::None }, false) => (asked + 1, None),
+                (
+                    Save::Accounts {
+                        format: Format::ColdCard | Format::None,
+                    },
+                    false,
+                ) => (asked + 1, None),
                 (_, true) => (asked, Some(asked)),
                 // every other save is one file, or one for the range: the user backed out
                 _ => return Ok(None),
@@ -567,7 +679,11 @@ impl Model {
         let Some(save) = Save::of(row, &self.str_var("xpubs.export")) else {
             // a row that ends on a save the model knows no file for would be a success
             // said for nothing written: the error of the legacy instead
-            return if SAVED.contains(&to) { Err(not_a_save()) } else { Ok(None) };
+            return if SAVED.contains(&to) {
+                Err(not_a_save())
+            } else {
+                Ok(None)
+            };
         };
         self.card_write(save, 0, None, &row.from)
     }
@@ -576,7 +692,13 @@ impl Model {
     /// `confirmed` is written without a question, because the user said so; any other that
     /// is on the card already is asked of the user, and the save stops there. `screen` is
     /// the state the save began on. `Ok(None)` when every file is written.
-    fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str) -> Result<Option<Gone>, String> {
+    fn card_write(
+        &mut self,
+        save: Save,
+        first: usize,
+        confirmed: Option<usize>,
+        screen: &str,
+    ) -> Result<Option<Gone>, String> {
         let mut which = first;
         // a range is refused whole before its first file is asked of the card, as the
         // legacy refuses it (src/apps/xpubs/xpubs.py:172-173): its last account is the
@@ -593,7 +715,9 @@ impl Model {
             // ("File %s already exists on the SD card. Overwrite?"), and replaced without a
             // word where it does not
             let there = if save.prompt().is_some() {
-                self.storage.exists(&name).map_err(|failed| Self::card_failed(save, &failed))?
+                self.storage
+                    .exists(&name)
+                    .map_err(|failed| Self::card_failed(save, &failed))?
             } else {
                 false
             };
@@ -601,10 +725,14 @@ impl Model {
                 self.set("file", Var::Str(name));
                 self.card_ask = Some((save, which));
                 let state = save.prompt().expect("a save that asks has a prompt");
-                return Ok(Some(Gone::Prompt { state: state.to_string() }));
+                return Ok(Some(Gone::Prompt {
+                    state: state.to_string(),
+                }));
             }
             let content = self.content_of(save, which, screen)?;
-            self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
+            self.storage
+                .write(&name, content.as_bytes())
+                .map_err(|failed| Self::card_failed(save, &failed))?;
             // the alert of the legacy names the file
             self.set("file", Var::Str(name.clone()));
             if save == Save::Mnemonic {
@@ -628,44 +756,96 @@ mod tests {
     #[test]
     fn the_errors_are_the_legacy_s_lines() {
         // what the apps raise before they write
-        assert_eq!(Save::WalletDescriptor.absent(), "Wallet error: SD card is not present");
-        assert_eq!(Save::Account { format: Format::SpecterDiy }.absent(), "Application error: Please insert SD card");
-        assert_eq!(Save::Mnemonic.absent(), "Keystore error: SD card is not present");
+        assert_eq!(
+            Save::WalletDescriptor.absent(),
+            "Wallet error: SD card is not present"
+        );
+        assert_eq!(
+            Save::Account {
+                format: Format::SpecterDiy
+            }
+            .absent(),
+            "Application error: Please insert SD card"
+        );
+        assert_eq!(
+            Save::Mnemonic.absent(),
+            "Keystore error: SD card is not present"
+        );
         // a range in the format of Cold Card is saved account by account through the
         // save of one account, which checks (src/apps/xpubs/xpubs.py:150-151, :196-199)
-        for save in [Save::Accounts { format: Format::ColdCard }, Save::Accounts { format: Format::None }] {
-            assert_eq!(save.absent(), "Application error: Please insert SD card", "{save:?}");
+        for save in [
+            Save::Accounts {
+                format: Format::ColdCard,
+            },
+            Save::Accounts {
+                format: Format::None,
+            },
+        ] {
+            assert_eq!(
+                save.absent(),
+                "Application error: Please insert SD card",
+                "{save:?}"
+            );
         }
         // where no app checks, the mount raises, and the legacy shows an error it did
         // not expect: the one file of a range in the format of Specter-DIY among them
         for save in [
-            Save::Accounts { format: Format::SpecterDiy },
+            Save::Accounts {
+                format: Format::SpecterDiy,
+            },
             Save::SingleKey,
             Save::Bip85Mnemonic,
             Save::Bip85Data,
         ] {
-            assert_eq!(save.absent(), "Unknown error: SD card is not present", "{save:?}");
+            assert_eq!(
+                save.absent(),
+                "Unknown error: SD card is not present",
+                "{save:?}"
+            );
         }
         // what the apps refuse before they write
-        assert_eq!(account_too_large(), "Application error: Account number too large");
-        assert_eq!(index_too_large(), "Unknown error: ValueError: Path elements must be less than 2^31");
-        assert_eq!(bytes_outside(), "Application error: Only 16-64 bytes can be generated with BIP-85");
+        assert_eq!(
+            account_too_large(),
+            "Application error: Account number too large"
+        );
+        assert_eq!(
+            index_too_large(),
+            "Unknown error: ValueError: Path elements must be less than 2^31"
+        );
+        assert_eq!(
+            bytes_outside(),
+            "Application error: Only 16-64 bytes can be generated with BIP-85"
+        );
         // every other failure of the card is an error the legacy did not expect, and it
         // says what the card said
         for (failed, said) in [
-            (StorageError::Corrupt, "the card is present and cannot be used"),
+            (
+                StorageError::Corrupt,
+                "the card is present and cannot be used",
+            ),
             (StorageError::NoRoom, "the card is full"),
             (StorageError::NotFound, "the card is missing the file"),
             (StorageError::Busy, "the card is in use"),
         ] {
-            assert_eq!(Model::card_failed(Save::WalletDescriptor, &failed), format!("Unknown error: {said}"));
+            assert_eq!(
+                Model::card_failed(Save::WalletDescriptor, &failed),
+                format!("Unknown error: {said}")
+            );
         }
         assert_eq!(
             Model::card_failed(Save::SingleKey, &StorageError::Absent),
             "Unknown error: SD card is not present",
             "an absent card is not a failure of the device: it is the absence"
         );
-        assert_eq!(Model::card_failed(Save::Account { format: Format::ColdCard }, &StorageError::Absent), "Application error: Please insert SD card");
+        assert_eq!(
+            Model::card_failed(
+                Save::Account {
+                    format: Format::ColdCard
+                },
+                &StorageError::Absent
+            ),
+            "Application error: Please insert SD card"
+        );
     }
 
     /// What the wallet answers becomes the line the device shows: the line of the USB host
@@ -673,11 +853,23 @@ mod tests {
     /// expect.
     #[test]
     fn what_the_wallet_answers_is_shown_as_the_legacy_would() {
-        assert_eq!(raised(String::from("error: Device is locked")), "Unknown error: Device is locked");
-        assert_eq!(raised(String::from("error: Wallet error: no such wallet")), "Wallet error: no such wallet");
+        assert_eq!(
+            raised(String::from("error: Device is locked")),
+            "Unknown error: Device is locked"
+        );
+        assert_eq!(
+            raised(String::from("error: Wallet error: no such wallet")),
+            "Wallet error: no such wallet"
+        );
         assert_eq!(raised(String::from("made up")), "Unknown error: made up");
-        assert_eq!(raised(not_loaded()), "Keystore error: Recovery phrase is not loaded");
-        assert_eq!(not_a_save(), "Unknown error: the port makes no file for this save");
+        assert_eq!(
+            raised(not_loaded()),
+            "Keystore error: Recovery phrase is not loaded"
+        );
+        assert_eq!(
+            not_a_save(),
+            "Unknown error: the port makes no file for this save"
+        );
     }
 
     /// A guard reads the two flags of the card however the compiler wrote its name.
@@ -685,7 +877,11 @@ mod tests {
     fn a_guard_is_read_for_the_flags_of_the_card() {
         let flag = serde_json::json!(["not", ["var", "sd_absent"]]);
         assert!(reads(&flag, "sd_absent") && !reads(&flag, "file_exists"));
-        let both = serde_json::json!(["and", ["flag", "sd_absent"], ["not", ["var", "file_exists"]]]);
+        let both = serde_json::json!([
+            "and",
+            ["flag", "sd_absent"],
+            ["not", ["var", "file_exists"]]
+        ]);
         assert!(reads(&both, "sd_absent") && reads(&both, "file_exists"));
         let other = serde_json::json!(["==", ["var", "xpubs.export"], ["lit", "range"]]);
         assert!(!reads(&other, "sd_absent") && !reads(&other, "file_exists"));

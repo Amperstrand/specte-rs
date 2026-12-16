@@ -835,7 +835,9 @@ fn unread(index: usize, why: psbt::Unread) -> (&'static str, String) {
     let (code, detail) = match why {
         psbt::Unread::Foreign => (
             "utxo-mismatch",
-            format!("input {index}: names a transaction that is not the one its output is spent from"),
+            format!(
+                "input {index}: names a transaction that is not the one its output is spent from"
+            ),
         ),
         psbt::Unread::Missing | psbt::Unread::NoOutput => (
             "no-utxo",
@@ -843,7 +845,9 @@ fn unread(index: usize, why: psbt::Unread) -> (&'static str, String) {
         ),
         psbt::Unread::Inconsistent { script: true } => (
             "utxo-inconsistent",
-            format!("input {index}: its witness_utxo and non_witness_utxo carry another script_pubkey"),
+            format!(
+                "input {index}: its witness_utxo and non_witness_utxo carry another script_pubkey"
+            ),
         ),
         psbt::Unread::Inconsistent { script: false } => (
             "utxo-inconsistent",
@@ -851,7 +855,9 @@ fn unread(index: usize, why: psbt::Unread) -> (&'static str, String) {
         ),
         psbt::Unread::NotAWitnessInput => (
             "not-a-witness-input",
-            format!("input {index}: carries a witness_utxo, and spends an output that is not SegWit"),
+            format!(
+                "input {index}: carries a witness_utxo, and spends an output that is not SegWit"
+            ),
         ),
     };
     (code, detail)

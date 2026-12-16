@@ -8,14 +8,14 @@
 //! secret is anywhere in this file.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
-use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
 use bitcoin::absolute::LockTime;
 use bitcoin::bip32::{ChildNumber, Fingerprint};
-use bitcoin::hashes::{Hash, sha256d};
+use bitcoin::hashes::{sha256d, Hash};
 use bitcoin::psbt::{Input, Psbt};
 use bitcoin::secp256k1::{Secp256k1, SecretKey};
 use bitcoin::transaction::Version;
@@ -187,9 +187,7 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
         let now = Arc::new(AtomicU64::new(0));
         let mut model = model_with_wallet(&now);
 
-        let open = model
-            .act(&Action::Click(SCAN.into()))
-            .expect("open scan");
+        let open = model.act(&Action::Click(SCAN.into())).expect("open scan");
         assert_eq!(open.state, "qr.scan", "{name}");
         assert_eq!(model.scan_progress(), Some((0, 0)), "{name}");
 
@@ -204,16 +202,39 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
                 let alert = model
                     .act(&Action::Scan("abandon abandon about".into()))
                     .expect("the frame is taken: the scan ends");
-                assert_eq!((alert.state.as_str(), alert.title.as_str()), ("error", "Host error"), "{name}");
+                assert_eq!(
+                    (alert.state.as_str(), alert.title.as_str()),
+                    ("error", "Host error"),
+                    "{name}"
+                );
                 assert_eq!(model.scan_refused(), Some("conflict"), "{name}");
-                assert_eq!(model.scan_progress(), None, "{name}: the scan is over, and its parts with it");
-                assert!(!model.in_host_request(), "{name}: nothing reached the wallet");
-                assert_eq!(model.act(&Action::Click("OK".into())).expect("OK").state, MAIN, "{name}");
-                model.act(&Action::Click(SCAN.into())).expect("the scan opens again");
-                assert_eq!(model.scan_progress(), Some((0, 0)), "{name}: the scan starts with nothing held");
+                assert_eq!(
+                    model.scan_progress(),
+                    None,
+                    "{name}: the scan is over, and its parts with it"
+                );
+                assert!(
+                    !model.in_host_request(),
+                    "{name}: nothing reached the wallet"
+                );
+                assert_eq!(
+                    model.act(&Action::Click("OK".into())).expect("OK").state,
+                    MAIN,
+                    "{name}"
+                );
+                model
+                    .act(&Action::Click(SCAN.into()))
+                    .expect("the scan opens again");
+                assert_eq!(
+                    model.scan_progress(),
+                    Some((0, 0)),
+                    "{name}: the scan starts with nothing held"
+                );
                 i = 0;
             }
-            let snap = model.act(&Action::Scan(frames[i].clone())).expect("scan part");
+            let snap = model
+                .act(&Action::Scan(frames[i].clone()))
+                .expect("scan part");
             if i + 1 < total {
                 assert_eq!(snap.state, "qr.scan", "{name} part {}", i + 1);
                 assert_eq!(
@@ -229,29 +250,45 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
         }
 
         // Toggle to details and back before confirming
-        let details = model.act(&Action::Click("toggle".into())).expect("toggle on");
+        let details = model
+            .act(&Action::Click("toggle".into()))
+            .expect("toggle on");
         assert_eq!(details.state, "tx.confirm", "{name}");
         assert!(model.in_host_request(), "{name}");
-        model.act(&Action::Click("toggle".into())).expect("toggle off");
+        model
+            .act(&Action::Click("toggle".into()))
+            .expect("toggle off");
 
         // Confirm signs with RealCrypto and stays on alert.tx_signed
-        let alert = model.act(&Action::Click("Confirm".into())).expect("confirm");
+        let alert = model
+            .act(&Action::Click("Confirm".into()))
+            .expect("confirm");
         assert_eq!(alert.state, "alert.tx_signed", "{name}");
         let signed_b64 = model
             .host_result
             .clone()
             .expect("host_result holds signed psbt");
-        let signed_bytes = STANDARD.decode(signed_b64.as_bytes()).expect("valid base64");
+        let signed_bytes = STANDARD
+            .decode(signed_b64.as_bytes())
+            .expect("valid base64");
 
         let first = model.signed_psbt_frame().expect("first frame");
-        assert!(first.total > 1, "{name}: expected multi-part export, got {}", first.total);
+        assert!(
+            first.total > 1,
+            "{name}: expected multi-part export, got {}",
+            first.total
+        );
         assert!(
             first.text.starts_with(expected_prefix),
             "{name}: expected prefix {expected_prefix:?}, got {:?}",
             first.text
         );
         // the clock stands still: the same time is the same frame
-        assert_eq!(model.signed_psbt_frame().expect("frame").part, first.part, "{name}");
+        assert_eq!(
+            model.signed_psbt_frame().expect("frame").part,
+            first.part,
+            "{name}"
+        );
 
         // Step the clock 500ms at a time and reassemble through PsbtQrDecoder: the first
         // frame is the one of time zero, then one by each step
@@ -268,13 +305,18 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
                 break;
             }
         }
-        assert_eq!(seen, first.total, "{name}: the code was whole at its last frame");
+        assert_eq!(
+            seen, first.total,
+            "{name}: the code was whole at its last frame"
+        );
         let reassembled = reassembled.expect("animated export reassembles");
-        assert_eq!(reassembled, signed_bytes, "{name}: reassembled bytes mismatch");
+        assert_eq!(
+            reassembled, signed_bytes,
+            "{name}: reassembled bytes mismatch"
+        );
 
         let signed_psbt = psbt::decode_base64(&signed_b64).expect("decode signed psbt");
-        let sig = signed_psbt
-            .inputs[0]
+        let sig = signed_psbt.inputs[0]
             .partial_sigs
             .get(&in_pub)
             .expect("partial signature present");
@@ -283,9 +325,14 @@ fn a_code_comes_in_in_three_forms_is_signed_and_leaves_as_an_animated_code_in_th
             "{name}: ECDSA signature invalid"
         );
 
-        let closed = model.act(&Action::Click("Close".into())).expect("close alert");
+        let closed = model
+            .act(&Action::Click("Close".into()))
+            .expect("close alert");
         assert_eq!(closed.state, MAIN, "{name}");
-        assert!(!model.has_signed_psbt(), "{name}: signed psbt cleared on Close");
+        assert!(
+            !model.has_signed_psbt(),
+            "{name}: signed psbt cleared on Close"
+        );
         assert_eq!(model.signed_psbt_frame(), None, "{name}");
     }
 }
@@ -298,9 +345,7 @@ fn a_cancel_at_the_review_of_a_code_leaves_no_signature() {
 
     let now = Arc::new(AtomicU64::new(0));
     let mut model = model_with_wallet(&now);
-    model
-        .act(&Action::Click(SCAN.into()))
-        .expect("open scan");
+    model.act(&Action::Click(SCAN.into())).expect("open scan");
     for i in 0..ur_enc.seq_len() {
         let snap = model
             .act(&Action::Scan(ur_enc.frame(i)))

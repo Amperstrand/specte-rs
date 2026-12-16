@@ -102,7 +102,9 @@ impl Derived {
 pub fn add_checksum(descriptor: &str) -> Result<String, Error> {
     let descriptor = descriptor.split('#').next().unwrap_or("");
     let mut engine = miniscript::descriptor::checksum::Engine::new();
-    engine.input(descriptor).map_err(|_| Error::DescriptorError)?;
+    engine
+        .input(descriptor)
+        .map_err(|_| Error::DescriptorError)?;
     Ok(format!("{descriptor}#{}", engine.checksum()))
 }
 
@@ -862,7 +864,11 @@ impl Descriptor {
     /// descriptor with the branch set of every key replaced by its element `index`. A
     /// key that has no such branch is an `ArgumentError`.
     pub fn branch(&self, index: u32) -> Result<String, Error> {
-        let shown = self.keys.iter().map(|key| key.at_branch(index)).collect::<Result<Vec<Key>, Error>>()?;
+        let shown = self
+            .keys
+            .iter()
+            .map(|key| key.at_branch(index))
+            .collect::<Result<Vec<Key>, Error>>()?;
         Ok(render(self.kind, self.sorted, self.threshold, &shown))
     }
 

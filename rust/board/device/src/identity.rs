@@ -313,7 +313,11 @@ mod tests {
             verdict(0, Ok(figure()), u64::MAX),
             verdict(0, Err("the linker's marks are outside the flash"), u64::MAX),
             verdict(agreed(), Ok(figure()), u64::MAX),
-            verdict(agreed(), Err("the linker's marks are outside the flash"), u64::MAX),
+            verdict(
+                agreed(),
+                Err("the linker's marks are outside the flash"),
+                u64::MAX,
+            ),
         ];
         for said in &said {
             let line = said.boot_line();

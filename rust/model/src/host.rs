@@ -242,7 +242,11 @@ impl Model {
                 // of the device is written over only where a popup opens
                 let screen = match self.crypto.check_wallet(&name, &descriptor) {
                     Err(refused) => Err(refused),
-                    Ok(mine) => Ok(if mine { "wallet.confirm" } else { "prompt.wallet_nokey" }),
+                    Ok(mine) => Ok(if mine {
+                        "wallet.confirm"
+                    } else {
+                        "prompt.wallet_nokey"
+                    }),
                 };
                 // the line of the policy is the wallet's too: the legacy asks the wallet it
                 // was asked about (`confirm_new_wallet`,

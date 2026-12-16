@@ -201,7 +201,7 @@ impl<R: Registers> Generator<R> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Generator, Registers, Status, WORD_WAIT, ready, word};
+    use super::{ready, word, Generator, Registers, Status, WORD_WAIT};
 
     /// How far the clock of one script runs, and how many times its status is read. A
     /// generator that waits for ever fails here, in words, where on the board the firmware
@@ -338,9 +338,13 @@ mod tests {
         assert_eq!(word(&mut registers), Err(Refusal::NoWord));
         assert!(
             WORD_WAIT <= registers.ticks && registers.ticks <= WORD_WAIT + 1,
-            "the wait is {} ticks", registers.ticks
+            "the wait is {} ticks",
+            registers.ticks
         );
-        assert!(registers.given.is_empty(), "no word is read from a generator that says none is ready");
+        assert!(
+            registers.given.is_empty(),
+            "no word is read from a generator that says none is ready"
+        );
     }
 
     #[test]
@@ -354,7 +358,11 @@ mod tests {
         assert_eq!(word(&mut registers), Err(Refusal::Reported));
         assert!(registers.given.is_empty());
         let mut registers = Scripted::new(&[UNCLOCKED], &[0x1234_5678]);
-        assert_eq!(word(&mut registers), Err(Refusal::Reported), "a clock error too");
+        assert_eq!(
+            word(&mut registers),
+            Err(Refusal::Reported),
+            "a clock error too"
+        );
     }
 
     #[test]
@@ -366,9 +374,17 @@ mod tests {
     #[test]
     fn a_word_of_zeroes_is_not_entropy() {
         let mut registers = Scripted::new(&[READY], &[0]);
-        assert_eq!(ready(&mut registers), Ok(0), "a word of zeroes is a word the generator says is ready");
+        assert_eq!(
+            ready(&mut registers),
+            Ok(0),
+            "a word of zeroes is a word the generator says is ready"
+        );
         let mut registers = Scripted::new(&[READY], &[0]);
-        assert_eq!(word(&mut registers), Err(Refusal::ZeroWord), "and not entropy");
+        assert_eq!(
+            word(&mut registers),
+            Err(Refusal::ZeroWord),
+            "and not entropy"
+        );
     }
 
     /// The word of the start is discarded whatever it is: a word of zeroes there is not
@@ -421,12 +437,14 @@ mod tests {
         assert_eq!(generator.state(), Ok(()));
         let mut bytes = [0xaa; 8];
         assert!(!generator.fill(&mut bytes));
-        assert_eq!(bytes, [0; 8], "the word that came before the stop is not left in the buffer");
+        assert_eq!(
+            bytes, [0; 8],
+            "the word that came before the stop is not left in the buffer"
+        );
         let registers = generator.registers();
         assert_eq!(registers.given, WORDS[..2], "one word came before the stop");
         assert_eq!(
-            registers.restarts,
-            2,
+            registers.restarts, 2,
             "started over at its making, and once more for the next time it is asked"
         );
         // the start-over got no word either: the generator stays refused
@@ -445,7 +463,10 @@ mod tests {
             &WORDS,
         ));
         let mut bytes = [0xaa; 8];
-        assert!(!generator.fill(&mut bytes), "the second group finds the error");
+        assert!(
+            !generator.fill(&mut bytes),
+            "the second group finds the error"
+        );
         assert_eq!(bytes, [0; 8]);
         assert_eq!(generator.state(), Ok(()), "the start-over had a word");
         assert_eq!(

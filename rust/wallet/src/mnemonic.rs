@@ -62,13 +62,17 @@ pub enum SeedQr {
 /// lowercase hex (`hexlify(qr_msg).decode()`) and the code holds the bytes. An invalid
 /// mnemonic is a `KeyStoreError`.
 pub fn seed_qr(words: &str, form: SeedQr) -> Result<(String, Vec<u8>), Error> {
-    let mnemonic = Mnemonic::parse_in(Language::English, words).map_err(|_| Error::KeyStoreError)?;
+    let mnemonic =
+        Mnemonic::parse_in(Language::English, words).map_err(|_| Error::KeyStoreError)?;
     Ok(match form {
         // `qr_msg = self.mnemonic; msg = self.mnemonic`: the phrase as the device holds it
         SeedQr::Plaintext => (words.to_string(), words.as_bytes().to_vec()),
         // `("000"+str(n))[-4:]` over the index of every word
         SeedQr::Digits => {
-            let text: String = mnemonic.word_indices().map(|index| format!("{index:04}")).collect();
+            let text: String = mnemonic
+                .word_indices()
+                .map(|index| format!("{index:04}"))
+                .collect();
             (text.clone(), text.into_bytes())
         }
         SeedQr::Compact => {
@@ -160,7 +164,12 @@ mod tests {
         assert_eq!(hex, "0".repeat(32));
         assert_eq!(bytes, [0u8; 16]);
         // a phrase of 24 words: BIP-85's vector, 32 bytes of zero entropy
-        let words = ["abandon"; 23].iter().copied().chain(["art"]).collect::<Vec<_>>().join(" ");
+        let words = ["abandon"; 23]
+            .iter()
+            .copied()
+            .chain(["art"])
+            .collect::<Vec<_>>()
+            .join(" ");
         let (hex, bytes) = seed_qr(&words, SeedQr::Compact).expect("compact, 24 words");
         assert_eq!((hex.len(), bytes.len()), (64, 32));
         assert_eq!(bytes, [0u8; 32]);
@@ -169,6 +178,9 @@ mod tests {
         assert!(digits.starts_with("0000"));
         assert!(digits.ends_with("0102"), "art is the word 102 of the list");
         // words that make no phrase make no code
-        assert_eq!(seed_qr("abandon abandon", SeedQr::Digits), Err(Error::KeyStoreError));
+        assert_eq!(
+            seed_qr("abandon abandon", SeedQr::Digits),
+            Err(Error::KeyStoreError)
+        );
     }
 }

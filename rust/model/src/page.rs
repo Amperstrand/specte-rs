@@ -107,35 +107,35 @@ fn cut(text: &str, budget: usize, warning: bool, rows: &mut Vec<PageRow>) {
                 warning,
             });
             break;
-        }            // the last space among the first characters that fit, and where the first that
-            // does not begins
-            let mut cut = rest.len();
-            let mut space = None;
-            for (at, (i, c)) in rest.char_indices().enumerate() {
-                if c == ' ' && at <= budget {
-                    space = Some(i);
-                }
-                if at == budget {
-                    cut = i;
-                    break;
-                }
+        } // the last space among the first characters that fit, and where the first that
+          // does not begins
+        let mut cut = rest.len();
+        let mut space = None;
+        for (at, (i, c)) in rest.char_indices().enumerate() {
+            if c == ' ' && at <= budget {
+                space = Some(i);
             }
-            let (row, tail) = match space {
-                Some(0) => (None, &rest[1..]),
-                Some(i) => (Some(&rest[..i]), rest[i + 1..].trim_start_matches(' ')),
-                None => (Some(&rest[..cut]), &rest[cut..]),
-            };
-            if let Some(row) = row.filter(|row| !row.is_empty()) {
-                rows.push(PageRow {
-                    text: String::from(row),
-                    warning,
-                });
-            }
-            if tail.is_empty() {
+            if at == budget {
+                cut = i;
                 break;
             }
-            rest = tail;
         }
+        let (row, tail) = match space {
+            Some(0) => (None, &rest[1..]),
+            Some(i) => (Some(&rest[..i]), rest[i + 1..].trim_start_matches(' ')),
+            None => (Some(&rest[..cut]), &rest[cut..]),
+        };
+        if let Some(row) = row.filter(|row| !row.is_empty()) {
+            rows.push(PageRow {
+                text: String::from(row),
+                warning,
+            });
+        }
+        if tail.is_empty() {
+            break;
+        }
+        rest = tail;
+    }
 }
 
 #[cfg(test)]
@@ -154,10 +154,16 @@ mod tests {
 
     #[test]
     fn a_line_that_fits_is_one_row_and_the_rest_follow_its_last_space() {
-        assert_eq!(rows(&["Fee: 1000 satoshi (1.00%)"], 44), ["Fee: 1000 satoshi (1.00%)"]);
+        assert_eq!(
+            rows(&["Fee: 1000 satoshi (1.00%)"], 44),
+            ["Fee: 1000 satoshi (1.00%)"]
+        );
         // 52 characters, 19 of them before the space that is cut at
         assert_eq!(
-            rows(&["Multiple unknown inputs may be from different wallets!"], 44),
+            rows(
+                &["Multiple unknown inputs may be from different wallets!"],
+                44
+            ),
             ["Multiple unknown inputs may be from", "different wallets!"]
         );
         assert_eq!(rows(&["one two three"], 5), ["one", "two", "three"]);
@@ -172,8 +178,14 @@ mod tests {
         assert_eq!(plain_lines("branch 1 #3)\n#4"), "branch 1 #3)\n#4");
         // a colour directive around a glyph is not text, neither its opening nor its
         // closing mark
-        assert_eq!(crate::plain("#708092 12-word mnemonic #"), "12-word mnemonic");
-        assert_eq!(crate::plain_lines("#7f8fa4 KEY INFO: #\nCard has data"), "KEY INFO:\nCard has data");
+        assert_eq!(
+            crate::plain("#708092 12-word mnemonic #"),
+            "12-word mnemonic"
+        );
+        assert_eq!(
+            crate::plain_lines("#7f8fa4 KEY INFO: #\nCard has data"),
+            "KEY INFO:\nCard has data"
+        );
         // and once the directive is closed, a number sign is a character again
         assert_eq!(crate::plain("#708092 change # and #5"), "change and #5");
     }
@@ -183,7 +195,9 @@ mod tests {
         let lines = vec![format!("{WARNED}WARNING! one\ntwo"), "three".to_string()];
         let rows = page_rows(&lines, 44);
         assert_eq!(
-            rows.iter().map(|r| (r.text.as_str(), r.warning)).collect::<Vec<_>>(),
+            rows.iter()
+                .map(|r| (r.text.as_str(), r.warning))
+                .collect::<Vec<_>>(),
             [("WARNING! one", true), ("two", true), ("three", false)]
         );
     }
@@ -202,18 +216,29 @@ mod tests {
 
     #[test]
     fn the_mark_of_a_warning_stays_out_of_the_row_and_colours_it() {
-        let lines = vec![format!("{WARNED}WARNING!"), "0.00100000 tBTC to".to_string()];
+        let lines = vec![
+            format!("{WARNED}WARNING!"),
+            "0.00100000 tBTC to".to_string(),
+        ];
         let rows = page_rows(&lines, 44);
         assert_eq!(
-            rows.iter().map(|r| (r.text.as_str(), r.warning)).collect::<Vec<_>>(),
+            rows.iter()
+                .map(|r| (r.text.as_str(), r.warning))
+                .collect::<Vec<_>>(),
             [("WARNING!", true), ("0.00100000 tBTC to", false)]
         );
     }
 
     #[test]
     fn the_window_never_passes_the_last_row() {
-        assert_eq!((window(40, 24, 0), window(40, 24, 16), window(40, 24, 99)), (0, 16, 16));
-        assert_eq!((window(10, 24, 0), window(10, 24, 7), window(0, 24, 3)), (0, 0, 0));
+        assert_eq!(
+            (window(40, 24, 0), window(40, 24, 16), window(40, 24, 99)),
+            (0, 16, 16)
+        );
+        assert_eq!(
+            (window(10, 24, 0), window(10, 24, 7), window(0, 24, 3)),
+            (0, 0, 0)
+        );
         assert_eq!(window(40, 24, -3), 0);
     }
 }

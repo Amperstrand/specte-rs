@@ -1350,16 +1350,14 @@ fn every_signature_of_the_signer_is_a_signature_of_the_legacy() {
                 "sighash type {number}: {} bytes of DER",
                 der.len()
             );
-            assert!(
-                psbt::verify_signature_with(
-                    &check,
-                    &psbt,
-                    signature.input,
-                    &signature.pubkey,
-                    &signature.signature
-                )
-                .expect("the digest")
-            );
+            assert!(psbt::verify_signature_with(
+                &check,
+                &psbt,
+                signature.input,
+                &signature.pubkey,
+                &signature.signature
+            )
+            .expect("the digest"));
             if first.serialize_der().len() > 70 {
                 assert_ne!(signature.signature, on_the_wire(first, number));
                 high += 1;

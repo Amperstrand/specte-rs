@@ -54,7 +54,12 @@ struct Wallet {
 
 impl Wallet {
     fn new(spec: &Spec, signature: Result<String, String>) -> Wallet {
-        Wallet { recorded: VectorCrypto::new(spec), signature, reads: Arc::default(), confirmed: Arc::default() }
+        Wallet {
+            recorded: VectorCrypto::new(spec),
+            signature,
+            reads: Arc::default(),
+            confirmed: Arc::default(),
+        }
     }
 }
 
@@ -68,10 +73,21 @@ impl Crypto for Wallet {
     fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String> {
         self.recorded.show_message(request, network)
     }
-    fn wallet_address(&self, wallet: &str, index: u32, branch: u32, network: &str) -> Result<Option<ShownAddress>, String> {
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
         self.recorded.wallet_address(wallet, index, branch, network)
     }
-    fn show_address(&self, command: &str, args: &str, network: &str) -> Result<Option<ShownAddress>, String> {
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
         self.recorded.show_address(command, args, network)
     }
     fn slip77(&self) -> Result<String, String> {
@@ -111,10 +127,16 @@ impl Crypto for Wallet {
     }
     fn review(&mut self, psbt: &str, _network: &str) -> Result<Review, String> {
         self.reads.lock().expect("the reads").push(psbt.to_string());
-        Ok(Review { inputs: 1, ..Review::default() })
+        Ok(Review {
+            inputs: 1,
+            ..Review::default()
+        })
     }
     fn sign(&mut self, _sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
-        self.confirmed.lock().expect("the confirmations").push(confirmed);
+        self.confirmed
+            .lock()
+            .expect("the confirmations")
+            .push(confirmed);
         self.signature.clone()
     }
     fn cancel(&mut self) {}
@@ -123,7 +145,13 @@ impl Crypto for Wallet {
 /// The `example` of a command of the spec: its request and the answer recorded for it.
 fn example(spec: &Spec, id: &str) -> (String, String) {
     let example = &spec.commands[id]["example"];
-    (example["request"].as_str().expect("a request").to_string(), example["response"].as_str().expect("a response").to_string())
+    (
+        example["request"].as_str().expect("a request").to_string(),
+        example["response"]
+            .as_str()
+            .expect("a response")
+            .to_string(),
+    )
 }
 
 /// The model on a state with the wallet behind it, as a device without a PIN on regtest
@@ -135,7 +163,13 @@ fn model_on(state: &str, wallet: Wallet, now: &Arc<AtomicU64>) -> Model {
     vars.insert("wallets".to_string(), Var::List(vec!["Default".into()]));
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("first_boot".to_string(), Var::Bool(true));
-    Model::with_crypto(Spec::load(), state, vars, Box::new(Set(now.clone())), Box::new(wallet))
+    Model::with_crypto(
+        Spec::load(),
+        state,
+        vars,
+        Box::new(Set(now.clone())),
+        Box::new(wallet),
+    )
 }
 
 /// A device on its main menu with a scan open, and what its wallet was asked.
@@ -155,7 +189,9 @@ impl Device {
         self.reads.lock().expect("the reads").clone()
     }
     fn click(&mut self, label: &str) -> Snapshot {
-        self.model.act(&Action::Click(label.into())).expect("the click has a row")
+        self.model
+            .act(&Action::Click(label.into()))
+            .expect("the click has a row")
     }
     /// What the alert of an error says: its state, its title and its message.
     fn said(snap: &Snapshot) -> (String, String, String) {
@@ -170,15 +206,25 @@ fn scanning(signature: Result<String, String>) -> Device {
     let (reads, confirmed) = (wallet.reads.clone(), wallet.confirmed.clone());
     let now = Arc::new(AtomicU64::new(0));
     let mut model = model_on(MAIN, wallet, &now);
-    let scan = model.act(&Action::Click(SCAN.into())).expect("the scan opens");
+    let scan = model
+        .act(&Action::Click(SCAN.into()))
+        .expect("the scan opens");
     assert_eq!(scan.state, "qr.scan");
-    Device { model, now, reads, confirmed }
+    Device {
+        model,
+        now,
+        reads,
+        confirmed,
+    }
 }
 
 fn unhex(text: &str) -> Vec<u8> {
     text.as_bytes()
         .chunks(2)
-        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).expect("hex"), 16).expect("a byte is two hex digits"))
+        .map(|pair| {
+            u8::from_str_radix(std::str::from_utf8(pair).expect("hex"), 16)
+                .expect("a byte is two hex digits")
+        })
         .collect()
 }
 
@@ -191,7 +237,11 @@ fn b64(bytes: &[u8]) -> String {
 fn marks(parts: &[bool]) -> String {
     const READ: &str = "#00F100 \u{F00C}# ";
     const MISSING: &str = "#FF9A00 \u{F00D}# ";
-    parts.iter().map(|&there| if there { READ } else { MISSING }).collect::<Vec<_>>().join(" ")
+    parts
+        .iter()
+        .map(|&there| if there { READ } else { MISSING })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// The code of the signed transaction on `alert.tx_signed`, read back frame by frame as
@@ -201,7 +251,11 @@ fn read_back(device: &mut Device) -> (Vec<u8>, QrFormat) {
     let mut ms = 0;
     let (bytes, format) = loop {
         device.at(ms);
-        let frame = device.model.signed_psbt_frame().expect("the alert shows a code").text;
+        let frame = device
+            .model
+            .signed_psbt_frame()
+            .expect("the alert shows a code")
+            .text;
         if let Some(bytes) = decoder.receive(&frame).expect("a frame of a code") {
             break (bytes, decoder.format().expect("the decoder says the form"));
         }
@@ -220,7 +274,13 @@ fn the_scan_opens_over_the_main_menu_as_the_legacy_opens_it() {
     let scan = d.model.snapshot();
     assert_eq!(scan.title, "Scanning...");
     assert_eq!(scan.message, "Point scanner to the QR code");
-    assert_eq!(scan.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(), [CANCEL]);
+    assert_eq!(
+        scan.buttons
+            .iter()
+            .map(|b| b.text.as_str())
+            .collect::<Vec<_>>(),
+        [CANCEL]
+    );
     assert!(scan.popup, "the screen of the scan is over the menu");
     assert_eq!(d.model.stack, [MAIN]);
     assert_eq!(d.click(CANCEL).state, MAIN);
@@ -236,19 +296,40 @@ fn a_code_in_one_frame_is_the_request_as_it_is_and_opens_the_review_as_sign_does
     let mut d = scanning(Ok(String::new()));
     let review = d.model.scan_frame(legacy::TEXT).expect("the code is read");
     assert_eq!(review.state, "tx.confirm");
-    assert_eq!(d.read(), [legacy::TEXT], "what the wallet read is the code as it came");
+    assert_eq!(
+        d.read(),
+        [legacy::TEXT],
+        "what the wallet read is the code as it came"
+    );
     // the screens of a request the camera brought are screens, not popups
     // (`process_host_request(stream, popup=False)`, src/specter.py:385)
     assert!(!review.popup);
-    assert_eq!(d.model.stack, [MAIN], "the review opens over the menu the scan was opened from");
+    assert_eq!(
+        d.model.stack,
+        [MAIN],
+        "the review opens over the menu the scan was opened from"
+    );
 
     // the review is the one `sign` opens over USB, screen for screen
     let mut usb = model_on(MAIN, Wallet::new(&Spec::load(), Ok(String::new())), &now);
-    let over_usb = usb.host_begin(&format!("sign {}", legacy::TEXT)).expect("the review opens");
+    let over_usb = usb
+        .host_begin(&format!("sign {}", legacy::TEXT))
+        .expect("the review opens");
     assert_eq!(review.title, over_usb.title);
     assert_eq!(review.message, over_usb.message);
     assert_eq!(review.labels, over_usb.labels);
-    assert_eq!(review.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(), over_usb.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>());
+    assert_eq!(
+        review
+            .buttons
+            .iter()
+            .map(|b| b.text.as_str())
+            .collect::<Vec<_>>(),
+        over_usb
+            .buttons
+            .iter()
+            .map(|b| b.text.as_str())
+            .collect::<Vec<_>>()
+    );
 
     // a cancel on the review is a user who backed out: the menu again, nothing signed
     assert_eq!(d.click(CANCEL).state, MAIN);
@@ -263,11 +344,17 @@ fn a_code_in_one_frame_is_the_request_as_it_is_and_opens_the_review_as_sign_does
 
     // two fragments of a fountain: the first is a part, the second reads the code whole
     let mut d = scanning(Ok(String::new()));
-    let part = d.model.scan_frame(legacy::CRYPTO[0]).expect("the frame is read");
+    let part = d
+        .model
+        .scan_frame(legacy::CRYPTO[0])
+        .expect("the frame is read");
     assert_eq!(part.state, "qr.scan", "the scan goes on");
     assert_eq!(part.labels, ["50%"], "a fountain shows how far it is");
     assert!(d.read().is_empty(), "nothing is read of a part");
-    let review = d.model.scan_frame(legacy::CRYPTO[1]).expect("the frame is read");
+    let review = d
+        .model
+        .scan_frame(legacy::CRYPTO[1])
+        .expect("the frame is read");
     assert_eq!(review.state, "tx.confirm");
     assert_eq!(d.read(), [b64(&unhex(legacy::CRYPTO_PSBT_HEX))]);
 }
@@ -291,7 +378,10 @@ fn the_parts_of_a_code_are_read_as_they_come_and_the_screen_says_how_far_they_ar
         assert_eq!(snap.labels, [marks(&parts)], "{frame}");
         assert!(d.read().is_empty(), "a part is not read by the wallet");
     }
-    let review = d.model.scan_frame(legacy::LONG_TEXT[1]).expect("the part is read");
+    let review = d
+        .model
+        .scan_frame(legacy::LONG_TEXT[1])
+        .expect("the part is read");
     assert_eq!(review.state, "tx.confirm");
     assert_eq!(d.read(), [whole.clone()]);
 
@@ -318,7 +408,11 @@ fn the_parts_of_a_code_are_read_as_they_come_and_the_screen_says_how_far_they_ar
             read = true;
             break;
         }
-        assert!(snap.labels.iter().all(|l| l.ends_with('%')), "a fountain shows a share: {:?}", snap.labels);
+        assert!(
+            snap.labels.iter().all(|l| l.ends_with('%')),
+            "a fountain shows a share: {:?}",
+            snap.labels
+        );
     }
     assert!(read, "the fountain reads the code whole");
     assert_eq!(d.read(), [whole]);
@@ -331,11 +425,16 @@ fn the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in() {
     for (form, frames) in [
         (QrFormat::Text, vec![legacy::TEXT.to_string()]),
         (QrFormat::LegacyBcur, vec![legacy::BCUR.to_string()]),
-        (QrFormat::CryptoPsbt, legacy::CRYPTO[..2].iter().map(|f| f.to_string()).collect()),
+        (
+            QrFormat::CryptoPsbt,
+            legacy::CRYPTO[..2].iter().map(|f| f.to_string()).collect(),
+        ),
     ] {
         let mut d = scanning(Ok(signature.clone()));
         for frame in &frames {
-            d.model.scan_frame(frame).unwrap_or_else(|refused| panic!("{form:?}: {refused}"));
+            d.model
+                .scan_frame(frame)
+                .unwrap_or_else(|refused| panic!("{form:?}: {refused}"));
         }
         assert_eq!(d.model.state, "tx.confirm", "{form:?}");
         let alert = d.click(CONFIRM);
@@ -343,14 +442,31 @@ fn the_signed_transaction_is_shown_as_a_code_in_the_form_that_came_in() {
         // the meta the wallets app gives (src/apps/wallets/manager.py:220)
         assert_eq!(alert.title, "Transaction is signed!");
         assert_eq!(alert.message, "Scan it with your wallet");
-        assert_eq!(alert.buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(), [CLOSE]);
+        assert_eq!(
+            alert
+                .buttons
+                .iter()
+                .map(|b| b.text.as_str())
+                .collect::<Vec<_>>(),
+            [CLOSE]
+        );
         assert!(d.model.has_signed_psbt(), "{form:?}");
-        assert_eq!(d.confirmed.lock().expect("the confirmations").len(), 1, "signed once, with the review's confirmation");
+        assert_eq!(
+            d.confirmed.lock().expect("the confirmations").len(),
+            1,
+            "signed once, with the review's confirmation"
+        );
 
         // the code is the signed transaction, in the form that came in
         let (bytes, shown_in) = read_back(&mut d);
         assert_eq!(shown_in, form);
-        assert_eq!(bytes, base64::engine::general_purpose::STANDARD.decode(&signature).expect("the answer is a PSBT in base64"), "{form:?}");
+        assert_eq!(
+            bytes,
+            base64::engine::general_purpose::STANDARD
+                .decode(&signature)
+                .expect("the answer is a PSBT in base64"),
+            "{form:?}"
+        );
 
         // the alert is let go of and the menu is back: the code is nobody's any more
         assert_eq!(d.click(CLOSE).state, MAIN);
@@ -365,7 +481,14 @@ fn a_wallet_that_refuses_to_sign_is_the_alert_of_the_host() {
     let mut d = scanning(Err(String::from("error: Not enough keys to sign")));
     d.model.scan_frame(legacy::TEXT).expect("the code is read");
     let alert = d.click(CONFIRM);
-    assert_eq!(Device::said(&alert), ("error".into(), "Host error".into(), "Not enough keys to sign".into()));
+    assert_eq!(
+        Device::said(&alert),
+        (
+            "error".into(),
+            "Host error".into(),
+            "Not enough keys to sign".into()
+        )
+    );
     assert!(!d.model.has_signed_psbt(), "no code is made of a refusal");
     assert_eq!(d.click("OK").state, MAIN);
 }
@@ -378,7 +501,11 @@ fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
     let alert = d.model.scan_frame("hello world").expect("the code is read");
     assert_eq!(
         Device::said(&alert),
-        ("error".into(), "Host error".into(), "Can't find matching app for this request:\n\n b'hello world'".into())
+        (
+            "error".into(),
+            "Host error".into(),
+            "Can't find matching app for this request:\n\n b'hello world'".into()
+        )
     );
     // the device recovers: the alert's OK is the menu, and the next scan reads a code
     assert_eq!(d.click("OK").state, MAIN);
@@ -389,60 +516,122 @@ fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
 
 #[test]
 fn a_part_of_another_code_ends_the_scan_with_the_line_of_the_legacy() {
-    let host = |message: &str| ("error".to_string(), "Host error".to_string(), message.to_string());
+    let host = |message: &str| {
+        (
+            "error".to_string(),
+            "Host error".to_string(),
+            message.to_string(),
+        )
+    };
 
     // another count of parts: `n != len(self.parts)` (src/hosts/qr.py:962-963, :1031-1032)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
-    let alert = d.model.scan_frame("p1of3 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
+    d.model
+        .scan_frame(legacy::LONG_TEXT[2])
+        .expect("the part is read");
+    let alert = d
+        .model
+        .scan_frame(
+            "p1of3 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////",
+        )
+        .expect("the frame is taken");
     assert_eq!(Device::said(&alert), host("Invalid prefix"));
     assert_eq!(d.click("OK").state, MAIN);
 
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
+    d.model
+        .scan_frame(legacy::LONG_BCUR[0])
+        .expect("the part is read");
     let other = legacy::LONG_BCUR[1].replace("2OF6", "2OF4");
     let alert = d.model.scan_frame(&other).expect("the frame is taken");
     assert_eq!(Device::said(&alert), host("Invalid prefix"));
 
     // another digest: `hsh != self.bcur_hash` (src/hosts/qr.py:964-966)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
-    let digest = legacy::LONG_BCUR[1].split('/').nth(2).expect("the digest").to_string();
-    let other = legacy::LONG_BCUR[1].replace(&digest, "TYQS5URNVF607QGQWYPQQQQQQYC59NQ5ZCJRZVRKSQ56GS3FHWZ70GTUGT3XANQ9G9Z80N24");
+    d.model
+        .scan_frame(legacy::LONG_BCUR[0])
+        .expect("the part is read");
+    let digest = legacy::LONG_BCUR[1]
+        .split('/')
+        .nth(2)
+        .expect("the digest")
+        .to_string();
+    let other = legacy::LONG_BCUR[1].replace(
+        &digest,
+        "TYQS5URNVF607QGQWYPQQQQQQYC59NQ5ZCJRZVRKSQ56GS3FHWZ70GTUGT3XANQ9G9Z80N24",
+    );
     let alert = d.model.scan_frame(&other).expect("the frame is taken");
     assert_eq!(Device::said(&alert), host("Checksum mismatch"));
     // nothing of the refused scan is kept: the next one starts with nothing read
     assert_eq!(d.click("OK").state, MAIN);
     d.click(SCAN);
-    let part = d.model.scan_frame(legacy::LONG_TEXT[1]).expect("the part is read");
+    let part = d
+        .model
+        .scan_frame(legacy::LONG_TEXT[1])
+        .expect("the part is read");
     assert_eq!(part.labels, [marks(&[false, true, false, false])]);
 
     // a part in Text where a word was looked for, and a word that is no `pMofN`
     // (`char is None`, `parse_prefix`, src/hosts/qr.py:990-999, :1049-1052)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
-    let alert = d.model.scan_frame("cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
-    assert_eq!(Device::said(&alert), host("Invalid QR code part encoding: b'cHNidP8BAH'"));
+    d.model
+        .scan_frame(legacy::LONG_TEXT[2])
+        .expect("the part is read");
+    let alert = d
+        .model
+        .scan_frame("cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////")
+        .expect("the frame is taken");
+    assert_eq!(
+        Device::said(&alert),
+        host("Invalid QR code part encoding: b'cHNidP8BAH'")
+    );
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
-    let alert = d.model.scan_frame("x1of4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
-    assert_eq!(Device::said(&alert), host("Invalid prefix, should be in pMofN format"));
+    d.model
+        .scan_frame(legacy::LONG_TEXT[2])
+        .expect("the part is read");
+    let alert = d
+        .model
+        .scan_frame(
+            "x1of4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////",
+        )
+        .expect("the frame is taken");
+    assert_eq!(
+        Device::said(&alert),
+        host("Invalid prefix, should be in pMofN format")
+    );
 
     // `of` in capitals is no `of` to the legacy (`b"of" not in chunk`, src/hosts/qr.py:1050-1051)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
-    let alert = d.model.scan_frame("p1OF4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////").expect("the frame is taken");
-    assert_eq!(Device::said(&alert), host("Invalid prefix, should be in pMofN format"));
+    d.model
+        .scan_frame(legacy::LONG_TEXT[2])
+        .expect("the part is read");
+    let alert = d
+        .model
+        .scan_frame(
+            "p1OF4 cHNidP8BAHECAAAAAUf8zxFNzRJgnNCtCVVyaF49OoCMgz+uB0DFGmnfmiQFAQAAAAD9////",
+        )
+        .expect("the frame is taken");
+    assert_eq!(
+        Device::said(&alert),
+        host("Invalid prefix, should be in pMofN format")
+    );
 
     // a word of Legacy BC-UR with no `OF` in it, printed as it was read (`char is None or
     // b"OF" not in chunk.upper()`, src/hosts/qr.py:926-934)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
+    d.model
+        .scan_frame(legacy::LONG_BCUR[0])
+        .expect("the part is read");
     let other = legacy::LONG_BCUR[1].replace("2OF6", "xYzW");
     let alert = d.model.scan_frame(&other).expect("the frame is taken");
-    assert_eq!(Device::said(&alert), host("Invalid QR code part encoding: b'xYzW'"));
+    assert_eq!(
+        Device::said(&alert),
+        host("Invalid QR code part encoding: b'xYzW'")
+    );
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_BCUR[0]).expect("the part is read");
+    d.model
+        .scan_frame(legacy::LONG_BCUR[0])
+        .expect("the part is read");
     let other = legacy::LONG_BCUR[1].replace("2OF6", "2OF9");
     let alert = d.model.scan_frame(&other).expect("the frame is taken");
     assert_eq!(Device::said(&alert), host("Invalid prefix"));
@@ -455,12 +644,42 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
     // which says what the decoder said
     let word_without_numbers = legacy::LONG_BCUR[1].replace("2OF6", "XOFY");
     let cases: [(&str, &str, Vec<&str>, &str); 6] = [
-        ("a code in UR that is no code, which the app of the legacy fails on later", "", vec!["ur:bytes/not-a-code"], "Unknown error: invalid legacy BC-UR payload"),
-        ("a word of Legacy BC-UR with `OF` and no numbers, where the parse of the legacy fails", legacy::LONG_BCUR[0], vec![&word_without_numbers], "Unknown error: invalid legacy BC-UR payload"),
-        ("numbers that are no numbers in a part of Text, where the parse of the legacy fails", legacy::LONG_TEXT[2], vec!["paxofby cHNidP8BAHECAAAAAUf8zxFNzRJg"], "Unknown error: invalid base64 QR payload"),
-        ("a part of Text that is not base64", legacy::LONG_TEXT[2], vec!["p1of4 $$$"], "Unknown error: invalid base64 QR payload"),
-        ("a part read again with another text", legacy::LONG_TEXT[2], vec!["p3of4 cHNidP8BAHECAAAAAUf8zxFNzRJg"], "Unknown error: invalid base64 QR payload"),
-        ("a frame of another form where parts are held", legacy::LONG_TEXT[2], vec![legacy::CRYPTO[0]], "Unknown error: QR frame format mismatch"),
+        (
+            "a code in UR that is no code, which the app of the legacy fails on later",
+            "",
+            vec!["ur:bytes/not-a-code"],
+            "Unknown error: invalid legacy BC-UR payload",
+        ),
+        (
+            "a word of Legacy BC-UR with `OF` and no numbers, where the parse of the legacy fails",
+            legacy::LONG_BCUR[0],
+            vec![&word_without_numbers],
+            "Unknown error: invalid legacy BC-UR payload",
+        ),
+        (
+            "numbers that are no numbers in a part of Text, where the parse of the legacy fails",
+            legacy::LONG_TEXT[2],
+            vec!["paxofby cHNidP8BAHECAAAAAUf8zxFNzRJg"],
+            "Unknown error: invalid base64 QR payload",
+        ),
+        (
+            "a part of Text that is not base64",
+            legacy::LONG_TEXT[2],
+            vec!["p1of4 $$$"],
+            "Unknown error: invalid base64 QR payload",
+        ),
+        (
+            "a part read again with another text",
+            legacy::LONG_TEXT[2],
+            vec!["p3of4 cHNidP8BAHECAAAAAUf8zxFNzRJg"],
+            "Unknown error: invalid base64 QR payload",
+        ),
+        (
+            "a frame of another form where parts are held",
+            legacy::LONG_TEXT[2],
+            vec![legacy::CRYPTO[0]],
+            "Unknown error: QR frame format mismatch",
+        ),
     ];
     for (what, before, frames, line) in cases {
         let mut d = scanning(Ok(String::new()));
@@ -473,8 +692,19 @@ fn a_frame_only_the_decoder_refuses_ends_the_scan_and_says_what_it_said() {
         }
         let alert = alert.expect("a frame");
         let (_, said) = line.split_once(": ").expect("a title");
-        assert_eq!(Device::said(&alert), ("error".into(), "Error!".into(), format!("Something unexpected happened...\n\n{said}")), "{what}");
-        assert!(d.read().is_empty(), "{what}: nothing was read by the wallet");
+        assert_eq!(
+            Device::said(&alert),
+            (
+                "error".into(),
+                "Error!".into(),
+                format!("Something unexpected happened...\n\n{said}")
+            ),
+            "{what}"
+        );
+        assert!(
+            d.read().is_empty(),
+            "{what}: nothing was read by the wallet"
+        );
         assert_eq!(d.click("OK").state, MAIN, "{what}: the device recovers");
     }
 }
@@ -564,10 +794,18 @@ fn a_frame_changes_nothing_where_no_scan_is_open() {
     assert_eq!(model.state, MAIN);
 
     // the list of the sources of an import reads a code as words alone: not in this build
-    let mut model = model_on("import.source", Wallet::new(&Spec::load(), Ok(String::new())), &now);
-    let scan = model.act(&Action::Click(SCAN.into())).expect("the scan opens");
+    let mut model = model_on(
+        "import.source",
+        Wallet::new(&Spec::load(), Ok(String::new())),
+        &now,
+    );
+    let scan = model
+        .act(&Action::Click(SCAN.into()))
+        .expect("the scan opens");
     assert_eq!(scan.state, "qr.scan");
-    let refused = model.scan_frame(legacy::TEXT).expect_err("not a request from there");
+    let refused = model
+        .scan_frame(legacy::TEXT)
+        .expect_err("not a request from there");
     assert!(refused.contains("not in this build"), "{refused}");
     assert_eq!(model.state, "qr.scan", "the scan is still open");
 
@@ -583,11 +821,20 @@ fn a_frame_changes_nothing_where_no_scan_is_open() {
 fn what_a_scan_read_is_let_go_of_where_its_screen_is_left() {
     // the scan ends with its screen, and its parts with it (`scan`, src/hosts/qr.py:789-796)
     let mut d = scanning(Ok(String::new()));
-    d.model.scan_frame(legacy::LONG_TEXT[1]).expect("the part is read");
+    d.model
+        .scan_frame(legacy::LONG_TEXT[1])
+        .expect("the part is read");
     assert_eq!(d.click(CANCEL).state, MAIN);
     d.click(SCAN);
-    let part = d.model.scan_frame(legacy::LONG_TEXT[2]).expect("the part is read");
-    assert_eq!(part.labels, [marks(&[false, false, true, false])], "the part read before the cancel is gone");
+    let part = d
+        .model
+        .scan_frame(legacy::LONG_TEXT[2])
+        .expect("the part is read");
+    assert_eq!(
+        part.labels,
+        [marks(&[false, false, true, false])],
+        "the part read before the cancel is gone"
+    );
 }
 
 /// A frame is an action of the model, under the name the spec gives the step (`do: scan`),
@@ -601,9 +848,17 @@ fn a_frame_is_an_action_of_the_model() {
     assert!(model.act(&Action::Scan(legacy::TEXT.into())).is_err());
     assert_eq!(model.scan_refused(), Some("no scan"));
 
-    model.act(&Action::Click(SCAN.into())).expect("the scan opens");
-    assert_eq!(model.scan_progress(), Some((0, 0)), "the scan is open, and read nothing");
-    let shown = model.act(&Action::Scan(legacy::TEXT.into())).expect("the code is read");
+    model
+        .act(&Action::Click(SCAN.into()))
+        .expect("the scan opens");
+    assert_eq!(
+        model.scan_progress(),
+        Some((0, 0)),
+        "the scan is open, and read nothing"
+    );
+    let shown = model
+        .act(&Action::Scan(legacy::TEXT.into()))
+        .expect("the code is read");
     assert_eq!(shown.state, "tx.confirm");
     assert_eq!(model.scan_refused(), None);
 }
@@ -615,7 +870,9 @@ fn a_frame_is_an_action_of_the_model() {
 #[test]
 fn a_frame_not_taken_says_why() {
     // the example as a code of Text in parts: the PSBT in base64, a part at a time
-    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(legacy::TEXT.as_bytes())
+        .expect("a PSBT in base64");
     let code = Base64Encoder::new(&bytes, 24);
     let n = code.len();
     assert!(n > 2);
@@ -639,11 +896,18 @@ fn a_frame_not_taken_says_why() {
     for frame in of_another_code {
         let mut d = scanning(Ok(String::new()));
         d.model.scan_frame(&code.part(0)).expect("the first part");
-        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
+        let alert = d
+            .model
+            .scan_frame(&frame)
+            .expect("the frame is taken: the scan ends");
         assert_eq!(Device::said(&alert).0, "error", "{frame}");
         assert_eq!(alert.title, "Host error", "{frame}");
         assert_eq!(d.model.scan_refused(), Some("conflict"), "{frame}");
-        assert_eq!(d.model.scan_progress(), None, "the scan is over, and its parts with it");
+        assert_eq!(
+            d.model.scan_progress(),
+            None,
+            "the scan is over, and its parts with it"
+        );
         assert!(d.read().is_empty(), "nothing reached the wallet");
         assert_eq!(d.click("OK").state, MAIN, "{frame}");
     }
@@ -657,7 +921,10 @@ fn a_frame_not_taken_says_why() {
     for frame in wrong {
         let mut d = scanning(Ok(String::new()));
         d.model.scan_frame(&code.part(0)).expect("the first part");
-        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
+        let alert = d
+            .model
+            .scan_frame(&frame)
+            .expect("the frame is taken: the scan ends");
         assert_eq!(Device::said(&alert).0, "error", "{frame}");
         assert_eq!(d.model.scan_refused(), Some("unreadable"), "{frame}");
         assert_eq!(d.click("OK").state, MAIN, "{frame}");
@@ -670,7 +937,10 @@ fn a_frame_not_taken_says_why() {
 fn beyond(snap: &Snapshot, kind: &str, line: &str) {
     assert_eq!(Device::said(snap).0, "error", "{snap:?}");
     assert_eq!(snap.title, "Error!", "{snap:?}");
-    assert_eq!(snap.message, format!("Something unexpected happened...\n\n{kind}: {line}"));
+    assert_eq!(
+        snap.message,
+        format!("Something unexpected happened...\n\n{kind}: {line}")
+    );
 }
 
 /// A frame of more bytes than the line of the console carries ends the scan and is named.
@@ -681,15 +951,25 @@ fn a_frame_beyond_the_bytes_a_scan_takes_ends_the_scan_and_names_it() {
     let at = format!("p1of2 {}", "A".repeat(MAX_FRAME_BYTES - 6));
     assert_eq!(at.len(), MAX_FRAME_BYTES);
     let mut d = scanning(Ok(String::new()));
-    let part = d.model.scan_frame(&at).expect("the frame at the bound is taken");
+    let part = d
+        .model
+        .scan_frame(&at)
+        .expect("the frame at the bound is taken");
     assert_eq!(part.state, "qr.scan");
     assert_eq!(d.model.scan_progress(), Some((1, 2)));
     assert_eq!(d.model.scan_refused(), None);
 
     // one byte more: the scan ends
     let long = format!("{at}B");
-    let alert = d.model.scan_frame(&long).expect("the frame is taken: the scan ends");
-    beyond(&alert, "too long", &format!("a frame of {} bytes: {MAX_FRAME_BYTES} at most", long.len()));
+    let alert = d
+        .model
+        .scan_frame(&long)
+        .expect("the frame is taken: the scan ends");
+    beyond(
+        &alert,
+        "too long",
+        &format!("a frame of {} bytes: {MAX_FRAME_BYTES} at most", long.len()),
+    );
     assert_eq!(d.model.scan_refused(), Some("too long"));
     assert_eq!(d.model.scan_progress(), None);
     assert_eq!(d.click("OK").state, MAIN);
@@ -703,24 +983,44 @@ fn a_code_beyond_the_parts_a_scan_takes_ends_the_scan_and_names_it() {
     let at = Base64Encoder::new(&vec![0u8; 768], 4);
     assert_eq!(at.len(), MAX_PARTS);
     let mut d = scanning(Ok(String::new()));
-    let part = d.model.scan_frame(&at.part(0)).expect("the part at the bound is taken");
+    let part = d
+        .model
+        .scan_frame(&at.part(0))
+        .expect("the part at the bound is taken");
     assert_eq!(part.state, "qr.scan");
     assert_eq!(d.model.scan_progress(), Some((1, MAX_PARTS)));
     assert_eq!(d.model.scan_refused(), None);
 
     // one part more, in each of the three forms
-    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(legacy::TEXT.as_bytes())
+        .expect("a PSBT in base64");
     let text = Base64Encoder::new(&bytes, 1);
     let bcur = LegacyBcurEncoder::new(&bytes, 1);
     let fountain = CryptoPsbtEncoder::new(&bytes, 1).expect("an encoder");
-    let many = [(text.part(0), text.len()), (bcur.part(0), bcur.len()), (fountain.frame(0), fountain.seq_len())];
+    let many = [
+        (text.part(0), text.len()),
+        (bcur.part(0), bcur.len()),
+        (fountain.frame(0), fountain.seq_len()),
+    ];
     for (frame, total) in many {
         assert!(total > MAX_PARTS, "{frame}");
         let mut d = scanning(Ok(String::new()));
-        let alert = d.model.scan_frame(&frame).expect("the frame is taken: the scan ends");
-        beyond(&alert, "too many parts", &format!("a code of {total} parts: {MAX_PARTS} at most"));
+        let alert = d
+            .model
+            .scan_frame(&frame)
+            .expect("the frame is taken: the scan ends");
+        beyond(
+            &alert,
+            "too many parts",
+            &format!("a code of {total} parts: {MAX_PARTS} at most"),
+        );
         assert_eq!(d.model.scan_refused(), Some("too many parts"));
-        assert_eq!(d.model.scan_progress(), None, "the scan is over, and its parts with it");
+        assert_eq!(
+            d.model.scan_progress(),
+            None,
+            "the scan is over, and its parts with it"
+        );
         assert!(d.read().is_empty(), "nothing reached the wallet");
         assert_eq!(d.click("OK").state, MAIN);
     }
@@ -731,7 +1031,9 @@ fn a_code_beyond_the_parts_a_scan_takes_ends_the_scan_and_names_it() {
 /// taken, and counts, as the fountain keeps every fragment it was fed.
 #[test]
 fn a_scan_beyond_its_frames_ends_the_scan_and_names_it() {
-    let bytes = base64::engine::general_purpose::STANDARD.decode(legacy::TEXT.as_bytes()).expect("a PSBT in base64");
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(legacy::TEXT.as_bytes())
+        .expect("a PSBT in base64");
     let code = Base64Encoder::new(&bytes, 24);
     let n = code.len();
     let first = code.part(0);
@@ -739,15 +1041,24 @@ fn a_scan_beyond_its_frames_ends_the_scan_and_names_it() {
     // at the bound: the last frame a scan takes reads the last part of its code
     let mut d = scanning(Ok(String::new()));
     for _ in 0..(MAX_FRAMES - (n - 1)) {
-        let part = d.model.scan_frame(&first).expect("a part read again is taken, and counts");
+        let part = d
+            .model
+            .scan_frame(&first)
+            .expect("a part read again is taken, and counts");
         assert_eq!(part.state, "qr.scan");
     }
     assert_eq!(d.model.scan_progress(), Some((1, n)));
     for at in 1..n {
-        d.model.scan_frame(&code.part(at)).expect("a part of the code");
+        d.model
+            .scan_frame(&code.part(at))
+            .expect("a part of the code");
     }
     let whole = d.model.snapshot();
-    assert_eq!(whole.state, "tx.confirm", "the code is whole after {MAX_FRAMES} frames: {} {}", whole.title, whole.message);
+    assert_eq!(
+        whole.state, "tx.confirm",
+        "the code is whole after {MAX_FRAMES} frames: {} {}",
+        whole.title, whole.message
+    );
     assert_eq!(d.model.scan_refused(), None);
 
     // one frame more: the scan ends
@@ -755,10 +1066,18 @@ fn a_scan_beyond_its_frames_ends_the_scan_and_names_it() {
     for _ in 0..MAX_FRAMES {
         d.model.scan_frame(&first).expect("taken");
     }
-    assert_eq!(d.model.scan_progress(), Some((1, n)), "the scan is none the worse at its bound");
+    assert_eq!(
+        d.model.scan_progress(),
+        Some((1, n)),
+        "the scan is none the worse at its bound"
+    );
     assert_eq!(d.model.scan_refused(), None);
     let alert = d.model.scan_frame(&code.part(1)).expect("the scan ends");
-    beyond(&alert, "spent", &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"));
+    beyond(
+        &alert,
+        "spent",
+        &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"),
+    );
     assert_eq!(d.model.scan_refused(), Some("spent"));
     assert_eq!(d.model.scan_progress(), None);
     assert!(d.read().is_empty(), "nothing reached the wallet");
@@ -766,8 +1085,14 @@ fn a_scan_beyond_its_frames_ends_the_scan_and_names_it() {
     // the next scan counts from zero
     d.click("OK");
     d.click(SCAN);
-    let part = d.model.scan_frame(&first).expect("the next scan takes a frame");
-    assert_eq!((part.state.as_str(), d.model.scan_progress()), ("qr.scan", Some((1, n))));
+    let part = d
+        .model
+        .scan_frame(&first)
+        .expect("the next scan takes a frame");
+    assert_eq!(
+        (part.state.as_str(), d.model.scan_progress()),
+        ("qr.scan", Some((1, n)))
+    );
 }
 
 /// A scan that took all its bytes ends with the next, and names it. At the bound itself,
@@ -785,13 +1110,23 @@ fn a_scan_beyond_its_bytes_ends_the_scan_and_names_it() {
     for _ in 0..full {
         d.model.scan_frame(&first).expect("taken");
     }
-    let part = d.model.scan_frame(&format!("p2of3 {}", "A".repeat(rest - 6))).expect("the last byte of a scan is taken");
-    assert_eq!((part.state.as_str(), d.model.scan_progress()), ("qr.scan", Some((2, 3))));
+    let part = d
+        .model
+        .scan_frame(&format!("p2of3 {}", "A".repeat(rest - 6)))
+        .expect("the last byte of a scan is taken");
+    assert_eq!(
+        (part.state.as_str(), d.model.scan_progress()),
+        ("qr.scan", Some((2, 3)))
+    );
     assert_eq!(d.model.scan_refused(), None);
 
     // one byte more: the scan ends
     let alert = d.model.scan_frame("p3of3 AAAA").expect("the scan ends");
-    beyond(&alert, "spent", &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"));
+    beyond(
+        &alert,
+        "spent",
+        &format!("the scan took {MAX_FRAMES} frames or {MAX_BYTES} bytes"),
+    );
     assert_eq!(d.model.scan_refused(), Some("spent"));
     assert_eq!(d.model.scan_progress(), None);
     assert!(d.read().is_empty(), "nothing reached the wallet");

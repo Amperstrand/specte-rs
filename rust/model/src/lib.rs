@@ -52,9 +52,9 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 #[cfg(target_os = "none")]
 pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.json"));
 
+mod crypto;
 #[cfg(test)]
 mod device_spec;
-mod crypto;
 mod hex_codec;
 mod host;
 mod host_answer;
@@ -79,21 +79,27 @@ mod transition_search;
 mod wallet_before;
 mod wallet_screens;
 
-pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, PinOutcome, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{
+    python_bytes, python_quoted, read_verify_address, Bip85, Crypto, Fallback, FallbackKind,
+    PinOutcome, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash,
+    VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED,
+};
 pub use hostlines::no_app_knows_line;
 pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
-pub use keystore::{AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened};
-pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
-pub use qrhost::{MAX_BYTES, MAX_FRAME_BYTES, MAX_FRAMES, MAX_PARTS, ScanRefused};
+pub use keystore::{
+    AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened,
+};
+pub use page::{char_px, page_rows, window as page_window, PageRow, PageVm};
+pub use qrhost::{ScanRefused, MAX_BYTES, MAX_FRAMES, MAX_FRAME_BYTES, MAX_PARTS};
 pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use signed_psbt_qr::QrFrame;
-pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
+use signed_psbt_qr::SignedPsbtQr;
 pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
-pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
+pub use smartcard::{RecordedApplet, RecordedSmartcard, J3R180, J3R180_HEXID};
+use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
+pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 pub use text::{json_string, json_string_list, plain, plain_lines};
-use signed_psbt_qr::SignedPsbtQr;
-use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct State {
@@ -224,7 +230,8 @@ pub struct Spec {
 
 impl Spec {
     pub fn load() -> Spec {
-        serde_json::from_str(SPEC_JSON).expect("rust/model/spec.json must parse (run tools/compile_spec.py)")
+        serde_json::from_str(SPEC_JSON)
+            .expect("rust/model/spec.json must parse (run tools/compile_spec.py)")
     }
 
     /// A text the spec records of its test mnemonic under `key`.
@@ -267,7 +274,11 @@ impl Var {
             J::Bool(b) => Var::Bool(*b),
             J::Number(n) => Var::Int(n.as_i64().unwrap_or(0)),
             J::String(s) => Var::Str(s.clone()),
-            J::Array(a) => Var::List(a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()),
+            J::Array(a) => Var::List(
+                a.iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect(),
+            ),
             J::Object(_) => Var::Null,
         }
     }
@@ -393,20 +404,29 @@ fn value_of(node: &J, vars: &BTreeMap<String, Var>, flags: &BTreeMap<String, Val
                 v.clone()
             } else if name == "pin" {
                 // the PIN being typed shadows the stored one (see Python spec.py)
-                flags.get("$pin").cloned().unwrap_or_else(|| vars.get(name).map(Val::from_var).unwrap_or(Val::Null))
+                flags
+                    .get("$pin")
+                    .cloned()
+                    .unwrap_or_else(|| vars.get(name).map(Val::from_var).unwrap_or(Val::Null))
             } else {
                 vars.get(name).map(Val::from_var).unwrap_or(Val::Null)
             }
         }
         "lit" => Val::from_json(&arr[1]),
-        "flag" => flags.get(arr[1].as_str().unwrap_or("")).cloned().unwrap_or(Val::Bool(false)),
+        "flag" => flags
+            .get(arr[1].as_str().unwrap_or(""))
+            .cloned()
+            .unwrap_or(Val::Bool(false)),
         _ => Val::Null,
     }
 }
 
 // ------------------------------------------------------------------ helpers
 pub fn alias(label: &str, spec: &Spec) -> String {
-    spec.symbol_aliases.get(label).cloned().unwrap_or_else(|| label.to_string())
+    spec.symbol_aliases
+        .get(label)
+        .cloned()
+        .unwrap_or_else(|| label.to_string())
 }
 
 pub fn is_symbol(c: char) -> bool {
@@ -420,9 +440,17 @@ pub fn is_symbol(c: char) -> bool {
 /// Python spec model.
 pub fn recommended_type(derivation: &str) -> Option<&'static str> {
     let path = derivation.trim_end_matches('/');
-    let elements: Vec<&str> = if let Some(rest) = path.strip_prefix("m/") { rest.split('/').collect() } else { path.split('/').collect() };
+    let elements: Vec<&str> = if let Some(rest) = path.strip_prefix("m/") {
+        rest.split('/').collect()
+    } else {
+        path.split('/').collect()
+    };
     let first = elements.first().copied().unwrap_or("");
-    let purpose = if first.ends_with(['h', 'H', '\'']) { &first[..first.len() - 1] } else { "" };
+    let purpose = if first.ends_with(['h', 'H', '\'']) {
+        &first[..first.len() - 1]
+    } else {
+        ""
+    };
     if purpose == "49" {
         return Some("ypub");
     }
@@ -475,8 +503,15 @@ pub fn typed_path(keys: &str) -> String {
 
 /// Comparable form of a button label: symbols and whitespace removed; a label made only of symbols stays.
 pub fn normalize_label(label: &str) -> String {
-    let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();
-    if stripped.is_empty() { label.to_string() } else { stripped }
+    let stripped: String = label
+        .chars()
+        .filter(|c| !is_symbol(*c) && !c.is_whitespace())
+        .collect();
+    if stripped.is_empty() {
+        label.to_string()
+    } else {
+        stripped
+    }
 }
 
 pub fn template(text: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
@@ -506,7 +541,11 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
     let net = || vars.get("network").map(|v| v.as_str()).unwrap_or_default();
     match key {
         "network_name" => spec.network_names.get(&net()).cloned().unwrap_or_else(net),
-        "network_short" => spec.network_short_names.get(&net()).cloned().unwrap_or_else(net),
+        "network_short" => spec
+            .network_short_names
+            .get(&net())
+            .cloned()
+            .unwrap_or_else(net),
         "coin" => match net().as_str() {
             "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
             _ => "0".to_string(),
@@ -567,7 +606,10 @@ pub enum Action {
     Digits(String),
     Mnemonic(String),
     Key(String),
-    Host { request: String, confirm: Option<String> },
+    Host {
+        request: String,
+        confirm: Option<String>,
+    },
     /// A frame the camera read, while the device is on its scan screen (`qrhost`).
     Scan(String),
 }
@@ -608,7 +650,10 @@ pub struct SystemClock;
 #[cfg(feature = "std")]
 impl Clock for SystemClock {
     fn now_ns(&mut self) -> u64 {
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0)
     }
 }
 
@@ -756,7 +801,12 @@ impl Model {
     /// The model with the clock of the caller (see [`Clock`]) and the recorded answers of
     /// the spec for a wallet ([`VectorCrypto`]). Without the `std` feature this is the
     /// only constructor besides [`Model::with_crypto`].
-    pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
+    pub fn with_clock(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+    ) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
         Model::with_parts(
             spec,
@@ -773,7 +823,13 @@ impl Model {
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
     /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
     /// and empty.
-    pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
+    pub fn with_crypto(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+    ) -> Model {
         Model::with_parts(
             spec,
             start,
@@ -864,7 +920,9 @@ impl Model {
         smartcard: Box<dyn Smartcard>,
         random: Option<Box<dyn RandomBytes>>,
     ) -> Model {
-        Model::with_every_part(spec, start, variables, clock, crypto, storage, smartcard, random, None)
+        Model::with_every_part(
+            spec, start, variables, clock, crypto, storage, smartcard, random, None,
+        )
     }
 
     /// The model with the keystore at rest of the caller too (see [`KeyStore`]): the one over
@@ -1023,7 +1081,9 @@ impl Model {
     /// How many answers so far nothing computed.
     #[cfg(feature = "std")]
     pub fn fallback_count(&self) -> usize {
-        self.crypto.fallback_count() + self.storage.fallbacks().len() + self.smartcard.fallbacks().len()
+        self.crypto.fallback_count()
+            + self.storage.fallbacks().len()
+            + self.smartcard.fallbacks().len()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -1057,8 +1117,15 @@ impl Model {
         let Some(page) = page_of(&self.spec, self, &self.snapshot()) else {
             return false;
         };
-        let var = if self.vars.get("details") == Some(&Var::Bool(true)) { "page2 scroll" } else { "page scroll" };
-        let now = match self.vars.get(var) { Some(Var::Int(rows)) => *rows, _ => 0 };
+        let var = if self.vars.get("details") == Some(&Var::Bool(true)) {
+            "page2 scroll"
+        } else {
+            "page scroll"
+        };
+        let now = match self.vars.get(var) {
+            Some(Var::Int(rows)) => *rows,
+            _ => 0,
+        };
         let to = page_window(page.rows.len(), page.shown, now + rows) as i64;
         if to == now {
             return false;
@@ -1109,16 +1176,27 @@ impl Model {
         let template_id = st.screen.clone().unwrap_or_default();
         let (title, note) = if let Some(mid) = &st.menu {
             let m = &self.spec.menus[mid];
-            let t = st.title.clone().or(m.title.clone()).unwrap_or_else(|| "What do you want to do?".into());
+            let t = st
+                .title
+                .clone()
+                .or(m.title.clone())
+                .unwrap_or_else(|| "What do you want to do?".into());
             (t, st.note.clone().or(m.note.clone()))
         } else {
             (st.title.clone().unwrap_or_default(), st.note.clone())
         };
         Snapshot {
-            legacy_class: self.spec.template_to_legacy_class.get(&template_id).cloned().unwrap_or_else(|| template_id.clone()),
+            legacy_class: self
+                .spec
+                .template_to_legacy_class
+                .get(&template_id)
+                .cloned()
+                .unwrap_or_else(|| template_id.clone()),
             template: template_id,
             title: template(&title, &self.vars, &self.spec),
-            note: note.map(|n| template(&n, &self.vars, &self.spec)).unwrap_or_default(),
+            note: note
+                .map(|n| template(&n, &self.vars, &self.spec))
+                .unwrap_or_default(),
             message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
             labels: self.labels_of(st).to_vec(),
             buttons: self.buttons_of(st),
@@ -1134,11 +1212,21 @@ impl Model {
         snap
     }
 
-    fn enter(&mut self, target: &str, depth: usize, pipeline: &str, error: Option<&str>) -> Snapshot {
+    fn enter(
+        &mut self,
+        target: &str,
+        depth: usize,
+        pipeline: &str,
+        error: Option<&str>,
+    ) -> Snapshot {
         let mut target = target.to_string();
         if target == "$pop" {
             let depth = depth.min(self.stack.len()).max(1);
-            target = if self.stack.is_empty() { "menu.main".into() } else { self.stack[self.stack.len() - depth].clone() };
+            target = if self.stack.is_empty() {
+                "menu.main".into()
+            } else {
+                self.stack[self.stack.len() - depth].clone()
+            };
             for _ in 0..depth {
                 self.stack.pop();
             }
@@ -1161,7 +1249,10 @@ impl Model {
             let text = error.unwrap_or("Unknown error");
             let (title, message) = text.split_once(": ").unwrap_or((text, ""));
             let (title, message) = if title == "Unknown error" {
-                (String::from("Error!"), format!("Something unexpected happened...\n\n{message}"))
+                (
+                    String::from("Error!"),
+                    format!("Something unexpected happened...\n\n{message}"),
+                )
             } else {
                 (title.to_string(), message.to_string())
             };
@@ -1179,9 +1270,19 @@ impl Model {
         }
         // automatic transitions (boot)
         for _ in 0..10 {
-            let auto = self.spec.transitions.iter().find(|t| {
-                t.from == self.state && t.do_ == Some("auto".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)
-            }).cloned();
+            let auto = self
+                .spec
+                .transitions
+                .iter()
+                .find(|t| {
+                    t.from == self.state
+                        && t.do_ == Some("auto".into())
+                        && t.when
+                            .as_ref()
+                            .map(|w| eval(w, &self.vars, &BTreeMap::new()))
+                            .unwrap_or(true)
+                })
+                .cloned();
             match auto {
                 Some(t) => {
                     if let Some(p) = &t.push {
@@ -1206,7 +1307,10 @@ impl Model {
     /// this state (the spec names it; numeric screens use "account_input"). Not the variable
     /// of an `input` screen, which its `text` row fills (`text_row_buffer`).
     fn input_buffer(&self, state: &str) -> String {
-        self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+        self.text_area(state)["buffer"]
+            .as_str()
+            .unwrap_or("account_input")
+            .to_string()
     }
 
     /// The variable the `text` row of a state fills: what the text area of an input screen
@@ -1214,16 +1318,24 @@ impl Model {
     /// such a row. The compiled spec writes `{"var": "$text"}` as an operation of its own
     /// (`tools/compile_spec.py`): `{"op": "set_from", "from": "text", "key": "var"}`.
     fn text_row_buffer(&self, state: &str) -> Option<String> {
-        self.spec.transitions.iter()
+        self.spec
+            .transitions
+            .iter()
             .find(|t| t.from == state && t.do_.as_deref() == Some("text"))
             .and_then(|t| {
-                t.set.iter().find(|s| s["op"] == "set_from" && s["from"] == "text").and_then(|s| s["key"].as_str().map(str::to_string))
+                t.set
+                    .iter()
+                    .find(|s| s["op"] == "set_from" && s["from"] == "text")
+                    .and_then(|s| s["key"].as_str().map(str::to_string))
             })
     }
 
     /// The template of a state's screen, or nothing for a state without one.
     fn template_of(&self, state: &str) -> Option<&str> {
-        self.spec.states.get(state).and_then(|st| st.screen.as_deref())
+        self.spec
+            .states
+            .get(state)
+            .and_then(|st| st.screen.as_deref())
     }
 
     /// Takes a key of this screen's keypad ahead of the rows of the flow tables, as the
@@ -1280,11 +1392,20 @@ impl Model {
         }
         self.pad = vec![];
         let kb = &self.spec.theme["layout"]["keypads"][self.template_of(&self.state).unwrap_or("")];
-        let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        let mut keys: Vec<String> = kb["keys"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|k| k.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
             // the digits change cells, the clear key and the blank keep theirs
-            let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
+            let digits: Vec<usize> = (0..keys.len())
+                .filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit()))
+                .collect();
             let spec_digits: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
             let from_random = self
                 .random
@@ -1309,12 +1430,25 @@ impl Model {
 
     fn start_pipeline(&mut self, name: &str) {
         let flags = self.host_flags.clone();
-        let stages: Vec<String> = self.spec.pipelines[name]["stages"].as_array().map(|a| {
-            a.iter().filter(|s| s.get("when").map(|w| eval(w, &self.vars, &flags)).unwrap_or(true))
-                .filter_map(|s| s["state"].as_str().map(str::to_string)).collect()
-        }).unwrap_or_default();
+        let stages: Vec<String> = self.spec.pipelines[name]["stages"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter(|s| {
+                        s.get("when")
+                            .map(|w| eval(w, &self.vars, &flags))
+                            .unwrap_or(true)
+                    })
+                    .filter_map(|s| s["state"].as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
         let mut stages = stages;
-        self.state = if stages.is_empty() { "tx.confirm".into() } else { stages.remove(0) };
+        self.state = if stages.is_empty() {
+            "tx.confirm".into()
+        } else {
+            stages.remove(0)
+        };
         self.pipeline_stages = stages;
         self.emit();
     }
@@ -1324,7 +1458,10 @@ impl Model {
             self.state = self.pipeline_stages.remove(0);
             self.emit()
         } else {
-            self.state = self.pipeline_after.take().unwrap_or_else(|| "alert.tx_signed".into());
+            self.state = self
+                .pipeline_after
+                .take()
+                .unwrap_or_else(|| "alert.tx_signed".into());
             self.emit()
         }
     }
@@ -1351,7 +1488,10 @@ impl Model {
         // the clear key of a masked keypad (LVGL SYMBOL.CLOSE, PinScreen.reset): the entry starts
         // over and the screen stays; the flow tables have no row for it
         if let Action::Key(k) = action {
-            if k == "\u{F00D}" && self.pad.iter().any(|p| p == k) && self.text_area(&self.state)["mask"].is_string() {
+            if k == "\u{F00D}"
+                && self.pad.iter().any(|p| p == k)
+                && self.text_area(&self.state)["mask"].is_string()
+            {
                 let buf = self.input_buffer(&self.state);
                 self.set(&buf, Var::Str(String::new()));
                 return Ok(self.emit());
@@ -1386,7 +1526,9 @@ impl Model {
         // the host (`get_data`, src/hosts/sd.py:53-60; `sdhost`)
         if self.state == sdhost::SELECT {
             if let Action::Click(label) = action {
-                if let Some(path) = self.card_file_chosen(label, &normalize_label(&alias(label, &self.spec))) {
+                if let Some(path) =
+                    self.card_file_chosen(label, &normalize_label(&alias(label, &self.spec)))
+                {
                     return match self.card_open(&path) {
                         Ok(snap) => Ok(snap),
                         Err(line) => Ok(self.card_alert(&line)),
@@ -1400,13 +1542,21 @@ impl Model {
             && matches!(action, Action::Click(label) if normalize_label(&alias(label, &self.spec)) == normalize_label(sdhost::OPEN));
         if host_opens {
             if let Err(failed) = self.card_host_opens() {
-                let line = if failed == StorageError::Absent { sdhost::not_inserted() } else { hostlines::unexpected(&failed) };
+                let line = if failed == StorageError::Absent {
+                    sdhost::not_inserted()
+                } else {
+                    hostlines::unexpected(&failed)
+                };
                 return Ok(self.card_alert(&line));
             }
         }
         let from_card = self.sd_file.is_some();
         let from_camera = self.qr_code.is_some();
-        let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
+        let overlay = if let Action::Pin(p) = action {
+            Some(p.as_str())
+        } else {
+            None
+        };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
         let was_closed = self.host_closed;
@@ -1417,8 +1567,7 @@ impl Model {
         // card, a card that is not there) ends there too, and not in a menu that needs
         // the key of the device
         let pin_set = self.vars.get("pin_set") == Some(&Var::Bool(true));
-        if self.state == "error" && self.crypto.on_card() && pin_set && self.crypto.is_locked()
-        {
+        if self.state == "error" && self.crypto.on_card() && pin_set && self.crypto.is_locked() {
             if let Action::Click(label) = action {
                 if normalize_label(&alias(label, &self.spec)) == "OK" {
                     self.leave_request();
@@ -1462,8 +1611,15 @@ impl Model {
                 }
             }
         }
-        let (t, mut flags, value) = self.find_transition(action, overlay, pin_verdict)
-            .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        let (t, mut flags, value) = self
+            .find_transition(action, overlay, pin_verdict)
+            .ok_or_else(|| {
+                format!(
+                    "no transition for {:?} in state {:?}",
+                    action.kind(),
+                    self.state
+                )
+            })?;
         let mut card_pin_changed = false;
         if prev_state == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
             if let Action::Pin(p) = action {
@@ -1486,13 +1642,19 @@ impl Model {
         }
         // what the card host saved is let go of where the prompt that told of it, or the
         // code of it, is left (`sdhost`)
-        if from_card && !self.in_host_request && t.to.as_deref() == Some("$pop") && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE) {
+        if from_card
+            && !self.in_host_request
+            && t.to.as_deref() == Some("$pop")
+            && matches!(self.state.as_str(), sdhost::SAVED | sdhost::CODE)
+        {
             self.card_answer_left();
         }
         // the scan of the camera host starts with nothing read, and what it read is let go
         // of where its screen is left: the scan of the legacy ends with its screen (`scan`,
         // src/hosts/qr.py:767-796; `qrhost`)
-        if (prev_state == qrhost::SCAN && t.to.as_deref() != Some("$self")) || t.to.as_deref() == Some(qrhost::SCAN) {
+        if (prev_state == qrhost::SCAN && t.to.as_deref() != Some("$self"))
+            || t.to.as_deref() == Some(qrhost::SCAN)
+        {
             self.qr_reset_scan();
         }
         self.confirmed = self.confirmation_given(&prev_state, action);
@@ -1508,7 +1670,10 @@ impl Model {
                 self.psbt_qr = None;
             }
         }
-        flags.insert("$value".into(), value.as_ref().map(Val::from_json).unwrap_or(Val::Null));
+        flags.insert(
+            "$value".into(),
+            value.as_ref().map(Val::from_json).unwrap_or(Val::Null),
+        );
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
         }
@@ -1556,7 +1721,9 @@ impl Model {
             self.kept_label_stored();
         }
         // the screen of a wallet's address shows what the wallet derives for the index it is at
-        if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
+        if t.to.as_deref() == Some("wallet.address")
+            || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self"))
+        {
             self.show_wallet_address();
         }
         // the screen of a master public key shows the key of the device at the derivation
@@ -1607,7 +1774,10 @@ impl Model {
         // a smartcard whose PIN has no try left is blocked, not wiped: its seed is safe
         // and its PUK unblocks it, so the alert of the wipe of the keystore of the device
         // is not what is shown
-        if target == "alert.critical_wipe" && pin_verdict == Some(false) && self.vars.get("attempts_left") == Some(&Var::Int(1)) {
+        if target == "alert.critical_wipe"
+            && pin_verdict == Some(false)
+            && self.vars.get("attempts_left") == Some(&Var::Int(1))
+        {
             target = String::from("error");
             error = Some(hostlines::smartcard_error(
                 "The PIN of the smartcard is blocked.\n\nNo more PIN attempts! Unblock it with \
@@ -1616,7 +1786,11 @@ impl Model {
         }
         let depth = self.depth_of(&t);
         if let Some(push) = &push {
-            self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
+            self.stack.push(if push == "$from" {
+                prev_state.clone()
+            } else {
+                push.clone()
+            });
         }
         if target == "boot" {
             // the device starts over (a wipe, a reboot): closed to its host as at its
@@ -1632,7 +1806,10 @@ impl Model {
         // signs over USB, and the camera host shows the answer as a code, in the form the
         // request came in: the alert of the code is the last screen of the way (`send_data`,
         // src/hosts/qr.py:1091-1099; `qrhost`)
-        if from_camera && ((prev_state == "tx.confirm" && target == sdhost::CODE) || (target == "$next" && self.pipeline_stages.is_empty())) {
+        if from_camera
+            && ((prev_state == "tx.confirm" && target == sdhost::CODE)
+                || (target == "$next" && self.pipeline_stages.is_empty()))
+        {
             if let Err(line) = self.qr_sign_shown() {
                 return Ok(self.qr_alert(&line));
             }
@@ -1641,7 +1818,10 @@ impl Model {
         // signs over USB, and the card host saves the answer at once: the alert that
         // offers the code is the last screen of the way over USB alone (`send_data`
         // follows the answer of the app, src/specter.py:387; `sdhost`)
-        if from_card && ((prev_state == "tx.confirm" && target == sdhost::CODE) || (target == "$next" && self.pipeline_stages.is_empty())) {
+        if from_card
+            && ((prev_state == "tx.confirm" && target == sdhost::CODE)
+                || (target == "$next" && self.pipeline_stages.is_empty()))
+        {
             return match self.card_sign_end() {
                 Ok(snap) => Ok(snap),
                 Err(line) => Ok(self.card_alert(&line)),
@@ -1656,13 +1836,21 @@ impl Model {
             }
             return Ok(snap);
         }
-        if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
+        if prev_state == "pin.setup.confirm"
+            && self.state != "alert.pin_mismatch"
+            && matches!(action, Action::Pin(_))
+        {
             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
         }
         // what the request was signed to, read before the screen changes: closing the request
         // forgets it, and it is the answer whatever closed it
         let signed = self.answer_signed.clone();
-        let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), error.as_deref());
+        let mut snap = self.enter(
+            &target,
+            depth,
+            t.pipeline.as_deref().unwrap_or("tx.sign"),
+            error.as_deref(),
+        );
         if !self.signed() {
             return Ok(self.request_refused());
         }
@@ -1689,8 +1877,15 @@ impl Model {
                 // the spec says success, and that is answered here
                 self.host_result = Some(signed.unwrap_or_else(|| {
                     let tapped = plain(&t.arg.clone().unwrap_or_default()).to_ascii_lowercase();
-                    let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
-                    if backed_out { "error: User cancelled" } else { "success" }.to_string()
+                    let backed_out = target == "$pop"
+                        || tapped.starts_with("cancel")
+                        || tapped.starts_with("back");
+                    if backed_out {
+                        "error: User cancelled"
+                    } else {
+                        "success"
+                    }
+                    .to_string()
                 }));
             }
         }
@@ -1726,7 +1921,11 @@ impl Model {
         // which starts from a suggestion, is not in this rule; and the `digits` command on a
         // screen without an entry still writes the one variable (the console only)
         if self.text_area(&prev_state)["mask"].is_string()
-            || (target != "$self" && matches!(self.template_of(&prev_state), Some("numeric_input" | "derivation_input")))
+            || (target != "$self"
+                && matches!(
+                    self.template_of(&prev_state),
+                    Some("numeric_input" | "derivation_input")
+                ))
         {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
@@ -1752,12 +1951,26 @@ impl Model {
                     // the variables stand for the keystore: the PIN is the one they keep
                     self.set("pin", Var::Str(p.clone()));
                 }
-                let max = if let Var::Int(m) = self.vars.get("attempts_max").cloned().unwrap_or(Var::Int(10)) { m } else { 10 };
+                let max = if let Var::Int(m) = self
+                    .vars
+                    .get("attempts_max")
+                    .cloned()
+                    .unwrap_or(Var::Int(10))
+                {
+                    m
+                } else {
+                    10
+                };
                 self.set("attempts_left", Var::Int(max));
             }
         }
         // the old PIN of a change is kept for the screens of the change alone
-        if self.old_pin.is_some() && !matches!(self.state.as_str(), "pin.setup.choose" | "pin.setup.confirm" | "alert.pin_mismatch") {
+        if self.old_pin.is_some()
+            && !matches!(
+                self.state.as_str(),
+                "pin.setup.choose" | "pin.setup.confirm" | "alert.pin_mismatch"
+            )
+        {
             self.old_pin = None;
         }
         self.words_leave_with_their_screens();
@@ -1786,7 +1999,12 @@ impl Model {
             return String::new();
         }
         let recorded = self.recorded_phrase();
-        if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
+        if self
+            .spec
+            .transitions
+            .iter()
+            .any(|t| t.from == state && t.do_ == Some("mnemonic".into()))
+        {
             return self.str_var("recover_text");
         }
         if state == "mnemonic.export" {
@@ -1828,7 +2046,11 @@ impl Model {
     /// shows. The screen of a new key lists the count of words the user asked for; every
     /// other table the whole phrase.
     pub fn words_shown(&self, state: &str) -> Vec<String> {
-        let mut words: Vec<String> = self.phrase_for(state).split_whitespace().map(|w| w.to_string()).collect();
+        let mut words: Vec<String> = self
+            .phrase_for(state)
+            .split_whitespace()
+            .map(|w| w.to_string())
+            .collect();
         if state == "mnemonic.new" {
             let count = self.int_var("words");
             if count > 0 {
@@ -1866,8 +2088,16 @@ fn format_of(value: &J) -> Option<QrFormat> {
 /// `opacity` is the text opacity in percent (100 = plain).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lbl {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool, pub opacity: i64,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub text: String,
+    pub size: i64,
+    pub color: String,
+    pub center: bool,
+    pub wrap: bool,
+    pub opacity: i64,
     /// a wrapping text without a space to break at (an xpub, an address) breaks anywhere, the way
     /// lv.label breaks a word longer than its line
     pub char_wrap: bool,
@@ -1875,24 +2105,43 @@ pub struct Lbl {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BtnVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub color: String, pub text_color: String, pub enabled: bool,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub text: String,
+    pub color: String,
+    pub text_color: String,
+    pub enabled: bool,
 }
 
 /// An ON/OFF switch: the track fills the box, the knob is a square of the box height.
 /// `action` is the click label a tap sends (the toggle row of the state); empty = no row, no tap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub on: bool, pub track: String, pub track_on: String, pub knob: String, pub action: String,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub on: bool,
+    pub track: String,
+    pub track_on: String,
+    pub knob: String,
+    pub action: String,
 }
 
 /// A single-line text area: the text typed so far, centred in its box. `spacing` is the letter
 /// space in px; a masked area (a PIN) holds one mask character per character typed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TaVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String, pub spacing: i64,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub text: String,
+    pub size: i64,
+    pub color: String,
+    pub spacing: i64,
     /// the entry is masked (a PIN): the text is mask characters, never what was typed
     pub masked: bool,
 }
@@ -1902,13 +2151,23 @@ pub struct TaVm {
 /// A blank cell has both empty and takes no tap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeyVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub key: String, pub text: String, pub size: i64, pub color: String, pub text_color: String,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub key: String,
+    pub text: String,
+    pub size: i64,
+    pub color: String,
+    pub text_color: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct QrVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
     /// the payload of the row with what the model holds filled in
     pub payload: Vec<u8>,
     /// the payload where it is text; what is not text is its lowercase hex, as the legacy
@@ -1918,9 +2177,15 @@ pub struct QrVm {
     pub n: usize,
     pub modules: Vec<bool>,
     /// the card (box) and the dark modules, and the radius of the card
-    pub card: String, pub module: String, pub radius: i64,
+    pub card: String,
+    pub module: String,
+    pub radius: i64,
     /// the square the code fills (quiet zone included), whole modules like lvgl: `zoom` px per module
-    pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
+    pub zoom: i64,
+    pub quiet: i64,
+    pub mx: i64,
+    pub my: i64,
+    pub ms: i64,
     /// The space left around every dark module, in pixels, when the screen's "Toggle
     /// transcribe" sets it (`qr.spacing`, src/gui/components/qrcode.py:67-72: the border of
     /// the code grows to 3 px and back, and the modules stand apart as a grid); 0 otherwise.
@@ -1932,8 +2197,13 @@ pub struct QrVm {
 /// thickness of the ring; `track` is the ring, `color` the segment.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArcVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub width: i64, pub color: String, pub track: String,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub width: i64,
+    pub color: String,
+    pub track: String,
 }
 
 /// A message box (lv.mbox, mnemonic.py:378-387): a panel of the box's width holding its
@@ -1941,9 +2211,16 @@ pub struct ArcVm {
 /// the box adds come after it in `buttons`, in a row under the text.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MboxVm {
-    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String, pub panel: String,
-    pub radius: i64, pub overlay: i64,
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
+    pub text: String,
+    pub size: i64,
+    pub color: String,
+    pub panel: String,
+    pub radius: i64,
+    pub overlay: i64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1997,7 +2274,13 @@ fn trace_entry(
     text: bool,
 ) {
     if let Some(trace) = trace.as_deref_mut() {
-        trace.push(WidgetTrace { index, kind: kind.to_string(), role: role.to_string(), handled, text });
+        trace.push(WidgetTrace {
+            index,
+            kind: kind.to_string(),
+            role: role.to_string(),
+            handled,
+            text,
+        });
     }
 }
 
@@ -2019,7 +2302,10 @@ type Place = (i64, i64, usize);
 fn kth_place(places: &[Place], k: usize) -> Option<usize> {
     // the place of a box is counted among the boxes, not sorted: a screen has a handful of
     // them, and the sort of the standard library cost 8,640 bytes of the firmware
-    places.iter().position(|place| places.iter().filter(|other| other < &place).count() == k).map(|at| places[at].2)
+    places
+        .iter()
+        .position(|place| places.iter().filter(|other| other < &place).count() == k)
+        .map(|at| places[at].2)
 }
 
 /// The states that show a table their screen marks optional: the table of screens says of
@@ -2033,7 +2319,11 @@ fn shows_word_table(spec: &Spec, state: &str) -> bool {
     let Some(tpl) = spec.states.get(state).and_then(|st| st.screen.as_deref()) else {
         return false;
     };
-    let Some(widgets) = spec.templates.get(tpl).and_then(|t| t["widgets"].as_array()) else {
+    let Some(widgets) = spec
+        .templates
+        .get(tpl)
+        .and_then(|t| t["widgets"].as_array())
+    else {
         return false;
     };
     widgets.iter().any(|w| {
@@ -2058,13 +2348,20 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
 /// The page that is up on the screen, as [`snapshot_widgets`] draws it: for what asks of the
 /// page alone (a scroll, a confirmation). The wallet is asked for nothing here.
 pub fn page_of(spec: &Spec, model: &Model, snap: &Snapshot) -> Option<PageVm> {
-    widgets_of(spec, model, snap, &[], &mut None).pages.into_iter().next()
+    widgets_of(spec, model, snap, &[], &mut None)
+        .pages
+        .into_iter()
+        .next()
 }
 
 /// The view model of the screen, as [`snapshot_widgets`] builds it, and what the builder
 /// decided for every widget of the template it met ([`WidgetTrace`]). A widget of the template
 /// that no entry names is one no state reaches (a menu draws its own rows).
-pub fn widget_trace(spec: &Spec, model: &Model, snap: &Snapshot) -> (ScreenWidgets, Vec<WidgetTrace>) {
+pub fn widget_trace(
+    spec: &Spec,
+    model: &Model,
+    snap: &Snapshot,
+) -> (ScreenWidgets, Vec<WidgetTrace>) {
     let mut entries = Vec::new();
     let mut trace = Some(&mut entries);
     let shown = model.words_shown(&snap.state);
@@ -2085,23 +2382,72 @@ fn widgets_of(
     let s = |v: &J, k: &str| jstr(v, k);
     let background = s(colors, "background");
     let net = model.str_var("network");
-    let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], pages: vec![], background, topbar };
+    let topbar = theme["network_names"]
+        .get(&net)
+        .or(theme["network_colors"].get(&net))
+        .and_then(|c| c.as_str())
+        .unwrap_or("#000000")
+        .to_string();
+    let mut out = ScreenWidgets {
+        template: snap.template.clone(),
+        labels: vec![],
+        buttons: vec![],
+        switches: vec![],
+        areas: vec![],
+        keys: vec![],
+        qrs: vec![],
+        arcs: vec![],
+        mboxes: vec![],
+        pages: vec![],
+        background,
+        topbar,
+    };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
-        (px_of(st["font"].as_str().unwrap_or("roboto_22")), s(st, "color"), st["align"].as_str() == Some("center"))
+        (
+            px_of(st["font"].as_str().unwrap_or("roboto_22")),
+            s(st, "color"),
+            st["align"].as_str() == Some("center"),
+        )
     };
     // the theme font whose line height fills a box of this height (a 31 px text area is roboto_28);
     // no font fits: the generic text size
-    let font_filling = |h: i64| theme["fonts"].as_object().and_then(|fs| fs.iter().find(|(_, f)| jint(f, "line_height", 0) == h))
-        .map(|(name, _)| px_of(name)).unwrap_or_else(|| style_of("body").0);
-    let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
-    let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
+    let font_filling = |h: i64| {
+        theme["fonts"]
+            .as_object()
+            .and_then(|fs| fs.iter().find(|(_, f)| jint(f, "line_height", 0) == h))
+            .map(|(name, _)| px_of(name))
+            .unwrap_or_else(|| style_of("body").0)
+    };
+    let st = match spec.states.get(&snap.state) {
+        Some(st) => st,
+        None => return out,
+    };
+    let push_label = |out: &mut ScreenWidgets,
+                      x: i64,
+                      y: i64,
+                      w: i64,
+                      h: i64,
+                      text: &str,
+                      style: &str,
+                      wrap: bool| {
         let (size, color, center) = style_of(style);
         let text = plain_lines(text);
         let char_wrap = wrap && !text.chars().any(char::is_whitespace);
-        out.labels.push(Lbl { x, y, w, h, text, size, color, center, wrap, char_wrap, opacity: 100 });
+        out.labels.push(Lbl {
+            x,
+            y,
+            w,
+            h,
+            text,
+            size,
+            color,
+            center,
+            wrap,
+            char_wrap,
+            opacity: 100,
+        });
     };
     if let Some(mid) = &st.menu {
         let menu = &spec.menus[mid];
@@ -2112,11 +2458,34 @@ fn widgets_of(
         let mut y = jint(layout, "menu_first_y", 60);
         if !snap.title.is_empty() {
             trace_entry(trace, usize::MAX, "label", "title", true, true);
-            push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false);
+            push_label(
+                &mut out,
+                pad,
+                20,
+                width,
+                31,
+                snap.title.as_str(),
+                "title",
+                false,
+            );
         }
-        if let Some(n) = st.note.as_ref().filter(|n| !n.is_empty()).or(menu.note.as_ref()) {
+        if let Some(n) = st
+            .note
+            .as_ref()
+            .filter(|n| !n.is_empty())
+            .or(menu.note.as_ref())
+        {
             trace_entry(trace, usize::MAX, "label", "note", true, true);
-            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars, spec), "hint", false);
+            push_label(
+                &mut out,
+                pad,
+                56,
+                width,
+                18,
+                &template(n, &model.vars, spec),
+                "hint",
+                false,
+            );
         }
         let button_color = s(colors, "button");
         let text_button = s(colors, "text_button");
@@ -2147,36 +2516,87 @@ fn widgets_of(
             }
         }
         if menu.back.is_some() {
-            let text = plain(menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back"));
+            let text = plain(
+                menu.back
+                    .as_ref()
+                    .and_then(|b| b.get("label"))
+                    .and_then(|l| l.as_str())
+                    .unwrap_or("\u{F053} Back"),
+            );
             trace_entry(trace, usize::MAX, "btn", "back", true, true);
-            out.buttons.push(BtnVm { x: pad, y: 700, w: width, h: bh, text, color: button_color, text_color: text_button, enabled: true });
+            out.buttons.push(BtnVm {
+                x: pad,
+                y: 700,
+                w: width,
+                h: bh,
+                text,
+                color: button_color,
+                text_color: text_button,
+                enabled: true,
+            });
         }
         return out;
     }
     let Some(tpl) = &st.screen else { return out };
-    let widgets = spec.templates.get(tpl).map(|t| t["widgets"].as_array().cloned().unwrap_or_default()).unwrap_or_default();
+    let widgets = spec
+        .templates
+        .get(tpl)
+        .map(|t| t["widgets"].as_array().cloned().unwrap_or_default())
+        .unwrap_or_default();
     let pad = jint(layout, "padding", 20);
     let width = jint(&theme["display"], "width", 480) - 2 * pad;
     let box_of = |w: &J| -> [i64; 4] {
-        let b = w["box"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect::<Vec<_>>()).unwrap_or_default();
-        [b.first().copied().unwrap_or(pad), b.get(1).copied().unwrap_or(0), b.get(2).copied().unwrap_or(width), b.get(3).copied().unwrap_or(0)]
+        let b = w["box"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .map(|v| v.as_i64().unwrap_or(0))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        [
+            b.first().copied().unwrap_or(pad),
+            b.get(1).copied().unwrap_or(0),
+            b.get(2).copied().unwrap_or(width),
+            b.get(3).copied().unwrap_or(0),
+        ]
     };
     let button_color = s(colors, "button");
     let text_button = s(colors, "text_button");
     // toggle rows of the state (a `toggle` action, or a click on "toggle"): a switch is ON while
     // the variables its row sets already hold that value, and a tap repeats the row's action
-    let toggles: Vec<&Transition> = spec.transitions.iter()
-        .filter(|t| t.from == snap.state && matches!(t.do_.as_deref(), Some("toggle") | Some("click"))
-            && (t.do_.as_deref() == Some("toggle") || t.arg.as_deref() == Some("toggle")))
+    let toggles: Vec<&Transition> = spec
+        .transitions
+        .iter()
+        .filter(|t| {
+            t.from == snap.state
+                && matches!(t.do_.as_deref(), Some("toggle") | Some("click"))
+                && (t.do_.as_deref() == Some("toggle") || t.arg.as_deref() == Some("toggle"))
+        })
         .collect();
     let switch_is_on = |t: Option<&Transition>| -> bool {
-        t.filter(|t| !t.set.is_empty()).map(|t| t.set.iter().all(|op| {
-            op["op"].as_str() == Some("set")
-                && model.vars.get(op["key"].as_str().unwrap_or("")).map(|v| *v == Var::from_json(&op["value"])).unwrap_or(false)
-        })).unwrap_or(false)
+        t.filter(|t| !t.set.is_empty())
+            .map(|t| {
+                t.set.iter().all(|op| {
+                    op["op"].as_str() == Some("set")
+                        && model
+                            .vars
+                            .get(op["key"].as_str().unwrap_or(""))
+                            .map(|v| *v == Var::from_json(&op["value"]))
+                            .unwrap_or(false)
+                })
+            })
+            .unwrap_or(false)
     };
     let toggle_action = |t: Option<&Transition>| -> String {
-        t.map(|t| if t.do_.as_deref() == Some("click") { t.arg.clone().unwrap_or_default() } else { "toggle".into() }).unwrap_or_default()
+        t.map(|t| {
+            if t.do_.as_deref() == Some("click") {
+                t.arg.clone().unwrap_or_default()
+            } else {
+                "toggle".into()
+            }
+        })
+        .unwrap_or_default()
     };
     // The rows that turn a switch a caption names: clicks on that caption (`layout.switches`
     // says which caption stands beside which switch of the template), one row to turn it and
@@ -2187,44 +2607,113 @@ fn widgets_of(
     // row is open for it: the legacy draws the switch of SLIP-132 alone where the path has a
     // form (src/apps/xpubs/screens.py:38-44)
     let clicks_on = |caption: &str| -> Vec<&Transition> {
-        spec.transitions.iter()
-            .filter(|t| t.from == snap.state && t.do_.as_deref() == Some("click") && t.arg.as_deref() == Some(caption))
+        spec.transitions
+            .iter()
+            .filter(|t| {
+                t.from == snap.state
+                    && t.do_.as_deref() == Some("click")
+                    && t.arg.as_deref() == Some(caption)
+            })
             .collect()
     };
-    let open = |t: &Transition| t.when.as_ref().map(|w| eval(w, &model.vars, &BTreeMap::new())).unwrap_or(true);
-    let turns_off = |t: &Transition| t.set.iter().any(|op| op["op"] == "set" && op["value"] == false);
-    let controls: Vec<(&Transition, String)> = spec.transitions.iter()
+    let open = |t: &Transition| {
+        t.when
+            .as_ref()
+            .map(|w| eval(w, &model.vars, &BTreeMap::new()))
+            .unwrap_or(true)
+    };
+    let turns_off = |t: &Transition| {
+        t.set
+            .iter()
+            .any(|op| op["op"] == "set" && op["value"] == false)
+    };
+    let controls: Vec<(&Transition, String)> = spec
+        .transitions
+        .iter()
         .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
-        .map(|t| (t, template(t.arg.as_deref().unwrap_or(""), &model.vars, spec)))
+        .map(|t| {
+            (
+                t,
+                template(t.arg.as_deref().unwrap_or(""), &model.vars, spec),
+            )
+        })
         .collect();
     let switch_on = s(colors, "success");
     let knob = s(colors, "text");
-    for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() == Some("controls")) {
-        trace_entry(trace, wi, kind_of(w), role_of(w), true, !controls.is_empty());
+    for (wi, w) in widgets
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| w["repeat"].as_str() == Some("controls"))
+    {
+        trace_entry(
+            trace,
+            wi,
+            kind_of(w),
+            role_of(w),
+            true,
+            !controls.is_empty(),
+        );
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
         for (i, (row, text)) in controls.iter().enumerate() {
             let y = y + i as i64 * pitch;
             match s(w, "type").as_str() {
-                "label" => push_label(&mut out, x, y, ww, h, text, w["style"].as_str().unwrap_or("body"), false),
-                "sw" => out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: switch_is_on(Some(row)), action: toggle_action(Some(row)),
-                                                  track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() }),
+                "label" => push_label(
+                    &mut out,
+                    x,
+                    y,
+                    ww,
+                    h,
+                    text,
+                    w["style"].as_str().unwrap_or("body"),
+                    false,
+                ),
+                "sw" => out.switches.push(SwVm {
+                    x,
+                    y,
+                    w: ww,
+                    h: h.max(30),
+                    on: switch_is_on(Some(row)),
+                    action: toggle_action(Some(row)),
+                    track: button_color.clone(),
+                    track_on: switch_on.clone(),
+                    knob: knob.clone(),
+                }),
                 _ => {}
             }
         }
     }
     // table: the mnemonic word table (index | word pairs over 12 rows), its words from `Model::words_shown`
-    let table_cols: Vec<i64> = layout["table_col_widths"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect())
+    let table_cols: Vec<i64> = layout["table_col_widths"]
+        .as_array()
+        .map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect())
         .unwrap_or_else(|| vec![40, 180, 40, 180]);
     let table_rows = jint(layout, "table_rows", 12).max(1);
     let index_opacity = jint(colors, "table_index_opacity", 100);
     let words: Vec<&str> = words_shown.iter().map(String::as_str).collect();
-    let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
-        let (size, color, center) = style_of("body");
-        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, char_wrap: false, opacity });
-    };
+    let push_cell =
+        |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
+            let (size, color, center) = style_of("body");
+            out.labels.push(Lbl {
+                x,
+                y,
+                w,
+                h,
+                text: plain(text),
+                size,
+                color,
+                center,
+                wrap: false,
+                char_wrap: false,
+                opacity,
+            });
+        };
     // a template without the network colour bar (PinScreen.network = None) draws it in the background colour
-    if layout["no_topbar"].as_array().map(|a| a.iter().any(|t| t.as_str() == Some(tpl.as_str()))).unwrap_or(false) {
+    if layout["no_topbar"]
+        .as_array()
+        .map(|a| a.iter().any(|t| t.as_str() == Some(tpl.as_str())))
+        .unwrap_or(false)
+    {
         out.topbar = out.background.clone();
     }
     // the device of the model: it derives nothing, so the test vectors of the spec stand in under
@@ -2233,24 +2722,55 @@ fn widgets_of(
     let mut device = model.vars.clone();
     for (k, v) in &spec.test_mnemonic {
         if let Some(text) = v.as_str() {
-            device.entry(k.clone()).or_insert_with(|| Var::Str(text.to_string()));
+            device
+                .entry(k.clone())
+                .or_insert_with(|| Var::Str(text.to_string()));
         }
     }
     let derivation = template(&model.str_var("derivation"), &model.vars, spec);
     if !derivation.is_empty() {
-        let fingerprint = device.get("fingerprint").map(|v| v.as_str()).unwrap_or_default();
-        device.insert("origin".into(), Var::Str(format!("{}/{}", fingerprint, derivation.trim_start_matches("m/"))));
+        let fingerprint = device
+            .get("fingerprint")
+            .map(|v| v.as_str())
+            .unwrap_or_default();
+        device.insert(
+            "origin".into(),
+            Var::Str(format!(
+                "{}/{}",
+                fingerprint,
+                derivation.trim_start_matches("m/")
+            )),
+        );
     }
     let qr_row = &layout["qrs"][tpl.as_str()];
     // the switch rows at their rank, and the label row right before one that names its caption
     // (layout.switches carries the fields of the row the compiled spec drops)
-    let plain_row = |w: &J| w["type"].as_str() == Some("label") && !matches!(s(w, "role").as_str(), "title" | "note" | "message");
-    let switch_meta = |w: &J| layout["switches"].get(tpl.as_str()).and_then(|t| t.get(s(w, "role").as_str())).cloned();
-    let switch_ranks: Vec<usize> = widgets.iter().enumerate()
-        .filter(|(_, w)| w["repeat"].as_str() != Some("controls") && w["type"] == "sw").map(|(i, _)| i).collect();
-    let caption_rows: Vec<usize> = switch_ranks.iter().copied()
-        .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && !s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label").is_empty())
-        .map(|i| i - 1).collect();
+    let plain_row = |w: &J| {
+        w["type"].as_str() == Some("label")
+            && !matches!(s(w, "role").as_str(), "title" | "note" | "message")
+    };
+    let switch_meta = |w: &J| {
+        layout["switches"]
+            .get(tpl.as_str())
+            .and_then(|t| t.get(s(w, "role").as_str()))
+            .cloned()
+    };
+    let switch_ranks: Vec<usize> = widgets
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| w["repeat"].as_str() != Some("controls") && w["type"] == "sw")
+        .map(|(i, _)| i)
+        .collect();
+    let caption_rows: Vec<usize> = switch_ranks
+        .iter()
+        .copied()
+        .filter(|&i| {
+            i > 0
+                && plain_row(&widgets[i - 1])
+                && !s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label").is_empty()
+        })
+        .map(|i| i - 1)
+        .collect();
     // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
     let mut mbox_row: Option<[i64; 5]> = None;
     // for every box of a button, whether the screen marks it optional (see how the buttons
@@ -2263,7 +2783,8 @@ fn widgets_of(
         page_rows(
             &text.split('\n').map(String::from).collect::<Vec<_>>(),
             (width / char_px(size)).max(1) as usize,
-        ).len() as i64
+        )
+        .len() as i64
     };
     // A title says more lines than its box holds, and grows, as the label of the legacy
     // does (lv.label keeps its width in LONG.BREAK and grows with its text,
@@ -2275,21 +2796,30 @@ fn widgets_of(
     // OUT_BOTTOM_MID)`, prompt.py:17). What stands elsewhere (the buttons, a warning
     // over them) stays. Nothing of this where the template has no page: there the title
     // keeps its box. (The bottom of the title's box, its rows, its growth, the page's top.)
-    let page_top = widgets.iter()
+    let page_top = widgets
+        .iter()
         .filter(|w| s(w, "type") == "page")
         .map(|w| box_of(w)[1])
         .min();
-    let title_rows = widgets.iter()
+    let title_rows = widgets
+        .iter()
         .find(|w| s(w, "type") == "label" && s(w, "role") == "title" && !snap.title.is_empty())
         .filter(|_| page_top.is_some())
         .map(|w| {
             let style = &s(w, "style");
             let (size, _, _) = style_of(style);
-            let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
+            let font = &theme["fonts"][theme["styles"][style]["font"]
+                .as_str()
+                .unwrap_or("roboto_22")];
             let [_, ty, tw, th] = box_of(w);
             let box_h = th.max(31);
             let rows = rows_of(&plain_lines(&snap.title), size, tw);
-            (ty + box_h, rows, (rows * jint(font, "line_height", size) - box_h).max(0), page_top)
+            (
+                ty + box_h,
+                rows,
+                (rows * jint(font, "line_height", size) - box_h).max(0),
+                page_top,
+            )
         });
     let lowered = |y: i64| match title_rows {
         Some((bottom, _, grown, Some(top))) if grown > 0 && y >= bottom && y <= top => y + grown,
@@ -2313,37 +2843,71 @@ fn widgets_of(
         .filter(|note| !note.is_empty())
         .unwrap_or(snap.note.as_str());
     let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !note.is_empty() {
-        jint(&theme["fonts"][theme["styles"]["hint"]["font"].as_str().unwrap_or("roboto_mono_16")], "line_height", 18) + 5
+        jint(
+            &theme["fonts"][theme["styles"]["hint"]["font"]
+                .as_str()
+                .unwrap_or("roboto_mono_16")],
+            "line_height",
+            18,
+        ) + 5
     } else {
         0
     };
-    for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
+    for (wi, w) in widgets
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| w["repeat"].as_str() != Some("controls"))
+    {
         // the label before a switch is the caption the arm of the switch draws
         if caption_rows.contains(&wi) {
             trace_entry(trace, wi, kind_of(w), role_of(w), true, true);
             continue;
         }
         let [x, raw_y, ww, h] = box_of(w);
-        let follows_note = under_note * i64::from(matches!(s(w, "role").as_str(), "qr" | "message"));
-        let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) + follows_note };
+        let follows_note =
+            under_note * i64::from(matches!(s(w, "role").as_str(), "qr" | "message"));
+        let y = if s(w, "type") == "btn" {
+            raw_y
+        } else {
+            lowered(raw_y) + follows_note
+        };
         // a page under a title that grew is shorter by the growth
-        let h = if s(w, "type") == "page" { h - (y - raw_y) } else { h };
+        let h = if s(w, "type") == "page" {
+            h - (y - raw_y)
+        } else {
+            h
+        };
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => {
                 trace_entry(trace, wi, "label", "title", true, !snap.title.is_empty());
                 if !snap.title.is_empty() {
-                // the title says its lines one under the other, as the label of the legacy
-                // does; over a page a long line is broken as a page is, and the box of the
-                // title holds what it says
-                let style = &s(w, "style");
-                let (size, color, center) = style_of(style);
-                let text = plain_lines(&snap.title);
-                let (rows, wrap) = title_rows.map_or((1, false), |(_, rows, _, _)| (rows, rows > 1));
-                let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
-                // a line without a space to break at is broken anywhere
-                let char_wrap = wrap && !text.chars().any(char::is_whitespace);
-                let height = (rows * jint(font, "line_height", size)).max(h.max(31));
-                    out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
+                    // the title says its lines one under the other, as the label of the legacy
+                    // does; over a page a long line is broken as a page is, and the box of the
+                    // title holds what it says
+                    let style = &s(w, "style");
+                    let (size, color, center) = style_of(style);
+                    let text = plain_lines(&snap.title);
+                    let (rows, wrap) =
+                        title_rows.map_or((1, false), |(_, rows, _, _)| (rows, rows > 1));
+                    let font = &theme["fonts"][theme["styles"][style]["font"]
+                        .as_str()
+                        .unwrap_or("roboto_22")];
+                    // a line without a space to break at is broken anywhere
+                    let char_wrap = wrap && !text.chars().any(char::is_whitespace);
+                    let height = (rows * jint(font, "line_height", size)).max(h.max(31));
+                    out.labels.push(Lbl {
+                        x,
+                        y,
+                        w: ww,
+                        h: height,
+                        text,
+                        size,
+                        color,
+                        center,
+                        wrap,
+                        char_wrap,
+                        opacity: 100,
+                    });
                 }
             }
             ("label", "note") => {
@@ -2354,9 +2918,22 @@ fn widgets_of(
             }
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
-                let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
-                trace_entry(trace, wi, "label", "message", true, !text.is_empty() && !text.contains("{{"));
-                if !text.is_empty() && !text.contains("{{") { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true) }
+                let text = if !snap.message.is_empty() {
+                    snap.message.clone()
+                } else {
+                    template(qr_row["message"].as_str().unwrap_or(""), &device, spec)
+                };
+                trace_entry(
+                    trace,
+                    wi,
+                    "label",
+                    "message",
+                    true,
+                    !text.is_empty() && !text.contains("{{"),
+                );
+                if !text.is_empty() && !text.contains("{{") {
+                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true)
+                }
             }
             ("sw", _) => {
                 trace_entry(trace, wi, "sw", role_of(w), true, false);
@@ -2371,10 +2948,12 @@ fn widgets_of(
                 let caption = s(&meta, "label");
                 let rows = clicks_on(&caption);
                 let by_caption = !caption.is_empty() && !rows.is_empty();
-                let mut on = row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false);
+                let mut on =
+                    row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false);
                 let mut action = toggle_action(row);
                 if by_caption {
-                    let open_now: Vec<&Transition> = rows.iter().copied().filter(|t| open(t)).collect();
+                    let open_now: Vec<&Transition> =
+                        rows.iter().copied().filter(|t| open(t)).collect();
                     if open_now.is_empty() {
                         // no row is open: the switch is not on the screen when the template has it optional
                         if w["optional"].as_bool() == Some(true) {
@@ -2389,23 +2968,57 @@ fn widgets_of(
                     let [cx, cy, cw, ch] = box_of(&widgets[wi - 1]);
                     let (size, color, _) = style_of("body");
                     let text = plain(&caption);
-                    out.labels.push(Lbl { x: cx, y: lowered(cy), w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
+                    out.labels.push(Lbl {
+                        x: cx,
+                        y: lowered(cy),
+                        w: cw.max(x - cx),
+                        h: ch,
+                        text,
+                        size,
+                        color,
+                        center: false,
+                        wrap: false,
+                        char_wrap: false,
+                        opacity: 100,
+                    });
                 }
-                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on, action, track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
+                out.switches.push(SwVm {
+                    x,
+                    y,
+                    w: ww,
+                    h: h.max(30),
+                    on,
+                    action,
+                    track: button_color.clone(),
+                    track_on: switch_on.clone(),
+                    knob: knob.clone(),
+                });
             }
             ("table", _) if table_cols.len() >= 2 => {
                 trace_entry(trace, wi, "table", role_of(w), true, false);
-                if w["optional"].as_bool() == Some(true) && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str()) {
+                if w["optional"].as_bool() == Some(true)
+                    && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str())
+                {
                     continue;
                 }
                 let (iw, wd) = (table_cols[0], table_cols[1]);
                 let row_h = if h > 0 { h / table_rows } else { 26 };
                 for (i, word) in words.iter().enumerate() {
                     let pair = i / table_rows as usize;
-                    if pair * 2 + 1 >= table_cols.len() { break; }
+                    if pair * 2 + 1 >= table_cols.len() {
+                        break;
+                    }
                     let cx = x + pair as i64 * (iw + wd);
                     let cy = y + (i % table_rows as usize) as i64 * row_h;
-                    push_cell(&mut out, cx, cy, iw, row_h, &(i + 1).to_string(), index_opacity);
+                    push_cell(
+                        &mut out,
+                        cx,
+                        cy,
+                        iw,
+                        row_h,
+                        &(i + 1).to_string(),
+                        index_opacity,
+                    );
                     push_cell(&mut out, cx + iw, cy, wd, row_h, word, 100);
                 }
             }
@@ -2422,13 +3035,38 @@ fn widgets_of(
                 if let Some(row) = &mut mbox_row {
                     bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
                     row[4] += 1;
-                } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
-                    let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
-                    bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
+                } else if st.with_cancel
+                    && widgets[wi + 1..]
+                        .iter()
+                        .any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true))
+                {
+                    let xs: Vec<i64> = layout["button_pair_x"]
+                        .as_array()
+                        .map(|a| a.iter().filter_map(|v| v.as_i64()).collect())
+                        .unwrap_or_default();
+                    bx = [
+                        xs.get(1).copied().unwrap_or(x),
+                        y,
+                        jint(layout, "button_pair_width", ww),
+                        h.max(70),
+                    ];
                 }
                 // a box with a text of its own is filled already
-                let own = w["text"].as_str().map(plain).filter(|t| !t.is_empty()).unwrap_or_default();
-                out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text: own, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                let own = w["text"]
+                    .as_str()
+                    .map(plain)
+                    .filter(|t| !t.is_empty())
+                    .unwrap_or_default();
+                out.buttons.push(BtnVm {
+                    x: bx[0],
+                    y: bx[1],
+                    w: bx[2],
+                    h: bx[3],
+                    text: own,
+                    color: button_color.clone(),
+                    text_color: text_button.clone(),
+                    enabled: true,
+                });
                 optional_box.push(w["optional"].as_bool() == Some(true));
             }
             ("ta", _) => {
@@ -2441,7 +3079,9 @@ fn widgets_of(
                 // the buffer the theme names for this template; where it names none, the variable the
                 // `text` row of the state fills, which is what is typed on an input screen (#68); and
                 // the one variable of the numeric screens where the state has no such row
-                let buffer = ta["buffer"].as_str().map(str::to_string)
+                let buffer = ta["buffer"]
+                    .as_str()
+                    .map(str::to_string)
                     .or_else(|| model.text_row_buffer(&snap.state))
                     .unwrap_or_else(|| "account_input".to_string());
                 let typed = model.str_var(&buffer);
@@ -2450,7 +3090,17 @@ fn widgets_of(
                     None => typed,
                 };
                 let masked = ta["mask"].is_string();
-                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0), masked });
+                out.areas.push(TaVm {
+                    x,
+                    y,
+                    w: ww,
+                    h,
+                    text,
+                    size: font_filling(h),
+                    color,
+                    spacing: jint(ta, "letter_spacing", 0),
+                    masked,
+                });
             }
             ("btnm", _) => {
                 trace_entry(trace, wi, "btnm", role_of(w), true, false);
@@ -2458,8 +3108,21 @@ fn widgets_of(
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
                     // a shuffled keypad is drawn in the order the model rolled for this showing
-                    let spec_keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
-                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true) && model.pad.len() == spec_keys.len() { model.pad.clone() } else { spec_keys };
+                    let spec_keys: Vec<String> = kb["keys"]
+                        .as_array()
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|k| k.as_str().map(str::to_string))
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true)
+                        && model.pad.len() == spec_keys.len()
+                    {
+                        model.pad.clone()
+                    } else {
+                        spec_keys
+                    };
                     let keys: Vec<&str> = rolled.iter().map(String::as_str).collect();
                     let cols = jint(kb, "cols", 1).max(1);
                     let rows = ((keys.len() as i64) + cols - 1) / cols;
@@ -2469,9 +3132,22 @@ fn widgets_of(
                     let glyphs = &layout["symbol_glyphs"];
                     for (i, key) in keys.iter().enumerate() {
                         // a symbol key (no font outside LVGL) draws the standard glyph of the same meaning
-                        let text = glyphs.get(key).and_then(|g| g.as_str()).map(str::to_string).unwrap_or_else(|| plain(key));
-                        out.keys.push(KeyVm { x: x + (i as i64 % cols) * kw, y: y + (i as i64 / cols) * kh, w: kw, h: kh,
-                                              key: (*key).to_string(), text, size, color: color.clone(), text_color: text_button.clone() });
+                        let text = glyphs
+                            .get(key)
+                            .and_then(|g| g.as_str())
+                            .map(str::to_string)
+                            .unwrap_or_else(|| plain(key));
+                        out.keys.push(KeyVm {
+                            x: x + (i as i64 % cols) * kw,
+                            y: y + (i as i64 / cols) * kh,
+                            w: kw,
+                            h: kh,
+                            key: (*key).to_string(),
+                            text,
+                            size,
+                            color: color.clone(),
+                            text_color: text_button.clone(),
+                        });
                     }
                 }
             }
@@ -2510,11 +3186,26 @@ fn widgets_of(
                     let zoom = (ww.min(h) / total).max(1);
                     let ms = zoom * total;
                     out.qrs.push(QrVm {
-                        x, y, w: ww, h,
-                        text: if payload == text.as_bytes() { text } else { hex },
-                        payload, n, modules: modules.into_iter().flatten().collect(),
-                        card: s(colors, "qr_card"), module: s(colors, "qr_module"), radius: jint(layout, "qr_radius", 10),
-                        zoom, quiet, mx: x + (ww - ms) / 2, my: y + (h - ms) / 2, ms,
+                        x,
+                        y,
+                        w: ww,
+                        h,
+                        text: if payload == text.as_bytes() {
+                            text
+                        } else {
+                            hex
+                        },
+                        payload,
+                        n,
+                        modules: modules.into_iter().flatten().collect(),
+                        card: s(colors, "qr_card"),
+                        module: s(colors, "qr_module"),
+                        radius: jint(layout, "qr_radius", 10),
+                        zoom,
+                        quiet,
+                        mx: x + (ww - ms) / 2,
+                        my: y + (h - ms) / 2,
+                        ms,
                         spacing: model.int_var("qr_spacing").max(0),
                     });
                 }
@@ -2524,8 +3215,15 @@ fn widgets_of(
                 // spinner (lv.arc): the ring in the box and a 30 degree segment of it, the first
                 // frame of the legacy animation (progress.py:19-21: angles 0 to 30)
                 let d = ww.max(h).max(1);
-                out.arcs.push(ArcVm { x: x + (ww - d) / 2, y: y + (h - d) / 2, w: d, h: d, width: jint(layout, "arc_width", 20),
-                                      color: knob.clone(), track: button_color.clone() });
+                out.arcs.push(ArcVm {
+                    x: x + (ww - d) / 2,
+                    y: y + (h - d) / 2,
+                    w: d,
+                    h: d,
+                    width: jint(layout, "arc_width", 20),
+                    color: knob.clone(),
+                    track: button_color.clone(),
+                });
             }
             ("mbox", _) => {
                 trace_entry(trace, wi, "mbox", role_of(w), true, false);
@@ -2534,20 +3232,53 @@ fn widgets_of(
                 // centred on the screen like the legacy (mnemonic.py:387). The overlay darkens the
                 // screen by half (mnemonic.py:359); the buttons after it take a row under the text
                 let meta = &layout["mboxes"][tpl.as_str()];
-                let text = if !snap.message.is_empty() { snap.message.clone() } else { s(meta, "text") };
+                let text = if !snap.message.is_empty() {
+                    snap.message.clone()
+                } else {
+                    s(meta, "text")
+                };
                 let (size, color, _) = style_of("body");
-                let line_h = jint(&theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")], "line_height", 24);
+                let line_h = jint(
+                    &theme["fonts"][theme["styles"]["body"]["font"]
+                        .as_str()
+                        .unwrap_or("roboto_22")],
+                    "line_height",
+                    24,
+                );
                 let inner = (ww - 2 * pad).max(1);
                 let text = text.trim_matches('\n').to_string();
                 // a line of the text at this font: about 11 px of width per 20 of size, like the
                 // roboto label it stands for; an empty line is a blank line
-                let lines: i64 = text.split('\n').map(|l| if l.is_empty() { 1 } else { ((l.chars().count() as i64 * size * 11 / 20) + inner - 1) / inner }).sum::<i64>();
+                let lines: i64 = text
+                    .split('\n')
+                    .map(|l| {
+                        if l.is_empty() {
+                            1
+                        } else {
+                            ((l.chars().count() as i64 * size * 11 / 20) + inner - 1) / inner
+                        }
+                    })
+                    .sum::<i64>();
                 let button_h = jint(layout, "button_height", 70);
                 let panel_h = lines * line_h + 2 * pad + button_h + pad;
-                let top = if h > 0 { y } else { jint(&theme["display"], "height", 800) / 2 - panel_h / 2 };
+                let top = if h > 0 {
+                    y
+                } else {
+                    jint(&theme["display"], "height", 800) / 2 - panel_h / 2
+                };
                 mbox_row = Some([x, top + lines * line_h + 2 * pad, ww, button_h, 0]);
-                out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
-                                         radius: jint(layout, "mbox_radius", 10), overlay: 50 });
+                out.mboxes.push(MboxVm {
+                    x,
+                    y: top,
+                    w: ww,
+                    h: panel_h,
+                    text,
+                    size,
+                    color,
+                    panel: button_color.clone(),
+                    radius: jint(layout, "mbox_radius", 10),
+                    overlay: 50,
+                });
             }
             ("label", _) => {
                 let text = model.label_text(spec, w);
@@ -2563,14 +3294,27 @@ fn widgets_of(
                 // of the box, as many rows as the box holds on the screen, and the rows beyond
                 // them reached by scrolling (`page scroll`, `page2 scroll`: the first row on
                 // the screen). The details switch (`details`) says which of the two is up
-                if !LINES_ON.contains(&snap.state.as_str()) { continue; }
+                if !LINES_ON.contains(&snap.state.as_str()) {
+                    continue;
+                }
                 let details = model.vars.get("details") == Some(&Var::Bool(true));
-                if details != (role == "page2") { continue; }
-                let name = if s(w, "style").is_empty() { "body" } else { &s(w, "style") };
+                if details != (role == "page2") {
+                    continue;
+                }
+                let name = if s(w, "style").is_empty() {
+                    "body"
+                } else {
+                    &s(w, "style")
+                };
                 let (size, color, _) = style_of(name);
-                let font = &theme["fonts"][theme["styles"][name]["font"].as_str().unwrap_or("roboto_22")];
+                let font = &theme["fonts"][theme["styles"][name]["font"]
+                    .as_str()
+                    .unwrap_or("roboto_22")];
                 let line_h = jint(font, "line_height", 24);
-                let scroll = match model.vars.get(&format!("{role} scroll")) { Some(Var::Int(rows)) => *rows, _ => 0 };
+                let scroll = match model.vars.get(&format!("{role} scroll")) {
+                    Some(Var::Int(rows)) => *rows,
+                    _ => 0,
+                };
                 if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
                     // the page begins under the switch of the details, whose box is taller
                     // than the row it stands in, so that no row runs under it
@@ -2581,7 +3325,20 @@ fn widgets_of(
                     let (left, width) = (x + pad, ww - 2 * pad);
                     let rows = page_rows(lines, (width / char_px(size)).max(1) as usize);
                     let shown = (h / line_h).max(0) as usize;
-                    out.pages.push(PageVm { x: left, y, w: width, h, first: page_window(rows.len(), shown, scroll), shown, rows, size, line_h, color, warned: s(colors, "warning"), thumb: s(colors, "text_secondary") });
+                    out.pages.push(PageVm {
+                        x: left,
+                        y,
+                        w: width,
+                        h,
+                        first: page_window(rows.len(), shown, scroll),
+                        shown,
+                        rows,
+                        size,
+                        line_h,
+                        color,
+                        warned: s(colors, "warning"),
+                        thumb: s(colors, "text_secondary"),
+                    });
                 }
             }
             _ => trace_entry(trace, wi, kind_of(w), role_of(w), false, false),
@@ -2596,9 +3353,14 @@ fn widgets_of(
     // is not optional: "Close" on a QRAlert without "Toggle transcribe" stands at the bottom,
     // where the legacy puts it (qralert.py:24-26 adds the transcribe button over it).
     let fewer = snap.buttons.len() < out.buttons.len();
-    let places: Vec<Place> = out.buttons.iter().enumerate().zip(&optional_box)
+    let places: Vec<Place> = out
+        .buttons
+        .iter()
+        .enumerate()
+        .zip(&optional_box)
         .filter(|(_, optional)| !(fewer && **optional))
-        .map(|((i, b), _)| (b.y, b.x, i)).collect();
+        .map(|((i, b), _)| (b.y, b.x, i))
+        .collect();
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
             let text = plain(&button.text);
@@ -2613,7 +3375,16 @@ fn widgets_of(
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
         let text = plain(&b.text);
         if !text.is_empty() {
-            out.buttons.push(BtnVm { x: pad, y: 700 - (i as i64) * 85, w: width, h: 70, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+            out.buttons.push(BtnVm {
+                x: pad,
+                y: 700 - (i as i64) * 85,
+                w: width,
+                h: 70,
+                text,
+                color: button_color.clone(),
+                text_color: text_button.clone(),
+                enabled: true,
+            });
         }
     }
     out

@@ -84,10 +84,16 @@ fn wallet() -> RealCrypto {
 fn device() -> RealCrypto {
     let mut crypto = wallet();
     crypto
-        .add_wallet("Second", &format!("wpkh([{FINGERPRINT}/84h/1h/1h]{SECOND_TPUB}/{{0,1}}/*)"))
+        .add_wallet(
+            "Second",
+            &format!("wpkh([{FINGERPRINT}/84h/1h/1h]{SECOND_TPUB}/{{0,1}}/*)"),
+        )
         .expect("Second is added");
     crypto
-        .add_wallet("Watch", &format!("wpkh([{WATCH_FINGERPRINT}/84h/1h/0h]{WATCH_TPUB}/{{0,1}}/*)"))
+        .add_wallet(
+            "Watch",
+            &format!("wpkh([{WATCH_FINGERPRINT}/84h/1h/0h]{WATCH_TPUB}/{{0,1}}/*)"),
+        )
         .expect("Watch is added");
     crypto
 }
@@ -193,9 +199,13 @@ fn transaction(coin: &Spend, outputs: &[&Spend]) -> String {
         }),
         ..Input::default()
     };
-    psbt.inputs[0].bip32_derivation.insert(coin.key.inner, derivation(coin));
+    psbt.inputs[0]
+        .bip32_derivation
+        .insert(coin.key.inner, derivation(coin));
     for (at, output) in outputs.iter().enumerate() {
-        psbt.outputs[at + 1].bip32_derivation.insert(output.key.inner, derivation(output));
+        psbt.outputs[at + 1]
+            .bip32_derivation
+            .insert(output.key.inner, derivation(output));
     }
     psbt::encode_base64(&psbt)
 }
@@ -276,7 +286,8 @@ fn line(index: u32, allowed: u32) -> String {
 }
 
 #[test]
-fn an_output_within_the_gap_of_its_wallet_is_said_nothing_about_and_one_beyond_it_carries_the_line() {
+fn an_output_within_the_gap_of_its_wallet_is_said_nothing_about_and_one_beyond_it_carries_the_line()
+{
     // the wallet spends its first address: the copy of its gap is 21 there (0 + 20 + 1)
     for (index, said) in [
         (0, None),
@@ -305,7 +316,11 @@ fn an_output_within_the_gap_of_its_wallet_is_said_nothing_about_and_one_beyond_i
             .map(String::as_str)
             .collect();
         match said {
-            Some(text) => assert_eq!(on_the_page, [format!("{WARNED}WARNING! {text}").as_str()], "{row}"),
+            Some(text) => assert_eq!(
+                on_the_page,
+                [format!("{WARNED}WARNING! {text}").as_str()],
+                "{row}"
+            ),
             None => assert!(on_the_page.is_empty(), "{row}: {on_the_page:?}"),
         }
         // the label is the one of the legacy, whatever is said of the index
@@ -328,7 +343,10 @@ fn the_inputs_of_the_wallet_raise_what_its_outputs_are_held_against_on_their_bra
     let review = crypto
         .review(&transaction(&coin, &[&held, &beyond]), "regtest")
         .expect("reviewed");
-    assert!(warned(&review, 1).is_empty(), "the input at 5 makes the gap 26");
+    assert!(
+        warned(&review, 1).is_empty(),
+        "the input at 5 makes the gap 26"
+    );
     assert_eq!(warned(&review, 2), [line(26, 26)]);
 
     // the change branch is not raised by an input of the receiving branch
@@ -341,7 +359,9 @@ fn the_inputs_of_the_wallet_raise_what_its_outputs_are_held_against_on_their_bra
     assert_eq!(labelled(&review, 1), "Default change #20");
     assert_eq!(warned(&review, 1), [line(20, 20)]);
     // a change output that is warned about is on the first page too (transaction.py:74-81)
-    assert!(review.page.contains(&format!("{WARNED}WARNING! {}", line(20, 20))));
+    assert!(review
+        .page
+        .contains(&format!("{WARNED}WARNING! {}", line(20, 20))));
     assert!(review.page.contains(&"Default change #20".to_string()));
 }
 
@@ -441,7 +461,11 @@ struct Step {
 /// far beyond any used index, on each branch), and the cases with their PSBTs in order.
 fn table() -> (Vec<(String, [String; 2])>, Vec<(String, Vec<Step>)>) {
     let mut lines = LEGACY_ROWS.lines().filter(|line| !line.is_empty());
-    let first: Vec<&str> = lines.next().expect("the line of the measure").split('\t').collect();
+    let first: Vec<&str> = lines
+        .next()
+        .expect("the line of the measure")
+        .split('\t')
+        .collect();
     assert_eq!(first.len(), 6, "six cells to a line");
     assert_eq!(first[0], "measure");
     let measure: Vec<(String, [String; 2])> = serde_json::from_str::<serde_json::Value>(first[4])
@@ -500,8 +524,7 @@ fn table() -> (Vec<(String, [String; 2])>, Vec<(String, Vec<Step>)>) {
             .map(|(name, gaps)| {
                 (
                     name.clone(),
-                    gaps
-                        .as_array()
+                    gaps.as_array()
                         .expect("the gaps of a wallet")
                         .iter()
                         .map(|gap| gap.as_u64().expect("a gap") as u32)
@@ -513,11 +536,24 @@ fn table() -> (Vec<(String, [String; 2])>, Vec<(String, Vec<Step>)>) {
         match cases.last_mut() {
             Some((name, steps)) if *name == case => {
                 assert_eq!(steps.len(), step, "{case}: the steps are in order");
-                steps.push(Step { outcome, outputs, gaps, psbt });
+                steps.push(Step {
+                    outcome,
+                    outputs,
+                    gaps,
+                    psbt,
+                });
             }
             _ => {
                 assert_eq!(step, 0, "{case} begins at its first step");
-                cases.push((case, vec![Step { outcome, outputs, gaps, psbt }]));
+                cases.push((
+                    case,
+                    vec![Step {
+                        outcome,
+                        outputs,
+                        gaps,
+                        psbt,
+                    }],
+                ));
             }
         }
     }
@@ -538,7 +574,9 @@ fn gaps_of(crypto: &mut RealCrypto, measure: &[(String, [String; 2])]) -> Vec<(S
             let line = warned(&review, 1)
                 .into_iter()
                 .find(|line| line.starts_with("Derivation index is by "))
-                .unwrap_or_else(|| panic!("{name}: the line of the legacy on an output far beyond the gap"));
+                .unwrap_or_else(|| {
+                    panic!("{name}: the line of the legacy on an output far beyond the gap")
+                });
             let last: u32 = line
                 .split("last known used index ")
                 .nth(1)
@@ -571,14 +609,25 @@ fn the_port_says_of_every_output_what_the_legacy_said_and_keeps_the_gaps_it_kept
             let row = format!("{case}, step {at}");
             let review = crypto.review(&step.psbt, "regtest").expect("reviewed");
             for (index, (label, change, warnings)) in step.outputs.iter().enumerate() {
-                assert_eq!(labelled(&review, index), *label, "{row}: the label of the output {index}");
-                assert_eq!(warned(&review, index), *warnings, "{row}: the output {index} on the second page");
+                assert_eq!(
+                    labelled(&review, index),
+                    *label,
+                    "{row}: the label of the output {index}"
+                );
+                assert_eq!(
+                    warned(&review, index),
+                    *warnings,
+                    "{row}: the output {index} on the second page"
+                );
                 // the first page: every output is there but a change output nothing is warned
                 // about (transaction.py:74-81), under WARNING! where its first warning is
                 let shown = !(*change && warnings.is_empty());
                 if !label.is_empty() {
                     let on_the_page = review.page.iter().any(|line| line == label);
-                    assert_eq!(on_the_page, shown, "{row}: the output {index} on the first page");
+                    assert_eq!(
+                        on_the_page, shown,
+                        "{row}: the output {index} on the first page"
+                    );
                 }
                 if shown {
                     for (position, warning) in warnings.iter().enumerate() {
@@ -587,7 +636,10 @@ fn the_port_says_of_every_output_what_the_legacy_said_and_keeps_the_gaps_it_kept
                         } else {
                             format!("{WARNED}{warning}")
                         };
-                        assert!(review.page.contains(&line), "{row}: the output {index}: {line:?} is not on the first page");
+                        assert!(
+                            review.page.contains(&line),
+                            "{row}: the output {index}: {line:?} is not on the first page"
+                        );
                     }
                 }
             }
@@ -601,7 +653,11 @@ fn the_port_says_of_every_output_what_the_legacy_said_and_keeps_the_gaps_it_kept
                     "{row}: what the port answered"
                 );
             }
-            assert_eq!(gaps_of(&mut crypto, &measure), step.gaps, "{row}: the gaps of the wallets");
+            assert_eq!(
+                gaps_of(&mut crypto, &measure),
+                step.gaps,
+                "{row}: the gaps of the wallets"
+            );
             rows += 1;
         }
     }

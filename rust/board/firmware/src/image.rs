@@ -13,7 +13,7 @@ use core::ptr::addr_of;
 use embassy_stm32::crc::Crc;
 use embassy_time::Instant;
 use specte_device::identity::{
-    image_bytes, verdict, CANNOT_SAY, EXAMPLE, ImageIdentity, ImageSaid,
+    image_bytes, verdict, ImageIdentity, ImageSaid, CANNOT_SAY, EXAMPLE,
 };
 
 /// Where the flash is, and so where the image begins.

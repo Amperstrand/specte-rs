@@ -22,7 +22,9 @@ use alloc::vec::Vec;
 
 use serde_json::{json, Value as J};
 
-use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash};
+use specte_model::{
+    Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash,
+};
 
 /// The clock the wrapper asks: microseconds since the board came up.
 pub type Micros = Box<dyn Fn() -> u64 + Send>;
@@ -371,7 +373,9 @@ impl Crypto for TimedCrypto {
     }
 
     fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
-        self.timed(Method::WalletPolicy, |wallet| wallet.wallet_policy(descriptor))
+        self.timed(Method::WalletPolicy, |wallet| {
+            wallet.wallet_policy(descriptor)
+        })
     }
 
     fn device_wallet_descriptor(

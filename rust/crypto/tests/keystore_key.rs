@@ -14,18 +14,20 @@ use std::sync::{Arc, Mutex};
 
 use specte_crypto::RealCrypto;
 use specte_model::{
-    AbsentCard, Action, Crypto, Entry, FlashKeyStore, MemoryCard, Model, RandomBytes, Review, ShownAddress,
-    ShownMessage, ShownXpub, Sighash, Spec, Storage, StorageError, SystemClock, Var,
+    AbsentCard, Action, Crypto, Entry, FlashKeyStore, MemoryCard, Model, RandomBytes, Review,
+    ShownAddress, ShownMessage, ShownXpub, Sighash, Spec, Storage, StorageError, SystemClock, Var,
 };
 use specte_wallet::network::Network;
 
 /// The test mnemonic of the repository.
-const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const WORDS: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const PIN: &str = "1234";
 const DONE: &str = "\u{F00C} Done";
 const STORAGE: &str = "Flash & SD card storage";
 
-const LEGACY_KEY_FILE: &[u8] = include_bytes!("../../model/tests/keystore-of-the-legacy/keystore/reckless.abandon");
+const LEGACY_KEY_FILE: &[u8] =
+    include_bytes!("../../model/tests/keystore-of-the-legacy/keystore/reckless.abandon");
 const FINGERPRINT: &str = "73c5da0a";
 
 /// The fixed sequence of the golden files of the legacy (`rust/model/tests/keystore.rs`):
@@ -102,7 +104,12 @@ impl Crypto for Wallet {
     ) -> Result<Option<ShownAddress>, String> {
         through!(self.wallet_address(wallet, index, branch, network))
     }
-    fn show_address(&self, command: &str, args: &str, network: &str) -> Result<Option<ShownAddress>, String> {
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
         through!(self.show_address(command, args, network))
     }
     fn slip77(&self) -> Result<String, String> {
@@ -174,11 +181,20 @@ impl Wallet {
     }
 
     fn fingerprint(&self) -> String {
-        self.0.lock().unwrap().key().expect("a key is loaded").fingerprint_text()
+        self.0
+            .lock()
+            .unwrap()
+            .key()
+            .expect("a key is loaded")
+            .fingerprint_text()
     }
 
     fn phrase(&self) -> String {
-        self.0.lock().unwrap().phrase().expect("the phrase of the key")
+        self.0
+            .lock()
+            .unwrap()
+            .phrase()
+            .expect("the phrase of the key")
     }
 }
 
@@ -230,7 +246,9 @@ fn the_key_saved_to_the_flash_is_the_file_of_the_legacy_and_the_key_of_the_walle
     pin(&mut model, PIN);
     assert_eq!(model.state, "menu.init");
     tap(&mut model, "Enter recovery phrase");
-    model.act(&Action::Mnemonic(WORDS.into())).expect("the words are typed");
+    model
+        .act(&Action::Mnemonic(WORDS.into()))
+        .expect("the words are typed");
     tap(&mut model, DONE);
     assert_eq!(model.state, "menu.main");
     assert_eq!(wallet.fingerprint(), FINGERPRINT);
@@ -247,8 +265,14 @@ fn the_key_saved_to_the_flash_is_the_file_of_the_legacy_and_the_key_of_the_walle
         .unwrap()
         .read("keystore/reckless.abandon")
         .expect("the file of the key");
-    assert_eq!(file, LEGACY_KEY_FILE, "sealed as the legacy sealed it, with the bytes of its sequence");
-    assert!(!file.windows(7).any(|at| at == b"abandon"), "no word in clear");
+    assert_eq!(
+        file, LEGACY_KEY_FILE,
+        "sealed as the legacy sealed it, with the bytes of its sequence"
+    );
+    assert!(
+        !file.windows(7).any(|at| at == b"abandon"),
+        "no word in clear"
+    );
 
     // the start after: the PIN opens the keystore, and the wallet has no key until the
     // file is chosen
@@ -267,18 +291,35 @@ fn the_key_saved_to_the_flash_is_the_file_of_the_legacy_and_the_key_of_the_walle
     assert!(!wallet.has_key(), "the list alone loads nothing");
     tap(&mut model, "abandon");
     assert_eq!(model.state, "alert.key_loaded");
-    assert_eq!(wallet.fingerprint(), FINGERPRINT, "the key is the wallet's as the alert shows");
+    assert_eq!(
+        wallet.fingerprint(),
+        FINGERPRINT,
+        "the key is the wallet's as the alert shows"
+    );
     tap(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
-    assert_eq!(asked(&mut model, "fingerprint").as_deref(), Some(FINGERPRINT));
+    assert_eq!(
+        asked(&mut model, "fingerprint").as_deref(),
+        Some(FINGERPRINT)
+    );
 
     // the key is the one that was saved: what a wallet loaded from the words answers, the
     // device answers, and its words are those of the key
     let mut reference = RealCrypto::new(Network::Regtest);
     reference.load_words(WORDS).expect("the test mnemonic");
-    for (command, args) in [("xpub", "m/84h/1h/0h"), ("xpub", "m/44h/1h/0h"), ("listwallets", "")] {
-        let expected = reference.answer(command, args, "regtest").expect("the reference answers");
-        assert_eq!(asked(&mut model, &format!("{command} {args}")).as_deref(), Some(expected.as_str()), "{command} {args}");
+    for (command, args) in [
+        ("xpub", "m/84h/1h/0h"),
+        ("xpub", "m/44h/1h/0h"),
+        ("listwallets", ""),
+    ] {
+        let expected = reference
+            .answer(command, args, "regtest")
+            .expect("the reference answers");
+        assert_eq!(
+            asked(&mut model, &format!("{command} {args}")).as_deref(),
+            Some(expected.as_str()),
+            "{command} {args}"
+        );
     }
     assert_eq!(wallet.phrase(), WORDS);
 }

@@ -17,7 +17,9 @@ use std::sync::mpsc::{self, TryRecvError};
 use std::thread;
 use std::time::Duration;
 
-use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel, HEIGHT, WIDTH};
+use common::{
+    bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel, HEIGHT, WIDTH,
+};
 use minifb::{MouseButton, MouseMode, Window, WindowOptions};
 use specte_device::pointer::{Phase, Pointer, Sample, Slide, MOVE_PX};
 use specte_device::{Flow, Scanner};
@@ -81,7 +83,13 @@ fn window_size(scale: usize) -> (usize, usize) {
 
 fn window_to_panel(x: f32, y: f32, scale: usize) -> Option<Sample> {
     let (win_w, win_h) = window_size(scale);
-    if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 || x >= win_w as f32 || y >= win_h as f32 {
+    if !x.is_finite()
+        || !y.is_finite()
+        || x < 0.0
+        || y < 0.0
+        || x >= win_w as f32
+        || y >= win_h as f32
+    {
         return None;
     }
     let px = ((x as usize) * scale).min(WIDTH - 1) as i32;
@@ -324,7 +332,10 @@ mod tests {
             assert_eq!(w * scale, WIDTH);
             assert_eq!(h * scale, HEIGHT);
 
-            assert_eq!(window_to_panel(0.0, 0.0, scale), Some(Sample { x: 0, y: 0 }));
+            assert_eq!(
+                window_to_panel(0.0, 0.0, scale),
+                Some(Sample { x: 0, y: 0 })
+            );
             assert_eq!(
                 window_to_panel(10.0, 20.0, scale),
                 Some(Sample {

@@ -135,7 +135,9 @@ impl SmartcardError {
     pub fn line(&self) -> String {
         match self {
             SmartcardError::Absent => String::from("Unknown error: Card is not present"),
-            SmartcardError::Unreachable => String::from("Keystore error: Failed to communicate with the card."),
+            SmartcardError::Unreachable => {
+                String::from("Keystore error: Failed to communicate with the card.")
+            }
             SmartcardError::NoApplet => String::from("Keystore error: Failed to select the applet"),
             SmartcardError::Refused(code) => format!("Unknown error: the card answered {code}"),
             SmartcardError::Unrecorded => String::from(NOT_RECORDED),
@@ -146,7 +148,8 @@ impl SmartcardError {
 }
 
 /// The message of [`SmartcardError::Unrecorded`].
-const NOT_RECORDED: &str = "Unknown error: the transcript of the card holds no answer for this call";
+const NOT_RECORDED: &str =
+    "Unknown error: the transcript of the card holds no answer for this call";
 
 /// The smartcard of the keystore, as its screens ask of it. A card that is in connects,
 /// selects the applet and opens its channel before it answers, as `check_card` does
@@ -195,7 +198,11 @@ pub trait Smartcard: Send {
 #[cfg(feature = "std")]
 #[inline]
 fn noted(kind: FallbackKind, asked: &'static str, what: &str) -> Fallback {
-    Fallback { kind, asked, what: what.to_string() }
+    Fallback {
+        kind,
+        asked,
+        what: what.to_string(),
+    }
 }
 
 /// No card in the reader: what a device without a reader for one answers, and the build of
@@ -226,7 +233,11 @@ impl Smartcard for AbsentSmartcard {
     fn present(&mut self) -> bool {
         #[cfg(feature = "std")]
         if !self.said.replace(true) {
-            self.journal.borrow_mut().push(noted(FallbackKind::Placeholder, "smartcard", "no card"));
+            self.journal.borrow_mut().push(noted(
+                FallbackKind::Placeholder,
+                "smartcard",
+                "no card",
+            ));
         }
         false
     }
@@ -290,14 +301,24 @@ impl RecordedSmartcard {
     /// The card a transcript recorded (`rust/board/tools/fixtures/*.json`): `card` for what
     /// was in the reader, `exchanges` for what it answered.
     pub fn from_transcript(transcript: &str) -> Result<RecordedSmartcard, String> {
-        let root: serde_json::Value =
-            serde_json::from_str(transcript).map_err(|why| format!("not a transcript of a card: {why}"))?;
+        let root: serde_json::Value = serde_json::from_str(transcript)
+            .map_err(|why| format!("not a transcript of a card: {why}"))?;
         let text_at = |place: &str| {
-            root.pointer(place).and_then(serde_json::Value::as_str).map(str::to_string).ok_or_else(|| format!("the transcript has no {place}"))
+            root.pointer(place)
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_string)
+                .ok_or_else(|| format!("the transcript has no {place}"))
         };
         let atr = text_at("/card/atr")?;
-        let reader = root.pointer("/card/reader").and_then(serde_json::Value::as_str).unwrap_or_default().to_string();
-        let hexid = root.pointer("/card/hexid").and_then(serde_json::Value::as_str).map(str::to_string);
+        let reader = root
+            .pointer("/card/reader")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let hexid = root
+            .pointer("/card/hexid")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string);
         let exchanges = root
             .get("exchanges")
             .and_then(serde_json::Value::as_array)
@@ -305,9 +326,15 @@ impl RecordedSmartcard {
         // the answer of an exchange whose request is `request`: its data and its status word
         let answer = |request: &str| {
             exchanges.iter().find(|exchange| {
-                exchange.get("request").and_then(serde_json::Value::as_str).is_some_and(|sent| {
-                    sent.eq_ignore_ascii_case(request) || (request == SELECT && sent.to_ascii_uppercase().starts_with(SELECT) && sent.to_ascii_uppercase().contains(AID))
-                })
+                exchange
+                    .get("request")
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|sent| {
+                        sent.eq_ignore_ascii_case(request)
+                            || (request == SELECT
+                                && sent.to_ascii_uppercase().starts_with(SELECT)
+                                && sent.to_ascii_uppercase().contains(AID))
+                    })
             })
         };
         let empty = || RecordedSmartcard {
@@ -317,17 +344,38 @@ impl RecordedSmartcard {
             said: core::cell::Cell::new(false),
             journal: core::cell::RefCell::new(Vec::new()),
         };
-        let selected = answer(SELECT).ok_or_else(|| String::from("the transcript holds no SELECT of the applet"))?;
-        if !selected.get("sw").and_then(serde_json::Value::as_str).is_some_and(|sw| sw.eq_ignore_ascii_case("9000")) {
+        let selected = answer(SELECT)
+            .ok_or_else(|| String::from("the transcript holds no SELECT of the applet"))?;
+        if !selected
+            .get("sw")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|sw| sw.eq_ignore_ascii_case("9000"))
+        {
             // the card is there and the applet is not
             return Ok(empty());
         }
-        let key = answer(GET_PUBKEY).ok_or_else(|| String::from("the applet is selected and the transcript holds no key of the card"))?;
-        if !key.get("sw").and_then(serde_json::Value::as_str).is_some_and(|sw| sw.eq_ignore_ascii_case("9000")) {
-            return Err(String::from("the applet is selected and the card did not answer its key"));
+        let key = answer(GET_PUBKEY).ok_or_else(|| {
+            String::from("the applet is selected and the transcript holds no key of the card")
+        })?;
+        if !key
+            .get("sw")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|sw| sw.eq_ignore_ascii_case("9000"))
+        {
+            return Err(String::from(
+                "the applet is selected and the card did not answer its key",
+            ));
         }
-        let pubkey = key.get("response").and_then(serde_json::Value::as_str).and_then(crate::hex_codec::unhex_ascii).filter(|key| key.len() == 65 && key[0] == 4).ok_or_else(|| String::from("the key of the card is not 65 bytes from 04"))?;
-        Ok(RecordedSmartcard { applet: Some(RecordedApplet { pubkey, hexid }), ..empty() })
+        let pubkey = key
+            .get("response")
+            .and_then(serde_json::Value::as_str)
+            .and_then(crate::hex_codec::unhex_ascii)
+            .filter(|key| key.len() == 65 && key[0] == 4)
+            .ok_or_else(|| String::from("the key of the card is not 65 bytes from 04"))?;
+        Ok(RecordedSmartcard {
+            applet: Some(RecordedApplet { pubkey, hexid }),
+            ..empty()
+        })
     }
 
     /// The card of the fixture of the tree: a Gemalto PC Twin reader and the card of the
@@ -335,7 +383,8 @@ impl RecordedSmartcard {
     /// fingerprint was recorded by nobody: [`J3R180_HEXID`] is what the legacy computes for
     /// the key of that transcript.
     pub fn j3r180() -> RecordedSmartcard {
-        let mut card = RecordedSmartcard::from_transcript(J3R180).expect("the fixture of the tree is a transcript of the card");
+        let mut card = RecordedSmartcard::from_transcript(J3R180)
+            .expect("the fixture of the tree is a transcript of the card");
         if let Some(applet) = card.applet.as_mut() {
             applet.hexid = Some(String::from(J3R180_HEXID));
         }
@@ -365,7 +414,11 @@ pub const J3R180_HEXID: &str = "016149f8";
 impl Smartcard for RecordedSmartcard {
     fn present(&mut self) -> bool {
         if !self.said.replace(true) {
-            self.journal.borrow_mut().push(noted(FallbackKind::Recorded, "smartcard", "a recorded card"));
+            self.journal.borrow_mut().push(noted(
+                FallbackKind::Recorded,
+                "smartcard",
+                "a recorded card",
+            ));
         }
         true
     }
@@ -373,7 +426,11 @@ impl Smartcard for RecordedSmartcard {
     fn fingerprint(&mut self) -> Result<String, SmartcardError> {
         let applet = self.applet.as_ref().ok_or(SmartcardError::NoApplet)?;
         let hexid = applet.hexid.clone().ok_or(SmartcardError::Unrecorded)?;
-        self.journal.borrow_mut().push(noted(FallbackKind::Recorded, "smartcard.fingerprint", &hexid));
+        self.journal.borrow_mut().push(noted(
+            FallbackKind::Recorded,
+            "smartcard.fingerprint",
+            &hexid,
+        ));
         Ok(hexid)
     }
 
@@ -425,7 +482,10 @@ fn read_nothing() -> String {
 /// as a file of the SD card is the SD card's (`card_flags`). A card that does not answer
 /// refuses the row: what it said goes to `refused`, where `act` reads it back before anything
 /// of the row is set.
-pub(crate) fn data_of_the_card(smartcard: &mut dyn Smartcard, refused: &mut Option<SmartcardError>) -> bool {
+pub(crate) fn data_of_the_card(
+    smartcard: &mut dyn Smartcard,
+    refused: &mut Option<SmartcardError>,
+) -> bool {
     match smartcard.secret() {
         Ok(data) => !data.is_empty(),
         Err(said) => {
@@ -438,7 +498,11 @@ pub(crate) fn data_of_the_card(smartcard: &mut dyn Smartcard, refused: &mut Opti
 impl Model {
     /// What a row asks of the smartcard, asked before the row sets anything. `refused` is
     /// what the card said to the guard that chose the row.
-    pub(crate) fn smartcard_step(&mut self, t: &Transition, refused: Option<SmartcardError>) -> Asked {
+    pub(crate) fn smartcard_step(
+        &mut self,
+        t: &Transition,
+        refused: Option<SmartcardError>,
+    ) -> Asked {
         // the menu of the card: whether one is in, and which (storage_menu, memorycard.py:359-364)
         if t.to.as_deref() == Some("storage.smartcard") {
             let there = self.smartcard.present();
@@ -450,7 +514,9 @@ impl Model {
         let to = t.to.as_deref().unwrap_or("");
         match (t.from.as_str(), to) {
             // the data of the card was asked by the guard that chose between the two prompts
-            ("storage.smartcard", "prompt.card_encrypt" | "prompt.card_overwrite") => refused.map_or(Asked::Answered, gated),
+            ("storage.smartcard", "prompt.card_encrypt" | "prompt.card_overwrite") => {
+                refused.map_or(Asked::Answered, gated)
+            }
             // the key goes on the card here (save_mnemonic, :257-271): encrypted, or in the
             // plain form, as the button of the prompt said
             ("prompt.card_encrypt", "alert.card_saved") => {
@@ -468,7 +534,9 @@ impl Model {
                 }
             }
             // load_mnemonic, _get_mnemonic (:279-292)
-            ("storage.smartcard", "alert.card_key_loaded") => match refused.map_or_else(|| self.smartcard.secret().map(|data| data.is_empty()), Err) {
+            ("storage.smartcard", "alert.card_key_loaded") => match refused
+                .map_or_else(|| self.smartcard.secret().map(|data| data.is_empty()), Err)
+            {
                 Err(refused) => gated(refused),
                 // a card that holds nothing: "Key is not saved" (:282)
                 Ok(true) => Asked::Refused(String::from("Keystore error: Key is not saved")),
@@ -484,10 +552,12 @@ impl Model {
                 },
             },
             // delete_mnemonic (:294-298): the empty write, asked at the confirm of the prompt
-            ("prompt.card_delete", "alert.card_key_deleted") => match refused.map_or_else(|| self.smartcard.save_secret(&[]), Err) {
-                Err(refused) => gated(refused),
-                Ok(()) => Asked::Answered,
-            },
+            ("prompt.card_delete", "alert.card_key_deleted") => {
+                match refused.map_or_else(|| self.smartcard.save_secret(&[]), Err) {
+                    Err(refused) => gated(refused),
+                    Ok(()) => Asked::Answered,
+                }
+            }
             // show_card_info (:444-446) reads the card before it shows anything, and without
             // check_card: a card that is not there is the exception the applet raises, not the
             // wait. The port shows the line of check_card for a card it cannot select.
@@ -514,11 +584,26 @@ mod tests {
     /// Every refusal says what the legacy says: the name of its error, or unknown.
     #[test]
     fn the_lines_of_the_refusals_are_the_legacy_s() {
-        assert_eq!(SmartcardError::Absent.line(), "Unknown error: Card is not present");
-        assert_eq!(SmartcardError::Unreachable.line(), "Keystore error: Failed to communicate with the card.");
-        assert_eq!(SmartcardError::NoApplet.line(), "Keystore error: Failed to select the applet");
-        assert_eq!(SmartcardError::Refused(String::from("6a82")).line(), "Unknown error: the card answered 6a82");
-        assert_eq!(SmartcardError::Failed(String::from("busy")).line(), "Unknown error: busy");
+        assert_eq!(
+            SmartcardError::Absent.line(),
+            "Unknown error: Card is not present"
+        );
+        assert_eq!(
+            SmartcardError::Unreachable.line(),
+            "Keystore error: Failed to communicate with the card."
+        );
+        assert_eq!(
+            SmartcardError::NoApplet.line(),
+            "Keystore error: Failed to select the applet"
+        );
+        assert_eq!(
+            SmartcardError::Refused(String::from("6a82")).line(),
+            "Unknown error: the card answered 6a82"
+        );
+        assert_eq!(
+            SmartcardError::Failed(String::from("busy")).line(),
+            "Unknown error: busy"
+        );
         // an exception that says nothing: the form of the port, and nothing after it
         assert_eq!(
             SmartcardError::Failed(String::new()).line(),
@@ -537,7 +622,10 @@ mod tests {
     /// A transcript that is not one is refused by name.
     #[test]
     fn a_transcript_says_what_it_lacks() {
-        assert_eq!(RecordedSmartcard::from_transcript("{}").err().as_deref(), Some("the transcript has no /card/atr"));
+        assert_eq!(
+            RecordedSmartcard::from_transcript("{}").err().as_deref(),
+            Some("the transcript has no /card/atr")
+        );
         assert_eq!(
             RecordedSmartcard::from_transcript(r#"{"card":{"atr":"3B"},"exchanges":[{"request":"B0B20000","response":"","sw":"9000"}]}"#).err().as_deref(),
             Some("the transcript holds no SELECT of the applet")

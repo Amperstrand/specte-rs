@@ -21,7 +21,8 @@ use specte_model::{
 };
 
 /// The test mnemonic of the repository.
-const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const WORDS: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
 struct FixedClock(u64);
 
@@ -56,28 +57,46 @@ struct Logged {
 
 fn logged(inner: Box<dyn KeyStore>) -> (Box<dyn KeyStore>, Arc<Mutex<Vec<String>>>) {
     let said = Arc::new(Mutex::new(Vec::new()));
-    (Box::new(Logged { inner, said: said.clone() }), said)
+    (
+        Box::new(Logged {
+            inner,
+            said: said.clone(),
+        }),
+        said,
+    )
 }
 
 impl KeyStore for Logged {
     fn open(&mut self) -> Result<Opened, KeystoreError> {
         let answer = self.inner.open();
-        self.said.lock().unwrap().push(format!("open -> {answer:?}"));
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("open -> {answer:?}"));
         answer
     }
     fn verify(&mut self, pin: &str) -> Result<Attempt, KeystoreError> {
         let answer = self.inner.verify(pin);
-        self.said.lock().unwrap().push(format!("verify -> {answer:?}"));
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("verify -> {answer:?}"));
         answer
     }
     fn set_pin(&mut self, new: &str) -> Result<(), KeystoreError> {
         let answer = self.inner.set_pin(new);
-        self.said.lock().unwrap().push(format!("set_pin -> {answer:?}"));
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("set_pin -> {answer:?}"));
         answer
     }
     fn change_pin(&mut self, old: &str, new: &str) -> Result<(), KeystoreError> {
         let answer = self.inner.change_pin(old, new);
-        self.said.lock().unwrap().push(format!("change_pin -> {answer:?}"));
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("change_pin -> {answer:?}"));
         answer
     }
     fn load_words(&mut self, name: &str) -> Result<zeroize::Zeroizing<String>, KeystoreError> {
@@ -94,7 +113,10 @@ impl KeyStore for Logged {
     }
     fn wipe(&mut self) -> Result<(), KeystoreError> {
         let answer = self.inner.wipe();
-        self.said.lock().unwrap().push(format!("wipe -> {answer:?}"));
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("wipe -> {answer:?}"));
         answer
     }
     fn lock(&mut self) {
@@ -200,11 +222,15 @@ fn model_at(start: &str, vars: BTreeMap<String, Var>, keystore: Box<dyn KeyStore
 }
 
 fn tap(model: &mut Model, label: &str) {
-    model.act(&Action::Click(label.into())).unwrap_or_else(|refused| panic!("{label}: {refused}"));
+    model
+        .act(&Action::Click(label.into()))
+        .unwrap_or_else(|refused| panic!("{label}: {refused}"));
 }
 
 fn pin(model: &mut Model, value: &str) -> specte_model::Snapshot {
-    model.act(&Action::Pin(value.into())).unwrap_or_else(|refused| panic!("the PIN was refused: {refused}"))
+    model
+        .act(&Action::Pin(value.into()))
+        .unwrap_or_else(|refused| panic!("the PIN was refused: {refused}"))
 }
 
 /// A fresh keystore in RAM.
@@ -219,7 +245,10 @@ fn locked_with(pin_value: &str, spent: u8) -> Box<dyn KeyStore> {
     assert_eq!(keystore.open(), Ok(Opened::Fresh));
     keystore.set_pin(pin_value).expect("the PIN is set");
     for _ in 0..spent {
-        assert!(matches!(keystore.verify("0000"), Ok(Attempt::Wrong { .. })), "a wrong PIN spends one attempt");
+        assert!(
+            matches!(keystore.verify("0000"), Ok(Attempt::Wrong { .. })),
+            "a wrong PIN spends one attempt"
+        );
     }
     keystore.lock();
     Box::new(keystore)
@@ -239,24 +268,54 @@ fn holds(text: &str, value: &str) -> bool {
 fn the_model_never_holds_the_pin() {
     let (keystore, said) = logged(fresh());
     let mut model = model_at("boot", booted_vars(), keystore);
-    assert_eq!(model.state, "pin.setup.choose", "a fresh keystore asks for a PIN (src/keystore/ram.py:289-291)");
+    assert_eq!(
+        model.state, "pin.setup.choose",
+        "a fresh keystore asks for a PIN (src/keystore/ram.py:289-291)"
+    );
     pin(&mut model, "1234");
     assert_eq!(model.state, "pin.setup.confirm");
     pin(&mut model, "1234");
     assert_eq!(model.state, "menu.init");
-    assert!(!model.host_closed(), "the init menu enables the hosts (src/specter.py:243-247)");
-    assert_eq!(*said.lock().unwrap(), ["open -> Ok(Fresh)", "set_pin -> Ok(())"], "the PIN went to the keystore alone");
+    assert!(
+        !model.host_closed(),
+        "the init menu enables the hosts (src/specter.py:243-247)"
+    );
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["open -> Ok(Fresh)", "set_pin -> Ok(())"],
+        "the PIN went to the keystore alone"
+    );
     for name in model.vars.keys().collect::<Vec<_>>() {
-        assert!(!holds(&model.str_var(name), "1234"), "the variable {name} holds the PIN");
+        assert!(
+            !holds(&model.str_var(name), "1234"),
+            "the variable {name} holds the PIN"
+        );
     }
-    assert!(!holds(&format!("{:?}", model.snapshot()), "1234"), "the snapshot holds the PIN");
+    assert!(
+        !holds(&format!("{:?}", model.snapshot()), "1234"),
+        "the snapshot holds the PIN"
+    );
     for shown in &model.trace {
-        assert!(!holds(&format!("{shown:?}"), "1234"), "the trace holds the PIN");
+        assert!(
+            !holds(&format!("{shown:?}"), "1234"),
+            "the trace holds the PIN"
+        );
     }
-    assert_eq!(model.vars.get("pin"), Some(&Var::Null), "`pin` is no longer written");
-    assert_eq!(model.vars.get("pin_tmp"), Some(&Var::Null), "the entry that confirmed the PIN is let go of");
+    assert_eq!(
+        model.vars.get("pin"),
+        Some(&Var::Null),
+        "`pin` is no longer written"
+    );
+    assert_eq!(
+        model.vars.get("pin_tmp"),
+        Some(&Var::Null),
+        "the entry that confirmed the PIN is let go of"
+    );
     for line in said.lock().unwrap().iter() {
-        assert!(!holds(line, "1234"), "the journal of the stand-in holds the PIN");
+        assert!(
+            !holds(line, "1234"),
+            "the journal of the stand-in holds the PIN"
+        );
     }
 }
 
@@ -272,15 +331,32 @@ fn spent_attempts_are_warned_of_once() {
     assert_eq!(model.state, "alert.pin_attempts_warning");
     let shown = model.snapshot();
     assert_eq!(shown.title, "Warning!");
-    assert_eq!(shown.message, "You only have 3 of 10 attempts\nto enter correct PIN code!");
-    assert_eq!((model.vars.get("attempts_left"), model.vars.get("attempts_max")), (Some(&Var::Int(3)), Some(&Var::Int(10))));
+    assert_eq!(
+        shown.message,
+        "You only have 3 of 10 attempts\nto enter correct PIN code!"
+    );
+    assert_eq!(
+        (
+            model.vars.get("attempts_left"),
+            model.vars.get("attempts_max")
+        ),
+        (Some(&Var::Int(3)), Some(&Var::Int(10)))
+    );
     tap(&mut model, "OK");
     assert_eq!(model.state, "pin.enter");
     assert!(model.host_closed());
     pin(&mut model, "1234");
     assert!(!model.host_closed(), "the right PIN opens the device");
-    assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(10)), "the right PIN puts the count back");
-    assert_eq!(model.vars.get("first_boot"), Some(&Var::Bool(false)), "the warning is of the first start alone");
+    assert_eq!(
+        model.vars.get("attempts_left"),
+        Some(&Var::Int(10)),
+        "the right PIN puts the count back"
+    );
+    assert_eq!(
+        model.vars.get("first_boot"),
+        Some(&Var::Bool(false)),
+        "the warning is of the first start alone"
+    );
     // the count back at ten, a start shows the PIN screen and no warning
     let (keystore, _) = logged(locked_with("1234", 0));
     let model = model_at("boot", booted_vars(), keystore);
@@ -296,11 +372,29 @@ fn spent_attempts_are_warned_of_once() {
 fn a_wrong_pin_spends_one_attempt_and_releases_nothing() {
     let (keystore, said) = logged(locked_with("1234", 0));
     let mut model = model_at("boot", booted_vars(), keystore);
-    assert_eq!(model.state, "pin.enter", "a start on a keystore with a PIN asks for it (src/keystore/ram.py:297)");
+    assert_eq!(
+        model.state, "pin.enter",
+        "a start on a keystore with a PIN asks for it (src/keystore/ram.py:297)"
+    );
     said.lock().unwrap().clear();
     let shown = pin(&mut model, "0000");
-    assert_eq!((shown.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("alert.pin_error", "PIN error", "Invalid PIN!\n9 of 10 attempts left..."));
-    assert_eq!(*said.lock().unwrap(), ["verify -> Ok(Wrong { left: 9, max: 10 })"], "the entry asked the keystore once");
+    assert_eq!(
+        (
+            shown.state.as_str(),
+            shown.title.as_str(),
+            shown.message.as_str()
+        ),
+        (
+            "alert.pin_error",
+            "PIN error",
+            "Invalid PIN!\n9 of 10 attempts left..."
+        )
+    );
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["verify -> Ok(Wrong { left: 9, max: 10 })"],
+        "the entry asked the keystore once"
+    );
     assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(9)));
     for shown in &model.trace {
         let text = format!("{shown:?}");
@@ -321,13 +415,24 @@ fn a_wrong_pin_spends_one_attempt_and_releases_nothing() {
         WORDS.to_string(),
     ] {
         assert!(model.host_begin(&request).is_none(), "{request}");
-        assert_eq!(model.host_result.as_deref(), Some("error: Device is locked"), "{request}");
+        assert_eq!(
+            model.host_result.as_deref(),
+            Some("error: Device is locked"),
+            "{request}"
+        );
         assert_eq!(model.state, "pin.enter", "{request}");
     }
-    assert_eq!(said.lock().unwrap().len(), 1, "a request asks the keystore nothing");
+    assert_eq!(
+        said.lock().unwrap().len(),
+        1,
+        "a request asks the keystore nothing"
+    );
     // the count is what the keystore keeps: one more wrong entry
     pin(&mut model, "0000");
-    assert_eq!(model.snapshot().message, "Invalid PIN!\n8 of 10 attempts left...");
+    assert_eq!(
+        model.snapshot().message,
+        "Invalid PIN!\n8 of 10 attempts left..."
+    );
     assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(8)));
     tap(&mut model, "OK");
     // the right PIN ends the lock and puts the count back
@@ -335,10 +440,20 @@ fn a_wrong_pin_spends_one_attempt_and_releases_nothing() {
     assert_eq!(model.state, "menu.init");
     assert!(!model.host_closed());
     assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(10)));
-    assert_eq!(*said.lock().unwrap(), ["verify -> Ok(Wrong { left: 9, max: 10 })", "verify -> Ok(Wrong { left: 8, max: 10 })", "verify -> Ok(Verified)"]);
+    assert_eq!(
+        *said.lock().unwrap(),
+        [
+            "verify -> Ok(Wrong { left: 9, max: 10 })",
+            "verify -> Ok(Wrong { left: 8, max: 10 })",
+            "verify -> Ok(Verified)"
+        ]
+    );
     assert!(!model.host_closed(), "the host is answered from here");
     model.host_begin("fingerprint");
-    assert_ne!(model.host_result.as_deref(), Some("error: Device is locked"));
+    assert_ne!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
 }
 
 /// **E, the part that is the model's: `the_tenth_wrong_pin_erases_the_keystore`.** The tenth
@@ -352,26 +467,40 @@ fn the_tenth_wrong_pin_erases_the_keystore_and_the_device_starts_as_new() {
     for left in (1..10).rev() {
         pin(&mut model, "0000");
         assert_eq!(model.state, "alert.pin_error");
-        assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(left as i64)), "{left} left");
+        assert_eq!(
+            model.vars.get("attempts_left"),
+            Some(&Var::Int(left as i64)),
+            "{left} left"
+        );
         tap(&mut model, "OK");
         assert_eq!(model.state, "pin.enter");
     }
     let last = pin(&mut model, "0000");
     assert_eq!(last.state, "alert.critical_wipe");
     assert!(model.host_closed());
-    assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(true)), "the alert alone wipes nothing");
+    assert_eq!(
+        model.vars.get("pin_set"),
+        Some(&Var::Bool(true)),
+        "the alert alone wipes nothing"
+    );
     said.lock().unwrap().clear();
     tap(&mut model, "OK");
     assert_eq!(model.state, "pin.setup.choose");
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(false)));
     assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(10)));
-    assert!(model.host_closed(), "closed to its host as at its first start (src/hosts/core.py:44)");
+    assert!(
+        model.host_closed(),
+        "closed to its host as at its first start (src/hosts/core.py:44)"
+    );
     assert!(model.host_begin("fingerprint").is_none());
     // the keystore was wiped, then read again: a PIN can be set
     pin(&mut model, "4321");
     pin(&mut model, "4321");
     assert_eq!(model.state, "menu.init");
-    assert_eq!(*said.lock().unwrap(), ["wipe -> Ok(())", "open -> Ok(Fresh)", "set_pin -> Ok(())"]);
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["wipe -> Ok(())", "open -> Ok(Fresh)", "set_pin -> Ok(())"]
+    );
 }
 
 /// **M, the part that is the model's: `the_wallet_is_asked_nothing_before_the_pin`.** A
@@ -386,21 +515,43 @@ fn the_host_the_camera_and_the_wallet_are_asked_nothing_before_the_pin() {
     let asked = model.fallbacks().len();
     for request in ["fingerprint", "sign cHNiP2dUMAQ="] {
         assert!(model.host_begin(request).is_none(), "{request}");
-        assert_eq!(model.host_result.as_deref(), Some("error: Device is locked"), "{request}");
+        assert_eq!(
+            model.host_result.as_deref(),
+            Some("error: Device is locked"),
+            "{request}"
+        );
         assert!(!model.in_host_request());
     }
     let _ = model.scan_frame("UR:BYTES/1-1/LF");
     assert_eq!(model.state, "pin.enter", "no screen of a request opened");
-    assert_eq!(model.fallbacks().len(), asked, "nothing was asked for the key");
+    assert_eq!(
+        model.fallbacks().len(),
+        asked,
+        "nothing was asked for the key"
+    );
     pin(&mut model, "0000");
     tap(&mut model, "OK");
-    assert_eq!(model.fallbacks().len(), asked, "a wrong PIN asks nothing for the key");
-    assert_eq!(said.lock().unwrap().len(), 2, "the keystore alone was asked");
+    assert_eq!(
+        model.fallbacks().len(),
+        asked,
+        "a wrong PIN asks nothing for the key"
+    );
+    assert_eq!(
+        said.lock().unwrap().len(),
+        2,
+        "the keystore alone was asked"
+    );
     pin(&mut model, "1234");
     assert!(!model.host_closed(), "the host is answered from here");
     model.host_begin("fingerprint");
-    assert_ne!(model.host_result.as_deref(), Some("error: Device is locked"));
-    assert!(model.fallbacks().len() > asked, "the recorded wallet was asked for the key");
+    assert_ne!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
+    assert!(
+        model.fallbacks().len() > asked,
+        "the recorded wallet was asked for the key"
+    );
 }
 
 /// A keystore that cannot be read at the start is a device that waits for its PIN, closed to
@@ -414,9 +565,16 @@ fn a_keystore_that_cannot_be_read_is_a_device_closed_on_its_pin() {
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(true)));
     assert!(model.host_closed());
     assert!(model.host_begin("fingerprint").is_none());
-    assert!(model.act(&Action::Pin("1234".into())).is_err(), "the entry is refused");
+    assert!(
+        model.act(&Action::Pin("1234".into())).is_err(),
+        "the entry is refused"
+    );
     assert_eq!(model.state, "pin.enter");
-    assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(10)), "no attempt is counted by the model");
+    assert_eq!(
+        model.vars.get("attempts_left"),
+        Some(&Var::Int(10)),
+        "no attempt is counted by the model"
+    );
     assert_eq!(scripted.said(), ["open", "verify"]);
     assert!(model.host_closed());
 }
@@ -432,12 +590,19 @@ fn a_refused_pin_set_leaves_the_device_closed_with_nothing_set() {
     assert_eq!(model.state, "pin.setup.choose");
     pin(&mut model, "1234");
     assert_eq!(model.state, "pin.setup.confirm");
-    assert!(model.act(&Action::Pin("1234".into())).is_err(), "the keystore refused: the entry is refused");
+    assert!(
+        model.act(&Action::Pin("1234".into())).is_err(),
+        "the keystore refused: the entry is refused"
+    );
     assert_eq!(model.state, "pin.setup.confirm");
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(false)));
     assert!(model.host_closed());
     assert!(model.host_begin("fingerprint").is_none());
-    assert_eq!(model.vars.get("pin"), Some(&Var::Null), "the PIN is not the variable's");
+    assert_eq!(
+        model.vars.get("pin"),
+        Some(&Var::Null),
+        "the PIN is not the variable's"
+    );
     assert_eq!(scripted.said(), ["open", "set_pin"]);
     // the keystore answers from here
     *scripted.set_pin.lock().unwrap() = Ok(());
@@ -454,9 +619,16 @@ fn a_refused_pin_set_leaves_the_device_closed_with_nothing_set() {
 #[test]
 fn a_refused_wipe_changes_nothing() {
     let (keystore, scripted) = Scripted::refusing();
-    *scripted.open.lock().unwrap() = Ok(Opened::Locked { left: 10, max: 10, files: Vec::new() });
+    *scripted.open.lock().unwrap() = Ok(Opened::Locked {
+        left: 10,
+        max: 10,
+        files: Vec::new(),
+    });
     let mut model = model_at("prompt.wipe", booted_vars(), keystore);
-    assert!(model.act(&Action::Click("Confirm".into())).is_err(), "the keystore refused: the Confirm is refused");
+    assert!(
+        model.act(&Action::Click("Confirm".into())).is_err(),
+        "the keystore refused: the Confirm is refused"
+    );
     assert_eq!(model.state, "prompt.wipe");
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(true)));
     assert_eq!(model.vars.get("first_boot"), Some(&Var::Bool(true)));
@@ -486,10 +658,19 @@ fn a_change_of_the_pin_asks_the_old_one_and_sets_the_new_one() {
     // a wrong old PIN spends an attempt
     pin(&mut model, "0000");
     assert_eq!(model.state, "alert.pin_error");
-    assert_eq!(model.snapshot().message, "Invalid PIN!\n9 of 10 attempts left...");
-    assert_eq!(*said.lock().unwrap(), ["verify -> Ok(Wrong { left: 9, max: 10 })"]);
+    assert_eq!(
+        model.snapshot().message,
+        "Invalid PIN!\n9 of 10 attempts left..."
+    );
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["verify -> Ok(Wrong { left: 9, max: 10 })"]
+    );
     tap(&mut model, "OK");
-    assert_eq!(model.state, "pin.enter", "as the legacy asks for the PIN again while it is locked (ram.py:296-300)");
+    assert_eq!(
+        model.state, "pin.enter",
+        "as the legacy asks for the PIN again while it is locked (ram.py:296-300)"
+    );
     pin(&mut model, "1234");
     assert_eq!(model.state, "settings.device");
     said.lock().unwrap().clear();
@@ -499,16 +680,29 @@ fn a_change_of_the_pin_asks_the_old_one_and_sets_the_new_one() {
     assert_eq!(model.state, "pin.setup.choose");
     pin(&mut model, "4321");
     assert_eq!(model.state, "pin.setup.confirm");
-    assert_eq!(*said.lock().unwrap(), ["verify -> Ok(Verified)"], "the new PIN is not the keystore's yet");
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["verify -> Ok(Verified)"],
+        "the new PIN is not the keystore's yet"
+    );
     pin(&mut model, "4321");
     assert_eq!(model.state, "alert.pin_changed");
-    assert_eq!(*said.lock().unwrap(), ["verify -> Ok(Verified)", "change_pin -> Ok(())"]);
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["verify -> Ok(Verified)", "change_pin -> Ok(())"]
+    );
     for name in model.vars.keys().collect::<Vec<_>>() {
         let value = model.str_var(name);
-        assert!(!holds(&value, "1234") && !holds(&value, "4321"), "the variable {name} holds a PIN");
+        assert!(
+            !holds(&value, "1234") && !holds(&value, "4321"),
+            "the variable {name} holds a PIN"
+        );
     }
     tap(&mut model, "OK");
-    assert_eq!(model.state, "menu.init", "to the caller menu (src/specter.py:608-610)");
+    assert_eq!(
+        model.state, "menu.init",
+        "to the caller menu (src/specter.py:608-610)"
+    );
     // the new PIN opens the device; the old one does not
     tap(&mut model, "Generate new key");
     tap(&mut model, "Done");
@@ -532,7 +726,10 @@ fn the_wipe_and_the_reboot_read_the_keystore_again() {
     said.lock().unwrap().clear();
     tap(&mut model, "Confirm");
     assert_eq!(model.state, "pin.setup.choose");
-    assert_eq!(*said.lock().unwrap(), ["wipe -> Ok(())", "open -> Ok(Fresh)"]);
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["wipe -> Ok(())", "open -> Ok(Fresh)"]
+    );
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(false)));
     assert!(model.host_closed());
     let (keystore, said) = logged(locked_with("1234", 2));
@@ -540,8 +737,10 @@ fn the_wipe_and_the_reboot_read_the_keystore_again() {
     said.lock().unwrap().clear();
     tap(&mut model, "Confirm");
     assert_eq!(model.state, "pin.enter");
-    assert_eq!(*said.lock().unwrap(), ["open -> Ok(Locked { left: 8, max: 10, files: [] })"]);
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["open -> Ok(Locked { left: 8, max: 10, files: [] })"]
+    );
     assert_eq!(model.vars.get("attempts_left"), Some(&Var::Int(8)));
     assert!(model.host_closed());
 }
-

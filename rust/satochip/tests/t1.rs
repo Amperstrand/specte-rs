@@ -756,17 +756,18 @@ fn the_numbers_of_the_blocks_are_the_sessions_and_no_command_starts_them_over() 
                 "the numbers: {blocks:02X?}"
             );
         }
-        let (device_r, card_r, resyncs, card_resyncs, violations, warm, cycles) = line.with(|peer| {
-            (
-                peer.said_r.clone(),
-                peer.card_r.clone(),
-                peer.resyncs,
-                peer.card_resyncs_answered,
-                peer.violations.clone(),
-                peer.warm_resets,
-                peer.power_cycles,
-            )
-        });
+        let (device_r, card_r, resyncs, card_resyncs, violations, warm, cycles) =
+            line.with(|peer| {
+                (
+                    peer.said_r.clone(),
+                    peer.card_r.clone(),
+                    peer.resyncs,
+                    peer.card_resyncs_answered,
+                    peer.violations.clone(),
+                    peer.warm_resets,
+                    peer.power_cycles,
+                )
+            });
         assert_eq!(violations, Vec::<String>::new());
         assert_eq!(resyncs, 0);
         assert_eq!(card_resyncs, 0);
@@ -774,7 +775,9 @@ fn the_numbers_of_the_blocks_are_the_sessions_and_no_command_starts_them_over() 
         // the card for a command of the device in blocks, where it takes 32 bytes, the
         // device for an answer of the card in blocks (of 40 bytes here)
         assert!(
-            device_r.iter().all(|control| matches!(control, 0x80 | 0x90)),
+            device_r
+                .iter()
+                .all(|control| matches!(control, 0x80 | 0x90)),
             "{device_r:02X?}"
         );
         assert!(!device_r.is_empty());
@@ -867,8 +870,7 @@ fn an_error_r_block_is_no_acknowledgment_and_the_block_reported_comes_again() {
 }
 
 #[test]
-fn a_card_that_asks_to_start_over_is_answered_the_sizes_start_over_and_the_command_goes_again(
-) {
+fn a_card_that_asks_to_start_over_is_answered_the_sizes_start_over_and_the_command_goes_again() {
     // the card asks at the handshake, a command of more than 32 bytes: after the
     // resynchronization the device sends 32 bytes a block until the card raises its size
     // again, and asks for its own size again
@@ -900,14 +902,8 @@ fn a_card_that_asks_to_start_over_is_answered_the_sizes_start_over_and_the_comma
     assert_eq!(violations, Vec::<String>::new());
     // the handshake (70 bytes) went in blocks of 32 once the exchange started over, until
     // the card raised its size again: the rest in one block
-    assert!(
-        blocks.iter().any(|(_, length)| *length == 32),
-        "{blocks:?}"
-    );
-    assert!(
-        blocks.iter().any(|(_, length)| *length == 38),
-        "{blocks:?}"
-    );
+    assert!(blocks.iter().any(|(_, length)| *length == 32), "{blocks:?}");
+    assert!(blocks.iter().any(|(_, length)| *length == 38), "{blocks:?}");
     assert_eq!(gives, 254);
 }
 
@@ -990,7 +986,10 @@ fn the_card_is_always_taken_from_cold() {
     line.with(|peer| peer.stale = [0x3B, 0x00, 0xFF].into_iter().collect());
     assert_eq!(card.transport().reset(), Ok(atr.clone()));
     assert_eq!(card.transport().reset(), Ok(atr));
-    assert_eq!(line.with(|peer| (peer.warm_resets, peer.power_cycles)), (0, 4));
+    assert_eq!(
+        line.with(|peer| (peer.warm_resets, peer.power_cycles)),
+        (0, 4)
+    );
     card.detect().expect("the card");
     card.verify_pin(b"1234").expect("the PIN");
     card.factory_reset().expect("the reset");

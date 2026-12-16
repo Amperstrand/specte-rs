@@ -34,7 +34,7 @@ use serde_json::Value as J;
 use zeroize::Zeroizing;
 
 use crate::hostlines::{host_error, unexpected};
-use crate::{Button, Entry, Model, Snapshot, State, StorageError, Var, normalize_label};
+use crate::{normalize_label, Button, Entry, Model, Snapshot, State, StorageError, Var};
 
 /// The extensions the legacy lets the user choose from, in the order it asks for them and
 /// shows them (`select_file([".psbt", ".txt", ".json"])`, src/hosts/sd.py:49).
@@ -162,7 +162,11 @@ impl Model {
         let mut files: Vec<String> = entries
             .iter()
             .filter(|entry| !entry.directory)
-            .filter(|entry| EXTENSIONS.iter().any(|ext| entry.name.to_lowercase().ends_with(ext)))
+            .filter(|entry| {
+                EXTENSIONS
+                    .iter()
+                    .any(|ext| entry.name.to_lowercase().ends_with(ext))
+            })
             .map(|entry| entry.name.clone())
             .collect();
         files.sort();
@@ -195,7 +199,11 @@ impl Model {
         let button = buttons
             .iter()
             .find(|button| crate::plain(&button.text) == typed.trim())
-            .or_else(|| buttons.iter().find(|button| normalize_label(&crate::plain(&button.text)) == label))?;
+            .or_else(|| {
+                buttons
+                    .iter()
+                    .find(|button| normalize_label(&crate::plain(&button.text)) == label)
+            })?;
         file(button)
     }
 
@@ -208,7 +216,9 @@ impl Model {
 
     /// The files of the list that end with `extension`, in the order of the list.
     fn card_files_of<'a>(&'a self, extension: &'a str) -> impl Iterator<Item = &'a String> + 'a {
-        self.card_files.iter().filter(move |name| name.to_lowercase().ends_with(extension))
+        self.card_files
+            .iter()
+            .filter(move |name| name.to_lowercase().ends_with(extension))
     }
 
     /// The buttons a repeated entry of the menu of the list stands for: one per file of
@@ -216,7 +226,10 @@ impl Model {
     /// (`truncate(f)`, `self.sdpath + "/" + f`, src/hosts/sd.py:94).
     pub(crate) fn card_buttons(&self, extension: &str) -> Vec<Button> {
         self.card_files_of(extension)
-            .map(|name| Button { text: truncated(name), value: Some(J::from(format!("{MOUNT}/{name}"))) })
+            .map(|name| Button {
+                text: truncated(name),
+                value: Some(J::from(format!("{MOUNT}/{name}"))),
+            })
             .collect()
     }
 
@@ -233,7 +246,9 @@ impl Model {
             // the file is gone since the list: the legacy raises before its menu
             // (src/hosts/sd.py:80-82), as the row of the spec says
             Ok(bytes) => bytes,
-            Err(StorageError::NotFound) => return Err(host_error("No matching files found on the SD card")),
+            Err(StorageError::NotFound) => {
+                return Err(host_error("No matching files found on the SD card"))
+            }
             Err(failed) => return Err(unexpected(&failed)),
         });
         let request = Zeroizing::new(String::from_utf8_lossy(&bytes).into_owned());
@@ -259,7 +274,8 @@ impl Model {
             return Ok(self.emit());
         }
         // a request with no screen is answered at once
-        self.card_answer_end().map(|shown| shown.unwrap_or_else(|| self.emit()))
+        self.card_answer_end()
+            .map(|shown| shown.unwrap_or_else(|| self.emit()))
     }
 
     /// The request of a file of the card is over: what the app answered goes where the
@@ -297,15 +313,19 @@ impl Model {
             Ok(true) => {
                 self.set("file", Var::Str(name.clone()));
                 self.sd_answer = Some((name, answer));
-                self.spec.states.insert(OVERWRITE.into(), overwrite_prompt());
+                self.spec
+                    .states
+                    .insert(OVERWRITE.into(), overwrite_prompt());
                 Ok(Some(self.enter(OVERWRITE, 1, "", None)))
             }
             Ok(false) => {
                 // the write raises in the legacy where the card fails: an error it did not expect
-                self.storage.write(&name, answer.as_bytes()).map_err(|failed| {
-                    self.sd_file = None;
-                    unexpected(&failed)
-                })?;
+                self.storage
+                    .write(&name, answer.as_bytes())
+                    .map_err(|failed| {
+                        self.sd_file = None;
+                        unexpected(&failed)
+                    })?;
                 self.card_saved(&name, &answer)
             }
             Err(StorageError::Absent) => {
@@ -345,7 +365,9 @@ impl Model {
         match self.storage.write(&name, answer.as_bytes()) {
             // the open or the write raised in the legacy: an error it did not expect
             Err(failed) => Err(unexpected(&failed)),
-            Ok(()) => self.card_saved(&name, &answer).map(|shown| shown.expect("the prompt is shown after the write")),
+            Ok(()) => self
+                .card_saved(&name, &answer)
+                .map(|shown| shown.expect("the prompt is shown after the write")),
         }
     }
 
