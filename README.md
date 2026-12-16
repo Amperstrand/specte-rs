@@ -196,6 +196,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
      .venv/bin/python tools/coverage.py              what the stories actually exercise
      .venv/bin/python tools/port_map.py              progress of the Rust port
      .venv/bin/python tools/legacy_map.py            the UX map of the legacy firmware
+     .venv/bin/python tools/extract_inventory.py --check   the legacy inventory is what the oracle tree gives (SPECTER_LEGACY_ROOT); without --check it writes spec/legacy/
      .venv/bin/python tools/gen_port_map.py         port/map.json rows from the last gate run
      .venv/bin/python tools/timings.py              what the last gate run cost in time (--record, --against, --board)
      python3 tools/research_registry.py summary      the research registry: items, experiments, questions
