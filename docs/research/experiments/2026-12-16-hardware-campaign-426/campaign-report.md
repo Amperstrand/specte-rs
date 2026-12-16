@@ -190,10 +190,12 @@ the campaign gave it ran the three suites, one after the other, from a checkout 
 
 ```
 tools/run_stories.py --target serial --spec fa39eb7f9787c59a2a7f47e7970b2f281be606cd --wipe \
-    --suite recorded --console "$1" --image <dir>/specte-board.bin --out <dir>/stories-recorded
+    --suite recorded --console "$1" --out <dir>/stories-recorded
 ```
 
-once for each of `recorded`, `edges` and `wallet_types`. For the card: the image built with
+once for each of `recorded`, `edges` and `wallet_types`. A port is named to the tool by `--spec` alone, the
+legacy commit its spec compiled in (the boot report says it, and the prefix is enough): `--image` is the bundle
+of the legacy firmware, and refused with a port's image. For the card: the image built with
 `--features wallet,satochip`, the worker with `--no-journey --then 'rust/board/tools/satochip_journey.py
 --port {console} --out <dir>'`, and `N` rounds are `N` commands of that kind, or a loop around one console
 the worker holds (`--then` may be a loop; one round took 44 s). Each story and each journey leaves its
