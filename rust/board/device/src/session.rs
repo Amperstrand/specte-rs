@@ -18,6 +18,10 @@
 //!   says what became of the frame (`"part"`, `"of"`, `"complete"`, `"refused"`).
 //!   `{"cmd":"tick","ms":N}` steps the clock of a board whose clock a line steps and sends
 //!   the screen again (see [`Session::tick`]).
+//!   `{"cmd":"card","apdu":"<hex>"}` gives one command APDU to a card the board lets a host
+//!   speak to, `{"cmd":"card","reset":true}` takes the card from cold and
+//!   `{"cmd":"card","present":true}` asks whether one is seated; the answer is the event
+//!   `card`, before the acknowledgement (see [`Session::card`]).
 //! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
 //!   with the acknowledgement alone, and the sequence stays where it was; so does a frame that
@@ -91,6 +95,23 @@ pub trait Board {
     fn step_clock(&mut self, _ms: u64) -> bool {
         false
     }
+    /// A card the board lets a host speak to, as a reader speaks to it: `Err` says why the
+    /// board cannot, and a board without such a card does.
+    fn card(&mut self, _ask: CardAsk) -> Result<Vec<u8>, String> {
+        Err("this board has no card a host can speak to".into())
+    }
+}
+
+/// What a host asks of a card the board lets it speak to ([`Board::card`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CardAsk {
+    /// One command APDU; the answer is the response of the card, its data and its status
+    /// word.
+    Transmit(Vec<u8>),
+    /// The card from cold; the answer is its ATR.
+    Reset,
+    /// Whether a card is seated; the answer is one byte, `1` or `0`.
+    Present,
 }
 
 impl Board for () {
@@ -480,6 +501,7 @@ impl Session {
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
             "qr" | "scan" => return self.scan_named(&kind, &text("frame"), out),
             "tick" => return self.tick(cmd["ms"].as_u64().unwrap_or(0), out, board),
+            "card" => return self.card(cmd, out, board),
             "slide" => return self.slide(cmd["rows"].as_i64().unwrap_or(0), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
@@ -567,6 +589,39 @@ impl Session {
                 out.push(said("tick", self.seq, true, None, fields));
             }
         }
+    }
+
+    /// A card the board lets a host speak to ([`Board::card`]): the command `card`. The
+    /// answer is the event `card` with what the card said in `hex` (the response of an
+    /// APDU, the ATR, or one byte for whether a card is seated), or with `error` saying why
+    /// the board could not; then the acknowledgement. A line that asks none of the three is
+    /// refused, as one whose APDU is not hex.
+    fn card(&mut self, cmd: &J, out: &mut Vec<String>, board: &mut dyn Board) {
+        let ask = if let Some(apdu) = cmd["apdu"].as_str() {
+            match from_hex(apdu) {
+                Ok(apdu) => CardAsk::Transmit(apdu),
+                Err(why) => return out.push(ack("card", self.seq, false, Some(&why))),
+            }
+        } else if cmd["reset"] == J::Bool(true) {
+            CardAsk::Reset
+        } else if cmd["present"] == J::Bool(true) {
+            CardAsk::Present
+        } else {
+            return out.push(ack(
+                "card",
+                self.seq,
+                false,
+                Some("a card command wants apdu, reset or present"),
+            ));
+        };
+        self.seq += 1;
+        let mut event = json!({ "event": "card", "seq": self.seq });
+        match board.card(ask) {
+            Ok(said) => event["hex"] = json!(to_hex(&said)),
+            Err(why) => event["error"] = json!(why),
+        }
+        out.push(event.to_string());
+        out.push(ack("card", self.seq, true, None));
     }
 
     /// A request of the host, as its USB carrier brings it: the command and its arguments.
@@ -746,6 +801,37 @@ fn animated_part(model: &Model) -> Option<(usize, usize)> {
 
 fn is_digit(key: &str) -> bool {
     key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
+}
+
+/// The bytes of a line of hex, in either case; blanks between them are fine. `Err` for a
+/// line that is not hex: a character that is not a digit of hex, or a byte of one digit.
+fn from_hex(text: &str) -> Result<Vec<u8>, String> {
+    if let Some(odd) = text
+        .chars()
+        .find(|c| !c.is_whitespace() && c.to_digit(16).is_none())
+    {
+        return Err(format!("the apdu is not hex: {odd}"));
+    }
+    let digits: Vec<u32> = text
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .map(|c| {
+            c.to_digit(16)
+                .expect("a digit of hex: the line was searched for another")
+        })
+        .collect();
+    if digits.len() % 2 != 0 {
+        return Err("the apdu is not hex: a byte of one digit".into());
+    }
+    Ok(digits
+        .chunks(2)
+        .map(|pair| (pair[0] << 4 | pair[1]) as u8)
+        .collect())
+}
+
+/// The bytes as a line of hex, lower case.
+fn to_hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// The line without what a terminal or a fresh flash adds around it.

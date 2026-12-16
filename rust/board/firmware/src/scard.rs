@@ -1,14 +1,23 @@
 //! The slot of the smartcard on the board: USART2 in its smartcard mode, behind the
 //! `Characters` of `specte-satochip` (`iso7816`). Built with the feature `satochip`.
 //!
-//! **The line ran on a bench unit; the journeys did not run on a board.** The T=1 above it
-//! is proved on the host, against a peer that speaks it as a card does
+//! **On a unit of the bench the line spoke to the card, and the journeys ran on the board**
+//! (report 6, `docs/research/experiments/2026-12-07-hardware-hil/
+//! rust-board-06-satochip-on-the-board.md`): the ten journeys of `satochip_journey.py`, the
+//! test vector written to the card from the device, a signature judged by Bitcoin Core, the
+//! PIN, the session. The T=1 above it is proved on the host, against a peer that speaks it
+//! as a card does
 //! (`rust/satochip/tests/t1.rs`); the registers here are those of the legacy's reader
 //! (`f469-disco` `usermods/scard`, `util.py:15-23`, and the netlist of the Specter Shield).
-//! On a unit of the bench, a JavaCard in the slot, the line heard the ATR of the card, its
-//! answer to the PPS request and the applet's `detect`: the boot report says what the slot
-//! holds ([`wallet`]). The journeys with the card, its PIN and a signature, ran on the
-//! loopback of the host alone (`docs/satochip.md`).
+//! The boot report says what the slot holds ([`wallet`]).
+//!
+//! Two features are of a bench, and no image of a user has them. `card-relay` makes the
+//! card the host's: the wallet does not take it, and the console command `card` reaches the
+//! slot (`Reader`), so that a host sets the card up and speaks to it over the console; the
+//! PIN of the card travels there in the clear. `bench-console` puts a keeper on the console
+//! (`KEEPER_BYTES` every `KEEPER_TICKS`, in `main.rs`): a console daemon that waits for a
+//! thousand bytes before it looks at what a tool wrote is kept turning (`rust/board/README.md`,
+//! "The console line").
 //!
 //! The shield wires `SC_IO` to `PA2` alone, and `PA3`, the receiver of the legacy, is a dummy
 //! its board does not route: so the legacy hears the card through the pin of its transmitter,
@@ -46,12 +55,16 @@
 //! - `PC2`: `OFF` of the ST8034HN: read while the card has no supply, where it is high
 //!   with a card in the seat and low without one. Inside a session it says the card left.
 
+#[cfg(not(feature = "card-relay"))]
 use alloc::boxed::Box;
 
 use embassy_stm32::peripherals;
 use embassy_stm32::Peri;
 use embassy_time::{block_for, Duration, Instant};
+#[cfg(feature = "card-relay")]
+use specte_device::session::CardAsk;
 use specte_satochip::iso7816::Characters;
+#[cfg(not(feature = "card-relay"))]
 use specte_satochip::SatochipKey;
 use specte_smartcard::TransportError;
 use stm32_metapac::gpio::vals;
@@ -317,10 +330,50 @@ impl Characters for Usart2Chars {
     }
 }
 
+/// The slot as the reader of a host (the feature `card-relay`): the card behind the same
+/// T=1, spoken to as a reader speaks to it. A command the card cannot be asked, for a line
+/// that failed or a card that lost its supply, is `Err`: the next one takes the card from
+/// cold again, whatever the applet on it kept.
+#[cfg(feature = "card-relay")]
+pub struct Reader {
+    card: specte_satochip::iso7816::T1<Usart2Chars>,
+}
+
+#[cfg(feature = "card-relay")]
+impl Reader {
+    pub fn new(slot: Slot) -> Self {
+        Self {
+            card: specte_satochip::iso7816::T1::new(slot.into_line(), CARD_CLOCK_HZ),
+        }
+    }
+
+    /// What a host asks of the card ([`specte_device::session::CardAsk`]): the bytes it
+    /// answers, or why it could not.
+    pub fn ask(&mut self, ask: CardAsk) -> Result<alloc::vec::Vec<u8>, alloc::string::String> {
+        use specte_smartcard::CardTransport as _;
+        let said = match ask {
+            CardAsk::Transmit(apdu) => self.card.transmit(&apdu).map(|response| {
+                response
+                    .data
+                    .into_iter()
+                    .chain(response.sw.to_be_bytes())
+                    .collect()
+            }),
+            CardAsk::Reset => self.card.reset(),
+            CardAsk::Present => self
+                .card
+                .present()
+                .map(|present| alloc::vec![u8::from(present)]),
+        };
+        said.map_err(|error| alloc::format!("{error}"))
+    }
+}
+
 /// The wallet on the key of the card in the slot: the line, T=1 over it, the applet, and
 /// the real wallet behind the model with the key of the card where it keeps a key. The
 /// device asks for the PIN of the card at boot. With it, what the slot said when it was
 /// asked: the line of the boot report.
+#[cfg(not(feature = "card-relay"))]
 pub fn wallet(
     network: specte_crypto::Network,
     entropy: impl specte_crypto::Entropy + Clone + specte_model::RandomBytes + 'static,
@@ -336,6 +389,7 @@ pub fn wallet(
 }
 
 /// The line of the boot report: the card as the applet tells of it, or why it cannot.
+#[cfg(not(feature = "card-relay"))]
 fn slot_said(tries: Result<Option<(u8, u8)>, alloc::string::String>) -> alloc::string::String {
     match tries {
         Ok(Some((left, most))) => {

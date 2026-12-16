@@ -56,6 +56,18 @@ wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
 # a bench unit (`SCEN` after the enable of the USART). The README of the board says what
 # was proved, and where.
 satochip = ["wallet", "dep:specte-smartcard", "dep:specte-satochip"]
+# The slot as the reader of a host, for a bench: the console takes a command APDU to the
+# card and brings its answer back (the command `card` of `specte_device::session`,
+# `scard::Reader`), so that a host sets a card up through the device (`satochip-tool
+# --socket`, behind a relay of the console). The key of the device is then the one of the
+# chip, as without `satochip`: the wallet does not take the card while a host does. Not for
+# an image a user gets: the PIN of the card would travel on the console.
+card-relay = ["satochip"]
+# The console of a bench whose one reader takes the port in turns, a kilobyte or ten
+# seconds (`main`): a line of a kilobyte each half second keeps that reader turning, so that
+# a command written between two turns is not held for ten. The line starts with `keep `;
+# the tools read the events alone. Not for an image a user gets: it fills a log.
+bench-console = []
 # Builds `examples/card.rs` alone: the card (`specte-card`) linked for the board, over a
 # block device in memory.
 card-proof = []

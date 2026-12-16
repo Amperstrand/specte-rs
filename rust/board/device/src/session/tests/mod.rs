@@ -9,6 +9,8 @@ use std::vec;
 #[cfg(test)]
 mod animation;
 #[cfg(test)]
+mod card;
+#[cfg(test)]
 mod host_requests;
 #[cfg(test)]
 mod protocol;
