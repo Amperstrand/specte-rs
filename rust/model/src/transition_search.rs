@@ -11,7 +11,12 @@ impl Model {
     /// guard reads them, not before: the card is asked nothing on a screen whose rows do
     /// not name it. `file_exists` asks for the name the legacy would write from this row
     /// (`Model::file_at`), the name the write takes if the row fires.
-    pub(crate) fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>, pin_verdict: Option<bool>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
+    pub(crate) fn find_transition(
+        &mut self,
+        action: &Action,
+        pin_overlay: Option<&str>,
+        pin_verdict: Option<bool>,
+    ) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
         let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
             flags.insert("host request".into(), Val::Bool(true));
@@ -38,7 +43,8 @@ impl Model {
             Some(true) => PinVerdict::Right,
             Some(false) => PinVerdict::Wrong,
             None => match action {
-                Action::Pin(p) if self.screen_judges_a_pin() => match self.keystore.keeps_nothing() {
+                Action::Pin(p) if self.screen_judges_a_pin() => match self.keystore.keeps_nothing()
+                {
                     true => PinVerdict::Variables,
                     false => self.keystore_verdict(p),
                 },
@@ -56,7 +62,10 @@ impl Model {
             // file it lets the user choose, and its menu where it holds one
             // (`select_file`, src/hosts/sd.py:80-99): which of the two rows of the main
             // menu is taken is the card's to say (`sdhost`)
-            if row.from == "menu.main" && row.to.as_deref() == Some(sdhost::NO_FILES) && !self.card_files.is_empty() {
+            if row.from == "menu.main"
+                && row.to.as_deref() == Some(sdhost::NO_FILES)
+                && !self.card_files.is_empty()
+            {
                 continue;
             }
             match action {
@@ -99,19 +108,30 @@ impl Model {
                     },
                     _ => {}
                 },
-                Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
+                Action::Text(v) | Action::Mnemonic(v) => {
+                    flags.insert("$text".into(), Val::Str(v.clone()));
+                }
                 Action::Key(k) if row.arg.as_deref() != Some(k.as_str()) => continue,
                 _ => {}
             }
             let guard_vars = self.vars.clone();
-            if row.when.as_ref().is_some_and(|when| saves::reads(when, "file_exists")) {
+            if row
+                .when
+                .as_ref()
+                .is_some_and(|when| saves::reads(when, "file_exists"))
+            {
                 // the card is asked for the file of this row, and the model is the
                 // card's alone meanwhile: the row is taken by value
                 let row = row.clone();
                 if let Some(when) = &row.when {
                     self.card_flags(when, &row, &mut flags);
                 }
-                if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+                if !row
+                    .when
+                    .as_ref()
+                    .map(|w| eval(w, &guard_vars, &flags))
+                    .unwrap_or(true)
+                {
                     continue;
                 }
                 return Some((row, flags, value));
@@ -123,13 +143,19 @@ impl Model {
                 // whether the card holds a file the card host lets the user choose is
                 // what its list holds, made as its button was clicked (`sdhost`)
                 if saves::reads(when, sdhost::HAS_FILE) {
-                    flags.insert(sdhost::HAS_FILE.into(), Val::Bool(!self.card_files.is_empty()));
+                    flags.insert(
+                        sdhost::HAS_FILE.into(),
+                        Val::Bool(!self.card_files.is_empty()),
+                    );
                 }
                 // the data on the smartcard is the card's to say, as a file of the SD card is
                 // the SD card's: a card that does not answer refuses the row, and what it said
                 // is kept for `act` (`smartcard_step`)
                 if saves::reads(when, "card_data") {
-                    let data = smartcard::data_of_the_card(self.smartcard.as_mut(), &mut self.card_refused);
+                    let data = smartcard::data_of_the_card(
+                        self.smartcard.as_mut(),
+                        &mut self.card_refused,
+                    );
                     flags.insert("card_data".into(), Val::Bool(data));
                 }
                 // whether the payload is a PSBT is read from the payload itself, as the card
@@ -143,7 +169,12 @@ impl Model {
                     );
                 }
             }
-            if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+            if !row
+                .when
+                .as_ref()
+                .map(|w| eval(w, &guard_vars, &flags))
+                .unwrap_or(true)
+            {
                 continue;
             }
             return Some((row.clone(), flags, value));
@@ -156,7 +187,9 @@ impl Model {
     /// for it on a way to its key.
     fn screen_judges_a_pin(&self) -> bool {
         self.spec.transitions.iter().any(|t| {
-            t.from == self.state && t.do_.as_deref() == Some("pin") && matches!(t.arg.as_deref(), Some("correct" | "wrong"))
+            t.from == self.state
+                && t.do_.as_deref() == Some("pin")
+                && matches!(t.arg.as_deref(), Some("correct" | "wrong"))
         })
     }
 
@@ -185,9 +218,15 @@ impl Model {
                     .and_then(|name| self.storage.exists(&name).ok())
                     .unwrap_or(false);
                 flags.insert("file_exists".into(), Val::Bool(there));
-            } else if row.from == "storage.name" && self.str_var("media") != "sd" && !self.keystore.keeps_nothing() {
+            } else if row.from == "storage.name"
+                && self.str_var("media") != "sd"
+                && !self.keystore.keeps_nothing()
+            {
                 let name = self.str_var("seed name");
-                let there = self.keystore.files().map_or(true, |files| files.contains(&name));
+                let there = self
+                    .keystore
+                    .files()
+                    .map_or(true, |files| files.contains(&name));
                 flags.insert("file_exists".into(), Val::Bool(there));
             }
         }
@@ -203,13 +242,21 @@ impl Model {
     /// does not send either (`rust/board/device/src/session.rs:187`): `None` when the screen
     /// shows no button of that name.
     fn button_named(&self, label: &str) -> Option<Button> {
-        self.buttons_of(&self.spec.states[&self.state]).into_iter().find(|b| normalize_label(&plain(&b.text)) == label)
+        self.buttons_of(&self.spec.states[&self.state])
+            .into_iter()
+            .find(|b| normalize_label(&plain(&b.text)) == label)
     }
 
     /// Whether a click on a row whose label is a template is a click on a button the screen
     /// shows: a tap lands on a button that is drawn, so a label the screen does not show is
     /// refused, where a generic placeholder took any label as its first entry (#52).
-    fn match_templated(&self, arg: &str, want: &str, flags: &mut BTreeMap<String, Val>, value: &mut Option<J>) -> bool {
+    fn match_templated(
+        &self,
+        arg: &str,
+        want: &str,
+        flags: &mut BTreeMap<String, Val>,
+        value: &mut Option<J>,
+    ) -> bool {
         if arg == "{{keystore.load_button}}" {
             return want == normalize_label(&self.str_var("keystore.load_button"));
         }
@@ -220,7 +267,8 @@ impl Model {
             return want == normalize_label(&template(arg, &self.vars, &self.spec));
         }
         if arg == "{{network item}}" {
-            let names: Vec<(String, String)> = self.spec.network_names.clone().into_iter().collect();
+            let names: Vec<(String, String)> =
+                self.spec.network_names.clone().into_iter().collect();
             if let Some((net, _)) = names.iter().find(|(_, name)| want == normalize_label(name)) {
                 flags.insert("$value".into(), Val::Str(net.clone()));
                 *value = Some(J::from(net.clone()));
@@ -229,7 +277,9 @@ impl Model {
             return false;
         }
         // generic placeholder ({{item}}, {{wallet name}}...): the clicked menu entry is the value
-        let Some(button) = self.button_named(want) else { return false };
+        let Some(button) = self.button_named(want) else {
+            return false;
+        };
         *value = button.value;
         true
     }
