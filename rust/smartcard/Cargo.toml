@@ -22,6 +22,5 @@ serde_json = "1"
 specte-crypto = { path = "../crypto" }
 specte-model = { path = "../model" }
 
-# The lints of the workspace are taken one crate per pull request (docs/development.md); this
-# crate is not taken yet. An empty table: without one, cargo warns that the crate inherits none.
 [lints]
+workspace = true

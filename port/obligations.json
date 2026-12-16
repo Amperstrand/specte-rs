@@ -32207,7 +32207,7 @@
    "closes_when": "Closed on main: #276 (2e6e251) computes `hexid` over `(x_le || y_le)` in `specte_smartcard::data::hexid`, `rust/board/tools/card_record.py::legacy_hexid`, and `J3R180_HEXID` (`016149f8`), cross-checked against the legacy's own `SecureChannel.get_card_pubkey()` and `MemoryCard.hexid` on its simulator (and both libsecp256k1 field layouts 5x52 and 10x26 verified identical).",
    "evidence": [
     "docs/research/experiments/2026-12-12-smartcard-data/README.md:135",
-    "rust/smartcard/tests/card_data.rs:487 (`the_fingerprint_of_the_card_is_the_one_the_legacy_shows`)",
+    "rust/smartcard/tests/card_data.rs:485 (`the_fingerprint_of_the_card_is_the_one_the_legacy_shows`)",
     "rust/board/tools/test_card_record.py:66 (`test_the_fingerprint_of_that_card_is_the_one_the_port_shows`)"
    ],
    "issue": "#137",

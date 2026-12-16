@@ -337,7 +337,7 @@ fn the_records_are_the_legacy_s() {
         let other = parse_data(&data, &S2);
         let want = &row["other_device"];
         if is_raised(want) {
-            let err = other.err().expect(name);
+            let err = other.expect_err(name);
             assert_eq!(
                 (err.class().to_string(), err.message()),
                 raised(want),
@@ -390,7 +390,7 @@ fn records_the_legacy_never_writes_are_read_as_it_reads_them() {
         );
         let then = &row["then"];
         if is_raised(then) {
-            let err = parse_data(&data, &S1).err().expect(name);
+            let err = parse_data(&data, &S1).expect_err(name);
             assert_eq!(
                 (err.class().to_string(), err.message()),
                 raised(then),
@@ -454,9 +454,7 @@ fn the_phrase_and_its_entropy_go_both_ways_as_in_the_legacy() {
         assert_eq!(entropy_to_words(&entropy).unwrap().as_str(), words);
     }
     for row in legacy["phrase_refused"].as_array().unwrap() {
-        let err = words_to_entropy(row["words"].as_str().unwrap())
-            .err()
-            .expect("refused");
+        let err = words_to_entropy(row["words"].as_str().unwrap()).expect_err("refused");
         assert_eq!(
             (err.class().to_string(), err.message()),
             raised(&row["then"]),
@@ -473,7 +471,7 @@ fn the_phrase_and_its_entropy_go_both_ways_as_in_the_legacy() {
             .unwrap()
             .parse()
             .unwrap();
-        let err = entropy_to_words(&vec![0u8; len]).err().expect("refused");
+        let err = entropy_to_words(&vec![0u8; len]).expect_err("refused");
         assert_eq!(
             (err.class().to_string(), err.message()),
             raised(&row["then"]),

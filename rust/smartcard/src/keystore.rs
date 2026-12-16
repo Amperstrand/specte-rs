@@ -153,10 +153,7 @@ impl<T: CardTransport + Send, R: Random + Send> Smartcard for CardKeystore<T, R>
             .channel()
             .card_pubkey()
             .ok_or(SmartcardError::NoApplet)?;
-        let sec: [u8; 65] = pubkey
-            .serialize_uncompressed()
-            .try_into()
-            .unwrap_or([0; 65]);
+        let sec: [u8; 65] = pubkey.serialize_uncompressed();
         Ok(hexid(&sec))
     }
 
