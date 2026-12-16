@@ -18,7 +18,8 @@ impl Model {
     /// nothing is saved where nothing is left. Where it keeps nothing the list follows the
     /// row alone.
     pub(crate) fn keep_key_files(&mut self, row: &Transition, chosen: Option<&J>) {
-        let saved_to_the_flash = row.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd";
+        let saved_to_the_flash =
+            row.to.as_deref() == Some("alert.key_stored") && self.str_var("media") != "sd";
         let deleted = row.to.as_deref() == Some("alert.key_deleted");
         if !self.keystore.keeps_nothing() {
             if saved_to_the_flash || deleted {
@@ -62,8 +63,18 @@ impl Model {
     /// it, alone (src/specter.py:280-285). A file the keystore cannot open refuses the row,
     /// and the wallet keeps the key it had. Where the keystore keeps nothing the wallet is
     /// asked for the file of the SD card, as the Python model reads it.
-    pub(crate) fn wallet_before(&mut self, t: &Transition, chosen: Option<&J>) -> Result<(), String> {
-        if t.from == "storage.select_file" && matches!(t.to.as_deref(), Some("alert.key_loaded" | "alert.key_loaded_storage")) && !self.keystore.keeps_nothing() {
+    pub(crate) fn wallet_before(
+        &mut self,
+        t: &Transition,
+        chosen: Option<&J>,
+    ) -> Result<(), String> {
+        if t.from == "storage.select_file"
+            && matches!(
+                t.to.as_deref(),
+                Some("alert.key_loaded" | "alert.key_loaded_storage")
+            )
+            && !self.keystore.keeps_nothing()
+        {
             let name = chosen
                 .and_then(J::as_str)
                 .and_then(Self::name_of_key_file)
@@ -114,7 +125,11 @@ impl Model {
         // those of the fingerprint that comes of it, the default one where the key is
         // another one (src/apps/wallets/manager.py:83-99, `create_default_wallet` :753-766)
         if t.from == "input.passphrase" && t.arg.as_deref() == Some("\u{F00C} Done") {
-            let typed = if self.typed_on.contains(t.from.as_str()) { self.str_var("passphrase") } else { String::new() };
+            let typed = if self.typed_on.contains(t.from.as_str()) {
+                self.str_var("passphrase")
+            } else {
+                String::new()
+            };
             let another = self.crypto.set_passphrase(&typed)?;
             if another {
                 self.set("wallets", Var::List(vec![String::from("Default")]));
@@ -149,7 +164,10 @@ impl Model {
         // was not locked the call changes nothing), and the device is open to its host
         // again, as the main menu of the legacy enables it after `lock` and `unlock`
         // (src/specter.py:367-370, :334-338)
-        if t.from == "pin.enter" && t.do_.as_deref() == Some("pin") && t.arg.as_deref() == Some("correct") {
+        if t.from == "pin.enter"
+            && t.do_.as_deref() == Some("pin")
+            && t.arg.as_deref() == Some("correct")
+        {
             self.crypto.unlock();
             self.host_closed = false;
         }
@@ -199,11 +217,19 @@ impl Model {
             self.kept_key_came();
         }
         if t.from == "wallet.confirm" && t.arg.as_deref() == Some("Confirm") {
-            if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
+            if let Some(name) = t
+                .set
+                .iter()
+                .find(|op| op["op"] == "wallet_append")
+                .map(|op| self.str_var(op["key"].as_str().unwrap_or_default()))
+            {
                 let (_, descriptor) = if self.in_host_request {
                     self.host_wallet()
                 } else {
-                    (String::new(), self.device_wallet_descriptor.take().unwrap_or_default())
+                    (
+                        String::new(),
+                        self.device_wallet_descriptor.take().unwrap_or_default(),
+                    )
                 };
                 self.crypto.add_wallet(&name, &descriptor)?;
                 // and the card keeps it, for the next start of the device (`kept`)
