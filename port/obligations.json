@@ -11589,7 +11589,7 @@
    "evidence": [
     "spec/flows/host.json:243",
     "rust/model/src/crypto.rs:733",
-    "rust/crypto/src/lib.rs:548",
+    "rust/crypto/src/lib.rs:489",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11650,7 +11650,7 @@
    "evidence": [
     "spec/flows/host.json:250",
     "rust/model/src/crypto.rs:733",
-    "rust/crypto/src/lib.rs:548",
+    "rust/crypto/src/lib.rs:489",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -11711,7 +11711,7 @@
    "evidence": [
     "spec/flows/host.json:232",
     "rust/model/src/crypto.rs:733",
-    "rust/crypto/src/lib.rs:548",
+    "rust/crypto/src/lib.rs:489",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
    "needs_peripheral": null,
@@ -18243,7 +18243,7 @@
    "evidence": [
     "docs/satochip.md:130",
     "docs/satochip.md:220",
-    "rust/crypto/src/lib.rs:495",
+    "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
@@ -32570,7 +32570,7 @@
    "evidence": [
     "docs/satochip.md:130",
     "docs/satochip.md:220",
-    "rust/crypto/src/lib.rs:495",
+    "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
     "rust/satochip/tests/device_flow.rs:300",
