@@ -82,11 +82,14 @@ The lints: `rust/Cargo.toml` carries `[workspace.lints]`, at the level of a warn
 table with `[lints] workspace = true`. A crate is taken one per pull request, with what the
 lints find in its production code cleaned in the same pull request; a member that is not taken
 yet carries an empty `[lints]` table, without which cargo warns that it does not inherit the
-table. The board workspace has no table: it builds the crates of `rust/` by path, as
-dependencies, and cargo caps the lints of a dependency. To read them:
+table. `rust/board/Cargo.toml` carries the same table, taken the same way, for the crates of
+the board (that workspace builds the crates of `rust/` by path, as dependencies, and cargo caps
+the lints of a dependency). To read them:
 
 ```
-cd rust && heavy cargo clippy --workspace --locked --all-targets
+cd rust       && heavy cargo clippy --workspace --locked --all-targets
+cd rust/board && heavy cargo clippy --locked --all-targets --target x86_64-unknown-linux-gnu -p specte-card -p specte-device -p specte-render
+cd rust/board && heavy cargo clippy --locked -p specte-board --target thumbv7em-none-eabihf
 ```
 
 ## Run the desktop window

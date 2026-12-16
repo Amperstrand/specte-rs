@@ -71,3 +71,12 @@ lto = true
 codegen-units = 1
 panic = "abort"
 debug = 1
+
+# The lints of the workspace, at the level of a warning: they are shown, and none fails a
+# build. A crate reads them with `[lints] workspace = true` in its own manifest; the crates
+# are taken one per pull request, with what the lints find in each (docs/development.md).
+[workspace.lints.rust]
+rust_2018_idioms = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

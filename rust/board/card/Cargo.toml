@@ -25,3 +25,6 @@ fatfs = { workspace = true }
 [dev-dependencies]
 # What the DOS tools list on an image of the card, as `rust/board/tools/sdcard.py` prints it.
 serde_json = { workspace = true }
+
+[lints]
+workspace = true
