@@ -249,8 +249,14 @@ not take the card (it is the entropy wallet of the chip, `!identity` says `"smar
 and the console command `card` reaches the slot (`firmware/src/scard.rs`, `Reader`):
 `{"cmd":"card","apdu":"<hex>"}` answers `{"event":"card","seq":N,"hex":"<data and status word>"}`,
 `{"cmd":"card","reset":true}` the ATR, and `{"cmd":"card","present":true}` `01` or `00`; a failure
-of the line is `{"event":"card","seq":N,"error":".."}`. **The PIN of the card travels on the
-console in the clear**: no image of a user has the feature. On a host, a relay turns the frames
+of the line is `{"event":"card","seq":N,"error":".."}`. Every command of the applet but
+`GET_STATUS` goes to the card inside its secure channel (`rust/satochip/src/channel.rs`: the
+handshake of INS `0x81`, then every command in INS `0x82`, AES-128-CBC and HMAC-SHA1), so **no
+PIN is on the console in the clear**; what is on it is the whole exchange, ciphertexts included,
+and whoever writes to the console speaks to the card as a host does. No image of a user has the
+feature. (An earlier sentence here said the PIN travelled in the clear: it was wrong, and
+[the card asked](research/experiments/2026-12-16-satochip-the-card-asked/README.md) says what
+does.) On a host, a relay turns the frames
 of `unix.rs` (the socket `satochip-tool --socket <path>` speaks to) into these commands, and the
 tool runs as it does over a reader: `setup` sets the PIN and the PUK of the card, `status` and
 `info` read it. With the card set up, an image without the feature takes it as its key, and the

@@ -13,8 +13,9 @@
 //!
 //! Two features are of a bench, and no image of a user has them. `card-relay` makes the
 //! card the host's: the wallet does not take it, and the console command `card` reaches the
-//! slot (`Reader`), so that a host sets the card up and speaks to it over the console; the
-//! PIN of the card travels there in the clear. `bench-console` puts a keeper on the console
+//! slot (`Reader`), so that a host sets the card up and speaks to it over the console: every
+//! command but `GET_STATUS` inside the secure channel of the card, and no PIN in the clear.
+//! `bench-console` puts a keeper on the console
 //! (`KEEPER_BYTES` every `KEEPER_TICKS`, in `main.rs`): a console daemon that waits for a
 //! thousand bytes before it looks at what a tool wrote is kept turning (`rust/board/README.md`,
 //! "The console line").

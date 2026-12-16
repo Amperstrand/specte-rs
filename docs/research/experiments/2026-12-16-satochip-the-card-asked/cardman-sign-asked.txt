@@ -1,0 +1,29 @@
+# The card in the CardMan of the bench (a twin of the card in the board, the applet v0.16-0.2), 2026-12-16
+# 02:38 CET; the first run at 02:30 CET said the same, under the flock of the bench and the lease of ref-cardman, both let go after. The PIN is masked.
+# Three signatures and one derivation refused; nothing was written to the card (the tries are the same after).
+acquire ref-cardman: rc=0 acquired place ref-cardman
+-- 0. the card before: status
+reader: OMNIKEY AG CardMan 3121 02 00
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up
+-- 1. the hash fe45a11d9bc5eff8ad5df8f0a0970fcd2c7fa14cc71f99d60dcb827ef5f287db signed twice at m/84h/0h/0h/0/0, each in a session of its own
+reader: OMNIKEY AG CardMan 3121 02 00
+signature: 304402206b2def4016558193e732f65f5c4d87ff67a26052d899d923a6ccbaac92dd2b8f022079129ed6141cb499a2a65dbd280f219d4169a568c03226f599f4badb7170c897
+verified against the key of the card, 542 ms
+reader: OMNIKEY AG CardMan 3121 02 00
+signature: 3045022100ad7cb639bfed028c045a3e65e403c2dca823a6ebbd8d575bbe371a2c000f85cf022044059f76b631ab5cb27c1812de10d68d70027358569a79493c8e71ac200cfb1d
+verified against the key of the card, 543 ms
+the two signatures: DIFFERENT
+-- 2. another hash at m/84h/0h/0h/0/0: 2784a4d96fa46b583fee04ac0fc4064b7219a7702c5dfbe0ff95a9bb225097bb
+reader: OMNIKEY AG CardMan 3121 02 00
+signature: 30440220135332cedbc5fa34655f84858b6581060c4a5e3ba2ddedb0c09d9a1f0938725f02203e6d98aeccee8c33eca5a9d1db8e35b5f15c4de1836dcf6818d2577ae77f1eff
+verified against the key of the card, 541 ms
+-- 3. a key derived at m/84h/0h/0h/0/0 without the PIN, in a session of its own (the tool without --pin)
+reader: OMNIKEY AG CardMan 3121 02 00
+error: the PIN of the card was not verified
+rc=1
+-- 4. a hash signed at m/84h/0h/0h/0/0 with a PIN that is not the card's: not asked (it would cost a try)
+-- 5. the card after: status
+reader: OMNIKEY AG CardMan 3121 02 00
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up
+sign rc=0
+release ref-cardman: rc=0 released place ref-cardman

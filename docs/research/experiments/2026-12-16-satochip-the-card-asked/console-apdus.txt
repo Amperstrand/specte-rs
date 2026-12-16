@@ -1,0 +1,31 @@
+# The APDUs the relay sent over the console of the board, from the log of the console daemon of the bench
+# (/tmp/opencode/f469-console.log on ai-legion-small): the time of each send, its first four bytes, its length.
+# The times are CET. SELECT, GET_STATUS, the handshake (b0 81) and the wrapped commands (b0 82): nothing else.
+01:07:00 00a40400 14 bytes
+01:07:01 b03c0000 5 bytes
+01:09:53 00a40400 14 bytes
+01:09:54 b03c0000 5 bytes
+01:09:55 00a40400 14 bytes
+01:09:56 b03c0000 5 bytes
+01:09:57 b0810000 70 bytes
+01:09:58 b0820000 141 bytes
+01:09:59 b03c0000 5 bytes
+01:10:00 00a40400 14 bytes
+01:10:01 b03c0000 5 bytes
+01:10:02 b0810000 70 bytes
+01:10:03 b0820000 61 bytes
+01:10:04 b03c0000 5 bytes
+01:10:05 b0820000 61 bytes
+01:36:07 00a40400 14 bytes
+01:36:08 00a40400 14 bytes
+01:38:32 00a40400 14 bytes
+01:38:33 b03c0000 5 bytes
+01:38:34 00a40400 14 bytes
+01:38:35 b03c0000 5 bytes
+01:38:36 b0810000 70 bytes
+01:38:37 b0820000 61 bytes
+01:38:38 b03c0000 5 bytes
+01:38:39 b0820000 61 bytes
+01:38:40 b0820000 61 bytes
+01:38:41 00a40400 14 bytes
+01:38:42 b03c0000 5 bytes
