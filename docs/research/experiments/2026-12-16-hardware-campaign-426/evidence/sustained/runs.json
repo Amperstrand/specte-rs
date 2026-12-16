@@ -1,0 +1,623 @@
+{
+  "worker": {
+    "from": "board-sustained-1",
+    "ok": true,
+    "seconds": 162.52,
+    "journeys": [
+      {
+        "name": "identity",
+        "seconds": 0,
+        "checks": {
+          "board": true,
+          "wallet": true,
+          "crypto": true,
+          "entropy": true,
+          "renderer": true,
+          "unit_agrees_with_the_model": true,
+          "image_is_the_file": true,
+          "has_the_real_wallet": true
+        }
+      },
+      {
+        "name": "recover",
+        "seconds": 19.713,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "export",
+        "seconds": 9.83,
+        "checks": {
+          "the_code_is_the_origin_and_the_slip132_form": true,
+          "the_device_says_the_same": true
+        }
+      },
+      {
+        "name": "export-more",
+        "seconds": 31.18,
+        "checks": {
+          "m/84h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+          "m/84h/1h/0h: the device says the same": true,
+          "m/86h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+          "m/86h/1h/0h: the device says the same": true,
+          "m/49h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+          "m/49h/1h/0h: the device says the same": true
+        }
+      },
+      {
+        "name": "derivation",
+        "seconds": 12.892,
+        "checks": {
+          "the_key_of_the_path_is_shown": true,
+          "the_code_is_derived_here": true,
+          "the_device_says_the_same": true
+        }
+      },
+      {
+        "name": "passphrase",
+        "seconds": 4.213,
+        "checks": {
+          "the_key_is_the_one_of_the_words_and_the_passphrase": true,
+          "nothing_of_the_words_alone_is_answered": true,
+          "the_key_of_the_words_is_answered_again_with_no_passphrase": true
+        }
+      },
+      {
+        "name": "register",
+        "seconds": 20.314,
+        "checks": {
+          "the_key_is_derived_here": true,
+          "the_first_address_is_derived_here": true,
+          "the_device_took_the_wallet": true,
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 4.336,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true
+        }
+      },
+      {
+        "name": "reset",
+        "seconds": 3.217,
+        "checks": {
+          "asks_for_a_pin": true,
+          "nothing_of_a_key_is_answered": true,
+          "the_words_of_the_host_are_refused_without_a_pin": true,
+          "no_screen_opens_over_the_pin_pad": true
+        }
+      },
+      {
+        "name": "generate",
+        "seconds": 36.537,
+        "checks": {
+          "the_words_on_the_panel_are_read": true,
+          "fingerprint_is_derived_from_the_words": true,
+          "xpub_is_derived_from_the_words": true,
+          "the_code_on_the_panel_is_derived_from_the_words": true,
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "again",
+        "seconds": 5.061,
+        "checks": {
+          "another_key": true
+        }
+      },
+      {
+        "name": "words24",
+        "seconds": 15.227,
+        "checks": {
+          "the_fingerprint_is_derived_here": true,
+          "the_master_public_key_is_derived_here": true,
+          "export: the_code_is_the_origin_and_the_slip132_form": true,
+          "export: the_device_says_the_same": true
+        }
+      }
+    ]
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "suites": {
+        "recorded": {
+          "passed": 35,
+          "failed": 0,
+          "skipped": 3,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 256.6,
+          "steps_passed": 253,
+          "steps_total": 256,
+          "not_passed": {
+            "crawl.013": {
+              "ok": "skip",
+              "steps_total": 9,
+              "seconds": 8.1,
+              "steps_passed": 8,
+              "skipped_at": 8,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "crawl.019": {
+              "ok": "skip",
+              "steps_total": 9,
+              "seconds": 8.1,
+              "steps_passed": 8,
+              "skipped_at": 8,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "crawl.020": {
+              "ok": "skip",
+              "steps_total": 7,
+              "seconds": 6.9,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            }
+          }
+        },
+        "edges": {
+          "passed": 57,
+          "failed": 0,
+          "skipped": 2,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 384.4,
+          "steps_passed": 380,
+          "steps_total": 383,
+          "not_passed": {
+            "edge.007": {
+              "ok": "skip",
+              "steps_total": 8,
+              "seconds": 6.4,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "edge.036": {
+              "ok": "skip",
+              "steps_total": 7,
+              "seconds": 6.4,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            }
+          }
+        },
+        "wallet_types": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 32.7,
+          "steps_passed": 32,
+          "steps_total": 32,
+          "not_passed": {}
+        }
+      },
+      "journeys_by_the_wrapper": {
+        "ok": false,
+        "error": "JourneyError: {\"cmd\": \"pin\", \"value\": \"…\"} was refused: no transition for \"pin\" in state \"menu.main\"",
+        "journeys": [
+          {
+            "name": "identity",
+            "seconds": 0,
+            "checks": {
+              "board": true,
+              "wallet": true,
+              "crypto": true,
+              "entropy": true,
+              "renderer": true,
+              "unit_agrees_with_the_model": true,
+              "image_is_the_file": true,
+              "has_the_real_wallet": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "cycle": 2,
+      "suites": {
+        "recorded": {
+          "passed": 35,
+          "failed": 0,
+          "skipped": 3,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 254.4,
+          "steps_passed": 253,
+          "steps_total": 256,
+          "not_passed": {
+            "crawl.013": {
+              "ok": "skip",
+              "steps_total": 9,
+              "seconds": 8.1,
+              "steps_passed": 8,
+              "skipped_at": 8,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "crawl.019": {
+              "ok": "skip",
+              "steps_total": 9,
+              "seconds": 8.1,
+              "steps_passed": 8,
+              "skipped_at": 8,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "crawl.020": {
+              "ok": "skip",
+              "steps_total": 7,
+              "seconds": 6.4,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            }
+          }
+        },
+        "edges": {
+          "passed": 57,
+          "failed": 0,
+          "skipped": 2,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 384.2,
+          "steps_passed": 380,
+          "steps_total": 383,
+          "not_passed": {
+            "edge.007": {
+              "ok": "skip",
+              "steps_total": 8,
+              "seconds": 6.5,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            },
+            "edge.036": {
+              "ok": "skip",
+              "steps_total": 7,
+              "seconds": 6.4,
+              "steps_passed": 6,
+              "skipped_at": 6,
+              "reason": "needs an SD card; the target reports none"
+            }
+          }
+        },
+        "wallet_types": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_judged": 0,
+          "board": {
+            "sd": false
+          },
+          "seconds": 32.9,
+          "steps_passed": 32,
+          "steps_total": 32,
+          "not_passed": {}
+        }
+      },
+      "journeys_by_the_wrapper": {
+        "ok": false,
+        "error": "JourneyError: {\"cmd\": \"pin\", \"value\": \"…\"} was refused: no transition for \"pin\" in state \"xpubs.create_wallet\"",
+        "journeys": [
+          {
+            "name": "identity",
+            "seconds": 0,
+            "checks": {
+              "board": true,
+              "wallet": true,
+              "crypto": true,
+              "entropy": true,
+              "renderer": true,
+              "unit_agrees_with_the_model": true,
+              "image_is_the_file": true,
+              "has_the_real_wallet": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "worker_again": [
+    {
+      "from": "board-journeys-1",
+      "ok": true,
+      "seconds": 161.897,
+      "journeys": [
+        {
+          "name": "identity",
+          "seconds": 0,
+          "checks": {
+            "board": true,
+            "wallet": true,
+            "crypto": true,
+            "entropy": true,
+            "renderer": true,
+            "unit_agrees_with_the_model": true,
+            "image_is_the_file": true,
+            "has_the_real_wallet": true
+          }
+        },
+        {
+          "name": "recover",
+          "seconds": 19.761,
+          "checks": {
+            "fingerprint_is_the_vectors": true,
+            "xpub_is_derived_here": true,
+            "xpub_is_the_vectors": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "export",
+          "seconds": 9.816,
+          "checks": {
+            "the_code_is_the_origin_and_the_slip132_form": true,
+            "the_device_says_the_same": true
+          }
+        },
+        {
+          "name": "export-more",
+          "seconds": 30.179,
+          "checks": {
+            "m/84h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/84h/1h/0h: the device says the same": true,
+            "m/86h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/86h/1h/0h: the device says the same": true,
+            "m/49h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/49h/1h/0h: the device says the same": true
+          }
+        },
+        {
+          "name": "derivation",
+          "seconds": 12.901,
+          "checks": {
+            "the_key_of_the_path_is_shown": true,
+            "the_code_is_derived_here": true,
+            "the_device_says_the_same": true
+          }
+        },
+        {
+          "name": "passphrase",
+          "seconds": 4.274,
+          "checks": {
+            "the_key_is_the_one_of_the_words_and_the_passphrase": true,
+            "nothing_of_the_words_alone_is_answered": true,
+            "the_key_of_the_words_is_answered_again_with_no_passphrase": true
+          }
+        },
+        {
+          "name": "register",
+          "seconds": 20.387,
+          "checks": {
+            "the_key_is_derived_here": true,
+            "the_first_address_is_derived_here": true,
+            "the_device_took_the_wallet": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "session",
+          "seconds": 4.247,
+          "checks": {
+            "asks_for_the_pin": true,
+            "a_locked_device_refuses_fingerprint": true,
+            "a_locked_device_refuses_xpub": true,
+            "a_locked_device_shows_no_transaction": true,
+            "the_same_key_after_the_pin": true,
+            "nothing_is_kept_over_a_reset": true
+          }
+        },
+        {
+          "name": "reset",
+          "seconds": 3.222,
+          "checks": {
+            "asks_for_a_pin": true,
+            "nothing_of_a_key_is_answered": true,
+            "the_words_of_the_host_are_refused_without_a_pin": true,
+            "no_screen_opens_over_the_pin_pad": true
+          }
+        },
+        {
+          "name": "generate",
+          "seconds": 36.748,
+          "checks": {
+            "the_words_on_the_panel_are_read": true,
+            "fingerprint_is_derived_from_the_words": true,
+            "xpub_is_derived_from_the_words": true,
+            "the_code_on_the_panel_is_derived_from_the_words": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "again",
+          "seconds": 5.248,
+          "checks": {
+            "another_key": true
+          }
+        },
+        {
+          "name": "words24",
+          "seconds": 15.114,
+          "checks": {
+            "the_fingerprint_is_derived_here": true,
+            "the_master_public_key_is_derived_here": true,
+            "export: the_code_is_the_origin_and_the_slip132_form": true,
+            "export: the_device_says_the_same": true
+          }
+        }
+      ]
+    },
+    {
+      "from": "board-journeys-2",
+      "ok": true,
+      "seconds": 162.33,
+      "journeys": [
+        {
+          "name": "identity",
+          "seconds": 0,
+          "checks": {
+            "board": true,
+            "wallet": true,
+            "crypto": true,
+            "entropy": true,
+            "renderer": true,
+            "unit_agrees_with_the_model": true,
+            "image_is_the_file": true,
+            "has_the_real_wallet": true
+          }
+        },
+        {
+          "name": "recover",
+          "seconds": 20.16,
+          "checks": {
+            "fingerprint_is_the_vectors": true,
+            "xpub_is_derived_here": true,
+            "xpub_is_the_vectors": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "export",
+          "seconds": 9.834,
+          "checks": {
+            "the_code_is_the_origin_and_the_slip132_form": true,
+            "the_device_says_the_same": true
+          }
+        },
+        {
+          "name": "export-more",
+          "seconds": 30.179,
+          "checks": {
+            "m/84h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/84h/1h/0h: the device says the same": true,
+            "m/86h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/86h/1h/0h: the device says the same": true,
+            "m/49h/1h/0h: the code is the key of that path, as the legacy shows it": true,
+            "m/49h/1h/0h: the device says the same": true
+          }
+        },
+        {
+          "name": "derivation",
+          "seconds": 12.855,
+          "checks": {
+            "the_key_of_the_path_is_shown": true,
+            "the_code_is_derived_here": true,
+            "the_device_says_the_same": true
+          }
+        },
+        {
+          "name": "passphrase",
+          "seconds": 4.261,
+          "checks": {
+            "the_key_is_the_one_of_the_words_and_the_passphrase": true,
+            "nothing_of_the_words_alone_is_answered": true,
+            "the_key_of_the_words_is_answered_again_with_no_passphrase": true
+          }
+        },
+        {
+          "name": "register",
+          "seconds": 20.454,
+          "checks": {
+            "the_key_is_derived_here": true,
+            "the_first_address_is_derived_here": true,
+            "the_device_took_the_wallet": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "session",
+          "seconds": 4.243,
+          "checks": {
+            "asks_for_the_pin": true,
+            "a_locked_device_refuses_fingerprint": true,
+            "a_locked_device_refuses_xpub": true,
+            "a_locked_device_shows_no_transaction": true,
+            "the_same_key_after_the_pin": true,
+            "nothing_is_kept_over_a_reset": true
+          }
+        },
+        {
+          "name": "reset",
+          "seconds": 3.226,
+          "checks": {
+            "asks_for_a_pin": true,
+            "nothing_of_a_key_is_answered": true,
+            "the_words_of_the_host_are_refused_without_a_pin": true,
+            "no_screen_opens_over_the_pin_pad": true
+          }
+        },
+        {
+          "name": "generate",
+          "seconds": 36.436,
+          "checks": {
+            "the_words_on_the_panel_are_read": true,
+            "fingerprint_is_derived_from_the_words": true,
+            "xpub_is_derived_from_the_words": true,
+            "the_code_on_the_panel_is_derived_from_the_words": true,
+            "core_finalized": true,
+            "core_mempool": true,
+            "core_mined": true
+          }
+        },
+        {
+          "name": "again",
+          "seconds": 5.598,
+          "checks": {
+            "another_key": true
+          }
+        },
+        {
+          "name": "words24",
+          "seconds": 15.084,
+          "checks": {
+            "the_fingerprint_is_derived_here": true,
+            "the_master_public_key_is_derived_here": true,
+            "export: the_code_is_the_origin_and_the_slip132_form": true,
+            "export: the_device_says_the_same": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -219,6 +219,14 @@ Historical baseline runs recorded earlier (not re-run on `2dafb20`):
   passed 15 of 15 journeys including `power-cycle` (36 checks, `KNOWN` empty) on `efad1b9`
   (#384, `docs/research/experiments/2026-12-14-keystore-flash-loopback/`); `qr-sign --via
   scanner` passed all three QR forms (58 checks) at `564de04` (#379).
+- **2026-12-16 (the hardware campaign of #426, on the board)**: through the worker of the board, on
+  the STM32F469I-DISCO: the twelve journeys 12 of 12 (56 checks) on `e4e4cf3` and three times on
+  `0b6e38e` (36 of 36, 168 checks); the suites `recorded` (35 passed, 3 skipped) and `edges` (57
+  passed, 2 skipped) once on `e4e4cf3` and twice on `0b6e38e`, and `wallet_types` 4 passed twice,
+  none failed (the skipped need an SD card); the seven journeys of the card with `--port` 7 of 7
+  (25 checks) on `190f1b2` with `satochip`, five rounds three times (30 of 35 without the reset of
+  #444, then 35 of 35 twice). Three defects of the tools found and corrected: #436, #443, #444
+  (`docs/research/experiments/2026-12-16-hardware-campaign-426/`).
 
 Since 2026-12-14 (#342/#382, `docs/coordination/DECISIONS.md` D17), the tests of the tools
 run in the gate and nightly, each file alone, and every `test_*.py` of `rust/board/tools/`,
@@ -238,7 +246,10 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   clock; the six `tools/rewrite-harness/tests/test_*.py`, which need pytest, not in the
   interpreter of the repository, and belong to a tool deferred by D14; the six
   `tools/rewrite-harness/examples/**/test_*.py`, the worked examples of that tool and the inputs
-  of its tests. `python/` holds no `test_*.py`.
+  of its tests; `rust/board/tools/test_console.py` (0.04 s) and `rust/board/tools/test_satochip_journey.py`
+  (0.1 s), in the tree since #443 and #444 and both well under the bound, whose lines for the list of the
+  gate wait for the owner's word: the list is a file of D1, and the window that added them does not change
+  it (#426). `python/` holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15
 builds (skipped, with the reason, in the modes that build none), `oracle` the checkout step 13

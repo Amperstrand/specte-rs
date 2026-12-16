@@ -1,0 +1,382 @@
+[
+  {
+    "round": 1,
+    "ok": true,
+    "port": "rfc2217://ai-legion-small:43669",
+    "journeys": [
+      {
+        "name": "boot",
+        "seconds": 12.367,
+        "checks": {
+          "says_a_satochip_is_in_the_slot": true,
+          "the_wallet_is_the_real_one": true,
+          "asks_for_the_pin_of_the_card": true,
+          "refuses_fingerprint_before_the_pin": true,
+          "refuses_xpub_before_the_pin": true,
+          "refuses_listwallets_before_the_pin": true
+        }
+      },
+      {
+        "name": "unlock",
+        "seconds": 11.711,
+        "checks": {
+          "opens_the_main_menu": true
+        }
+      },
+      {
+        "name": "key",
+        "seconds": 6.034,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "the_default_wallet_is_there": true
+        }
+      },
+      {
+        "name": "sign",
+        "seconds": 22.873,
+        "checks": {
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "signmessage",
+        "seconds": 11.887,
+        "checks": {
+          "answered": true,
+          "signature_recovers_to_the_key_derived_here": true
+        }
+      },
+      {
+        "name": "refusals",
+        "seconds": 17.413,
+        "checks": {
+          "slip77_is_refused": true,
+          "the_recovery_phrase_is_refused": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 36.429,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true,
+          "the_same_key_after_the_reset": true
+        }
+      }
+    ],
+    "seconds": 118.714,
+    "key": {}
+  },
+  {
+    "round": 2,
+    "ok": false,
+    "port": "rfc2217://ai-legion-small:43669",
+    "journeys": [
+      {
+        "name": "boot",
+        "seconds": 13.621,
+        "checks": {
+          "says_a_satochip_is_in_the_slot": true,
+          "the_wallet_is_the_real_one": true,
+          "asks_for_the_pin_of_the_card": false,
+          "refuses_fingerprint_before_the_pin": false,
+          "refuses_xpub_before_the_pin": false,
+          "refuses_listwallets_before_the_pin": false
+        }
+      },
+      {
+        "name": "unlock",
+        "seconds": 6.577,
+        "checks": {
+          "opens_the_main_menu": true
+        }
+      },
+      {
+        "name": "key",
+        "seconds": 6.034,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "the_default_wallet_is_there": true
+        }
+      },
+      {
+        "name": "sign",
+        "seconds": 23.804,
+        "checks": {
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "signmessage",
+        "seconds": 11.892,
+        "checks": {
+          "answered": true,
+          "signature_recovers_to_the_key_derived_here": true
+        }
+      },
+      {
+        "name": "refusals",
+        "seconds": 17.498,
+        "checks": {
+          "slip77_is_refused": true,
+          "the_recovery_phrase_is_refused": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 36.437,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true,
+          "the_same_key_after_the_reset": true
+        }
+      }
+    ],
+    "seconds": 115.863,
+    "key": {}
+  },
+  {
+    "round": 3,
+    "ok": false,
+    "port": "rfc2217://ai-legion-small:43669",
+    "journeys": [
+      {
+        "name": "boot",
+        "seconds": 13.616,
+        "checks": {
+          "says_a_satochip_is_in_the_slot": true,
+          "the_wallet_is_the_real_one": true,
+          "asks_for_the_pin_of_the_card": false,
+          "refuses_fingerprint_before_the_pin": false,
+          "refuses_xpub_before_the_pin": false,
+          "refuses_listwallets_before_the_pin": false
+        }
+      },
+      {
+        "name": "unlock",
+        "seconds": 6.598,
+        "checks": {
+          "opens_the_main_menu": true
+        }
+      },
+      {
+        "name": "key",
+        "seconds": 6.034,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "the_default_wallet_is_there": true
+        }
+      },
+      {
+        "name": "sign",
+        "seconds": 22.771,
+        "checks": {
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "signmessage",
+        "seconds": 11.879,
+        "checks": {
+          "answered": true,
+          "signature_recovers_to_the_key_derived_here": true
+        }
+      },
+      {
+        "name": "refusals",
+        "seconds": 17.511,
+        "checks": {
+          "slip77_is_refused": true,
+          "the_recovery_phrase_is_refused": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 36.437,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true,
+          "the_same_key_after_the_reset": true
+        }
+      }
+    ],
+    "seconds": 114.846,
+    "key": {}
+  },
+  {
+    "round": 4,
+    "ok": false,
+    "port": "rfc2217://ai-legion-small:43669",
+    "journeys": [
+      {
+        "name": "boot",
+        "seconds": 13.612,
+        "checks": {
+          "says_a_satochip_is_in_the_slot": true,
+          "the_wallet_is_the_real_one": true,
+          "asks_for_the_pin_of_the_card": false,
+          "refuses_fingerprint_before_the_pin": false,
+          "refuses_xpub_before_the_pin": false,
+          "refuses_listwallets_before_the_pin": false
+        }
+      },
+      {
+        "name": "unlock",
+        "seconds": 6.759,
+        "checks": {
+          "opens_the_main_menu": true
+        }
+      },
+      {
+        "name": "key",
+        "seconds": 6.034,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "the_default_wallet_is_there": true
+        }
+      },
+      {
+        "name": "sign",
+        "seconds": 22.077,
+        "checks": {
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "signmessage",
+        "seconds": 11.878,
+        "checks": {
+          "answered": true,
+          "signature_recovers_to_the_key_derived_here": true
+        }
+      },
+      {
+        "name": "refusals",
+        "seconds": 17.573,
+        "checks": {
+          "slip77_is_refused": true,
+          "the_recovery_phrase_is_refused": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 36.45,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true,
+          "the_same_key_after_the_reset": true
+        }
+      }
+    ],
+    "seconds": 114.383,
+    "key": {}
+  },
+  {
+    "round": 5,
+    "ok": false,
+    "port": "rfc2217://ai-legion-small:43669",
+    "journeys": [
+      {
+        "name": "boot",
+        "seconds": 13.614,
+        "checks": {
+          "says_a_satochip_is_in_the_slot": true,
+          "the_wallet_is_the_real_one": true,
+          "asks_for_the_pin_of_the_card": false,
+          "refuses_fingerprint_before_the_pin": false,
+          "refuses_xpub_before_the_pin": false,
+          "refuses_listwallets_before_the_pin": false
+        }
+      },
+      {
+        "name": "unlock",
+        "seconds": 6.619,
+        "checks": {
+          "opens_the_main_menu": true
+        }
+      },
+      {
+        "name": "key",
+        "seconds": 6.036,
+        "checks": {
+          "fingerprint_is_the_vectors": true,
+          "xpub_is_derived_here": true,
+          "xpub_is_the_vectors": true,
+          "the_default_wallet_is_there": true
+        }
+      },
+      {
+        "name": "sign",
+        "seconds": 22.132,
+        "checks": {
+          "core_finalized": true,
+          "core_mempool": true,
+          "core_mined": true
+        }
+      },
+      {
+        "name": "signmessage",
+        "seconds": 11.868,
+        "checks": {
+          "answered": true,
+          "signature_recovers_to_the_key_derived_here": true
+        }
+      },
+      {
+        "name": "refusals",
+        "seconds": 17.554,
+        "checks": {
+          "slip77_is_refused": true,
+          "the_recovery_phrase_is_refused": true
+        }
+      },
+      {
+        "name": "session",
+        "seconds": 36.448,
+        "checks": {
+          "asks_for_the_pin": true,
+          "a_locked_device_refuses_fingerprint": true,
+          "a_locked_device_refuses_xpub": true,
+          "a_locked_device_shows_no_transaction": true,
+          "the_same_key_after_the_pin": true,
+          "nothing_is_kept_over_a_reset": true,
+          "the_same_key_after_the_reset": true
+        }
+      }
+    ],
+    "seconds": 114.271,
+    "key": {}
+  }
+]
