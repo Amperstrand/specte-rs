@@ -530,7 +530,10 @@ pub trait Crypto: Send {
     /// the line of the legacy for it, and no file is written and no success shown.
     fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
         let _ = network;
-        Err(format!("error: Unknown error: the wallet makes no {}", what.asked()))
+        Err(format!(
+            "error: Unknown error: the wallet makes no {}",
+            what.asked()
+        ))
     }
     /// The answers so far that nothing computed, one line each (see [`Fallback`]); empty
     /// behind a wallet. `std` only: a device does not carry the journal.
@@ -669,7 +672,14 @@ impl VectorCrypto {
                     .iter()
                     .filter_map(|(where_, shown)| {
                         let text = |key: &str| shown[key].as_str().map(str::to_string);
-                        Some((where_.clone(), ShownXpub { canonical: text("canonical")?, slip132: text("slip132")?, origin: text("origin")? }))
+                        Some((
+                            where_.clone(),
+                            ShownXpub {
+                                canonical: text("canonical")?,
+                                slip132: text("slip132")?,
+                                origin: text("origin")?,
+                            },
+                        ))
                     })
                     .collect()
             })
@@ -678,8 +688,16 @@ impl VectorCrypto {
             examples,
             screens,
             // a text of the test mnemonic, read as one (the map holds the screens of the keys too)
-            phrase: spec.test_vector("phrase").map(str::to_string).unwrap_or_default(),
-            policy: spec.test_mnemonic.get("wallet policy").and_then(|p| p["value"].as_str()).unwrap_or_default().to_string(),
+            phrase: spec
+                .test_vector("phrase")
+                .map(str::to_string)
+                .unwrap_or_default(),
+            policy: spec
+                .test_mnemonic
+                .get("wallet policy")
+                .and_then(|p| p["value"].as_str())
+                .unwrap_or_default()
+                .to_string(),
             wallets: Vec::new(),
             #[cfg(feature = "std")]
             journal: core::cell::RefCell::new(Vec::new()),
@@ -700,7 +718,11 @@ impl VectorCrypto {
     #[inline]
     fn record(&self, kind: FallbackKind, asked: &'static str, what: &str) {
         #[cfg(feature = "std")]
-        self.journal.borrow_mut().push(Fallback { kind, asked, what: what.to_string() });
+        self.journal.borrow_mut().push(Fallback {
+            kind,
+            asked,
+            what: what.to_string(),
+        });
         #[cfg(not(feature = "std"))]
         let _ = (kind, asked, what);
     }
@@ -709,9 +731,17 @@ impl VectorCrypto {
 impl Crypto for VectorCrypto {
     fn answer(&self, command: &str, _args: &str, _network: &str) -> Result<String, String> {
         // a command the spec gives no example for gets `success`: the rule of its table
-        let kind = if self.examples.contains_key(command) { FallbackKind::Recorded } else { FallbackKind::Rule };
+        let kind = if self.examples.contains_key(command) {
+            FallbackKind::Recorded
+        } else {
+            FallbackKind::Rule
+        };
         self.record(kind, "answer", command);
-        Ok(self.examples.get(command).cloned().unwrap_or_else(|| "success".into()))
+        Ok(self
+            .examples
+            .get(command)
+            .cloned()
+            .unwrap_or_else(|| "success".into()))
     }
 
     fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
@@ -826,10 +856,17 @@ impl Crypto for VectorCrypto {
     ) -> Result<Option<String>, String> {
         let origin = format!(
             "[{}{}]",
-            self.examples.get("fingerprint").map(String::as_str).unwrap_or_default(),
+            self.examples
+                .get("fingerprint")
+                .map(String::as_str)
+                .unwrap_or_default(),
             derivation.trim_end_matches('/').trim_start_matches('m'),
         );
-        let xpub = self.examples.get("xpub").map(String::as_str).unwrap_or_default();
+        let xpub = self
+            .examples
+            .get("xpub")
+            .map(String::as_str)
+            .unwrap_or_default();
         let key_expr = format!("{origin}{xpub}/{{0,1}}/*");
         let descriptor = match wallet_type {
             "Native Segwit" => format!("wpkh({key_expr})"),
@@ -844,7 +881,11 @@ impl Crypto for VectorCrypto {
     fn add_wallet(&mut self, name: &str, _descriptor: &str) -> Result<(), String> {
         // the device lists the wallet from now on, by the name the wallet of a key gives it
         let name = name.trim();
-        self.wallets.push(String::from(if name.is_empty() { "Imported" } else { name }));
+        self.wallets.push(String::from(if name.is_empty() {
+            "Imported"
+        } else {
+            name
+        }));
         Ok(())
     }
 
@@ -853,7 +894,11 @@ impl Crypto for VectorCrypto {
         if to.is_empty() {
             return;
         }
-        if let Some(wallet) = self.wallets.iter_mut().find(|wallet| wallet.as_str() == from) {
+        if let Some(wallet) = self
+            .wallets
+            .iter_mut()
+            .find(|wallet| wallet.as_str() == from)
+        {
             *wallet = String::from(to);
         }
     }
@@ -960,15 +1005,24 @@ impl Crypto for VectorCrypto {
         // one xpub the spec holds, in no SLIP-132 form, under the origin of the derivation, as
         // this wallet always answered the screen (`answer("xpub")` under `[fingerprint/path]`)
         self.record(FallbackKind::Recorded, "xpub_export", derivation);
-        Ok(Some(match self.screens.get(&format!("{network}/{derivation}")) {
-            Some(shown) => shown.clone(),
-            None => ShownXpub {
-                canonical: self.examples.get("xpub").cloned().unwrap_or_default(),
-                slip132: String::new(),
-                // the origin of the path as the legacy writes it, without a trailing slash (`show_xpub`)
-                origin: format!("[{}{}]", self.examples.get("fingerprint").map(String::as_str).unwrap_or_default(), derivation.trim_end_matches('/').trim_start_matches('m')),
+        Ok(Some(
+            match self.screens.get(&format!("{network}/{derivation}")) {
+                Some(shown) => shown.clone(),
+                None => ShownXpub {
+                    canonical: self.examples.get("xpub").cloned().unwrap_or_default(),
+                    slip132: String::new(),
+                    // the origin of the path as the legacy writes it, without a trailing slash (`show_xpub`)
+                    origin: format!(
+                        "[{}{}]",
+                        self.examples
+                            .get("fingerprint")
+                            .map(String::as_str)
+                            .unwrap_or_default(),
+                        derivation.trim_end_matches('/').trim_start_matches('m')
+                    ),
+                },
             },
-        }))
+        ))
     }
 
     /// What the spec records, and where it records nothing a text of the shape of the
@@ -978,7 +1032,11 @@ impl Crypto for VectorCrypto {
     /// the mnemonic of BIP-85 is the recorded phrase, which is what the screen shows
     /// where the wallet derives none.
     fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
-        let kind = if matches!(what, Saved::Bip85Mnemonic { .. }) { FallbackKind::Recorded } else { FallbackKind::Shaped };
+        let kind = if matches!(what, Saved::Bip85Mnemonic { .. }) {
+            FallbackKind::Recorded
+        } else {
+            FallbackKind::Shaped
+        };
         self.record(kind, "saved", what.asked());
         Ok(match what {
             Saved::WalletDescriptor { wallet } => format!(
@@ -988,7 +1046,11 @@ impl Crypto for VectorCrypto {
             Saved::AccountKeys { format, account } => {
                 // the coin of the network, as the legacy's tables give it
                 let coin = i32::from(network != "main");
-                let fingerprint = self.examples.get("fingerprint").map(String::as_str).unwrap_or("<fingerprint>");
+                let fingerprint = self
+                    .examples
+                    .get("fingerprint")
+                    .map(String::as_str)
+                    .unwrap_or("<fingerprint>");
                 let lines: [String; 6] = [
                     format!("[{fingerprint}/84h/{coin}h/{account}h]<xpub>\n"),
                     format!("[{fingerprint}/86h/{coin}h/{account}h]<xpub>\n"),
@@ -1009,12 +1071,32 @@ impl Crypto for VectorCrypto {
                     let mut text = format!(
                         "{{\"xpub\": \"<xpub>\", \"xfp\": \"{fingerprint}\", \"account\": {account}, \"chain\": \"<chain>\"}}"
                     );
-                    text.push_str(&entry("bip84", "p2wpkh", format!("m/84'/{coin}'/{account}'")));
+                    text.push_str(&entry(
+                        "bip84",
+                        "p2wpkh",
+                        format!("m/84'/{coin}'/{account}'"),
+                    ));
                     text.push_str(&entry("bip86", "p2tr", format!("m/86'/{coin}'/{account}'")));
-                    text.push_str(&entry("bip49", "p2sh-p2wpkh", format!("m/49'/{coin}'/{account}'")));
-                    text.push_str(&entry("bip44", "p2pkh", format!("m/44'/{coin}'/{account}'")));
-                    text.push_str(&entry("bip48_1", "p2sh-p2wsh", format!("m/48'/{coin}'/{account}'/1'")));
-                    text.push_str(&entry("bip48_2", "p2wsh", format!("m/48'/{coin}'/{account}'/2'")));
+                    text.push_str(&entry(
+                        "bip49",
+                        "p2sh-p2wpkh",
+                        format!("m/49'/{coin}'/{account}'"),
+                    ));
+                    text.push_str(&entry(
+                        "bip44",
+                        "p2pkh",
+                        format!("m/44'/{coin}'/{account}'"),
+                    ));
+                    text.push_str(&entry(
+                        "bip48_1",
+                        "p2sh-p2wsh",
+                        format!("m/48'/{coin}'/{account}'/1'"),
+                    ));
+                    text.push_str(&entry(
+                        "bip48_2",
+                        "p2wsh",
+                        format!("m/48'/{coin}'/{account}'/2'"),
+                    ));
                     text
                 }
             }
@@ -1090,7 +1172,10 @@ mod tests {
         );
         assert_eq!(
             crypto.answer("xpub", "m/44h/1h/0h", "regtest"),
-            Ok(spec.test_vector("xpub_m44h1h0h").expect("the xpub").to_string())
+            Ok(spec
+                .test_vector("xpub_m44h1h0h")
+                .expect("the xpub")
+                .to_string())
         );
         let placeholder = crypto.sign_message("", "regtest").expect("a signature");
         assert_eq!(placeholder.len(), 88);

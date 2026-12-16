@@ -134,13 +134,17 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
     const TPUB44: &str = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba";
     let stats: &'static Stats = Box::leak(Box::default());
     let mut real = RealCrypto::with_entropy(Network::Regtest, Box::new(StubEntropy));
-    real.load_words(WORDS).expect("the key of the test mnemonic");
+    real.load_words(WORDS)
+        .expect("the key of the test mnemonic");
     let wallet: Box<dyn specte_model::Crypto> =
         Box::new(TimedCrypto::new(Box::new(real), Box::new(|| 0), stats));
     let spec = Spec::load();
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str("regtest".to_string()));
-    vars.insert("wallets".to_string(), Var::List(vec!["Default".to_string()]));
+    vars.insert(
+        "wallets".to_string(),
+        Var::List(vec!["Default".to_string()]),
+    );
     let mut session = Session::new(Model::with_crypto(
         spec,
         "wallets.list",
@@ -148,7 +152,10 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
         Box::new(FixedClock),
         wallet,
     ));
-    let mut board = TestBoard { mode: WalletMode::Real, stats: Some(stats) };
+    let mut board = TestBoard {
+        mode: WalletMode::Real,
+        stats: Some(stats),
+    };
     let mut said = |session: &mut Session, board: &mut TestBoard, line: &str| -> String {
         let mut out = Vec::new();
         session.command(line.as_bytes(), &mut out, board);
@@ -167,12 +174,31 @@ fn a_wallet_asked_about_shows_its_policy_over_the_console() {
     assert_eq!(shown.title, "Add wallet \"Savings\"?");
     assert_eq!(shown.labels, ["Policy: Native Segwit, single key"]);
 
-    let answered = said(&mut session, &mut board, r#"{"cmd":"click","text":"Confirm"}"#);
-    assert!(answered.contains(r#""event":"host""#) && answered.contains("success"), "{answered}");
+    let answered = said(
+        &mut session,
+        &mut board,
+        r#"{"cmd":"click","text":"Confirm"}"#,
+    );
+    assert!(
+        answered.contains(r#""event":"host""#) && answered.contains("success"),
+        "{answered}"
+    );
 
-    said(&mut session, &mut board, r#"{"cmd":"click","text":"Savings"}"#);
-    said(&mut session, &mut board, r#"{"cmd":"click","text":"\uf013 Settings"}"#);
-    said(&mut session, &mut board, r#"{"cmd":"click","text":"Show detailed information"}"#);
+    said(
+        &mut session,
+        &mut board,
+        r#"{"cmd":"click","text":"Savings"}"#,
+    );
+    said(
+        &mut session,
+        &mut board,
+        r#"{"cmd":"click","text":"\uf013 Settings"}"#,
+    );
+    said(
+        &mut session,
+        &mut board,
+        r#"{"cmd":"click","text":"Show detailed information"}"#,
+    );
     let info = session.model().snapshot();
     // the title is the name of the wallet, and the labels are what stands beside it
     assert_eq!(info.state, "wallet.info");
@@ -222,9 +248,7 @@ fn fresh_start_and_non_table_screens_never_ask_the_real_wallet_for_phrase() {
         run(session, board, &cmd.to_string())
     };
     let status = |session: &mut Session, board: &mut TestBoard| -> J {
-        run(session, board, "!status")
-            .pop()
-            .expect("status event")
+        run(session, board, "!status").pop().expect("status event")
     };
     let phrase_calls = |st: &J| -> u64 { st["crypto"]["phrase"]["calls"].as_u64().unwrap_or(0) };
     let click = |session: &mut Session, board: &mut TestBoard, text: &str| {
@@ -263,7 +287,10 @@ fn fresh_start_and_non_table_screens_never_ask_the_real_wallet_for_phrase() {
     );
     click(&mut session, &mut board, "\u{f00c} Done");
     let at_menu = status(&mut session, &mut board);
-    assert_eq!(at_menu["crypto"]["load_mnemonic"]["calls"].as_u64(), Some(1));
+    assert_eq!(
+        at_menu["crypto"]["load_mnemonic"]["calls"].as_u64(),
+        Some(1)
+    );
     assert_eq!(
         phrase_calls(&at_menu),
         0,

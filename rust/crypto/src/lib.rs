@@ -1200,7 +1200,8 @@ impl Crypto for RealCrypto {
             return Err(refused("Not available with a smartcard key"));
         }
         let words = self.key()?.words();
-        let shown = specte_wallet::mnemonic::seed_qr(&words, seed_form(form)).map_err(|_| refused("Invalid mnemonic"))?;
+        let shown = specte_wallet::mnemonic::seed_qr(&words, seed_form(form))
+            .map_err(|_| refused("Invalid mnemonic"))?;
         Ok(Some(shown))
     }
 
@@ -1275,7 +1276,11 @@ impl Crypto for RealCrypto {
                 };
                 let first = checked(0)?;
                 if wallet.descriptor.num_branches() <= 2 {
-                    return Ok(format!("{{\"descriptor\": {}, \"label\": {}}}", quote(&first), quote(&wallet.name)));
+                    return Ok(format!(
+                        "{{\"descriptor\": {}, \"label\": {}}}",
+                        quote(&first),
+                        quote(&wallet.name)
+                    ));
                 }
                 let branches: Vec<String> = (0..wallet.descriptor.num_branches() as u32)
                     .map(checked)
@@ -1437,7 +1442,8 @@ fn seed_form(form: SeedQr) -> specte_wallet::mnemonic::SeedQr {
 /// label, with the descriptors of every branch besides where the wallet has more than two.
 fn exported(descriptor: &Descriptor, name: &str) -> Result<String, String> {
     let first = descriptor.branch(0).map_err(|_| refused("Unknown error"))?;
-    let first = specte_wallet::descriptor::add_checksum(&first).map_err(|_| refused("Unknown error"))?;
+    let first =
+        specte_wallet::descriptor::add_checksum(&first).map_err(|_| refused("Unknown error"))?;
     let mut text = format!(
         "{{\"descriptor\": {}, \"label\": {}}}",
         specte_model::json_string(&first),
@@ -1446,12 +1452,23 @@ fn exported(descriptor: &Descriptor, name: &str) -> Result<String, String> {
     if descriptor.num_branches() > 2 {
         let mut branches = Vec::new();
         for branch in 0..descriptor.num_branches() {
-            let text = descriptor.branch(branch as u32).map_err(|_| refused("Unknown error"))?;
-            branches.push(specte_wallet::descriptor::add_checksum(&text).map_err(|_| refused("Unknown error"))?);
+            let text = descriptor
+                .branch(branch as u32)
+                .map_err(|_| refused("Unknown error"))?;
+            branches.push(
+                specte_wallet::descriptor::add_checksum(&text)
+                    .map_err(|_| refused("Unknown error"))?,
+            );
         }
         text.pop();
         text.push_str(", \"branches\": [");
-        text.push_str(&branches.iter().map(|branch| specte_model::json_string(branch)).collect::<Vec<_>>().join(", "));
+        text.push_str(
+            &branches
+                .iter()
+                .map(|branch| specte_model::json_string(branch))
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
         text.push_str("]}");
     }
     Ok(text)

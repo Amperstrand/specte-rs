@@ -247,7 +247,11 @@ impl Session {
     ) -> Option<PointerEvent> {
         let event = pointer.sample(reading)?;
         // read before the model acts: nothing may be borrowed from the screen while it does
-        let page = self.screen.pages.first().map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
+        let page = self
+            .screen
+            .pages
+            .first()
+            .map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
         slide.follow(event, page, |rows| self.scroll(rows));
         if event.tap {
             self.tap(i64::from(event.x), i64::from(event.y), out);
@@ -266,14 +270,29 @@ impl Session {
     /// screen has no page, no rows were asked, or the page is at that end.
     pub fn slide(&mut self, rows: i64, out: &mut Vec<String>) {
         let Some(page) = self.screen.pages.first() else {
-            out.push(ack("slide", self.seq, false, Some("no page on this screen")));
+            out.push(ack(
+                "slide",
+                self.seq,
+                false,
+                Some("no page on this screen"),
+            ));
             return;
         };
         if rows == 0 {
-            out.push(ack("slide", self.seq, false, Some("a slide wants rows: above zero, or below")));
+            out.push(ack(
+                "slide",
+                self.seq,
+                false,
+                Some("a slide wants rows: above zero, or below"),
+            ));
             return;
         }
-        let (x, y, line_h, first) = (page.x + page.w / 2, page.y + page.h / 2, page.line_h, page.first);
+        let (x, y, line_h, first) = (
+            page.x + page.w / 2,
+            page.y + page.h / 2,
+            page.line_h,
+            page.first,
+        );
         // further than the page is long goes as far as its last row
         let room = page.rows.len() as i64 + 1;
         let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
@@ -288,9 +307,19 @@ impl Session {
         if went {
             self.touch(&mut pointer, &mut slide, up, out);
         }
-        let moved = self.screen.pages.first().map_or(0, |page| page.first as i64) - first as i64;
+        let moved = self
+            .screen
+            .pages
+            .first()
+            .map_or(0, |page| page.first as i64)
+            - first as i64;
         if moved == 0 {
-            out.push(ack("slide", self.seq, false, Some("the page is at that end")));
+            out.push(ack(
+                "slide",
+                self.seq,
+                false,
+                Some("the page is at that end"),
+            ));
             return;
         }
         self.told(&self.model.snapshot(), out);

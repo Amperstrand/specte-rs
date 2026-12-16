@@ -1789,7 +1789,7 @@
     },
     {
       "id": "xpub-other-account-stand-in",
-      "what": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:878-892; `show_xpub` asks it, rust/model/src/lib.rs:2133). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
+      "what": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:1003-1026; `show_xpub` asks it, rust/model/src/wallet_screens.rs:57). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
       "between": [
         "the port",
         "the legacy"

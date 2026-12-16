@@ -75,7 +75,9 @@ mod tests {
         assert_eq!(info.color_type, ColorType::Rgb);
         assert_eq!(info.bit_depth, BitDepth::Eight);
         let mut back = vec![0u8; rgb.len()];
-        reader.next_frame(&mut back).expect("the pixels of the file");
+        reader
+            .next_frame(&mut back)
+            .expect("the pixels of the file");
         assert_eq!(back, rgb);
     }
 
@@ -88,9 +90,7 @@ mod tests {
         assert_eq!(&file[..8], b"\x89PNG\r\n\x1a\n");
         assert_eq!(&file[8..16], &[0, 0, 0, 13, b'I', b'H', b'D', b'R']);
         assert_eq!(&file[16..26], &[0, 0, 0, 2, 0, 0, 0, 1, 8, 2]);
-        assert!(file.ends_with(&[
-            0, 0, 0, 0, b'I', b'E', b'N', b'D', 0xae, 0x42, 0x60, 0x82
-        ]));
+        assert!(file.ends_with(&[0, 0, 0, 0, b'I', b'E', b'N', b'D', 0xae, 0x42, 0x60, 0x82]));
     }
 
     /// A screen is a small fraction of its pixels. The encoder this one replaces stored the

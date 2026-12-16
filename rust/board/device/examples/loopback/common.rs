@@ -121,7 +121,8 @@ impl Panel {
             drawn.push(Rgb888::new(r, g, b));
         }
         let size = Size::new(WIDTH as u32, HEIGHT as u32);
-        let canvas = Canvas::new(&mut drawn, size).ok_or_else(|| "canvas size mismatch".to_string())?;
+        let canvas =
+            Canvas::new(&mut drawn, size).ok_or_else(|| "canvas size mismatch".to_string())?;
         png::encode(&canvas).map_err(|e| e.to_string())
     }
 }
@@ -183,7 +184,9 @@ impl Board for Panel {
         match &self.stepped {
             None => false,
             Some(clock) => {
-                clock.0.fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
+                clock
+                    .0
+                    .fetch_add(ms.saturating_mul(1_000_000), Ordering::SeqCst);
                 true
             }
         }
@@ -363,7 +366,9 @@ impl DeviceArgs {
             .find_map(|arg| arg.strip_prefix("--sd-fail="))
             .map(|said| {
                 said.parse::<u64>().unwrap_or_else(|_| {
-                    eprintln!("--sd-fail={said}: the number of the write the card fails from is wanted");
+                    eprintln!(
+                        "--sd-fail={said}: the number of the write the card fails from is wanted"
+                    );
                     std::process::exit(2);
                 })
             });
@@ -428,13 +433,14 @@ impl specte_model::RandomBytes for HostRandom {
 /// never written over where it is not that. With `--flash-fail=N` the power is lost at the
 /// Nth erase or program of the run. Without `--flash` it is `None`: the device keeps no PIN
 /// from one start to the next. Said with the image, for the panel.
-pub fn open_keystore(
-    args: &DeviceArgs,
-) -> Result<Option<(Box<dyn KeyStore>, FlashImage)>, String> {
+pub fn open_keystore(args: &DeviceArgs) -> Result<Option<(Box<dyn KeyStore>, FlashImage)>, String> {
     let Some(path) = args.flash.as_deref() else {
         return match args.flash_fail_from {
             None => Ok(None),
-            Some(_) => Err("--flash-fail=N: the image of the flash is wanted with it, --flash=<image>".to_string()),
+            Some(_) => Err(
+                "--flash-fail=N: the image of the flash is wanted with it, --flash=<image>"
+                    .to_string(),
+            ),
         };
     };
     if args.flash_fail_from == Some(0) {
@@ -480,7 +486,9 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     let smartcard: Option<Box<dyn RemoteKey>> = args.smartcard.as_deref().map(|said| {
         let path = &said["unix:".len()..];
         if !args.wallet.is_real() {
-            eprintln!("--smartcard={said}: the card's key is the real wallet's (not --wallet=recorded)");
+            eprintln!(
+                "--smartcard={said}: the card's key is the real wallet's (not --wallet=recorded)"
+            );
             std::process::exit(2);
         }
         match specte_satochip::unix::UnixCard::connect(path) {
@@ -493,7 +501,11 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
             }
         }
     });
-    let slot = if smartcard.is_some() { "satochip" } else { "absent" };
+    let slot = if smartcard.is_some() {
+        "satochip"
+    } else {
+        "absent"
+    };
     let keystore = open_keystore(args).unwrap_or_else(|why| {
         eprintln!("{why}");
         std::process::exit(2);
@@ -549,13 +561,7 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         None => Box::new(Wallclock),
     };
     let session = Session::new(Model::with_keystore(
-        spec,
-        "boot",
-        vars,
-        clock,
-        wallet,
-        card,
-        keystore,
+        spec, "boot", vars, clock, wallet, card, keystore,
     ));
     (panel, session)
 }

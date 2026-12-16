@@ -16,13 +16,14 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use specte_model::{
-    AbsentCard, Action, Attempt, Clock, Crypto, Entry, FlashKeyStore, Fallback, KeyStore, KeystoreError,
-    MemoryCard, Model, Opened, RandomBytes, Review, ShownAddress, ShownMessage, ShownXpub, Sighash, Spec,
-    Storage, StorageError, Var, VectorCrypto,
+    AbsentCard, Action, Attempt, Clock, Crypto, Entry, Fallback, FlashKeyStore, KeyStore,
+    KeystoreError, MemoryCard, Model, Opened, RandomBytes, Review, ShownAddress, ShownMessage,
+    ShownXpub, Sighash, Spec, Storage, StorageError, Var, VectorCrypto,
 };
 
 /// The test mnemonic of the repository.
-const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const WORDS: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const PIN: &str = "1234";
 const DONE: &str = "\u{F00C} Done";
 const BACK: &str = "\u{F053} Back";
@@ -102,7 +103,11 @@ impl Flash {
     }
 
     fn bytes(&self, name: &str) -> Vec<u8> {
-        self.0.lock().unwrap().read(name).unwrap_or_else(|refused| panic!("{name}: {refused}"))
+        self.0
+            .lock()
+            .unwrap()
+            .read(name)
+            .unwrap_or_else(|refused| panic!("{name}: {refused}"))
     }
 
     fn write(&self, name: &str, data: &[u8]) {
@@ -148,7 +153,12 @@ impl Crypto for Wallet {
     ) -> Result<Option<ShownAddress>, String> {
         self.recorded.wallet_address(wallet, index, branch, network)
     }
-    fn show_address(&self, command: &str, args: &str, network: &str) -> Result<Option<ShownAddress>, String> {
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
         self.recorded.show_address(command, args, network)
     }
     fn slip77(&self) -> Result<String, String> {
@@ -177,7 +187,11 @@ impl Crypto for Wallet {
         }
     }
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String> {
-        self.asked(if words == WORDS { "the test mnemonic" } else { "other words" });
+        self.asked(if words == WORDS {
+            "the test mnemonic"
+        } else {
+            "other words"
+        });
         self.recorded.load_mnemonic(words)?;
         self.key = Some(words.to_string());
         Ok(())
@@ -190,7 +204,9 @@ impl Crypto for Wallet {
     }
     fn load_kept(&mut self, _from: &str) -> Result<(), String> {
         self.asked("load_kept");
-        Err(String::from("error: No storage on this device: load the key from words"))
+        Err(String::from(
+            "error: No storage on this device: load the key from words",
+        ))
     }
     fn unload(&mut self) {
         self.asked("unload");
@@ -325,8 +341,16 @@ fn starting(state: &str, flash: &Flash) -> (Model, Said) {
 fn opened_with(flash: &Flash, save: bool, remove: bool, files: bool) -> Box<dyn KeyStore> {
     let mut inner = FlashKeyStore::new(flash.clone(), FixedSeq { offset: 0xA0 });
     inner.open().expect("opened");
-    assert!(matches!(inner.verify(PIN), Ok(Attempt::Verified)), "the PIN opens it");
-    Box::new(Faulty { inner: Box::new(inner), save, remove, files })
+    assert!(
+        matches!(inner.verify(PIN), Ok(Attempt::Verified)),
+        "the PIN opens it"
+    );
+    Box::new(Faulty {
+        inner: Box::new(inner),
+        save,
+        remove,
+        files,
+    })
 }
 
 fn tap(model: &mut Model, label: &str) -> specte_model::Snapshot {
@@ -344,7 +368,9 @@ fn pin(model: &mut Model, value: &str) {
 /// The test mnemonic is recovered: the main menu.
 fn recover(model: &mut Model) {
     tap(model, "Enter recovery phrase");
-    model.act(&Action::Mnemonic(WORDS.into())).expect("the words are typed");
+    model
+        .act(&Action::Mnemonic(WORDS.into()))
+        .expect("the words are typed");
     tap(model, DONE);
     assert_eq!(model.state, "menu.main");
 }
@@ -412,7 +438,12 @@ fn labels(model: &Model) -> Vec<String> {
 }
 
 fn buttons(model: &Model) -> Vec<String> {
-    model.snapshot().buttons.into_iter().map(|button| button.text).collect()
+    model
+        .snapshot()
+        .buttons
+        .into_iter()
+        .map(|button| button.text)
+        .collect()
 }
 
 /// No word of the key is in a variable of the model, on the screen, on a screen shown, or
@@ -444,11 +475,17 @@ fn no_word_of_the_key(model: &Model) {
         texts.push((String::from("the journal"), format!("{line:?}")));
     }
     for (where_, text) in &texts {
-        assert!(!text.contains(WORDS), "the words of the key are in {where_}: {text:?}");
+        assert!(
+            !text.contains(WORDS),
+            "the words of the key are in {where_}: {text:?}"
+        );
         if recorded.iter().any(|known| known == text) {
             continue;
         }
-        assert!(!text.contains("abandon"), "a word of the key is in {where_}: {text:?}");
+        assert!(
+            !text.contains("abandon"),
+            "a word of the key is in {where_}: {text:?}"
+        );
     }
 }
 
@@ -504,17 +541,28 @@ fn the_pin_loads_no_key_and_the_file_chosen_loads_it_with_no_word_typed() {
 
     let (mut model, said) = starting("boot", &flash);
     assert_eq!(model.state, "pin.enter");
-    assert_eq!(key_files(&model), [KEY], "the files are the keystore's at a start");
+    assert_eq!(
+        key_files(&model),
+        [KEY],
+        "the files are the keystore's at a start"
+    );
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(true)));
     pin(&mut model, PIN);
     assert_eq!(model.state, "menu.init");
-    assert!(said.lock().unwrap().is_empty(), "the PIN loaded no key: {:?}", said.lock().unwrap());
+    assert!(
+        said.lock().unwrap().is_empty(),
+        "the PIN loaded no key: {:?}",
+        said.lock().unwrap()
+    );
 
     // from the init menu
     tap(&mut model, "Load key");
     assert_eq!(model.state, "storage.select_file");
     assert_eq!(buttons(&model), [KEY, "Cancel"]);
-    assert!(said.lock().unwrap().is_empty(), "the list alone loads nothing");
+    assert!(
+        said.lock().unwrap().is_empty(),
+        "the list alone loads nothing"
+    );
     tap(&mut model, KEY);
     assert_eq!(model.state, "alert.key_loaded");
     assert_eq!(
@@ -525,9 +573,17 @@ fn the_pin_loads_no_key_and_the_file_chosen_loads_it_with_no_word_typed() {
     no_word_of_the_key(&model);
     tap(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
-    assert_eq!(*said.lock().unwrap(), ["the test mnemonic"], "once in all: `load_kept` has no part in it");
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["the test mnemonic"],
+        "once in all: `load_kept` has no part in it"
+    );
     assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
-    assert_eq!(key_files(&model), [KEY], "a load leaves the files as they were");
+    assert_eq!(
+        key_files(&model),
+        [KEY],
+        "a load leaves the files as they were"
+    );
     no_word_of_the_key(&model);
 
     // from the menu of the storage of the settings, over the key that is loaded
@@ -535,7 +591,11 @@ fn the_pin_loads_no_key_and_the_file_chosen_loads_it_with_no_word_typed() {
     tap(&mut model, "Load key");
     assert_eq!(model.state, "storage.select_file");
     assert_eq!(buttons(&model), [KEY, "Cancel"]);
-    assert_eq!(*said.lock().unwrap(), ["the test mnemonic"], "the list alone loads nothing");
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["the test mnemonic"],
+        "the list alone loads nothing"
+    );
     tap(&mut model, KEY);
     assert_eq!(model.state, "alert.key_loaded_storage");
     assert_eq!(
@@ -545,7 +605,11 @@ fn the_pin_loads_no_key_and_the_file_chosen_loads_it_with_no_word_typed() {
     );
     tap(&mut model, "OK");
     assert_eq!(model.state, "settings");
-    assert_eq!(*said.lock().unwrap(), ["the test mnemonic", "the test mnemonic"], "the OK of the alert loads nothing again");
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["the test mnemonic", "the test mnemonic"],
+        "the OK of the alert loads nothing again"
+    );
     assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
     assert_eq!(key_files(&model), [KEY]);
     no_word_of_the_key(&model);
@@ -563,7 +627,10 @@ fn a_name_the_keystore_keeps_already_is_asked_about_and_nothing_is_written_over_
     saved_as(&mut model, KEY);
     let path = format!("keystore/reckless.{KEY}");
     let first = flash.bytes(&path);
-    assert!(!first.windows(8).any(|w| w == b"abandon"), "the file holds no word in clear");
+    assert!(
+        !first.windows(8).any(|w| w == b"abandon"),
+        "the file holds no word in clear"
+    );
 
     // the variable says the file is not there: the keystore says it is, and the user is asked
     model.vars.insert("file_exists".into(), Var::Bool(false));
@@ -583,16 +650,32 @@ fn a_name_the_keystore_keeps_already_is_asked_about_and_nothing_is_written_over_
     assert_eq!(model.state, "storage.flash");
     assert_eq!(second.len(), first.len());
     assert_ne!(second, first, "the file is written over, sealed anew");
-    assert!(!second.windows(8).any(|w| w == b"abandon"), "the new file holds no word in clear");
+    assert!(
+        !second.windows(8).any(|w| w == b"abandon"),
+        "the new file holds no word in clear"
+    );
     assert_eq!(key_files(&model), [KEY], "one file under the name, not two");
 
     // the variable says a file is there, and the keystore keeps none under that name
     model.vars.insert("file_exists".into(), Var::Bool(true));
     to_the_name(&mut model, "Spare");
-    assert_eq!(tap(&mut model, DONE).state, "alert.key_stored", "no question where the keystore keeps no such file");
+    assert_eq!(
+        tap(&mut model, DONE).state,
+        "alert.key_stored",
+        "no question where the keystore keeps no such file"
+    );
     tap(&mut model, "OK");
     assert_eq!(key_files(&model), ["Spare", KEY]);
-    assert_eq!(flash.names(), ["enc_secret", "pin", "reckless.Spare", "reckless.Vault", "secret"]);
+    assert_eq!(
+        flash.names(),
+        [
+            "enc_secret",
+            "pin",
+            "reckless.Spare",
+            "reckless.Vault",
+            "secret"
+        ]
+    );
 
     // nothing typed: the legacy takes no empty name (`min_length=1`, flash.py:315)
     to_the_name(&mut model, "");
@@ -602,7 +685,17 @@ fn a_name_the_keystore_keeps_already_is_asked_about_and_nothing_is_written_over_
         .expect_err("an empty name is no name for a file");
     assert_eq!(model.state, "storage.name");
     assert_eq!(model.trace.len(), shown, "no alert was shown: {refused}");
-    assert_eq!(flash.names(), ["enc_secret", "pin", "reckless.Spare", "reckless.Vault", "secret"], "no file for no name");
+    assert_eq!(
+        flash.names(),
+        [
+            "enc_secret",
+            "pin",
+            "reckless.Spare",
+            "reckless.Vault",
+            "secret"
+        ],
+        "no file for no name"
+    );
     tap(&mut model, BACK);
     assert_eq!(key_files(&model), ["Spare", KEY]);
 }
@@ -619,11 +712,19 @@ fn the_key_deleted_is_off_the_flash_and_off_the_list_at_the_next_start() {
 
     tap(&mut model, "Delete key");
     assert_eq!(model.state, "storage.select_file");
-    assert_eq!(buttons(&model), ["Spare", KEY, "Cancel"], "the names in the order of the sort of the legacy");
+    assert_eq!(
+        buttons(&model),
+        ["Spare", KEY, "Cancel"],
+        "the names in the order of the sort of the legacy"
+    );
     tap(&mut model, KEY);
     assert_eq!(model.state, "alert.key_deleted");
     assert_eq!(model.snapshot().message, "Your key is deleted.");
-    assert_eq!(flash.names(), ["enc_secret", "pin", "reckless.Spare", "secret"], "the file chosen is gone, the other stays");
+    assert_eq!(
+        flash.names(),
+        ["enc_secret", "pin", "reckless.Spare", "secret"],
+        "the file chosen is gone, the other stays"
+    );
     assert_eq!(key_files(&model), ["Spare"]);
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(true)));
     tap(&mut model, "OK");
@@ -639,7 +740,11 @@ fn the_key_deleted_is_off_the_flash_and_off_the_list_at_the_next_start() {
 
     let (mut model, _) = starting("boot", &flash);
     pin(&mut model, PIN);
-    assert_eq!(key_files(&model), Vec::<String>::new(), "nothing to load at a start");
+    assert_eq!(
+        key_files(&model),
+        Vec::<String>::new(),
+        "nothing to load at a start"
+    );
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)));
     tap(&mut model, "Load key");
     assert_eq!(labels(&model), ["INTERNAL STORAGE", "NO FILES FOUND"]);
@@ -665,7 +770,10 @@ fn a_key_file_that_was_touched_loads_nothing_and_shows_no_alert() {
 
     let (mut model, said) = starting("boot", &flash);
     pin(&mut model, PIN);
-    assert_eq!(model.state, "menu.init", "the PIN is verified: the key file is not the PIN's");
+    assert_eq!(
+        model.state, "menu.init",
+        "the PIN is verified: the key file is not the PIN's"
+    );
 
     // from the init menu: refused, and the list stays
     tap(&mut model, "Load key");
@@ -674,9 +782,15 @@ fn a_key_file_that_was_touched_loads_nothing_and_shows_no_alert() {
     let refused = model
         .act(&Action::Click(KEY.into()))
         .expect_err("a file that was touched loads nothing");
-    assert_eq!(model.state, "storage.select_file", "the screen stays on the list");
+    assert_eq!(
+        model.state, "storage.select_file",
+        "the screen stays on the list"
+    );
     assert_eq!(model.trace.len(), shown, "no alert was shown: {refused}");
-    assert!(said.lock().unwrap().is_empty(), "no word reached the wallet");
+    assert!(
+        said.lock().unwrap().is_empty(),
+        "no word reached the wallet"
+    );
     assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(false)));
 
     // the file beside it loads
@@ -694,14 +808,29 @@ fn a_key_file_that_was_touched_loads_nothing_and_shows_no_alert() {
     let refused = model
         .act(&Action::Click(KEY.into()))
         .expect_err("a file that was touched loads nothing over a key that is loaded");
-    assert_eq!(model.state, "storage.select_file", "the screen stays on the list");
+    assert_eq!(
+        model.state, "storage.select_file",
+        "the screen stays on the list"
+    );
     assert_eq!(model.trace.len(), shown, "no alert was shown: {refused}");
-    assert_eq!(*said.lock().unwrap(), ["the test mnemonic"], "the wallet was handed nothing more");
-    assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)), "the key that is loaded stays");
+    assert_eq!(
+        *said.lock().unwrap(),
+        ["the test mnemonic"],
+        "the wallet was handed nothing more"
+    );
+    assert_eq!(
+        model.vars.get("mnemonic_loaded"),
+        Some(&Var::Bool(true)),
+        "the key that is loaded stays"
+    );
     // the storage menu ends after any load attempt, a refused one too (flash.py:344-349)
     tap(&mut model, "Cancel");
     assert_eq!(model.state, "settings");
-    assert_eq!(flash.bytes(&path), touched, "the file that was refused is as it was touched");
+    assert_eq!(
+        flash.bytes(&path),
+        touched,
+        "the file that was refused is as it was touched"
+    );
 }
 
 /// **J, Q10: no PIN, no key on the flash.** A keystore without a PIN has no `enc_secret`
@@ -710,7 +839,11 @@ fn a_key_file_that_was_touched_loads_nothing_and_shows_no_alert() {
 #[test]
 fn a_save_to_the_flash_without_a_pin_is_refused_and_writes_no_file() {
     let flash = Flash::default();
-    let (mut model, _) = model_with("menu.main", Box::new(FlashKeyStore::new(flash.clone(), FixedSeq { offset: 0 })), true);
+    let (mut model, _) = model_with(
+        "menu.main",
+        Box::new(FlashKeyStore::new(flash.clone(), FixedSeq { offset: 0 })),
+        true,
+    );
     assert_eq!(flash.names(), ["pin", "secret"], "a keystore without a PIN");
     assert_eq!(model.vars.get("pin_set"), Some(&Var::Bool(false)));
     model.vars.insert("mnemonic_loaded".into(), Var::Bool(true));
@@ -746,7 +879,11 @@ fn the_wipe_takes_the_key_off_the_flash() {
     tap(&mut model, "Wipe the device");
     tap(&mut model, "Confirm");
     assert_eq!(model.state, "pin.setup.choose");
-    assert_eq!(flash.names(), ["pin", "secret"], "the file of the key went with the PIN and the secrets");
+    assert_eq!(
+        flash.names(),
+        ["pin", "secret"],
+        "the file of the key went with the PIN and the secrets"
+    );
     assert_eq!(*said.lock().unwrap(), ["unload"]);
     assert_eq!(key_files(&model), Vec::<String>::new());
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)));
@@ -768,7 +905,11 @@ fn a_keystore_that_refuses_the_save_or_the_delete_refuses_the_row() {
     let path = format!("keystore/reckless.{KEY}");
     let kept = flash.bytes(&path);
     let on_it = |save: bool, remove: bool, files: bool| {
-        let (mut model, _) = model_with("storage.flash", opened_with(&flash, save, remove, files), true);
+        let (mut model, _) = model_with(
+            "storage.flash",
+            opened_with(&flash, save, remove, files),
+            true,
+        );
         model.vars.insert("mnemonic_loaded".into(), Var::Bool(true));
         model
     };
@@ -780,9 +921,19 @@ fn a_keystore_that_refuses_the_save_or_the_delete_refuses_the_row() {
         .act(&Action::Click(DONE.into()))
         .expect_err("the keystore refused the save");
     assert_eq!(model.state, "storage.name", "{refused}");
-    assert_eq!(flash.names(), ["enc_secret", "pin", "reckless.Vault", "secret"], "no file was written");
+    assert_eq!(
+        flash.names(),
+        ["enc_secret", "pin", "reckless.Vault", "secret"],
+        "no file was written"
+    );
     assert_eq!(key_files(&model), [KEY]);
-    assert!(!model.trace.iter().any(|shown| shown.state == "alert.key_stored"), "no alert of a save");
+    assert!(
+        !model
+            .trace
+            .iter()
+            .any(|shown| shown.state == "alert.key_stored"),
+        "no alert of a save"
+    );
 
     // the delete is refused: the file stays, no alert
     let mut model = on_it(false, true, false);
@@ -793,7 +944,13 @@ fn a_keystore_that_refuses_the_save_or_the_delete_refuses_the_row() {
     assert_eq!(model.state, "storage.select_file", "{refused}");
     assert_eq!(flash.bytes(&path), kept);
     assert_eq!(key_files(&model), [KEY]);
-    assert!(!model.trace.iter().any(|shown| shown.state == "alert.key_deleted"), "no alert of a delete");
+    assert!(
+        !model
+            .trace
+            .iter()
+            .any(|shown| shown.state == "alert.key_deleted"),
+        "no alert of a delete"
+    );
 
     // the keystore cannot say whether the file is there: the user is asked, and Cancel
     // writes nothing
@@ -816,8 +973,21 @@ fn with_no_keystore_at_rest_the_screen_of_the_name_stands_as_it_did() {
     to_the_storage(&mut model);
     tap(&mut model, "Save key");
     tap(&mut model, "Internal flash");
-    assert_eq!(model.act(&Action::Text(KEY.into())).expect("typed").state, "storage.name");
+    assert_eq!(
+        model.act(&Action::Text(KEY.into())).expect("typed").state,
+        "storage.name"
+    );
     assert_eq!(tap(&mut model, DONE).state, "alert.key_stored");
-    assert_eq!(model.vars.get("key files"), Some(&Var::List(vec![KEY.to_string()])));
-    assert_eq!(model.fallbacks().iter().filter(|line| line.asked == "keystore").count(), 0);
+    assert_eq!(
+        model.vars.get("key files"),
+        Some(&Var::List(vec![KEY.to_string()]))
+    );
+    assert_eq!(
+        model
+            .fallbacks()
+            .iter()
+            .filter(|line| line.asked == "keystore")
+            .count(),
+        0
+    );
 }

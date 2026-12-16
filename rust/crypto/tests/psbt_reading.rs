@@ -1038,7 +1038,10 @@ fn refuses_witness_utxo_on_non_witness_input_before_panel() {
                     expected_err(bad_index),
                     "{scenario:?} {ownership:?} {sh_name}"
                 );
-                assert!(crypto.held().is_none(), "{scenario:?} {ownership:?} {sh_name}");
+                assert!(
+                    crypto.held().is_none(),
+                    "{scenario:?} {ownership:?} {sh_name}"
+                );
             }
         }
 
@@ -1077,7 +1080,10 @@ fn refuses_witness_utxo_on_non_witness_input_before_panel() {
             not_a_witness_input(bad_index),
             "equal both-utxos on P2PKH {ownership:?}"
         );
-        assert!(crypto.held().is_none(), "equal both-utxos on P2PKH {ownership:?}");
+        assert!(
+            crypto.held().is_none(),
+            "equal both-utxos on P2PKH {ownership:?}"
+        );
     }
 }
 
@@ -1131,7 +1137,11 @@ fn refuses_witness_utxo_on_p2sh_whose_redeem_script_is_not_the_one_spent() {
             let err = crypto
                 .review(&psbt::encode_base64(&built.psbt), "regtest")
                 .expect_err("finalized: refused before panel");
-            assert_eq!(err, not_a_witness_input(bad_index), "{name} {ownership:?} finalized");
+            assert_eq!(
+                err,
+                not_a_witness_input(bad_index),
+                "{name} {ownership:?} finalized"
+            );
             assert!(crypto.held().is_none(), "{name} {ownership:?} finalized");
         }
     }
@@ -1178,8 +1188,9 @@ fn keeps_witness_utxo_on_p2sh_wrapped_segwit_whose_redeem_script_hashes_to_it() 
         assert_panel_amounts_and_fee(&review, &shown, 1_000, &format!("wrapped {name}"));
 
         // the device signs its own input, and leaves this one alone
-        let signed = psbt::decode_base64(&sign_held(&mut crypto, Sighash::Provided).expect("signs input 0"))
-            .expect("psbt");
+        let signed =
+            psbt::decode_base64(&sign_held(&mut crypto, Sighash::Provided).expect("signs input 0"))
+                .expect("psbt");
         assert!(signed.inputs[1].partial_sigs.is_empty(), "{name}");
         assert_eq!(
             verify_commitment(&keys.secp, &signed, 0, &[10_000, 100_000]),
@@ -1218,7 +1229,12 @@ fn refuses_before_the_panel_a_request_whose_sums_do_not_fit() {
     // reaches the check of what is paid
     for (name, what_is_paid, raised, final_too) in [
         ("the inputs", paid(HUGE - 500, HUGE - 500), true, false),
-        ("the inputs, finalized", paid(HUGE - 500, HUGE - 500), true, true),
+        (
+            "the inputs, finalized",
+            paid(HUGE - 500, HUGE - 500),
+            true,
+            true,
+        ),
         ("the outputs", paid(u64::MAX, 1), false, false),
         ("the outputs, finalized", paid(u64::MAX, 1), false, true),
         ("both", paid(u64::MAX, u64::MAX), true, true),
@@ -1286,8 +1302,14 @@ fn refuses_wrong_non_witness_utxo_only_with_legacy_line_including_finalized() {
                 let err = crypto
                     .review(&built.base64, "regtest")
                     .expect_err("refused before panel");
-                assert_eq!(err, LEGACY_WRONG_PREVTX, "{scenario:?} {ownership:?} {sh_name}");
-                assert!(crypto.held().is_none(), "{scenario:?} {ownership:?} {sh_name}");
+                assert_eq!(
+                    err, LEGACY_WRONG_PREVTX,
+                    "{scenario:?} {ownership:?} {sh_name}"
+                );
+                assert!(
+                    crypto.held().is_none(),
+                    "{scenario:?} {ownership:?} {sh_name}"
+                );
             }
         }
 

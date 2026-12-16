@@ -307,14 +307,34 @@ fn recovered(wallet: Fake) -> (Model, Log) {
 fn the_passphrase_of_the_settings_derives_the_key_again() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
-    model.act(&Action::Click("Settings".into())).expect("the settings");
-    model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    model
+        .act(&Action::Click("Settings".into()))
+        .expect("the settings");
+    model
+        .act(&Action::Click("Enter passphrase".into()))
+        .expect("the screen");
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
     assert_eq!(log.so_far(), Vec::<String>::new(), "nothing before Done");
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-    assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string()]);
-    assert_eq!((model.state.as_str(), model.str_var("passphrase_set").as_str()), ("settings", "true"));
-    assert_eq!(model.vars.get("wallets"), Some(&Var::List(vec!["Default".into()])));
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("Done");
+    assert_eq!(
+        log.so_far(),
+        ["passphrase correct horse battery staple".to_string()]
+    );
+    assert_eq!(
+        (
+            model.state.as_str(),
+            model.str_var("passphrase_set").as_str()
+        ),
+        ("settings", "true")
+    );
+    assert_eq!(
+        model.vars.get("wallets"),
+        Some(&Var::List(vec!["Default".into()]))
+    );
 }
 
 /// Nothing typed is an empty passphrase, the key of the words alone again: the screen starts
@@ -326,17 +346,28 @@ fn nothing_typed_is_the_key_of_the_words_alone_again() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     for said in ["correct horse battery staple", ""] {
-        model.act(&Action::Click("Settings".into())).expect("the settings");
-        model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
+        model
+            .act(&Action::Click("Settings".into()))
+            .expect("the settings");
+        model
+            .act(&Action::Click("Enter passphrase".into()))
+            .expect("the screen");
         if !said.is_empty() {
             model.act(&Action::Text(said.into())).expect("typing");
         }
-        model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-        model.act(&Action::Click("\u{F053} Back".into())).expect("Back to the menu");
+        model
+            .act(&Action::Click("\u{F00C} Done".into()))
+            .expect("Done");
+        model
+            .act(&Action::Click("\u{F053} Back".into()))
+            .expect("Back to the menu");
     }
     assert_eq!(
         log.so_far(),
-        ["passphrase correct horse battery staple".to_string(), "passphrase ".to_string()]
+        [
+            "passphrase correct horse battery staple".to_string(),
+            "passphrase ".to_string()
+        ]
     );
     assert_eq!(model.state, "menu.main");
 }
@@ -351,9 +382,16 @@ fn the_same_key_again_keeps_the_wallets() {
     let (mut model, log) = model_at("input.passphrase", same);
     let kept = Var::List(vec!["Default".into(), "Legacy".into()]);
     model.vars.insert("wallets".to_string(), kept.clone());
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-    assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string()]);
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("Done");
+    assert_eq!(
+        log.so_far(),
+        ["passphrase correct horse battery staple".to_string()]
+    );
     assert_eq!(model.vars.get("wallets"), Some(&kept));
 }
 
@@ -363,17 +401,32 @@ fn the_same_key_again_keeps_the_wallets() {
 #[test]
 fn a_request_over_the_passphrase_screen_keeps_what_was_typed() {
     let log = Log::default();
-    let (mut model, log) = model_at("input.passphrase", wallet(&log, Ok(true), one_input(), true));
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
-    assert_eq!(model.host_begin(REQUEST).expect("a screen").state, "wallet.confirm");
-    let back = model.act(&Action::Click("Confirm".into())).expect("the request is answered");
+    let (mut model, log) = model_at(
+        "input.passphrase",
+        wallet(&log, Ok(true), one_input(), true),
+    );
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
+    assert_eq!(
+        model.host_begin(REQUEST).expect("a screen").state,
+        "wallet.confirm"
+    );
+    let back = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the request is answered");
     assert_eq!(back.state, "input.passphrase");
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("Done");
     // the passphrase typed is what the wallet is asked for. After it the model asks the card
     // for the wallets of the key that comes of it (`kept`): this wallet answers every key
     // with the same fingerprint, so the wallet the request added is loaded again
     assert_eq!(
-        log.so_far().into_iter().filter(|call| call.starts_with("passphrase ")).collect::<Vec<_>>(),
+        log.so_far()
+            .into_iter()
+            .filter(|call| call.starts_with("passphrase "))
+            .collect::<Vec<_>>(),
         ["passphrase correct horse battery staple"]
     );
 }
@@ -383,13 +436,25 @@ fn a_request_over_the_passphrase_screen_keeps_what_was_typed() {
 fn back_on_the_passphrase_screen_asks_for_nothing() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
-    model.act(&Action::Click("Settings".into())).expect("the settings");
-    model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
-    model.act(&Action::Click("\u{F053} Back".into())).expect("Back");
+    model
+        .act(&Action::Click("Settings".into()))
+        .expect("the settings");
+    model
+        .act(&Action::Click("Enter passphrase".into()))
+        .expect("the screen");
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
+    model
+        .act(&Action::Click("\u{F053} Back".into()))
+        .expect("Back");
     assert_eq!(log.so_far(), Vec::<String>::new());
     assert_eq!(model.state, "settings");
-    assert_ne!(model.str_var("passphrase_set"), "true", "nothing is set as done");
+    assert_ne!(
+        model.str_var("passphrase_set"),
+        "true",
+        "nothing is set as done"
+    );
 }
 
 /// A request of the host shown over the passphrase screen does not lose what was typed, when
@@ -398,16 +463,37 @@ fn back_on_the_passphrase_screen_asks_for_nothing() {
 #[test]
 fn a_request_over_the_passphrase_screen_that_shows_more_keeps_what_was_typed() {
     let log = Log::default();
-    let (mut model, log) = model_at("input.passphrase", wallet(&log, Ok(false), one_input(), true));
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
-    assert_eq!(model.host_begin(REQUEST).expect("a screen").state, "prompt.wallet_nokey");
-    assert_eq!(model.act(&Action::Click("Confirm".into())).expect("all the same").state, "wallet.confirm");
-    let back = model.act(&Action::Click("Confirm".into())).expect("the request is answered");
+    let (mut model, log) = model_at(
+        "input.passphrase",
+        wallet(&log, Ok(false), one_input(), true),
+    );
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
+    assert_eq!(
+        model.host_begin(REQUEST).expect("a screen").state,
+        "prompt.wallet_nokey"
+    );
+    assert_eq!(
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("all the same")
+            .state,
+        "wallet.confirm"
+    );
+    let back = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the request is answered");
     assert_eq!(back.state, "input.passphrase");
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("Done");
     // as above: the passphrase typed, and then the card asked for the wallets of the key
     assert_eq!(
-        log.so_far().into_iter().filter(|call| call.starts_with("passphrase ")).collect::<Vec<_>>(),
+        log.so_far()
+            .into_iter()
+            .filter(|call| call.starts_with("passphrase "))
+            .collect::<Vec<_>>(),
         ["passphrase correct horse battery staple"]
     );
 }
@@ -419,21 +505,55 @@ fn a_request_over_the_passphrase_screen_that_shows_more_keeps_what_was_typed() {
 fn a_screen_walked_to_from_over_the_passphrase_screen_takes_nothing_from_it() {
     let log = Log::default();
     let mut fake = wallet(&log, Ok(true), one_input(), true);
-    fake.address_request = Ok(Some(default_address(2, 1, "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw")));
+    fake.address_request = Ok(Some(default_address(
+        2,
+        1,
+        "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw",
+    )));
     let (mut model, log) = model_at("input.passphrase", fake);
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
-    assert_eq!(model.host_begin("showaddr wpkh m/84h/1h/0h/0/0").expect("an address").state, "wallet.address");
-    assert_eq!(model.act(&Action::Click("\u{F013} Settings".into())).expect("the settings of the wallet").state, "wallet.menu");
-    assert_eq!(model.act(&Action::Click("\u{F040} Change the name".into())).expect("the rename").state, "wallet.rename");
-    model.act(&Action::Text("Renamed".into())).expect("typing a name");
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
+    assert_eq!(
+        model
+            .host_begin("showaddr wpkh m/84h/1h/0h/0/0")
+            .expect("an address")
+            .state,
+        "wallet.address"
+    );
+    assert_eq!(
+        model
+            .act(&Action::Click("\u{F013} Settings".into()))
+            .expect("the settings of the wallet")
+            .state,
+        "wallet.menu"
+    );
+    assert_eq!(
+        model
+            .act(&Action::Click("\u{F040} Change the name".into()))
+            .expect("the rename")
+            .state,
+        "wallet.rename"
+    );
+    model
+        .act(&Action::Text("Renamed".into()))
+        .expect("typing a name");
     // Done on the name leaves the wallet as its Close does, onto the screen the request came
     // over: the name screen pushes no wallets list (#132)
     assert_eq!(
-        model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state,
+        model
+            .act(&Action::Click("\u{F00C} Done".into()))
+            .expect("Done")
+            .state,
         "input.passphrase"
     );
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
-    assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("Done");
+    assert_eq!(
+        log.so_far().pop(),
+        Some("passphrase correct horse battery staple".to_string())
+    );
 }
 
 /// A wallet that refuses, as one that the user locked does, refuses the tap: the screen
@@ -445,7 +565,9 @@ fn a_passphrase_the_wallet_refuses_is_refused() {
     locked.locked.set(true);
     let (mut model, _) = model_at("input.passphrase", locked);
     let wallets = model.vars.get("wallets").cloned();
-    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    model
+        .act(&Action::Text("correct horse battery staple".into()))
+        .expect("typing");
     assert_eq!(
         model.act(&Action::Click("\u{F00C} Done".into())),
         Err("error: Device is locked".to_string())
@@ -1072,13 +1194,18 @@ fn the_confirmation_shows_what_the_wallet_read() {
     );
     // the switch of the details shows the second page, and again the first
     assert_eq!(
-        model.act(&Action::Click("toggle".into())).expect("toggled").state,
+        model
+            .act(&Action::Click("toggle".into()))
+            .expect("toggled")
+            .state,
         "tx.confirm"
     );
     assert_eq!(pages(&model), [vec!["2 INPUTS".to_string()]]);
     assert_eq!(model.vars.get("details"), Some(&Var::Bool(true)));
     assert!(model.in_host_request(), "the request is still open");
-    model.act(&Action::Click("toggle".into())).expect("toggled back");
+    model
+        .act(&Action::Click("toggle".into()))
+        .expect("toggled back");
     assert_eq!(
         pages(&model),
         [vec![
@@ -1103,9 +1230,13 @@ fn a_long_page_is_scrolled_by_rows_and_never_loses_a_line() {
     };
     let log = Log::default();
     let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
-    model.host_begin(&format!("sign {PSBT}")).expect("the confirmation");
+    model
+        .host_begin(&format!("sign {PSBT}"))
+        .expect("the confirmation");
     let page = |model: &Model| {
-        snapshot_widgets(&model.spec, model, &model.snapshot()).pages.remove(0)
+        snapshot_widgets(&model.spec, model, &model.snapshot())
+            .pages
+            .remove(0)
     };
     let texts = |page: &PageVm| {
         page.visible()
@@ -1135,7 +1266,9 @@ fn a_long_page_is_scrolled_by_rows_and_never_loses_a_line() {
     assert!(model.scroll(3));
     assert_eq!(page(&model).first, 3);
     // a screen with no page does not scroll
-    model.act(&Action::Click("Cancel".into())).expect("cancelled");
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("cancelled");
     assert!(!model.scroll(3), "{}", model.state);
 }
 
@@ -1921,7 +2054,10 @@ fn the_address_screen_lists_the_line_of_the_policy() {
         .act(&Action::Click("\u{F054}".into()))
         .expect("the next index");
     assert_eq!(model.str_var("address"), a0);
-    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+    assert_eq!(
+        model.trace.last().unwrap().labels,
+        ["Native Segwit, single key"]
+    );
 
     // the policy and no address: the line is said, the address shown before stays
     let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
@@ -1940,7 +2076,10 @@ fn the_address_screen_lists_the_line_of_the_policy() {
         .act(&Action::Click("\u{F054}".into()))
         .expect("the next index");
     assert_eq!(model.str_var("address"), "of the tables");
-    assert_eq!(model.trace.last().unwrap().labels, ["Native Segwit, single key"]);
+    assert_eq!(
+        model.trace.last().unwrap().labels,
+        ["Native Segwit, single key"]
+    );
 
     // nothing known of the place: no line
     let (mut model, _) = model_at(
@@ -2566,8 +2705,14 @@ fn a_master_public_key_screen_shows_the_key_of_the_derivation() {
         ]
     );
     assert_eq!(model.str_var("xpub.canonical"), "answered xpub");
-    assert_eq!(model.str_var("xpub.origin"), "[answered fingerprint/84h/1h/0h]");
-    assert_eq!(model.snapshot().message, "[answered fingerprint/84h/1h/0h]answered xpub");
+    assert_eq!(
+        model.str_var("xpub.origin"),
+        "[answered fingerprint/84h/1h/0h]"
+    );
+    assert_eq!(
+        model.snapshot().message,
+        "[answered fingerprint/84h/1h/0h]answered xpub"
+    );
     model.act(&Action::Click("Close".into())).expect("closed");
     model
         .act(&Action::Click("Show more keys".into()))
@@ -2593,13 +2738,17 @@ fn a_refused_derivation_leaves_no_code_on_the_screen() {
     let mut fake = wallet(&log, Ok(true), one_input(), true);
     fake.refuses_answer = true;
     let (mut model, _) = model_at("xpubs.menu", fake);
+    model.vars.insert(
+        "xpub.canonical".to_string(),
+        Var::Str("tpubOfAnotherKey".into()),
+    );
+    model.vars.insert(
+        "xpub.origin".to_string(),
+        Var::Str("[73c5da0a/84h/1h/0h]".into()),
+    );
     model
         .vars
-        .insert("xpub.canonical".to_string(), Var::Str("tpubOfAnotherKey".into()));
-    model
-        .vars
-        .insert("xpub.origin".to_string(), Var::Str("[73c5da0a/84h/1h/0h]".into()));
-    model.vars.insert("xpub.path_on".to_string(), Var::Bool(true));
+        .insert("xpub.path_on".to_string(), Var::Bool(true));
     let shown = model
         .act(&Action::Click("Single key".into()))
         .expect("the key");
@@ -2607,7 +2756,9 @@ fn a_refused_derivation_leaves_no_code_on_the_screen() {
     assert_eq!(shown.message, "");
     assert_eq!(model.str_var("xpub.canonical"), "");
     assert_eq!(model.str_var("xpub.origin"), "");
-    assert!(snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs.is_empty());
+    assert!(snapshot_widgets(&model.spec, &model, &model.snapshot())
+        .qrs
+        .is_empty());
 }
 
 /// The backup request of the legacy, `bip39:` and a phrase: the panel lists the words of
@@ -2720,17 +2871,25 @@ fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
     // legacy derives from the test mnemonic; at another index nothing is known, and the
     // words of the test mnemonic itself are not shown in their place
     let mut model = recorded_at("bip85.menu");
-    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
-    model.act(&Action::Key("\u{F00C}".into())).expect("the default index");
+    model
+        .act(&Action::Click("12-word mnemonic".into()))
+        .expect("the entry");
+    model
+        .act(&Action::Key("\u{F00C}".into()))
+        .expect("the default index");
     assert_eq!(model.state, "bip85.mnemonic");
     assert_eq!(
         model.phrase_for("bip85.mnemonic"),
         "prosper short ramp prepare exchange stove life snack client enough purpose fold"
     );
     let mut model = recorded_at("bip85.menu");
-    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model
+        .act(&Action::Click("12-word mnemonic".into()))
+        .expect("the entry");
     model.act(&Action::Digits("1".into())).expect("an index");
-    model.act(&Action::Key("\u{F00C}".into())).expect("the index");
+    model
+        .act(&Action::Key("\u{F00C}".into()))
+        .expect("the index");
     assert_eq!(model.phrase_for("bip85.mnemonic"), "");
 }
 
@@ -2751,7 +2910,9 @@ fn drawing_screens_without_a_word_table_never_asks_the_wallet_for_the_phrase() {
         (calls_of_phrase(log) - before, labels)
     }
     fn lists(labels: &[String], words: &[&str]) -> bool {
-        words.iter().all(|word| labels.iter().any(|label| label == *word))
+        words
+            .iter()
+            .all(|word| labels.iter().any(|label| label == *word))
     }
 
     let made: String = "zoo ".repeat(11) + "vote";
@@ -2799,8 +2960,7 @@ fn drawing_screens_without_a_word_table_never_asks_the_wallet_for_the_phrase() {
     for state in &without_words {
         let (asked, _) = draw(&mut model, &log, state);
         assert_eq!(
-            asked,
-            0,
+            asked, 0,
             "drawing {state} asks the wallet for no phrase: {asked} calls"
         );
     }
@@ -2813,28 +2973,30 @@ fn drawing_screens_without_a_word_table_never_asks_the_wallet_for_the_phrase() {
         ("mnemonic.recover", "recover_text"),
         ("prompt.backup", "mnemonic"),
     ] {
-        model
-            .vars
-            .insert(name.to_string(), Var::Str(WORDS.into()));
+        model.vars.insert(name.to_string(), Var::Str(WORDS.into()));
         model.vars.insert("words".to_string(), Var::Int(12));
         let (asked, labels) = draw(&mut model, &log, state);
         assert_eq!(
-            asked,
-            0,
+            asked, 0,
             "drawing {state} asks the wallet for no phrase: its words are its own"
         );
-        assert!(lists(&labels, &own_words), "{state} draws the words of its own");
+        assert!(
+            lists(&labels, &own_words),
+            "{state} draws the words of its own"
+        );
     }
     assert_eq!(calls_of_phrase(&log), 0);
 
     for _ in 0..2 {
         let (asked, labels) = draw(&mut model, &log, "mnemonic.export");
         assert_eq!(
-            asked,
-            1,
+            asked, 1,
             "drawing mnemonic.export asks the wallet for its phrase once"
         );
-        assert!(lists(&labels, &wallet_words), "the export draws the words of the wallet");
+        assert!(
+            lists(&labels, &wallet_words),
+            "the export draws the words of the wallet"
+        );
     }
     assert_eq!(
         calls_of_phrase(&log),

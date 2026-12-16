@@ -109,7 +109,10 @@ fn wallet_of(script: &[Status], words: &[u32]) -> RealCrypto {
         given: 0,
         ticks: 0,
     };
-    RealCrypto::with_entropy(Network::Regtest, Box::new(Source(Generator::new(registers))))
+    RealCrypto::with_entropy(
+        Network::Regtest,
+        Box::new(Source(Generator::new(registers))),
+    )
 }
 
 /// A source that gives the same bytes to every fill.

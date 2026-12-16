@@ -5,10 +5,10 @@
 //! `specte-qr-encode`.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
-use specte_model::{Action, Clock, Model, ScreenWidgets, Spec, Var, snapshot_widgets};
+use specte_model::{snapshot_widgets, Action, Clock, Model, ScreenWidgets, Spec, Var};
 
 mod legacy {
     include!("../../qr-encode/tests/support/legacy_frames.rs");

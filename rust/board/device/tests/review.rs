@@ -39,8 +39,10 @@ use specte_device::pointer::{Pointer, Sample, Slide};
 use specte_device::tap::{hit, Tap};
 use specte_device::{Flow, Session};
 use specte_model::{char_px, Clock, Crypto, Model, PageVm, ScreenWidgets, Spec, Var};
-use specte_qr_encode::{DEFAULT_RATE_MS, PsbtQr, PsbtQrDecoder, QrFormat};
-use specte_render::{draw, draw_text, font_for, line_height, parse_color, Align, Canvas, TextStyle, VAlign, Wrap};
+use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
+use specte_render::{
+    draw, draw_text, font_for, line_height, parse_color, Align, Canvas, TextStyle, VAlign, Wrap,
+};
 use specte_wallet::network::p2wpkh;
 use specte_wallet::path::HARDENED;
 use specte_wallet::psbt;
@@ -94,7 +96,9 @@ impl Clock for Set {
 /// The wallet with the key of the test mnemonic, on regtest as the stories are.
 fn wallet() -> RealCrypto {
     let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(Fixed));
-    crypto.load_words(WORDS).expect("the key of the test mnemonic");
+    crypto
+        .load_words(WORDS)
+        .expect("the key of the test mnemonic");
     crypto
 }
 
@@ -332,7 +336,10 @@ fn ask(session: &mut Session, tx: &Tx) -> Vec<serde_json::Value> {
         if session.screen().template != "prompt" {
             break;
         }
-        answers.extend(send(session, &serde_json::json!({ "cmd": "click", "text": "Confirm" })));
+        answers.extend(send(
+            session,
+            &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+        ));
     }
     assert_eq!(
         session.screen().template,
@@ -383,8 +390,8 @@ fn save(picture: &Picture, name: &str) -> PathBuf {
         std::fs::create_dir_all(dir).expect("the folder of the pictures");
     }
     let mut pixels = picture.pixels.clone();
-    let canvas = Canvas::new(&mut pixels, Size::new(WIDTH as u32, HEIGHT as u32))
-        .expect("the panel's size");
+    let canvas =
+        Canvas::new(&mut pixels, Size::new(WIDTH as u32, HEIGHT as u32)).expect("the panel's size");
     std::fs::write(
         &path,
         specte_render::png::encode(&canvas).expect("the picture written"),
@@ -418,8 +425,8 @@ impl Reader {
         let mut glyphs = HashMap::new();
         for c in ' '..='~' {
             let mut pixels = vec![Rgb888::BLACK; (advance * size) as usize];
-            let mut canvas = Canvas::new(&mut pixels, Size::new(advance as u32, size as u32))
-                .expect("a cell");
+            let mut canvas =
+                Canvas::new(&mut pixels, Size::new(advance as u32, size as u32)).expect("a cell");
             draw_text(
                 &mut canvas,
                 Rectangle::new(Point::zero(), Size::new(advance as u32, size as u32)),
@@ -434,7 +441,10 @@ impl Reader {
                     alpha: u8::MAX,
                 },
             );
-            glyphs.insert(ink(&pixels, advance, size, 0, 0, advance, size, Rgb888::BLACK), c);
+            glyphs.insert(
+                ink(&pixels, advance, size, 0, 0, advance, size, Rgb888::BLACK),
+                c,
+            );
         }
         let colors = &Spec::load().theme["colors"];
         Reader {
@@ -449,19 +459,34 @@ impl Reader {
 
     /// The characters of the `cells` cells that start at (`x`, `top`) on a ground: a cell
     /// without ink is a space. The spaces after the last character are not part of the line.
-    fn line(&self, picture: &Picture, x: i32, top: i32, cells: usize, ground: Rgb888) -> Result<String, String> {
+    fn line(
+        &self,
+        picture: &Picture,
+        x: i32,
+        top: i32,
+        cells: usize,
+        ground: Rgb888,
+    ) -> Result<String, String> {
         let mut text = String::new();
         for at in 0..cells {
             let left = x + at as i32 * self.advance;
-            let seen = ink(&picture.pixels, WIDTH, HEIGHT, left, top, self.advance, self.size, ground);
+            let seen = ink(
+                &picture.pixels,
+                WIDTH,
+                HEIGHT,
+                left,
+                top,
+                self.advance,
+                self.size,
+                ground,
+            );
             if seen.iter().all(|byte| *byte == 0) {
                 text.push(' ');
                 continue;
             }
-            let c = self
-                .glyphs
-                .get(&seen)
-                .ok_or_else(|| format!("ink at x {left}, row top {top}, that is no character of the font"))?;
+            let c = self.glyphs.get(&seen).ok_or_else(|| {
+                format!("ink at x {left}, row top {top}, that is no character of the font")
+            })?;
             text.push(*c);
         }
         Ok(text.trim_end().to_string())
@@ -469,7 +494,15 @@ impl Reader {
 
     /// The rows of a region of the screen from its top to `bottom`, one line of this font
     /// each, `cells` wide.
-    fn rows(&self, picture: &Picture, x: i32, top: i32, bottom: i32, cells: usize, ground: Rgb888) -> Vec<String> {
+    fn rows(
+        &self,
+        picture: &Picture,
+        x: i32,
+        top: i32,
+        bottom: i32,
+        cells: usize,
+        ground: Rgb888,
+    ) -> Vec<String> {
         let mut rows = Vec::new();
         let mut at = top;
         while at + self.size <= bottom {
@@ -486,12 +519,22 @@ impl Reader {
     /// in the line that starts at `top` (a text the screen centres): found by its ink, and
     /// read from the left of its cells, which is the left of the ink or a few pixels before
     /// it (a glyph may leave its first column empty). Nothing drawn is an empty line.
-    fn line_at_ink(&self, picture: &Picture, top: i32, left: i32, right: i32, ground: Rgb888) -> String {
+    fn line_at_ink(
+        &self,
+        picture: &Picture,
+        top: i32,
+        left: i32,
+        right: i32,
+        ground: Rgb888,
+    ) -> String {
         let column_of = |x: i32| (top..top + self.size).any(|y| picture.at(x, y) != ground);
         let Some(first) = (left..right).find(|x| column_of(*x)) else {
             return String::new();
         };
-        let last = (left..right).rev().find(|x| column_of(*x)).expect("the right of the text");
+        let last = (left..right)
+            .rev()
+            .find(|x| column_of(*x))
+            .expect("the right of the text");
         (0..self.advance)
             .filter_map(|back| {
                 let x = first - back;
@@ -522,7 +565,10 @@ impl Reader {
             "the rows the pixels hold are the rows the view model says are on the screen (first {})",
             page.first
         );
-        assert!(rest.iter().all(String::is_empty), "drawn under the rows of the page: {rest:?}");
+        assert!(
+            rest.iter().all(String::is_empty),
+            "drawn under the rows of the page: {rest:?}"
+        );
         content.to_vec()
     }
 
@@ -530,17 +576,26 @@ impl Reader {
     /// the centring of the button put it, and read from the left of that ink.
     fn button(&self, picture: &Picture, screen: &ScreenWidgets, wanted: &str) {
         let Some(button) = screen.buttons.iter().find(|b| b.text == wanted) else {
-            panic!("no button {wanted:?} in the view model: {:?}", screen.buttons);
+            panic!(
+                "no button {wanted:?} in the view model: {:?}",
+                screen.buttons
+            );
         };
         // the band inside the rounded corners of the button
         let (left, top) = (button.x as i32, button.y as i32 + 11);
-        let (right, bottom) = ((button.x + button.w) as i32, (button.y + button.h) as i32 - 11);
+        let (right, bottom) = (
+            (button.x + button.w) as i32,
+            (button.y + button.h) as i32 - 11,
+        );
         let ink_at = |x: i32, y: i32| picture.at(x, y) != self.button;
         let column_of = |x: i32| (top..bottom).any(|y| ink_at(x, y));
         let Some(first) = (left..right).find(|x| column_of(*x)) else {
             panic!("no text drawn in the button {wanted:?}");
         };
-        let last = (left..right).rev().find(|x| column_of(*x)).expect("the right of the text");
+        let last = (left..right)
+            .rev()
+            .find(|x| column_of(*x))
+            .expect("the right of the text");
         // the text stands in the middle of the height of the button, one line of the font;
         // its cells start at the left of its ink or a few pixels before it (a glyph may
         // leave its first column empty)
@@ -562,7 +617,16 @@ impl Reader {
 
 /// The ink of the cell (`x`, `top`), `w` by `h` pixels, on a screen `width` wide: a bit for
 /// every pixel that is not the ground. What lies outside the screen is nothing.
-fn ink(pixels: &[Rgb888], width: i32, height: i32, x: i32, top: i32, w: i32, h: i32, ground: Rgb888) -> Ink {
+fn ink(
+    pixels: &[Rgb888],
+    width: i32,
+    height: i32,
+    x: i32,
+    top: i32,
+    w: i32,
+    h: i32,
+    ground: Rgb888,
+) -> Ink {
     let mut bits = vec![0u8; ((w * h) as usize).div_ceil(8)];
     for row in 0..h {
         for column in 0..w {
@@ -596,7 +660,11 @@ impl Shown {
     }
 
     fn rows(&self, details: bool) -> &Vec<String> {
-        if details { &self.details } else { &self.summary }
+        if details {
+            &self.details
+        } else {
+            &self.summary
+        }
     }
 }
 
@@ -625,7 +693,9 @@ fn read_review(session: &mut Session, name: &str, reader: &Reader) -> Shown {
         let mut at = 0;
         while session.take_screen().is_some() {
             let picture = panel(session);
-            shown.pictures.push(save(&picture, &format!("{name}-{page}-{at}")));
+            shown
+                .pictures
+                .push(save(&picture, &format!("{name}-{page}-{at}")));
             at += 1;
             let screen = session.screen();
             let [up] = screen.pages.as_slice() else {
@@ -647,22 +717,35 @@ fn read_review(session: &mut Session, name: &str, reader: &Reader) -> Shown {
             // the last window ends at the last row, so it starts higher than a whole
             // window's worth down: what was read already is not read twice
             let again = read.saturating_sub(up.first);
-            assert!(again <= rows.len(), "{name}, {page}: the windows follow one another");
+            assert!(
+                again <= rows.len(),
+                "{name}, {page}: the windows follow one another"
+            );
             read = up.first + rows.len();
             shown.rows_mut(details).extend_from_slice(&rows[again..]);
             if !session.scroll(up.shown as i64) {
                 break;
             }
         }
-        assert_eq!(read, total, "{name}, {page}: every row of the page was on the screen");
+        assert_eq!(
+            read, total,
+            "{name}, {page}: every row of the page was on the screen"
+        );
     }
-    assert!(session.model().in_host_request(), "the request is still open");
+    assert!(
+        session.model().in_host_request(),
+        "the request is still open"
+    );
     shown
 }
 
 impl Shown {
     fn rows_mut(&mut self, details: bool) -> &mut Vec<String> {
-        if details { &mut self.details } else { &mut self.summary }
+        if details {
+            &mut self.details
+        } else {
+            &mut self.summary
+        }
     }
 }
 
@@ -691,9 +774,18 @@ fn toggle(session: &mut Session, reader: &Reader) {
     };
     let picture = panel(session);
     let read = reader
-        .line(&picture, caption.0 as i32, caption.1 as i32, (caption.2 / reader.advance as i64) as usize, reader.background)
+        .line(
+            &picture,
+            caption.0 as i32,
+            caption.1 as i32,
+            (caption.2 / reader.advance as i64) as usize,
+            reader.background,
+        )
         .unwrap_or_else(|refused| panic!("the caption of the switch: {refused}"));
-    assert_eq!(read, "Show detailed information", "the caption as it is drawn");
+    assert_eq!(
+        read, "Show detailed information",
+        "the caption as it is drawn"
+    );
     let answers = send(
         session,
         &serde_json::json!({ "cmd": "click", "text": "toggle" }),
@@ -702,7 +794,10 @@ fn toggle(session: &mut Session, reader: &Reader) {
         answers.iter().all(|answer| answer["event"] != "host"),
         "the switch answers nothing to the host: {answers:?}"
     );
-    assert!(session.model().in_host_request(), "the request is still open");
+    assert!(
+        session.model().in_host_request(),
+        "the request is still open"
+    );
 }
 
 /// What the title of the screen says, read from the pixels: every row of the box the view
@@ -719,7 +814,15 @@ fn title_of(session: &Session) -> String {
     // the title is centred: each of its lines stands where its width puts it
     ((title.y as i32)..(title.y + title.h) as i32 - reader.size)
         .step_by(reader.pitch as usize)
-        .map(|top| reader.line_at_ink(&picture, top, title.x as i32, (title.x + title.w) as i32, reader.background))
+        .map(|top| {
+            reader.line_at_ink(
+                &picture,
+                top,
+                title.x as i32,
+                (title.x + title.w) as i32,
+                reader.background,
+            )
+        })
         .filter(|line| !line.is_empty())
         .collect::<Vec<_>>()
         .join("\n")
@@ -755,7 +858,9 @@ fn address_is_not(text: &str, output: &TxOut) {
 /// The reader for the font the pages are drawn in: the body of the theme.
 fn reader() -> Reader {
     let spec = Spec::load();
-    let font = spec.theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22");
+    let font = spec.theme["styles"]["body"]["font"]
+        .as_str()
+        .unwrap_or("roboto_22");
     Reader::new(spec.theme["fonts"][font]["px"].as_i64().unwrap_or(22) as i32)
 }
 
@@ -763,7 +868,9 @@ fn reader() -> Reader {
 /// the wallet for its eighth, the input of the default wallet; version 1, a locktime, RBF.
 fn seven_payments(wallet: &RealCrypto) -> (Tx, Vec<TxOut>, Spend, Spend) {
     let input = mine(wallet, &DEFAULT, 0, 0, 100_000_000);
-    let mut outputs: Vec<TxOut> = (0..7).map(|at| pay(10_000_000 + at, 0x11 + at as u8)).collect();
+    let mut outputs: Vec<TxOut> = (0..7)
+        .map(|at| pay(10_000_000 + at, 0x11 + at as u8))
+        .collect();
     // the change of the wallet: its second branch, the derivation on the output
     let change = mine(wallet, &DEFAULT, 1, 5, 29_000_000);
     outputs.push(to(&change));
@@ -811,7 +918,10 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
     assert!(!summary.contains("WARNING!"), "{summary}");
     assert!(!details.contains("WARNING!"), "{details}");
     let title = title_of(&session);
-    assert_eq!(title, format!("Inputs:\n{}\nfrom \"Default\"", coins(input.sat)));
+    assert_eq!(
+        title,
+        format!("Inputs:\n{}\nfrom \"Default\"", coins(input.sat))
+    );
 }
 
 /// The `slide` command of the console is a finger: on a request of the host, the page moves
@@ -826,7 +936,11 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let mut hand = device(&[]);
     assert!(ask(&mut tool, &tx).iter().all(|a| a["event"] != "host"));
     assert!(ask(&mut hand, &tx).iter().all(|a| a["event"] != "host"));
-    assert_eq!(page_up(&tool).rows.len(), 29, "a review longer than a screen holds");
+    assert_eq!(
+        page_up(&tool).rows.len(),
+        29,
+        "a review longer than a screen holds"
+    );
     let (mut pointer, mut slide) = (Pointer::new(8), Slide::new());
     let (x, row) = (240, page_up(&hand).line_h as i32);
 
@@ -843,7 +957,14 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     }
 
     /// A finger on the panel slides `slides` times two rows down the page.
-    fn by_finger(hand: &mut Session, pointer: &mut Pointer, slide: &mut Slide, x: i32, row: i32, slides: usize) {
+    fn by_finger(
+        hand: &mut Session,
+        pointer: &mut Pointer,
+        slide: &mut Slide,
+        x: i32,
+        row: i32,
+        slides: usize,
+    ) {
         for _ in 0..slides {
             let was = page_up(hand).first;
             finger(hand, pointer, slide, Some((x, 400)));
@@ -856,18 +977,52 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let last = page_up(&tool).last();
     for first in 1..=last {
         let said = by_command(&mut tool, 1);
-        assert_eq!(said.len(), 2, "the screen, then the acknowledgement: {said:?}");
-        assert_eq!((said[0]["event"].clone(), said[0]["seq"].clone(), said[1]["moved"].clone()), (serde_json::json!("screen"), said[1]["seq"].clone(), serde_json::json!(1)));
-        assert!(tool.take_screen().is_some(), "the panel is given the screen again");
+        assert_eq!(
+            said.len(),
+            2,
+            "the screen, then the acknowledgement: {said:?}"
+        );
+        assert_eq!(
+            (
+                said[0]["event"].clone(),
+                said[0]["seq"].clone(),
+                said[1]["moved"].clone()
+            ),
+            (
+                serde_json::json!("screen"),
+                said[1]["seq"].clone(),
+                serde_json::json!(1)
+            )
+        );
+        assert!(
+            tool.take_screen().is_some(),
+            "the panel is given the screen again"
+        );
         if first % 2 == 0 {
             by_finger(&mut hand, &mut pointer, &mut slide, x, row, 1);
-            assert_eq!(page_up(&hand).first, first, "the finger is where the command is");
-            assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels at row {first}");
+            assert_eq!(
+                page_up(&hand).first,
+                first,
+                "the finger is where the command is"
+            );
+            assert_eq!(
+                panel(&tool).pixels,
+                panel(&hand).pixels,
+                "the same pixels at row {first}"
+            );
         }
         let up = page_up(&tool);
         let shown = reader.page(&panel(&tool), &up);
-        assert_eq!(shown.first().map(String::as_str), up.rows.get(first).map(|row| row.text.as_str()));
-        assert_eq!(shown.last().map(String::as_str), up.rows.get(first + up.shown - 1).map(|row| row.text.as_str()));
+        assert_eq!(
+            shown.first().map(String::as_str),
+            up.rows.get(first).map(|row| row.text.as_str())
+        );
+        assert_eq!(
+            shown.last().map(String::as_str),
+            up.rows
+                .get(first + up.shown - 1)
+                .map(|row| row.text.as_str())
+        );
     }
     // the hand is a row behind where the loop left it: a row more brings it to the end too
     if page_up(&hand).first < last {
@@ -879,30 +1034,74 @@ fn the_slide_command_moves_the_page_as_a_finger_does_and_confirms_nothing() {
     let hand_at_end = panel(&hand).pixels;
     // at the end: the command is refused, the sequence stays, the panel does not change
     let (seq, before) = (tool.seq(), panel(&tool).pixels);
-    assert_eq!(before, hand_at_end, "the tool and the hand show the same last screen");
+    assert_eq!(
+        before, hand_at_end,
+        "the tool and the hand show the same last screen"
+    );
     let said = by_command(&mut tool, 1);
     assert_eq!(said.len(), 1, "{said:?}");
-    assert_eq!((said[0]["ok"].clone(), said[0]["error"].clone()), (serde_json::json!(false), serde_json::json!("the page is at that end")));
-    assert_eq!((tool.seq(), panel(&tool).pixels), (seq, before.clone()), "nothing changed");
+    assert_eq!(
+        (said[0]["ok"].clone(), said[0]["error"].clone()),
+        (
+            serde_json::json!(false),
+            serde_json::json!("the page is at that end")
+        )
+    );
+    assert_eq!(
+        (tool.seq(), panel(&tool).pixels),
+        (seq, before.clone()),
+        "nothing changed"
+    );
     // nor does a finger move the page past its end
     finger(&mut hand, &mut pointer, &mut slide, Some((x, 400)));
-    finger(&mut hand, &mut pointer, &mut slide, Some((x, 400 - row * 2)));
+    finger(
+        &mut hand,
+        &mut pointer,
+        &mut slide,
+        Some((x, 400 - row * 2)),
+    );
     finger(&mut hand, &mut pointer, &mut slide, None);
-    assert_eq!(page_up(&hand).first, last, "nor does a finger move the page past its end");
-    assert_eq!(panel(&hand).pixels, before, "the same pixels at the end of the page");
+    assert_eq!(
+        page_up(&hand).first,
+        last,
+        "nor does a finger move the page past its end"
+    );
+    assert_eq!(
+        panel(&hand).pixels,
+        before,
+        "the same pixels at the end of the page"
+    );
     // the way back: three rows
     by_command(&mut tool, -3);
     assert_eq!(page_up(&tool).first, last - 3);
     finger(&mut hand, &mut pointer, &mut slide, Some((x, 300)));
-    finger(&mut hand, &mut pointer, &mut slide, Some((x, 300 + row * 3)));
+    finger(
+        &mut hand,
+        &mut pointer,
+        &mut slide,
+        Some((x, 300 + row * 3)),
+    );
     finger(&mut hand, &mut pointer, &mut slide, None);
     assert_eq!(page_up(&hand).first, last - 3, "a finger: three rows back");
-    assert_eq!(panel(&tool).pixels, panel(&hand).pixels, "the same pixels on the way back");
+    assert_eq!(
+        panel(&tool).pixels,
+        panel(&hand).pixels,
+        "the same pixels on the way back"
+    );
     assert_eq!(tool.screen().template, "transaction");
-    assert!(tool.model().in_host_request(), "nothing was confirmed by a slide");
+    assert!(
+        tool.model().in_host_request(),
+        "nothing was confirmed by a slide"
+    );
     // a click works after the slides: Confirm signs, and the host has its signature
-    let said = send(&mut tool, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
-    let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
+    let said = send(
+        &mut tool,
+        &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+    );
+    let signed = said
+        .iter()
+        .find(|l| l["event"] == "host")
+        .expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
     let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
     let signature = answered.inputs[0].partial_sigs[&input.key];
@@ -949,24 +1148,46 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let (tx, _, input, ..) = seven_payments(&wallet());
     let mut session = device(&[]);
     let answers = ask(&mut session, &tx);
-    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
-    assert!(session.take_screen().is_some(), "the first screen of the review");
+    assert!(
+        answers.iter().all(|answer| answer["event"] != "host"),
+        "{answers:?}"
+    );
+    assert!(
+        session.take_screen().is_some(),
+        "the first screen of the review"
+    );
     let (mut pointer, mut slide) = (Pointer::new(8), Slide::new());
     let up = page_up(&session);
-    assert_eq!((up.first, up.shown, up.rows.len()), (0, 22, 29), "the page from its top");
+    assert_eq!(
+        (up.first, up.shown, up.rows.len()),
+        (0, 22, 29),
+        "the page from its top"
+    );
     let row = up.line_h as usize;
     // the finger comes down in the page and goes up half a row at a time: every second
     // reading is a row down the page, and the panel shows the rows of that window
     assert!(finger(&mut session, &mut pointer, &mut slide, Some((240, 400))).is_empty());
     for step in 1..=6 {
-        let said = finger(&mut session, &mut pointer, &mut slide, Some((240, 400 - (row * step / 2) as i32)));
+        let said = finger(
+            &mut session,
+            &mut pointer,
+            &mut slide,
+            Some((240, 400 - (row * step / 2) as i32)),
+        );
         assert!(said.is_empty(), "a slide says nothing: {said:?}");
         let up = page_up(&session);
         assert_eq!(up.first, step / 2, "a row of the page for a row of the way");
-        assert_eq!(session.take_screen().is_some(), step.is_multiple_of(2), "the panel shows the page again when a row went by");
+        assert_eq!(
+            session.take_screen().is_some(),
+            step.is_multiple_of(2),
+            "the panel shows the page again when a row went by"
+        );
         let picture = panel(&session);
         let shown = reader.page(&picture, &up);
-        assert_eq!(shown[0], up.rows[up.first].text, "the first row on the screen");
+        assert_eq!(
+            shown[0], up.rows[up.first].text,
+            "the first row on the screen"
+        );
         reader.button(&picture, session.screen(), "Cancel");
         reader.button(&picture, session.screen(), "Confirm");
     }
@@ -977,25 +1198,54 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
         finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
     }
     let up = page_up(&session);
-    assert_eq!(up.first + up.shown, up.rows.len(), "never past the last row: {}", up.first);
-    assert_eq!(reader.page(&panel(&session), &up).last(), up.rows.last().map(|row| &row.text));
+    assert_eq!(
+        up.first + up.shown,
+        up.rows.len(),
+        "never past the last row: {}",
+        up.first
+    );
+    assert_eq!(
+        reader.page(&panel(&session), &up).last(),
+        up.rows.last().map(|row| &row.text)
+    );
     // the page is at its end: the way back starts at once, one row
     finger(&mut session, &mut pointer, &mut slide, None);
     finger(&mut session, &mut pointer, &mut slide, Some((240, 300)));
-    finger(&mut session, &mut pointer, &mut slide, Some((240, 300 + row as i32)));
+    finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((240, 300 + row as i32)),
+    );
     assert_eq!(page_up(&session).first, up.first - 1);
     // a push of less than a row past an end moves nothing and is forgotten: the way back
     // starts at once there too, a row of the page for a row of the way, not a row and a half
     finger(&mut session, &mut pointer, &mut slide, None);
     finger(&mut session, &mut pointer, &mut slide, Some((240, 300)));
     finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
-    assert_eq!(page_up(&session).first, up.first, "the end of the page again");
+    assert_eq!(
+        page_up(&session).first,
+        up.first,
+        "the end of the page again"
+    );
     finger(&mut session, &mut pointer, &mut slide, Some((240, 88)));
-    assert_eq!(page_up(&session).first, up.first, "past the end nothing moves");
+    assert_eq!(
+        page_up(&session).first,
+        up.first,
+        "past the end nothing moves"
+    );
     finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
-    assert_eq!(page_up(&session).first, up.first, "half a row of the way back is no row");
+    assert_eq!(
+        page_up(&session).first,
+        up.first,
+        "half a row of the way back is no row"
+    );
     finger(&mut session, &mut pointer, &mut slide, Some((240, 112)));
-    assert_eq!(page_up(&session).first, up.first - 1, "and a row of it is one");
+    assert_eq!(
+        page_up(&session).first,
+        up.first - 1,
+        "and a row of it is one"
+    );
     // the same at the top of the page
     finger(&mut session, &mut pointer, &mut slide, None);
     finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
@@ -1004,7 +1254,11 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     finger(&mut session, &mut pointer, &mut slide, Some((240, 512)));
     assert_eq!(page_up(&session).first, 0, "past the top nothing moves");
     finger(&mut session, &mut pointer, &mut slide, Some((240, 500)));
-    assert_eq!(page_up(&session).first, 0, "half a row of the way back is no row");
+    assert_eq!(
+        page_up(&session).first,
+        0,
+        "half a row of the way back is no row"
+    );
     finger(&mut session, &mut pointer, &mut slide, Some((240, 488)));
     assert_eq!(page_up(&session).first, 1, "and a row of it is one");
     // a finger that goes sideways does not move the page
@@ -1017,16 +1271,49 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     // less than a row and leaves over the button: the request is still open, and the
     // device said nothing
     finger(&mut session, &mut pointer, &mut slide, None);
-    let confirm = session.screen().buttons.iter().find(|b| b.text == "Confirm").expect("the Confirm button");
+    let confirm = session
+        .screen()
+        .buttons
+        .iter()
+        .find(|b| b.text == "Confirm")
+        .expect("the Confirm button");
     let (x, y) = (confirm.x + confirm.w / 2, confirm.y + confirm.h / 2);
-    assert!(finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32))).is_empty());
-    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32 - 10)));
-    assert!(said.is_empty(), "a finger that moved taps nothing: {said:?}");
+    assert!(finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32))
+    )
+    .is_empty());
+    let said = finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32 - 10)),
+    );
+    assert!(
+        said.is_empty(),
+        "a finger that moved taps nothing: {said:?}"
+    );
     let said = finger(&mut session, &mut pointer, &mut slide, None);
-    assert!(said.is_empty(), "and taps nothing where it leaves over the button: {said:?}");
+    assert!(
+        said.is_empty(),
+        "and taps nothing where it leaves over the button: {said:?}"
+    );
     // nor one that goes on from the button
-    assert!(finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32))).is_empty());
-    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32 - 60)));
+    assert!(finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32))
+    )
+    .is_empty());
+    let said = finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32 - 60)),
+    );
     assert!(said.is_empty(), "a slide says nothing: {said:?}");
     let said = finger(&mut session, &mut pointer, &mut slide, None);
     assert!(said.is_empty(), "a finger that slid taps nothing: {said:?}");
@@ -1038,10 +1325,18 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     // and the witness utxo, neither the non-witness utxo nor the derivation of the request,
     // so a shorter text than the request: the signature is read in the PSBT, not guessed
     // from its length
-    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32)));
+    let said = finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32)),
+    );
     assert!(said.is_empty(), "a finger that comes down says nothing");
     let said = finger(&mut session, &mut pointer, &mut slide, None);
-    let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
+    let signed = said
+        .iter()
+        .find(|l| l["event"] == "host")
+        .expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
     let answered = psbt::decode_base64(result).expect("the answer is a PSBT");
     let signature = answered.inputs[0].partial_sigs[&input.key];
@@ -1137,9 +1432,18 @@ fn an_input_of_no_wallet_is_asked_about_named_and_warned_about() {
     read(&prompt, "Proceed to the transaction confirmation?");
     reader.button(&picture, screen, "Cancel");
     reader.button(&picture, screen, "Confirm");
-    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
-    answers.extend(send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" })));
-    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
+    assert!(
+        answers.iter().all(|answer| answer["event"] != "host"),
+        "{answers:?}"
+    );
+    answers.extend(send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+    ));
+    assert!(
+        answers.iter().all(|answer| answer["event"] != "host"),
+        "{answers:?}"
+    );
     assert_eq!(session.screen().template, "transaction");
     let shown = read_review(&mut session, "03-input-of-no-wallet", &reader);
     let (summary, details) = (shown.text(false), shown.text(true));
@@ -1169,7 +1473,10 @@ fn unknown_inputs_are_warned_about_as_the_legacy_warns() {
     for details in [false, true] {
         let text = shown.text(details);
         read(&text, "WARNING!");
-        read(&text, "Multiple unknown inputs may be from different wallets!");
+        read(
+            &text,
+            "Multiple unknown inputs may be from different wallets!",
+        );
     }
     read(&shown.text(true), "0: 0.00030000 tBTC from Unknown wallet");
     read(&shown.text(true), "1: 0.00020000 tBTC from Unknown wallet");
@@ -1192,8 +1499,12 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     // cancelled after the review was read
     let mut session = device(&[]);
     show(&mut session, &tx, "05-cancelled", &reader);
-    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Cancel" }));
-    let answered: Vec<&serde_json::Value> = answers.iter().filter(|a| a["event"] == "host").collect();
+    let answers = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Cancel" }),
+    );
+    let answered: Vec<&serde_json::Value> =
+        answers.iter().filter(|a| a["event"] == "host").collect();
     assert_eq!(answered.len(), 1, "{answers:?}");
     assert_eq!(answered[0]["result"], "error: User cancelled");
     assert!(!session.model().in_host_request());
@@ -1201,8 +1512,12 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     // confirmed after the review was read, from the last position of the second page
     let mut session = device(&[]);
     show(&mut session, &tx, "06-confirmed", &reader);
-    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
-    let answered: Vec<&serde_json::Value> = answers.iter().filter(|a| a["event"] == "host").collect();
+    let answers = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+    );
+    let answered: Vec<&serde_json::Value> =
+        answers.iter().filter(|a| a["event"] == "host").collect();
     assert_eq!(answered.len(), 1, "{answers:?}");
     let signed = answered[0]["result"].as_str().expect("the PSBT");
     assert!(signed.starts_with("cHNi"), "a PSBT: {signed}");
@@ -1251,9 +1566,16 @@ fn a_transaction_read_from_a_code_is_reviewed_and_signed_as_one_read_over_usb() 
             if session.screen().template != "prompt" {
                 break;
             }
-            answers.extend(send(session, &serde_json::json!({ "cmd": "click", "text": "Confirm" })));
+            answers.extend(send(
+                session,
+                &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+            ));
         }
-        assert_eq!(session.screen().template, "transaction", "at the confirmation: {answers:?}");
+        assert_eq!(
+            session.screen().template,
+            "transaction",
+            "at the confirmation: {answers:?}"
+        );
         answers
     }
 
@@ -1267,12 +1589,18 @@ fn a_transaction_read_from_a_code_is_reviewed_and_signed_as_one_read_over_usb() 
     // over USB: the way to the confirmation
     let mut usb = device(&[]);
     let over_usb = said(&ask(&mut usb, &tx));
-    assert!(!over_usb.is_empty(), "over USB the request shows its screens");
+    assert!(
+        !over_usb.is_empty(),
+        "over USB the request shows its screens"
+    );
 
     for form in [QrFormat::Text, QrFormat::LegacyBcur, QrFormat::CryptoPsbt] {
         let now = Arc::new(AtomicU64::new(0));
         let mut session = device_with(&[], Box::new(Set(now.clone())));
-        send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Scan QR code" }));
+        send(
+            &mut session,
+            &serde_json::json!({ "cmd": "click", "text": "Scan QR code" }),
+        );
         assert_eq!(session.model().state, "qr.scan", "{form:?}");
 
         // the frames of the code as the encoder of the form makes them (`FRAME_SIZE`,
@@ -1282,37 +1610,75 @@ fn a_transaction_read_from_a_code_is_reviewed_and_signed_as_one_read_over_usb() 
         let mut at = 0;
         while session.model().state == "qr.scan" {
             assert!(at < 400, "{form:?}: the code is never whole");
-            heard.extend(send(&mut session, &serde_json::json!({ "cmd": "qr", "frame": qr.part_at(at) })));
+            heard.extend(send(
+                &mut session,
+                &serde_json::json!({ "cmd": "qr", "frame": qr.part_at(at) }),
+            ));
             at += 1;
         }
         heard.extend(through_the_prompts(&mut session));
 
         // the review is the one `sign` opens over USB: the screens of the scan are not
         // among them
-        let reviewed: Vec<serde_json::Value> = said(&heard).into_iter().filter(|screen| screen["template"] != "progress").collect();
+        let reviewed: Vec<serde_json::Value> = said(&heard)
+            .into_iter()
+            .filter(|screen| screen["template"] != "progress")
+            .collect();
         assert_eq!(reviewed, over_usb, "{form:?}");
 
         // confirmed: the alert of the code, and nothing said to a host over the console
-        let answered = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+        let answered = send(
+            &mut session,
+            &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+        );
         heard.extend(answered.iter().cloned());
-        assert_eq!(session.model().state, "alert.tx_signed", "{form:?}: {answered:?}");
-        assert!(session.model().has_signed_psbt(), "{form:?}: no code is held");
-        assert!(heard.iter().all(|line| line["event"] != "host"), "{form:?}: the camera's answer is the code alone");
+        assert_eq!(
+            session.model().state,
+            "alert.tx_signed",
+            "{form:?}: {answered:?}"
+        );
+        assert!(
+            session.model().has_signed_psbt(),
+            "{form:?}: no code is held"
+        );
+        assert!(
+            heard.iter().all(|line| line["event"] != "host"),
+            "{form:?}: the camera's answer is the code alone"
+        );
 
         // the code of the answer, a tick of its clock at a time, read back by the decoder
         let opened = now.load(Ordering::SeqCst);
         let mut decoder = PsbtQrDecoder::new();
         let mut tick = 0_u64;
         let (signed, shown_in) = loop {
-            now.store(opened + tick * DEFAULT_RATE_MS * 1_000_000, Ordering::SeqCst);
-            let frame = session.model().signed_psbt_frame().expect("the alert shows a code").text;
-            if let Some(bytes) = decoder.receive(&frame).expect("a frame of the code of the answer") {
-                break (Psbt::deserialize(&bytes).expect("the code says a PSBT"), decoder.format().expect("the form of the code"));
+            now.store(
+                opened + tick * DEFAULT_RATE_MS * 1_000_000,
+                Ordering::SeqCst,
+            );
+            let frame = session
+                .model()
+                .signed_psbt_frame()
+                .expect("the alert shows a code")
+                .text;
+            if let Some(bytes) = decoder
+                .receive(&frame)
+                .expect("a frame of the code of the answer")
+            {
+                break (
+                    Psbt::deserialize(&bytes).expect("the code says a PSBT"),
+                    decoder.format().expect("the form of the code"),
+                );
             }
             tick += 1;
-            assert!(tick < 200, "{form:?}: the code of the answer is never whole");
+            assert!(
+                tick < 200,
+                "{form:?}: the code of the answer is never whole"
+            );
         };
-        assert_eq!(shown_in, form, "{form:?}: the answer is a code in the form that came in");
+        assert_eq!(
+            shown_in, form,
+            "{form:?}: the answer is a code in the form that came in"
+        );
         // what was signed is what was read, and the signature verifies over it
         assert_eq!(signed.unsigned_tx, read.unsigned_tx, "{form:?}");
         let signature = signed.inputs[0].partial_sigs[&input.key].clone();
@@ -1335,37 +1701,74 @@ fn a_confirmation_is_bound_to_the_transaction_that_was_reviewed() {
     let (tx, outputs, input, ..) = seven_payments(&wallet);
     let reviewed = psbt::decode_base64(&tx.psbt()).expect("the PSBT that was reviewed");
     // another transaction of the same wallet: one other payment, and no change of the wallet
-    let other = Tx::new(vec![mine(&wallet, &DEFAULT, 0, 1, 100_000)], vec![pay(1_000, 0x33)]);
+    let other = Tx::new(
+        vec![mine(&wallet, &DEFAULT, 0, 1, 100_000)],
+        vec![pay(1_000, 0x33)],
+    );
     let mut session = device(&[]);
     let answers = ask(&mut session, &tx);
-    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
-    assert!(session.take_screen().is_some(), "the first screen of the review");
-    assert_eq!(session.model().confirmation(), None, "nothing is confirmed yet");
+    assert!(
+        answers.iter().all(|answer| answer["event"] != "host"),
+        "{answers:?}"
+    );
+    assert!(
+        session.take_screen().is_some(),
+        "the first screen of the review"
+    );
+    assert_eq!(
+        session.model().confirmation(),
+        None,
+        "nothing is confirmed yet"
+    );
     let (up, title) = (page_up(&session), title_of(&session));
     let rows = reader.page(&panel(&session), &up);
     assert_eq!(rows[0], format!("{} to", coins(10_000_000)), "{rows:?}");
     // the host asks for another transaction while this one waits: the device refuses the
     // request, and the panel keeps the transaction it shows
-    let said = send(&mut session, &serde_json::json!({ "cmd": "host", "request": format!("sign {}", other.psbt()) }));
-    assert!(said.iter().any(|l| l["event"] == "ack" && l["ok"] == false), "{said:?}");
+    let said = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "host", "request": format!("sign {}", other.psbt()) }),
+    );
+    assert!(
+        said.iter().any(|l| l["event"] == "ack" && l["ok"] == false),
+        "{said:?}"
+    );
     assert!(said.iter().all(|l| l["event"] != "host"), "{said:?}");
-    assert!(session.take_screen().is_none(), "the panel is given no other screen");
+    assert!(
+        session.take_screen().is_none(),
+        "the panel is given no other screen"
+    );
     assert_eq!(page_up(&session), up);
-    assert_eq!(reader.page(&panel(&session), &page_up(&session)), rows, "the same rows, from the pixels");
+    assert_eq!(
+        reader.page(&panel(&session), &page_up(&session)),
+        rows,
+        "the same rows, from the pixels"
+    );
     assert_eq!(title_of(&session), title);
     // Confirm signs the transaction that was on the panel: the answer holds its outputs
-    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
-    let answered: Vec<&serde_json::Value> = answers.iter().filter(|a| a["event"] == "host").collect();
+    let answers = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+    );
+    let answered: Vec<&serde_json::Value> =
+        answers.iter().filter(|a| a["event"] == "host").collect();
     assert_eq!(answered.len(), 1, "{answers:?}");
-    let signed = psbt::decode_base64(answered[0]["result"].as_str().expect("the PSBT")).expect("a PSBT");
+    let signed =
+        psbt::decode_base64(answered[0]["result"].as_str().expect("the PSBT")).expect("a PSBT");
     assert_eq!(signed.unsigned_tx.output.len(), outputs.len());
     for (signed, output) in signed.unsigned_tx.output.iter().zip(&outputs) {
-        assert_eq!((signed.value, &signed.script_pubkey), (output.value, &output.script_pubkey));
+        assert_eq!(
+            (signed.value, &signed.script_pubkey),
+            (output.value, &output.script_pubkey)
+        );
     }
     // and the signature is for that transaction: the key of its input verifies it over the
     // transaction of the answer, which is the one the panel showed, input for input
     assert_eq!(signed.inputs.len(), 1);
-    assert_eq!(signed.unsigned_tx.input[0].previous_output, reviewed.unsigned_tx.input[0].previous_output);
+    assert_eq!(
+        signed.unsigned_tx.input[0].previous_output,
+        reviewed.unsigned_tx.input[0].previous_output
+    );
     assert_eq!(
         (signed.unsigned_tx.version, signed.unsigned_tx.lock_time),
         (reviewed.unsigned_tx.version, reviewed.unsigned_tx.lock_time)
@@ -1376,16 +1779,33 @@ fn a_confirmation_is_bound_to_the_transaction_that_was_reviewed() {
         "the signature does not verify over the transaction that was on the panel"
     );
     assert!(!session.model().in_host_request());
-    assert_eq!(session.model().confirmation(), None, "the confirmation is spent by the signature");
+    assert_eq!(
+        session.model().confirmation(),
+        None,
+        "the confirmation is spent by the signature"
+    );
 
     // a transaction the user backed out of: the host has its refusal, and nothing that
     // follows on the console is a signature
     let mut session = device(&[]);
     let answers = ask(&mut session, &other);
-    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
-    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Cancel" }));
-    assert_eq!(answers.iter().filter(|a| a["event"] == "host").count(), 1, "{answers:?}");
-    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+    assert!(
+        answers.iter().all(|answer| answer["event"] != "host"),
+        "{answers:?}"
+    );
+    let answers = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Cancel" }),
+    );
+    assert_eq!(
+        answers.iter().filter(|a| a["event"] == "host").count(),
+        1,
+        "{answers:?}"
+    );
+    let answers = send(
+        &mut session,
+        &serde_json::json!({ "cmd": "click", "text": "Confirm" }),
+    );
     assert!(answers.iter().all(|a| a["event"] != "host"), "{answers:?}");
     assert_eq!(session.model().confirmation(), None);
 }
@@ -1403,7 +1823,12 @@ fn an_output_that_may_be_change_is_shown_as_a_payment_and_says_so() {
     );
     tx.belongs.push((0, change));
     let mut session = device(&[]);
-    let shown = show(&mut session, &tx, "07-change-that-cannot-be-checked", &reader);
+    let shown = show(
+        &mut session,
+        &tx,
+        "07-change-that-cannot-be-checked",
+        &reader,
+    );
     let summary = shown.text(false);
     read(&summary, "0.00030000 tBTC to");
     address_is(&summary, &tx.outputs[0]);
@@ -1436,14 +1861,22 @@ fn a_false_change_claim_is_refused_before_there_is_a_confirmation() {
         &mut session,
         &serde_json::json!({ "cmd": "host", "request": format!("sign {}", tx.psbt()) }),
     );
-    let answered: Vec<&serde_json::Value> = answers.iter().filter(|a| a["event"] == "host").collect();
+    let answered: Vec<&serde_json::Value> =
+        answers.iter().filter(|a| a["event"] == "host").collect();
     assert_eq!(answered.len(), 1, "{answers:?}");
     assert_eq!(
         answered[0]["result"],
         "error: false-change: output 0: claims a derivation of the wallet, pays another script"
     );
-    assert_eq!(session.screen().template, "menu", "no confirmation was shown");
-    assert!(session.screen().pages.is_empty(), "no page of the review is on the screen");
+    assert_eq!(
+        session.screen().template,
+        "menu",
+        "no confirmation was shown"
+    );
+    assert!(
+        session.screen().pages.is_empty(),
+        "no page of the review is on the screen"
+    );
     assert!(!session.model().in_host_request());
 }
 

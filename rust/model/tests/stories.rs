@@ -53,7 +53,10 @@ fn check_stand_ins(
     let mut with_stand_ins = 0;
     let mut by_kind: BTreeMap<FallbackKind, usize> = BTreeMap::new();
     for story in &spec.stories {
-        let lines = passed_through.get(&story.id).map(Vec::as_slice).unwrap_or(&[]);
+        let lines = passed_through
+            .get(&story.id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
         let count = lines.len();
         let named = kept.get(&story.id).and_then(|v| v.as_u64()).unwrap_or(0) as usize;
         with_stand_ins += usize::from(count > 0);
@@ -74,7 +77,10 @@ fn check_stand_ins(
             ));
         }
         if count > 0 {
-            let kinds: Vec<String> = kinds.iter().map(|(k, n)| format!("{} {}", k.name(), n)).collect();
+            let kinds: Vec<String> = kinds
+                .iter()
+                .map(|(k, n)| format!("{} {}", k.name(), n))
+                .collect();
             println!("stand-ins\t{}\t{}\t{}", story.id, count, kinds.join(", "));
         }
     }
@@ -91,7 +97,10 @@ fn check_stand_ins(
         with_stand_ins,
         spec.stories.len()
     );
-    let kinds: Vec<String> = by_kind.iter().map(|(k, n)| format!("{} {}", k.name(), n)).collect();
+    let kinds: Vec<String> = by_kind
+        .iter()
+        .map(|(k, n)| format!("{} {}", k.name(), n))
+        .collect();
     println!("stand-ins over the stories, by kind: {}", kinds.join(", "));
     let mut as_kept = serde_json::Map::new();
     for (id, lines) in passed_through {
@@ -278,7 +287,13 @@ fn stories_replay_in_the_model() {
         let mut response: Option<String> = None;
         let mut seen = 0;
         for f in new_lines(&model, &mut seen) {
-            println!("stand-in\t{}\tsetup\t{}\t{}\t{}", story.id, f.kind.name(), f.asked, f.what);
+            println!(
+                "stand-in\t{}\tsetup\t{}\t{}\t{}",
+                story.id,
+                f.kind.name(),
+                f.asked,
+                f.what
+            );
         }
         for (i, step) in story.steps.iter().enumerate() {
             let action = step.get("action").and_then(|a| a.as_str());
@@ -326,7 +341,14 @@ fn stories_replay_in_the_model() {
                 }
             }
             for f in new_lines(&model, &mut seen) {
-                println!("stand-in\t{}\t{}\t{}\t{}\t{}", story.id, i, f.kind.name(), f.asked, f.what);
+                println!(
+                    "stand-in\t{}\t{}\t{}\t{}\t{}",
+                    story.id,
+                    i,
+                    f.kind.name(),
+                    f.asked,
+                    f.what
+                );
             }
             if let Some(expect) = expect {
                 check_step(

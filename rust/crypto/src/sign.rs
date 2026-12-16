@@ -55,7 +55,13 @@ const NAMED_WALLETS: usize = 4;
 fn summary<'a>(spent: impl Iterator<Item = (Option<&'a str>, u64)>, main: bool) -> String {
     let unit = if main { "BTC" } else { "tBTC" };
     let mut lines: Vec<String> = spent
-        .map(|(wallet, amount)| format!("{} {unit}\nfrom \"{}\"", coins(amount), wallet.unwrap_or("Unknown wallet")))
+        .map(|(wallet, amount)| {
+            format!(
+                "{} {unit}\nfrom \"{}\"",
+                coins(amount),
+                wallet.unwrap_or("Unknown wallet")
+            )
+        })
         .collect();
     if lines.len() > NAMED_WALLETS {
         let more = lines.len() - NAMED_WALLETS;
@@ -450,9 +456,9 @@ fn unread(index: usize, why: psbt::Unread) -> String {
         psbt::Unread::Inconsistent { script: true } => format!(
             "witness_utxo and non_witness_utxo carry another script_pubkey on input {index}"
         ),
-        psbt::Unread::Inconsistent { script: false } => format!(
-            "witness_utxo and non_witness_utxo carry another value on input {index}"
-        ),
+        psbt::Unread::Inconsistent { script: false } => {
+            format!("witness_utxo and non_witness_utxo carry another value on input {index}")
+        }
         psbt::Unread::NotAWitnessInput => {
             format!("witness_utxo on input {index}, which is not a SegWit input")
         }
@@ -499,15 +505,19 @@ fn screens(
     let mut detected: Vec<usize> = Vec::new();
     let mut places_input = |index: usize, script: &ScriptBuf| {
         let input = &psbt.inputs[index];
-        let found = detected.iter().copied().chain(0..wallets.len()).find_map(|at| {
-            places(
-                secp,
-                &wallets[at].descriptor,
-                &input.bip32_derivation,
-                script,
-            )
-            .map(|derived| (at, derived))
-        });
+        let found = detected
+            .iter()
+            .copied()
+            .chain(0..wallets.len())
+            .find_map(|at| {
+                places(
+                    secp,
+                    &wallets[at].descriptor,
+                    &input.bip32_derivation,
+                    script,
+                )
+                .map(|derived| (at, derived))
+            });
         if let Some((at, _)) = found {
             if !detected.contains(&at) {
                 detected.push(at);
@@ -521,8 +531,8 @@ fn screens(
     let mut used: Vec<(usize, u32, u32)> = Vec::new();
     let mut spends: Vec<Option<usize>> = Vec::with_capacity(count);
     for index in 0..count {
-        let placed = places_input(index, &inputs[index].script_pubkey)
-            .map(|(at, (index_of, branch))| {
+        let placed =
+            places_input(index, &inputs[index].script_pubkey).map(|(at, (index_of, branch))| {
                 let gap = &mut allowed[at][branch as usize];
                 *gap = (*gap).max(index_of + GAP_LIMIT + 1);
                 used.push((at, index_of, branch));
@@ -545,7 +555,10 @@ fn screens(
     }
     let unit = if network.is_main() { "BTC" } else { "tBTC" };
     review.summary = summary(
-        order.iter().zip(&spent).map(|(bucket, amount)| (bucket.map(|at| wallets[at].name.as_str()), *amount)),
+        order
+            .iter()
+            .zip(&spent)
+            .map(|(bucket, amount)| (bucket.map(|at| wallets[at].name.as_str()), *amount)),
         network.is_main(),
     );
     review.unknown_wallet = order.contains(&None);
@@ -678,7 +691,14 @@ fn screens(
             if output.label.is_empty() { 3 } else { 4 },
         ));
         page.extend(output.warnings.iter().enumerate().map(|(at, warning)| {
-            format!("{WARNED}{}", if at == 0 { format!("WARNING! {warning}") } else { warning.clone() })
+            format!(
+                "{WARNED}{}",
+                if at == 0 {
+                    format!("WARNING! {warning}")
+                } else {
+                    warning.clone()
+                }
+            )
         }));
     }
     if fee > 0 {

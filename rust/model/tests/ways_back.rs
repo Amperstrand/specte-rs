@@ -63,7 +63,10 @@ fn at_the_wallet() -> Model {
         vars_with(&[("wallets", Var::List(vec!["Default".into()]))]),
     );
     click(&mut model, "Default");
-    assert_eq!((model.state.as_str(), stack(&model)), ("wallet.address", vec!["wallets.list"]));
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("wallet.address", vec!["wallets.list"])
+    );
     model
 }
 
@@ -100,7 +103,10 @@ fn saved_to_the_flash(model: &mut Model) {
     click(model, DONE);
     assert_eq!(
         (model.state.as_str(), stack(model)),
-        ("alert.key_stored", vec!["menu.main", "settings", "storage.flash"]),
+        (
+            "alert.key_stored",
+            vec!["menu.main", "settings", "storage.flash"]
+        ),
         "the alert puts no entry of its own on the stack"
     );
 }
@@ -115,9 +121,17 @@ fn leaves_the_storage(model: &mut Model) {
         "the storage menu is back, once"
     );
     click(model, BACK);
-    assert_eq!((model.state.as_str(), stack(model)), ("settings", vec!["menu.main"]), "one Back reaches the settings");
+    assert_eq!(
+        (model.state.as_str(), stack(model)),
+        ("settings", vec!["menu.main"]),
+        "one Back reaches the settings"
+    );
     click(model, BACK);
-    assert_eq!((model.state.as_str(), stack(model)), ("menu.main", vec![]), "one Back more reaches the main menu");
+    assert_eq!(
+        (model.state.as_str(), stack(model)),
+        ("menu.main", vec![]),
+        "one Back more reaches the main menu"
+    );
 }
 
 /// A model on the screen of the single master public key of the key the stories make.
@@ -144,7 +158,11 @@ fn the_way_back_from_an_alert_of_a_save_of_bip85_shows_the_menu_once() {
     ] {
         let mut model = device_with_a_key();
         click(&mut model, "Deterministic derivation (BIP-85)");
-        assert_eq!((model.state.as_str(), stack(&model)), ("bip85.menu", vec!["menu.main"]), "{item}");
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("bip85.menu", vec!["menu.main"]),
+            "{item}"
+        );
         click(&mut model, item);
         assert_eq!(
             (model.state.as_str(), stack(&model)),
@@ -204,12 +222,18 @@ fn the_way_back_from_an_alert_of_a_save_in_plaintext_shows_the_recovery_phrase_o
     click(&mut model, "Save to SD card (plaintext)");
     assert_eq!(
         (model.state.as_str(), stack(&model)),
-        ("prompt.mnemonic_sd_warning", vec!["menu.main", "settings", "mnemonic.export"])
+        (
+            "prompt.mnemonic_sd_warning",
+            vec!["menu.main", "settings", "mnemonic.export"]
+        )
     );
     click(&mut model, "Confirm");
     assert_eq!(
         (model.state.as_str(), stack(&model)),
-        ("alert.mnemonic_saved", vec!["menu.main", "settings", "mnemonic.export"]),
+        (
+            "alert.mnemonic_saved",
+            vec!["menu.main", "settings", "mnemonic.export"]
+        ),
         "the alert puts no entry of its own on the stack"
     );
     click(&mut model, BACK);
@@ -219,7 +243,10 @@ fn the_way_back_from_an_alert_of_a_save_in_plaintext_shows_the_recovery_phrase_o
         "the recovery phrase is back, once"
     );
     click(&mut model, "OK");
-    assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("settings", vec!["menu.main"])
+    );
     click(&mut model, BACK);
     assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]));
 }
@@ -240,7 +267,10 @@ fn cancel_on_the_warning_of_the_plaintext_save_leaves_the_export_under_it() {
         ("mnemonic.export", vec!["menu.main", "settings"])
     );
     click(&mut model, "OK");
-    assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("settings", vec!["menu.main"])
+    );
 }
 
 /// The name screen of a wallet, by Back and by Done: the wallets list is back with the entry
@@ -251,17 +281,32 @@ fn the_way_back_from_the_name_screen_of_a_wallet_shows_the_list_once() {
         let mut model = at_the_wallet();
         click(&mut model, SETTINGS);
         click(&mut model, EDIT);
-        assert_eq!(stack(&model), vec!["wallets.list"], "the detour put no entry of its own on the stack");
+        assert_eq!(
+            stack(&model),
+            vec!["wallets.list"],
+            "the detour put no entry of its own on the stack"
+        );
         model.act(&Action::Text("Renamed".into())).expect("typed");
         click(&mut model, leaving);
-        let named = if leaving == DONE { "Renamed" } else { "Default" };
+        let named = if leaving == DONE {
+            "Renamed"
+        } else {
+            "Default"
+        };
         assert_eq!(
-            (model.state.as_str(), model.str_var("wallet.name").as_str(), stack(&model)),
+            (
+                model.state.as_str(),
+                model.str_var("wallet.name").as_str(),
+                stack(&model)
+            ),
             ("wallets.list", named, vec![]),
             "the list is back with the wallet's entry gone: {leaving:?}"
         );
         click(&mut model, BACK);
-        assert_eq!(model.state, "menu.main", "one Back leaves the list: {leaving:?}");
+        assert_eq!(
+            model.state, "menu.main",
+            "one Back leaves the list: {leaving:?}"
+        );
     }
     // twice in a row
     let mut model = at_the_wallet();
@@ -269,12 +314,21 @@ fn the_way_back_from_the_name_screen_of_a_wallet_shows_the_list_once() {
         click(&mut model, SETTINGS);
         click(&mut model, EDIT);
         click(&mut model, BACK);
-        assert_eq!((model.state.as_str(), stack(&model)), ("wallets.list", vec![]));
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("wallets.list", vec![])
+        );
         click(&mut model, "Default");
-        assert_eq!((model.state.as_str(), stack(&model)), ("wallet.address", vec!["wallets.list"]));
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("wallet.address", vec!["wallets.list"])
+        );
     }
     click(&mut model, "Close");
-    assert_eq!((model.state.as_str(), stack(&model)), ("wallets.list", vec![]));
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("wallets.list", vec![])
+    );
     click(&mut model, BACK);
     assert_eq!(model.state, "menu.main");
 }
@@ -287,7 +341,11 @@ fn the_way_back_from_the_prompt_of_the_delete_shows_the_list_once() {
         let mut model = at_the_wallet();
         click(&mut model, SETTINGS);
         click(&mut model, TRASH);
-        assert_eq!(stack(&model), vec!["wallets.list"], "the detour put no entry of its own on the stack");
+        assert_eq!(
+            stack(&model),
+            vec!["wallets.list"],
+            "the detour put no entry of its own on the stack"
+        );
         click(&mut model, answer);
         assert_eq!(
             (model.state.as_str(), stack(&model)),
@@ -303,7 +361,10 @@ fn the_way_back_from_the_prompt_of_the_delete_shows_the_list_once() {
             .collect();
         assert_eq!(kept, wallets, "what the list names after {answer}");
         click(&mut model, BACK);
-        assert_eq!(model.state, "menu.main", "one Back leaves the list: {answer}");
+        assert_eq!(
+            model.state, "menu.main",
+            "one Back leaves the list: {answer}"
+        );
     }
 }
 
@@ -326,7 +387,11 @@ fn the_way_back_from_the_qr_alert_of_bip85_shows_the_menu_once() {
         "the menu of derivation is back, once"
     );
     click(&mut model, BACK);
-    assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]), "one Back reaches the main menu");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("menu.main", vec![]),
+        "one Back reaches the main menu"
+    );
 
     // twice in a row: the second visit finds the menu of derivation as the first one did
     let mut model = device_with_a_key();
@@ -336,7 +401,10 @@ fn the_way_back_from_the_qr_alert_of_bip85_shows_the_menu_once() {
         model.act(&Action::Key(OK_KEY.into())).expect("OK");
         click(&mut model, "Show QR code");
         click(&mut model, "Close");
-        assert_eq!((model.state.as_str(), stack(&model)), ("bip85.menu", vec!["menu.main"]));
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("bip85.menu", vec!["menu.main"])
+        );
     }
     click(&mut model, BACK);
     assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]));
@@ -361,12 +429,21 @@ fn the_way_back_from_an_alert_of_the_storage_shows_the_storage_menu_once() {
             "the storage menu is back, once"
         );
         click(&mut model, BACK);
-        assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("settings", vec!["menu.main"])
+        );
         click(&mut model, FLASH_STORAGE);
-        assert_eq!((model.state.as_str(), stack(&model)), ("storage.flash", vec!["menu.main", "settings"]));
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("storage.flash", vec!["menu.main", "settings"])
+        );
     }
     click(&mut model, BACK);
-    assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("settings", vec!["menu.main"])
+    );
     click(&mut model, BACK);
     assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]));
 }
@@ -485,9 +562,15 @@ fn the_seven_rows_push_nothing() {
         let rows: Vec<&Transition> = spec
             .transitions
             .iter()
-            .filter(|t| t.from == from && t.to.as_deref() == Some(to) && t.do_.as_deref() == Some(kind))
+            .filter(|t| {
+                t.from == from && t.to.as_deref() == Some(to) && t.do_.as_deref() == Some(kind)
+            })
             .collect();
         assert_eq!(rows.len(), 1, "{from} -> {to}");
-        assert!(rows[0].push.is_none(), "{from} -> {to} pushes {:?}", rows[0].push);
+        assert!(
+            rows[0].push.is_none(),
+            "{from} -> {to} pushes {:?}",
+            rows[0].push
+        );
     }
 }

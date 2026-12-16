@@ -55,19 +55,30 @@ impl Card {
     fn holding(files: &[(&str, &str)]) -> Card {
         let card = Card::default();
         for (name, bytes) in files {
-            card.0.lock().expect("the card").card.write(name, bytes.as_bytes()).expect("written");
+            card.0
+                .lock()
+                .expect("the card")
+                .card
+                .write(name, bytes.as_bytes())
+                .expect("written");
         }
         card
     }
 
     /// A card that refuses every write from the `from`-th, with `how`.
     fn refusing(from: usize, how: StorageError) -> Card {
-        Card(Arc::new(Mutex::new(Held { refuse_from: Some((from, how)), ..Held::default() })))
+        Card(Arc::new(Mutex::new(Held {
+            refuse_from: Some((from, how)),
+            ..Held::default()
+        })))
     }
 
     /// A card that is there and cannot be read.
     fn corrupt() -> Card {
-        Card(Arc::new(Mutex::new(Held { corrupt: true, ..Held::default() })))
+        Card(Arc::new(Mutex::new(Held {
+            corrupt: true,
+            ..Held::default()
+        })))
     }
 
     fn with<T>(&self, read: impl FnOnce(&mut Held) -> T) -> T {
@@ -76,7 +87,14 @@ impl Card {
 
     /// The entries of the root of the card.
     fn names(&self) -> Vec<String> {
-        self.with(|held| held.card.list().expect("listed").into_iter().map(|entry| entry.name).collect())
+        self.with(|held| {
+            held.card
+                .list()
+                .expect("listed")
+                .into_iter()
+                .map(|entry| entry.name)
+                .collect()
+        })
     }
 
     fn holds(&self, path: &str) -> bool {
@@ -98,16 +116,40 @@ impl Storage for Card {
         true
     }
     fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
-        self.with(|held| if held.corrupt { Err(StorageError::Corrupt) } else { held.card.list() })
+        self.with(|held| {
+            if held.corrupt {
+                Err(StorageError::Corrupt)
+            } else {
+                held.card.list()
+            }
+        })
     }
     fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
-        self.with(|held| if held.corrupt { Err(StorageError::Corrupt) } else { held.card.list_dir(path) })
+        self.with(|held| {
+            if held.corrupt {
+                Err(StorageError::Corrupt)
+            } else {
+                held.card.list_dir(path)
+            }
+        })
     }
     fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
-        self.with(|held| if held.corrupt { Err(StorageError::Corrupt) } else { held.card.exists(name) })
+        self.with(|held| {
+            if held.corrupt {
+                Err(StorageError::Corrupt)
+            } else {
+                held.card.exists(name)
+            }
+        })
     }
     fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError> {
-        self.with(|held| if held.corrupt { Err(StorageError::Corrupt) } else { held.card.read(name) })
+        self.with(|held| {
+            if held.corrupt {
+                Err(StorageError::Corrupt)
+            } else {
+                held.card.read(name)
+            }
+        })
     }
     fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
         let mut held = self.0.lock().expect("the card");
@@ -125,7 +167,13 @@ impl Storage for Card {
         Ok(())
     }
     fn remove(&mut self, name: &str) -> Result<(), StorageError> {
-        self.with(|held| if held.corrupt { Err(StorageError::Corrupt) } else { held.card.remove(name) })
+        self.with(|held| {
+            if held.corrupt {
+                Err(StorageError::Corrupt)
+            } else {
+                held.card.remove(name)
+            }
+        })
     }
 }
 
@@ -151,7 +199,9 @@ fn unlock(model: &mut Model) {
         support::pin(model, support::PIN);
     }
     support::tap(model, "Enter recovery phrase");
-    model.act(&Action::Mnemonic(support::WORDS.into())).expect("the words are taken");
+    model
+        .act(&Action::Mnemonic(support::WORDS.into()))
+        .expect("the words are taken");
     support::tap(model, "<DONE>");
     assert_eq!(model.state, "menu.main");
 }
@@ -165,7 +215,12 @@ fn started_again(card: &Card, network: &str) -> Model {
 
 /// A request of the host, and what it was answered.
 fn asked(model: &mut Model, request: &str, confirm: Option<&str>) -> String {
-    model.act(&Action::Host { request: request.to_string(), confirm: confirm.map(String::from) }).expect("the request reaches the device");
+    model
+        .act(&Action::Host {
+            request: request.to_string(),
+            confirm: confirm.map(String::from),
+        })
+        .expect("the request reaches the device");
     model.host_result.clone().expect("the host was answered")
 }
 
@@ -175,12 +230,19 @@ fn wallets(model: &mut Model) -> String {
 
 /// How many times the wallet was asked for the fingerprint of the key.
 fn fingerprint_asks(model: &Model) -> usize {
-    model.fallbacks().iter().filter(|line| line.asked == "answer" && line.what == "fingerprint").count()
+    model
+        .fallbacks()
+        .iter()
+        .filter(|line| line.asked == "answer" && line.what == "fingerprint")
+        .count()
 }
 
 /// Whether an alert was shown since the model started.
 fn no_alert(model: &Model) -> bool {
-    !model.trace.iter().any(|snap| snap.state.starts_with("alert.") || snap.state == "error")
+    !model
+        .trace
+        .iter()
+        .any(|snap| snap.state.starts_with("alert.") || snap.state == "error")
 }
 
 /// The list of the wallets: from the main menu, or from where a request of the host leaves
@@ -198,7 +260,9 @@ fn rename(model: &mut Model, from: &str, to: &str) {
     support::tap(model, from);
     support::tap(model, "<SETTINGS>");
     support::tap(model, "<EDIT>");
-    model.act(&Action::Text(to.into())).expect("the name is typed");
+    model
+        .act(&Action::Text(to.into()))
+        .expect("the name is typed");
     support::tap(model, "<DONE>");
 }
 
@@ -218,21 +282,39 @@ fn remove(model: &mut Model, wallet: &str) {
 fn a_wallet_the_host_brings_is_kept_on_the_card_under_the_folder_of_the_port() {
     let card = Card::default();
     let mut model = started_again(&card, NETWORK);
-    assert_eq!(card.writes(), Vec::<(String, Vec<u8>)>::new(), "a start of the device writes nothing");
-    assert_eq!(asked(&mut model, ADD_LEGACY, Some("Cancel")), "error: User cancelled");
-    assert_eq!(card.writes(), Vec::<(String, Vec<u8>)>::new(), "and a request refused writes nothing");
+    assert_eq!(
+        card.writes(),
+        Vec::<(String, Vec<u8>)>::new(),
+        "a start of the device writes nothing"
+    );
+    assert_eq!(
+        asked(&mut model, ADD_LEGACY, Some("Cancel")),
+        "error: User cancelled"
+    );
+    assert_eq!(
+        card.writes(),
+        Vec::<(String, Vec<u8>)>::new(),
+        "and a request refused writes nothing"
+    );
     assert_eq!(asked(&mut model, ADD_LEGACY, Some("Confirm")), "success");
     assert_eq!(wallets(&mut model), r#"["Default", "Legacy"]"#);
     assert_eq!(
         card.writes(),
         [
-            (format!("{KEY}/0/descriptor"), DESCRIPTOR.as_bytes().to_vec()),
+            (
+                format!("{KEY}/0/descriptor"),
+                DESCRIPTOR.as_bytes().to_vec()
+            ),
             (format!("{KEY}/0/meta"), br#"{"name": "Legacy"}"#.to_vec()),
         ]
     );
     // the root of the card shows the folder of the port, and not the files in it
     assert_eq!(card.names(), ["specte-rs"]);
-    assert_eq!(card.holds("specte-rs/label"), false, "no name was asked for");
+    assert_eq!(
+        card.holds("specte-rs/label"),
+        false,
+        "no name was asked for"
+    );
 }
 
 /// The device starts again on the same card: the wallet is the device's from the card, the
@@ -249,10 +331,18 @@ fn the_device_started_again_on_the_same_card_lists_the_wallet_and_the_wallet_has
     support::tap(&mut again, "Wallets");
     support::tap(&mut again, LEGACY);
     let shown = again.snapshot();
-    assert_eq!(shown.state, "wallet.address", "{} / {}", shown.title, shown.message);
+    assert_eq!(
+        shown.state, "wallet.address",
+        "{} / {}",
+        shown.title, shown.message
+    );
     assert!(shown.title.contains(LEGACY), "{}", shown.title);
     assert_eq!(fingerprint_asks(&again), 1);
-    assert_eq!(card.writes().len(), 2, "a start of the device writes nothing");
+    assert_eq!(
+        card.writes().len(),
+        2,
+        "a start of the device writes nothing"
+    );
     // where the card holds no folder of the port, the wallet is asked nothing of the key
     let empty = Card::default();
     let mut none = started_again(&empty, NETWORK);
@@ -267,18 +357,31 @@ fn the_device_started_again_on_the_same_card_lists_the_wallet_and_the_wallet_has
 fn a_wallet_is_kept_under_the_fingerprint_of_its_key_and_the_network_of_the_device() {
     let card = Card::holding(&[
         ("specte-rs/00000000/regtest/0/descriptor", DESCRIPTOR),
-        ("specte-rs/00000000/regtest/0/meta", r#"{"name": "Another key"}"#),
+        (
+            "specte-rs/00000000/regtest/0/meta",
+            r#"{"name": "Another key"}"#,
+        ),
         ("specte-rs/73c5da0a/main/0/descriptor", DESCRIPTOR),
         ("specte-rs/73c5da0a/main/0/meta", r#"{"name": "On main"}"#),
     ]);
     let mut on_regtest = started_again(&card, NETWORK);
-    assert_eq!(wallets(&mut on_regtest), r#"["Default"]"#, "the wallets of another key and of another network are not this device's");
+    assert_eq!(
+        wallets(&mut on_regtest),
+        r#"["Default"]"#,
+        "the wallets of another key and of another network are not this device's"
+    );
     let mut on_main = started_again(&card, "main");
     assert_eq!(wallets(&mut on_main), r#"["Default", "On main"]"#);
     // and a wallet goes under the network of the device that takes it
-    assert_eq!(asked(&mut on_regtest, ADD_LEGACY, Some("Confirm")), "success");
+    assert_eq!(
+        asked(&mut on_regtest, ADD_LEGACY, Some("Confirm")),
+        "success"
+    );
     assert!(card.holds(&format!("{KEY}/0/descriptor")), "under regtest");
-    assert!(!card.holds("specte-rs/73c5da0a/main/1/descriptor"), "and nowhere else");
+    assert!(
+        !card.holds("specte-rs/73c5da0a/main/1/descriptor"),
+        "and nowhere else"
+    );
     assert_eq!(card.names(), ["specte-rs"]);
 }
 
@@ -289,7 +392,11 @@ fn an_empty_card_a_corrupt_card_and_no_card_load_nothing_and_say_nothing() {
     let empty = Card::default();
     let mut model = started_again(&empty, NETWORK);
     assert_eq!(wallets(&mut model), r#"["Default"]"#);
-    assert_eq!(fingerprint_asks(&model), 0, "nothing is asked of the wallet where the card holds no folder of the port");
+    assert_eq!(
+        fingerprint_asks(&model),
+        0,
+        "nothing is asked of the wallet where the card holds no folder of the port"
+    );
     assert!(no_alert(&model));
 
     let corrupt = Card::corrupt();
@@ -300,7 +407,10 @@ fn an_empty_card_a_corrupt_card_and_no_card_load_nothing_and_say_nothing() {
     let mut model = model_on("boot", NETWORK, Box::new(AbsentCard::new()));
     unlock(&mut model);
     assert_eq!(wallets(&mut model), r#"["Default"]"#);
-    assert_eq!(model.vars.get("label"), Some(&Var::Str("Specter-DIY".into())));
+    assert_eq!(
+        model.vars.get("label"),
+        Some(&Var::Str("Specter-DIY".into()))
+    );
     assert!(no_alert(&model));
 }
 
@@ -313,23 +423,57 @@ fn a_rename_and_a_removal_follow_the_wallet_on_the_card() {
     let card = Card::default();
     let mut model = started_again(&card, NETWORK);
     asked(&mut model, ADD_LEGACY, Some("Confirm"));
-    asked(&mut model, &format!("addwallet Second&{}", DESCRIPTOR.replace("/0/*", "/1/*")), Some("Confirm"));
-    assert!(card.holds(&format!("{KEY}/1/meta")), "the second wallet is under the next number");
+    asked(
+        &mut model,
+        &format!("addwallet Second&{}", DESCRIPTOR.replace("/0/*", "/1/*")),
+        Some("Confirm"),
+    );
+    assert!(
+        card.holds(&format!("{KEY}/1/meta")),
+        "the second wallet is under the next number"
+    );
     rename(&mut model, LEGACY, "Savings");
     assert_eq!(wallets(&mut model), r#"["Default", "Savings", "Second"]"#);
-    assert_eq!(card.bytes(&format!("{KEY}/0/meta")), r#"{"name": "Savings"}"#);
-    assert_eq!(card.bytes(&format!("{KEY}/0/descriptor")), DESCRIPTOR, "the descriptor is as it was");
-    assert_eq!(card.bytes(&format!("{KEY}/1/meta")), r#"{"name": "Second"}"#);
+    assert_eq!(
+        card.bytes(&format!("{KEY}/0/meta")),
+        r#"{"name": "Savings"}"#
+    );
+    assert_eq!(
+        card.bytes(&format!("{KEY}/0/descriptor")),
+        DESCRIPTOR,
+        "the descriptor is as it was"
+    );
+    assert_eq!(
+        card.bytes(&format!("{KEY}/1/meta")),
+        r#"{"name": "Second"}"#
+    );
 
     let mut again = started_again(&card, NETWORK);
     assert_eq!(wallets(&mut again), r#"["Default", "Savings", "Second"]"#);
     remove(&mut again, "Savings");
     assert_eq!(wallets(&mut again), r#"["Default", "Second"]"#);
-    assert_eq!(card.holds(&format!("{KEY}/0/descriptor")), false, "the two files go");
+    assert_eq!(
+        card.holds(&format!("{KEY}/0/descriptor")),
+        false,
+        "the two files go"
+    );
     assert_eq!(card.holds(&format!("{KEY}/0/meta")), false);
-    assert!(card.holds(&format!("{KEY}/1/descriptor")), "and the others stay");
-    assert_eq!(asked(&mut again, &format!("addwallet Third&{}", DESCRIPTOR.replace("/0/*", "/2/*")), Some("Confirm")), "success");
-    assert!(card.holds(&format!("{KEY}/2/meta")), "after the highest, and not in the place of the one removed");
+    assert!(
+        card.holds(&format!("{KEY}/1/descriptor")),
+        "and the others stay"
+    );
+    assert_eq!(
+        asked(
+            &mut again,
+            &format!("addwallet Third&{}", DESCRIPTOR.replace("/0/*", "/2/*")),
+            Some("Confirm")
+        ),
+        "success"
+    );
+    assert!(
+        card.holds(&format!("{KEY}/2/meta")),
+        "after the highest, and not in the place of the one removed"
+    );
 
     // the default wallet has no folder: a rename of it is for the session
     let written = card.writes().len();
@@ -337,7 +481,11 @@ fn a_rename_and_a_removal_follow_the_wallet_on_the_card() {
     assert_eq!(wallets(&mut again), r#"["Mine", "Second", "Third"]"#);
     assert_eq!(card.writes().len(), written, "nothing was written for it");
     let mut third = started_again(&card, NETWORK);
-    assert_eq!(wallets(&mut third), r#"["Default", "Second", "Third"]"#, "the removal holds over a start, in numeric order");
+    assert_eq!(
+        wallets(&mut third),
+        r#"["Default", "Second", "Third"]"#,
+        "the removal holds over a start, in numeric order"
+    );
 }
 
 /// The name the host asks for is kept at its Confirm, as one file. A Cancel writes
@@ -350,24 +498,56 @@ fn the_name_of_the_device_is_kept_on_the_card_and_is_answered_after_a_start() {
     assert_eq!(asked(&mut model, "getlabel", None), "Specter-DIY");
     assert_eq!(asked(&mut model, "setlabel Foo", Some("Confirm")), "Foo");
     assert_eq!(asked(&mut model, "getlabel", None), "Foo");
-    assert_eq!(card.writes(), [("specte-rs/label".to_string(), b"Foo".to_vec())]);
-    assert_eq!(asked(&mut model, "setlabel Bar", Some("Cancel")), "error: User cancelled");
-    assert_eq!(asked(&mut model, "getlabel", None), "Foo", "a Cancel changes nothing");
-    assert_eq!(asked(&mut model, "setlabel", None), "error: Device label cannot be empty");
+    assert_eq!(
+        card.writes(),
+        [("specte-rs/label".to_string(), b"Foo".to_vec())]
+    );
+    assert_eq!(
+        asked(&mut model, "setlabel Bar", Some("Cancel")),
+        "error: User cancelled"
+    );
+    assert_eq!(
+        asked(&mut model, "getlabel", None),
+        "Foo",
+        "a Cancel changes nothing"
+    );
+    assert_eq!(
+        asked(&mut model, "setlabel", None),
+        "error: Device label cannot be empty"
+    );
     assert_eq!(card.writes().len(), 1, "and nothing else writes");
 
     let mut again = model_on("boot", NETWORK, Box::new(card.clone()));
-    assert!(again.host_closed(), "before the PIN the device is closed to its host");
-    assert_eq!(asked(&mut again, "getlabel", None), "error: Device is locked");
+    assert!(
+        again.host_closed(),
+        "before the PIN the device is closed to its host"
+    );
+    assert_eq!(
+        asked(&mut again, "getlabel", None),
+        "error: Device is locked"
+    );
     support::pin(&mut again, support::PIN);
     support::pin(&mut again, support::PIN);
-    assert!(!again.host_closed(), "the PIN set opens the device to its host");
-    assert_eq!(again.vars.get("label"), Some(&Var::Str("Foo".into())), "the name is the device's from the moment its host may ask, before any key is loaded");
+    assert!(
+        !again.host_closed(),
+        "the PIN set opens the device to its host"
+    );
+    assert_eq!(
+        again.vars.get("label"),
+        Some(&Var::Str("Foo".into())),
+        "the name is the device's from the moment its host may ask, before any key is loaded"
+    );
     support::tap(&mut again, "Enter recovery phrase");
-    again.act(&Action::Mnemonic(support::WORDS.into())).expect("the words are taken");
+    again
+        .act(&Action::Mnemonic(support::WORDS.into()))
+        .expect("the words are taken");
     support::tap(&mut again, "<DONE>");
     assert_eq!(asked(&mut again, "getlabel", None), "Foo");
-    assert_eq!(card.writes().len(), 1, "a start of the device writes nothing");
+    assert_eq!(
+        card.writes().len(),
+        1,
+        "a start of the device writes nothing"
+    );
 }
 
 /// A card that does not take what the device keeps changes nothing and shows nothing: the
@@ -379,24 +559,43 @@ fn a_card_that_does_not_take_what_is_kept_changes_nothing_and_shows_nothing() {
     for refused_at in [1, 2] {
         let card = Card::refusing(refused_at, StorageError::NoRoom);
         let mut model = started_again(&card, NETWORK);
-        assert_eq!(asked(&mut model, ADD_LEGACY, Some("Confirm")), "success", "refused at {refused_at}");
+        assert_eq!(
+            asked(&mut model, ADD_LEGACY, Some("Confirm")),
+            "success",
+            "refused at {refused_at}"
+        );
         assert_eq!(wallets(&mut model), r#"["Default", "Legacy"]"#);
         assert_eq!(model.state, "menu.main", "no screen says anything");
         assert!(no_alert(&model));
-        assert_eq!(card.holds(&format!("{KEY}/0/descriptor")), false, "a folder with one file is not left behind, where the card lets it go");
+        assert_eq!(
+            card.holds(&format!("{KEY}/0/descriptor")),
+            false,
+            "a folder with one file is not left behind, where the card lets it go"
+        );
         assert_eq!(card.holds(&format!("{KEY}/0/meta")), false);
         let mut again = started_again(&card, NETWORK);
-        assert_eq!(wallets(&mut again), r#"["Default"]"#, "refused at {refused_at}");
+        assert_eq!(
+            wallets(&mut again),
+            r#"["Default"]"#,
+            "refused at {refused_at}"
+        );
     }
     // the name: a card that refuses, and one that cannot be read
-    for card in [Card::refusing(1, StorageError::Failed(String::from("the card is full"))), Card::corrupt()] {
+    for card in [
+        Card::refusing(1, StorageError::Failed(String::from("the card is full"))),
+        Card::corrupt(),
+    ] {
         let mut model = started_again(&card, NETWORK);
         assert_eq!(asked(&mut model, "setlabel Foo", Some("Confirm")), "Foo");
         assert_eq!(asked(&mut model, "getlabel", None), "Foo");
         assert_eq!(model.state, "menu.main", "no screen says anything");
         assert_eq!(card.writes(), Vec::<(String, Vec<u8>)>::new());
         let mut again = started_again(&card, NETWORK);
-        assert_eq!(again.vars.get("label"), Some(&Var::Str("Specter-DIY".into())), "the default stays");
+        assert_eq!(
+            again.vars.get("label"),
+            Some(&Var::Str("Specter-DIY".into())),
+            "the default stays"
+        );
         assert_eq!(wallets(&mut again), r#"["Default"]"#);
     }
 }
@@ -412,24 +611,53 @@ fn a_folder_without_its_two_files_is_dropped_alone() {
         // the name did not go in
         (format!("{KEY}/1/descriptor"), DESCRIPTOR.to_string()),
         // the descriptor did not go in
-        (format!("{KEY}/2/meta"), r#"{"name": "Name alone"}"#.to_string()),
+        (
+            format!("{KEY}/2/meta"),
+            r#"{"name": "Name alone"}"#.to_string(),
+        ),
         // not a number, and a number not as the port writes it
         (format!("{KEY}/x/descriptor"), DESCRIPTOR.to_string()),
-        (format!("{KEY}/x/meta"), r#"{"name": "Not numbered"}"#.to_string()),
+        (
+            format!("{KEY}/x/meta"),
+            r#"{"name": "Not numbered"}"#.to_string(),
+        ),
         (format!("{KEY}/03/descriptor"), DESCRIPTOR.to_string()),
-        (format!("{KEY}/03/meta"), r#"{"name": "Leading zero"}"#.to_string()),
+        (
+            format!("{KEY}/03/meta"),
+            r#"{"name": "Leading zero"}"#.to_string(),
+        ),
         // the name of the device
         ("specte-rs/label".to_string(), "Power cycle".to_string()),
     ];
-    let files: Vec<(&str, &str)> = files.iter().map(|(path, text)| (path.as_str(), text.as_str())).collect();
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.as_str()))
+        .collect();
     let card = Card::holding(&files);
     let mut model = started_again(&card, NETWORK);
     assert_eq!(wallets(&mut model), r#"["Default", "Legacy"]"#);
-    assert_eq!(asked(&mut model, "getlabel", None), "Power cycle", "the name of the device is read beside the wallets of the key");
-    assert!(card.holds(&format!("{KEY}/1/descriptor")) && card.holds(&format!("{KEY}/2/meta")), "nothing is deleted");
+    assert_eq!(
+        asked(&mut model, "getlabel", None),
+        "Power cycle",
+        "the name of the device is read beside the wallets of the key"
+    );
+    assert!(
+        card.holds(&format!("{KEY}/1/descriptor")) && card.holds(&format!("{KEY}/2/meta")),
+        "nothing is deleted"
+    );
     // the next wallet takes the number after the highest numbered folder, the two files or not
-    assert_eq!(asked(&mut model, &format!("addwallet New&{}", DESCRIPTOR.replace("/0/*", "/9/*")), Some("Confirm")), "success");
-    assert!(card.holds(&format!("{KEY}/3/meta")), "not over a folder that is there");
+    assert_eq!(
+        asked(
+            &mut model,
+            &format!("addwallet New&{}", DESCRIPTOR.replace("/0/*", "/9/*")),
+            Some("Confirm")
+        ),
+        "success"
+    );
+    assert!(
+        card.holds(&format!("{KEY}/3/meta")),
+        "not over a folder that is there"
+    );
 }
 
 /// Every byte the model writes to the card in a way that takes a key, a wallet, a name and
@@ -446,12 +674,19 @@ fn every_byte_written_to_the_card_in_one_way_is_listed() {
     assert_eq!(
         card.writes(),
         [
-            (format!("{KEY}/0/descriptor"), DESCRIPTOR.as_bytes().to_vec()),
+            (
+                format!("{KEY}/0/descriptor"),
+                DESCRIPTOR.as_bytes().to_vec()
+            ),
             (format!("{KEY}/0/meta"), br#"{"name": "Legacy"}"#.to_vec()),
             ("specte-rs/label".to_string(), b"Power cycle".to_vec()),
             (format!("{KEY}/0/meta"), br#"{"name": "Savings"}"#.to_vec()),
         ]
     );
     // and the removal wrote nothing: what it held is gone
-    assert_eq!(card.names(), ["specte-rs"], "the name of the device stays over the removal of a wallet");
+    assert_eq!(
+        card.names(),
+        ["specte-rs"],
+        "the name of the device stays over the removal of a wallet"
+    );
 }

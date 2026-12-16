@@ -204,7 +204,10 @@ pub fn account_file_with<C: Signing>(
     legacy_fingerprint: [u8; 4],
 ) -> Result<Vec<String>, Error> {
     account_file_by(
-        |indexes| root.derive_private_with(indexes, secp)?.to_public_with(secp),
+        |indexes| {
+            root.derive_private_with(indexes, secp)?
+                .to_public_with(secp)
+        },
         network,
         account,
         legacy_fingerprint,
@@ -352,7 +355,8 @@ pub fn coldcard_file_with<C: Signing>(
             if indexes.is_empty() {
                 root.to_public_with(secp)
             } else {
-                root.derive_private_with(indexes, secp)?.to_public_with(secp)
+                root.derive_private_with(indexes, secp)?
+                    .to_public_with(secp)
             }
         },
         network,

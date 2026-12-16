@@ -6,9 +6,9 @@
 //! `rust/board/tools/test_sdcard.py`.
 
 use fatfs::{FatType, FileSystem, FormatVolumeOptions, FsOptions};
-use std::io::Seek;
 use specte_card::{BlockDevice, Fat, Stream};
 use specte_model::{Storage, StorageError};
+use std::io::Seek;
 
 const BLOCK: usize = 512;
 
@@ -33,7 +33,10 @@ struct Ram {
 
 impl Ram {
     fn empty(sectors: usize) -> Ram {
-        Ram { data: vec![0; sectors * BLOCK], ..Ram::default() }
+        Ram {
+            data: vec![0; sectors * BLOCK],
+            ..Ram::default()
+        }
     }
 
     /// Starts the log of the writes.
@@ -91,7 +94,9 @@ fn volume(sectors: usize, options: FormatVolumeOptions) -> (Ram, FatType) {
     let mut stream = Stream::new(ram);
     fatfs::format_volume(&mut stream, options).expect("formatted");
     let ram = stream.into_inner();
-    let of = FileSystem::new(Stream::new(ram.clone()), FsOptions::new()).expect("mounted").fat_type();
+    let of = FileSystem::new(Stream::new(ram.clone()), FsOptions::new())
+        .expect("mounted")
+        .fat_type();
     (ram, of)
 }
 
@@ -110,7 +115,11 @@ fn medium() -> Fat<Ram> {
 }
 
 fn listed(card: &mut Fat<Ram>) -> Vec<(String, bool, u32)> {
-    card.list().expect("listed").into_iter().map(|entry| (entry.name, entry.directory, entry.size)).collect()
+    card.list()
+        .expect("listed")
+        .into_iter()
+        .map(|entry| (entry.name, entry.directory, entry.size))
+        .collect()
 }
 
 fn names(card: &mut Fat<Ram>) -> Vec<String> {
@@ -122,9 +131,18 @@ fn names(card: &mut Fat<Ram>) -> Vec<String> {
 #[test]
 fn the_seam_on_fat12_fat16_and_fat32() {
     let files: [(&str, &[u8]); 3] = [
-        ("Default.json", b"{\"descriptor\": \"x\", \"label\": \"Default\"}"),
-        ("bip85-73c5da0a-mnemonic-12-1.txt", b"the words, and nothing else"),
-        ("specter-diy-73c5da0a-0-all.txt", b"[73c5da0a/84h/1h/0h]tpub\n[73c5da0a/86h/1h/0h]tpub\n"),
+        (
+            "Default.json",
+            b"{\"descriptor\": \"x\", \"label\": \"Default\"}",
+        ),
+        (
+            "bip85-73c5da0a-mnemonic-12-1.txt",
+            b"the words, and nothing else",
+        ),
+        (
+            "specter-diy-73c5da0a-0-all.txt",
+            b"[73c5da0a/84h/1h/0h]tpub\n[73c5da0a/86h/1h/0h]tpub\n",
+        ),
     ];
     let (fat32, of) = volume(70000, FormatVolumeOptions::new().fat_type(FatType::Fat32));
     assert_eq!(of, FatType::Fat32);
@@ -144,7 +162,10 @@ fn the_seam_on_fat12_fat16_and_fat32() {
         }
         assert_eq!(
             listed(&mut card),
-            files.iter().map(|(name, bytes)| (name.to_string(), false, bytes.len() as u32)).collect::<Vec<_>>()
+            files
+                .iter()
+                .map(|(name, bytes)| (name.to_string(), false, bytes.len() as u32))
+                .collect::<Vec<_>>()
         );
         assert_eq!(card.remove("no-such.txt"), Err(StorageError::NotFound));
         card.remove("Default.json").expect("removed");
@@ -166,15 +187,25 @@ fn a_path_of_the_seam_is_a_file_in_a_folder_of_the_card() {
     let (fat32, of) = volume(70000, FormatVolumeOptions::new().fat_type(FatType::Fat32));
     assert_eq!(of, FatType::Fat32);
     let in_folder = |card: &mut Fat<Ram>, path: &str| -> Vec<(String, bool, u32)> {
-        card.list_dir(path).expect("listed").into_iter().map(|entry| (entry.name, entry.directory, entry.size)).collect()
+        card.list_dir(path)
+            .expect("listed")
+            .into_iter()
+            .map(|entry| (entry.name, entry.directory, entry.size))
+            .collect()
     };
     for mut card in [small(), medium(), Fat::new(fat32)] {
         // a bare name is a file of the root, as before the seam took a path
         card.write("Default.json", b"{}").expect("written");
         let files: [(&str, &[u8]); 3] = [
             ("specte-rs/label", b"Power cycle"),
-            ("specte-rs/73c5da0a/regtest/0/descriptor", b"wpkh([73c5da0a/44h/1h/0h]tpub/{0,1}/*)"),
-            ("specte-rs/73c5da0a/regtest/0/meta", b"{\"name\": \"Registered\"}"),
+            (
+                "specte-rs/73c5da0a/regtest/0/descriptor",
+                b"wpkh([73c5da0a/44h/1h/0h]tpub/{0,1}/*)",
+            ),
+            (
+                "specte-rs/73c5da0a/regtest/0/meta",
+                b"{\"name\": \"Registered\"}",
+            ),
         ];
         for (name, bytes) in files {
             assert_eq!(card.exists(name), Ok(false), "{name}");
@@ -188,42 +219,96 @@ fn a_path_of_the_seam_is_a_file_in_a_folder_of_the_card() {
         // the root shows the folder, and not the files in it
         assert_eq!(
             listed(&mut card),
-            [("Default.json".to_string(), false, 2), ("specte-rs".to_string(), true, 0)]
+            [
+                ("Default.json".to_string(), false, 2),
+                ("specte-rs".to_string(), true, 0)
+            ]
         );
-        assert_eq!(in_folder(&mut card, "specte-rs"), [("label".to_string(), false, files[0].1.len() as u32), ("73c5da0a".to_string(), true, 0)]);
-        assert_eq!(in_folder(&mut card, "specte-rs/73c5da0a"), [("regtest".to_string(), true, 0)]);
-        assert_eq!(in_folder(&mut card, "specte-rs/73c5da0a/regtest"), [("0".to_string(), true, 0)]);
+        assert_eq!(
+            in_folder(&mut card, "specte-rs"),
+            [
+                ("label".to_string(), false, files[0].1.len() as u32),
+                ("73c5da0a".to_string(), true, 0)
+            ]
+        );
+        assert_eq!(
+            in_folder(&mut card, "specte-rs/73c5da0a"),
+            [("regtest".to_string(), true, 0)]
+        );
+        assert_eq!(
+            in_folder(&mut card, "specte-rs/73c5da0a/regtest"),
+            [("0".to_string(), true, 0)]
+        );
         assert_eq!(
             in_folder(&mut card, "specte-rs/73c5da0a/regtest/0"),
-            [("descriptor".to_string(), false, files[1].1.len() as u32), ("meta".to_string(), false, files[2].1.len() as u32)]
+            [
+                ("descriptor".to_string(), false, files[1].1.len() as u32),
+                ("meta".to_string(), false, files[2].1.len() as u32)
+            ]
         );
         // no folder of that path: one that is a file, and one that is not there
-        assert!(matches!(card.list_dir("specte-rs/label"), Err(StorageError::Failed(_))), "a file is no folder");
-        assert_eq!(card.list_dir("specte-rs/nowhere"), Err(StorageError::NotFound));
+        assert!(
+            matches!(
+                card.list_dir("specte-rs/label"),
+                Err(StorageError::Failed(_))
+            ),
+            "a file is no folder"
+        );
+        assert_eq!(
+            card.list_dir("specte-rs/nowhere"),
+            Err(StorageError::NotFound)
+        );
         // the file is written again where it was, in its folder: the old one goes whole
-        card.write("specte-rs/label", b"Other name").expect("written again");
+        card.write("specte-rs/label", b"Other name")
+            .expect("written again");
         assert_eq!(card.read("specte-rs/label"), Ok(b"Other name".to_vec()));
-        assert_eq!(in_folder(&mut card, "specte-rs"), [("label".to_string(), false, 10), ("73c5da0a".to_string(), true, 0)]);
+        assert_eq!(
+            in_folder(&mut card, "specte-rs"),
+            [
+                ("label".to_string(), false, 10),
+                ("73c5da0a".to_string(), true, 0)
+            ]
+        );
         // a name that is not a path of a file of the card writes nothing
         for not_a_path in ["", "/file.txt", "specte-rs/", "specte-rs//label"] {
             assert_eq!(
                 card.write(not_a_path, b"x"),
-                Err(StorageError::Failed(String::from("not a path of a file of the card"))),
+                Err(StorageError::Failed(String::from(
+                    "not a path of a file of the card"
+                ))),
                 "{not_a_path:?}"
             );
         }
         // a file where a folder of the path should be: refused, and the file is as it was
-        assert!(matches!(card.write("specte-rs/label/tmp", b"x"), Err(StorageError::Failed(_))));
+        assert!(matches!(
+            card.write("specte-rs/label/tmp", b"x"),
+            Err(StorageError::Failed(_))
+        ));
         assert_eq!(card.read("specte-rs/label"), Ok(b"Other name".to_vec()));
         // a folder goes once it is empty, and not before
-        assert!(matches!(card.remove("specte-rs/73c5da0a/regtest/0"), Err(StorageError::Failed(_))));
-        card.remove("specte-rs/73c5da0a/regtest/0/descriptor").expect("removed");
-        card.remove("specte-rs/73c5da0a/regtest/0/meta").expect("removed");
-        assert_eq!(card.exists("specte-rs/73c5da0a/regtest/0/descriptor"), Ok(false));
-        assert_eq!(card.read("specte-rs/73c5da0a/regtest/0/descriptor"), Err(StorageError::NotFound));
-        card.remove("specte-rs/73c5da0a/regtest/0").expect("the folder, empty, goes");
+        assert!(matches!(
+            card.remove("specte-rs/73c5da0a/regtest/0"),
+            Err(StorageError::Failed(_))
+        ));
+        card.remove("specte-rs/73c5da0a/regtest/0/descriptor")
+            .expect("removed");
+        card.remove("specte-rs/73c5da0a/regtest/0/meta")
+            .expect("removed");
+        assert_eq!(
+            card.exists("specte-rs/73c5da0a/regtest/0/descriptor"),
+            Ok(false)
+        );
+        assert_eq!(
+            card.read("specte-rs/73c5da0a/regtest/0/descriptor"),
+            Err(StorageError::NotFound)
+        );
+        card.remove("specte-rs/73c5da0a/regtest/0")
+            .expect("the folder, empty, goes");
         assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest"), Ok(vec![]));
-        assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest/0"), Err(StorageError::NotFound));
+        assert_eq!(
+            card.list_dir("specte-rs/73c5da0a/regtest/0"),
+            Err(StorageError::NotFound)
+        );
         // the file of the port as the DOS tools read it, on the image of the device
         let device = card.into_device();
         let dir = scratch("folder");
@@ -231,7 +316,11 @@ fn a_path_of_the_seam_is_a_file_in_a_folder_of_the_card() {
         dumped(&device, &image);
         let read = dos(&["cat", &text(&image), "specte-rs/label"]);
         assert!(read.status.success(), "{}", said(&read));
-        assert_eq!(read.stdout, b"Other name".as_slice(), "in a folder too, the bytes the DOS tools read are the bytes written");
+        assert_eq!(
+            read.stdout,
+            b"Other name".as_slice(),
+            "in a folder too, the bytes the DOS tools read are the bytes written"
+        );
         let checked = dos(&["fsck", &text(&image)]);
         assert!(checked.status.success(), "{}", said(&checked));
         let _ = std::fs::remove_dir_all(&dir);
@@ -246,7 +335,9 @@ fn a_path_of_the_seam_is_a_file_in_a_folder_of_the_card() {
 fn a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one() {
     for old in [Some("old content, to be replaced"), None] {
         let name = "Default.json";
-        let new: Vec<u8> = (0..12_000).map(|at| b"new"[at % 3] + (at % 7) as u8).collect();
+        let new: Vec<u8> = (0..12_000)
+            .map(|at| b"new"[at % 3] + (at % 7) as u8)
+            .collect();
         let mut device = {
             let mut card = small();
             if let Some(old) = old {
@@ -272,7 +363,11 @@ fn a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one() {
                 Err(StorageError::NotFound) if old.is_some() => {
                     left_without_the_file.push(cut);
                     let whole = then.read("Default.tmp");
-                    assert!(whole.as_ref().is_ok_and(|found| *found == new), "cut at {cut}: the temporary file has {} bytes", whole.as_ref().map(Vec::len).unwrap_or(0));
+                    assert!(
+                        whole.as_ref().is_ok_and(|found| *found == new),
+                        "cut at {cut}: the temporary file has {} bytes",
+                        whole.as_ref().map(Vec::len).unwrap_or(0)
+                    );
                 }
                 Err(StorageError::NotFound) => {}
                 other => panic!("old file {old:?}, cut at {cut}: {other:?}"),
@@ -284,7 +379,10 @@ fn a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one() {
         // that the rename of fatfs makes (see the doc comment of the crate). A first
         // write has no old file to remove: it is inside the rename alone
         println!("old file {old:?}: {cuts} blocks written, {} leave no file of the name: {left_without_the_file:?}", left_without_the_file.len());
-        assert!(left_without_the_file.len() <= if old.is_some() { 4 } else { 2 }, "{left_without_the_file:?}");
+        assert!(
+            left_without_the_file.len() <= if old.is_some() { 4 } else { 2 },
+            "{left_without_the_file:?}"
+        );
     }
 }
 
@@ -326,14 +424,29 @@ fn a_root_directory_that_is_full_is_a_card_without_room() {
         }
     }
     let (name, error) = refused.expect("the directory fills before 2000 files");
-    println!("{} files went in; the one that does not is {name:?}, with {error:?}", written.len());
-    assert_eq!(error, StorageError::NoRoom, "a directory without a free entry is a card without room");
+    println!(
+        "{} files went in; the one that does not is {name:?}, with {error:?}",
+        written.len()
+    );
+    assert_eq!(
+        error,
+        StorageError::NoRoom,
+        "a directory without a free entry is a card without room"
+    );
     assert!(written.len() > 16, "{} files went in", written.len());
     assert_eq!(names(&mut card), written);
     // a file the card holds is not removed for a save that does not go in
     let before = card.read(&written[0]).expect("the file the card holds");
-    assert_eq!(card.write(&written[0], b"new"), Err(StorageError::NoRoom), "no room for the temporary file beside it");
-    assert_eq!(card.read(&written[0]), Ok(before), "the file the card holds is as it was");
+    assert_eq!(
+        card.write(&written[0], b"new"),
+        Err(StorageError::NoRoom),
+        "no room for the temporary file beside it"
+    );
+    assert_eq!(
+        card.read(&written[0]),
+        Ok(before),
+        "the file the card holds is as it was"
+    );
     assert_eq!(names(&mut card), written, "and no other came");
     // a place is made on the card, and a file goes in
     card.remove(&written[1]).expect("a file removed");
@@ -367,7 +480,9 @@ fn a_device_that_fails_writes_nothing() {
     let mut device = card.into_device();
     device.record();
     let mut writing = Fat::new(device);
-    writing.write("Default.json", &vec![b'n'; 9000]).expect("written");
+    writing
+        .write("Default.json", &vec![b'n'; 9000])
+        .expect("written");
     let device = writing.into_device();
     let writes = device.log.len();
     assert!(writes > 8, "{writes}");
@@ -378,14 +493,21 @@ fn a_device_that_fails_writes_nothing() {
         told.fail_from = Some(fail_from as u64);
         let mut card = Fat::new(told);
         let shown = card.write("Default.json", &vec![b'n'; 9000]);
-        assert!(matches!(shown, Err(StorageError::Failed(_))), "fail from {fail_from}: {shown:?}");
+        assert!(
+            matches!(shown, Err(StorageError::Failed(_))),
+            "fail from {fail_from}: {shown:?}"
+        );
         let mut after = card.into_device();
         after.fail_from = None;
         let mut again = Fat::new(after);
         // the old file whole: until the save reached the removal of the old file, which
         // is after the whole of the new one is on the device
         let found = again.read("Default.json");
-        assert!(matches!(found, Ok(ref bytes) if bytes == b"old"), "fail from {fail_from}: {} bytes", found.as_ref().map(Vec::len).unwrap_or(0));
+        assert!(
+            matches!(found, Ok(ref bytes) if bytes == b"old"),
+            "fail from {fail_from}: {} bytes",
+            found.as_ref().map(Vec::len).unwrap_or(0)
+        );
     }
 }
 
@@ -395,12 +517,21 @@ fn a_device_that_fails_writes_nothing() {
 fn a_stale_temporary_file_goes_before_the_next_write() {
     let mut card = small();
     assert_eq!(Fat::<Ram>::temporary("Default.json"), "Default.tmp");
-    assert_eq!(Fat::<Ram>::temporary("bip85-73c5da0a-mnemonic-12-1.txt"), "bip85-73c5da0a-mnemonic-12-1.tmp");
+    assert_eq!(
+        Fat::<Ram>::temporary("bip85-73c5da0a-mnemonic-12-1.txt"),
+        "bip85-73c5da0a-mnemonic-12-1.tmp"
+    );
     assert_eq!(Fat::<Ram>::temporary("abandon.txt"), "abandon.tmp");
     assert_eq!(Fat::<Ram>::temporary("noextension"), "noextension.tmp");
-    assert_eq!(Fat::<Ram>::temporary("notes.tmp"), "notes.tmp.tmp", "a name that ends in tmp is not its own temporary file");
-    card.write("Default.tmp", b"half of a file").expect("the leftover");
-    card.write("Default.json", b"the new file").expect("written");
+    assert_eq!(
+        Fat::<Ram>::temporary("notes.tmp"),
+        "notes.tmp.tmp",
+        "a name that ends in tmp is not its own temporary file"
+    );
+    card.write("Default.tmp", b"half of a file")
+        .expect("the leftover");
+    card.write("Default.json", b"the new file")
+        .expect("written");
     assert_eq!(names(&mut card), vec!["Default.json".to_string()]);
     assert_eq!(card.read("Default.json"), Ok(b"the new file".to_vec()));
 }
@@ -415,7 +546,11 @@ fn a_whole_block_read_after_a_partial_write_gives_what_was_written() {
     stream.seek(std::io::SeekFrom::Start(512)).expect("seek");
     let mut block = vec![0u8; BLOCK];
     std::io::Read::read_exact(&mut stream, &mut block).expect("read");
-    assert_eq!(&block[..8], &[7u8; 8], "the end of the block before, written in part, then read whole");
+    assert_eq!(
+        &block[..8],
+        &[7u8; 8],
+        "the end of the block before, written in part, then read whole"
+    );
     // and the block before it, read whole
     stream.seek(std::io::SeekFrom::Start(0)).expect("seek");
     std::io::Read::read_exact(&mut stream, &mut block).expect("read");
@@ -431,14 +566,18 @@ fn the_stream_reads_and_writes_anywhere() {
     let mut plain = vec![0u8; plain_size];
     let mut seed = 7u64;
     let mut next = || {
-        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (seed >> 33) as usize
     };
     for _ in 0..600 {
         let at = next() % (plain.len() - 1500);
         let length = next() % 1500;
         let bytes: Vec<u8> = (0..length).map(|_| next() as u8).collect();
-        stream.seek(std::io::SeekFrom::Start(at as u64)).expect("seek");
+        stream
+            .seek(std::io::SeekFrom::Start(at as u64))
+            .expect("seek");
         if next() % 2 == 0 {
             std::io::Write::write_all(&mut stream, &bytes).expect("written");
             plain[at..at + length].copy_from_slice(&bytes);
@@ -450,7 +589,10 @@ fn the_stream_reads_and_writes_anywhere() {
     }
     // the end of the stream is the end of the device
     stream.seek(std::io::SeekFrom::End(0)).expect("seek");
-    assert_eq!(stream.stream_position().expect("position"), (8 * BLOCK) as u64);
+    assert_eq!(
+        stream.stream_position().expect("position"),
+        (8 * BLOCK) as u64
+    );
     let written = stream.into_inner();
     assert_eq!(written.data, plain);
 }
@@ -483,18 +625,32 @@ fn a_first_save_the_device_fails_leaves_no_file_of_the_name() {
         told.fail_from = Some(fail_from as u64);
         let mut card = Fat::new(told);
         let shown = card.write(name, &new);
-        assert!(matches!(shown, Err(StorageError::Failed(_))), "fail from {fail_from}: {shown:?}");
+        assert!(
+            matches!(shown, Err(StorageError::Failed(_))),
+            "fail from {fail_from}: {shown:?}"
+        );
         let mut after = card.into_device();
         after.fail_from = None;
         let mut again = Fat::new(after);
         // whole, or not under the name at all: never a part of it
         match again.read(name) {
             Err(StorageError::NotFound) => {}
-            Ok(found) => assert_eq!(found, new, "fail from {fail_from}: the file under the name is whole"),
+            Ok(found) => assert_eq!(
+                found, new,
+                "fail from {fail_from}: the file under the name is whole"
+            ),
             other => panic!("fail from {fail_from}: {other:?}"),
         }
-        assert_eq!(again.write(name, &new), Ok(()), "fail from {fail_from}: the next save goes in");
-        assert_eq!(again.read(name), Ok(new.clone()), "fail from {fail_from}: the next save is whole");
+        assert_eq!(
+            again.write(name, &new),
+            Ok(()),
+            "fail from {fail_from}: the next save goes in"
+        );
+        assert_eq!(
+            again.read(name),
+            Ok(new.clone()),
+            "fail from {fail_from}: the next save is whole"
+        );
     }
 }
 
@@ -512,7 +668,15 @@ struct Tray {
 
 impl Tray {
     fn new(device: Ram) -> Tray {
-        Tray { device, card: true, refuse: false, taken: 0, let_go: 0, reads: 0, writes: 0 }
+        Tray {
+            device,
+            card: true,
+            refuse: false,
+            taken: 0,
+            let_go: 0,
+            reads: 0,
+            writes: 0,
+        }
     }
 }
 
@@ -574,16 +738,27 @@ fn a_slot_without_a_card_is_absent() {
     assert_eq!(card.write("Default.json", b"x"), Err(StorageError::Absent));
     assert_eq!(card.remove("Default.json"), Err(StorageError::Absent));
     let mut tray = card.into_device();
-    assert_eq!((tray.taken, tray.let_go, tray.reads, tray.writes), (0, 0, 0, 0), "nothing was asked of the slot");
+    assert_eq!(
+        (tray.taken, tray.let_go, tray.reads, tray.writes),
+        (0, 0, 0, 0),
+        "nothing was asked of the slot"
+    );
 
     tray.card = true;
     tray.refuse = true;
     let mut card = Fat::new(tray);
     assert!(card.present(), "the card is in the slot");
     assert!(matches!(card.list(), Err(StorageError::Failed(_))));
-    assert!(matches!(card.write("Default.json", b"x"), Err(StorageError::Failed(_))));
+    assert!(matches!(
+        card.write("Default.json", b"x"),
+        Err(StorageError::Failed(_))
+    ));
     let mut tray = card.into_device();
-    assert_eq!((tray.taken, tray.let_go, tray.reads, tray.writes), (2, 0, 0, 0), "asked to take the card twice, and let go of none: it holds none");
+    assert_eq!(
+        (tray.taken, tray.let_go, tray.reads, tray.writes),
+        (2, 0, 0, 0),
+        "asked to take the card twice, and let go of none: it holds none"
+    );
 
     tray.refuse = false;
     let mut card = Fat::new(tray);
@@ -593,7 +768,11 @@ fn a_slot_without_a_card_is_absent() {
     let tray = card.into_device();
     // four calls asked the slot to take the card: the two before, which it refused and
     // held none of, and the two now, which it let go after the call
-    assert_eq!((tray.taken, tray.let_go), (4, 2), "taken before each call, let go after each that took the card");
+    assert_eq!(
+        (tray.taken, tray.let_go),
+        (4, 2),
+        "taken before each call, let go after each that took the card"
+    );
 }
 
 /// Where the images of a test go: a directory of its own under the temporary directory of
@@ -610,7 +789,11 @@ fn scratch(name: &str) -> std::path::PathBuf {
 fn dos(args: &[&str]) -> std::process::Output {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let own = root.join(".venv/bin/python");
-    let python = if own.is_file() { own } else { std::path::PathBuf::from("python3") };
+    let python = if own.is_file() {
+        own
+    } else {
+        std::path::PathBuf::from("python3")
+    };
     std::process::Command::new(python)
         .arg(root.join("rust/board/tools/sdcard.py"))
         .args(args)
@@ -620,7 +803,11 @@ fn dos(args: &[&str]) -> std::process::Output {
 
 /// What a call of the tools said: for the message of a failure.
 fn said(output: &std::process::Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
 }
 
 fn text(path: &std::path::Path) -> String {
@@ -634,7 +821,10 @@ fn dumped(device: &Ram, path: &std::path::Path) {
 
 /// A file of the host, as the device.
 fn loaded(path: &std::path::Path) -> Ram {
-    Ram { data: std::fs::read(path).expect("the image read"), ..Ram::default() }
+    Ram {
+        data: std::fs::read(path).expect("the image read"),
+        ..Ram::default()
+    }
 }
 
 /// What the DOS tools list on an image, in the order of the names.
@@ -645,7 +835,11 @@ fn listed_by_the_tools(image: &std::path::Path) -> Vec<(String, bool, u32)> {
         .lines()
         .map(|line| {
             let entry: serde_json::Value = serde_json::from_str(line).expect("one entry per line");
-            (entry["name"].as_str().expect("a name").to_string(), entry["directory"].as_bool().expect("file or directory"), u32::try_from(entry["size"].as_u64().expect("a size")).expect("a size of a file"))
+            (
+                entry["name"].as_str().expect("a name").to_string(),
+                entry["directory"].as_bool().expect("file or directory"),
+                u32::try_from(entry["size"].as_u64().expect("a size")).expect("a size of a file"),
+            )
         })
         .collect();
     listed.sort_by(|a, b| a.0.cmp(&b.0));
@@ -667,14 +861,19 @@ fn the_dos_tools_and_the_card_read_each_other_s_files() {
         ("one.txt", b"w".to_vec()),
         ("block.bin", vec![0xA5; BLOCK]),
         ("over.bin", (0..BLOCK + 1).map(|at| at as u8).collect()),
-        ("bip85-73c5da0a-mnemonic-12-1.txt", (0..9000).map(|at| (at % 7 * 36) as u8).collect()),
+        (
+            "bip85-73c5da0a-mnemonic-12-1.txt",
+            (0..9000).map(|at| (at % 7 * 36) as u8).collect(),
+        ),
     ];
     let mut card = Fat::new(loaded(&image));
     for (name, bytes) in &files {
         card.write(name, bytes).expect("written");
     }
-    let mut wanted: Vec<(String, bool, u32)> =
-        files.iter().map(|(name, bytes)| (name.to_string(), false, bytes.len() as u32)).collect();
+    let mut wanted: Vec<(String, bool, u32)> = files
+        .iter()
+        .map(|(name, bytes)| (name.to_string(), false, bytes.len() as u32))
+        .collect();
     wanted.sort_by(|a, b| a.0.cmp(&b.0));
     // the second mount: what was written is on the device, not in the card object
     let mut again = Fat::new(card.into_device());
@@ -688,11 +887,19 @@ fn the_dos_tools_and_the_card_read_each_other_s_files() {
     let device = again.into_device();
     let dump = dir.join("dump.img");
     dumped(&device, &dump);
-    assert_eq!(listed_by_the_tools(&dump), wanted, "what the DOS tools list is what the card says it wrote");
+    assert_eq!(
+        listed_by_the_tools(&dump),
+        wanted,
+        "what the DOS tools list is what the card says it wrote"
+    );
     for (name, bytes) in &files {
         let read = dos(&["cat", &text(&dump), name]);
         assert!(read.status.success(), "{name}: {}", said(&read));
-        assert_eq!(read.stdout, bytes.as_slice(), "{name}: the bytes the DOS tools read are the bytes written");
+        assert_eq!(
+            read.stdout,
+            bytes.as_slice(),
+            "{name}: the bytes the DOS tools read are the bytes written"
+        );
     }
     let checked = dos(&["fsck", &text(&dump)]);
     assert!(checked.status.success(), "{}", said(&checked));
@@ -712,11 +919,32 @@ fn the_dos_tools_and_the_card_read_each_other_s_files() {
     let mut after = Fat::new(loaded(&last));
     let mut left = names(&mut after);
     left.sort();
-    let mut left_wanted: Vec<String> = ["bip85-73c5da0a-mnemonic-12-1.txt", "block.bin", "from-host.bin", "over.bin"].iter().map(|name| name.to_string()).collect();
+    let mut left_wanted: Vec<String> = [
+        "bip85-73c5da0a-mnemonic-12-1.txt",
+        "block.bin",
+        "from-host.bin",
+        "over.bin",
+    ]
+    .iter()
+    .map(|name| name.to_string())
+    .collect();
     left_wanted.sort();
     assert_eq!(left, left_wanted);
     let left_tools = listed_by_the_tools(&last);
-    assert_eq!(left_tools.iter().map(|(name, _, _)| name.clone()).collect::<Vec<_>>(), left_wanted, "what the DOS tools list after the removals");
-    assert_eq!(left_tools.iter().find(|(name, _, _)| name == "from-host.bin").map(|(_, _, size)| *size), Some(of_the_host.len() as u32));
+    assert_eq!(
+        left_tools
+            .iter()
+            .map(|(name, _, _)| name.clone())
+            .collect::<Vec<_>>(),
+        left_wanted,
+        "what the DOS tools list after the removals"
+    );
+    assert_eq!(
+        left_tools
+            .iter()
+            .find(|(name, _, _)| name == "from-host.bin")
+            .map(|(_, _, size)| *size),
+        Some(of_the_host.len() as u32)
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
