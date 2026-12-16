@@ -297,11 +297,13 @@ class Tool(unittest.TestCase):
             sys.argv = old
         return rc, out.getvalue(), err.getvalue()
 
-    def mutants(self, count: int, file: str = "lib.rs") -> list[dict]:
+    def mutants(self, count: int, file: str = "lib.rs", one_of_a_kind: bool = False) -> list[dict]:
         """`count` real sites of a file of the model, as `enumerate` lists them."""
         src = (mm.SRC / file).read_text(encoding="utf-8")
         rows = []
         for start, end, repl, kind in mm.scan(src):
+            if one_of_a_kind and any(r["kind"] == kind for r in rows):
+                continue
             line = src.count("\n", 0, start) + 1
             col = start - (src.rfind("\n", 0, start) + 1) + 1
             rows.append({"id": f"{file}:{line}:{col}:{kind}", "file": file, "line": line, "col": col, "kind": kind,
@@ -747,7 +749,7 @@ class EveryOtherTest(Tool):
         self.assertEqual(self.the(self.scratch / "oresults.jsonl", "control:w0:end")["outcome"], "failed")
 
     def test_oreport_gives_one_row_per_mutant(self):
-        a, b = self.mutants(2)
+        a, b = self.mutants(2, one_of_a_kind=True)
         self.write_results([self.row(a, "alive"), self.row(b, "alive")])
         orows = [
             dict(self.row(a, "failed"), col=a["col"], orig=a["orig"], repl=a["repl"], under_stories="alive", ran=6, total=6, ignored=0, first="lib::lib_beta", failed=["lib::lib_beta"], timed_out=[], never_ran=[]),
