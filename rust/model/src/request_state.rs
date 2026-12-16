@@ -16,7 +16,12 @@ impl Model {
         // what the screens of a code hold of the key leaves with them: the forms of the
         // recovery phrase, and the words, keys and entropy BIP-85 derives
         if !self.in_host_request && !Self::CODE_SCREENS.contains(&self.state.as_str()) {
-            for var in ["qr_message", "qr_message_hex", "mnemonic qr message", "bip85 value"] {
+            for var in [
+                "qr_message",
+                "qr_message_hex",
+                "mnemonic qr message",
+                "bip85 value",
+            ] {
                 if self.vars.get(var).is_some_and(|held| held.as_str() != "") {
                     self.set(var, Var::Str(String::new()));
                 }
@@ -28,7 +33,17 @@ impl Model {
     pub(crate) fn depth_of(&self, t: &Transition) -> usize {
         match &t.depth {
             J::Number(n) => n.as_i64().unwrap_or(1) as usize,
-            J::String(s) if s.starts_with('$') => self.vars.get(&s[1..]).and_then(|v| if let Var::Int(i) = v { Some(*i as usize) } else { None }).unwrap_or(1),
+            J::String(s) if s.starts_with('$') => self
+                .vars
+                .get(&s[1..])
+                .and_then(|v| {
+                    if let Var::Int(i) = v {
+                        Some(*i as usize)
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or(1),
             _ => 1,
         }
     }
@@ -36,7 +51,8 @@ impl Model {
     /// True while the model is on one of the screens the command table names for the request
     /// under way.
     pub(crate) fn in_request_screens(&self) -> bool {
-        self.command_screens(self.host_cmd.as_deref().unwrap_or("")).contains(&self.state)
+        self.command_screens(self.host_cmd.as_deref().unwrap_or(""))
+            .contains(&self.state)
     }
 
     /// Closes what a request left open when a row walked out of it without `$pop`. The
@@ -64,7 +80,9 @@ impl Model {
         }
         let reviewed = self.reviewed.as_ref()?;
         let shown = match (self.vars.get("page lines"), self.vars.get("page2 lines")) {
-            (Some(Var::List(page)), Some(Var::List(page2))) => page == &reviewed.page && page2 == &reviewed.page2,
+            (Some(Var::List(page)), Some(Var::List(page2))) => {
+                page == &reviewed.page && page2 == &reviewed.page2
+            }
             _ => false,
         };
         if !shown {
@@ -76,8 +94,16 @@ impl Model {
             return None;
         }
         let details = self.vars.get("details") == Some(&Var::Bool(true));
-        let first = self.int_var(if details { "page2 scroll" } else { "page scroll" });
-        Some(Confirmation { digest: reviewed.digest, details, first: first.max(0) as usize })
+        let first = self.int_var(if details {
+            "page2 scroll"
+        } else {
+            "page scroll"
+        });
+        Some(Confirmation {
+            digest: reviewed.digest,
+            details,
+            first: first.max(0) as usize,
+        })
     }
 
     /// The request of the host is over, however it ended: what was read or sent for it is
@@ -89,7 +115,18 @@ impl Model {
         self.confirmed = None;
         self.host_flags.clear();
         self.host_args.zeroize();
-        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
+        for var in [
+            "inputs summary",
+            "num_inputs",
+            "page lines",
+            "page2 lines",
+            "custom sighash list",
+            "signed_inputs",
+            "sighash",
+            "page scroll",
+            "page2 scroll",
+            "details",
+        ] {
             self.vars.remove(var);
         }
         self.forget_words();
@@ -125,7 +162,9 @@ impl Model {
     /// ([`Model::WALLET_VARS`]), and the screen the device was on has its own back when
     /// the request is over, whatever closes it.
     pub(crate) fn keep_wallet_screen(&mut self) {
-        self.wallet_under = Some(core::array::from_fn(|at| self.vars.get(Self::WALLET_VARS[at]).cloned()));
+        self.wallet_under = Some(core::array::from_fn(|at| {
+            self.vars.get(Self::WALLET_VARS[at]).cloned()
+        }));
     }
 
     /// The variables that hold a secret for a time: the PIN, a passphrase, the words of a
@@ -176,7 +215,11 @@ impl Model {
     /// it: the words the wallet made, or the recorded phrase where it names none.
     pub(crate) fn make_phrase(&mut self, words: usize) -> Result<(), String> {
         let made = self.crypto.generate(words)?;
-        let shown = if made.is_empty() { self.recorded_phrase() } else { made };
+        let shown = if made.is_empty() {
+            self.recorded_phrase()
+        } else {
+            made
+        };
         self.set("new key words", Var::Str(shown));
         Ok(())
     }
@@ -184,6 +227,9 @@ impl Model {
     /// The phrase the spec records for its test mnemonic: what the model shows where the
     /// wallet names no words.
     pub(crate) fn recorded_phrase(&self) -> String {
-        self.spec.test_vector("phrase").unwrap_or_default().to_string()
+        self.spec
+            .test_vector("phrase")
+            .unwrap_or_default()
+            .to_string()
     }
 }
