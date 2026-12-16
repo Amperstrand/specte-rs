@@ -9,6 +9,7 @@ pub struct Button {
     pub text: String,
     pub value: Option<J>,
 }
+
 /// The confirmation the user gave at the confirmation of a transaction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Confirmation {
