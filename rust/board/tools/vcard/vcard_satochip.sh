@@ -18,7 +18,8 @@
 # `Farm-sato-<version>/`: see `vcard_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
 # (default /tmp/specte-vcard: the socket of the relay needs a short path); VCARD_IMAGE
 # (default specte-vcard-pcscd:1, built once from ubuntu:24.04 and its pcscd); VCARD_DRIVER (the
-# vpcd driver of pcscd); VCARD_VICC_ARGS (more arguments of the bridge, as
+# vpcd driver of pcscd); the four ports of the chain are in $VCARD_WORK/ports, taken once
+# below the range of the ephemeral ports; VCARD_VICC_ARGS (more arguments of the bridge, as
 # "--apdu-delay-ms 300": a card that is slow to answer).
 #
 # What is never done here: anything of the system pcscd (it serves the readers of the bench, and
@@ -55,7 +56,25 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
   fi
 }
 
-free_port() { python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])'; }
+free_port() {  # a port free for a listener of the chain, in 21000..29999: below the range of
+  # the ephemeral ports (32768-60999 here), where an outgoing connection of any process of
+  # the host can take a port between this probe and the bind; once the slot of the pcscd lost
+  # its port that way ("Address already in use"), and the reader never showed
+  python3 - <<'PY'
+import random, socket
+for _ in range(500):
+    port = random.randint(21000, 29999)
+    probe = socket.socket()
+    try:
+        probe.bind(("127.0.0.1", port))
+    except OSError:
+        continue
+    finally:
+        probe.close()
+    print(port)
+    break
+PY
+}
 pid_of() { [ -f "$1" ] && cat "$1" 2>/dev/null || true; }
 alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 stop_pid() {  # a process of this script by its pid file, its children after it; and waited for,
@@ -87,8 +106,10 @@ classes_of() {  # version -> the directory of the applet's classes and its class
   echo "$classes $applet"
 }
 
-ports() {
-  [ -f "$WORK/ports" ] || printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' "$(free_port)" "$(free_port)" "$(free_port)" "$(free_port)" > "$WORK/ports"
+ports() {  # four ports, kept in $WORK/ports for as long as the directory lives; no two the same
+  until [ -f "$WORK/ports" ] && [ "$(cut -d= -f2 "$WORK/ports" | sort -u | wc -l)" = 4 ]; do
+    printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' "$(free_port)" "$(free_port)" "$(free_port)" "$(free_port)" > "$WORK/ports"
+  done
   . "$WORK/ports"
 }
 
@@ -123,15 +144,20 @@ start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behin
   echo "the bridge did not come up" >&2; exit 1
 }
 
-wait_reader() {  # the reader of the slot, as that pcscd lists it
+wait_reader() {  # the reader of the slot, as that pcscd lists it; 1 when there is no way to it
   for _ in $(seq 1 60); do
     if [ -S "$WORK/run/pcscd.comm" ] && PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers 2>/dev/null | grep -q "^$READER"; then
       return 0
     fi
     docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is gone:" >&2; docker logs --tail 12 "$CONTAINER" >&2 2>/dev/null || true; exit 1; }
+    if docker logs "$CONTAINER" 2>&1 | grep -q 'Address already in use'; then
+      echo "the pcscd did not get its port $VPCD: Address already in use" >&2
+      return 1
+    fi
     sleep 1
   done
-  echo "the reader $READER did not show" >&2; exit 1
+  docker logs "$CONTAINER" 2>&1 | grep -E "$READER|vpcd|Address already" | tail -6 >&2
+  echo "the reader $READER did not show" >&2; return 1
 }
 
 start_relay() {
@@ -167,9 +193,34 @@ card_up() {  # a factory-fresh card (its JVM is new) on the slot of the pcscd th
   stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
   rm -f "$WORK/vicc.log"
   start_card "$1"
-  wait_reader
+  if ! wait_reader; then  # once more, with other ports: the pcscd may have lost its own
+    echo "once more, with other ports" >&2
+    stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
+    rm -f "$WORK/vicc.log" "$WORK/ports"
+    ports; pcscd_up
+    start_card "$1"
+    wait_reader
+  fi
   card_ready
   setup_card
+}
+
+pcscd_up() {  # the pcscd of the run, its slot on VPCD
+  local hex
+  hex="$(printf '0x%04X' "$VPCD")"
+  cat > "$WORK/vpcd.conf" <<EOF
+FRIENDLYNAME     $READER
+DEVICENAME       /dev/null:$hex
+LIBPATH          $DRIVER
+CHANNELID        $hex
+EOF
+  docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
+  rm -f "$WORK/run/pcscd.comm" "$WORK/run/pcscd.pub"
+  ensure_image
+  # `-i`: the pcscd of the container takes the one reader of vpcd.conf and scans for none
+  docker run -d --name "$CONTAINER" --label ai-legion.lane=specte-trusted-reader --network host \
+    -v "$WORK/run:/run/pcscd" -v "$WORK/vpcd.conf:/etc/vpcd.conf:ro" -v "$DRIVER:$DRIVER:ro" "$IMAGE" \
+    pcscd -f -i --disable-polkit -c /etc/vpcd.conf > /dev/null
 }
 
 case "${1:-}" in
@@ -179,20 +230,7 @@ case "${1:-}" in
       echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
     fi
     mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"
-    hex="$(printf '0x%04X' "$VPCD")"
-    cat > "$WORK/vpcd.conf" <<EOF
-FRIENDLYNAME     $READER
-DEVICENAME       /dev/null:$hex
-LIBPATH          $DRIVER
-CHANNELID        $hex
-EOF
-    docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
-    rm -f "$WORK/run/pcscd.comm" "$WORK/run/pcscd.pub"
-    ensure_image
-    # `-i`: the pcscd of the container takes the one reader of vpcd.conf and scans for none
-    docker run -d --name "$CONTAINER" --label ai-legion.lane=specte-trusted-reader --network host \
-      -v "$WORK/run:/run/pcscd" -v "$WORK/vpcd.conf:/etc/vpcd.conf:ro" -v "$DRIVER:$DRIVER:ro" "$IMAGE" \
-      pcscd -f -i --disable-polkit -c /etc/vpcd.conf > /dev/null
+    pcscd_up
     card_up "$version"
     echo "up: $WORK"
     "$TOOL" --socket "$WORK/satochip.sock" status

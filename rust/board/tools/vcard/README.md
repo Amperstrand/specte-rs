@@ -9,6 +9,13 @@ A card taken out (`unplug` on the control port) and put back (`replug`) is the s
 seed and its PIN stay, its session is gone with its power, and the relay takes it again at its
 next command. `fresh` is another card, factory-fresh.
 
+The four ports of the chain are in `$VCARD_WORK/ports`, taken once below the range of the
+ephemeral ports: a port of that range is one an outgoing connection of the host can take
+between the probe and the bind, and a pcscd that did not get the port of its slot has no
+reader (the runner says so, and starts once more with other ports). While the chain is up the
+slot listens on every interface of the host (the pcscd is on the network of the host): the card
+holds test material only.
+
 What a run needs to put a Satochip at the level a host sees a card, with nothing on the bench:
 
 | file | what it is | where it is from | licence |

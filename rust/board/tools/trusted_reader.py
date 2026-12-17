@@ -153,6 +153,9 @@ class TrustedReaderLibrary:
             "VCARD_SATOCHIP", str(HERE / "vcard" / "vcard_satochip.sh")
         )
         work = os.environ.get("VCARD_WORK", "/tmp/specte-vcard")
+        # known as started before it is: a chain that fails to come up is stopped by Stop Everything
+        self._vcard = script
+        self.socket = os.path.join(work, "satochip.sock")
         try:
             for step in (["up", version], ["fresh", version]):
                 done = subprocess.run(
@@ -174,8 +177,6 @@ class TrustedReaderLibrary:
             raise AssertionError(
                 f"vcard_satochip.sh did not end in time: {step}"
             ) from error
-        self._vcard = script
-        self.socket = os.path.join(work, "satochip.sock")
         # the port of the bridge where a story plays the hands of the user (Take The Card Out)
         ports = dict(
             line.split("=", 1) for line in (Path(work) / "ports").read_text().split()
