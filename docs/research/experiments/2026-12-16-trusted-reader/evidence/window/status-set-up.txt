@@ -1,0 +1,2 @@
+socket: /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/run/window/satochip.sock
+status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up

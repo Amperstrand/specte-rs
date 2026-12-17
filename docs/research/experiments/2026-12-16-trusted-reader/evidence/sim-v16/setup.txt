@@ -1,0 +1,2 @@
+socket: /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/run/sim-v16/satochip.sock
+set up: PIN and PUK of the card are set

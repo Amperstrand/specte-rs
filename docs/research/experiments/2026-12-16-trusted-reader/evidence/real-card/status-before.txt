@@ -1,0 +1,2 @@
+reader: Gemalto PC Twin Reader (BCF852F0) 00 00
+status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up

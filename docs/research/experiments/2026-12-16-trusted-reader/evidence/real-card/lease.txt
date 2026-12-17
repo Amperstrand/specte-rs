@@ -1,0 +1,3 @@
+acquire reader-gempc-twin: rc=0 acquired place reader-gempc-twin
+reader: Gemalto PC Twin Reader (BCF852F0) 00 00
+release reader-gempc-twin: rc=0 released place reader-gempc-twin
