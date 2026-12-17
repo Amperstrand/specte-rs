@@ -1,6 +1,9 @@
 //! Unit tests of [`Session`], grouped by subject, and the stand-ins they share.
 
 use super::*;
+use alloc::format;
+use alloc::string::ToString;
+use serde_json::{json, Value as J};
 use specte_model::{Clock, Spec, Var};
 use std::boxed::Box;
 use std::collections::BTreeMap;
