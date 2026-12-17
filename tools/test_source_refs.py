@@ -224,6 +224,23 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", one.replace("impl S<u32> {", "impl S<u32> where T: Clone {"))
         self.assertNotEqual(a, self.symbol("f")["fp_struct"])
 
+    def test_a_method_does_not_inherit_its_siblings(self) -> None:
+        one = "pub struct S;\nimpl S {\n    pub fn f(&self) -> u8 { 1 }\n    pub fn g(&self) -> u8 { 2 }\n}\n"
+        self.put("rust/device/src/lib.rs", one)
+        a = self.symbol("f")["fp_struct"]
+        self.put("rust/device/src/lib.rs", one.replace("u8 { 2 }", "u8 { 3 }"))
+        self.assertEqual(a, self.symbol("f")["fp_struct"])   # a change in `g` is no change in `f`
+        self.assertNotEqual(self.symbol("g")["fp_struct"], a)
+
+    def test_the_attributes_of_a_modules_declaration_reach_its_file(self) -> None:
+        self.put("rust/device/src/lib.rs", '#[cfg(feature = "one")]\nmod foo;\n')
+        self.put("rust/device/src/foo.rs", "pub fn judge() -> bool { true }\n")
+        fn = self.symbol("judge")
+        self.assertEqual((fn["id"], fn["cfg"]), ("specte-device::foo::judge", ["one"]))
+        a = fn["fp_struct"]
+        self.put("rust/device/src/lib.rs", '#[cfg(feature = "two")]\nmod foo;\n')
+        self.assertNotEqual(a, self.symbol("judge")["fp_struct"])   # whether the module stands at all
+
     def test_the_attributes_of_the_block_an_item_stands_in_are_part_of_it(self) -> None:
         one = '#[cfg(feature = "one")]\nimpl Chip {\n    pub fn fill(&self) -> bool { true }\n}\n'
         self.put("rust/device/src/lib.rs", one)
@@ -426,6 +443,20 @@ class TestTheResolver(ATreeMadeForTheTest):
         self.assertEqual(back["location"]["path"], "rust/device/src/session.rs")
         back = sr.resolve_citation("rust#specte-device::helper", self.root, symbols)
         self.assertEqual(back["location"]["path"], "rust/device/src/a.rs")
+
+    def test_a_converted_reference_reads_back_as_the_symbol_it_was_made_for(self) -> None:
+        self.put("rust/device/src/lib.rs",
+                 "mod a {\n    pub fn helper() {}\n}\nmod b {\n    pub fn helper() {}\n}\n\n"
+                 "#[cfg(test)]\nmod tests {\n    #[test]\n    fn same() {}\n}\nmod other {\n    #[test]\n    fn same() {}\n}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        for find, symbol in (("pub fn helper", "specte-device::a::helper"), ("helper() {}\n}\nmod b", "specte-device::b::helper")):
+            if find == "pub fn helper":
+                new, said, citation = sr.convert_ref({"file": "rust/device/src/lib.rs", "find": find}, self.root, symbols)
+                self.assertEqual(new["symbol"], "a::helper")   # the module too: the path tells neither
+                self.assertEqual(sr.resolve(new, self.root, symbols)["location"]["symbol"], symbol)
+        new, said, citation = sr.convert_ref({"file": "rust/device/src/lib.rs", "test": "same"}, self.root, symbols)
+        self.assertEqual(sr.resolve(new, self.root, symbols)["location"]["symbol"], "specte-device::tests::same")
+        self.assertEqual(new["kind"], "rust-symbol")   # another test of the file has its name
 
     def test_a_fragment_names_a_thing_of_a_data_file(self) -> None:
         self.put("spec/screens.json", json.dumps({"screens": {"home": {"inputs": ["toggle switch"]}}}))

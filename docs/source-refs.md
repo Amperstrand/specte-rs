@@ -54,6 +54,9 @@ cannot convert (a text anchor of a document, a test of a file outside a crate)
 is kept in its old form and named in the conversion report. A structured
 reference keeps where the symbol last was (`path_hint`) and the fingerprint it
 had (`fingerprint`) - so a *move* is seen as a move, and a *change* as a change.
+Before it is written, it is asked to read back as the symbol it was made for;
+where a file holds namesakes (a `helper` in two inline modules), it says the
+module too.
 A record of a run (`{"file": ..., "reader": ...}`) is no reference to the
 source: the conversion leaves it as the generator reads it.
 
@@ -122,8 +125,10 @@ structural one blanks comments, drops whitespace and keeps every token - string
 and char literals verbatim; for Rust the attributes above the item stand in it
 (`#[ignore]`, `#[cfg(..)]`, `#[should_panic]` change what an item does without
 a sign in the item itself), and so do the attributes and the header of the
-block it stands in (an impl under cfg; `impl S<u32>` is not `impl S<u64>`),
-and an item ends at its `;` only outside brackets,
+block it stands in (an impl under cfg; `impl S<u32>` is not `impl S<u64>`) and
+the attributes of a module's declaration (`#[cfg(feature = "one")] mod foo;`
+stands over every item of `foo.rs`), and an item ends at its `;` only outside
+brackets,
 so the `;` of a type (`[u8; 32]`) cuts no function off its body, and the
 initializer of a const or a static is the item whole; for Python it
 is the whole definition: the

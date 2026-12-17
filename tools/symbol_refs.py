@@ -551,6 +551,13 @@ def resolve_citation(citation: str, root: Path = ROOT, symbols: Symbols | None =
 
 # ------------------------------------------------------------------ the conversion
 
+def _reads_back(ref: dict, s: dict, root: Path, symbols: Symbols) -> bool:
+    """Whether a structured reference resolves today to the symbol it was made
+    for - what the generator holds itself to, asked before the reference is written."""
+    said = resolve(ref, root, symbols)
+    return said["status"] == "resolved" and (said["location"] or {}).get("symbol") == s["id"]
+
+
 def convert_ref(ref, root: Path, symbols: Symbols) -> tuple[dict | str, str, str]:
     """(the reference in its structured form - or the original when the tree
     does not say one confidently - what was done, the citation it gives).
@@ -578,14 +585,20 @@ def convert_ref(ref, root: Path, symbols: Symbols) -> tuple[dict | str, str, str
         inside = [s for s in symbols.around(ref["file"], abs(line)) if s["name"] == ref["test"]] if line else []
         if line > 0 and len(inside) == 1:
             s = inside[0]
-            if s["lang"] == "rust" and s.get("test_target"):
-                return ({"kind": "rust-test", "crate": s["crate"], "target": s["test_target"],
-                         "symbol": s["name"], "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
-                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s, symbols))
             if s["lang"] == "rust":
-                return ({"kind": "rust-test", "crate": s["crate"], "symbol": s["name"],
-                         "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
-                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s, symbols))
+                new = {"kind": "rust-test", "crate": s["crate"], "symbol": s["name"],
+                       "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]}
+                if s.get("test_target"):
+                    new["target"] = s["test_target"]
+                if not _reads_back(new, s, root, symbols):
+                    # another test of the file has its name (two inline modules): said as the symbol it is
+                    new = {"kind": "rust-symbol", "crate": s["crate"], "symbol": s["qualified"],
+                           "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]}
+                    if not _reads_back(new, s, root, symbols):
+                        return ({"kind": "text-anchor", "file": ref["file"], "test": ref["test"]},
+                                f"kept: `{ref['test']}` of {ref['file']} is not told from its namesakes",
+                                f"{ref['file']}#test:{ref['test']}")
+                return (new, f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s, symbols))
             return ({"kind": "py-symbol", "module": s["module"], "symbol": s["qualified"].split("::")[-1]
                      if not s["owner"] else f"{s['owner']}::{s['name']}",
                      "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
@@ -604,9 +617,17 @@ def convert_ref(ref, root: Path, symbols: Symbols) -> tuple[dict | str, str, str
             s = inside[0]
             if s["lang"] == "rust":
                 symbol = f"{s['owner']}::{s['name']}" if s["owner"] else s["name"]
-                return ({"kind": "rust-symbol", "crate": s["crate"], "symbol": symbol,
-                         "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
-                        f"converted: the anchor falls inside {s['id']}", f"{RUST_CITE}{s['id']}")
+                new = {"kind": "rust-symbol", "crate": s["crate"], "symbol": symbol,
+                       "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]}
+                if not _reads_back(new, s, root, symbols):
+                    # two symbols of the file answer that name (a `helper` in two inline modules,
+                    # where the path tells neither): the reference says the module too
+                    new = dict(new, symbol=s["qualified"])
+                    if not _reads_back(new, s, root, symbols):
+                        return ({"kind": "text-anchor", "file": ref["file"], "find": ref["find"]},
+                                f"kept: the anchor falls inside {s['id']}, which no reference tells from its namesakes",
+                                f"{ref['file']}#find={ref['find']}")
+                return (new, f"converted: the anchor falls inside {s['id']}", f"{RUST_CITE}{s['id']}")
             return ({"kind": "py-symbol", "module": s["module"],
                      "symbol": (f"{s['owner']}::{s['name']}" if s["owner"] else s["name"]),
                      "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},

@@ -280,15 +280,22 @@ def impl_head(clean: str, at: int) -> tuple[str, str, int] | None:
     return target, trait.split("<")[0].strip(), block_end(clean, open_at)
 
 
-def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: str | None) -> list[dict]:
+def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: str | None,
+                   declared: dict[str, tuple[str, ...]] | None = None,
+                   declared_attrs: tuple[str, ...] = ()) -> list[dict]:
     """The symbols of one Rust file. Items are read at mod, impl and trait
     level; nothing inside a fn body is an item. A `mod x;` (no body) is kept as
-    a module of its file: the file of it carries its symbols."""
+    a module of its file: the file of it carries its symbols. The attributes
+    above such a declaration are noted in `declared` by the module they
+    declare, and given back (`declared_attrs`) when that file is read: they
+    stand over its items as the attributes of an inline block do."""
     text = path.read_text(encoding="utf-8", errors="replace")
     clean = blank_rust_comments(text)              # strings kept: the headers read them
     scan = blank_rust_comments(text, strings_too=True)   # strings blanked: braces are counted outside them
     out: list[dict] = []
-    stack: list[Ctx] = []
+    # the declaration of this file's module, when it carries attributes: under them every item of the file stands
+    stack: list[Ctx] = ([Ctx("decl", "", [f for a in declared_attrs for f in FEATURE.findall(a)], len(text) + 1,
+                              attrs=declared_attrs)] if declared_attrs else [])
     attrs: list[str] = []
 
     def cfg_here() -> list[str]:
@@ -392,14 +399,18 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
                                  block_end(scan, open_at), attrs=tuple(attrs), head=f"mod {mod.group(1)}"))
             else:
                 emit("mod", mod.group(1), at, stripped, None, None)
+                if declared is not None and attrs:
+                    declared.setdefault("::".join(p for p in (crate, mod_of(), mod.group(1)) if p), tuple(attrs))
             attrs = []
             continue
         if IMPL.match(stripped) and not any(c.kind == "fn" for c in stack):
             head = impl_head(scan, at)
             if head:
                 target, trait, end = head
+                # what a method inherits is the header of its impl (to the `{` that opens it), not its
+                # siblings: a change in one method is no change in another
                 stack.append(Ctx("impl", target, [f for a in attrs for f in FEATURE.findall(a)], end, trait,
-                                 attrs=tuple(attrs), head=text[at:end]))
+                                 attrs=tuple(attrs), head=text[at:item_shape(scan, at)[0] or end]))
             attrs = []
             continue
         item = ITEM.match(stripped)
@@ -483,11 +494,19 @@ def source_files(root: Path, suffix: str) -> list[tuple[Path, str]]:
 
 
 def rust_symbols(root: Path) -> list[dict]:
+    files = [(path, RUST_ROOT + "/" + rel, *crate_of(path, root)) for path, rel in source_files(root / RUST_ROOT, ".rs")]
+    declared: dict[str, tuple[str, ...]] = {}
     out = []
-    for path, rel in source_files(root / RUST_ROOT, ".rs"):
-        rel = RUST_ROOT + "/" + rel
-        crate, module, target = crate_of(path, root)
-        out += read_rust_file(path, rel, crate, module, target)
+    for path, rel, crate, module, target in files:
+        out += read_rust_file(path, rel, crate, module, target, declared)
+    for path, rel, crate, module, target in files:
+        # a file whose module is declared under attributes (`#[cfg(feature = "one")] mod foo;`)
+        # is read once more with them, its first reading dropped: every one of its
+        # symbols stands under them, as the items of an inline block stand under its own
+        attrs = declared.get("::".join(p for p in (crate, module) if p))
+        if attrs:
+            out = [s for s in out if s["path"] != rel]
+            out += read_rust_file(path, rel, crate, module, target, None, attrs)
     return out
 
 
