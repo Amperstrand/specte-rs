@@ -47,6 +47,8 @@
 //! the page that is up is made for a tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]):
 //! a finger that is not on the panel, through the same pointer and slide.
 
+mod line;
+
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -58,6 +60,8 @@ use crate::pointer::{drag, Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX}
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
+
+use line::{ack, from_hex, is_digit, merge, said, to_hex, trim};
 
 pub use crate::board::{Board, CardAsk};
 
@@ -777,63 +781,6 @@ fn animated_part(model: &Model) -> Option<(usize, usize)> {
     model
         .signed_psbt_frame_index()
         .filter(|&(_, total)| total > 1)
-}
-
-fn is_digit(key: &str) -> bool {
-    key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
-}
-
-/// The bytes of a line of hex, in either case; blanks between them are fine. `Err` for a
-/// line that is not hex: a character that is not a digit of hex, or a byte of one digit.
-fn from_hex(text: &str) -> Result<Vec<u8>, String> {
-    let mut digits: Vec<u32> = Vec::new();
-    for c in text.chars().filter(|c| !c.is_whitespace()) {
-        digits.push(
-            c.to_digit(16)
-                .ok_or_else(|| format!("the apdu is not hex: {c}"))?,
-        );
-    }
-    if !digits.len().is_multiple_of(2) {
-        return Err("the apdu is not hex: a byte of one digit".into());
-    }
-    Ok(digits
-        .chunks(2)
-        .map(|pair| (pair[0] << 4 | pair[1]) as u8)
-        .collect())
-}
-
-/// The bytes as a line of hex, lower case.
-fn to_hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
-/// The line without what a terminal or a fresh flash adds around it.
-fn trim(line: &[u8]) -> &[u8] {
-    let noise = |b: u8| matches!(b, 0 | b' ' | b'\t' | b'\r' | b'\n');
-    let start = line.iter().position(|b| !noise(*b)).unwrap_or(line.len());
-    let end = line
-        .iter()
-        .rposition(|b| !noise(*b))
-        .map_or(start, |i| i + 1);
-    &line[start..end]
-}
-
-fn ack(cmd: &str, seq: u64, ok: bool, error: Option<&str>) -> String {
-    said(cmd, seq, ok, error, J::Null)
-}
-
-/// The acknowledgement of a command, with the fields that are the command's own.
-fn said(cmd: &str, seq: u64, ok: bool, error: Option<&str>, fields: J) -> String {
-    let mut event = json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq});
-    merge(&mut event, fields);
-    event.to_string()
-}
-
-/// The board's fields join the event; anything the board does not say is left out.
-fn merge(event: &mut J, fields: J) {
-    if let (J::Object(event), J::Object(fields)) = (event, fields) {
-        event.extend(fields);
-    }
 }
 
 #[cfg(test)]
