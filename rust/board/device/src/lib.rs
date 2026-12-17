@@ -12,6 +12,7 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod board;
 pub mod entropy;
 pub mod frame;
 pub mod gm65;
