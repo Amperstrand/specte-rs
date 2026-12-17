@@ -1,0 +1,15 @@
+compared with: none (--no-gate)
+file                     stories  lb_pass lb_skip lb_fail  gate_in g_pass g_fail differ    secs
+-----------------------------------------------------------------------------------------------
+divergences_v1.json            6        6       0       0        0      0      0      0     2.7
+legacy_v1.json                29       29       0       0        0      0      0      0     7.9
+qr_payloads_v1.json           19       19       0       0        0      0      0      0     5.5
+recorded_edges.json           59       59       0       0        0      0      0      0    11.8
+recorded.json                 38       38       0       0        0      0      0      0     9.8
+research.json                  1        1       0       0        0      0      0      0     5.2
+sd_host_v1.json                1        1       0       0        0      0      0      0     1.4
+wallet_types_v1.json           4        4       0       0        0      0      0      0     1.5
+ways_back_v1.json             13       13       0       0        0      0      0      0     5.2
+-----------------------------------------------------------------------------------------------
+TOTAL                        170      170       0       0        0      0      0      0    50.8
+total 52.5 s, exit 0

@@ -88,6 +88,8 @@ kills every `PowerSimCli` of the host it points at).
 | a slow card: every command answered 300 ms late, then 1 s late (`VCARD_VICC_ARGS="--apdu-delay-ms N"`) | applet 0.14-0.2 built here | the pcscd of the run | 10 journeys, **37 of 37** each; the run 30 s and 83 s (6.6 s with no delay) | `evidence/journeys/slow-card-300ms/`, `…/slow-card-1000ms/` |
 | Robot suite, before the change of the card that leaves | applet 0.14-0.2 built here | pcscd (`--variable CARD_VIA:pcsc`) | 4 of 4 | `evidence/robot/vcard-pcsc-before-change/` |
 | Robot suite, with the story of the card that leaves | applet 0.14-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc/` |
+| Robot suite, applet 0.16-0.2 | applet 0.16-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc-0162/` |
+| the legs of the gate that the Rust change can reach, run by hand as the gate words them (the gate itself is the coordinator's) | the mock card; the stories, no card | x86-64; the board target | `cargo test` of the workspace: 54 binaries, **2985 passed, 0 failed**; the host tests of the board workspace (card, device, render): 25 binaries, **311 passed, 0 failed**; `cargo check` of the default image: rc 0; every generated story replayed on the device application built here (`loopback_shadow.py --no-gate`, four loopbacks): **170 of 170**, none skipped | `evidence/gate-legs/` |
 | Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4 and 4 of 4, the fifth skipped | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
 | Sparrow by the card, six steps (`sparrow_card.py --smartcard`) | applet 0.14-0.2 built here | pcscd | rc 0, `ok: true`; Core mined `2a0404cd54cea1740f83b2d3314ab9c13756d0300d76c2773e44ef7ca29b38c4`, Sparrow's broadcast byte for byte Core's `finalizepsbt` of the file the device wrote | `evidence/sparrow/` |
 | the slot | | pyscard `SCardStatus` | T=1, ATR `3B 85 81 31 FE 45 80 73 C8 21 10 84` | `evidence/vpcd/pcsc.txt` |
@@ -198,6 +200,24 @@ virtual Java Card the bench exports through labgrid: one card for every project,
 running the echo applet today. This chain is its twin for the Satochip applet on the host of a
 lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a place
 `vcard-satochip` of the bench (below). The names are the owner's to tell apart, if they should.
+
+## Found on the way, and changed
+
+- **A port lost between the probe and the bind.** The ports of the chain were taken in the
+  range of the ephemeral ports, where an outgoing connection of any process of the host can
+  land too: once the pcscd of the run did not get the port of its slot ("Address already in
+  use"), had no reader, and the suite on applet 0.16-0.2 failed five times over. The ports
+  are taken below that range now, and a pcscd that does not get its port is named and started
+  once more with other ports (tried by hand with a listener squatting on the port: 3 s).
+- **A chain that failed to come up stayed up.** The library of the lane recorded the chain
+  only once it was up, so the teardown of the suite left the container and the bridge of a
+  failed start. Known as started before it is; tried by hand with a tool that cannot answer:
+  nothing left.
+- **The node of a story before.** `Start Isolated Regtest` forgot the node it had started:
+  with two stories asking for one, the first stayed up after `Stop Everything`. Stopped first
+  now; the count of the nodes of the host is the same before and after the suite.
+- **The slot listens on every interface** of the host while the chain is up (`--network
+  host`): not changed. The card holds test material only.
 
 ## Reproduce
 

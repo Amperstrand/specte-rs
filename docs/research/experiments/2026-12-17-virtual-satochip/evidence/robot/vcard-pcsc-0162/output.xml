@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-17T20:38:46.900243" rpa="false" schemaversion="5">
+<suite id="s1" name="Trusted Reader" source="/root/src/worktrees/specte-rs-trusted-reader/tests/robot/trusted_reader">
+<suite id="s1-s1" name="Satochip Trusted Reader" source="/root/src/worktrees/specte-rs-trusted-reader/tests/robot/trusted_reader/satochip_trusted_reader.robot">
+<kw name="Take The Card" type="SETUP">
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-12-17T20:38:46.941228" level="INFO">${on simulator} = True</msg>
+<var>${on simulator}</var>
+<arg>'${CARD SOCKET}' == '${EMPTY}'</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-12-17T20:38:46.940876" elapsed="0.000380"/>
+</kw>
+<kw name="Run Keyword If" owner="BuiltIn">
+<arg>'${CARD VIA}' == 'sim' and ${on simulator}</arg>
+<arg>Start Simulator Card</arg>
+<arg>version=${CARD VERSION}</arg>
+<doc>Runs the given keyword with the given arguments, if `condition` is true.</doc>
+<status status="PASS" start="2026-12-17T20:38:46.941370" elapsed="0.000260"/>
+</kw>
+<kw name="Run Keyword If" owner="BuiltIn">
+<kw name="Start Virtual Card" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:48.790968" level="INFO">vcard_satochip.sh up: rc=0
+socket: /tmp/specte-vcard/satochip.sock
+set up: PIN and PUK of the card are set
+up: /tmp/specte-vcard
+socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
+</msg>
+<msg time="2026-12-17T20:38:52.427092" level="INFO">vcard_satochip.sh fresh: rc=0
+socket: /tmp/specte-vcard/satochip.sock
+set up: PIN and PUK of the card are set
+socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
+</msg>
+<arg>version=${CARD VERSION}</arg>
+<doc>A Satochip with no hardware at the level a host sees a card (`vcard_satochip.sh`):
+the applet in jCardSim behind a vpcd slot, a pcscd of the run in a container, and the
+relay of specte-rs on the reader `SatochipSim`. The code that talks to the card of the
+bench talks to this one. Factory-fresh, PIN and PUK of test material set, no seed (the
+device writes the test vector, see `Unlock Card`). Said: the socket of the relay.
+Stopped, container included, by `Stop Everything`.</doc>
+<status status="PASS" start="2026-12-17T20:38:46.941989" elapsed="5.637593"/>
+</kw>
+<arg>'${CARD VIA}' == 'pcsc' and ${on simulator}</arg>
+<arg>Start Virtual Card</arg>
+<arg>version=${CARD VERSION}</arg>
+<doc>Runs the given keyword with the given arguments, if `condition` is true.</doc>
+<status status="PASS" start="2026-12-17T20:38:46.941731" elapsed="5.637912"/>
+</kw>
+<kw name="Run Keyword If" owner="BuiltIn">
+<arg>'${CARD SOCKET}' != '${EMPTY}'</arg>
+<arg>Use Served Card</arg>
+<arg>socket_=${CARD SOCKET}</arg>
+<doc>Runs the given keyword with the given arguments, if `condition` is true.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.579767" elapsed="0.000299"/>
+</kw>
+<kw name="Card Status" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:52.732644" level="INFO">${status} = socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up</msg>
+<var>${status}</var>
+<doc>What the card says of itself to a SELECT by its AID and GET STATUS: no PIN, no
+secure channel, nothing written.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.580143" elapsed="0.152533"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-12-17T20:38:52.733040" level="INFO">socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up</msg>
+<arg>${status}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.732811" elapsed="0.000264"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:38:46.940580" elapsed="5.792545"/>
+</kw>
+<test id="s1-s1-t1" name="The device boots on the card and keeps its key behind the PIN" line="32">
+<kw name="Start Trusted Reader" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:52.912344" level="INFO">&lt;= specte-device loopback: a device that is all console; console up
+&lt;= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}</msg>
+<arg>surface=${SURFACE}</arg>
+<doc>The device with the wallet of specte-rs and the key of the card (`--wallet=real
+--smartcard=unix:&lt;relay&gt;`): all console on `loopback`; the same, drawn into a desktop
+window with its console on the standard streams too, on `window`.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.733441" elapsed="0.178971"/>
+</kw>
+<kw name="Device Identity Should Name The Card" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:52.912765" level="INFO">{"board": "loopback", "clock": "wall", "console": "sync", "crypto": "specte-wallet", "entropy": "host-urandom", "event": "identity", "keystore": "absent", "renderer": "embedded-graphics", "smartcard": "satochip", "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "storage": "absent", "version": "0.1.0", "wallet": true}</msg>
+<status status="PASS" start="2026-12-17T20:38:52.912515" elapsed="0.000297"/>
+</kw>
+<kw name="Locked Device Should Refuse The Key" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:52.913223" level="INFO">{"fingerprint": "error: Device is locked", "xpub m/84h/1h/0h": "error: Device is locked"}</msg>
+<status status="PASS" start="2026-12-17T20:38:52.912879" elapsed="0.000386"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:52.959547" level="INFO">${picture} = /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/card-leaves/robot-pcsc-0162/run/01-boot-pin.png</msg>
+<var>${picture}</var>
+<arg>boot-pin</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.913329" elapsed="0.046250"/>
+</kw>
+<kw name="Log" owner="BuiltIn" type="TEARDOWN">
+<msg time="2026-12-17T20:38:52.959992" level="INFO">/root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/card-leaves/robot-pcsc-0162/run/01-boot-pin.png</msg>
+<arg>${picture}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.959772" elapsed="0.000255"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:38:52.733179" elapsed="0.226879"/>
+</test>
+<test id="s1-s1-t2" name="The card's key is the test vector" line="39">
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-12-17T20:38:52.960706" level="INFO">${provision} = True</msg>
+<var>${provision}</var>
+<arg>'${CARD SOCKET}' == '${EMPTY}'</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-12-17T20:38:52.960436" elapsed="0.000289"/>
+</kw>
+<kw name="Unlock Card" owner="trusted_reader.TrustedReaderLibrary">
+<arg>pin=${CARD PIN}</arg>
+<arg>provision=${provision}</arg>
+<doc>The PIN typed at the pad of the device, to its main menu. With `provision` the test
+vector is written from the recovery screen of the device (a card without a seed: the
+simulator of a run; never a card of the bench).</doc>
+<status status="PASS" start="2026-12-17T20:38:52.960790" elapsed="0.607629"/>
+</kw>
+<kw name="Card Key Should Be The Test Vector" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:53.569099" level="INFO">{"fingerprint": "73c5da0a", "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"}</msg>
+<status status="PASS" start="2026-12-17T20:38:53.568539" elapsed="0.063365"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<arg>main-menu</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:38:53.632046" elapsed="0.022081"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:38:52.960214" elapsed="0.694085"/>
+</test>
+<test id="s1-s1-t3" name="A transaction is shown, approved on the device, signed by the card and mined by Core" line="45">
+<kw name="Start Isolated Regtest" owner="trusted_reader.TrustedReaderLibrary">
+<doc>A private node of Bitcoin Core on regtest, in the directory of the run (the shared
+nodes of the bench are not touched); the node of a story before is stopped first. Said:
+its RPC port.</doc>
+<status status="PASS" start="2026-12-17T20:38:53.654743" elapsed="4.710248"/>
+</kw>
+<kw name="Fund Card Account" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:58.801417" level="INFO">{"wallet": "device1", "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk", "btc": "0.50000000"}</msg>
+<doc>A wallet of Core that watches the account of the card's key, and a coin at its first
+address. Said: the address, the one of the test vector.</doc>
+<status status="PASS" start="2026-12-17T20:38:58.365163" elapsed="0.436327"/>
+</kw>
+<kw name="Request Transaction Signature" owner="trusted_reader.TrustedReaderLibrary">
+<doc>A transaction of the card's coin, built by Core, asked of the device. The device
+shows it and waits: the answer comes with `Approve Transaction`, and not before.</doc>
+<status status="PASS" start="2026-12-17T20:38:58.801593" elapsed="0.190032"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:38:59.030080" level="INFO">${review} = /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/card-leaves/robot-pcsc-0162/run/04-review.png</msg>
+<var>${review}</var>
+<arg>review</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:38:58.991746" elapsed="0.038380"/>
+</kw>
+<kw name="Transaction Review Should Be Shown" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:00.765965" level="INFO">${said} = Inputs:
+0.50000000 tBTC
+from "Default" | pays 0.10000000 and 0.39999859 tBTC</msg>
+<var>${said}</var>
+<arg>picture=${review}</arg>
+<doc>The popup of a transaction, as the user sees it: what it spends is in the title of the
+screen the device told of; where it goes is on the panel only, read from the pixels of
+`picture` as `journey.read_page` reads a page (the amounts paid, each under the whole,
+together less than it by the fee); and `Cancel` beside `Confirm`. No answer to the host
+while nobody approved it. Said: what the review says.</doc>
+<status status="PASS" start="2026-12-17T20:38:59.030301" elapsed="1.735712"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-12-17T20:39:00.766417" level="INFO">Inputs:
+0.50000000 tBTC
+from "Default" | pays 0.10000000 and 0.39999859 tBTC</msg>
+<arg>${said}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:39:00.766158" elapsed="0.000296"/>
+</kw>
+<kw name="Approve Transaction" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:01.007156" level="INFO">${signed} = cHNidP8BAHECAAAAAXTgr1OwDxGv3gvoj1OD5JzJmoiA5NV/dfKqEtmmKXIZAAAAAAD9////AoCWmAAAAAAAFgAUtdTdbqHL6U2w0oaHXvN6yLDz4k1zWWICAAAAABYAFEyxhKqOjHHt+eitvuQPmXg6LjdGAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP...</msg>
+<var>${signed}</var>
+<doc>`Confirm` tapped as a user would, until the device answers the host. Said: the PSBT
+the card signed (the key never left it).</doc>
+<status status="PASS" start="2026-12-17T20:39:00.766528" elapsed="0.240661"/>
+</kw>
+<kw name="Signature Should Be Judged By Regtest" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:01.211095" level="INFO">{"complete": true, "mempool": true, "txid": "54b7c87776e2993f1f011c38d436f9d5883137569229802a3878c06cb3091df2", "confirmations": 1}</msg>
+<msg time="2026-12-17T20:39:01.211231" level="INFO">${txid} = 54b7c87776e2993f1f011c38d436f9d5883137569229802a3878c06cb3091df2</msg>
+<var>${txid}</var>
+<arg>${signed}</arg>
+<doc>Core on what the card signed: the PSBT finalized, the transaction taken to the
+mempool, broadcast, mined. Said: the id of the transaction.</doc>
+<status status="PASS" start="2026-12-17T20:39:01.007291" elapsed="0.203963"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-12-17T20:39:01.211614" level="INFO">the card signed; Core mined 54b7c87776e2993f1f011c38d436f9d5883137569229802a3878c06cb3091df2</msg>
+<arg>the card signed; Core mined ${txid}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:39:01.211392" elapsed="0.000256"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<arg>signed</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:39:01.211718" elapsed="0.021677"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:38:53.654482" elapsed="7.579029"/>
+</test>
+<test id="s1-s1-t4" name="The card leaves while a transaction is on screen: nothing is signed, and it comes back" line="57">
+<kw name="Skip If" owner="BuiltIn">
+<arg>'${CARD VIA}' != 'pcsc'</arg>
+<arg>the hands of the user need the bridge of a virtual card</arg>
+<doc>Conditionally stops the current test or task and sets its status to SKIP.</doc>
+<status status="PASS" start="2026-12-17T20:39:01.233883" elapsed="0.000323"/>
+</kw>
+<kw name="Start Isolated Regtest" owner="trusted_reader.TrustedReaderLibrary">
+<doc>A private node of Bitcoin Core on regtest, in the directory of the run (the shared
+nodes of the bench are not touched); the node of a story before is stopped first. Said:
+its RPC port.</doc>
+<status status="PASS" start="2026-12-17T20:39:01.234278" elapsed="4.625722"/>
+</kw>
+<kw name="Fund Card Account" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:06.320920" level="INFO">{"wallet": "device1", "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk", "btc": "0.50000000"}</msg>
+<doc>A wallet of Core that watches the account of the card's key, and a coin at its first
+address. Said: the address, the one of the test vector.</doc>
+<status status="PASS" start="2026-12-17T20:39:05.860120" elapsed="0.460885"/>
+</kw>
+<kw name="Request Transaction Signature" owner="trusted_reader.TrustedReaderLibrary">
+<doc>A transaction of the card's coin, built by Core, asked of the device. The device
+shows it and waits: the answer comes with `Approve Transaction`, and not before.</doc>
+<status status="PASS" start="2026-12-17T20:39:06.321112" elapsed="0.195058"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:06.551456" level="INFO">${review} = /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/card-leaves/robot-pcsc-0162/run/06-review-card-in-hand.png</msg>
+<var>${review}</var>
+<arg>review-card-in-hand</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:39:06.516289" elapsed="0.035200"/>
+</kw>
+<kw name="Take The Card Out" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:06.562832" level="INFO">the card: unplug -&gt; OK unplug</msg>
+<doc>The card leaves its reader while the device stays up: the slot is ejected (pcscd
+sees the card go) and the card is powered down, as a card taken out is. Then a moment,
+what pcscd takes to see it. Only with a virtual card.</doc>
+<status status="PASS" start="2026-12-17T20:39:06.551589" elapsed="1.511453"/>
+</kw>
+<kw name="Tap Should Be Refused By The Card" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:08.162911" level="INFO">${said} = Smartcard error: Nothing was signed (card is not present).
+
+Put the card back and enter its PIN.</msg>
+<var>${said}</var>
+<doc>`button` tapped while the card is out of its reader: nothing is
+signed. The host is told what the card said ("error: &lt;said&gt;"), not that the wallet would
+have no key; the panel says that nothing was signed, why, and what to do. Said: what the
+panel says.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.063226" elapsed="0.099717"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-12-17T20:39:08.163416" level="INFO">Smartcard error: Nothing was signed (card is not present).
+
+Put the card back and enter its PIN.</msg>
+<arg>${said}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.163117" elapsed="0.000369"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<arg>nothing-signed</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.163560" elapsed="0.031241"/>
+</kw>
+<kw name="Tap" owner="trusted_reader.TrustedReaderLibrary">
+<arg>OK</arg>
+<doc>Tap the button `text` of the screen, as `journey.Device.command` does it: a screen
+without that button ends the story.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.194926" elapsed="0.000692"/>
+</kw>
+<kw name="The Panel Should Ask For The Pin" owner="trusted_reader.TrustedReaderLibrary">
+<doc>The device is at its PIN screen: locked since the card left.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.195735" elapsed="0.009862"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<arg>pin-after-the-card-left</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.205700" elapsed="0.026385"/>
+</kw>
+<kw name="Locked Device Should Refuse The Key" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:08.232482" level="INFO">{"fingerprint": "error: Device is locked", "xpub m/84h/1h/0h": "error: Device is locked"}</msg>
+<status status="PASS" start="2026-12-17T20:39:08.232198" elapsed="0.000326"/>
+</kw>
+<kw name="Put The Card Back" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:08.232866" level="INFO">the card: replug -&gt; OK replug</msg>
+<doc>The card is back in its reader: the same card (its seed and its PIN stay), its
+session gone with its power. The relay takes it again at its next command. Only with a
+virtual card.</doc>
+<status status="PASS" start="2026-12-17T20:39:08.232594" elapsed="2.000416"/>
+</kw>
+<kw name="Unlock Card" owner="trusted_reader.TrustedReaderLibrary">
+<arg>pin=${CARD PIN}</arg>
+<doc>The PIN typed at the pad of the device, to its main menu. With `provision` the test
+vector is written from the recovery screen of the device (a card without a seed: the
+simulator of a run; never a card of the bench).</doc>
+<status status="PASS" start="2026-12-17T20:39:10.233135" elapsed="0.442232"/>
+</kw>
+<kw name="Card Key Should Be The Test Vector" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:10.877438" level="INFO">{"fingerprint": "73c5da0a", "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"}</msg>
+<status status="PASS" start="2026-12-17T20:39:10.675490" elapsed="0.205566"/>
+</kw>
+<kw name="Request Transaction Signature" owner="trusted_reader.TrustedReaderLibrary">
+<doc>A transaction of the card's coin, built by Core, asked of the device. The device
+shows it and waits: the answer comes with `Approve Transaction`, and not before.</doc>
+<status status="PASS" start="2026-12-17T20:39:10.881212" elapsed="0.208669"/>
+</kw>
+<kw name="Approve Transaction" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:11.331080" level="INFO">${signed} = cHNidP8BAHECAAAAAYLHGHJGpogfzOTh78E5vW+zKR02PBsvTESyvWhovx2iAQAAAAD9////AoCWmAAAAAAAFgAUPXgHJBtLUOk630WSYlc0zK/NbYRzWWICAAAAABYAFPSpAZkoxLjPbYZeADFWsZL+uIF8AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP...</msg>
+<var>${signed}</var>
+<doc>`Confirm` tapped as a user would, until the device answers the host. Said: the PSBT
+the card signed (the key never left it).</doc>
+<status status="PASS" start="2026-12-17T20:39:11.090018" elapsed="0.241097"/>
+</kw>
+<kw name="Signature Should Be Judged By Regtest" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:11.530278" level="INFO">{"complete": true, "mempool": true, "txid": "b548471842fcc53aa15880161c68cdbd14984c405a138e162f2a149989d3f968", "confirmations": 1}</msg>
+<msg time="2026-12-17T20:39:11.530395" level="INFO">${txid} = b548471842fcc53aa15880161c68cdbd14984c405a138e162f2a149989d3f968</msg>
+<var>${txid}</var>
+<arg>${signed}</arg>
+<doc>Core on what the card signed: the PSBT finalized, the transaction taken to the
+mempool, broadcast, mined. Said: the id of the transaction.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.331223" elapsed="0.199195"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2026-12-17T20:39:11.530789" level="INFO">the card is back; it signed; Core mined b548471842fcc53aa15880161c68cdbd14984c405a138e162f2a149989d3f968</msg>
+<arg>the card is back; it signed; Core mined ${txid}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.530558" elapsed="0.000266"/>
+</kw>
+<kw name="Capture Panel" owner="trusted_reader.TrustedReaderLibrary">
+<arg>signed-after-the-card-came-back</arg>
+<doc>What the panel shows, as a PNG of the directory of the run. Said: its path.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.530891" elapsed="0.023104"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:39:01.233641" elapsed="10.320476"/>
+</test>
+<test id="s1-s1-t5" name="Nothing of the card was changed" line="80">
+<kw name="Stop Trusted Reader" owner="trusted_reader.TrustedReaderLibrary">
+<doc>The device only: its console closed. The card stays behind its relay, where the
+status of it can be read (it cannot while the device is on the relay).</doc>
+<status status="PASS" start="2026-12-17T20:39:11.554525" elapsed="0.003280"/>
+</kw>
+<kw name="Run Keyword If" owner="BuiltIn">
+<arg>'${CARD SOCKET}' != '${EMPTY}'</arg>
+<arg>Card Status Should Be As It Was</arg>
+<doc>Runs the given keyword with the given arguments, if `condition` is true.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.557930" elapsed="0.000341"/>
+</kw>
+<kw name="Card Status" owner="trusted_reader.TrustedReaderLibrary">
+<msg time="2026-12-17T20:39:11.710708" level="INFO">${status} = socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.16, applet 0.2, PIN tries 5, PUK tries 3, seeded, set up</msg>
+<var>${status}</var>
+<doc>What the card says of itself to a SELECT by its AID and GET STATUS: no PIN, no
+secure channel, nothing written.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.558348" elapsed="0.152392"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${status}</arg>
+<arg>set up</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.710870" elapsed="0.000431"/>
+</kw>
+<status status="PASS" start="2026-12-17T20:39:11.554288" elapsed="0.157093"/>
+</test>
+<kw name="Stop Everything" owner="trusted_reader.TrustedReaderLibrary" type="TEARDOWN">
+<doc>What was started here, stopped here; a served relay (a card in a reader) is left
+to whoever serves it.</doc>
+<status status="PASS" start="2026-12-17T20:39:11.711725" elapsed="1.163238"/>
+</kw>
+<doc>The trusted reader on a Satochip: the device of specte-rs (one wallet, one
+renderer) shows a transaction, nobody's signature leaves the card before it is
+approved on the device, and a private Bitcoin Core on regtest takes what the
+card signed.
+
+Simulator, factory-fresh (default; the test vector is written through the
+device, as the first use of a card is):
+robot --pythonpath rust/board/tools tests/robot/trusted_reader
+A card in a reader of the bench (non-mutating journeys only; the lease of the
+place is held by the caller):
+robot --variable CARD_SOCKET:/path/of/the/relay.sock ...
+The desktop window instead of the console (needs a DISPLAY):
+... --variable SURFACE:window
+The card behind a pcscd of the run too, as a reader of pcscd (the path of the card
+of the bench; needs docker):
+... --variable CARD_VIA:pcsc
+The card taken out and put back while the device is up is a story of that card
+only (its bridge plays the hands of the user); it is skipped elsewhere.</doc>
+<status status="PASS" start="2026-12-17T20:38:46.925898" elapsed="25.949115"/>
+</suite>
+<status status="PASS" start="2026-12-17T20:38:46.900921" elapsed="25.974742"/>
+</suite>
+<statistics>
+<total>
+<stat pass="5" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Trusted Reader" id="s1" pass="5" fail="0" skip="0">Trusted Reader</stat>
+<stat name="Satochip Trusted Reader" id="s1-s1" pass="5" fail="0" skip="0">Trusted Reader.Satochip Trusted Reader</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

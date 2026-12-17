@@ -18242,7 +18242,7 @@
    "source": "an open finding or decision of the research registry",
    "evidence": [
     "docs/satochip.md:138",
-    "docs/satochip.md:228",
+    "docs/satochip.md:236",
     "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
@@ -32569,7 +32569,7 @@
    "closes_when": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
    "evidence": [
     "docs/satochip.md:138",
-    "docs/satochip.md:228",
+    "docs/satochip.md:236",
     "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
