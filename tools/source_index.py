@@ -87,6 +87,27 @@ def line_of_offset(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
+def raw_opens_at(text: str, i: int) -> tuple[int, int] | None:
+    """A raw string opens where the word at `i` begins (`r"..."`, `r#"..."#`, and
+    the same as a byte string, `br#"..."#` or `rb"..."`): (where that word
+    begins, where its hashes or its quote stand), or None when no raw string
+    does. The prefix is a word of its own: `for` ends in `r` and opens nothing."""
+    k = i
+    while k > 0 and (text[k - 1].isalnum() or text[k - 1] == "_"):
+        k -= 1
+    if text[k:i + 1] not in ("r", "br", "rb"):
+        return None
+    j = i + 1
+    if j < len(text) and text[j] == '"':
+        return k, j
+    hashes = j
+    while hashes < len(text) and text[hashes] == "#":
+        hashes += 1
+    if hashes > j and hashes < len(text) and text[hashes] == '"':
+        return k, j
+    return None
+
+
 def blank_rust_comments(text: str, strings_too: bool = False, literals: list[str] | None = None) -> str:
     """The text with `//` line comments and (nested) `/* */` blocks blanked to
     spaces - same length, same lines, so an offset in it is one in the source -
@@ -140,9 +161,9 @@ def blank_rust_comments(text: str, strings_too: bool = False, literals: list[str
             if strings_too:
                 blank(i, j)
             i = j
-        elif c == "r" and i + 1 < n and text[i + 1] in "#\"" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+        elif c in "rb" and (raw := raw_opens_at(text, i)) is not None:
+            word, k = raw
             hashes = 0
-            k = i + 1
             while k < n and text[k] == "#":
                 hashes, k = hashes + 1, k + 1
             end = '"' + "#" * hashes
@@ -151,7 +172,7 @@ def blank_rust_comments(text: str, strings_too: bool = False, literals: list[str
             j = text.find(end, k)
             j = n if j < 0 else j + len(end)
             if strings_too:
-                blank(i, j)
+                blank(word, j)
             i = j
         elif c == "'" and i + 1 < n and (text[i + 1] == "\\" or i + 2 < n and text[i + 2] == "'" and text[i + 1] != "'"):
             # a char literal: `'X'` of one character, or `'\n'` by its escape. A

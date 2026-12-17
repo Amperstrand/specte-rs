@@ -223,11 +223,7 @@ def resolve_rust_symbol(ref: dict, symbols: Symbols) -> Resolution:
         at_hint = [s for s in matches if s["path"] == hint]
         if len(at_hint) == 1:
             matches = at_hint
-    if len(matches) > 1:
-        uniq = [s for s in matches if len(symbols.by_id.get(s["id"], [])) == 1]
-        if len(uniq) == 1:
-            matches = uniq
-    if len(matches) > 1:
+    if len({s["id"] for s in matches}) > 1:   # decided by identity, never by how many definitions stand behind one
         return Resolution("ambiguous", f"{RUST_CITE}{crate}::{symbol}", None,
                           f"{len(matches)} candidates named {crate}::{symbol}",
                           [{"symbol": s["id"], "path": s["path"], "line": s["line"]} for s in matches[:8]])
@@ -244,7 +240,10 @@ def resolve_rust_symbol(ref: dict, symbols: Symbols) -> Resolution:
         detail = f"was at {hint}, is at {s['path']} now"
     else:
         status = "resolved"
-        detail = _config_note(s)
+        cfgs = sorted({c for m in matches for c in m["cfg"]})
+        # one identity defined several times (under cfg): one answer, said as such
+        detail = (f"defined {len(matches)} times" + (f" under cfg {', '.join(cfgs)}" if cfgs else "")) if len(matches) > 1 \
+            else _config_note(s)
     return Resolution(status, cite, _location(s), detail)
 
 

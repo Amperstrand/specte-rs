@@ -178,6 +178,20 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.assertTrue({"f", "g", "h"} <= names, names)   # nothing after a raw string is lost
         self.assertEqual(self.symbol("g")["end"], 3)
 
+    def test_a_raw_byte_string_is_a_string(self) -> None:
+        one = 'pub fn raw() -> &\'static [u8] { br#"{"a b":0}"# }\npub fn plain() -> u8 { 1 }\n'
+        self.put("rust/device/src/lib.rs", one)
+        a = self.symbol("raw")["fp_struct"]
+        self.assertEqual(self.symbol("plain")["end"], 2)   # nothing behind the literal is lost
+        self.put("rust/device/src/lib.rs", one.replace('"a b"', '"ab"'))
+        self.assertNotEqual(a, self.symbol("raw")["fp_struct"], "a change inside a raw byte string is a change of content")
+        # `rb"...\"` holds one backslash: its quote closes it, where a plain string would read an escape
+        two = 'pub fn raw() -> &\'static [u8] { rb"\\" }\npub fn plain() -> u8 { 1 }\n'
+        self.put("rust/device/src/lib.rs", two)
+        self.assertEqual(self.symbol("plain")["end"], 2)
+        self.put("rust/device/src/lib.rs", two.replace("u8 { 1 }", "u8 { 2 }"))
+        self.assertEqual(self.symbol("plain")["end"], 2)
+
     def test_an_attribute_is_part_of_what_an_item_is(self) -> None:
         body = "fn t() {\n    assert!(true);\n}\n"
         self.put("rust/device/src/lib.rs", "#[test]\n" + body)
@@ -307,6 +321,22 @@ class TestTheResolver(ATreeMadeForTheTest):
         self.assertEqual(said["citation"], "rust#specte-device::session::helper")   # qualified: two symbols answer the short name
         back = sr.resolve_citation(said["citation"], self.root, symbols)
         self.assertEqual((back["status"], back["location"]["symbol"]), ("resolved", "specte-device::session::helper"))
+
+    def test_definitions_under_cfg_are_one_identity_and_two_identities_are_ambiguous(self) -> None:
+        self.put("rust/device/src/lib.rs", LIB + '\n#[cfg(feature = "std")]\nfn helper() {}\n#[cfg(not(feature = "std"))]\nfn helper() {}\n')
+        symbols = sr.Symbols(si.build(self.root))
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper"}, self.root, symbols)
+        self.assertEqual(said["status"], "resolved")   # one identity, defined twice under cfg
+        self.assertIn("defined 2 times", said["detail"])
+        # another module defines the same short name: another identity - nothing is picked
+        self.put("rust/device/src/session.rs", "impl Session {\n    pub fn other(&self) {}\n}\n\nfn helper() {}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper"}, self.root, symbols)
+        self.assertEqual(said["status"], "ambiguous")
+        # ... and the path it was seen in tells the one that was meant
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper",
+                           "path_hint": "rust/device/src/session.rs"}, self.root, symbols)
+        self.assertEqual((said["status"], said["citation"]), ("resolved", "rust#specte-device::session::helper"))
 
     def test_a_fragment_names_a_thing_of_a_data_file(self) -> None:
         self.put("spec/screens.json", json.dumps({"screens": {"home": {"inputs": ["toggle switch"]}}}))
