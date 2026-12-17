@@ -252,7 +252,11 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   choice that leaves every input unsigned) is an `error:` line to the host without an
   alert on the screen. The legacy shows an alert with the title of the error's class; the
   spec has no alert with a message of its own, so the model returns to the screen the
-  request came from. The recording of that alert is a follow-up for the owner.
+  request came from. The recording of that alert is a follow-up for the owner. Not where the
+  session with the smartcard is gone (a card taken while the transaction was on screen): the
+  host has what the card said (`error: card is not present`), and the panel shows the `error`
+  state the card hosts use, `Smartcard error: Nothing was signed (card is not present). Put the
+  card back and enter its PIN.` (`hostlines::card_session_lost`); the legacy has no Satochip.
 - The device flow sets no fee limit: its policy takes every input of another wallet
   (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee
   are the owner's decision (D5 of the decisions file; D6 is the refusal of taproot).

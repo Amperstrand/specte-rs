@@ -474,6 +474,73 @@ fn card_removal_mid_session_locks_host_and_returns_ui_to_pin_enter() {
 }
 
 #[test]
+fn card_taken_while_the_transaction_is_on_screen_signs_nothing_and_says_so() {
+    let seed = mnemonic::to_seed(WORDS, "").expect("seed");
+    let (mut model, slot_card, _, _) = boot_with_slot(MockCard::v014(&seed, b"1234"));
+    model.act(&Action::Pin("1234".into())).expect("unlock");
+    assert_eq!(model.state, "menu.main");
+
+    // The transaction is on its review, and the card leaves its reader.
+    let psbt_b64 = example_psbt_b64();
+    model
+        .host_begin(&format!("sign {psbt_b64}"))
+        .expect("the request begins");
+    while model.state != "tx.confirm" {
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("a step of the request");
+    }
+    let removed = slot_card.lock().unwrap().take().unwrap();
+
+    // The user confirms: nothing is signed. The host hears the card, not a wallet that
+    // would have no key, and the panel says that nothing was signed.
+    let snap = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("confirm without the card");
+    let answer = model.host_result.clone().expect("the answer");
+    assert!(answer.starts_with("error: "), "got: {answer}");
+    assert!(
+        !answer.contains("didn't add any signatures"),
+        "the line of a wallet without a key: {answer}"
+    );
+    assert_eq!(snap.state, "error");
+    assert_eq!(
+        model.vars.get("error_title"),
+        Some(&Var::Str("Smartcard error".to_string()))
+    );
+    let message = match model.vars.get("error_message") {
+        Some(Var::Str(text)) => text.clone(),
+        other => panic!("error_message is not a string: {other:?}"),
+    };
+    assert!(
+        message.starts_with("Nothing was signed ("),
+        "got: {message}"
+    );
+    assert!(
+        message.ends_with("Put the card back and enter its PIN."),
+        "got: {message}"
+    );
+
+    // The OK of the alert goes to the PIN, and the device is locked from then on.
+    let snap = model.act(&Action::Click("OK".into())).expect("ok");
+    assert_eq!(snap.state, "pin.enter");
+    assert_eq!(
+        host_answer(&mut model, "fingerprint", None),
+        "error: Device is locked"
+    );
+
+    // The card is back and its PIN is given: the request signs.
+    *slot_card.lock().unwrap() = Some(removed);
+    let snap = model.act(&Action::Pin("1234".into())).expect("unlock again");
+    assert_eq!(snap.state, "menu.main");
+    let signed = host_answer(&mut model, &format!("sign {psbt_b64}"), Some("Confirm"));
+    assert!(
+        !signed.starts_with("error:"),
+        "expected a signed PSBT, got: {signed}"
+    );
+}
+
+#[test]
 fn swapped_card_is_refused_on_unlock_before_pin_is_sent() {
     let seed = mnemonic::to_seed(WORDS, "").expect("seed");
     let (mut model, slot_card, counting, wrapped) = boot_with_slot(MockCard::v014(&seed, b"1234"));

@@ -2592,7 +2592,7 @@
    "n": 119
   },
   {
-   "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
+   "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. Except where the session with the smartcard is gone: the port shows the `error` state the card hosts use then (`Smartcard error: Nothing was signed`), and the legacy has no Satochip.",
    "closes": [
     "DIV.no-alert-after-a-failed-signature"
    ],
@@ -17660,7 +17660,7 @@
   {
    "id": "DIV.no-alert-after-a-failed-signature",
    "category": "divergence",
-   "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
+   "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. Except where the session with the smartcard is gone: the port shows the `error` state the card hosts use then (`Smartcard error: Nothing was signed`), and the legacy has no Satochip.",
    "status": "open",
    "tier": "C, D",
    "executors": [],
@@ -18241,8 +18241,8 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/satochip.md:130",
-    "docs/satochip.md:220",
+    "docs/satochip.md:138",
+    "docs/satochip.md:228",
     "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
@@ -31952,7 +31952,7 @@
   },
   {
    "id": "no-alert-after-a-failed-signature",
-   "what": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
+   "what": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. Except where the session with the smartcard is gone: the port shows the `error` state the card hosts use then (`Smartcard error: Nothing was signed`), and the legacy has no Satochip.",
    "between": [
     "the legacy",
     "the model of the port"
@@ -31980,7 +31980,7 @@
    "kind": "decision",
    "closes_when": "Closed on main (2026-12-12, D13, owner's word at 15:58Z #50 7655116489): the absence of a fee limit in this build is recorded as the decision for now and tracked for a later pass in #289; it blocks no merge.",
    "evidence": [
-    "rust/crypto/README.md:256"
+    "rust/crypto/README.md:260"
    ],
    "issue": "#289",
    "about": [],
@@ -32568,8 +32568,8 @@
    "kind": "decision",
    "closes_when": "The slot of the board speaks T=1 to a card and the journey of the card passes on the board; and each difference is either kept here on the owner's word, or taken out with a test on the line of the legacy.",
    "evidence": [
-    "docs/satochip.md:130",
-    "docs/satochip.md:220",
+    "docs/satochip.md:138",
+    "docs/satochip.md:228",
     "rust/crypto/src/lib.rs:436",
     "rust/crypto/src/seam.rs:526",
     "rust/satochip/tests/device_flow.rs:273",
