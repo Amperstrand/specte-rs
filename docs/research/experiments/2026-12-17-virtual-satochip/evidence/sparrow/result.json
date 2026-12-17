@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "steps_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "stopped_at": null,
+  "error": null,
+  "card_files": [
+    {
+      "name": "73c5da0a-84h-1h-0h.txt",
+      "size": 131
+    },
+    {
+      "name": "sparrow.psbt",
+      "size": 668
+    },
+    {
+      "name": "sparrow.signed.73c5da0a.psbt",
+      "size": 496
+    }
+  ],
+  "step4": {
+    "list_buttons": [
+      "sparrow.psbt",
+      "73c5da0a-84h-1h-0h.txt",
+      "Cancel"
+    ],
+    "review_title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+    "saved_title": "Success!",
+    "saved_message": "\n\nProcessed request is saved to\n\nsparrow.signed.73c5da0a.psbt\n\nShow as QR code?"
+  },
+  "verdict": {
+    "txid": "2a0404cd54cea1740f83b2d3314ab9c13756d0300d76c2773e44ef7ca29b38c4",
+    "blockhash": "6de3204ef7af15fbabeb5bcf6ef73598173cc5dbc7cca065d376555d51efb35c",
+    "confirmations": 1,
+    "bytes": 222,
+    "exact_match_with_device_psbt": true,
+    "input_txid": "7316b959b315099efcd92da32b53c1b74f84633ddad93fcb1a8ea8a70c7e5daf",
+    "input_vout": 1,
+    "witness_lengths": [
+      71,
+      33
+    ],
+    "outputs": [
+      {
+        "value": 0.49999859,
+        "address": "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw"
+      },
+      {
+        "value": 0.5,
+        "address": "bcrt1qaz9546caqe5rq97ge8ym3edcnsjdam5c8u0fjs"
+      }
+    ]
+  }
+}

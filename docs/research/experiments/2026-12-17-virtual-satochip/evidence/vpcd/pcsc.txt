@@ -1,0 +1,18 @@
+## the readers of the pcscd of the run
+SatochipSim 00 00
+SatochipSim 00 01
+## the readers of the system pcscd, untouched
+NR7101_9eSIM 00 00
+NR7101_9eSIM 00 01
+Gemalto PC Twin Reader (BCF852F0) 00 00
+## vpcd.conf
+FRIENDLYNAME     SatochipSim
+DEVICENAME       /dev/null:0xB141
+LIBPATH          /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so
+CHANNELID        0xB141
+## container and image
+image=specte-vcard-pcscd:1 status=running net=host binds=/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so:/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so:ro ;/tmp/specte-vcard/run:/run/pcscd ;/tmp/specte-vcard/vpcd.conf:/etc/vpcd.conf:ro ;
+image id sha256:d2cedbf75b93d02513fc35d6593fa0b53a4b5df20ec70724a5d69fc789817802 size 48807925
+## the slot as pyscard sees it (SCardStatus)
+readers: ['SatochipSim 00 00', 'SatochipSim 00 01']
+protocol of the first: T=1 | ATR: 3B 85 81 31 FE 45 80 73 C8 21 10 84
