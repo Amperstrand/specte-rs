@@ -502,7 +502,7 @@ The sources of the invariants:
 - `INV.signature-is-the-legacy-s`: rust/crypto/README.md:195
 - `INV.console-line-bounded`: rust/board/device/src/lines.rs:17
 - `INV.tap-is-a-command`: rust/board/device/src/session.rs:45
-- `INV.a-request-needs-its-panel`: rust/board/device/src/session.rs:566
+- `INV.a-request-needs-its-panel`: rust/board/device/src/session.rs:410
 - `INV.wipe-starts-over`: rust/board/device/src/session.rs:34
 - `INV.image-says-itself`: rust/board/firmware/src/image.rs:1
 
