@@ -528,7 +528,10 @@ mod tests {
     #[test]
     fn the_framebuffer_of_the_board_is_inside_the_sdram_whole() {
         let bytes = 1920 * 800;
-        assert_eq!(inside(&layer(sdram().start as u32, 800), sdram()), Ok(bytes));
+        assert_eq!(
+            inside(&layer(sdram().start as u32, 800), sdram()),
+            Ok(bytes)
+        );
         // the last byte of the last line is the last byte of the SDRAM
         let last = (sdram().end - bytes) as u32;
         assert_eq!(inside(&layer(last, 800), sdram()), Ok(bytes));
@@ -601,7 +604,11 @@ mod tests {
         };
         assert_eq!(
             check(&[], &g),
-            Err(format!("width {} does not fit the pitch {}", u32::MAX, widest))
+            Err(format!(
+                "width {} does not fit the pitch {}",
+                u32::MAX,
+                widest
+            ))
         );
         let g = Geometry {
             width: 1,

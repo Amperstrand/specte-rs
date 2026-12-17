@@ -148,7 +148,9 @@ impl Slide {
                 self.last = ev.y;
             }
             Phase::Move => {
-                self.way = self.way.saturating_add((self.last as i64).saturating_sub(ev.y as i64));
+                self.way = self
+                    .way
+                    .saturating_add((self.last as i64).saturating_sub(ev.y as i64));
                 self.last = ev.y;
             }
             Phase::Up => self.way = 0,
@@ -175,7 +177,12 @@ impl Slide {
     /// What is not a whole row is kept for what the finger does next, and forgotten when the
     /// page is at an end the finger pushes towards ([`Slide::stopped`]), so that the way
     /// back starts at once.
-    pub fn follow(&mut self, event: PointerEvent, page: Option<PageUp>, scroll: impl FnOnce(i64) -> bool) {
+    pub fn follow(
+        &mut self,
+        event: PointerEvent,
+        page: Option<PageUp>,
+        scroll: impl FnOnce(i64) -> bool,
+    ) {
         let (first, shown, total, line_h) = page.unwrap_or((0, 0, 0, 1));
         let rows = self.event(event, line_h.max(1) as i32);
         let way = self.way();
@@ -193,6 +200,12 @@ impl Slide {
     }
 }
 
+impl Default for Slide {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// The readings of a finger that slides `rows` rows of a page whose rows are `line_h` pixels
 /// tall, for the fingers that are not on the panel: it comes down at (`x`, `y`), goes straight
 /// up (`rows` above zero: what stands below the screen comes up) or down by whole rows, and
@@ -202,7 +215,10 @@ pub fn drag(x: i32, y: i32, rows: i64, line_h: i64) -> [Option<Sample>; 3] {
     let to = |way: i64| (i64::from(y) - way).clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32;
     [
         Some(Sample { x, y }),
-        Some(Sample { x, y: to(rows.saturating_mul(line_h.max(1))) }),
+        Some(Sample {
+            x,
+            y: to(rows.saturating_mul(line_h.max(1))),
+        }),
         None,
     ]
 }
@@ -378,7 +394,11 @@ mod tests {
     fn a_slide_counts_its_way_in_rows() {
         let (mut p, mut s) = (Pointer::new(1), Slide::new());
         assert_eq!(goes(&mut p, &mut s, 240, 400), 0, "the finger comes down");
-        assert_eq!(goes(&mut p, &mut s, 240, 380), 0, "20 px up: not a row of 24");
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 380),
+            0,
+            "20 px up: not a row of 24"
+        );
         assert_eq!(goes(&mut p, &mut s, 240, 352), 2, "48 px up in all");
         assert_eq!(goes(&mut p, &mut s, 240, 340), 0, "60 px: no row more");
         assert_eq!(goes(&mut p, &mut s, 240, 328), 1, "72 px");
@@ -388,8 +408,16 @@ mod tests {
     fn the_way_back_is_counted_from_where_the_finger_turns() {
         let (mut p, mut s) = (Pointer::new(1), Slide::new());
         goes(&mut p, &mut s, 240, 400);
-        assert_eq!(goes(&mut p, &mut s, 240, 370), 1, "30 px up: one row, 6 px on the way");
-        assert_eq!(goes(&mut p, &mut s, 240, 400), -1, "30 px down: one row back");
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 370),
+            1,
+            "30 px up: one row, 6 px on the way"
+        );
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 400),
+            -1,
+            "30 px down: one row back"
+        );
         assert_eq!(goes(&mut p, &mut s, 240, 430), -1);
     }
 
@@ -407,8 +435,16 @@ mod tests {
         goes(&mut p, &mut s, 240, 400);
         assert_eq!(goes(&mut p, &mut s, 240, 384), 0, "16 px up: not a row");
         assert_eq!(s.event(p.sample(None).unwrap(), 24), 0, "the finger leaves");
-        assert_eq!(goes(&mut p, &mut s, 240, 384), 0, "and comes down where it was");
-        assert_eq!(goes(&mut p, &mut s, 240, 408), -1, "24 px down is one row back at once: the 16 px before left with the finger");
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 384),
+            0,
+            "and comes down where it was"
+        );
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 408),
+            -1,
+            "24 px down is one row back at once: the 16 px before left with the finger"
+        );
         assert_eq!(goes(&mut p, &mut s, 240, 392), 0, "16 px up: not a row");
     }
 
@@ -418,7 +454,11 @@ mod tests {
         goes(&mut p, &mut s, 240, 400);
         assert_eq!(goes(&mut p, &mut s, 240, 380), 0, "20 px up");
         s.stopped();
-        assert_eq!(goes(&mut p, &mut s, 240, 410), -1, "30 px down is a row back at once");
+        assert_eq!(
+            goes(&mut p, &mut s, 240, 410),
+            -1,
+            "30 px down is a row back at once"
+        );
     }
 
     /// Readings of a finger over a page, through a pointer that takes every move and a slide
@@ -428,7 +468,9 @@ mod tests {
         let (mut p, mut s) = (Pointer::new(1), Slide::new());
         let mut said = Vec::new();
         for &(x, y) in readings {
-            let event = p.sample(Some(Sample { x, y })).expect("a pointer that takes every move");
+            let event = p
+                .sample(Some(Sample { x, y }))
+                .expect("a pointer that takes every move");
             s.follow(event, Some(page), |rows| {
                 said.push(rows);
                 moves
@@ -441,16 +483,37 @@ mod tests {
     fn the_page_follows_the_finger_a_row_for_a_row() {
         // a page of 40 rows of 24 px, 24 on the screen; the finger goes 20 px (no row), then
         // 24 px, then 24 px more
-        assert_eq!(follows((0, 24, 40, 24), &[(240, 400), (240, 380), (240, 356), (240, 332)], true), [1, 1]);
+        assert_eq!(
+            follows(
+                (0, 24, 40, 24),
+                &[(240, 400), (240, 380), (240, 356), (240, 332)],
+                true
+            ),
+            [1, 1]
+        );
     }
 
     #[test]
     fn what_is_left_of_a_way_is_forgotten_where_the_page_does_not_move() {
         // a push down at the top of the page moves nothing: the 16 px of it are forgotten, so
         // 24 px up is a row at once and not after 8 px more
-        assert_eq!(follows((0, 24, 40, 24), &[(240, 400), (240, 440), (240, 416)], false), [-1, 1]);
+        assert_eq!(
+            follows(
+                (0, 24, 40, 24),
+                &[(240, 400), (240, 440), (240, 416)],
+                false
+            ),
+            [-1, 1]
+        );
         // a push of 12 px past the last row is forgotten the same way: 30 px down is a row back
-        assert_eq!(follows((16, 24, 40, 24), &[(240, 400), (240, 388), (240, 418)], true), [-1]);
+        assert_eq!(
+            follows(
+                (16, 24, 40, 24),
+                &[(240, 400), (240, 388), (240, 418)],
+                true
+            ),
+            [-1]
+        );
     }
 
     #[test]
@@ -467,11 +530,22 @@ mod tests {
     fn a_finger_that_is_not_on_the_panel_comes_down_goes_whole_rows_and_leaves() {
         let [down, gone, up] = drag(240, 400, 3, 24);
         assert_eq!(down, Some(Sample { x: 240, y: 400 }));
-        assert_eq!(gone, Some(Sample { x: 240, y: 328 }), "three rows of 24 px up");
+        assert_eq!(
+            gone,
+            Some(Sample { x: 240, y: 328 }),
+            "three rows of 24 px up"
+        );
         assert_eq!(up, None, "the finger leaves");
         let [_, gone, _] = drag(240, 400, -2, 24);
-        assert_eq!(gone, Some(Sample { x: 240, y: 448 }), "two rows down: the way back");
+        assert_eq!(
+            gone,
+            Some(Sample { x: 240, y: 448 }),
+            "two rows down: the way back"
+        );
         let [_, gone, _] = drag(240, 400, i64::MAX, 24);
-        assert!(gone.unwrap().y < 400, "a way past any page is still a way up");
+        assert!(
+            gone.unwrap().y < 400,
+            "a way past any page is still a way up"
+        );
     }
 }

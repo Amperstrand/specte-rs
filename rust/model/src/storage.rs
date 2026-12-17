@@ -56,14 +56,18 @@ impl core::fmt::Display for StorageError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             StorageError::Failed(text) => write!(f, "the card failed: {text}"),
-            other => write!(f, "the card is {}", match other {
-                StorageError::Absent => "not present",
-                StorageError::Corrupt => "present and cannot be used",
-                StorageError::NoRoom => "full",
-                StorageError::NotFound => "missing the file",
-                StorageError::Busy => "in use",
-                StorageError::Failed(_) => unreachable!(),
-            }),
+            other => write!(
+                f,
+                "the card is {}",
+                match other {
+                    StorageError::Absent => "not present",
+                    StorageError::Corrupt => "present and cannot be used",
+                    StorageError::NoRoom => "full",
+                    StorageError::NotFound => "missing the file",
+                    StorageError::Busy => "in use",
+                    StorageError::Failed(_) => unreachable!(),
+                }
+            ),
         }
     }
 }
@@ -152,7 +156,11 @@ pub trait Storage: Send {
 #[cfg(feature = "std")]
 #[inline]
 fn noted(kind: FallbackKind, asked: &'static str, what: &str) -> Fallback {
-    Fallback { kind, asked, what: what.to_string() }
+    Fallback {
+        kind,
+        asked,
+        what: what.to_string(),
+    }
 }
 
 /// The card of the characterization builds: present, and it starts empty. It holds every
@@ -200,24 +208,40 @@ impl MemoryCard {
     /// key, and the folders after, by theirs.
     fn under(&self, folder: &str) -> Option<Vec<Entry>> {
         let head = Self::key(folder);
-        let head = if head.is_empty() { head } else { format!("{head}/") };
+        let head = if head.is_empty() {
+            head
+        } else {
+            format!("{head}/")
+        };
         let mut entries: Vec<Entry> = Vec::new();
         let mut folders: BTreeMap<String, ()> = BTreeMap::new();
         for (name, data) in self.files.values() {
             // the key is the name as FAT matches it: as long as the name, letter for letter
             let key = Self::key(name);
-            let Some(under) = key.strip_prefix(head.as_str()) else { continue };
+            let Some(under) = key.strip_prefix(head.as_str()) else {
+                continue;
+            };
             match under.find('/') {
-                None => entries.push(Entry { name: name[head.len()..].to_string(), directory: false, size: data.len() as u32 }),
+                None => entries.push(Entry {
+                    name: name[head.len()..].to_string(),
+                    directory: false,
+                    size: data.len() as u32,
+                }),
                 Some(end) => {
-                    folders.entry(name[head.len()..head.len() + end].to_string()).or_insert(());
+                    folders
+                        .entry(name[head.len()..head.len() + end].to_string())
+                        .or_insert(());
                 }
             }
         }
         if !head.is_empty() && entries.is_empty() && folders.is_empty() {
             return None;
         }
-        entries.extend(folders.into_keys().map(|name| Entry { name, directory: true, size: 0 }));
+        entries.extend(folders.into_keys().map(|name| Entry {
+            name,
+            directory: true,
+            size: 0,
+        }));
         Some(entries)
     }
 }
@@ -226,7 +250,11 @@ impl Storage for MemoryCard {
     fn present(&mut self) -> bool {
         #[cfg(feature = "std")]
         if !self.said.replace(true) {
-            self.journal.borrow_mut().push(noted(FallbackKind::Placeholder, "storage", "memory card"));
+            self.journal.borrow_mut().push(noted(
+                FallbackKind::Placeholder,
+                "storage",
+                "memory card",
+            ));
         }
         true
     }
@@ -238,7 +266,9 @@ impl Storage for MemoryCard {
     fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
         if self.files.contains_key(&Self::key(path)) {
             // as a card that is FAT answers for a file where a folder should be
-            return Err(StorageError::Failed(String::from("a file of the card has that path")));
+            return Err(StorageError::Failed(String::from(
+                "a file of the card has that path",
+            )));
         }
         self.under(path).ok_or(StorageError::NotFound)
     }
@@ -258,12 +288,17 @@ impl Storage for MemoryCard {
         // what no filesystem takes either: no name at all, or a path with nothing in one
         // of its places
         if name.split('/').any(|part| part.is_empty()) {
-            return Err(StorageError::Failed(String::from("not a path of a file of the card")));
+            return Err(StorageError::Failed(String::from(
+                "not a path of a file of the card",
+            )));
         }
         // the one step a reader can see: the file is the new one or the old one
-        self.files.insert(Self::key(name), (name.to_string(), data.to_vec()));
+        self.files
+            .insert(Self::key(name), (name.to_string(), data.to_vec()));
         #[cfg(feature = "std")]
-        self.journal.borrow_mut().push(noted(FallbackKind::Placeholder, "storage.write", name));
+        self.journal
+            .borrow_mut()
+            .push(noted(FallbackKind::Placeholder, "storage.write", name));
         Ok(())
     }
 
@@ -309,7 +344,9 @@ impl Storage for AbsentCard {
     fn present(&mut self) -> bool {
         #[cfg(feature = "std")]
         if !self.said.replace(true) {
-            self.journal.borrow_mut().push(noted(FallbackKind::Placeholder, "storage", "no card"));
+            self.journal
+                .borrow_mut()
+                .push(noted(FallbackKind::Placeholder, "storage", "no card"));
         }
         false
     }
@@ -357,12 +394,24 @@ mod tests {
         assert_eq!(card.list(), Ok(vec![]));
         assert_eq!(card.exists("Default.json"), Ok(false));
         assert_eq!(card.read("Default.json"), Err(StorageError::NotFound));
-        card.write("Default.json", b"{\"descriptor\": \"x\"}").expect("written");
-        assert_eq!(card.exists("default.JSON"), Ok(true), "FAT ignores the case");
-        assert_eq!(card.read("DEFAULT.json"), Ok(b"{\"descriptor\": \"x\"}".to_vec()));
+        card.write("Default.json", b"{\"descriptor\": \"x\"}")
+            .expect("written");
+        assert_eq!(
+            card.exists("default.JSON"),
+            Ok(true),
+            "FAT ignores the case"
+        );
+        assert_eq!(
+            card.read("DEFAULT.json"),
+            Ok(b"{\"descriptor\": \"x\"}".to_vec())
+        );
         assert_eq!(
             card.list(),
-            Ok(vec![Entry { name: String::from("Default.json"), directory: false, size: 19 }])
+            Ok(vec![Entry {
+                name: String::from("Default.json"),
+                directory: false,
+                size: 19
+            }])
         );
         // the save of the legacy writes no newline after a file; a second save replaces
         // the first whole
@@ -372,36 +421,92 @@ mod tests {
         assert_eq!(card.remove("Default.json"), Err(StorageError::NotFound));
         // a path of the card is kept as it is, under folders that are made for it; the
         // root shows the folder, as a card that is FAT would, and not the files in it
-        card.write("specte-rs/label", b"Power cycle").expect("a path is kept");
-        card.write("specte-rs/73c5da0a/regtest/0/descriptor", b"wpkh(x)").expect("a path is kept");
-        assert_eq!(card.read("SPECTE-RS/73C5DA0A/REGTEST/0/DESCRIPTOR"), Ok(b"wpkh(x)".to_vec()), "FAT ignores the case, in a path too");
+        card.write("specte-rs/label", b"Power cycle")
+            .expect("a path is kept");
+        card.write("specte-rs/73c5da0a/regtest/0/descriptor", b"wpkh(x)")
+            .expect("a path is kept");
+        assert_eq!(
+            card.read("SPECTE-RS/73C5DA0A/REGTEST/0/DESCRIPTOR"),
+            Ok(b"wpkh(x)".to_vec()),
+            "FAT ignores the case, in a path too"
+        );
         assert_eq!(card.exists("specte-rs/label"), Ok(true));
-        assert_eq!(card.exists("specte-rs/73c5da0a/regtest/1/descriptor"), Ok(false));
-        assert_eq!(card.list(), Ok(vec![Entry { name: String::from("specte-rs"), directory: true, size: 0 }]));
+        assert_eq!(
+            card.exists("specte-rs/73c5da0a/regtest/1/descriptor"),
+            Ok(false)
+        );
+        assert_eq!(
+            card.list(),
+            Ok(vec![Entry {
+                name: String::from("specte-rs"),
+                directory: true,
+                size: 0
+            }])
+        );
         assert_eq!(
             card.list_dir("specte-rs"),
             Ok(vec![
-                Entry { name: String::from("label"), directory: false, size: 11 },
-                Entry { name: String::from("73c5da0a"), directory: true, size: 0 },
+                Entry {
+                    name: String::from("label"),
+                    directory: false,
+                    size: 11
+                },
+                Entry {
+                    name: String::from("73c5da0a"),
+                    directory: true,
+                    size: 0
+                },
             ])
         );
         assert_eq!(
             card.list_dir("specte-rs/73c5da0a/regtest"),
-            Ok(vec![Entry { name: String::from("0"), directory: true, size: 0 }])
+            Ok(vec![Entry {
+                name: String::from("0"),
+                directory: true,
+                size: 0
+            }])
         );
-        assert_eq!(card.list_dir("specte-rs/73c5da0a/regtest/0"), Ok(vec![Entry { name: String::from("descriptor"), directory: false, size: 7 }]));
-        assert_eq!(card.list_dir("specte-rs/nowhere"), Err(StorageError::NotFound), "a folder no file is under is not there");
-        assert_eq!(card.list_dir("specte-rs/label"), Err(StorageError::Failed(String::from("a file of the card has that path"))), "and a file is no folder");
+        assert_eq!(
+            card.list_dir("specte-rs/73c5da0a/regtest/0"),
+            Ok(vec![Entry {
+                name: String::from("descriptor"),
+                directory: false,
+                size: 7
+            }])
+        );
+        assert_eq!(
+            card.list_dir("specte-rs/nowhere"),
+            Err(StorageError::NotFound),
+            "a folder no file is under is not there"
+        );
+        assert_eq!(
+            card.list_dir("specte-rs/label"),
+            Err(StorageError::Failed(String::from(
+                "a file of the card has that path"
+            ))),
+            "and a file is no folder"
+        );
         // a folder goes with its last file, and is nothing to remove here
         assert_eq!(card.remove("specte-rs"), Err(StorageError::NotFound));
         assert_eq!(card.remove("specte-rs/label"), Ok(()));
-        assert_eq!(card.list_dir("specte-rs").expect("the folder is still there").iter().map(|entry| entry.name.clone()).collect::<Vec<_>>(), ["73c5da0a"]);
-        card.remove("specte-rs/73c5da0a/regtest/0/descriptor").expect("removed");
+        assert_eq!(
+            card.list_dir("specte-rs")
+                .expect("the folder is still there")
+                .iter()
+                .map(|entry| entry.name.clone())
+                .collect::<Vec<_>>(),
+            ["73c5da0a"]
+        );
+        card.remove("specte-rs/73c5da0a/regtest/0/descriptor")
+            .expect("removed");
         assert_eq!(card.list(), Ok(vec![]), "and gone with the last of them");
         // what is not a path of a file of the card: no name, a path with nothing before
         // or after a `/`
         for not_a_name in ["", "/file.txt", "dir/", "dir//file.txt"] {
-            assert!(matches!(card.write(not_a_name, b"x"), Err(StorageError::Failed(_))), "{not_a_name:?}");
+            assert!(
+                matches!(card.write(not_a_name, b"x"), Err(StorageError::Failed(_))),
+                "{not_a_name:?}"
+            );
         }
     }
 
@@ -443,9 +548,18 @@ mod tests {
         card.write("b.txt", b"b").expect("written");
         assert_eq!(
             card.fallbacks(),
-            vec![said("memory card"), write("a.txt"), write("a.txt"), write("b.txt")]
+            vec![
+                said("memory card"),
+                write("a.txt"),
+                write("a.txt"),
+                write("b.txt")
+            ]
         );
-        assert_eq!(card.read("a.txt"), Ok(b"aa".to_vec()), "and nothing is a silent success: the bytes are there");
+        assert_eq!(
+            card.read("a.txt"),
+            Ok(b"aa".to_vec()),
+            "and nothing is a silent success: the bytes are there"
+        );
 
         let mut card = AbsentCard::new();
         assert!(card.fallbacks().is_empty());
@@ -453,7 +567,11 @@ mod tests {
         assert!(!card.present());
         assert_eq!(card.fallbacks(), vec![said("no card")], "said once");
         assert_eq!(card.write("a.txt", b"a"), Err(StorageError::Absent));
-        assert_eq!(card.fallbacks(), vec![said("no card")], "an error is no stand-in answer");
+        assert_eq!(
+            card.fallbacks(),
+            vec![said("no card")],
+            "an error is no stand-in answer"
+        );
     }
 
     /// The kinds have the names the journal prints.
@@ -461,11 +579,23 @@ mod tests {
     fn the_errors_say_what_they_are() {
         let errors = [
             (StorageError::Absent, "absent", "the card is not present"),
-            (StorageError::Corrupt, "corrupt", "the card is present and cannot be used"),
+            (
+                StorageError::Corrupt,
+                "corrupt",
+                "the card is present and cannot be used",
+            ),
             (StorageError::NoRoom, "no room", "the card is full"),
-            (StorageError::NotFound, "not found", "the card is missing the file"),
+            (
+                StorageError::NotFound,
+                "not found",
+                "the card is missing the file",
+            ),
             (StorageError::Busy, "busy", "the card is in use"),
-            (StorageError::Failed(String::from("EIO")), "failed", "the card failed: EIO"),
+            (
+                StorageError::Failed(String::from("EIO")),
+                "failed",
+                "the card failed: EIO",
+            ),
         ];
         for (error, name, said) in errors {
             assert_eq!(error.name(), name);

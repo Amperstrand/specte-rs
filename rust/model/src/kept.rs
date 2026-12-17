@@ -94,14 +94,18 @@ impl Model {
     /// device: it sets `label` from `request_label` (the Confirm of `prompt.setlabel`;
     /// the Cancel of the prompt sets it back from `current_label`).
     pub(crate) fn kept_label_final(ops: &[J]) -> bool {
-        ops.iter().any(|op| op["op"] == "set_from" && op["key"] == "label" && op["from"] == "request_label")
+        ops.iter().any(|op| {
+            op["op"] == "set_from" && op["key"] == "label" && op["from"] == "request_label"
+        })
     }
 
     /// The device is open to its host: the name the card keeps is the name of the device
     /// from here. A card that says nothing leaves the name there (`Specter-DIY` at the
     /// first start), as the legacy answers it where its file is not there.
     pub(crate) fn kept_label_loads(&mut self) {
-        let Some(text) = self.kept_text(&format!("{FOLDER}/{LABEL}")) else { return };
+        let Some(text) = self.kept_text(&format!("{FOLDER}/{LABEL}")) else {
+            return;
+        };
         // the legacy keeps every byte of its file, a newline included (label.py:51-53)
         if !text.is_empty() {
             self.set("label", Var::Str(text));
@@ -114,7 +118,9 @@ impl Model {
     pub(crate) fn kept_label_stored(&mut self) {
         let label = self.str_var("label");
         if !label.is_empty() {
-            let _ = self.storage.write(&format!("{FOLDER}/{LABEL}"), label.as_bytes());
+            let _ = self
+                .storage
+                .write(&format!("{FOLDER}/{LABEL}"), label.as_bytes());
         }
     }
 
@@ -124,8 +130,14 @@ impl Model {
     /// wallet is asked nothing where it does not.
     pub(crate) fn kept_wallets_load(&mut self) {
         self.kept = Kept::default();
-        let on_card = |entry: &crate::Entry| entry.directory && entry.name.eq_ignore_ascii_case(FOLDER);
-        if !self.storage.list().map(|root| root.iter().any(on_card)).unwrap_or(false) {
+        let on_card =
+            |entry: &crate::Entry| entry.directory && entry.name.eq_ignore_ascii_case(FOLDER);
+        if !self
+            .storage
+            .list()
+            .map(|root| root.iter().any(on_card))
+            .unwrap_or(false)
+        {
             return;
         }
         let Ok(root) = self.kept_folder() else { return };
@@ -133,9 +145,10 @@ impl Model {
         for id in self.kept_ids(&root) {
             let folder = format!("{root}/{id}");
             // a folder without its two files is dropped alone
-            let (Some(descriptor), Some(name)) =
-                (self.kept_text(&format!("{folder}/{DESCRIPTOR}")), self.kept_name(&folder))
-            else {
+            let (Some(descriptor), Some(name)) = (
+                self.kept_text(&format!("{folder}/{DESCRIPTOR}")),
+                self.kept_name(&folder),
+            ) else {
                 continue;
             };
             // a descriptor the wallet refuses is no wallet of the device
@@ -155,11 +168,22 @@ impl Model {
             return;
         }
         let Ok(root) = self.kept_folder() else { return };
-        let folder = format!("{root}/{}", self.kept_ids(&root).last().map_or(0, |highest| highest + 1));
-        if self.storage.write(&format!("{folder}/{DESCRIPTOR}"), descriptor.as_bytes()).is_err() {
+        let folder = format!(
+            "{root}/{}",
+            self.kept_ids(&root).last().map_or(0, |highest| highest + 1)
+        );
+        if self
+            .storage
+            .write(&format!("{folder}/{DESCRIPTOR}"), descriptor.as_bytes())
+            .is_err()
+        {
             return;
         }
-        if self.storage.write(&format!("{folder}/{META}"), meta(name).as_bytes()).is_err() {
+        if self
+            .storage
+            .write(&format!("{folder}/{META}"), meta(name).as_bytes())
+            .is_err()
+        {
             // a folder with one file is no wallet at the next start: what was written of it
             // goes, where the card lets it
             let _ = self.storage.remove(&format!("{folder}/{DESCRIPTOR}"));
@@ -170,17 +194,24 @@ impl Model {
 
     /// A wallet the card keeps was renamed: its `meta` follows.
     pub(crate) fn kept_wallet_renamed(&mut self, old: &str, new: &str) {
-        let Some((name, folder)) = self.kept.wallets.iter_mut().find(|(name, _)| name == old) else { return };
+        let Some((name, folder)) = self.kept.wallets.iter_mut().find(|(name, _)| name == old)
+        else {
+            return;
+        };
         *name = new.to_string();
         if !new.is_empty() {
-            let _ = self.storage.write(&format!("{folder}/{META}"), meta(new).as_bytes());
+            let _ = self
+                .storage
+                .write(&format!("{folder}/{META}"), meta(new).as_bytes());
         }
     }
 
     /// A wallet the card keeps was removed: its two files go, then its folder. Whatever
     /// stays of it is not a wallet at the next start (a folder needs both files).
     pub(crate) fn kept_wallet_removed(&mut self, name: &str) {
-        let Some(at) = self.kept.wallets.iter().position(|(kept, _)| kept == name) else { return };
+        let Some(at) = self.kept.wallets.iter().position(|(kept, _)| kept == name) else {
+            return;
+        };
         let (_, folder) = self.kept.wallets.remove(at);
         for file in [DESCRIPTOR, META] {
             let _ = self.storage.remove(&format!("{folder}/{file}"));
@@ -216,18 +247,29 @@ impl Model {
                 fingerprint
             }
         };
-        Ok(format!("{FOLDER}/{fingerprint}/{}", self.str_var("network")))
+        Ok(format!(
+            "{FOLDER}/{fingerprint}/{}",
+            self.str_var("network")
+        ))
     }
 
     /// The numbers of the folders of the wallets under `root`, in numeric order: the
     /// folders whose name is a number written as the port writes it (as the legacy takes
     /// them, manager.py:732-739). Nothing where the card does not answer.
     fn kept_ids(&mut self, root: &str) -> Vec<usize> {
-        let Ok(entries) = self.storage.list_dir(root) else { return Vec::new() };
+        let Ok(entries) = self.storage.list_dir(root) else {
+            return Vec::new();
+        };
         let mut ids: Vec<usize> = entries
             .iter()
             .filter(|entry| entry.directory)
-            .filter_map(|entry| entry.name.parse::<usize>().ok().filter(|id| id.to_string() == entry.name))
+            .filter_map(|entry| {
+                entry
+                    .name
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|id| id.to_string() == entry.name)
+            })
             .collect();
         ids.sort_unstable();
         ids

@@ -3,6 +3,7 @@ name = "specte-card"
 description = "The card behind the model's Storage seam: the FAT filesystem of the card over a block device, the same code on the host (an image file) and on a board"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
@@ -24,3 +25,6 @@ fatfs = { workspace = true }
 [dev-dependencies]
 # What the DOS tools list on an image of the card, as `rust/board/tools/sdcard.py` prints it.
 serde_json = { workspace = true }
+
+[lints]
+workspace = true

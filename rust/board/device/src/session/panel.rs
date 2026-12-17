@@ -1,0 +1,115 @@
+//! The panel of the session: the screen last shown and the one the loop of the device takes to draw it, the frames of an
+//! animated code, and the event the console hears of a screen.
+
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+
+use serde_json::json;
+
+use specte_model::{snapshot_widgets, Model, ScreenWidgets, Snapshot};
+
+use super::Session;
+
+impl Session {
+    /// The screen last shown.
+    pub fn screen(&self) -> &ScreenWidgets {
+        &self.screen
+    }
+
+    /// The screen to draw, once each time one was shown; `None` while the panel is up to date.
+    pub fn take_screen(&mut self) -> Option<&ScreenWidgets> {
+        if self.fresh {
+            self.fresh = false;
+            Some(&self.screen)
+        } else {
+            None
+        }
+    }
+
+    /// Rebuilds the screen for the panel when an animated code on it has moved to another
+    /// frame by the model's clock, and does nothing otherwise.
+    ///
+    /// Returns `false` on any screen that is not animated and while the current frame is
+    /// already what the panel holds, without rebuilding widgets or drawing. When the frame
+    /// has changed, rebuilds the screen and marks the panel fresh (so `take_screen` returns
+    /// it) without sending a console event or advancing `seq`.
+    pub fn refresh(&mut self) -> bool {
+        let Some(now) = animated_part(&self.model) else {
+            return false;
+        };
+        if self.shown_frame == Some(now) {
+            return false;
+        }
+        let snap = self.model.snapshot();
+        self.render_screen(&snap);
+        true
+    }
+
+    /// Whether the screen on the panel is an animated code, which moves with the clock:
+    /// true from the moment the panel is given such a screen until it is given another. A
+    /// device that waits for its next turn wakes to ask [`Session::refresh`] while it is.
+    pub fn animating(&self) -> bool {
+        self.shown_frame.is_some()
+    }
+
+    /// Milliseconds until the next frame of an animated code on the panel is due, or `None`
+    /// while the panel is not showing an animated code. Returns `Some(0)` when the clock has
+    /// already moved past the frame last drawn, so a device that waits wakes at once.
+    pub fn next_frame_in_ms(&self) -> Option<u64> {
+        let shown = self.shown_frame?;
+        self.model.signed_psbt_next_frame_after(shown)
+    }
+
+    /// True on the last alert of a sign request come over USB: the answer is the PSBT itself,
+    /// so the alert is not shown, the screen under it comes back.
+    pub(super) fn signing_alert_open(&self) -> bool {
+        self.host_open
+            && self.model.in_host_request()
+            && self.model.host_cmd() == "sign"
+            && self.model.state == "alert.tx_signed"
+    }
+
+    /// A screen was shown: the console hears of it, and it is drawn from now on.
+    pub(super) fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        self.told(snap, out);
+        self.render_screen(snap);
+    }
+
+    pub(super) fn render_screen(&mut self, snap: &Snapshot) {
+        self.shown_frame = animated_part(&self.model);
+        self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.fresh = true;
+    }
+
+    /// A screen on the way to another: the console hears of it, the panel does not draw it.
+    pub(super) fn told(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        self.seq += 1;
+        out.push(self.screen_event(snap));
+    }
+
+    pub(super) fn masked(&self) -> bool {
+        self.screen.areas.iter().any(|a| a.masked)
+    }
+
+    pub(super) fn screen_event(&self, snap: &Snapshot) -> String {
+        json!({
+            "event": "screen",
+            "seq": self.seq,
+            "screen": snap.legacy_class,
+            "template": snap.template,
+            "title": snap.title,
+            "note": snap.note,
+            "message": snap.message,
+            "labels": snap.labels,
+            "buttons": snap.buttons.iter().map(|b| json!({"text": b.text, "value": b.value})).collect::<Vec<_>>(),
+            "popup": snap.popup,
+        })
+        .to_string()
+    }
+}
+
+pub(super) fn animated_part(model: &Model) -> Option<(usize, usize)> {
+    model
+        .signed_psbt_frame_index()
+        .filter(|&(_, total)| total > 1)
+}

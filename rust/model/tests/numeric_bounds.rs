@@ -14,8 +14,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use specte_model::*;
 use serde_json::Value as J;
+use specte_model::*;
 
 const OK: &str = "\u{F00C}";
 const BACK: &str = "\u{F053} Back";
@@ -45,7 +45,15 @@ impl Told {
         self.0.lock().expect("the card").writes.clone()
     }
     fn names(&self) -> Vec<String> {
-        self.0.lock().expect("the card").card.list().expect("listed").into_iter().map(|entry| entry.name).collect()
+        self.0
+            .lock()
+            .expect("the card")
+            .card
+            .list()
+            .expect("listed")
+            .into_iter()
+            .map(|entry| entry.name)
+            .collect()
     }
 }
 
@@ -91,24 +99,37 @@ fn device() -> (Model, Told) {
     vars.insert("network".to_string(), Var::Str("regtest".into()));
     let crypto: Box<dyn Crypto> = Box::new(VectorCrypto::new(&Spec::load()));
     let card = Told::default();
-    let model = Model::with_storage(Spec::load(), "boot", vars, Box::new(Fixed), crypto, Box::new(card.clone()));
+    let model = Model::with_storage(
+        Spec::load(),
+        "boot",
+        vars,
+        Box::new(Fixed),
+        crypto,
+        Box::new(card.clone()),
+    );
     (model, card)
 }
 
 fn click(model: &mut Model, label: &str) -> Snapshot {
-    model.act(&Action::Click(label.to_string())).unwrap_or_else(|refused| panic!("{label} was refused: {refused}"))
+    model
+        .act(&Action::Click(label.to_string()))
+        .unwrap_or_else(|refused| panic!("{label} was refused: {refused}"))
 }
 
 /// The digits of an entry typed on the numeric screen. Nothing, for an empty entry.
 fn type_entry(model: &mut Model, entry: &str) {
     for digit in entry.chars() {
-        model.act(&Action::Digits(digit.to_string())).expect("a digit");
+        model
+            .act(&Action::Digits(digit.to_string()))
+            .expect("a digit");
     }
 }
 
 /// The key of Done on a numeric screen. The model shows one screen for it.
 fn done(model: &mut Model) {
-    model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
+    model
+        .act(&Action::Key(OK.to_string()))
+        .expect("the key of the entry");
 }
 
 /// An entry typed on a numeric screen, then its key of Done.
@@ -120,7 +141,9 @@ fn enter(model: &mut Model, entry: &str) {
 /// The device with its key, on the main menu.
 fn to_main_menu(model: &mut Model) {
     model.act(&Action::Pin("1234".into())).expect("the PIN");
-    model.act(&Action::Pin("1234".into())).expect("the PIN again");
+    model
+        .act(&Action::Pin("1234".into()))
+        .expect("the PIN again");
     click(model, "Generate new key");
     click(model, "\u{F00C} Done");
     assert_eq!(model.state, "menu.main");
@@ -139,19 +162,30 @@ fn on_numeric_screen(way: &[&str], screen: &str) -> (Model, Told) {
 
 /// What an alert shows: its title, its message and the text of its buttons.
 fn alert(shown: &Snapshot) -> (&str, &str, Vec<&str>) {
-    (shown.title.as_str(), shown.message.as_str(), shown.buttons.iter().map(|b| b.text.as_str()).collect())
+    (
+        shown.title.as_str(),
+        shown.message.as_str(),
+        shown.buttons.iter().map(|b| b.text.as_str()).collect(),
+    )
 }
 
 /// The alert of an account too large, as the legacy shows it.
 fn too_large(shown: &Snapshot) -> (&str, &str, Vec<&str>) {
-    assert_eq!(alert(shown), ("Application error", "Account number too large", vec!["OK"]));
+    assert_eq!(
+        alert(shown),
+        ("Application error", "Account number too large", vec!["OK"])
+    );
     alert(shown)
 }
 
 /// Done was pressed with `at` screens in the trace: the alert `state` is the one screen
 /// that follows, so nothing was shown in between.
 fn shown_right_after_done(model: &Model, at: usize, state: &str) {
-    assert_eq!(model.trace.len(), at + 1, "the alert is the screen that follows Done, and nothing was shown in between");
+    assert_eq!(
+        model.trace.len(),
+        at + 1,
+        "the alert is the screen that follows Done, and nothing was shown in between"
+    );
     assert_eq!(model.trace[at].state, state);
     assert_eq!(model.state, state);
 }
@@ -159,13 +193,19 @@ fn shown_right_after_done(model: &Model, at: usize, state: &str) {
 #[test]
 fn an_account_from_2_to_the_31_on_is_refused_right_after_done() {
     // the last account below the bound is taken
-    let (mut model, _) = on_numeric_screen(&["Master public keys", "Change account number"], "numeric.account");
+    let (mut model, _) = on_numeric_screen(
+        &["Master public keys", "Change account number"],
+        "numeric.account",
+    );
     enter(&mut model, LAST_TAKEN);
     assert_eq!(model.state, "xpubs.menu");
     assert_eq!(model.snapshot().note, "Current account number: 2147483647");
 
     for entry in REFUSED {
-        let (mut model, held) = on_numeric_screen(&["Master public keys", "Change account number"], "numeric.account");
+        let (mut model, held) = on_numeric_screen(
+            &["Master public keys", "Change account number"],
+            "numeric.account",
+        );
         type_entry(&mut model, entry);
         let at = model.trace.len();
         done(&mut model);
@@ -177,7 +217,10 @@ fn an_account_from_2_to_the_31_on_is_refused_right_after_done() {
         click(&mut model, "OK");
         assert_eq!(model.state, "menu.main");
         click(&mut model, "Master public keys");
-        assert_eq!(model.state, "xpubs.menu", "{entry}: no alert on the menu of the keys");
+        assert_eq!(
+            model.state, "xpubs.menu",
+            "{entry}: no alert on the menu of the keys"
+        );
         assert_eq!(model.snapshot().note, "Current account number: 0");
     }
 }
@@ -198,31 +241,55 @@ fn a_range_is_refused_on_select_a_format_by_either_format_and_by_back() {
         ("99999999999999999999", "1", "Specter-DIY (plaintext)"),
         ("1", "99999999999999999999", BACK),
     ] {
-        let (mut model, held) = on_numeric_screen(&["Master public keys", "Export multiple accounts"], "numeric.account_start");
+        let (mut model, held) = on_numeric_screen(
+            &["Master public keys", "Export multiple accounts"],
+            "numeric.account_start",
+        );
         enter(&mut model, from);
-        assert_eq!(model.state, "numeric.account_end", "{from}: the START account raises nothing");
+        assert_eq!(
+            model.state, "numeric.account_end",
+            "{from}: the START account raises nothing"
+        );
         enter(&mut model, to);
-        assert_eq!(model.state, "xpubs.save_format", "{from} to {to}: the END account raises nothing");
+        assert_eq!(
+            model.state, "xpubs.save_format",
+            "{from} to {to}: the END account raises nothing"
+        );
         let shown = click(&mut model, choice);
-        assert_eq!(model.state, "alert.account_too_large", "{from} to {to}, {choice}");
+        assert_eq!(
+            model.state, "alert.account_too_large",
+            "{from} to {to}, {choice}"
+        );
         too_large(&shown);
-        assert!(held.writes().is_empty(), "{from} to {to}, {choice}: nothing is written");
+        assert!(
+            held.writes().is_empty(),
+            "{from} to {to}, {choice}: nothing is written"
+        );
         click(&mut model, "OK");
         assert_eq!(model.state, "menu.main");
     }
 
     // the last range below the bound is not refused as too large: it is walked from its
     // first account
-    let (mut model, held) = on_numeric_screen(&["Master public keys", "Export multiple accounts"], "numeric.account_start");
+    let (mut model, held) = on_numeric_screen(
+        &["Master public keys", "Export multiple accounts"],
+        "numeric.account_start",
+    );
     enter(&mut model, "0");
     enter(&mut model, LAST_TAKEN);
     click(&mut model, "Cold Card (json)");
     assert_ne!(model.state, "alert.account_too_large");
-    assert_eq!(held.names().first().map(String::as_str), Some("ckcc-73c5da0a-0-all.json"));
+    assert_eq!(
+        held.names().first().map(String::as_str),
+        Some("ckcc-73c5da0a-0-all.json")
+    );
 
     // the accounts of a range are not those of the export of one account: after a range
     // that was refused, the keys of the account of the device are saved
-    let (mut model, held) = on_numeric_screen(&["Master public keys", "Export multiple accounts"], "numeric.account_start");
+    let (mut model, held) = on_numeric_screen(
+        &["Master public keys", "Export multiple accounts"],
+        "numeric.account_start",
+    );
     enter(&mut model, too.as_str());
     enter(&mut model, "");
     click(&mut model, BACK);
@@ -233,7 +300,10 @@ fn a_range_is_refused_on_select_a_format_by_either_format_and_by_back() {
     click(&mut model, "Export all keys for this account");
     assert_eq!(model.state, "xpubs.save_format");
     click(&mut model, "Cold Card (json)");
-    assert_ne!(model.state, "alert.account_too_large", "the export of one account reads neither account of the range");
+    assert_ne!(
+        model.state, "alert.account_too_large",
+        "the export of one account reads neither account of the range"
+    );
     assert_eq!(held.names(), vec!["ckcc-73c5da0a-0-all.json".to_string()]);
 }
 
@@ -258,7 +328,10 @@ fn an_index_of_bip85_from_2_to_the_31_on_is_refused_for_every_entry() {
             assert_eq!(model.state, "numeric.bip85_bytes");
             enter(&mut model, "");
         }
-        assert_eq!(model.state, derived, "{entry}: the last index below the bound is derived");
+        assert_eq!(
+            model.state, derived,
+            "{entry}: the last index below the bound is derived"
+        );
 
         for index in REFUSED {
             let (mut model, held) = on_numeric_screen(&way, "numeric.bip85_index");
@@ -278,7 +351,10 @@ fn an_index_of_bip85_from_2_to_the_31_on_is_refused_for_every_entry() {
             let shown = model.snapshot();
             let (title, _, buttons) = alert(&shown);
             assert_eq!((title, buttons), ("Error!", vec!["OK"]), "{entry}, {index}");
-            assert!(held.writes().is_empty(), "{entry}, {index}: nothing is written");
+            assert!(
+                held.writes().is_empty(),
+                "{entry}, {index}: nothing is written"
+            );
             click(&mut model, "OK");
             assert_eq!(model.state, "menu.main");
         }
@@ -286,12 +362,28 @@ fn an_index_of_bip85_from_2_to_the_31_on_is_refused_for_every_entry() {
 
     // the count of bytes is checked first, as the app checks it first (bip85.py:163-165):
     // with an index too large and a count outside 16 to 64, the alert is the one of the count
-    let (mut model, _) = on_numeric_screen(&["Deterministic derivation (BIP-85)", "Raw entropy (16-64 bytes)"], "numeric.bip85_index");
+    let (mut model, _) = on_numeric_screen(
+        &[
+            "Deterministic derivation (BIP-85)",
+            "Raw entropy (16-64 bytes)",
+        ],
+        "numeric.bip85_index",
+    );
     enter(&mut model, "2147483648");
-    assert_eq!(model.state, "numeric.bip85_bytes", "the index is not refused before the count was asked");
+    assert_eq!(
+        model.state, "numeric.bip85_bytes",
+        "the index is not refused before the count was asked"
+    );
     enter(&mut model, "15");
     assert_eq!(model.state, "alert.bip85_bytes");
-    assert_eq!(alert(&model.snapshot()), ("Application error", "Only 16-64 bytes can be generated with BIP-85", vec!["OK"]));
+    assert_eq!(
+        alert(&model.snapshot()),
+        (
+            "Application error",
+            "Only 16-64 bytes can be generated with BIP-85",
+            vec!["OK"]
+        )
+    );
     click(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
 }
@@ -301,15 +393,34 @@ fn the_entry_of_the_index_is_emptied_on_the_way_to_the_count_of_bytes() {
     // A count typed on the second screen is the count, never the index typed on the first
     // one before it: the screen of the count starts empty, as the NumericScreen of the
     // legacy does (bip85.py:153-157). With the digits kept, 1 then 32 would be 132 bytes
-    for (index, count, lands) in [("", "32", "bip85.entropy"), ("1", "16", "bip85.entropy"), ("1", "32", "bip85.entropy"), ("1", "64", "bip85.entropy"), ("1", "65", "alert.bip85_bytes"), ("1", "15", "alert.bip85_bytes")] {
-        let (mut model, _) = on_numeric_screen(&["Deterministic derivation (BIP-85)", "Raw entropy (16-64 bytes)"], "numeric.bip85_index");
+    for (index, count, lands) in [
+        ("", "32", "bip85.entropy"),
+        ("1", "16", "bip85.entropy"),
+        ("1", "32", "bip85.entropy"),
+        ("1", "64", "bip85.entropy"),
+        ("1", "65", "alert.bip85_bytes"),
+        ("1", "15", "alert.bip85_bytes"),
+    ] {
+        let (mut model, _) = on_numeric_screen(
+            &[
+                "Deterministic derivation (BIP-85)",
+                "Raw entropy (16-64 bytes)",
+            ],
+            "numeric.bip85_index",
+        );
         enter(&mut model, index);
         assert_eq!(model.state, "numeric.bip85_bytes");
         enter(&mut model, count);
         assert_eq!(model.state, lands, "{index} then {count}");
         if lands == "bip85.entropy" {
             let shown = model.snapshot();
-            assert_eq!((shown.title.as_str(), shown.note.as_str()), (format!("Derived {count}-byte entropy").as_str(), format!("index: {}", if index.is_empty() { "0" } else { index }).as_str()));
+            assert_eq!(
+                (shown.title.as_str(), shown.note.as_str()),
+                (
+                    format!("Derived {count}-byte entropy").as_str(),
+                    format!("index: {}", if index.is_empty() { "0" } else { index }).as_str()
+                )
+            );
         }
     }
 }
@@ -330,29 +441,61 @@ fn the_bound_is_read_from_what_was_typed_never_from_a_cut_of_it() {
     let rows: Vec<&Transition> = spec
         .transitions
         .iter()
-        .filter(|t| matches!(t.to.as_deref(), Some("alert.account_too_large" | "alert.bip85_index")))
+        .filter(|t| {
+            matches!(
+                t.to.as_deref(),
+                Some("alert.account_too_large" | "alert.bip85_index")
+            )
+        })
         .collect();
     let says = |when: &J, vars: &[(&str, Var)]| {
-        let vars: BTreeMap<String, Var> = vars.iter().map(|(name, value)| (name.to_string(), value.clone())).collect();
+        let vars: BTreeMap<String, Var> = vars
+            .iter()
+            .map(|(name, value)| (name.to_string(), value.clone()))
+            .collect();
         eval(when, &vars, &BTreeMap::new())
     };
     for t in &rows {
-        let when = t.when.as_ref().expect("a row to an alert of the bound has a guard");
+        let when = t
+            .when
+            .as_ref()
+            .expect("a row to an alert of the bound has a guard");
         let number = match t.from.as_str() {
             "xpubs.menu" => "account",
             "xpubs.save_format" => "from_account",
             "bip85.mnemonic" | "bip85.wif" | "bip85.xprv" | "bip85.entropy" => "index",
             other => panic!("no row of the bound starts at {other}"),
         };
-        for (value, refuses) in [(2147483647, false), (TOO_LARGE, true), (4294967297, true), (i64::MAX, true)] {
-            let vars = [("xpubs.export", Var::Str("range".into())), (number, Var::Int(value))];
-            assert_eq!(says(when, &vars), refuses, "{} -> {} with {number} = {value}", t.from, t.to.as_deref().unwrap_or_default());
+        for (value, refuses) in [
+            (2147483647, false),
+            (TOO_LARGE, true),
+            (4294967297, true),
+            (i64::MAX, true),
+        ] {
+            let vars = [
+                ("xpubs.export", Var::Str("range".into())),
+                (number, Var::Int(value)),
+            ];
+            assert_eq!(
+                says(when, &vars),
+                refuses,
+                "{} -> {} with {number} = {value}",
+                t.from,
+                t.to.as_deref().unwrap_or_default()
+            );
         }
     }
     // one row on the menu of the keys, three on "Select a format", four on the derivations
     let count = |from: &str| rows.iter().filter(|t| t.from == from).count();
     let on_format = count("xpubs.save_format");
-    assert_eq!((count("xpubs.menu"), on_format, rows.len() - on_format - count("xpubs.menu")), (1, 3, 4));
+    assert_eq!(
+        (
+            count("xpubs.menu"),
+            on_format,
+            rows.len() - on_format - count("xpubs.menu")
+        ),
+        (1, 3, 4)
+    );
 
     // a range reads its two accounts, and it is a range only: the export of one account
     // leaves the accounts a range typed where they are
@@ -361,10 +504,45 @@ fn the_bound_is_read_from_what_was_typed_never_from_a_cut_of_it() {
         let range = ("xpubs.export", Var::Str("range".into()));
         let one = ("xpubs.export", Var::Str("account".into()));
         let (zero, too) = (Var::Int(0), Var::Int(TOO_LARGE));
-        assert!(says(when, &[range.clone(), ("from_account", zero.clone()), ("to_account", too.clone())]), "{}", t.arg.as_deref().unwrap_or_default());
-        assert!(says(when, &[range.clone(), ("from_account", too.clone()), ("to_account", zero.clone())]));
-        assert!(!says(when, &[range.clone(), ("from_account", zero.clone()), ("to_account", zero.clone())]));
-        assert!(!says(when, &[one.clone(), ("from_account", too.clone()), ("to_account", too.clone())]));
-        assert!(!says(when, &[("from_account", too.clone()), ("to_account", too)]));
+        assert!(
+            says(
+                when,
+                &[
+                    range.clone(),
+                    ("from_account", zero.clone()),
+                    ("to_account", too.clone())
+                ]
+            ),
+            "{}",
+            t.arg.as_deref().unwrap_or_default()
+        );
+        assert!(says(
+            when,
+            &[
+                range.clone(),
+                ("from_account", too.clone()),
+                ("to_account", zero.clone())
+            ]
+        ));
+        assert!(!says(
+            when,
+            &[
+                range.clone(),
+                ("from_account", zero.clone()),
+                ("to_account", zero.clone())
+            ]
+        ));
+        assert!(!says(
+            when,
+            &[
+                one.clone(),
+                ("from_account", too.clone()),
+                ("to_account", too.clone())
+            ]
+        ));
+        assert!(!says(
+            when,
+            &[("from_account", too.clone()), ("to_account", too)]
+        ));
     }
 }

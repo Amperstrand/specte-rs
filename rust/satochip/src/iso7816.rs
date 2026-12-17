@@ -205,10 +205,7 @@ enum Block<'a> {
     /// A receive-ready block: `error` says of the block the sender awaited that it took it
     /// ([`R_ACK`]), that its checksum failed, or that anything else went wrong; `number`
     /// is the one it awaits.
-    R {
-        error: u8,
-        number: u8,
-    },
+    R { error: u8, number: u8 },
     S {
         response: bool,
         kind: u8,
@@ -628,11 +625,10 @@ impl<C: Characters> T1<C> {
                 // card took the last one and wants more. Anything else asks for the last
                 // one again: an R-block that names an error (the checksum of the last block
                 // failed, or anything else), or one that acknowledges what was not sent.
-                Block::R { error: R_ACK, number }
-                    if number == self.sent && cursor < command.len() =>
-                {
-                    Heard::Took(Due::Next)
-                }
+                Block::R {
+                    error: R_ACK,
+                    number,
+                } if number == self.sent && cursor < command.len() => Heard::Took(Due::Next),
                 Block::R { .. } => Heard::Again,
                 Block::S {
                     response: false,

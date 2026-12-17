@@ -183,7 +183,13 @@ fn screen_differs(recorded: &Snapshot, real: &Snapshot) -> Option<String> {
 /// The screens whose message is what BIP-85 derives from the key. The flows hold what the
 /// legacy derives from the test mnemonic at index 0 alone (#198); at another index the
 /// recorded answers show nothing where the real wallet shows what it derives.
-const DERIVED: [&str; 5] = ["bip85.mnemonic", "bip85.qr", "bip85.wif", "bip85.xprv", "bip85.entropy"];
+const DERIVED: [&str; 5] = [
+    "bip85.mnemonic",
+    "bip85.qr",
+    "bip85.wif",
+    "bip85.xprv",
+    "bip85.entropy",
+];
 
 /// Whether two screens differ only in that: the recorded answers have no message on a screen
 /// of BIP-85, and the real wallet has the derivation.
@@ -219,7 +225,9 @@ fn xpub_forms_only(recorded: &Snapshot, real: &Snapshot, recorded_xpub: &str) ->
 #[test]
 fn the_stories_play_the_same_with_the_real_wallet() {
     let spec = Spec::load();
-    let recorded_xpub = spec.test_vector("xpub_m44h1h0h").expect("the xpub the spec records");
+    let recorded_xpub = spec
+        .test_vector("xpub_m44h1h0h")
+        .expect("the xpub the spec records");
     let mut failures: Vec<String> = vec![];
     let mut stories = 0;
     let mut steps = 0;
@@ -274,7 +282,8 @@ fn the_stories_play_the_same_with_the_real_wallet() {
                         derived += 1;
                     } else if xpub_forms_only(&recorded_screen, &real_screen, recorded_xpub) {
                         forms += 1;
-                    } else if let Some(difference) = screen_differs(&recorded_screen, &real_screen) {
+                    } else if let Some(difference) = screen_differs(&recorded_screen, &real_screen)
+                    {
                         fail(difference);
                     }
                     if placeholder(&real_screen.template) {

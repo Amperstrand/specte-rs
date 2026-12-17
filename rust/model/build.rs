@@ -16,8 +16,11 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("none") {
         return;
     }
-    let full = fs::read_to_string("spec.json").expect("rust/model/spec.json (run tools/compile_spec.py)");
-    let part = device_spec::device_spec_json(&full).expect("rust/model/spec.json is what the model reads");
-    let out = Path::new(&env::var_os("OUT_DIR").expect("cargo sets OUT_DIR")).join("spec.device.json");
+    let full =
+        fs::read_to_string("spec.json").expect("rust/model/spec.json (run tools/compile_spec.py)");
+    let part =
+        device_spec::device_spec_json(&full).expect("rust/model/spec.json is what the model reads");
+    let out =
+        Path::new(&env::var_os("OUT_DIR").expect("cargo sets OUT_DIR")).join("spec.device.json");
     fs::write(out, part).expect("the part of the spec the device reads");
 }

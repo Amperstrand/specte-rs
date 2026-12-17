@@ -35,8 +35,9 @@ const H: u32 = 800;
 const STATE_ROLES: [&str; 3] = ["title", "note", "message"];
 /// the kinds of the view model, in the order `specte_render::draw` draws them. A tenth kind is
 /// written here at the same time as in `draw`, or [`alone`] cannot hand it to the panel.
-const KINDS: [&str; 9] =
-    ["labels", "pages", "qrs", "switches", "areas", "keys", "arcs", "mboxes", "buttons"];
+const KINDS: [&str; 9] = [
+    "labels", "pages", "qrs", "switches", "areas", "keys", "arcs", "mboxes", "buttons",
+];
 
 /// What the states of the spec said of one template, by the rank of the widget.
 #[derive(Default)]
@@ -56,7 +57,11 @@ struct Walk {
 }
 
 fn walk() -> Walk {
-    let mut walk = Walk { screens: Vec::new(), seen: BTreeMap::new(), menu_kinds: BTreeSet::new() };
+    let mut walk = Walk {
+        screens: Vec::new(),
+        seen: BTreeMap::new(),
+        menu_kinds: BTreeSet::new(),
+    };
     for state in Spec::load().states.keys() {
         let model = Model::new(Spec::load(), state, BTreeMap::new());
         let snap = model.snapshot();
@@ -89,7 +94,8 @@ fn text_of(w: &serde_json::Value, key: &str) -> String {
 fn reading() -> serde_json::Value {
     let spec = Spec::load();
     let walk = walk();
-    let (mut all_types, mut drawn_types, mut templates) = (BTreeSet::new(), BTreeSet::new(), serde_json::Map::new());
+    let (mut all_types, mut drawn_types, mut templates) =
+        (BTreeSet::new(), BTreeSet::new(), serde_json::Map::new());
     for (tid, t) in &spec.templates {
         let widgets: Vec<serde_json::Value> = t["widgets"].as_array().cloned().unwrap_or_default();
         let none = Seen::default();
@@ -148,8 +154,9 @@ fn render(reading: &serde_json::Value) -> String {
 }
 
 fn committed() -> String {
-    std::fs::read_to_string(FILE)
-        .unwrap_or_else(|e| panic!("{FILE} cannot be read ({e}): `tools/rendered.py --write` writes it"))
+    std::fs::read_to_string(FILE).unwrap_or_else(|e| {
+        panic!("{FILE} cannot be read ({e}): `tools/rendered.py --write` writes it")
+    })
 }
 
 /// The first line the two texts disagree on.
@@ -211,22 +218,31 @@ fn alone(vm: &ScreenWidgets, kind: Option<usize>) -> ScreenWidgets {
 /// Screens a wallet has fed, for the kinds no state fills with the spec's default variables:
 /// what a wallet puts in the model before the state is shown (as the tests of `screens.rs` do).
 fn fed_screens() -> Vec<(String, ScreenWidgets)> {
-    let lines: Vec<String> = (0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect();
-    let address = BTreeMap::from([("address".to_string(), Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()))]);
+    let lines: Vec<String> = (0..29)
+        .map(|at| format!("{at}: 0.10000000 tBTC to"))
+        .collect();
+    let address = BTreeMap::from([(
+        "address".to_string(),
+        Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()),
+    )]);
     let page = BTreeMap::from([
         ("page lines".to_string(), Var::List(lines)),
         ("page2 lines".to_string(), Var::List(Vec::new())),
     ]);
     // the buffer a text area of a template without a buffer of its own reads
     let typed = BTreeMap::from([("account_input".to_string(), Var::Str("m/84h/0h/0h".into()))]);
-    vec![("wallet.address", address), ("tx.confirm", page), ("derivation.input", typed)]
-        .into_iter()
-        .map(|(state, vars)| {
-            let model = Model::new(Spec::load(), state, vars);
-            let (vm, _) = widget_trace(&model.spec, &model, &model.snapshot());
-            (state.to_string(), vm)
-        })
-        .collect()
+    vec![
+        ("wallet.address", address),
+        ("tx.confirm", page),
+        ("derivation.input", typed),
+    ]
+    .into_iter()
+    .map(|(state, vars)| {
+        let model = Model::new(Spec::load(), state, vars);
+        let (vm, _) = widget_trace(&model.spec, &model, &model.snapshot());
+        (state.to_string(), vm)
+    })
+    .collect()
 }
 
 /// Every kind of the view model is drawn by the panel on some screen: each kind alone must

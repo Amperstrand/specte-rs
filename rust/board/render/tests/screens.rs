@@ -12,7 +12,9 @@ use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::DrawTarget;
 use embedded_graphics::primitives::Rectangle;
 use embedded_graphics::Pixel;
-use specte_model::{snapshot_widgets, Action, MemoryCard, Model, ScreenWidgets, Spec, Storage, Var};
+use specte_model::{
+    snapshot_widgets, Action, MemoryCard, Model, ScreenWidgets, Spec, Storage, Var,
+};
 use specte_render::{draw, parse_color, present, Canvas, TOP_BAR};
 
 const W: u32 = 480;
@@ -360,19 +362,24 @@ fn a_wrapping_label_stays_inside_its_width() {
 #[test]
 fn a_message_keeps_its_blank_lines_as_the_legacy_draws_them() {
     let lit_rows = |p: &Picture, rows: usize| -> Vec<bool> {
-        let label = p
-            .vm
-            .labels
-            .iter()
-            .find(|l| l.wrap)
-            .expect("the message label");
+        let label =
+            p.vm.labels
+                .iter()
+                .find(|l| l.wrap)
+                .expect("the message label");
         let color = parse_color(&label.color);
         let step = specte_render::line_height(label.size as i32);
         let top = label.y as i32;
         (0..rows)
             .map(|row| {
                 let y0 = top + row as i32 * step;
-                p.count(color, label.x as i32, y0, (label.x + label.w) as i32, y0 + step) > 0
+                p.count(
+                    color,
+                    label.x as i32,
+                    y0,
+                    (label.x + label.w) as i32,
+                    y0 + step,
+                ) > 0
             })
             .collect()
     };
@@ -450,13 +457,21 @@ fn a_qr_code_and_a_switch() {
             parse_color(&s.knob)
         );
         // The knob stays in the box: the row under the box, across the knob, is the screen.
-        let knob = if s.on { s.x + s.w - s.h..s.x + s.w } else { s.x..s.x + s.h };
+        let knob = if s.on {
+            s.x + s.w - s.h..s.x + s.w
+        } else {
+            s.x..s.x + s.h
+        };
         for y in [s.y as i32 - 1, (s.y + s.h) as i32] {
             let drawn = knob
                 .clone()
                 .filter(|x| on.at(*x as i32, y) != parse_color(&on.vm.background))
                 .count();
-            assert_eq!(drawn, 0, "the switch at ({}, {}) draws on row {y}", s.x, s.y);
+            assert_eq!(
+                drawn, 0,
+                "the switch at ({}, {}) draws on row {y}",
+                s.x, s.y
+            );
         }
     }
 }
@@ -490,7 +505,11 @@ impl Dimensions for Panel {
 #[test]
 fn a_screen_of_a_code_draws_its_title_and_its_note() {
     const WIF: &str = "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr";
-    let wif = picture_with("bip85.wif", &[], &[("bip85 value", WIF), ("qr_message", WIF)]);
+    let wif = picture_with(
+        "bip85.wif",
+        &[],
+        &[("bip85 value", WIF), ("qr_message", WIF)],
+    );
     let path = save("code-with-note", &wif.pixels, Size::new(W, H));
     let white = parse_color("#FFFFFF");
     assert!(wif.count(white, 20, 20, 460, 51) > 0, "the title is drawn");
@@ -498,19 +517,55 @@ fn a_screen_of_a_code_draws_its_title_and_its_note() {
     let code = &wif.vm.qrs[0];
     // the code follows the note: its box is 80 px down, the note is 18 px and 5 px under it
     assert_eq!((code.y, code.h), (103, 350));
-    assert!(wif.count(parse_color(&code.module), code.mx as i32, code.my as i32, (code.mx + code.ms) as i32, (code.my + code.ms) as i32) > 0);
+    assert!(
+        wif.count(
+            parse_color(&code.module),
+            code.mx as i32,
+            code.my as i32,
+            (code.mx + code.ms) as i32,
+            (code.my + code.ms) as i32
+        ) > 0
+    );
     // the message under the code, and the buttons: the save over the close
-    let labels: Vec<(i32, &str)> = wif.vm.labels.iter().map(|l| (l.y as i32, l.text.as_str())).collect();
-    assert_eq!(labels, [(20, "Derived private key"), (56, "index: 0"), (473, WIF)]);
-    let buttons: Vec<(i32, &str)> = wif.vm.buttons.iter().map(|b| (b.y as i32, b.text.as_str())).collect();
+    let labels: Vec<(i32, &str)> = wif
+        .vm
+        .labels
+        .iter()
+        .map(|l| (l.y as i32, l.text.as_str()))
+        .collect();
+    assert_eq!(
+        labels,
+        [(20, "Derived private key"), (56, "index: 0"), (473, WIF)]
+    );
+    let buttons: Vec<(i32, &str)> = wif
+        .vm
+        .buttons
+        .iter()
+        .map(|b| (b.y as i32, b.text.as_str()))
+        .collect();
     assert_eq!(buttons, [(610, "Save to SD card"), (700, "Close")]);
     // a QRAlert without "Toggle transcribe": Close alone, at the bottom, not in the box of the transcribe button
-    let alert = picture_with("wallet.export.qr", &[], &[("wallet.name", "Default"), ("qr_message", "{}")]);
+    let alert = picture_with(
+        "wallet.export.qr",
+        &[],
+        &[("wallet.name", "Default"), ("qr_message", "{}")],
+    );
     save("code-without-note", &alert.pixels, Size::new(W, H));
-    let buttons: Vec<(i32, &str)> = alert.vm.buttons.iter().map(|b| (b.y as i32, b.text.as_str())).collect();
+    let buttons: Vec<(i32, &str)> = alert
+        .vm
+        .buttons
+        .iter()
+        .map(|b| (b.y as i32, b.text.as_str()))
+        .collect();
     assert_eq!(buttons, [(700, "Close")]);
-    assert_eq!((alert.vm.qrs[0].y, alert.vm.qrs[0].x, alert.vm.qrs[0].w), (80, 65, 350));
-    assert!(alert.count(NOTE, 20, 56, 460, 74) == 0, "no note on this one");
+    assert_eq!(
+        (alert.vm.qrs[0].y, alert.vm.qrs[0].x, alert.vm.qrs[0].w),
+        (80, 65, 350)
+    );
+    assert!(
+        alert.count(NOTE, 20, 56, 460, 74) == 0,
+        "no note on this one"
+    );
     assert!(path.ends_with("code-with-note.png"));
 }
 
@@ -521,21 +576,45 @@ fn a_screen_of_a_code_draws_its_title_and_its_note() {
 fn toggle_transcribe_sets_the_modules_apart() {
     const DIGITS: &str = "000000000000000000000000000000000000000000000003";
     let plain = picture_with("qr.mnemonic", &[], &[("qr_message", DIGITS)]);
-    let spaced = picture_with("qr.mnemonic", &["click:Toggle transcribe"], &[("qr_message", DIGITS)]);
+    let spaced = picture_with(
+        "qr.mnemonic",
+        &["click:Toggle transcribe"],
+        &[("qr_message", DIGITS)],
+    );
     save("code-transcribe", &spaced.pixels, Size::new(W, H));
     let (a, b) = (&plain.vm.qrs[0], &spaced.vm.qrs[0]);
     assert_eq!((a.spacing, b.spacing), (0, 3));
-    assert_eq!((a.x, a.y, a.w, a.h, a.mx, a.my, a.ms, a.zoom), (b.x, b.y, b.w, b.h, b.mx, b.my, b.ms, b.zoom));
+    assert_eq!(
+        (a.x, a.y, a.w, a.h, a.mx, a.my, a.ms, a.zoom),
+        (b.x, b.y, b.w, b.h, b.mx, b.my, b.ms, b.zoom)
+    );
     assert_eq!(a.modules, b.modules);
     let dark = |p: &Picture, q: &specte_model::QrVm| {
-        p.count(parse_color(&q.module), q.mx as i32, q.my as i32, (q.mx + q.ms) as i32, (q.my + q.ms) as i32)
+        p.count(
+            parse_color(&q.module),
+            q.mx as i32,
+            q.my as i32,
+            (q.mx + q.ms) as i32,
+            (q.my + q.ms) as i32,
+        )
     };
     let (whole, apart) = (dark(&plain, a), dark(&spaced, b));
-    assert!(apart > 0 && apart < whole / 2, "{apart} dark pixels apart, {whole} whole");
+    assert!(
+        apart > 0 && apart < whole / 2,
+        "{apart} dark pixels apart, {whole} whole"
+    );
     // the labels and the buttons are where they were
     let same = |p: &Picture| {
-        let labels = p.vm.labels.iter().map(|l| (l.x, l.y, l.w, l.h, l.text.clone())).collect::<Vec<_>>();
-        let buttons = p.vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.clone())).collect::<Vec<_>>();
+        let labels =
+            p.vm.labels
+                .iter()
+                .map(|l| (l.x, l.y, l.w, l.h, l.text.clone()))
+                .collect::<Vec<_>>();
+        let buttons =
+            p.vm.buttons
+                .iter()
+                .map(|b| (b.x, b.y, b.w, b.h, b.text.clone()))
+                .collect::<Vec<_>>();
         (labels, buttons)
     };
     assert_eq!(same(&plain), same(&spaced));
@@ -626,14 +705,29 @@ fn the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file() {
     // "Public keys are saved to the file:\n\n{{file}}". This test asserts the two bands of it
     // on the pixels of the panel; the first Rust executor's own test, which asserted them in
     // its window, left the tree with `rust/sim` (D16).
-    let alert = picture_with("alert.xpub_saved", &[], &[("file", "73c5da0a-84h-1h-0h.txt")]);
+    let alert = picture_with(
+        "alert.xpub_saved",
+        &[],
+        &[("file", "73c5da0a-84h-1h-0h.txt")],
+    );
     save("alert-xpub-saved", &alert.pixels, Size::new(W, H));
-    let label = alert.vm.labels.iter().find(|l| l.wrap).expect("the message label");
+    let label = alert
+        .vm
+        .labels
+        .iter()
+        .find(|l| l.wrap)
+        .expect("the message label");
     let color = parse_color(&label.color);
     let step = specte_render::line_height(label.size as i32);
     let top = label.y as i32;
     let lit = |row: i32| {
-        alert.count(color, label.x as i32, top + row * step, (label.x + label.w) as i32, top + (row + 1) * step) > 0
+        alert.count(
+            color,
+            label.x as i32,
+            top + row * step,
+            (label.x + label.w) as i32,
+            top + (row + 1) * step,
+        ) > 0
     };
     assert_eq!(
         [lit(0), lit(1), lit(2)],
@@ -641,13 +735,34 @@ fn the_alert_of_a_saved_xpub_keeps_the_blank_line_before_the_file() {
         "alert.xpub_saved: one blank line between the sentence and the file"
     );
     // the title ends above where the message begins: the message over its three rows
-    let title = alert.vm.labels.iter().find(|l| !l.wrap && l.text == "Saved!").expect("the title");
-    let drawn = |color: Rgb888, x0: i32, y0: i32, x1: i32, y1: i32| alert.extent(color, x0, y0, x1, y1);
-    let title = drawn(parse_color(&title.color), title.x as i32, title.y as i32, (title.x + title.w) as i32,
-                      (title.y + title.h) as i32).expect("the title is drawn");
-    let message = drawn(color, label.x as i32, top, (label.x + label.w) as i32, top + 3 * step)
-        .expect("the message is drawn");
-    assert!(title.3 < message.1, "the title ends above the message: {title:?} against {message:?}");
+    let title = alert
+        .vm
+        .labels
+        .iter()
+        .find(|l| !l.wrap && l.text == "Saved!")
+        .expect("the title");
+    let drawn =
+        |color: Rgb888, x0: i32, y0: i32, x1: i32, y1: i32| alert.extent(color, x0, y0, x1, y1);
+    let title = drawn(
+        parse_color(&title.color),
+        title.x as i32,
+        title.y as i32,
+        (title.x + title.w) as i32,
+        (title.y + title.h) as i32,
+    )
+    .expect("the title is drawn");
+    let message = drawn(
+        color,
+        label.x as i32,
+        top,
+        (label.x + label.w) as i32,
+        top + 3 * step,
+    )
+    .expect("the message is drawn");
+    assert!(
+        title.3 < message.1,
+        "the title ends above the message: {title:?} against {message:?}"
+    );
 }
 
 #[test]
@@ -657,36 +772,73 @@ fn the_thumb_of_a_page_says_where_the_window_is() {
     // and at the bottom of its way while the window is at the end. This test asserts it of the
     // panel, which draws the thumb (`rust/board/render/src/draw.rs`); the first Rust executor's
     // own test, which asserted it of its window, left the tree with `rust/sim` (D16).
-    let lines = (0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect::<Vec<_>>();
+    let lines = (0..29)
+        .map(|at| format!("{at}: 0.10000000 tBTC to"))
+        .collect::<Vec<_>>();
     let mut vars = vars();
-    vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+    vars.insert(
+        "inputs summary".to_string(),
+        Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()),
+    );
     vars.insert("page lines".to_string(), Var::List(lines));
     vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
     let mut model = Model::new(Spec::load(), "tx.confirm", vars);
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let page = vm.pages[0].clone();
-    assert!(page.rows.len() > page.shown && page.shown > 0, "{} rows, {} shown", page.rows.len(), page.shown);
-    let start = Picture { state: String::from("tx.confirm"), vm: vm.clone(), pixels: render(&vm) };
+    assert!(
+        page.rows.len() > page.shown && page.shown > 0,
+        "{} rows, {} shown",
+        page.rows.len(),
+        page.shown
+    );
+    let start = Picture {
+        state: String::from("tx.confirm"),
+        vm: vm.clone(),
+        pixels: render(&vm),
+    };
     save("tx-confirm-thumb", &start.pixels, Size::new(W, H));
     // the column through the middle of the thumb (6 px wide, 8 px right of the box), over the
     // box and a little beyond it on both sides, so that a thumb drawn out of the box is seen
     let thumb = parse_color(&page.thumb);
-    let (x, top, bottom) = ((page.x + page.w + 11) as i32, page.y as i32, (page.y + page.h) as i32);
+    let (x, top, bottom) = (
+        (page.x + page.w + 11) as i32,
+        page.y as i32,
+        (page.y + page.h) as i32,
+    );
     let column = |p: &Picture| p.extent(thumb, x, top - 8, x + 1, bottom + 8);
     let (_, t, _, b) = column(&start).expect("a thumb is drawn beside the page");
     assert!(
         t == top && b < bottom - 1,
         "the thumb at the top of its way while the window is at the top: {t} to {b} in a box of {top} to {bottom}"
     );
-    assert!(b - t + 1 >= 40, "the thumb is at least 40 px high: {}", b - t + 1);
+    assert!(
+        b - t + 1 >= 40,
+        "the thumb is at least 40 px high: {}",
+        b - t + 1
+    );
     // the thumb stands 8 px right of the box: none of it in the gap
     let (left, right) = ((page.x + page.w) as i32, (page.x + page.w + 8) as i32);
-    assert_eq!(start.count(thumb, left + 2, t, right, b + 1), 0, "the gap between the box and the thumb");
+    assert_eq!(
+        start.count(thumb, left + 2, t, right, b + 1),
+        0,
+        "the gap between the box and the thumb"
+    );
 
-    assert!(model.scroll(page.rows.len() as i64), "the page scrolls to its end");
+    assert!(
+        model.scroll(page.rows.len() as i64),
+        "the page scrolls to its end"
+    );
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-    assert_eq!(vm.pages[0].first, vm.pages[0].rows.len() - vm.pages[0].shown, "the window is at the end of the page");
-    let end = Picture { state: String::from("tx.confirm"), vm: vm.clone(), pixels: render(&vm) };
+    assert_eq!(
+        vm.pages[0].first,
+        vm.pages[0].rows.len() - vm.pages[0].shown,
+        "the window is at the end of the page"
+    );
+    let end = Picture {
+        state: String::from("tx.confirm"),
+        vm: vm.clone(),
+        pixels: render(&vm),
+    };
     save("tx-confirm-thumb-end", &end.pixels, Size::new(W, H));
     let (_, t, _, b) = column(&end).expect("the thumb is still drawn");
     assert!(
@@ -716,7 +868,12 @@ fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
     let path = save("wallet-info", &info.pixels, Size::new(W, H));
     eprintln!("written {}", path.display());
     assert_eq!(info_snap.labels, [prefixed.clone()]);
-    let info_labels: Vec<(i64, &str)> = info.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
+    let info_labels: Vec<(i64, &str)> = info
+        .vm
+        .labels
+        .iter()
+        .map(|l| (l.y, l.text.as_str()))
+        .collect();
     assert_eq!(info_labels, [(20, "Default"), (75, prefixed.as_str())]);
     let info_policy = &info.vm.labels[1];
     assert!(
@@ -743,8 +900,16 @@ fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
         vm: confirm_vm,
     };
     assert_eq!(confirm_snap.labels, [prefixed.clone()]);
-    let confirm_labels: Vec<(i64, &str)> = confirm.vm.labels.iter().map(|l| (l.y, l.text.as_str())).collect();
-    assert_eq!(confirm_labels, [(20, "Add wallet \"Savings\"?"), (75, prefixed.as_str())]);
+    let confirm_labels: Vec<(i64, &str)> = confirm
+        .vm
+        .labels
+        .iter()
+        .map(|l| (l.y, l.text.as_str()))
+        .collect();
+    assert_eq!(
+        confirm_labels,
+        [(20, "Add wallet \"Savings\"?"), (75, prefixed.as_str())]
+    );
     let confirm_policy = &confirm.vm.labels[1];
     assert!(
         confirm.count(
@@ -773,7 +938,11 @@ fn wallet_policy_labels_draw_the_same_text_as_snapshot_labels() {
     };
     assert_eq!(addr_snap.labels, [policy.to_string()]);
     assert!(addr.vm.labels.iter().any(|l| l.y == 55 && l.text == policy));
-    assert!(addr.vm.labels.iter().all(|l| !l.text.starts_with("Policy: ")));
+    assert!(addr
+        .vm
+        .labels
+        .iter()
+        .all(|l| !l.text.starts_with("Policy: ")));
     assert!(addr.count(NOTE, 20, 55, 460, 73) > 0);
 }
 
@@ -788,7 +957,9 @@ fn sd_select_file_draws_file_buttons_and_full_empty_section_header() {
     vars.insert("wallets".to_string(), Var::List(vec!["Default".into()]));
     let mut model = Model::new(Spec::load(), "menu.main", vars);
     model.set_card(Box::new(card));
-    let snap = model.act(&Action::Click("Open SD card file".into())).unwrap();
+    let snap = model
+        .act(&Action::Click("Open SD card file".into()))
+        .unwrap();
     assert_eq!(snap.state, "sd.select_file");
     let vm = snapshot_widgets(&model.spec, &model, &snap);
     let pic = Picture {
@@ -806,11 +977,23 @@ fn sd_select_file_draws_file_buttons_and_full_empty_section_header() {
             .find(|b| b.text == name)
             .unwrap_or_else(|| panic!("missing button {name}"));
         assert!(
-            pic.count(BUTTON, btn.x as i32, btn.y as i32, (btn.x + btn.w) as i32, (btn.y + btn.h) as i32) > 10_000,
+            pic.count(
+                BUTTON,
+                btn.x as i32,
+                btn.y as i32,
+                (btn.x + btn.w) as i32,
+                (btn.y + btn.h) as i32
+            ) > 10_000,
             "{name} button fill"
         );
         assert!(
-            pic.count(TEXT, btn.x as i32, btn.y as i32, (btn.x + btn.w) as i32, (btn.y + btn.h) as i32) > 100,
+            pic.count(
+                TEXT,
+                btn.x as i32,
+                btn.y as i32,
+                (btn.x + btn.w) as i32,
+                (btn.y + btn.h) as i32
+            ) > 100,
             "{name} button text"
         );
     }
@@ -822,7 +1005,17 @@ fn sd_select_file_draws_file_buttons_and_full_empty_section_header() {
         .find(|l| l.text == ".JSON FILES - NO FILES")
         .expect("full empty section header");
     let (l, _, r, _) = pic
-        .extent(NOTE, empty.x as i32, empty.y as i32, (empty.x + empty.w) as i32, (empty.y + empty.h) as i32)
+        .extent(
+            NOTE,
+            empty.x as i32,
+            empty.y as i32,
+            (empty.x + empty.w) as i32,
+            (empty.y + empty.h) as i32,
+        )
         .expect("empty section header drawn");
-    assert!(r - l > 180, "full header width drawn: {} px ({l}..={r})", r - l);
+    assert!(
+        r - l > 180,
+        "full header width drawn: {} px ({l}..={r})",
+        r - l
+    );
 }

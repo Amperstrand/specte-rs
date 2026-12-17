@@ -1,0 +1,313 @@
+[
+  {
+    "image": {
+      "bytes": 1521788,
+      "crc32": "0xa5151027",
+      "sha256": "6de7e78ddbc1e3cf56361d3d6a920f1b0b7feeedf9c3ab3b6b84c4ec4844f52a"
+    },
+    "began": "2026-12-16T15:13:11Z",
+    "console": "rfc2217://ai-legion-small:55041",
+    "before": {
+      "file": "ai-legion-small:/opt/bench/backups/specte-before-20261216-151324.bin",
+      "bytes": 2097152,
+      "sha256": "e24a41b318162278f955956932cb96f62b01edfed675cd06ce8229ae1d36ff9a",
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1554604,
+          "crc32": "0xffff9826"
+        },
+        "image_ms": 41,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "smartcard": "satochip",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "demcr_after_write": [
+      "0x1000000",
+      "0x80011f4"
+    ],
+    "dbgmcu_cr": {
+      "before": "0x7",
+      "written": "0x0",
+      "after": "0x0",
+      "restored": true
+    },
+    "boots": 1,
+    "run": "baseline"
+  },
+  {
+    "image": {
+      "bytes": 1552508,
+      "crc32": "0x04ca3ff1",
+      "sha256": "712039d4c0a6ceaac47053d5d7a92cdb784fbaaecd2515682234bb7b7ccac12e"
+    },
+    "began": "2026-12-16T16:11:56Z",
+    "console": "rfc2217://ai-legion-small:50897",
+    "before": {
+      "file": "ai-legion-small:/opt/bench/backups/specte-before-20261216-161208.bin",
+      "bytes": 2097152,
+      "sha256": "3d75069ebbb6db5c7bf441a3e8b0976aa77a52eadc835ca80d54ba3f809fb188",
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1521788,
+          "crc32": "0xa5151027"
+        },
+        "image_ms": 41,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "demcr_after_write": [
+      "0x1000000",
+      "0x800128c"
+    ],
+    "dbgmcu_cr": {
+      "before": "0x7",
+      "written": "0x0",
+      "after": "0x0",
+      "restored": true
+    },
+    "boots": 1,
+    "run": "satochip, one run"
+  },
+  {
+    "image": {
+      "bytes": 1552508,
+      "crc32": "0x04ca3ff1",
+      "sha256": "712039d4c0a6ceaac47053d5d7a92cdb784fbaaecd2515682234bb7b7ccac12e"
+    },
+    "began": "2026-12-16T16:22:15Z",
+    "console": "rfc2217://ai-legion-small:43669",
+    "before": {
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1552508,
+          "crc32": "0x04ca3ff1"
+        },
+        "image_ms": 37,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "smartcard": "satochip",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "run": "soak 1"
+  },
+  {
+    "image": {
+      "bytes": 1552508,
+      "crc32": "0x04ca3ff1",
+      "sha256": "712039d4c0a6ceaac47053d5d7a92cdb784fbaaecd2515682234bb7b7ccac12e"
+    },
+    "began": "2026-12-16T16:39:08Z",
+    "console": "rfc2217://ai-legion-small:59869",
+    "before": {
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1552508,
+          "crc32": "0x04ca3ff1"
+        },
+        "image_ms": 37,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "smartcard": "satochip",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "run": "soak 2"
+  },
+  {
+    "image": {
+      "bytes": 1552508,
+      "crc32": "0x04ca3ff1",
+      "sha256": "712039d4c0a6ceaac47053d5d7a92cdb784fbaaecd2515682234bb7b7ccac12e"
+    },
+    "began": "2026-12-16T17:10:19Z",
+    "console": "rfc2217://ai-legion-small:45855",
+    "before": {
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1552508,
+          "crc32": "0x04ca3ff1"
+        },
+        "image_ms": 37,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "smartcard": "satochip",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "run": "soak 3"
+  },
+  {
+    "image": {
+      "bytes": 1521796,
+      "crc32": "0xddc78b44",
+      "sha256": "3c921631eb72f52adb1369232f249ff4bb33ed12f6de7c4c18e58b113bd70163"
+    },
+    "began": "2026-12-16T18:08:34Z",
+    "console": "rfc2217://ai-legion-small:33703",
+    "before": {
+      "file": "ai-legion-small:/opt/bench/backups/specte-before-20261216-180855.bin",
+      "bytes": 2097152,
+      "sha256": "470c0d22a6855c598f4904bf73eb7522ea03cc8a04982ce0d1295b5ca9dd2d98",
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1552508,
+          "crc32": "0x04ca3ff1"
+        },
+        "image_ms": 37,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "smartcard": "satochip",
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "demcr_after_write": [
+      "0x1000000",
+      "0x80011f4"
+    ],
+    "dbgmcu_cr": {
+      "before": "0x7",
+      "written": "0x0",
+      "after": "0x0",
+      "restored": true
+    },
+    "boots": 1,
+    "run": "sustained: the worker with its journeys"
+  },
+  {
+    "image": {
+      "bytes": 1521796,
+      "crc32": "0xddc78b44",
+      "sha256": "3c921631eb72f52adb1369232f249ff4bb33ed12f6de7c4c18e58b113bd70163"
+    },
+    "began": "2026-12-16T19:23:22Z",
+    "console": "rfc2217://ai-legion-small:53537",
+    "before": {
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1521796,
+          "crc32": "0xddc78b44"
+        },
+        "image_ms": 41,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "run": "the worker with its journeys, the second run"
+  },
+  {
+    "image": {
+      "bytes": 1521796,
+      "crc32": "0xddc78b44",
+      "sha256": "3c921631eb72f52adb1369232f249ff4bb33ed12f6de7c4c18e58b113bd70163"
+    },
+    "began": "2026-12-16T19:26:35Z",
+    "console": "rfc2217://ai-legion-small:58919",
+    "before": {
+      "identity": {
+        "board": "STM32F469I-DISCO",
+        "card": "absent",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1521796,
+          "crc32": "0xddc78b44"
+        },
+        "image_ms": 41,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "scanner": false,
+        "sd": false,
+        "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+        "version": "0.1.0",
+        "wallet": true
+      }
+    },
+    "run": "the worker with its journeys, the third run"
+  }
+]

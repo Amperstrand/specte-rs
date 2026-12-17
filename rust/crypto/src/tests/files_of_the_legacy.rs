@@ -8,7 +8,7 @@ use super::*;
 fn the_files_are_the_legacy_s() {
     let mut crypto = RealCrypto::new(Network::Regtest);
     crypto.load_words(WORDS).expect("loaded");
-    let of = |what: Saved| crypto.saved(what, "regtest").expect("the file");
+    let of = |what: Saved<'_>| crypto.saved(what, "regtest").expect("the file");
     assert_eq!(
         of(Saved::WalletDescriptor { wallet: "Default" }),
         include_str!("../../tests/files-of-the-legacy/Default.json")

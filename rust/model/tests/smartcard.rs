@@ -34,7 +34,10 @@ fn at_the_card(card: Option<Box<dyn Smartcard>>) -> Model {
     if let Some(card) = card {
         model.set_smartcard(card);
     }
-    model.vars.insert("keystore.storage_button".to_string(), Var::Str("Smartcard storage".into()));
+    model.vars.insert(
+        "keystore.storage_button".to_string(),
+        Var::Str("Smartcard storage".into()),
+    );
     tap(&mut model, "Settings");
     tap(&mut model, "Smartcard storage");
     assert_eq!(model.state, "storage.smartcard");
@@ -56,7 +59,11 @@ fn screen(state: &str, title: &str, message: &str) -> (String, String, String) {
 /// not expect (`handle_exception`, src/specter.py:149-154): `Error!`, and the reason.
 fn alert_screen(title: &str, message: &str) -> (String, String, String) {
     if title == "Unknown error" {
-        screen("error", "Error!", &format!("Something unexpected happened...\n\n{message}"))
+        screen(
+            "error",
+            "Error!",
+            &format!("Something unexpected happened...\n\n{message}"),
+        )
     } else {
         screen("error", title, message)
     }
@@ -95,11 +102,18 @@ struct Told {
 impl Told {
     /// A card that is in the reader and holds `holds`.
     fn holding(holds: &[u8]) -> Told {
-        Told { there: true, held: Arc::new(Mutex::new(holds.to_vec())), ..Told::default() }
+        Told {
+            there: true,
+            held: Arc::new(Mutex::new(holds.to_vec())),
+            ..Told::default()
+        }
     }
 
     fn taken(&self, fails: SmartcardError) -> Told {
-        Told { fails: Some(fails), ..self.clone() }
+        Told {
+            fails: Some(fails),
+            ..self.clone()
+        }
     }
 
     /// A card that answers `read_key` with `answer`.
@@ -206,32 +220,63 @@ const VIRTUAL_CARD: &str = r#"{"card":{"atr":"3B858131FE458073C8211084","reader"
 fn without_a_card_no_row_of_the_smartcard_ends_on_a_success() {
     // the model by default has no smartcard, and the menu knows it
     let model = at_the_card(None);
-    assert_eq!(model.vars.get("card_inserted"), Some(&Var::Bool(false)), "no card is in");
-    assert_eq!(model.str_var("card hexid"), "", "and no fingerprint is shown");
+    assert_eq!(
+        model.vars.get("card_inserted"),
+        Some(&Var::Bool(false)),
+        "no card is in"
+    );
+    assert_eq!(
+        model.str_var("card hexid"),
+        "",
+        "and no fingerprint is shown"
+    );
 
-    let waits = screen("progress.card_wait", "Smartcard is not inserted", "Please insert the smartcard...");
+    let waits = screen(
+        "progress.card_wait",
+        "Smartcard is not inserted",
+        "Please insert the smartcard...",
+    );
     for row in [SAVE, LOAD] {
         let mut model = at_the_card(None);
         tap(&mut model, row);
         assert_eq!(shown(&model), waits, "{row}: the legacy waits for the card");
-        assert!(model.snapshot().buttons.is_empty(), "{row}: the screen of the wait has no button");
+        assert!(
+            model.snapshot().buttons.is_empty(),
+            "{row}: the screen of the wait has no button"
+        );
     }
 
     // delete asks the user first, and the card at the confirm
     let mut model = at_the_card(None);
     tap(&mut model, DELETE);
-    assert_eq!(model.state, "prompt.card_delete", "the legacy asks before it deletes");
+    assert_eq!(
+        model.state, "prompt.card_delete",
+        "the legacy asks before it deletes"
+    );
     tap(&mut model, "Confirm");
-    assert_eq!(model.state, "progress.card_wait", "the card is asked at the confirm");
-    assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "and nothing of the row is set: key_saved was false and stays so");
+    assert_eq!(
+        model.state, "progress.card_wait",
+        "the card is asked at the confirm"
+    );
+    assert_eq!(
+        model.vars.get("key_saved"),
+        Some(&Var::Bool(false)),
+        "and nothing of the row is set: key_saved was false and stays so"
+    );
 
     // info reads the card before it shows anything, and without `check_card`: the exception
     // the applet raises, written as the legacy shows one it did not expect
     let mut model = at_the_card(None);
     tap(&mut model, INFO);
-    assert_eq!(shown(&model), alert_screen("Unknown error", "Card is not present"));
+    assert_eq!(
+        shown(&model),
+        alert_screen("Unknown error", "Card is not present")
+    );
     // the journal says the card was a stand-in: once, when the model asked whether one is in
-    assert_eq!(lines_of_the_card(&model), [("placeholder", "smartcard", String::from("no card"))]);
+    assert_eq!(
+        lines_of_the_card(&model),
+        [("placeholder", "smartcard", String::from("no card"))]
+    );
 }
 
 /// The card of the fixture: it is there, it has the applet and the key of the transcript, and
@@ -242,10 +287,18 @@ fn the_recorded_card_is_the_card_of_the_transcript_and_nothing_more() {
     let mut card = RecordedSmartcard::j3r180();
     assert_eq!(
         (card.atr.as_str(), card.reader.as_str()),
-        ("3BD518FF8191FE1FC38073C821100A", "Gemalto PC Twin Reader (BCF852F0) 00 00")
+        (
+            "3BD518FF8191FE1FC38073C821100A",
+            "Gemalto PC Twin Reader (BCF852F0) 00 00"
+        )
     );
     assert!(card.present());
-    assert_eq!(card.applet.as_ref().map(|applet| (applet.pubkey.len(), applet.pubkey[0])), Some((65, 4)));
+    assert_eq!(
+        card.applet
+            .as_ref()
+            .map(|applet| (applet.pubkey.len(), applet.pubkey[0])),
+        Some((65, 4))
+    );
     assert_eq!(card.fingerprint(), Ok(String::from(J3R180_HEXID)));
     assert_eq!(card.secret(), Err(SmartcardError::Unrecorded));
     assert_eq!(card.save_secret(b"a key"), Err(SmartcardError::Unrecorded));
@@ -259,28 +312,54 @@ fn the_recorded_card_is_the_card_of_the_transcript_and_nothing_more() {
             Box::new(AbsentCard::new()),
             Box::new(card)
         )),
-        [("recorded", "smartcard", String::from("a recorded card")), ("recorded", "smartcard.fingerprint", String::from(J3R180_HEXID))]
+        [
+            ("recorded", "smartcard", String::from("a recorded card")),
+            (
+                "recorded",
+                "smartcard.fingerprint",
+                String::from(J3R180_HEXID)
+            )
+        ]
     );
 
     fn fresh() -> Model {
         at_the_card(Some(Box::new(RecordedSmartcard::j3r180())))
     }
     let model = fresh();
-    assert_eq!(model.vars.get("card_inserted"), Some(&Var::Bool(true)), "the card of the transcript is in");
-    assert_eq!(model.str_var("card hexid"), J3R180_HEXID, "the menu shows the fingerprint of the card");
+    assert_eq!(
+        model.vars.get("card_inserted"),
+        Some(&Var::Bool(true)),
+        "the card of the transcript is in"
+    );
+    assert_eq!(
+        model.str_var("card hexid"),
+        J3R180_HEXID,
+        "the menu shows the fingerprint of the card"
+    );
 
     // what was not recorded is refused with the line that says so
-    let unrecorded = alert_screen("Unknown error", "the transcript of the card holds no answer for this call");
+    let unrecorded = alert_screen(
+        "Unknown error",
+        "the transcript of the card holds no answer for this call",
+    );
     let mut model = fresh();
     tap(&mut model, SAVE);
-    assert_eq!(shown(&model), unrecorded, "save asks what the card holds first");
+    assert_eq!(
+        shown(&model),
+        unrecorded,
+        "save asks what the card holds first"
+    );
     let mut model = fresh();
     tap(&mut model, LOAD);
     assert_eq!(shown(&model), unrecorded, "load reads the card");
     let mut model = fresh();
     tap(&mut model, DELETE);
     tap(&mut model, "Confirm");
-    assert_eq!(shown(&model), unrecorded, "delete writes to the card: no key is said deleted");
+    assert_eq!(
+        shown(&model),
+        unrecorded,
+        "delete writes to the card: no key is said deleted"
+    );
     assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)));
     let mut model = fresh();
     tap(&mut model, INFO);
@@ -292,17 +371,29 @@ fn the_recorded_card_is_the_card_of_the_transcript_and_nothing_more() {
 /// cannot select the applet.
 #[test]
 fn a_transcript_without_the_applet_is_a_card_that_cannot_be_selected() {
-    let mut card = RecordedSmartcard::from_transcript(VIRTUAL_CARD).expect("a transcript of the card");
+    let mut card =
+        RecordedSmartcard::from_transcript(VIRTUAL_CARD).expect("a transcript of the card");
     assert_eq!((card.present(), card.applet.is_none()), (true, true));
     assert_eq!(card.fingerprint(), Err(SmartcardError::NoApplet));
     assert_eq!(card.secret(), Err(SmartcardError::NoApplet));
     assert_eq!(card.save_secret(&[]), Err(SmartcardError::NoApplet));
 
     let mut model = at_the_card(Some(Box::new(card)));
-    assert_eq!(model.vars.get("card_inserted"), Some(&Var::Bool(true)), "the card is in");
-    assert_eq!(model.str_var("card hexid"), "", "and shows no fingerprint: the applet is not there to give one");
+    assert_eq!(
+        model.vars.get("card_inserted"),
+        Some(&Var::Bool(true)),
+        "the card is in"
+    );
+    assert_eq!(
+        model.str_var("card hexid"),
+        "",
+        "and shows no fingerprint: the applet is not there to give one"
+    );
     tap(&mut model, LOAD);
-    assert_eq!(shown(&model), screen("error", "Keystore error", "Failed to select the applet"));
+    assert_eq!(
+        shown(&model),
+        screen("error", "Keystore error", "Failed to select the applet")
+    );
 }
 
 /// A card that is there and answers is asked, and what the port cannot do yet is said: the
@@ -317,29 +408,57 @@ fn a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet() {
     tap(&mut model, "Confirm");
     assert_eq!(model.state, "alert.card_key_deleted");
     tap(&mut model, "OK");
-    assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "the row says the key is gone");
-    assert_eq!(card.writes(), vec![Vec::<u8>::new()], "one write, and it is the empty one");
-    assert_eq!(card.held(), Vec::<u8>::new(), "the card holds nothing after it");
+    assert_eq!(
+        model.vars.get("key_saved"),
+        Some(&Var::Bool(false)),
+        "the row says the key is gone"
+    );
+    assert_eq!(
+        card.writes(),
+        vec![Vec::<u8>::new()],
+        "one write, and it is the empty one"
+    );
+    assert_eq!(
+        card.held(),
+        Vec::<u8>::new(),
+        "the card holds nothing after it"
+    );
 
     // save: the card is asked what it holds, for the prompt the legacy shows there; then the
     // port makes no data for the card
     let card = Told::holding(b"a key");
     let mut model = at_the_card(Some(Box::new(card.clone())));
     tap(&mut model, SAVE);
-    assert_eq!(model.state, "prompt.card_overwrite", "the card holds a key: the legacy asks before it writes");
+    assert_eq!(
+        model.state, "prompt.card_overwrite",
+        "the card holds a key: the legacy asks before it writes"
+    );
     tap(&mut model, "Continue");
     assert_eq!(model.state, "prompt.card_encrypt");
     tap(&mut model, "Encrypt");
-    assert_eq!(shown(&model), alert_screen("Unknown error", "the port makes no data for this save"));
+    assert_eq!(
+        shown(&model),
+        alert_screen("Unknown error", "the port makes no data for this save")
+    );
     assert_eq!(card.held(), b"a key".to_vec(), "nothing was written");
-    assert!(card.writes().is_empty(), "and nothing was asked of the card");
-    assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "no success was set");
+    assert!(
+        card.writes().is_empty(),
+        "and nothing was asked of the card"
+    );
+    assert_eq!(
+        model.vars.get("key_saved"),
+        Some(&Var::Bool(false)),
+        "no success was set"
+    );
 
     // a card that holds nothing: the other prompt, and the same line
     let card = Told::holding(b"");
     let mut model = at_the_card(Some(Box::new(card.clone())));
     tap(&mut model, SAVE);
-    assert_eq!(model.state, "prompt.card_encrypt", "an empty card is not asked about overwriting");
+    assert_eq!(
+        model.state, "prompt.card_encrypt",
+        "an empty card is not asked about overwriting"
+    );
     tap(&mut model, "Keep as plain text");
     assert_eq!(model.state, "error");
     assert!(card.writes().is_empty());
@@ -348,10 +467,20 @@ fn a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet() {
     // port cannot read yet
     let mut model = at_the_card(Some(Box::new(Told::holding(b""))));
     tap(&mut model, LOAD);
-    assert_eq!(shown(&model), screen("error", "Keystore error", "Key is not saved"));
+    assert_eq!(
+        shown(&model),
+        screen("error", "Keystore error", "Key is not saved")
+    );
     let mut model = at_the_card(Some(Box::new(Told::holding(b"a key"))));
     tap(&mut model, LOAD);
-    assert_eq!(shown(&model), alert_screen("Unknown error", "the port cannot read what the card holds yet"), "and the alert that loads the key is never reached");
+    assert_eq!(
+        shown(&model),
+        alert_screen(
+            "Unknown error",
+            "the port cannot read what the card holds yet"
+        ),
+        "and the alert that loads the key is never reached"
+    );
 
     // info: the fingerprint the legacy shows, on the screen of the spec
     let mut model = at_the_card(Some(Box::new(Told::holding(b"a key"))));
@@ -364,19 +493,44 @@ fn a_card_that_answers_is_asked_and_the_port_refuses_what_it_cannot_do_yet() {
 #[test]
 fn a_card_that_does_not_answer_gives_the_line_of_the_legacy() {
     for (fails, title, message) in [
-        (SmartcardError::Unreachable, "Keystore error", "Failed to communicate with the card."),
-        (SmartcardError::NoApplet, "Keystore error", "Failed to select the applet"),
-        (SmartcardError::Refused(String::from("0501")), "Unknown error", "the card answered 0501"),
+        (
+            SmartcardError::Unreachable,
+            "Keystore error",
+            "Failed to communicate with the card.",
+        ),
+        (
+            SmartcardError::NoApplet,
+            "Keystore error",
+            "Failed to select the applet",
+        ),
+        (
+            SmartcardError::Refused(String::from("0501")),
+            "Unknown error",
+            "the card answered 0501",
+        ),
     ] {
         for row in [LOAD, INFO] {
-            let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").taken(fails.clone()))));
+            let mut model =
+                at_the_card(Some(Box::new(Told::holding(b"a key").taken(fails.clone()))));
             tap(&mut model, row);
-            assert_eq!(shown(&model), alert_screen(title, message), "{row}, the card {fails:?}");
+            assert_eq!(
+                shown(&model),
+                alert_screen(title, message),
+                "{row}, the card {fails:?}"
+            );
         }
         let mut model = at_the_card(Some(Box::new(Told::holding(b"a key").taken(fails.clone()))));
         tap(&mut model, SAVE);
-        assert_eq!(shown(&model), alert_screen(title, message), "save, the card {fails:?}");
-        assert_eq!(model.vars.get("key_saved"), Some(&Var::Bool(false)), "nothing of the row was set");
+        assert_eq!(
+            shown(&model),
+            alert_screen(title, message),
+            "save, the card {fails:?}"
+        );
+        assert_eq!(
+            model.vars.get("key_saved"),
+            Some(&Var::Bool(false)),
+            "nothing of the row was set"
+        );
     }
 }
 
@@ -394,7 +548,10 @@ fn the_way_to_another_smartcard_still_closes_the_device_without_asking_the_card(
     tap(&mut model, "Confirm");
     assert_eq!(model.state, "pin.enter");
     assert!(model.host_closed());
-    assert!(writes.lock().expect("the writes").is_empty(), "nothing was written to the card");
+    assert!(
+        writes.lock().expect("the writes").is_empty(),
+        "nothing was written to the card"
+    );
     pin(&mut model, PIN);
     assert!(!model.host_closed(), "the PIN opens the device again");
 }

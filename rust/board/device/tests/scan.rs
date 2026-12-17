@@ -32,7 +32,12 @@ impl Clock for Ticking {
 fn ask(session: &mut Session, line: &J) -> (Flow, Vec<J>) {
     let mut out = Vec::new();
     let flow = session.command(line.to_string().as_bytes(), &mut out, &mut ());
-    (flow, out.iter().map(|l| serde_json::from_str(l).expect("JSON")).collect())
+    (
+        flow,
+        out.iter()
+            .map(|l| serde_json::from_str(l).expect("JSON"))
+            .collect(),
+    )
 }
 
 /// The screens among the lines that came back.
@@ -43,8 +48,15 @@ fn screens(out: &[J]) -> Vec<&J> {
 /// The acknowledgement of the command among the lines that came back: what it
 /// acknowledges, whether the device took it, and what it said where it did not.
 fn ack<'a>(out: &'a [J]) -> (&'a str, bool, &'a J) {
-    let ack = out.iter().find(|l| l["event"] == "ack").expect("an acknowledgement");
-    (ack["cmd"].as_str().expect("the command"), ack["ok"].as_bool().expect("taken or not"), &ack["error"])
+    let ack = out
+        .iter()
+        .find(|l| l["event"] == "ack")
+        .expect("an acknowledgement");
+    (
+        ack["cmd"].as_str().expect("the command"),
+        ack["ok"].as_bool().expect("taken or not"),
+        &ack["error"],
+    )
 }
 
 /// What a screen says, as the console hears of it.
@@ -54,7 +66,12 @@ fn said(screen: &J) -> (&str, &str, &str, &J, Vec<&str>) {
         screen["title"].as_str().expect("a title"),
         screen["message"].as_str().expect("a message"),
         &screen["labels"],
-        screen["buttons"].as_array().expect("buttons").iter().map(|b| b["text"].as_str().expect("a label")).collect(),
+        screen["buttons"]
+            .as_array()
+            .expect("buttons")
+            .iter()
+            .map(|b| b["text"].as_str().expect("a label"))
+            .collect(),
     )
 }
 
@@ -72,10 +89,19 @@ fn unlocked() -> Session {
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("pin".to_string(), Var::Str(PIN.into()));
     vars.insert("first_boot".to_string(), Var::Bool(true));
-    let mut session = Session::new(Model::with_crypto(spec, "boot", vars, Box::new(Ticking(0)), Box::new(VectorCrypto::new(&Spec::load()))));
+    let mut session = Session::new(Model::with_crypto(
+        spec,
+        "boot",
+        vars,
+        Box::new(Ticking(0)),
+        Box::new(VectorCrypto::new(&Spec::load())),
+    ));
     ask(&mut session, &json!({"cmd": "pin", "value": PIN}));
     ask(&mut session, &json!({"cmd": "pin", "value": PIN}));
-    ask(&mut session, &json!({"cmd": "click", "text": "Enter recovery phrase"}));
+    ask(
+        &mut session,
+        &json!({"cmd": "click", "text": "Enter recovery phrase"}),
+    );
     ask(&mut session, &json!({"cmd": "mnemonic", "value": WORDS}));
     ask(&mut session, &json!({"cmd": "click", "text": "<DONE>"}));
     assert_eq!(session.model().state, "menu.main");
@@ -85,19 +111,37 @@ fn unlocked() -> Session {
 /// The device with a scan open, and everything the console heard on the way.
 fn scanning() -> (Session, Vec<J>) {
     let mut session = unlocked();
-    let (flow, out) = ask(&mut session, &json!({"cmd": "click", "text": "Scan QR code"}));
+    let (flow, out) = ask(
+        &mut session,
+        &json!({"cmd": "click", "text": "Scan QR code"}),
+    );
     assert_eq!(flow, Flow::Open);
     assert_eq!(ack(&out), ("click", true, &J::Null));
     let first = screens(&out)[0];
-    assert_eq!(said(first), (first["screen"].as_str().expect("a screen"), "Scanning...", "Point scanner to the QR code", &json!([]), vec!["Cancel"]));
-    assert_eq!(first["template"], "progress", "the screen the spec gives the scan (`spec/screens.json`)");
+    assert_eq!(
+        said(first),
+        (
+            first["screen"].as_str().expect("a screen"),
+            "Scanning...",
+            "Point scanner to the QR code",
+            &json!([]),
+            vec!["Cancel"]
+        )
+    );
+    assert_eq!(
+        first["template"], "progress",
+        "the screen the spec gives the scan (`spec/screens.json`)"
+    );
     assert_eq!(session.model().state, "qr.scan");
     (session, out)
 }
 
 /// One frame the scanner sent, end of line and all (`EOL`, src/hosts/qr.py:161-164).
 fn frame(session: &mut Session, text: &str, heard: &mut Vec<J>) -> Vec<J> {
-    let (flow, out) = ask(session, &json!({"cmd": "qr", "frame": format!("\r\n{text}\r\n")}));
+    let (flow, out) = ask(
+        session,
+        &json!({"cmd": "qr", "frame": format!("\r\n{text}\r\n")}),
+    );
     assert_eq!(flow, Flow::Open);
     assert_eq!(ack(&out), ("qr", true, &J::Null), "{out:?}");
     heard.extend(out.iter().cloned());
@@ -110,7 +154,10 @@ fn a_frame_reaches_the_scan_and_its_code_opens_the_review_whose_answer_is_a_code
     // the same transaction over USB: the review, and the answer on the console once confirmed
     let over_usb = {
         let mut usb = unlocked();
-        let (_, out) = ask(&mut usb, &json!({"cmd": "host", "request": format!("sign {}", legacy::TEXT)}));
+        let (_, out) = ask(
+            &mut usb,
+            &json!({"cmd": "host", "request": format!("sign {}", legacy::TEXT)}),
+        );
         assert_eq!(usb.model().state, "tx.confirm");
         let review = out[0].clone();
         let (_, out) = ask(&mut usb, &json!({"cmd": "click", "text": "Confirm"}));
@@ -121,10 +168,15 @@ fn a_frame_reaches_the_scan_and_its_code_opens_the_review_whose_answer_is_a_code
     let out = frame(&mut session, legacy::TEXT, &mut heard);
     assert_eq!(screens(&out).len(), 1, "{out:?}");
     let (camera, usb) = (screens(&out)[0], &over_usb.0);
-    for what in ["screen", "template", "title", "note", "message", "labels", "buttons"] {
+    for what in [
+        "screen", "template", "title", "note", "message", "labels", "buttons",
+    ] {
         assert_eq!(camera[what], usb[what], "{what}");
     }
-    assert_eq!(camera["popup"], false, "the screens of the camera are screens, not popups");
+    assert_eq!(
+        camera["popup"], false,
+        "the screens of the camera are screens, not popups"
+    );
     assert_eq!(session.model().state, "tx.confirm");
 
     // confirmed: the alert of the code, and a code on it
@@ -133,7 +185,10 @@ fn a_frame_reaches_the_scan_and_its_code_opens_the_review_whose_answer_is_a_code
     assert_eq!(flow, Flow::Open);
     assert_eq!(session.model().state, "alert.tx_signed");
     assert_eq!(said(screens(&out)[0]).1, "Transaction is signed!");
-    assert!(session.model().signed_psbt_frame().is_some(), "the alert shows a code");
+    assert!(
+        session.model().signed_psbt_frame().is_some(),
+        "the alert shows a code"
+    );
 
     let (flow, out) = ask(&mut session, &json!({"cmd": "click", "text": "Close"}));
     heard.extend(out.iter().cloned());
@@ -141,7 +196,11 @@ fn a_frame_reaches_the_scan_and_its_code_opens_the_review_whose_answer_is_a_code
     assert_eq!(session.model().state, "menu.main");
     assert!(!session.model().has_signed_psbt());
     // the answer went to the camera as a code: nothing was said to a host over the console
-    assert_eq!(to_a_host(&heard), 0, "the camera's answer is the code alone: {heard:?}");
+    assert_eq!(
+        to_a_host(&heard),
+        0,
+        "the camera's answer is the code alone: {heard:?}"
+    );
     assert_eq!(over_usb.1, 1, "over USB the answer is the console's");
 }
 
@@ -161,7 +220,11 @@ fn the_parts_of_a_code_are_shown_as_they_come_and_the_last_reads_the_code_whole(
         let (_, title, message, labels, buttons) = said(shown[0]);
         assert_eq!(title, "Scanning...", "the screen of the scan stays");
         assert_eq!(message, "Point scanner to the QR code");
-        assert_eq!(labels, &json!([parts.join(" ")]), "a mark for each part of the code");
+        assert_eq!(
+            labels,
+            &json!([parts.join(" ")]),
+            "a mark for each part of the code"
+        );
         assert_eq!(buttons, ["Cancel"]);
         assert_eq!(session.model().state, "qr.scan");
     }
@@ -178,7 +241,13 @@ fn a_frame_that_changes_nothing_is_refused_and_the_acknowledgement_says_why() {
     assert!(screens(&out).is_empty(), "{out:?}");
     let (cmd, ok, error) = ack(&out);
     assert_eq!((cmd, ok), ("qr", false));
-    assert!(error.as_str().unwrap_or_default().contains("no scan is open"), "{out:?}");
+    assert!(
+        error
+            .as_str()
+            .unwrap_or_default()
+            .contains("no scan is open"),
+        "{out:?}"
+    );
     assert_eq!(session.model().state, "menu.main");
 
     // nothing was read: the scan stays, and nothing moves

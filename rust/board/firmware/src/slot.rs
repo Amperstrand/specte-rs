@@ -135,20 +135,15 @@ async fn card_task(
                 }
                 Request::Release => {
                     acquired = false;
-                    stm32_metapac::SDIO
-                        .power()
-                        .modify(|w| w.set_pwrctrl(0));
+                    stm32_metapac::SDIO.power().modify(|w| w.set_pwrctrl(0));
                     (Reply::Ok, false)
                 }
                 Request::Read { block } => {
                     if !acquired {
                         (Reply::Err(SlotError::NotAcquired), false)
                     } else {
-                        match with_timeout(
-                            WORKER_IO_TIMEOUT,
-                            storage.read_block(block, data_block),
-                        )
-                        .await
+                        match with_timeout(WORKER_IO_TIMEOUT, storage.read_block(block, data_block))
+                            .await
                         {
                             Ok(Ok(())) => (Reply::ReadOk, true),
                             Ok(Err(err)) => (Reply::Err(map_error(err)), false),
@@ -173,11 +168,8 @@ async fn card_task(
                     }
                 }
             };
-            let read_slice: Option<&[u8; BLOCK_BYTES]> = if has_read {
-                Some(&*data_block)
-            } else {
-                None
-            };
+            let read_slice: Option<&[u8; BLOCK_BYTES]> =
+                if has_read { Some(&*data_block) } else { None };
             worker.finish(job.id, reply, read_slice);
             cortex_m::asm::sev();
         }
@@ -247,16 +239,7 @@ pub fn start(pins: Pins) -> BoardSlot {
     let mut cfg = sdmmc::Config::default();
     cfg.data_transfer_timeout = DATA_TRANSFER_TIMEOUT_CLOCKS;
     let sdmmc = Sdmmc::new_4bit(
-        pins.sdio,
-        pins.dma,
-        SdioIrqs,
-        pins.clk,
-        pins.cmd,
-        pins.d0,
-        pins.d1,
-        pins.d2,
-        pins.d3,
-        cfg,
+        pins.sdio, pins.dma, SdioIrqs, pins.clk, pins.cmd, pins.d0, pins.d1, pins.d2, pins.d3, cfg,
     );
 
     static CMD_BLOCK: StaticCell<CmdBlock> = StaticCell::new();

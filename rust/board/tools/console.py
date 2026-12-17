@@ -66,18 +66,26 @@ class SerialPort:
         """The next whole line without its end, or None when none is complete.
 
         What arrived in part waits for the rest: pyserial's own `readline` hands a part back
-        when its time is up, and a line of a framebuffer dump takes longer than that.
+        when its time is up, and a line of a framebuffer dump takes longer than that. A line
+        that is held already is returned without a read, and a read asks for one byte and then
+        takes what came with it: `read` of pyserial waits for as many bytes as it is asked for,
+        until its time is up, and asked for more than a line it gave a line a second (twelve
+        for a boot report, on the console the bench serves).
         """
         began = time.monotonic()
         while True:
-            chunk = self.port.read(512)
-            self.pending += chunk
             end = self.pending.find(b"\n")
             if end >= 0:
                 line, self.pending = self.pending[:end], self.pending[end + 1 :]
                 return line.rstrip(b"\r\n\x00")
-            if not chunk and time.monotonic() - began >= self.port.timeout:
-                return None
+            chunk = self.port.read(1)
+            if not chunk:
+                if time.monotonic() - began >= self.port.timeout:
+                    return None
+                continue
+            waiting = self.port.in_waiting
+            chunk += self.port.read(waiting) if waiting else b""
+            self.pending += chunk
 
     def send(self, line: str) -> None:
         self.port.write(line.encode("utf-8") + b"\n")

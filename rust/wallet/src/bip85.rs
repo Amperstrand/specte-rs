@@ -26,11 +26,11 @@ use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
 
+use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
 use bitcoin::secp256k1::hashes::{sha512, Hash, HashEngine};
 use bitcoin::secp256k1::{Secp256k1, Signing};
-use bip39::{Language, Mnemonic};
 use zeroize::Zeroizing;
 
 use crate::{error::Error, key::HdKey, path::HARDENED};
@@ -215,7 +215,11 @@ mod tests {
         ] {
             assert_eq!(derive_mnemonic(&root, words, 0).expect("mnemonic"), mnemonic, "{words} words at index 0");
         }
-        assert_eq!(derive_wif(&root, 0).expect("wif"), "Kzyv4uF39d4Jrw2W7UryTHwZr1zQVNk4dAFyqE6BuMrMh1Za7uhp", "the WIF of the BIP");
+        assert_eq!(
+            derive_wif(&root, 0).expect("wif"),
+            "Kzyv4uF39d4Jrw2W7UryTHwZr1zQVNk4dAFyqE6BuMrMh1Za7uhp",
+            "the WIF of the BIP"
+        );
         assert_eq!(
             derive_xprv(&root, 0).expect("xprv"),
             "xprv9s21ZrQH143K2srSbCSg4m4kLvPMzcWydgmKEnMmoZUurYuBuYG46c6P71UGXMzmriLzCCBvKQWBUv3vPB3m1SATMhp3uEjXHJ42jFg7myX",
@@ -287,10 +291,18 @@ mod tests {
     fn what_the_firmware_refuses_is_refused() {
         let root = root();
         for words in [0, 15, 21, 36] {
-            assert_eq!(derive_mnemonic(&root, words, 0), Err(Error::ValueError), "{words} words");
+            assert_eq!(
+                derive_mnemonic(&root, words, 0),
+                Err(Error::ValueError),
+                "{words} words"
+            );
         }
         for bytes in [0, 15, 65] {
-            assert_eq!(derive_hex(&root, bytes, 0), Err(Error::ValueError), "{bytes} bytes");
+            assert_eq!(
+                derive_hex(&root, bytes, 0),
+                Err(Error::ValueError),
+                "{bytes} bytes"
+            );
         }
         assert_eq!(derive_hex(&root, 16, 0).map(|bytes| bytes.len()), Ok(16));
         assert_eq!(derive_hex(&root, 64, 0).map(|bytes| bytes.len()), Ok(64));
@@ -364,26 +376,63 @@ mod tests {
         use std::str::FromStr;
 
         let secp = Secp256k1::new();
-        let hardened = |path: &[u32]| DerivationPath::from(path.iter().map(|i| ChildNumber::from_hardened_idx(*i).expect("below 2^31")).collect::<Vec<_>>());
+        let hardened = |path: &[u32]| {
+            DerivationPath::from(
+                path.iter()
+                    .map(|i| ChildNumber::from_hardened_idx(*i).expect("below 2^31"))
+                    .collect::<Vec<_>>(),
+            )
+        };
         for root in [root(), bip_root()] {
-            let theirs = Xpriv::from_str(&root.to_base58(None).expect("xprv")).expect("the root, for the crate");
+            let theirs = Xpriv::from_str(&root.to_base58(None).expect("xprv"))
+                .expect("the root, for the crate");
             for words in [12u32, 18, 24] {
                 for index in 0..4u32 {
-                    let mnemonic = bip85_extended::to_mnemonic(&secp, &theirs, words, index).expect("the crate's mnemonic").to_string();
-                    assert_eq!(derive_mnemonic(&root, words as usize, index).expect("ours"), mnemonic, "{words} words at {index}");
+                    let mnemonic = bip85_extended::to_mnemonic(&secp, &theirs, words, index)
+                        .expect("the crate's mnemonic")
+                        .to_string();
+                    assert_eq!(
+                        derive_mnemonic(&root, words as usize, index).expect("ours"),
+                        mnemonic,
+                        "{words} words at {index}"
+                    );
                 }
             }
             for index in 0..4u32 {
-                let wif = bip85_extended::to_wif(&secp, &theirs, index).expect("the crate's wif").to_string();
-                assert_eq!(derive_wif(&root, index).expect("ours"), wif, "wif at {index}");
-                let xprv = bip85_extended::to_xprv(&secp, &theirs, index).expect("the crate's xprv").to_string();
-                assert_eq!(derive_xprv(&root, index).expect("ours"), xprv, "xprv at {index}");
+                let wif = bip85_extended::to_wif(&secp, &theirs, index)
+                    .expect("the crate's wif")
+                    .to_string();
+                assert_eq!(
+                    derive_wif(&root, index).expect("ours"),
+                    wif,
+                    "wif at {index}"
+                );
+                let xprv = bip85_extended::to_xprv(&secp, &theirs, index)
+                    .expect("the crate's xprv")
+                    .to_string();
+                assert_eq!(
+                    derive_xprv(&root, index).expect("ours"),
+                    xprv,
+                    "xprv at {index}"
+                );
                 for bytes in [16u32, 24, 32, 64] {
-                    let hex = bip85_extended::to_hex(&secp, &theirs, bytes, index).expect("the crate's hex");
-                    assert_eq!(derive_hex(&root, bytes as usize, index).as_ref().map(|found| hex_text(found)), Ok(hex), "{bytes} bytes at {index}");
+                    let hex = bip85_extended::to_hex(&secp, &theirs, bytes, index)
+                        .expect("the crate's hex");
+                    assert_eq!(
+                        derive_hex(&root, bytes as usize, index)
+                            .as_ref()
+                            .map(|found| hex_text(found)),
+                        Ok(hex),
+                        "{bytes} bytes at {index}"
+                    );
                 }
             }
-            for (application, path) in [(39u32, vec![0, 12, 3]), (2, vec![3]), (32, vec![3]), (128169, vec![32, 3])] {
+            for (application, path) in [
+                (39u32, vec![0, 12, 3]),
+                (2, vec![3]),
+                (32, vec![3]),
+                (128169, vec![32, 3]),
+            ] {
                 let entropy = match application {
                     39 => derive_entropy(&root, APP_MNEMONIC, &path),
                     2 => derive_entropy(&root, APP_WIF, &path),
@@ -393,17 +442,35 @@ mod tests {
                 .expect("entropy");
                 // the crate's `derive` takes the path from the application on: m/<app>h/…h
                 let full = [vec![application], path.clone()].concat();
-                assert_eq!(bip85_extended::derive(&secp, &theirs, &hardened(&full)).expect("the crate's entropy"), entropy.to_vec(), "application {application}");
+                assert_eq!(
+                    bip85_extended::derive(&secp, &theirs, &hardened(&full))
+                        .expect("the crate's entropy"),
+                    entropy.to_vec(),
+                    "application {application}"
+                );
             }
         }
         // what the firmware refuses, the crate refuses
         let root = root();
-        let theirs = Xpriv::from_str(&root.to_base58(None).expect("xprv")).expect("the root, for the crate");
-        assert!(bip85_extended::to_mnemonic(&secp, &theirs, 15, 0).is_err(), "15 words");
+        let theirs =
+            Xpriv::from_str(&root.to_base58(None).expect("xprv")).expect("the root, for the crate");
+        assert!(
+            bip85_extended::to_mnemonic(&secp, &theirs, 15, 0).is_err(),
+            "15 words"
+        );
         for bytes in [15u32, 65] {
-            assert!(bip85_extended::to_hex(&secp, &theirs, bytes, 0).is_err(), "{bytes} bytes");
+            assert!(
+                bip85_extended::to_hex(&secp, &theirs, bytes, 0).is_err(),
+                "{bytes} bytes"
+            );
         }
-        assert!(bip85_extended::to_wif(&secp, &theirs, HARDENED).is_err(), "an index from 2^31 on");
-        assert!(bip85_extended::to_mnemonic(&secp, &theirs, 12, HARDENED).is_err(), "an index from 2^31 on");
+        assert!(
+            bip85_extended::to_wif(&secp, &theirs, HARDENED).is_err(),
+            "an index from 2^31 on"
+        );
+        assert!(
+            bip85_extended::to_mnemonic(&secp, &theirs, 12, HARDENED).is_err(),
+            "an index from 2^31 on"
+        );
     }
 }

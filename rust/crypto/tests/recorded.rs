@@ -338,14 +338,27 @@ fn a_lock_closes_the_transaction_read_for_the_signature() {
 fn the_signature_is_for_the_transaction_the_confirmation_names() {
     let mut crypto = wallet();
     let review = crypto.review(&example_psbt(), "regtest").expect("reviewed");
-    assert_eq!(crypto.held(), Some(review.digest), "the review names what the wallet holds");
+    assert_eq!(
+        crypto.held(),
+        Some(review.digest),
+        "the review names what the wallet holds"
+    );
     // another transaction has another digest, and the same one the same
     let mut elsewhere = wallet();
-    let other = request(&[spend(&elsewhere, &DEFAULT, 0, 0, 100_000_000)], &[pay(1_000)]);
-    let other = elsewhere.review(&other, "regtest").expect("reviewed").digest;
+    let other = request(
+        &[spend(&elsewhere, &DEFAULT, 0, 0, 100_000_000)],
+        &[pay(1_000)],
+    );
+    let other = elsewhere
+        .review(&other, "regtest")
+        .expect("reviewed")
+        .digest;
     assert_ne!(review.digest, other);
     assert_eq!(
-        wallet().review(&example_psbt(), "regtest").expect("reviewed").digest,
+        wallet()
+            .review(&example_psbt(), "regtest")
+            .expect("reviewed")
+            .digest,
         review.digest
     );
     // the confirmation names another transaction: no signature
@@ -392,7 +405,10 @@ fn an_already_signed_psbt_is_answered_as_it_came() {
         "{:?}",
         review.page
     );
-    assert_eq!(sign(&mut crypto, Sighash::Provided).expect("as it came"), done);
+    assert_eq!(
+        sign(&mut crypto, Sighash::Provided).expect("as it came"),
+        done
+    );
 }
 
 /// The choice of the prompt about sighash flags is the policy at the signature: with
@@ -554,7 +570,8 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     page.push("Fee: 200 satoshi (1.35%)".to_string());
     assert_eq!(review.page, page);
 
-    let psbt = psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
+    let psbt =
+        psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
     for (index, spend) in [&from_default, &from_legacy].iter().enumerate() {
         assert_eq!(psbt.inputs[index].partial_sigs.len(), 1, "input {index}");
         let signature = psbt.inputs[index].partial_sigs[&spend.key];
@@ -632,7 +649,8 @@ fn overlapping_wallets_count_an_input_once() {
     assert_eq!(review.summary, "0.00017000 tBTC\nfrom \"Legacy\"");
     assert_eq!(review.page2[1], "0: 0.00010000 tBTC from Legacy");
     assert_eq!(review.page2[3], "1: 0.00007000 tBTC from Legacy");
-    let psbt = psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
+    let psbt =
+        psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
     assert_eq!(
         (
             psbt.inputs[0].partial_sigs.len(),
@@ -1106,11 +1124,9 @@ fn the_example_psbt_is_answered_with_the_maps_of_the_legacy() {
             ..Input::default()
         }
     );
-    assert!(
-        answer
-            .outputs
-            .iter()
-            .all(|output| *output == bitcoin::psbt::Output::default())
-    );
+    assert!(answer
+        .outputs
+        .iter()
+        .all(|output| *output == bitcoin::psbt::Output::default()));
     assert!(psbt::finalize(&answer).is_ok());
 }

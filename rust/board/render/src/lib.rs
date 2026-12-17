@@ -17,6 +17,7 @@
 
 #![no_std]
 #![forbid(unsafe_code)]
+#[cfg(feature = "png")]
 extern crate alloc;
 
 /// The unit tests run on the host, and the PNG files of the evidence are written on the host

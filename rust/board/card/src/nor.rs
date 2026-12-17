@@ -235,12 +235,8 @@ impl<E: Sectors> NorCache<E> {
             return Ok(());
         }
         let cached = self.cache.take().expect("dirty cache present");
-        if let Err(err) = self.sectors.erase(cached.info.number) {
-            return Err(err);
-        }
-        if let Err(err) = self.sectors.program(cached.info.base, &cached.data) {
-            return Err(err);
-        }
+        self.sectors.erase(cached.info.number)?;
+        self.sectors.program(cached.info.base, &cached.data)?;
         self.cache = Some(CachedSector {
             info: cached.info,
             data: cached.data,

@@ -10,7 +10,7 @@
  "legacy": {
   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
   "screens": 23,
-  "apps": 7
+  "apps": 11
  },
  "summary": {
   "by_kind": {
@@ -24,28 +24,28 @@
    },
    "app": {
     "ported": 0,
-    "stubbed": 4,
-    "specified": 1,
+    "stubbed": 7,
+    "specified": 3,
     "hardware-only": 0,
-    "missing": 2,
-    "total": 7
+    "missing": 1,
+    "total": 11
    },
    "menu": {
     "ported": 0,
-    "stubbed": 12,
+    "stubbed": 13,
     "specified": 2,
     "hardware-only": 0,
     "missing": 3,
-    "total": 17
+    "total": 18
    }
   },
   "total": {
    "ported": 7,
-   "stubbed": 29,
-   "specified": 5,
+   "stubbed": 33,
+   "specified": 7,
    "hardware-only": 0,
-   "missing": 6,
-   "total": 47
+   "missing": 5,
+   "total": 52
   },
   "stories": 170,
   "states": 114,
@@ -96,6 +96,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.index_too_large",
       "crawl.005",
@@ -151,12 +152,62 @@
     "notes": []
    },
    {
-    "id": "src/apps/label.py:App",
+    "id": "src/apps/backup.py:App",
     "kind": "app",
     "status": "stubbed",
     "legacy": {
-     "file": "src/apps/label.py",
+     "file": "src/apps/backup.py",
      "line": 12,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [
+      "prompt.backup"
+     ],
+     "transitions": [
+      "prompt.backup: click Cancel",
+      "prompt.backup: click Confirm"
+     ],
+     "commands": [
+      "backup"
+     ],
+     "stories": [
+      "host.backup"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:prompt.backup": "done",
+      "commands:backup": "no test"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/bip85.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/bip85.py",
+     "line": 56,
      "bases": [
       "BaseApp"
      ],
@@ -178,9 +229,7 @@
       "bip85.xprv",
       "numeric.bip85_bytes",
       "numeric.bip85_index",
-      "prompt.backup",
-      "prompt.bip85_overwrite_sd",
-      "prompt.setlabel"
+      "prompt.bip85_overwrite_sd"
      ],
      "transitions": [
       "alert.bip85_saved: click Close",
@@ -203,14 +252,11 @@
       "bip85.xprv: click Save to SD card",
       "numeric.bip85_bytes: key ",
       "numeric.bip85_index: key ",
-      "prompt.backup: click Cancel",
-      "prompt.backup: click Confirm",
       "prompt.bip85_overwrite_sd: click Cancel",
       "prompt.bip85_overwrite_sd: click Confirm",
-      "prompt.set_mnemonic: click Cancel",
-      "prompt.setlabel: click Cancel",
-      "prompt.setlabel: click Confirm"
+      "prompt.set_mnemonic: click Cancel"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -227,7 +273,6 @@
       "edge.043",
       "edge.044",
       "edge.045",
-      "host.backup",
       "qr.bip85_entropy32",
       "qr.bip85_mnemonic12",
       "qr.bip85_mnemonic18",
@@ -261,15 +306,13 @@
       "states:bip85.xprv": "done",
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
-      "states:prompt.backup": "done",
       "states:prompt.bip85_overwrite_sd": "no test",
-      "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -280,6 +323,140 @@
      "16 <= N <= 64. Default: 32",
      "Default: 0"
     ]
+   },
+   {
+    "id": "src/apps/compatibility.py:App",
+    "kind": "app",
+    "status": "specified",
+    "legacy": {
+     "file": "src/apps/compatibility.py",
+     "line": 84,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [],
+     "transitions": [],
+     "commands": [
+      "coldcard / specter / bluewallet exports"
+     ],
+     "stories": []
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "commands:coldcard / specter / bluewallet exports": "no test"
+     }
+    },
+    "open": [],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/getrandom.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/getrandom.py",
+     "line": 13,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [],
+     "transitions": [],
+     "commands": [
+      "getrandom"
+     ],
+     "stories": [
+      "host.getrandom"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "commands:getrandom": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
+   },
+   {
+    "id": "src/apps/label.py:App",
+    "kind": "app",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/label.py",
+     "line": 12,
+     "bases": [
+      "BaseApp"
+     ],
+     "leaf": true
+    },
+    "spec": {
+     "templates": [],
+     "menus": [],
+     "states": [
+      "prompt.setlabel"
+     ],
+     "transitions": [
+      "prompt.setlabel: click Cancel",
+      "prompt.setlabel: click Confirm"
+     ],
+     "commands": [
+      "getlabel",
+      "setlabel"
+     ],
+     "stories": [
+      "host.setlabel"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:prompt.setlabel": "no test",
+      "commands:getlabel": "done",
+      "commands:setlabel": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": []
    },
    {
     "id": "src/apps/bip85.py:Bip85MnemonicScreen",
@@ -302,6 +479,7 @@
       "bip85.mnemonic"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -359,6 +537,9 @@
       "prompt.slip77: click Cancel",
       "prompt.slip77: click Confirm"
      ],
+     "commands": [
+      "slip77"
+     ],
      "stories": []
     },
     "new": {
@@ -372,7 +553,8 @@
      },
      "port_map": {
       "states:blinding.key": "no test",
-      "states:prompt.slip77": "no test"
+      "states:prompt.slip77": "no test",
+      "commands:slip77": "no test"
      }
     },
     "open": [],
@@ -402,6 +584,7 @@
       "wallet.confirm"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "host.addwallet",
       "xpubs.wallet_confirm"
@@ -443,6 +626,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.027",
       "qr.xpub_custom",
@@ -481,6 +665,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -517,6 +702,7 @@
       "mnemonic.export"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "edge.048",
       "qr.mnemonic_compact",
@@ -569,6 +755,7 @@
       "host.settings.usb: click Cancel",
       "host.settings.usb: toggle Enable USB communication"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "crawl.030",
@@ -621,6 +808,7 @@
       "wallet.name_input: text $text",
       "wallet.rename: text $text"
      ],
+     "commands": [],
      "stories": [
       "crawl.006",
       "crawl.007",
@@ -653,7 +841,7 @@
    {
     "id": "src/apps/wallets/liquid/manager.py:LWalletManager",
     "kind": "app",
-    "status": "missing",
+    "status": "specified",
     "legacy": {
      "file": "src/apps/wallets/liquid/manager.py",
      "line": 31,
@@ -667,16 +855,25 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [
+      "addasset",
+      "dumpassets"
+     ],
      "stories": []
     },
     "new": {
-     "model": null,
-     "modules": [],
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "specte-render": "none",
       "pending_widget_types": []
      },
-     "port_map": {}
+     "port_map": {
+      "commands:addasset": "no test",
+      "commands:dumpassets": "no test"
+     }
     },
     "open": [],
     "legacy_quirks": 0,
@@ -701,6 +898,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -910,6 +1108,9 @@
       "prompt.signmessage: click Cancel",
       "prompt.signmessage: click Confirm"
      ],
+     "commands": [
+      "signmessage"
+     ],
      "stories": [
       "host.signmessage"
      ]
@@ -924,7 +1125,8 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:prompt.signmessage": "done"
+      "states:prompt.signmessage": "done",
+      "commands:signmessage": "done"
      }
     },
     "open": [
@@ -952,6 +1154,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -986,6 +1189,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -1024,6 +1228,7 @@
      "transitions": [
       "mnemonic.new: click toggle"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1178,6 +1383,7 @@
      "transitions": [
       "numeric.account: text $digits"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1250,6 +1456,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -1457,6 +1664,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.012",
       "edge.010",
@@ -1497,6 +1705,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.003",
       "crawl.008",
@@ -1556,6 +1765,7 @@
      "transitions": [
       "qr.mnemonic: click Toggle transcribe"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.018",
@@ -1604,6 +1814,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": [
       "bip85.index_too_large",
       "divergence.bip85_bytes_refused",
@@ -1661,6 +1872,7 @@
       "modal.mnemonic_exit: click No, stay here",
       "modal.mnemonic_exit: click Yes, leave"
      ],
+     "commands": [],
      "stories": [
       "crawl.039",
       "edge.009",
@@ -1736,6 +1948,7 @@
      "transitions": [
       "tx.confirm: click toggle"
      ],
+     "commands": [],
      "stories": [
       "host.sign_cancel",
       "host.sign_confirm"
@@ -1777,6 +1990,7 @@
       "wallet.info"
      ],
      "transitions": [],
+     "commands": [],
      "stories": [
       "crawl.014",
       "divergence.wallet_address_after_info",
@@ -1851,6 +2065,13 @@
       "wallets.list: click {{wallet name}}",
       "wallets.list: click  Back"
      ],
+     "commands": [
+      "addwallet",
+      "listwallets",
+      "showaddr",
+      "sign",
+      "verify_address"
+     ],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -1867,6 +2088,7 @@
       "host.addwallet_foreign",
       "host.sign_cancel",
       "host.sign_confirm",
+      "onboarding.recover",
       "qr.wallet_export",
       "sd_host.list_after_save",
       "wallets.browse_default",
@@ -1896,12 +2118,17 @@
       "states:tx.confirm": "done",
       "states:wallet.rename": "done",
       "states:wallets.list": "done",
-      "menus:wallets.list": "done"
+      "menus:wallets.list": "done",
+      "commands:addwallet": "done",
+      "commands:listwallets": "done",
+      "commands:showaddr": "no test",
+      "commands:sign": "done",
+      "commands:verify_address": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 3 no test"
+     "port/map.json: 5 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1932,6 +2159,7 @@
       "wallet.address: click ",
       "wallet.address: click "
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -1989,6 +2217,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2028,6 +2257,7 @@
       "xpub.show: click Show derivation path",
       "xpub.show: click Use SLIP-132"
      ],
+     "commands": [],
      "stories": [
       "crawl.006",
       "crawl.020",
@@ -2153,6 +2383,10 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [
+      "fingerprint",
+      "xpub"
+     ],
      "stories": [
       "crawl.002",
       "crawl.006",
@@ -2177,6 +2411,7 @@
       "edge.054",
       "edge.055",
       "edge.xpub-repeat",
+      "onboarding.recover",
       "qr.xpub_account1",
       "qr.xpub_custom",
       "qr.xpub_multisig",
@@ -2192,6 +2427,7 @@
       "wallet_type.taproot_recommended",
       "ways_back.xpubs_name_input_back",
       "ways_back.xpubs_type_menu_back",
+      "wipe.cancel",
       "xpubs.account_too_large",
       "xpubs.range_too_large",
       "xpubs.single_key",
@@ -2226,7 +2462,9 @@
       "menus:xpubs.create_wallet": "done",
       "menus:xpubs.menu": "done",
       "menus:xpubs.menu_more": "done",
-      "menus:xpubs.save_format": "done"
+      "menus:xpubs.save_format": "done",
+      "commands:fingerprint": "done",
+      "commands:xpub": "done"
      }
     },
     "open": [
@@ -2238,6 +2476,127 @@
      "Current account number: {{account}}",
      "Current account number: {{account}}",
      "Current account number: {{account}}"
+    ]
+   },
+   {
+    "id": "src/apps/bip85.py:App.menu",
+    "kind": "menu",
+    "status": "stubbed",
+    "legacy": {
+     "file": "src/apps/bip85.py",
+     "line": 66,
+     "class": "App",
+     "method": "menu"
+    },
+    "spec": {
+     "templates": [],
+     "menus": [
+      "bip85.menu"
+     ],
+     "states": [
+      "alert.bip85_bytes",
+      "alert.bip85_index",
+      "alert.bip85_saved",
+      "bip85.entropy",
+      "bip85.menu",
+      "bip85.qr",
+      "bip85.wif",
+      "bip85.xprv",
+      "numeric.bip85_bytes",
+      "numeric.bip85_index",
+      "prompt.bip85_overwrite_sd"
+     ],
+     "transitions": [
+      "alert.bip85_saved: click Close",
+      "bip85.entropy: auto None",
+      "bip85.entropy: click Close",
+      "bip85.entropy: click Save to SD card",
+      "bip85.menu: click {{item}}",
+      "bip85.menu: click  Back",
+      "bip85.mnemonic: auto None",
+      "bip85.mnemonic: click OK",
+      "bip85.mnemonic: click Save to SD card",
+      "bip85.mnemonic: click Show QR code",
+      "bip85.mnemonic: click Use now (load to device)",
+      "bip85.qr: click Close",
+      "bip85.wif: auto None",
+      "bip85.wif: click Close",
+      "bip85.wif: click Save to SD card",
+      "bip85.xprv: auto None",
+      "bip85.xprv: click Close",
+      "bip85.xprv: click Save to SD card",
+      "numeric.bip85_bytes: key ",
+      "numeric.bip85_index: key ",
+      "prompt.bip85_overwrite_sd: click Cancel",
+      "prompt.bip85_overwrite_sd: click Confirm",
+      "prompt.set_mnemonic: click Cancel"
+     ],
+     "commands": [],
+     "stories": [
+      "bip85.derive_mnemonic",
+      "bip85.index_too_large",
+      "crawl.003",
+      "crawl.018",
+      "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "edge.021",
+      "edge.022",
+      "edge.041",
+      "edge.042",
+      "edge.043",
+      "edge.044",
+      "edge.045",
+      "qr.bip85_entropy32",
+      "qr.bip85_mnemonic12",
+      "qr.bip85_mnemonic18",
+      "qr.bip85_mnemonic24",
+      "qr.bip85_wif",
+      "qr.bip85_xprv",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_qr",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
+     ]
+    },
+    "new": {
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
+     "renderer": {
+      "specte-render": "none",
+      "pending_widget_types": []
+     },
+     "port_map": {
+      "states:alert.bip85_bytes": "done",
+      "states:alert.bip85_index": "done",
+      "states:alert.bip85_saved": "done",
+      "states:bip85.entropy": "done",
+      "states:bip85.menu": "done",
+      "states:bip85.qr": "done",
+      "states:bip85.wif": "done",
+      "states:bip85.xprv": "done",
+      "states:numeric.bip85_bytes": "done",
+      "states:numeric.bip85_index": "done",
+      "states:prompt.bip85_overwrite_sd": "no test",
+      "menus:bip85.menu": "done"
+     }
+    },
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
+    "legacy_quirks": 0,
+    "notes": [
+     "index: {{index}}",
+     "index: {{index}}",
+     "index: {{index}}",
+     "index: {{index}}",
+     "16 <= N <= 64. Default: 32",
+     "Default: 0"
     ]
    },
    {
@@ -2255,6 +2614,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2289,6 +2649,7 @@
      "transitions": [
       "blinding.key: click Close"
      ],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2340,6 +2701,7 @@
       "storage.flash: click  Back",
       "storage.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "crawl.007",
       "divergence.storage_delete_cancel",
@@ -2394,6 +2756,7 @@
       "host.settings.sd: click Cancel",
       "host.settings.sd: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "crawl.031",
@@ -2461,6 +2824,7 @@
       "storage.smartcard: click  Get card info",
       "storage.smartcard: click  Back"
      ],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2506,6 +2870,7 @@
       "host.settings.qr: click Cancel",
       "host.settings.qr: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.030",
       "edge.016",
@@ -2548,6 +2913,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -2594,6 +2960,7 @@
       "mnemonic.recover: click  Done",
       "storage.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -2817,6 +3184,7 @@
       "qr.scan: scan $payload",
       "sd.select_file: select file"
      ],
+     "commands": [],
      "stories": [
       "bip85.derive_mnemonic",
       "bip85.index_too_large",
@@ -3009,6 +3377,7 @@
       "settings: click {{keystore.storage_button}}",
       "settings: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.004",
       "crawl.007",
@@ -3086,6 +3455,7 @@
      "transitions": [
       "host.settings.usb: click Confirm"
      ],
+     "commands": [],
      "stories": [
       "crawl.005",
       "divergence.settings_usb_error_with_key",
@@ -3138,6 +3508,7 @@
       "wallet.export: click Show QR code",
       "wallet.export: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.013",
@@ -3198,6 +3569,7 @@
       "wallets.list: click {{wallet name}}",
       "wallets.list: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -3260,6 +3632,7 @@
      "transitions": [
       "wallet.address: click  Settings"
      ],
+     "commands": [],
      "stories": [
       "crawl.001",
       "crawl.008",
@@ -3309,6 +3682,7 @@
      "menus": [],
      "states": [],
      "transitions": [],
+     "commands": [],
      "stories": []
     },
     "new": {
@@ -3372,6 +3746,7 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [],
      "stories": [
       "crawl.002",
       "crawl.006",
@@ -3473,6 +3848,7 @@
       "xpubs.save_format: click Specter-DIY (plaintext)",
       "xpubs.save_format: click  Back"
      ],
+     "commands": [],
      "stories": [
       "edge.036",
       "edge.037",
@@ -3499,6 +3875,5784 @@
     ],
     "legacy_quirks": 0,
     "notes": []
+   }
+  ]
+ },
+ "screens": {
+  "legend": {
+   "reached": "a story shows one of the spec states cited in the function the call is in",
+   "specified": "the function is cited by spec states, and no story shows one of them",
+   "cited": "the spec cites the function by a menu, a transition, a template or a command only: no state stands for the screen",
+   "uncited": "no row of the spec cites the function the call is in",
+   "template": "the GUI layer's own implementation of a screen (src/gui): what a screen template mirrors, not a screen of an app",
+   "out of scope": "Liquid (src/apps/wallets/liquid): not in this build (D14)"
+  },
+  "total": 163,
+  "by_status": {
+   "reached": 89,
+   "specified": 31,
+   "cited": 8,
+   "uncited": 12,
+   "template": 11,
+   "out of scope": 12
+  },
+  "loaders": {
+   "total": 29,
+   "by_status": {
+    "reached": 5,
+    "specified": 4,
+    "cited": 4,
+    "uncited": 8,
+    "template": 0,
+    "out of scope": 8
+   }
+  },
+  "texts": {
+   "comparable": 84,
+   "match": 73,
+   "differ": 11,
+   "not_comparable": 79
+  },
+  "rows": [
+   {
+    "file": "src/apps/backup.py",
+    "line": 26,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/backup.py:App.process_host_command",
+    "texts": {
+     "title": "Load this mnemonic to memory?",
+     "message": "Mnemonic:"
+    },
+    "states": [
+     "prompt.backup"
+    ],
+    "menus": [],
+    "stories": [
+     "host.backup"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 80,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "What do you want to derive?"
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 94,
+    "call": "NumericScreen",
+    "screen": "NumericScreen",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "Enter derivation index",
+     "note": "Default: 0"
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 112,
+    "call": "Bip85MnemonicScreen",
+    "screen": "Bip85MnemonicScreen",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {},
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 116,
+    "call": "QRAlert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {},
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 124,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 131,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "Success",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 154,
+    "call": "NumericScreen",
+    "screen": "NumericScreen",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "Number of bytes to generate",
+     "note": "16 <= N <= 64. Default: 32"
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 174,
+    "call": "QRWithSD",
+    "screen": "QRWithSD",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {},
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/bip85.py",
+    "line": 182,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/bip85.py:App.menu",
+    "texts": {
+     "title": "Success",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "alert.bip85_bytes",
+     "alert.bip85_index",
+     "alert.bip85_saved",
+     "bip85.entropy",
+     "bip85.menu",
+     "bip85.qr",
+     "bip85.wif",
+     "bip85.xprv",
+     "numeric.bip85_bytes",
+     "numeric.bip85_index",
+     "prompt.bip85_overwrite_sd"
+    ],
+    "menus": [
+     "bip85.menu"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.003",
+     "crawl.018",
+     "crawl.019",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "edge.021",
+     "edge.022",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/blindingkeys/app.py",
+    "line": 32,
+    "call": "QRAlert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/apps/blindingkeys/app.py:BlindingKeysApp.menu",
+    "texts": {
+     "title": "Standard SLIP-77 blinding key",
+     "note": "Blinding private key allows your software wallet\nto track your balance."
+    },
+    "states": [
+     "blinding.key"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/blindingkeys/app.py",
+    "line": 44,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/blindingkeys/app.py:BlindingKeysApp.process_host_command",
+    "texts": {
+     "title": "Confirm the action",
+     "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions."
+    },
+    "states": [
+     "prompt.slip77"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/label.py",
+    "line": 36,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/label.py:App.process_host_command",
+    "texts": {},
+    "states": [
+     "prompt.setlabel"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/signmessage/signmessage.py",
+    "line": 69,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/signmessage/signmessage.py:MessageApp.process_host_command",
+    "texts": {},
+    "states": [
+     "prompt.signmessage"
+    ],
+    "menus": [],
+    "stories": [
+     "host.signmessage"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 134,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.process_host_command",
+    "texts": {
+     "title": "Import asset?"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 166,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.check_unknown_assets",
+    "texts": {
+     "title": "Warning!"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 176,
+    "call": "InputScreen",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.check_unknown_assets",
+    "texts": {
+     "note": "\nChoose a label for unknown asset.\nBetter to keep it short, like LBTC or LDIY"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 238,
+    "call": "TransactionScreen",
+    "screen": "TransactionScreen",
+    "loader": false,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.confirm_transaction_final",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 247,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {
+     "title": "Parsing transaction..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 291,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 394,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {
+     "title": "Doing blinding magic..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 428,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 435,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 440,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 461,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/liquid/manager.py",
+    "line": 489,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/liquid/manager.py:LWalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "out of scope",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 118,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.menu",
+    "texts": {},
+    "states": [
+     "prompt.wallet_delete",
+     "wallet.rename",
+     "wallets.list"
+    ],
+    "menus": [
+     "wallets.list"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.009",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "host.addwallet",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 125,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.menu",
+    "texts": {
+     "title": "Loading wallet..."
+    },
+    "states": [
+     "prompt.wallet_delete",
+     "wallet.rename",
+     "wallets.list"
+    ],
+    "menus": [
+     "wallets.list"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.009",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "host.addwallet",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 128,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.menu",
+    "texts": {
+     "title": "Delete wallet?"
+    },
+    "states": [
+     "prompt.wallet_delete",
+     "wallet.rename",
+     "wallets.list"
+    ],
+    "menus": [
+     "wallets.list"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.009",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "host.addwallet",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 137,
+    "call": "InputScreen",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.menu",
+    "texts": {
+     "title": "Enter new wallet name"
+    },
+    "states": [
+     "prompt.wallet_delete",
+     "wallet.rename",
+     "wallets.list"
+    ],
+    "menus": [
+     "wallets.list"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.009",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "host.addwallet",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 273,
+    "call": "WalletScreen",
+    "screen": "WalletScreen",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.process_host_command",
+    "texts": {},
+    "states": [
+     "alert.tx_signed"
+    ],
+    "menus": [],
+    "stories": [
+     "host.sign_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 329,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.sign_psbt",
+    "texts": {
+     "title": "Signing transaction..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 349,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_transaction",
+    "texts": {
+     "title": "Warning!",
+     "message": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?"
+    },
+    "states": [
+     "prompt.already_signed"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 382,
+    "call": "TransactionScreen",
+    "screen": "TransactionScreen",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_transaction_final",
+    "texts": {},
+    "states": [
+     "tx.confirm"
+    ],
+    "menus": [],
+    "stories": [
+     "host.sign_cancel",
+     "host.sign_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 389,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_wallets",
+    "texts": {
+     "title": "Warning!",
+     "message": "\nUnknown wallet in inputs!\n\n\nThe source wallet for some inputs is unknown! This means we can't verify change address.\n\n\nHint:\nYou can cancel this transaction and import the wallet by scanning it's descriptor.\n\n\nProceed to the transaction confirmation?"
+    },
+    "states": [
+     "prompt.unknown_wallet"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 656,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_sighashes",
+    "texts": {
+     "title": "Warning!",
+     "buttons": [
+      "Proceed anyway"
+     ]
+    },
+    "states": [
+     "prompt.sighash"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 677,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_new_wallet",
+    "texts": {
+     "title": "Warning!",
+     "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?"
+    },
+    "states": [
+     "prompt.wallet_nokey"
+    ],
+    "menus": [],
+    "stories": [
+     "host.addwallet_foreign"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 681,
+    "call": "ConfirmWalletScreen",
+    "screen": "ConfirmWalletScreen",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.confirm_new_wallet",
+    "texts": {},
+    "states": [
+     "prompt.wallet_nokey"
+    ],
+    "menus": [],
+    "stories": [
+     "host.addwallet_foreign"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 721,
+    "call": "WalletScreen",
+    "screen": "WalletScreen",
+    "loader": false,
+    "in": "src/apps/wallets/manager.py:WalletManager.showaddr",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 857,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.preprocess_psbt",
+    "texts": {
+     "title": "Parsing transaction..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 890,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 960,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.preprocess_psbt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/manager.py",
+    "line": 1020,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/wallets/manager.py:WalletManager.sign_psbtview",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 45,
+    "call": "WalletScreen",
+    "screen": "WalletScreen",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.show",
+    "texts": {},
+    "states": [
+     "wallet.menu"
+    ],
+    "menus": [
+     "wallet.menu"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.004",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 55,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.show",
+    "texts": {
+     "note": "What do you want to do?"
+    },
+    "states": [
+     "wallet.menu"
+    ],
+    "menus": [
+     "wallet.menu"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.004",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 62,
+    "call": "WalletInfoScreen",
+    "screen": "WalletInfoScreen",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.show",
+    "texts": {},
+    "states": [
+     "wallet.menu"
+    ],
+    "menus": [
+     "wallet.menu"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.008",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "divergence.wallet_address_after_info",
+     "edge.004",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.rename_back",
+     "ways_back.rename_done"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 77,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.export_menu",
+    "texts": {},
+    "states": [
+     "alert.wallet_exported",
+     "prompt.overwrite_sd",
+     "wallet.export",
+     "wallet.export.qr"
+    ],
+    "menus": [
+     "wallet.export"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.013",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 86,
+    "call": "QRAlert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.export_menu",
+    "texts": {
+     "message": "Scan this QR code with compatible software wallet"
+    },
+    "states": [
+     "alert.wallet_exported",
+     "prompt.overwrite_sd",
+     "wallet.export",
+     "wallet.export.qr"
+    ],
+    "menus": [
+     "wallet.export"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.013",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 94,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.export_menu",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "alert.wallet_exported",
+     "prompt.overwrite_sd",
+     "wallet.export",
+     "wallet.export.qr"
+    ],
+    "menus": [
+     "wallet.export"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.013",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/wallets/wallet.py",
+    "line": 99,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/wallets/wallet.py:Wallet.export_menu",
+    "texts": {
+     "title": "Success!"
+    },
+    "states": [
+     "alert.wallet_exported",
+     "prompt.overwrite_sd",
+     "wallet.export",
+     "wallet.export.qr"
+    ],
+    "menus": [
+     "wallet.export"
+    ],
+    "stories": [
+     "crawl.001",
+     "crawl.013",
+     "qr.wallet_export",
+     "sd_host.list_after_save",
+     "wallets.browse_default"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 73,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {
+     "title": "Select the key"
+    },
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 88,
+    "call": "DerivationScreen",
+    "screen": "DerivationScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {},
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 93,
+    "call": "NumericScreen",
+    "screen": "NumericScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {},
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 107,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {
+     "title": "Saved!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 113,
+    "call": "NumericScreen",
+    "screen": "NumericScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {
+     "title": "Enter START account number"
+    },
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 119,
+    "call": "NumericScreen",
+    "screen": "NumericScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.menu",
+    "texts": {
+     "title": "Enter END account number"
+    },
+    "states": [
+     "alert.account_too_large",
+     "alert.xpub_saved",
+     "derivation.input",
+     "numeric.account",
+     "numeric.account_end",
+     "numeric.account_start",
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "menus": [
+     "xpubs.menu",
+     "xpubs.menu_more"
+    ],
+    "stories": [
+     "crawl.002",
+     "crawl.006",
+     "crawl.011",
+     "crawl.016",
+     "crawl.017",
+     "crawl.020",
+     "crawl.026",
+     "crawl.027",
+     "edge.007",
+     "edge.008",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.xpub-repeat",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 155,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.save_all_to_sd",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "prompt.xpubs_overwrite_sd"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 182,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.export_multiple_accounts_xpubs",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "alert.xpubs_saved_all",
+     "alert.xpubs_saved_all_cc"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": false
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 187,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.export_multiple_accounts_xpubs",
+    "texts": {},
+    "states": [
+     "alert.xpubs_saved_all",
+     "alert.xpubs_saved_all_cc"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 190,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.export_multiple_accounts_xpubs",
+    "texts": {
+     "title": "Success!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.xpubs_saved_all",
+     "alert.xpubs_saved_all_cc"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 198,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.export_multiple_accounts_xpubs",
+    "texts": {},
+    "states": [
+     "alert.xpubs_saved_all",
+     "alert.xpubs_saved_all_cc"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 201,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.export_multiple_accounts_xpubs",
+    "texts": {
+     "title": "Success!",
+     "message": "All accounts are saved to corresponding files.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.xpubs_saved_all",
+     "alert.xpubs_saved_all_cc"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 281,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.show_xpub",
+    "texts": {
+     "title": "Deriving the key..."
+    },
+    "states": [
+     "alert.xpub_saved_single"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.020",
+     "edge.007"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 296,
+    "call": "XPubScreen",
+    "screen": "XPubScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.show_xpub",
+    "texts": {},
+    "states": [
+     "alert.xpub_saved_single"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.020",
+     "edge.007"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 306,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.show_xpub",
+    "texts": {
+     "title": "Saved!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "alert.xpub_saved_single"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.020",
+     "edge.007"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 349,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.create_wallet",
+    "texts": {
+     "title": "Select wallet type to create"
+    },
+    "states": [
+     "wallet.name_input",
+     "xpubs.create_wallet"
+    ],
+    "menus": [
+     "xpubs.create_wallet"
+    ],
+    "stories": [
+     "crawl.006",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 373,
+    "call": "InputScreen",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.create_wallet",
+    "texts": {
+     "title": "Name your wallet"
+    },
+    "states": [
+     "wallet.name_input",
+     "xpubs.create_wallet"
+    ],
+    "menus": [
+     "xpubs.create_wallet"
+    ],
+    "stories": [
+     "crawl.006",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/apps/xpubs/xpubs.py",
+    "line": 393,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/apps/xpubs/xpubs.py:XpubApp.save_menu",
+    "texts": {
+     "title": "Select a format"
+    },
+    "states": [
+     "xpubs.save_format"
+    ],
+    "menus": [
+     "xpubs.save_format"
+    ],
+    "stories": [
+     "edge.036",
+     "edge.037",
+     "edge.055",
+     "xpubs.range_too_large"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 95,
+    "call": "InputScreen",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.get_input",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 139,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.menu",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 145,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.alert",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 153,
+    "call": "QRAlert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.qr_alert",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 161,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.error",
+    "texts": {
+     "title": "Error!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/async_gui.py",
+    "line": 173,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/gui/async_gui.py:AsyncGUI.prompt",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/specter.py",
+    "line": 20,
+    "call": "MnemonicScreen",
+    "screen": "MnemonicScreen",
+    "loader": false,
+    "in": "src/gui/specter.py:SpecterGUI.show_mnemonic",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/specter.py",
+    "line": 28,
+    "call": "NewMnemonicScreen",
+    "screen": "NewMnemonicScreen",
+    "loader": false,
+    "in": "src/gui/specter.py:SpecterGUI.new_mnemonic",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/specter.py",
+    "line": 39,
+    "call": "RecoverMnemonicScreen",
+    "screen": "RecoverMnemonicScreen",
+    "loader": false,
+    "in": "src/gui/specter.py:SpecterGUI.recover",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/specter.py",
+    "line": 52,
+    "call": "Progress",
+    "screen": "Progress",
+    "loader": false,
+    "in": "src/gui/specter.py:SpecterGUI.show_progress",
+    "texts": {
+     "buttons": [
+      "Cancel"
+     ]
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/gui/specter.py",
+    "line": 74,
+    "call": "DevSettings",
+    "screen": "DevSettings",
+    "loader": false,
+    "in": "src/gui/specter.py:SpecterGUI.devscreen",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "template",
+    "texts_match": null
+   },
+   {
+    "file": "src/hosts/core.py",
+    "line": 93,
+    "call": "HostSettings",
+    "screen": "HostSettings",
+    "loader": false,
+    "in": "src/hosts/core.py:Host.settings_menu",
+    "texts": {},
+    "states": [
+     "host.settings.sd",
+     "host.settings.usb"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "crawl.031",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.017",
+     "edge.031",
+     "edge.033"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/hosts/core.py",
+    "line": 98,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/hosts/core.py:Host.settings_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "\n\nSettings updated!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "host.settings.sd",
+     "host.settings.usb"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "crawl.031",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.017",
+     "edge.031",
+     "edge.033"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 655,
+    "call": "HostSettings",
+    "screen": "HostSettings",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.settings_menu",
+    "texts": {},
+    "states": [
+     "host.settings.qr"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.030",
+     "edge.016",
+     "edge.032"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 685,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.settings_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "\n\nScanner restored and settings re-applied.",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "host.settings.qr"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.030",
+     "edge.016",
+     "edge.032"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 693,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.settings_menu",
+    "texts": {
+     "title": "Error",
+     "message": "\n\nFailed to factory reset scanner!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "host.settings.qr"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.030",
+     "edge.016",
+     "edge.032"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 713,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.settings_menu",
+    "texts": {
+     "title": "Error",
+     "message": "\n\nFailed to configure scanner!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "host.settings.qr"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.030",
+     "edge.016",
+     "edge.032"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 715,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.settings_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "\n\nSettings updated!",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "host.settings.qr"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.030",
+     "edge.016",
+     "edge.032"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 1064,
+    "call": "show_progress",
+    "screen": "Progress",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.get_data",
+    "texts": {
+     "buttons": [
+      "Cancel"
+     ],
+     "title": "Scanning...",
+     "message": "Point scanner to the QR code"
+    },
+    "states": [
+     "qr.scan"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.012",
+     "edge.010",
+     "edge.023"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 1089,
+    "call": "qr_alert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.send_data",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/hosts/qr.py",
+    "line": 1099,
+    "call": "qr_alert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/hosts/qr.py:QRHost.send_data",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/hosts/sd.py",
+    "line": 99,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/hosts/sd.py:SDHost.select_file",
+    "texts": {
+     "title": "Select a file"
+    },
+    "states": [
+     "alert.sd_no_files",
+     "sd.select_file"
+    ],
+    "menus": [
+     "sd.select_file"
+    ],
+    "stories": [
+     "crawl.037",
+     "edge.014",
+     "edge.024",
+     "sd_host.list_after_save"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/hosts/sd.py",
+    "line": 124,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/hosts/sd.py:SDHost.send_data",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "prompt.sd_saved"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": false
+   },
+   {
+    "file": "src/hosts/sd.py",
+    "line": 140,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/hosts/sd.py:SDHost.send_data",
+    "texts": {
+     "title": "Success!"
+    },
+    "states": [
+     "prompt.sd_saved"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/hosts/sd.py",
+    "line": 165,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/hosts/sd.py:SDHost._show_qr",
+    "texts": {
+     "buttons": [
+      "Text",
+      "Crypto-psbt",
+      "Legacy BCUR"
+     ],
+     "title": "What format to use?"
+    },
+    "states": [
+     "menu.sd_qr_format"
+    ],
+    "menus": [
+     "sd.qr_format"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/hosts/sd.py",
+    "line": 187,
+    "call": "qr_alert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/hosts/sd.py:SDHost._show_qr",
+    "texts": {},
+    "states": [
+     "menu.sd_qr_format"
+    ],
+    "menus": [
+     "sd.qr_format"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 230,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.save_mnemonic",
+    "texts": {
+     "message": "Would you like to overwrite this file?"
+    },
+    "states": [
+     "prompt.file_exists"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 275,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.select_file",
+    "texts": {
+     "title": "Select a file"
+    },
+    "states": [
+     "storage.select_file"
+    ],
+    "menus": [
+     "storage.select_file"
+    ],
+    "stories": [
+     "crawl.038",
+     "divergence.storage_delete_cancel",
+     "edge.001",
+     "edge.060",
+     "storage.flash_key_deleted"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 315,
+    "call": "InputScreen",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.get_input",
+    "texts": {},
+    "states": [
+     "storage.name"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.007",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 333,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.storage_menu",
+    "texts": {},
+    "states": [
+     "alert.key_deleted",
+     "alert.key_loaded_storage",
+     "alert.key_stored",
+     "storage.flash"
+    ],
+    "menus": [
+     "storage.flash"
+    ],
+    "stories": [
+     "crawl.007",
+     "divergence.storage_delete_cancel",
+     "edge.059",
+     "edge.060",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 342,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.storage_menu",
+    "texts": {
+     "title": "Success!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.key_deleted",
+     "alert.key_loaded_storage",
+     "alert.key_stored",
+     "storage.flash"
+    ],
+    "menus": [
+     "storage.flash"
+    ],
+    "stories": [
+     "crawl.007",
+     "divergence.storage_delete_cancel",
+     "edge.059",
+     "edge.060",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 347,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.storage_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "Your key is loaded.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.key_deleted",
+     "alert.key_loaded_storage",
+     "alert.key_stored",
+     "storage.flash"
+    ],
+    "menus": [
+     "storage.flash"
+    ],
+    "stories": [
+     "crawl.007",
+     "divergence.storage_delete_cancel",
+     "edge.059",
+     "edge.060",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/flash.py",
+    "line": 353,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/flash.py:FlashKeyStore.storage_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "Your key is deleted.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.key_deleted",
+     "alert.key_loaded_storage",
+     "alert.key_stored",
+     "storage.flash"
+    ],
+    "menus": [
+     "storage.flash"
+    ],
+    "stories": [
+     "crawl.007",
+     "divergence.storage_delete_cancel",
+     "edge.059",
+     "edge.060",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 243,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.save_mnemonic",
+    "texts": {
+     "title": "Overwrite data?",
+     "warning": "Irreversibly overwrite the data on the card",
+     "buttons": [
+      "Continue"
+     ]
+    },
+    "states": [
+     "alert.card_saved",
+     "prompt.card_encrypt",
+     "prompt.card_overwrite"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 248,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.save_mnemonic",
+    "texts": {
+     "title": "Encrypt the secret?",
+     "message": "\nIf you encrypt the secret on the card it will only work with the device you are currently using.\n\nIf you keep it as plain text, it will be readable on any Specter DIY device after you enter the PIN code.\n\nActivating encryption means that if the device is wiped, the stored secret on the card becomes inaccessible.",
+     "buttons": [
+      "Keep as plain text",
+      "Encrypt"
+     ]
+    },
+    "states": [
+     "alert.card_saved",
+     "prompt.card_encrypt",
+     "prompt.card_overwrite"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 258,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/memorycard.py:MemoryCard.save_mnemonic",
+    "texts": {
+     "text": "Saving secret to the card..."
+    },
+    "states": [
+     "alert.card_saved",
+     "prompt.card_encrypt",
+     "prompt.card_overwrite"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 268,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.save_mnemonic",
+    "texts": {
+     "title": "Success!",
+     "message": "Your key is stored on the smartcard now.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.card_saved",
+     "prompt.card_encrypt",
+     "prompt.card_overwrite"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 283,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/memorycard.py:MemoryCard._get_mnemonic",
+    "texts": {
+     "text": "Loading secret to the card..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 296,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/memorycard.py:MemoryCard.delete_mnemonic",
+    "texts": {
+     "text": "Deleting secret from the card..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 303,
+    "call": "Progress",
+    "screen": "Progress",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.check_card",
+    "texts": {
+     "title": "Smartcard is not inserted",
+     "message": "Please insert the smartcard..."
+    },
+    "states": [
+     "progress.card_wait"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 317,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/memorycard.py:MemoryCard.check_card",
+    "texts": {
+     "title": "Connecting to the card..."
+    },
+    "states": [
+     "progress.card_wait"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": false
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 380,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {},
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 390,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "Your key is loaded.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 394,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {
+     "title": "Are you sure?",
+     "message": "\n\nDelete the key from the card?"
+    },
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 400,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {
+     "title": "Success!",
+     "message": "Your key is deleted from the smartcard.",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 408,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {
+     "title": "Switching the smartcard",
+     "message": "To use a different smartcard you need to provide a PIN for current one first!\n\nContinue?"
+    },
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 420,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.storage_menu",
+    "texts": {
+     "title": "Please swap the card",
+     "message": "Now you can insert another card and set it up.",
+     "buttons": [
+      "Continue"
+     ]
+    },
+    "states": [
+     "alert.card_key_deleted",
+     "alert.card_key_loaded",
+     "alert.card_swap",
+     "prompt.card_delete",
+     "prompt.card_switch",
+     "storage.smartcard"
+    ],
+    "menus": [
+     "storage.smartcard"
+    ],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/memorycard.py",
+    "line": 467,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/memorycard.py:MemoryCard.show_card_info",
+    "texts": {
+     "title": "Smartcard info"
+    },
+    "states": [
+     "alert.card_info"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 57,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.set_mnemonic",
+    "texts": {},
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 59,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.set_mnemonic",
+    "texts": {
+     "title": "Generating keys..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 279,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.init",
+    "texts": {
+     "title": "Warning!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.pin_attempts_warning"
+    ],
+    "menus": [],
+    "stories": [],
+    "status": "specified",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 293,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.unlock",
+    "texts": {
+     "text": "Setting up PIN code..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 299,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.unlock",
+    "texts": {
+     "text": "Verifying PIN code..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 308,
+    "call": "PinScreen",
+    "screen": "PinScreen",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.get_pin",
+    "texts": {
+     "note": "Do you recognize these words?"
+    },
+    "states": [
+     "pin.enter"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.032",
+     "edge.030",
+     "edge.048",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "settings.change_pin",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 328,
+    "call": "PinScreen",
+    "screen": "PinScreen",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.setup_pin",
+    "texts": {
+     "title": "Choose your PIN code",
+     "note": "Remember these words,they will stay the same on this device."
+    },
+    "states": [
+     "alert.pin_mismatch",
+     "pin.setup.choose",
+     "pin.setup.confirm"
+    ],
+    "menus": [],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.pin_mismatch",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 336,
+    "call": "PinScreen",
+    "screen": "PinScreen",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.setup_pin",
+    "texts": {
+     "title": "Confirm your PIN code",
+     "note": "Remember these words,they will stay the same on this device."
+    },
+    "states": [
+     "alert.pin_mismatch",
+     "pin.setup.choose",
+     "pin.setup.confirm"
+    ],
+    "menus": [],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.pin_mismatch",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 348,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.setup_pin",
+    "texts": {
+     "title": "Error!",
+     "message": "PIN codes are different!"
+    },
+    "states": [
+     "alert.pin_mismatch",
+     "pin.setup.choose",
+     "pin.setup.confirm"
+    ],
+    "menus": [],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.pin_mismatch",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 358,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.change_pin",
+    "texts": {
+     "text": "Verifying PIN code..."
+    },
+    "states": [
+     "alert.pin_changed",
+     "pin.change.old"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.034",
+     "edge.012",
+     "settings.change_pin"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 361,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/keystore/ram.py:RAMKeyStore.change_pin",
+    "texts": {
+     "text": "Setting new PIN code..."
+    },
+    "states": [
+     "alert.pin_changed",
+     "pin.change.old"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.034",
+     "edge.012",
+     "settings.change_pin"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 364,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.change_pin",
+    "texts": {
+     "title": "Success!",
+     "message": "PIN code is successfully changed!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.pin_changed",
+     "pin.change.old"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.034",
+     "edge.012",
+     "settings.change_pin"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 368,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "title": "Warning",
+     "message": "You need to confirm your PIN code to display your recovery phrase.\n\nContinue?"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 376,
+    "call": "ExportMnemonicScreen",
+    "screen": "ExportMnemonicScreen",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {},
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 379,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "buttons": [
+      "SeedQR (digits)",
+      "Compact SeedQR (binary)",
+      "Plaintext"
+     ],
+     "title": "Select encoding format",
+     "note": "Compact QR is smaller but not human-readable\n"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 396,
+    "call": "QRAlert",
+    "screen": "QRAlert",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "title": "Your mnemonic as QR code"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 400,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "title": "Are you sure?",
+     "message": "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 404,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "title": "Overwrite?"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/ram.py",
+    "line": 409,
+    "call": "Alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/keystore/ram.py:RAMKeyStore.show_mnemonic",
+    "texts": {
+     "title": "Mnemonic is saved!"
+    },
+    "states": [
+     "alert.mnemonic_saved",
+     "menu.mnemonic_qr_format",
+     "prompt.mnemonic_overwrite_sd",
+     "prompt.mnemonic_sd_warning",
+     "prompt.mnemonic_warning",
+     "qr.mnemonic"
+    ],
+    "menus": [
+     "mnemonic.qr_format"
+    ],
+    "stories": [
+     "crawl.029",
+     "edge.048",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "ways_back.mnemonic_saved"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/keystore/sdcard.py",
+    "line": 51,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/sdcard.py:SDKeyStore.get_keypath",
+    "texts": {},
+    "states": [
+     "storage.media"
+    ],
+    "menus": [
+     "storage.media"
+    ],
+    "stories": [
+     "crawl.007",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/sdcard.py",
+    "line": 76,
+    "call": "Prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/keystore/sdcard.py:SDKeyStore.save_mnemonic",
+    "texts": {
+     "message": "Would you like to overwrite this file?"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/keystore/sdcard.py",
+    "line": 145,
+    "call": "Menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/keystore/sdcard.py:SDKeyStore.select_file",
+    "texts": {
+     "title": "Select a file"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 135,
+    "call": "error",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.handle_exception",
+    "texts": {
+     "title": "Error!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.critical_wipe",
+     "alert.qr_settings_confirm_error",
+     "alert.settings_confirm_error",
+     "error"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "pin.wrong_until_wipe"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 136,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/specter.py:Specter.handle_exception",
+    "texts": {
+     "title": "Wiping the device..."
+    },
+    "states": [
+     "alert.critical_wipe",
+     "alert.qr_settings_confirm_error",
+     "alert.settings_confirm_error",
+     "error"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "pin.wrong_until_wipe"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 142,
+    "call": "alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.handle_exception",
+    "texts": {},
+    "states": [
+     "alert.critical_wipe",
+     "alert.qr_settings_confirm_error",
+     "alert.settings_confirm_error",
+     "error"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "pin.wrong_until_wipe"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 152,
+    "call": "error",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.handle_exception",
+    "texts": {
+     "title": "Error!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [
+     "alert.critical_wipe",
+     "alert.qr_settings_confirm_error",
+     "alert.settings_confirm_error",
+     "error"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.005",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "pin.wrong_until_wipe"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 202,
+    "call": "error",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.host_exception_handler",
+    "texts": {
+     "title": "Error!",
+     "buttons": [
+      "OK"
+     ]
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 229,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.cross_app_communicate",
+    "texts": {
+     "title": "Load new mnemonic?",
+     "message": "\nApp requested to load new mnemonic\nDo you want to continue?\n\nYou will need to reboot the device to get back to your current mnemonic."
+    },
+    "states": [
+     "prompt.set_mnemonic"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.003"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 262,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.initmenu",
+    "texts": {},
+    "states": [
+     "alert.key_loaded",
+     "menu.init"
+    ],
+    "menus": [
+     "home.init"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 266,
+    "call": "new_mnemonic",
+    "screen": "NewMnemonicScreen",
+    "loader": false,
+    "in": "src/specter.py:Specter.initmenu",
+    "texts": {},
+    "states": [
+     "alert.key_loaded",
+     "menu.init"
+    ],
+    "menus": [
+     "home.init"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 272,
+    "call": "recover",
+    "screen": "RecoverMnemonicScreen",
+    "loader": false,
+    "in": "src/specter.py:Specter.initmenu",
+    "texts": {},
+    "states": [
+     "alert.key_loaded",
+     "menu.init"
+    ],
+    "menus": [
+     "home.init"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 283,
+    "call": "alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.initmenu",
+    "texts": {
+     "title": "Success!",
+     "message": "Key is loaded!"
+    },
+    "states": [
+     "alert.key_loaded",
+     "menu.init"
+    ],
+    "menus": [
+     "home.init"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.005",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.012",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.030",
+     "crawl.031",
+     "crawl.032",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "crawl.037",
+     "crawl.038",
+     "crawl.039",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.001",
+     "edge.002",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.009",
+     "edge.010",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.014",
+     "edge.015",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 300,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.import_mnemonic",
+    "texts": {
+     "title": "What to use for import?"
+    },
+    "states": [
+     "import.source",
+     "mnemonic.imported"
+    ],
+    "menus": [
+     "import.source"
+    ],
+    "stories": [
+     "crawl.012",
+     "crawl.037",
+     "edge.010",
+     "edge.014",
+     "edge.015"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 322,
+    "call": "MnemonicPrompt",
+    "screen": "MnemonicPrompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.import_mnemonic",
+    "texts": {
+     "title": "Imported mnemonic:"
+    },
+    "states": [
+     "import.source",
+     "mnemonic.imported"
+    ],
+    "menus": [
+     "import.source"
+    ],
+    "stories": [
+     "crawl.012",
+     "crawl.037",
+     "edge.010",
+     "edge.014",
+     "edge.015"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 363,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.mainmenu",
+    "texts": {},
+    "states": [
+     "menu.main"
+    ],
+    "menus": [
+     "home.main"
+    ],
+    "stories": [
+     "bip85.derive_mnemonic",
+     "bip85.index_too_large",
+     "crawl.001",
+     "crawl.002",
+     "crawl.003",
+     "crawl.004",
+     "crawl.006",
+     "crawl.007",
+     "crawl.008",
+     "crawl.009",
+     "crawl.011",
+     "crawl.013",
+     "crawl.014",
+     "crawl.015",
+     "crawl.016",
+     "crawl.017",
+     "crawl.018",
+     "crawl.019",
+     "crawl.020",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.026",
+     "crawl.027",
+     "crawl.028",
+     "crawl.029",
+     "crawl.032",
+     "divergence.bip85_bytes_refused",
+     "divergence.bip85_wif_title",
+     "divergence.bip85_xprv_title",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.003",
+     "edge.004",
+     "edge.005",
+     "edge.006",
+     "edge.007",
+     "edge.008",
+     "edge.021",
+     "edge.022",
+     "edge.023",
+     "edge.024",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.030",
+     "edge.034",
+     "edge.035",
+     "edge.036",
+     "edge.037",
+     "edge.039",
+     "edge.040",
+     "edge.041",
+     "edge.042",
+     "edge.043",
+     "edge.044",
+     "edge.045",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.050",
+     "edge.051",
+     "edge.052",
+     "edge.053",
+     "edge.054",
+     "edge.055",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "edge.xpub-repeat",
+     "home.menus_exact",
+     "host.addwallet",
+     "host.addwallet_foreign",
+     "host.backup",
+     "host.getrandom",
+     "host.setlabel",
+     "host.sign_cancel",
+     "host.sign_confirm",
+     "host.signmessage",
+     "onboarding.new_key",
+     "onboarding.recover",
+     "onboarding.recover_wrong_pin",
+     "pin.wrong_until_wipe",
+     "qr.bip85_entropy32",
+     "qr.bip85_mnemonic12",
+     "qr.bip85_mnemonic18",
+     "qr.bip85_mnemonic24",
+     "qr.bip85_wif",
+     "qr.bip85_xprv",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "qr.wallet_export",
+     "qr.xpub_account1",
+     "qr.xpub_custom",
+     "qr.xpub_multisig",
+     "qr.xpub_multisig_native",
+     "qr.xpub_multisig_nested",
+     "qr.xpub_native_segwit",
+     "qr.xpub_nested_segwit",
+     "qr.xpub_single_key",
+     "qr.xpub_taproot",
+     "sd_host.list_after_save",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "wallet_type.legacy_custom_derivation",
+     "wallet_type.multisig_no_recommendation",
+     "wallet_type.nested_segwit_recommended",
+     "wallet_type.taproot_recommended",
+     "wallets.browse_default",
+     "wallets.rename",
+     "ways_back.bip85_entropy_saved",
+     "ways_back.bip85_mnemonic_saved",
+     "ways_back.bip85_qr",
+     "ways_back.bip85_wif_saved",
+     "ways_back.bip85_xprv_saved",
+     "ways_back.delete_cancel",
+     "ways_back.delete_confirm",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "ways_back.rename_back",
+     "ways_back.rename_done",
+     "ways_back.xpubs_name_input_back",
+     "ways_back.xpubs_type_menu_back",
+     "wipe.cancel",
+     "wipe.confirm",
+     "xpubs.account_too_large",
+     "xpubs.range_too_large",
+     "xpubs.single_key",
+     "xpubs.wallet_confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 408,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.settingsmenu",
+    "texts": {},
+    "states": [
+     "settings"
+    ],
+    "menus": [
+     "settings"
+    ],
+    "stories": [
+     "crawl.004",
+     "crawl.007",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.028",
+     "crawl.029",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "home.menus_exact",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "wipe.cancel",
+     "wipe.confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 420,
+    "call": "get_input",
+    "screen": "InputScreen",
+    "loader": false,
+    "in": "src/specter.py:Specter.settingsmenu",
+    "texts": {},
+    "states": [
+     "settings"
+    ],
+    "menus": [
+     "settings"
+    ],
+    "stories": [
+     "crawl.004",
+     "crawl.007",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "crawl.028",
+     "crawl.029",
+     "divergence.settings_usb_error_with_key",
+     "divergence.storage_delete_cancel",
+     "divergence.wallet_address_after_info",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.046",
+     "edge.047",
+     "edge.048",
+     "edge.049",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "edge.060",
+     "home.menus_exact",
+     "qr.mnemonic_compact",
+     "qr.mnemonic_plaintext",
+     "qr.mnemonic_seedqr",
+     "settings.navigate",
+     "settings.network_label",
+     "storage.flash_key_deleted",
+     "ways_back.flash_key_stored",
+     "ways_back.mnemonic_saved",
+     "wipe.cancel",
+     "wipe.confirm"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 451,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.select_network",
+    "texts": {},
+    "states": [
+     "settings.network"
+    ],
+    "menus": [
+     "settings.network"
+    ],
+    "stories": [
+     "crawl.004",
+     "crawl.021",
+     "crawl.022",
+     "crawl.023",
+     "crawl.024",
+     "crawl.025",
+     "divergence.settings_usb_error_with_key",
+     "divergence.wallet_address_after_info",
+     "edge.025",
+     "edge.026",
+     "edge.027",
+     "edge.028",
+     "edge.029",
+     "edge.056",
+     "edge.057",
+     "edge.058",
+     "edge.059",
+     "settings.navigate",
+     "settings.network_label"
+    ],
+    "status": "reached",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 476,
+    "call": "alert",
+    "screen": "Alert",
+    "loader": false,
+    "in": "src/specter.py:Specter.show_about",
+    "texts": {
+     "title": "About this device",
+     "buttons": [
+      "Close"
+     ]
+    },
+    "states": [
+     "alert.about"
+    ],
+    "menus": [],
+    "stories": [
+     "crawl.033",
+     "edge.011",
+     "edge.047",
+     "settings.navigate",
+     "settings.network_label"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 491,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.communication_settings",
+    "texts": {
+     "title": "Communication settings"
+    },
+    "states": [
+     "settings.communication"
+    ],
+    "menus": [
+     "settings.communication"
+    ],
+    "stories": [
+     "crawl.005",
+     "crawl.030",
+     "crawl.031",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.031",
+     "edge.032",
+     "edge.033"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 501,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.communication_settings",
+    "texts": {
+     "title": "Reboot required!",
+     "message": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?"
+    },
+    "states": [
+     "settings.communication"
+    ],
+    "menus": [
+     "settings.communication"
+    ],
+    "stories": [
+     "crawl.005",
+     "crawl.030",
+     "crawl.031",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.031",
+     "edge.032",
+     "edge.033"
+    ],
+    "status": "reached",
+    "texts_match": false
+   },
+   {
+    "file": "src/specter.py",
+    "line": 543,
+    "call": "HostSettings",
+    "screen": "HostSettings",
+    "loader": false,
+    "in": "src/specter.py:Specter.experimental_settings",
+    "texts": {
+     "title": "Experimental features",
+     "note": "Experimental features are unstable,\nonly enable them if you really want to try.\nReport developers in case of any issues."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "uncited",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 582,
+    "call": "menu",
+    "screen": "Menu",
+    "loader": false,
+    "in": "src/specter.py:Specter.update_devsettings",
+    "texts": {
+     "title": "Device settings"
+    },
+    "states": [
+     "prompt.reboot",
+     "prompt.wipe",
+     "settings.device"
+    ],
+    "menus": [
+     "settings.device"
+    ],
+    "stories": [
+     "crawl.005",
+     "crawl.030",
+     "crawl.031",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.046",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 592,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.update_devsettings",
+    "texts": {
+     "title": "Reboot the device?",
+     "message": "\n\nAre you sure?"
+    },
+    "states": [
+     "prompt.reboot",
+     "prompt.wipe",
+     "settings.device"
+    ],
+    "menus": [
+     "settings.device"
+    ],
+    "stories": [
+     "crawl.005",
+     "crawl.030",
+     "crawl.031",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.046",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 600,
+    "call": "prompt",
+    "screen": "Prompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.update_devsettings",
+    "texts": {
+     "title": "Wiping the device will erase everything in the internal storage!",
+     "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?"
+    },
+    "states": [
+     "prompt.reboot",
+     "prompt.wipe",
+     "settings.device"
+    ],
+    "menus": [
+     "settings.device"
+    ],
+    "stories": [
+     "crawl.005",
+     "crawl.030",
+     "crawl.031",
+     "crawl.033",
+     "crawl.034",
+     "crawl.035",
+     "crawl.036",
+     "divergence.settings_usb_error_with_key",
+     "edge.002",
+     "edge.011",
+     "edge.012",
+     "edge.013",
+     "edge.016",
+     "edge.017",
+     "edge.018",
+     "edge.019",
+     "edge.020",
+     "edge.031",
+     "edge.032",
+     "edge.033",
+     "edge.046",
+     "settings.change_pin",
+     "settings.navigate",
+     "settings.network_label",
+     "wipe.cancel",
+     "wipe.cancel_no_key",
+     "wipe.confirm"
+    ],
+    "status": "reached",
+    "texts_match": true
+   },
+   {
+    "file": "src/specter.py",
+    "line": 672,
+    "call": "MnemonicPrompt",
+    "screen": "MnemonicPrompt",
+    "loader": false,
+    "in": "src/specter.py:Specter.maybe_import_mnemonic",
+    "texts": {
+     "title": "Imported mnemonic:"
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
+   },
+   {
+    "file": "src/specter.py",
+    "line": 684,
+    "call": "show_loader",
+    "screen": "show_loader",
+    "loader": true,
+    "in": "src/specter.py:Specter.process_host_request",
+    "texts": {
+     "title": "Processing host data..."
+    },
+    "states": [],
+    "menus": [],
+    "stories": [],
+    "status": "cited",
+    "texts_match": null
    }
   ]
  },

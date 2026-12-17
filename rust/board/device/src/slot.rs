@@ -314,7 +314,12 @@ impl<S: Shared, H: Host> Client<S, H> {
             return Err(SlotError::BadBlockLength);
         }
         let block = u32::try_from(block).map_err(|_| SlotError::OutOfRange)?;
-        match self.exchange(Request::Read { block }, None, Some(into), self.io_timeout_us)? {
+        match self.exchange(
+            Request::Read { block },
+            None,
+            Some(into),
+            self.io_timeout_us,
+        )? {
             Reply::ReadOk => Ok(()),
             Reply::Err(err) => Err(err),
             _ => Err(SlotError::NotAcquired),
@@ -329,7 +334,12 @@ impl<S: Shared, H: Host> Client<S, H> {
             return Err(SlotError::BadBlockLength);
         }
         let block = u32::try_from(block).map_err(|_| SlotError::OutOfRange)?;
-        match self.exchange(Request::Write { block }, Some(from), None, self.io_timeout_us)? {
+        match self.exchange(
+            Request::Write { block },
+            Some(from),
+            None,
+            self.io_timeout_us,
+        )? {
             Reply::Ok => Ok(()),
             Reply::Err(err) => Err(err),
             _ => Err(SlotError::NotAcquired),
@@ -435,10 +445,7 @@ impl CardSaid {
         match *self {
             CardSaid::Ready { blocks } => {
                 let bytes = blocks.saturating_mul(BLOCK_BYTES as u64);
-                let _ = write!(
-                    line,
-                    "card: sdmmc 4-bit, {blocks} blocks ({bytes} bytes)"
-                );
+                let _ = write!(line, "card: sdmmc 4-bit, {blocks} blocks ({bytes} bytes)");
             }
             CardSaid::Absent => {
                 let _ = write!(line, "card: absent");

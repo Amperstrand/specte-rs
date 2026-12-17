@@ -22,7 +22,9 @@ use alloc::vec::Vec;
 
 use serde_json::{json, Value as J};
 
-use specte_model::{Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash};
+use specte_model::{
+    Bip85, Crypto, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash,
+};
 
 /// The clock the wrapper asks: microseconds since the board came up.
 pub type Micros = Box<dyn Fn() -> u64 + Send>;
@@ -371,7 +373,9 @@ impl Crypto for TimedCrypto {
     }
 
     fn wallet_policy(&self, descriptor: &str) -> Result<Option<String>, String> {
-        self.timed(Method::WalletPolicy, |wallet| wallet.wallet_policy(descriptor))
+        self.timed(Method::WalletPolicy, |wallet| {
+            wallet.wallet_policy(descriptor)
+        })
     }
 
     fn device_wallet_descriptor(
@@ -453,7 +457,7 @@ impl Crypto for TimedCrypto {
         self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash, confirmed))
     }
 
-    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+    fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
         // not one of the figures: a file of the card is neither an answer to the host nor
         // a screen, and what a save takes is the write of the card
         self.inner.saved(what, network)

@@ -213,7 +213,12 @@ fn read_out(decoder: &PsbtQrDecoder) -> String {
 /// code in one frame its apps fail on later), the scan ends with the alert of an error
 /// the legacy did not expect, which says what the decoder said.
 fn refused(frame: &str, said: Error, held: usize) -> String {
-    let encoding = |field: &str| host_error(format!("Invalid QR code part encoding: {}", python_bytes(field)));
+    let encoding = |field: &str| {
+        host_error(format!(
+            "Invalid QR code part encoding: {}",
+            python_bytes(field)
+        ))
+    };
     let other = || unexpected(said.to_string());
     let lower = frame.to_ascii_lowercase();
     if lower.starts_with("ur:bytes/") {
@@ -290,7 +295,9 @@ impl Model {
         self.qr_last_refused = None;
         if self.state != SCAN {
             self.qr_last_refused = Some(ScanRefused::NoScan);
-            return Err(String::from("no scan is open: the scanner reads nothing here"));
+            return Err(String::from(
+                "no scan is open: the scanner reads nothing here",
+            ));
         }
         // the list of the sources of an import reads a code as words alone: not in this build
         if self.stack.last().map(String::as_str) != Some(MENU) {
@@ -305,7 +312,10 @@ impl Model {
         // what is beyond what a scan takes is refused before it is read, and ends the scan
         // as a frame the host refuses does
         if frame.len() > MAX_FRAME_BYTES {
-            let said = format!("a frame of {} bytes: {MAX_FRAME_BYTES} at most", frame.len());
+            let said = format!(
+                "a frame of {} bytes: {MAX_FRAME_BYTES} at most",
+                frame.len()
+            );
             return Ok(self.scan_over(ScanRefused::TooLong, &said));
         }
         if self.qr_frames >= MAX_FRAMES || self.qr_fed + frame.len() > MAX_BYTES {
@@ -314,7 +324,10 @@ impl Model {
         }
         self.qr_frames += 1;
         self.qr_fed += frame.len();
-        let read = |this: &mut Self, frame: &str| this.scan_read(frame).or_else(|line| Ok(this.qr_alert(&line)));
+        let read = |this: &mut Self, frame: &str| {
+            this.scan_read(frame)
+                .or_else(|line| Ok(this.qr_alert(&line)))
+        };
         // one code that is not in parts is the request as it is (`update`, src/hosts/qr.py:821-855)
         if self.qr_decoder.format().is_none() && !animated(frame) {
             return read(self, frame);
@@ -322,7 +335,10 @@ impl Model {
         let held = self.qr_decoder.progress().1;
         match self.qr_decoder.receive(frame) {
             // the PSBT of the code, as the apps of the legacy read it: in base64
-            Ok(Some(bytes)) => read(self, &base64::engine::general_purpose::STANDARD.encode(&bytes)),
+            Ok(Some(bytes)) => read(
+                self,
+                &base64::engine::general_purpose::STANDARD.encode(&bytes),
+            ),
             Ok(None) => {
                 self.set("progress", Var::Str(read_out(&self.qr_decoder)));
                 Ok(self.emit())
@@ -399,7 +415,9 @@ impl Model {
         let format = self.qr_code.unwrap_or(QrFormat::Text);
         if !self.sign_reviewed() {
             let answer = self.host_result.clone().unwrap_or_default();
-            return Err(host_error(answer.strip_prefix("error: ").unwrap_or(&answer)));
+            return Err(host_error(
+                answer.strip_prefix("error: ").unwrap_or(&answer),
+            ));
         }
         let answer = self.host_result.clone().unwrap_or_default();
         self.set_signed_psbt(sdhost::code_bytes(&answer));

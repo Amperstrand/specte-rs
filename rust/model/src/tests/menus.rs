@@ -246,7 +246,10 @@ fn repeated_wallet_menu_items_draw_buttons_from_the_snapshot() {
     );
     assert_eq!(
         drawn_buttons,
-        snap.buttons.iter().map(|b| plain(&b.text)).collect::<Vec<_>>()
+        snap.buttons
+            .iter()
+            .map(|b| plain(&b.text))
+            .collect::<Vec<_>>()
     );
     assert!(vm.labels.iter().any(|l| l.text == "YOUR WALLETS"));
     assert_eq!(vm.buttons.last().unwrap().y, 700);
