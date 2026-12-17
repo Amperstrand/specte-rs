@@ -171,6 +171,16 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", keys.replace("[0; 64]", "[1; 64]") + card + "pub fn g() {}\n")
         self.assertNotEqual(fn["fp_struct"], self.symbol("derive_keys")["fp_struct"])   # a change of the body is seen
 
+    def test_the_braces_of_a_const_generic_are_no_body(self) -> None:
+        head = "pub struct A;\npub fn f() -> A<{ 1 + 2 }> { A }\npub fn g() {}\n"
+        self.put("rust/device/src/lib.rs", head)
+        fn = self.symbol("f")
+        self.assertEqual(fn["signature"], "pub fn f() -> A<{ 1 + 2 }>")
+        self.assertEqual(fn["end"], 2)   # its body is its own, not the braces of the type
+        self.assertTrue(any(s["name"] == "g" for s in si.build(self.root)["symbols"]))
+        self.put("rust/device/src/lib.rs", head.replace("{ A }", "{ panic!() }"))
+        self.assertNotEqual(fn["fp_struct"], self.symbol("f")["fp_struct"])
+
     def test_a_raw_string_ends_where_it_ends(self) -> None:
         self.put("rust/device/src/lib.rs",
                  'pub fn f() -> &\'static str { r"}" }\n\npub fn g() -> &\'static str { r##"##u"## }\n\npub fn h() {}\n')
@@ -328,8 +338,19 @@ class TestTheResolver(ATreeMadeForTheTest):
         said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper"}, self.root, symbols)
         self.assertEqual(said["status"], "resolved")   # one identity, defined twice under cfg
         self.assertIn("defined 2 times", said["detail"])
+        # and the citation of it reads back the same way: by its id, and by a short name its definitions answer
+        back = sr.resolve_citation("rust#specte-device::helper", self.root, symbols)
+        self.assertEqual((back["status"], back["location"]["path"]), ("resolved", "rust/device/src/lib.rs"))
+        self.assertIn("defined 2 times", back["detail"])
+        self.put("rust/device/src/session.rs",
+                 "impl Session {\n    #[cfg(unix)]\n    pub fn other(&self) {}\n    #[cfg(not(unix))]\n"
+                 "    pub fn other(&self) {}\n}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        back = sr.resolve_citation("rust#specte-device::Session::other", self.root, symbols)
+        self.assertEqual((back["status"], back["location"]["symbol"]), ("resolved", "specte-device::session::Session::other"))
         # another module defines the same short name: another identity - nothing is picked
-        self.put("rust/device/src/session.rs", "impl Session {\n    pub fn other(&self) {}\n}\n\nfn helper() {}\n")
+        self.put("rust/device/src/session.rs",
+                 "impl Session {\n    pub fn other(&self) {}\n}\n\nfn helper() {}\n")
         symbols = sr.Symbols(si.build(self.root))
         said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper"}, self.root, symbols)
         self.assertEqual(said["status"], "ambiguous")
@@ -533,6 +554,17 @@ class TestTheCommands(ATreeMadeForTheTest):
         self.assertIn("specte-device::judge::decides", said["symbols"]["moved"])
         self.assertIn("specte-device::judge::decides", said["symbols"]["content_changed"])
         self.assertIn("INV.one", said["evidence_maybe_stale"])
+        # an inherent method and the method of a trait impl share one identity: a change in either is seen
+        chip = ("pub struct Chip { n: u8 }\nimpl Chip {\n    pub fn fill(&mut self) -> u8 { 1 }\n}\n"
+                "impl Source for Chip {\n    pub fn fill(&mut self) -> u8 { 2 }\n}\n")
+        self.put("rust/device/src/lib.rs", LIB + "\nmod judge;\n" + chip)
+        code, _ = self.run_cmd("index", "--out", str(baseline))
+        self.assertEqual(code, 0)
+        self.put("rust/device/src/lib.rs", LIB + "\nmod judge;\n" + chip.replace("u8 { 1 }", "u8 { 5 }"))
+        code, out = self.run_cmd("impact", "--baseline", str(baseline))
+        said = json.loads(out)
+        self.assertIn("specte-device::Chip::fill", said["symbols"]["content_changed"])
+        self.assertEqual(said["symbols"]["removed"], [])
         code, _ = self.run_cmd("impact")
         self.assertEqual(code, 2)   # no baseline, said so
 

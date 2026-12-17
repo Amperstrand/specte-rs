@@ -83,7 +83,10 @@ thing by what it is:
 citations the committed artifacts were written in, until they are regenerated),
 and says one of: `resolved`, `resolved-relocated`, `formatting-only`,
 `content-changed`, `moved-candidate`, `ambiguous`, `missing`. An ambiguous
-reference is never silently chosen; a missing one refuses the build - and the
+reference is never silently chosen - identity decides, never how many
+definitions stand behind one: an inherent method and the method of a trait
+impl, or two definitions under complementary cfg, are one identity, read where
+the first stands and said as defined twice. A missing one refuses the build - and the
 generator asks itself so before it writes: a build ends with every citation it
 wrote read back by the same resolver, and a ledger that would cite an identity
 the navigation cannot find is refused as a defect of the tool
@@ -174,5 +177,6 @@ does under a change of the source: a move or a reformat leaves it what it was.
   looked - the same discipline as before, kept.
 - `port.py impact` names the obligations whose *citations* name the symbols that
   changed, moved or were removed since the baseline (a removed one is read
-  against the baseline: today's index no longer says who cited it); a change no
-  citation can see is not named by it.
+  against the baseline: today's index no longer says who cited it); every
+  definition of an identity is compared, a move hides no change of content; a
+  change no citation can see is not named by it.

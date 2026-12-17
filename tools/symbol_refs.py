@@ -206,6 +206,17 @@ def _config_note(s: dict) -> str:
     return f"defined under cfg {', '.join(s['cfg'])}" if s.get("cfg") else ""
 
 
+def _defined(syms: list[dict]) -> str:
+    """What to say of one identity with its definitions: nothing, or the cfg it
+    stands under - or that it is defined several times (two definitions under
+    complementary cfg are one identity, one answer, and the first is where it
+    is read)."""
+    cfgs = sorted({c for m in syms for c in m["cfg"]})
+    if len(syms) > 1:
+        return f"defined {len(syms)} times" + (f" under cfg {', '.join(cfgs)}" if cfgs else "")
+    return _config_note(syms[0])
+
+
 def resolve_rust_symbol(ref: dict, symbols: Symbols) -> Resolution:
     """A `rust-symbol` reference: by crate and qualified name, with the path it
     was last seen in (`path_hint`) and the structural `fingerprint` it had."""
@@ -240,10 +251,7 @@ def resolve_rust_symbol(ref: dict, symbols: Symbols) -> Resolution:
         detail = f"was at {hint}, is at {s['path']} now"
     else:
         status = "resolved"
-        cfgs = sorted({c for m in matches for c in m["cfg"]})
-        # one identity defined several times (under cfg): one answer, said as such
-        detail = (f"defined {len(matches)} times" + (f" under cfg {', '.join(cfgs)}" if cfgs else "")) if len(matches) > 1 \
-            else _config_note(s)
+        detail = _defined(matches)   # one identity, defined once or several times
     return Resolution(status, cite, _location(s), detail)
 
 
@@ -469,21 +477,23 @@ def _resolve_one(c: str, citation: str, root: Path, symbols: Symbols) -> Resolut
     if ns == "rust":
         # a module declaration shares the name of the file it wires; it is not
         # what a citation of a symbol names, and it does not shadow one either
+        # decided by identity, as the structured references are: several definitions of one
+        # identity (two under complementary cfg) are one answer, wherever the resolver is asked
         exact = [s for s in symbols.by_id.get(ident, []) if s["kind"] != "mod"]
-        if len(exact) == 1:
-            return Resolution("resolved", c, _location(exact[0]), _config_note(exact[0]))
+        if exact:
+            return Resolution("resolved", c, _location(exact[0]), _defined(exact))
         crate, _, tail = ident.partition("::")
         short = [s for s in (symbols.by_suffix(crate, tail) if tail else exact) if s["kind"] != "mod"]
         if not short and not exact:
             short = [s for s in symbols.uncrated_answering(ident) if s["kind"] != "mod"]
-        if len(short) == 1:
-            return Resolution("resolved", c, _location(short[0]), _config_note(short[0]))
+        if len({s["id"] for s in short}) == 1:
+            return Resolution("resolved", c, _location(short[0]), _defined(short))
         return Resolution("missing" if not short else "ambiguous", c,
                           None, f"{len(short)} symbols named {ident}" if short else f"no symbol {ident}")
     if ns == "py":
         found = symbols.by_id.get(ident, [])
-        if len(found) == 1:
-            return Resolution("resolved", c, _location(found[0]))
+        if found:   # one identity, however many definitions stand behind it
+            return Resolution("resolved", c, _location(found[0]), _defined(found))
         return Resolution("missing" if not found else "ambiguous", c, None,
                           f"no Python symbol {ident}" if not found else f"{len(found)} symbols named {ident}")
     if ns == "spec":

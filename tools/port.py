@@ -330,18 +330,26 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
     obligations and tests the change touches - by the citations they carry. A formatting
     change is told apart from a change of content by the structural fingerprint. What a
     syntax-level index cannot see is said at the end, not hidden."""
-    old = {s["id"]: s for s in baseline["symbols"]}
-    new = {s["id"]: s for s in now["symbols"]}
+    def by_identity(index: dict) -> dict:
+        # every definition an identity has, kept: an inherent method and the method of a
+        # trait impl share one id (`ChipEntropy::fill`), and so do two definitions under
+        # complementary cfg - a change in any of them is a change of the identity
+        groups: dict[str, list[dict]] = {}
+        for s in index["symbols"]:
+            groups.setdefault(s["id"], []).append(s)
+        return {sid: sorted(v, key=lambda s: (s["path"], s["line"])) for sid, v in groups.items()}
+
+    old, new = by_identity(baseline), by_identity(now)
     added = sorted(set(new) - set(old))
     removed = sorted(set(old) - set(new))
     moved, formatting, changed = [], [], []
     for sid in sorted(set(old) & set(new)):
-        a, b = old[sid], new[sid]
-        if a["path"] != b["path"]:
+        was, is_ = old[sid], new[sid]
+        if sorted(s["path"] for s in was) != sorted(s["path"] for s in is_):
             moved.append(sid)   # the identity kept, the place moved
-        if a["fp_struct"] != b["fp_struct"]:
+        if sorted(s["fp_struct"] for s in was) != sorted(s["fp_struct"] for s in is_):
             changed.append(sid)   # said on its own: a move hides no change of content
-        elif a["path"] == b["path"] and a["fp_text"] != b["fp_text"]:
+        elif (not moved or moved[-1] != sid) and sorted(s["fp_text"] for s in was) != sorted(s["fp_text"] for s in is_):
             formatting.append(sid)
     then = sr.Symbols(baseline)   # the index as it was saved, for what a citation named that day
 
@@ -364,7 +372,7 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
                 if e["id"] not in row:
                     row.append(e["id"])
     touched = {sid for sid in set(moved) | set(changed) | set(formatting) | set(removed)
-               if (old.get(sid) or new.get(sid, {})).get("kind") == "test"}
+               if (old.get(sid) or new.get(sid) or [{}])[0].get("kind") == "test"}
     return OrderedDict(
         baseline=OrderedDict(counts=baseline.get("counts", {}), saved_as="a source index this tree was saved as"),
         now=now.get("counts", {}),

@@ -95,7 +95,7 @@ def raw_opens_at(text: str, i: int) -> tuple[int, int] | None:
     k = i
     while k > 0 and (text[k - 1].isalnum() or text[k - 1] == "_"):
         k -= 1
-    if text[k:i + 1] not in ("r", "br", "rb"):
+    if text[k:i + 1] not in ("r", "br", "rb", "cr", "rc"):
         return None
     j = i + 1
     if j < len(text) and text[j] == '"':
@@ -213,21 +213,28 @@ def item_shape(clean: str, at: int) -> tuple[int | None, int | None]:
     `;` that ends the item without a body stands): one of the two, or neither
     when the text ends first. A `;` inside brackets is no terminator - it is
     one of a type (`[u8; 32]`, which made a function of such a parameter end at
-    its signature) - and a `{` inside them is a const block, not the body."""
-    brackets = braces = 0
+    its signature) - a `{` inside them is a const block, not the body, and the
+    `<...>` of generics counts with them (a const generic's `{ 1 + 2 }` is no
+    body either)."""
+    brackets = braces = angles = 0
     for i in range(at, len(clean)):
         c = clean[i]
+        before = clean[i - 1] if i > at else ""
         if c in "([":
             brackets += 1
         elif c in ")]":
             brackets = max(0, brackets - 1)
+        elif c == "<" and not brackets and not braces and (before.isalnum() or before in "_>"):
+            angles += 1
+        elif c == ">" and not brackets and not braces and angles and before not in "-=":
+            angles -= 1
         elif c == "{":
-            if not brackets and not braces:
+            if not brackets and not braces and not angles:
                 return i, None
             braces += 1
         elif c == "}":
             braces = max(0, braces - 1)
-        elif c == ";" and not brackets and not braces:
+        elif c == ";" and not brackets and not braces and not angles:
             return None, i
     return None, None
 
