@@ -18,6 +18,9 @@ this file) and `VCARD_WORK` its directory (default `/tmp/specte-vcard`).
 A card in a reader is never started from here: `Use Served Card` takes the socket of a relay
 that is served already, under a lease held by whoever runs the suite. What is started here (the
 simulator of a run, the relay, the node, the device) is stopped by `Stop Everything`.
+
+The hands of the user exist for a virtual card only (`Take The Card Out`, `Put The Card Back`):
+its bridge ejects and re-attaches the slot on the control port written in `VCARD_WORK/ports`.
 """
 
 from __future__ import annotations
@@ -43,7 +46,11 @@ TOOL = os.environ.get("SATOCHIP_TOOL", "satochip-tool")
 SIM = Path(
     os.environ.get("TRUSTED_READER_SIM", ROOT / "build" / "trusted-reader" / "sim")
 )
-APPLET_DIRS = {"0.16-0.1": "Farm-sato-v0.16-0.1", "0.14-0.2": "Farm-sato-v0.14-0.2"}
+APPLET_DIRS = {
+    "0.14-0.2": "Farm-sato-v0.14-0.2",
+    "0.16-0.1": "Farm-sato-v0.16-0.1",
+    "0.16-0.2": "Farm-sato-v0.16-0.2",
+}
 AID = "5361746F43686970"  # "SatoChip"
 # test material of the simulator, which is thrown away with its run (not a secret)
 SIM_PIN, SIM_PUK = "1234", "1234567890123456"
@@ -78,6 +85,7 @@ class TrustedReaderLibrary:
         self._jvm: subprocess.Popen | None = None
         self._sockets: Path | None = None
         self._vcard: str | None = None
+        self._control_port = 0
         self._relay: subprocess.Popen | None = None
         self._core: j.Core | None = None
         self.port = None
@@ -168,6 +176,11 @@ class TrustedReaderLibrary:
             ) from error
         self._vcard = script
         self.socket = os.path.join(work, "satochip.sock")
+        # the port of the bridge where a story plays the hands of the user (Take The Card Out)
+        ports = dict(
+            line.split("=", 1) for line in (Path(work) / "ports").read_text().split()
+        )
+        self._control_port = int(ports["CTRL"])
         self._status_was = self.card_status()
         return self.socket
 
@@ -468,6 +481,75 @@ class TrustedReaderLibrary:
         ):
             raise AssertionError(f"Core did not take what the card signed: {verdict}")
         return verdict["txid"]
+
+    # ------------------------------------------------------------- the card in hand
+    def _card_control(self, command: str) -> str:
+        """One line to the control port of the bridge of the virtual card: the hands of the
+        user. The bridge answers "OK <command>"."""
+        if not self._control_port:
+            raise AssertionError(
+                "no bridge to take the card out of: the story needs a virtual card "
+                "(Start Virtual Card)"
+            )
+        with socket.create_connection(
+            ("127.0.0.1", self._control_port), timeout=10
+        ) as stream:
+            stream.sendall((command + "\n").encode())
+            said = stream.makefile("rb").readline().decode(errors="replace").strip()
+        logger.info(f"the card: {command} -> {said}")
+        if not said.startswith("OK"):
+            raise AssertionError(f"the bridge did not {command} the card: {said}")
+        return said
+
+    @keyword("Take The Card Out")
+    def take_the_card_out(self) -> None:
+        """The card leaves its reader while the device stays up: the slot is ejected (pcscd
+        sees the card go) and the card is powered down, as a card taken out is. Then a moment,
+        what pcscd takes to see it. Only with a virtual card."""
+        self._card_control("unplug")
+        time.sleep(1.5)
+
+    @keyword("Put The Card Back")
+    def put_the_card_back(self) -> None:
+        """The card is back in its reader: the same card (its seed and its PIN stay), its
+        session gone with its power. The relay takes it again at its next command. Only with a
+        virtual card."""
+        self._card_control("replug")
+        time.sleep(2.0)
+
+    @keyword("Tap Should Be Refused By The Card")
+    def tap_should_be_refused_by_the_card(
+        self, button: str = "Confirm", said: str = "card is not present"
+    ) -> str:
+        """`button` tapped while the card is out of its reader: nothing is
+        signed. The host is told what the card said ("error: <said>"), not that the wallet would
+        have no key; the panel says that nothing was signed, why, and what to do. Said: what the
+        panel says."""
+        events, _ = self.device.ask(json.dumps({"cmd": "click", "text": button}), 60.0)
+        answers = [event for event in events if event.get("event") == "host"]
+        shown = [event for event in events if event.get("event") == "screen"]
+        if not answers:
+            raise AssertionError(f"the device did not answer the host: {events}")
+        answered = str(answers[-1].get("result"))
+        if answered != f"error: {said}":
+            raise AssertionError(f"the host was told {answered!r}, not 'error: {said}'")
+        panel = shown[-1] if shown else {}
+        title, message = str(panel.get("title", "")), str(panel.get("message", ""))
+        if title != "Smartcard error" or not (
+            message.startswith("Nothing was signed (")
+            and message.endswith("Put the card back and enter its PIN.")
+        ):
+            raise AssertionError(
+                f"the panel does not say that nothing was signed: {title!r} {message!r}"
+            )
+        return f"{title}: {message}"
+
+    @keyword("The Panel Should Ask For The Pin")
+    def the_panel_should_ask_for_the_pin(self) -> None:
+        """The device is at its PIN screen: locked since the card left."""
+        screen = self._screen_now()
+        if screen.get("template") != "pin" or "PIN" not in str(screen.get("title", "")):
+            raise AssertionError(f"the panel does not ask for the PIN: {screen}")
 
     # ------------------------------------------------------------------ the end
     @keyword("Stop Trusted Reader")

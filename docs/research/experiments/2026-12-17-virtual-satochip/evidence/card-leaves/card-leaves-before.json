@@ -1,0 +1,115 @@
+{
+  "name": "card-leaves-in-sign",
+  "checks": {},
+  "booted": true,
+  "unlock": {
+    "name": "provision",
+    "checks": {
+      "opens_the_main_menu": true
+    },
+    "after_the_pin": {
+      "title": "What do you want to do?",
+      "message": "",
+      "popup": false,
+      "buttons": [
+        "Generate new key",
+        "Enter recovery phrase",
+        "Import recovery phrase",
+        "Load key",
+        "Device settings"
+      ]
+    },
+    "card": "no seed before",
+    "after_the_words": {
+      "title": "What do you want to do?",
+      "message": "",
+      "popup": false,
+      "buttons": [
+        "Wallets",
+        "Master public keys",
+        "Deterministic derivation (BIP-85)",
+        "Scan QR code",
+        "Open SD card file",
+        "Lock device",
+        "Settings"
+      ]
+    },
+    "picture": "01-main-menu.png",
+    "seconds": 0.795
+  },
+  "review": {
+    "buttons": [
+      {
+        "text": "Cancel",
+        "value": null
+      },
+      {
+        "text": "Confirm",
+        "value": null
+      }
+    ],
+    "event": "screen",
+    "labels": [],
+    "message": "",
+    "note": "",
+    "popup": true,
+    "screen": "TransactionScreen",
+    "seq": 7,
+    "template": "transaction",
+    "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+  },
+  "review_picture": "02-1-review.png",
+  "control": {
+    "unplug": "OK unplug",
+    "replug": "OK replug"
+  },
+  "relay_alive_after_unplug": true,
+  "after_confirm": [
+    {
+      "event": "screen",
+      "popup": false,
+      "screen": "Menu",
+      "title": "What do you want to do?"
+    },
+    {
+      "event": "host",
+      "result": "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "seconds_to_answer": 2.25,
+  "after_confirm_picture": "03-2-after-confirm.png",
+  "screen_after": {
+    "event": "screen",
+    "popup": false,
+    "screen": "Menu",
+    "title": "What do you want to do?"
+  },
+  "device_process_alive": null,
+  "relay_alive_after_the_answer": true,
+  "after_replug": {
+    "taps": 1,
+    "result": "error: Device is locked",
+    "seconds": 0.03
+  },
+  "relay_alive_at_end": true,
+  "relay_log": [
+    "serving /tmp/specte-vcard/satochip.sock"
+  ],
+  "vicc_tail": [
+    "powersim: applet org.satochip.applet.CardEdge installed and selected",
+    "powersim: control port 36497",
+    "15:47:23 vicc: power control on 127.0.0.1:34443",
+    "15:47:23 vicc: serving vpcd 127.0.0.1:60723 (ATR 3B858131FE458073C8211084)",
+    "15:47:23 vicc: attached to vpcd slot",
+    "powersim: apdu client connected on port 40993",
+    "15:47:30 vicc: card unplugged (vpcd slot ejected)",
+    "powersim: power cycle (transient memory cleared, applet kept)",
+    "15:47:30 vicc: simulator power -> OK power-cycled",
+    "15:47:30 vicc: power control: unplug -> OK unplug",
+    "15:47:32 vicc: power control: replug -> OK replug",
+    "15:47:32 vicc: attached to vpcd slot"
+  ]
+}

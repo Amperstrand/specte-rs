@@ -19,10 +19,11 @@ firmware, of the device crate or of the wallet was changed.
   Toporin tags with `javac`. Nothing is copied from another host any more.
 - **A card that comes and goes**: factory-fresh on request, unplugged, replugged, power-cycled,
   while the pcscd and the reader stay. With it, the card pulled while a transaction is on
-  screen: the device signs nothing and stays up, but tells the host the wrong reason and the
-  user nothing (below).
-- **Shown on it**: 10 journeys, 37 of 37 checks, on applet 0.14-0.2 and 0.16-0.1 built here;
-  the Robot suite 4 of 4; and **Sparrow by the card with the key of a virtual Satochip** (six
+  screen: the device signs nothing and stays up. It told the host the wrong reason and the user
+  nothing, and neither the relay nor the simulator's card could come back; **that is changed**
+  (the device, the relay, one line of the simulator server), and a Robot story pins it (below).
+- **Shown on it**: 10 journeys, 37 of 37 checks, on applet 0.14-0.2, 0.16-0.1 and 0.16-0.2 built
+  here; the Robot suite, 5 stories of 5 on the pcscd chain; and **Sparrow by the card with the key of a virtual Satochip** (six
   steps, Sparrow 2.5.7): Sparrow, the device, the reader, the card and the network, all software.
 - **What stays hardware-only**: the board (its firmware, its slot, its panel), the electrical
   behaviour of a reader, and everything a real secure element is trusted for.
@@ -83,8 +84,10 @@ kills every `PowerSimCli` of the host it points at).
 | idem, applet 0.16-0.2 **built by `vcard_inputs.sh`** from `3e99a03a` (the applet of the CardMan card) | idem | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/fromsrc-0.16-0.2/` |
 | idem, 0.14-0.2 and 0.16-0.1, on the tree merged with `main` (`92d871da`, binaries rebuilt) | built here | pcscd | 10 journeys, 37 of 37 each, rc 0 | `evidence/journeys/merged-*/` |
 | idem, the final script | applet 0.14-0.2 built here | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/pcsc-final/` |
-| Robot suite | applet 0.14-0.2 built here | pcscd (`--variable CARD_VIA:pcsc`) | 4 of 4 | `evidence/robot/vcard-pcsc/` |
-| Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4, 4 of 4 | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
+| idem, after the change of the device, the relay and the simulator server | applet 0.14-0.2 built here | pcscd; and on TCP for 0.14-0.2 and 0.16-0.2 (not kept) | 10 journeys, 37 of 37 each, rc 0 | `evidence/journeys/after-change-pcsc/` |
+| Robot suite, before the change of the card that leaves | applet 0.14-0.2 built here | pcscd (`--variable CARD_VIA:pcsc`) | 4 of 4 | `evidence/robot/vcard-pcsc-before-change/` |
+| Robot suite, with the story of the card that leaves | applet 0.14-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc/` |
+| Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4 and 4 of 4, the fifth skipped | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
 | Sparrow by the card, six steps (`sparrow_card.py --smartcard`) | applet 0.14-0.2 built here | pcscd | rc 0, `ok: true`; Core mined `2a0404cd54cea1740f83b2d3314ab9c13756d0300d76c2773e44ef7ca29b38c4`, Sparrow's broadcast byte for byte Core's `finalizepsbt` of the file the device wrote | `evidence/sparrow/` |
 | the slot | | pyscard `SCardStatus` | T=1, ATR `3B 85 81 31 FE 45 80 73 C8 21 10 84` | `evidence/vpcd/pcsc.txt` |
 | power control | | the control port | `ping`, `unplug`, `replug`, `fresh`, `cycle`: all `OK` | `evidence/vpcd/power-control.txt` |
@@ -102,7 +105,7 @@ runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
 | input | source, pinned | licence |
 |---|---|---|
 | `simulator.jar` | `Amperstrand/specter-javacard` `0d2fea4`, sha256 `f482d64f…` | Apache-2.0 (MIT repository) |
-| `vicc.py`, `PowerSimCli.java` | in the tree, `rust/board/tools/vcard/`: of the lane electrum-satochip, commit `97b6d6d4…`, sha256 `22bb23ea…`, `8aeee1e7…` | MIT (`LICENSE.cryptoadvance-MIT` beside them) |
+| `vicc.py`, `PowerSimCli.java` | in the tree, `rust/board/tools/vcard/`: of the lane electrum-satochip, commit `97b6d6d4…` (`PowerSimCli.java` with one change of this lane), sha256 `22bb23ea…` and `91aa73bb…` (`8aeee1e7…` before the change) | MIT (`LICENSE.cryptoadvance-MIT` beside them) |
 | `api_classic-3.0.4.jar` | `martinpaljak/oracle_javacard_sdks` `7cad0e68`, sha256 `9f49da27…` | Oracle's Java Card kit, to compile against only |
 | `Farm-sato-v0.14-0.2/` | `Toporin/SatochipApplet` `4a7c1199`, compiled here: `javac --release 8` | **AGPL-3.0** |
 | `Farm-sato-v0.16-0.1/` | `Toporin/SatochipApplet` `048d789a`, compiled here | **AGPL-3.0** |
@@ -134,28 +137,66 @@ runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
 - pcscd lists two slots of the one reader (`SatochipSim 00 00` and `00 01`); the relay takes the
   first. The pcscd of the container does no hotplug (`-i`), by design.
 
-**A card that leaves in the middle: what the device does** (`evidence/card-leaves/`, one run,
-`card_leaves.py`: the transaction on screen, `unplug` on the control port, `Confirm`, `replug`,
-the request again).
+**A card that leaves in the middle: what the device did, and what it does now**
+(`evidence/card-leaves/`: the first run as `card-leaves-before.json`, the run after the change
+with its four pictures, and `card_leaves.py`, which made both: the transaction on screen,
+`unplug` on the control port, `Confirm`, `OK`, `replug`, the PIN, the request again).
 
-- It signs nothing, and it stays up: `Confirm` with the card gone brings the menu back and
-  answers the host in 2.25 s.
-- The answer names the wrong reason: `error: We didn't add any signatures! Maybe you forgot to
-  import the wallet? Scan the wallet descriptor to import it.` The wallet is imported; the card
+What it did, the first time (`card-leaves-before.json`):
+
+- It signed nothing, and it stayed up: `Confirm` with the card gone brought the menu back and
+  answered the host in 2.25 s.
+- The answer named the wrong reason: `error: We didn't add any signatures! Maybe you forgot to
+  import the wallet? Scan the wallet descriptor to import it.` The wallet was imported; the card
   was not there.
-- The panel says nothing: from the review it goes straight to `What do you want to do?`. A user
-  who tapped `Confirm` is not told that nothing was signed.
-- Once the card is back the next request is refused with `error: Device is locked` (in 0.03 s):
-  the device locked itself when its session with the card broke. That is the right instinct; the
-  menu had stayed on the panel in the meantime.
-- The relay process stays up when the card leaves. A client asking it after the card under it
-  was replaced (`fresh`) gets `error: failed to communicate with card`; whether its link recovers
-  when the card comes back was not shown, the device being locked by then.
+- The panel said nothing: from the review it went straight to `What do you want to do?`.
+- Once the card was back the next request was refused with `error: Device is locked` (in
+  0.03 s), the menu still on the panel.
 
-For the port to the board these are three things to decide on, found with no hardware: the text
-of the refusal, a word on the panel when a signature fails, and the lock shown when the card's
-session is gone. They are not changed here: the texts are the spec's, and the device app is the
-one every surface is judged on.
+It was wrong in three places, and none of them is the panel's text of the spec:
+
+1. **The device** threw away what the card said: `rust/crypto/src/sign.rs` turned the error of
+   the card into a wallet error, and the request ended with the line of a wallet without a key;
+   and the end of a request that was refused only went back to the menu
+   (`rust/model/src/host_answer.rs`).
+2. **The relay** never took the card again. After a removal pcscd refuses the handle it gave,
+   and `PcscCard::transmit` (`rust/satochip/src/pcsc.rs`) mapped the error and did nothing more:
+   the relay was good for nothing until it was started again, on the reader of a desktop as on
+   the virtual one. And the client of the relay (`UnixCard`, `unix.rs`) read every failure as
+   `failed to communicate with card`, even where the relay had said `card is not present`.
+3. **The simulator's card** did not come back from its power cycle: after `reset()` of jCardSim
+   nothing is selected, and the applet answered `6999` to every SELECT until something else was.
+   A card that powers up has its card manager selected: one command in `PowerSimCli.java`.
+
+What it does now (`card-leaves.json`; decisions of this lane, the spec not changed: the alert is
+the `error` state the camera and the card hosts already use):
+
+- The host is told what the card said: `error: card is not present`.
+- The panel says `Smartcard error: Nothing was signed (card is not present). Put the card back
+  and enter its PIN.` The OK of the alert goes to the PIN screen.
+- The device is locked from that moment, as it was by instinct; the panel no longer shows a menu.
+- The card back, its PIN given, the same request is signed by the same card and mined by Core:
+  0.35 s from the request to the answer.
+- The relay takes the card again where pcscd says it left and the command goes once more; where
+  the card is not back, the error says so.
+
+Pinned by: `rust/satochip/tests/device_flow.rs`
+(`card_taken_while_the_transaction_is_on_screen_signs_nothing_and_says_so`, the model over the
+real crypto and the mock card taken out of its slot), the unit test of the line
+(`rust/model/src/hostlines.rs`) and of what the relay said (`rust/satochip/src/unix.rs`), and the
+Robot story "The card leaves while a transaction is on screen" (the pcscd chain only: the hands
+of the user are the bridge's; skipped elsewhere, and a skip is not a fail). On the changed tree:
+`cargo test` of the four crates touched, 763 tests, 0 failed (model 344, crypto 115, satochip 48,
+device 256 on the host); the ten journeys 37 of 37 over pcscd (0.14-0.2) and on TCP (0.14-0.2,
+0.16-0.2).
+
+The physical card was not touched for this: the reader of the bench goes through the same relay.
+
+**Two things called vcard.** `rust/board/tools/vcard.py` on `main` (#137) takes the seat of the
+virtual Java Card the bench exports through labgrid: one card for every project, had by lease,
+running the echo applet today. This chain is its twin for the Satochip applet on the host of a
+lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a place
+`vcard-satochip` of the bench (below). The names are the owner's to tell apart, if they should.
 
 ## Reproduce
 
@@ -185,7 +226,7 @@ through the device; with one, the device is at its main menu after the PIN.
 
 | what | takes | worth it |
 |---|---|---|
-| **A journey of a card that leaves**, once the device's answers to it are decided (the three findings above) | a keyword over the control port (the probe that found them is in the evidence) | yes: it is a board item that can be judged with no board |
+| **A journey of a card that leaves** (done: the Robot story, after the change of the device, the relay and the simulator server) | a keyword over the control port (the probe that found them is in the evidence) | yes: it is a board item that can be judged with no board |
 | **Any applet version, in a matrix** | one line in `vcard_inputs.sh` per version (the runner finds `Farm-sato-v<version>`) | done for three: 0.14-0.2, 0.16-0.1, 0.16-0.2, 37 of 37 each; the next tag is one line |
 | **A slow or a faulty card** (`--apdu-delay-ms` of the bridge; a fault or two of its own: a status word, a short answer) | a few lines in `vicc.py` (MIT) | for the error paths of the device and of the host: yes, once a journey asks for it |
 | **One image with the JVM, the bridge and the pcscd** (the applet classes fetched at run time, as now: they are AGPL) | a Dockerfile (~400 MB with a JDK); `up` becomes one `docker run` | on a CI VM or a laptop with no JDK: yes; on this host, where the chain is two scripts, not yet |

@@ -35,81 +35,91 @@
       ]
     },
     "picture": "01-main-menu.png",
-    "seconds": 0.795
-  },
-  "review": {
-    "buttons": [
-      {
-        "text": "Cancel",
-        "value": null
-      },
-      {
-        "text": "Confirm",
-        "value": null
-      }
-    ],
-    "event": "screen",
-    "labels": [],
-    "message": "",
-    "note": "",
-    "popup": true,
-    "screen": "TransactionScreen",
-    "seq": 7,
-    "template": "transaction",
-    "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+    "seconds": 0.727
   },
   "review_picture": "02-1-review.png",
   "control": {
     "unplug": "OK unplug",
     "replug": "OK replug"
   },
-  "relay_alive_after_unplug": true,
   "after_confirm": [
     {
       "event": "screen",
-      "popup": false,
-      "screen": "Menu",
-      "title": "What do you want to do?"
+      "screen": "Alert",
+      "template": "alert",
+      "title": "Smartcard error",
+      "message": "Nothing was signed (card is not present).\n\nPut the card back and enter its PIN."
     },
     {
       "event": "host",
-      "result": "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
+      "result": "error: card is not present"
     },
     {
       "event": "ack"
     }
   ],
-  "seconds_to_answer": 2.25,
+  "seconds_to_answer": 2.22,
   "after_confirm_picture": "03-2-after-confirm.png",
   "screen_after": {
     "event": "screen",
+    "screen": "Alert",
+    "template": "alert",
+    "title": "Smartcard error",
+    "message": "Nothing was signed (card is not present).\n\nPut the card back and enter its PIN."
+  },
+  "after_ok": [
+    {
+      "event": "screen",
+      "screen": "PinScreen",
+      "template": "pin",
+      "title": "Enter your PIN code"
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "after_ok_picture": "04-3-after-ok.png",
+  "locked": [
+    {
+      "event": "host",
+      "result": "error: Device is locked"
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "pin_again": {
+    "title": "What do you want to do?",
+    "message": "",
     "popup": false,
+    "buttons": [
+      "Wallets",
+      "Master public keys",
+      "Deterministic derivation (BIP-85)",
+      "Scan QR code",
+      "Open SD card file",
+      "Lock device",
+      "Settings"
+    ]
+  },
+  "request_after_replug": {
+    "taps": 2,
+    "seconds": 0.35,
+    "answer": "a PSBT of 356 bytes",
+    "core": {
+      "complete": true,
+      "mempool": true,
+      "txid": "50c02fb3bac2f1b6a3c90a99818f59646debd66fb053ddc98fd84bc9fcacc570",
+      "confirmations": 1
+    }
+  },
+  "screen_last": {
+    "event": "screen",
     "screen": "Menu",
+    "template": "menu",
     "title": "What do you want to do?"
   },
-  "device_process_alive": null,
-  "relay_alive_after_the_answer": true,
-  "after_replug": {
-    "taps": 1,
-    "result": "error: Device is locked",
-    "seconds": 0.03
-  },
-  "relay_alive_at_end": true,
   "relay_log": [
     "serving /tmp/specte-vcard/satochip.sock"
-  ],
-  "vicc_tail": [
-    "powersim: applet org.satochip.applet.CardEdge installed and selected",
-    "powersim: control port 36497",
-    "15:47:23 vicc: power control on 127.0.0.1:34443",
-    "15:47:23 vicc: serving vpcd 127.0.0.1:60723 (ATR 3B858131FE458073C8211084)",
-    "15:47:23 vicc: attached to vpcd slot",
-    "powersim: apdu client connected on port 40993",
-    "15:47:30 vicc: card unplugged (vpcd slot ejected)",
-    "powersim: power cycle (transient memory cleared, applet kept)",
-    "15:47:30 vicc: simulator power -> OK power-cycled",
-    "15:47:30 vicc: power control: unplug -> OK unplug",
-    "15:47:32 vicc: power control: replug -> OK replug",
-    "15:47:32 vicc: attached to vpcd slot"
   ]
 }

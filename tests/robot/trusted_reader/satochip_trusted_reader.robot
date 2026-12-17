@@ -15,6 +15,8 @@ Documentation     The trusted reader on a Satochip: the device of specte-rs (one
 ...               The card behind a pcscd of the run too, as a reader of pcscd (the path of the card
 ...               of the bench; needs docker):
 ...               ... --variable CARD_VIA:pcsc
+...               The card taken out and put back while the device is up is a story of that card
+...               only (its bridge plays the hands of the user); it is skipped elsewhere.
 Library           trusted_reader.TrustedReaderLibrary    out=${OUTPUT DIR}/run
 Suite Setup       Take The Card
 Suite Teardown    Stop Everything
@@ -51,6 +53,29 @@ A transaction is shown, approved on the device, signed by the card and mined by 
     ${txid}=    Signature Should Be Judged By Regtest    ${signed}
     Log    the card signed; Core mined ${txid}
     Capture Panel    signed
+
+The card leaves while a transaction is on screen: nothing is signed, and it comes back
+    Skip If    '${CARD VIA}' != 'pcsc'    the hands of the user need the bridge of a virtual card
+    Start Isolated Regtest
+    Fund Card Account
+    Request Transaction Signature
+    ${review}=    Capture Panel    review-card-in-hand
+    Take The Card Out
+    ${said}=    Tap Should Be Refused By The Card
+    Log    ${said}
+    Capture Panel    nothing-signed
+    Tap    OK
+    The Panel Should Ask For The Pin
+    Capture Panel    pin-after-the-card-left
+    Locked Device Should Refuse The Key
+    Put The Card Back
+    Unlock Card    pin=${CARD PIN}
+    Card Key Should Be The Test Vector
+    Request Transaction Signature
+    ${signed}=    Approve Transaction
+    ${txid}=    Signature Should Be Judged By Regtest    ${signed}
+    Log    the card is back; it signed; Core mined ${txid}
+    Capture Panel    signed-after-the-card-came-back
 
 Nothing of the card was changed
     Stop Trusted Reader
