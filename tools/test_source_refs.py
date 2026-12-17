@@ -156,6 +156,40 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", one.replace("'a'", quote).replace('"one"', '"two"'))
         self.assertNotEqual(x, self.symbol("text")["fp_struct"], "a quote inside a char literal begins no string")
 
+    def test_the_semicolon_of_a_type_is_no_end_of_an_item(self) -> None:
+        keys = "pub fn derive_keys(master: &[u8; 32]) -> [u8; 64] {\n    [0; 64]\n}\n\n"
+        card = "pub trait Card {\n    fn keys(&self, seed: &[u8; 32]) -> [u8; 64];\n}\n\n"
+        self.put("rust/device/src/lib.rs", keys + card + "pub fn g() {}\n")
+        fn = self.symbol("derive_keys")
+        self.assertEqual(fn["signature"], "pub fn derive_keys(master: &[u8; 32]) -> [u8; 64]")
+        self.assertEqual(fn["end"], 3)   # the body is read: the item did not end at the type of its parameter
+        declared = self.symbol("keys")
+        self.assertEqual(declared["signature"], "fn keys(&self, seed: &[u8; 32]) -> [u8; 64]")   # a declaration ends where it does
+        self.assertEqual(declared["end"], 6)
+        self.assertEqual(declared["owner"], "Card")
+        self.assertTrue(any(s["name"] == "g" for s in si.build(self.root)["symbols"]))   # nothing after it is lost
+        self.put("rust/device/src/lib.rs", keys.replace("[0; 64]", "[1; 64]") + card + "pub fn g() {}\n")
+        self.assertNotEqual(fn["fp_struct"], self.symbol("derive_keys")["fp_struct"])   # a change of the body is seen
+
+    def test_a_raw_string_ends_where_it_ends(self) -> None:
+        self.put("rust/device/src/lib.rs",
+                 'pub fn f() -> &\'static str { r"}" }\n\npub fn g() -> &\'static str { r##"##u"## }\n\npub fn h() {}\n')
+        names = {s["name"] for s in si.build(self.root)["symbols"]}
+        self.assertTrue({"f", "g", "h"} <= names, names)   # nothing after a raw string is lost
+        self.assertEqual(self.symbol("g")["end"], 3)
+
+    def test_an_attribute_is_part_of_what_an_item_is(self) -> None:
+        body = "fn t() {\n    assert!(true);\n}\n"
+        self.put("rust/device/src/lib.rs", "#[test]\n" + body)
+        a = self.symbol("t")
+        self.assertEqual(a["kind"], "test")
+        self.put("rust/device/src/lib.rs", "#[test]\n#[ignore]\n" + body)
+        b = self.symbol("t")
+        self.assertEqual(b["kind"], "test")
+        self.assertNotEqual(a["fp_struct"], b["fp_struct"])   # it no longer runs with the others: a change of content
+        self.put("rust/device/src/lib.rs", "#[test]\n" + body.replace("true", "false"))
+        self.assertNotEqual(b["fp_struct"], self.symbol("t")["fp_struct"])
+
     def test_a_python_fingerprint_sees_what_stands_around_the_body(self) -> None:
         code = ('import functools\n\n\n'
                 'def judge(x=1):\n'
@@ -262,6 +296,17 @@ class TestTheResolver(ATreeMadeForTheTest):
                          ("rust#specte-device::helper", "rust#specte-device::session::helper"))
         for c in ("rust#specte-device::helper", "rust#specte-device::session::helper"):
             self.assertEqual(sr.resolve_citation(c, self.root, symbols)["status"], "resolved", c)
+
+    def test_a_structured_reference_gives_the_citation_that_reads_back_as_what_it_selected(self) -> None:
+        self.put("rust/device/src/session.rs", "impl Session {\n    pub fn other(&self) {}\n}\n\nfn helper() {}\n")
+        self.put("rust/device/src/lib.rs", LIB + "\nfn helper() {}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "session::helper",
+                           "path_hint": "rust/device/src/session.rs"}, self.root, symbols)
+        self.assertEqual(said["status"], "resolved")
+        self.assertEqual(said["citation"], "rust#specte-device::session::helper")   # qualified: two symbols answer the short name
+        back = sr.resolve_citation(said["citation"], self.root, symbols)
+        self.assertEqual((back["status"], back["location"]["symbol"]), ("resolved", "specte-device::session::helper"))
 
     def test_a_fragment_names_a_thing_of_a_data_file(self) -> None:
         self.put("spec/screens.json", json.dumps({"screens": {"home": {"inputs": ["toggle switch"]}}}))
@@ -443,6 +488,21 @@ class TestTheCommands(ATreeMadeForTheTest):
         self.assertIn("specte-device::Session::slide", said["symbols"]["removed"])
         self.assertIn("INV.one", said["obligations_touched"])
         self.assertIn("specte-device::a_slide_works", said["tests_touched"])   # the unit test of the file went with it
+        # a symbol that moves and changes is said as moved and as changed: a move hides no change of content
+        self.put("rust/device/src/lib.rs", LIB + "\nmod judge;\n")
+        self.put("rust/device/src/judge.rs", "pub fn decides() -> bool { true }\n")
+        ledger = json.loads((self.root / "port/obligations.json").read_text(encoding="utf-8"))
+        ledger["obligations"][0]["evidence"].append("rust#specte-device::judge::decides")
+        (self.root / "port/obligations.json").write_text(json.dumps(ledger), encoding="utf-8")
+        code, _ = self.run_cmd("index", "--out", str(baseline))
+        self.assertEqual(code, 0)
+        (self.root / "rust/device/src/judge.rs").unlink()
+        self.put("rust/device/src/judge/mod.rs", "pub fn decides() -> bool { false }\n")
+        code, out = self.run_cmd("impact", "--baseline", str(baseline))
+        said = json.loads(out)
+        self.assertIn("specte-device::judge::decides", said["symbols"]["moved"])
+        self.assertIn("specte-device::judge::decides", said["symbols"]["content_changed"])
+        self.assertIn("INV.one", said["evidence_maybe_stale"])
         code, _ = self.run_cmd("impact")
         self.assertEqual(code, 2)   # no baseline, said so
 

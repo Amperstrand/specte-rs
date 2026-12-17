@@ -232,7 +232,7 @@ def resolve_rust_symbol(ref: dict, symbols: Symbols) -> Resolution:
                           f"{len(matches)} candidates named {crate}::{symbol}",
                           [{"symbol": s["id"], "path": s["path"], "line": s["line"]} for s in matches[:8]])
     s = matches[0]
-    cite = cite_of(s)
+    cite = cite_of(s, symbols)   # the citation reads back as what was selected: a short name two symbols answer is written qualified
     same_fp = (not want_fp) or s["fp_struct"] == want_fp
     at_hint = s["path"] == (hint or s["path"])
     if want_fp and not same_fp:
@@ -273,7 +273,7 @@ def resolve_rust_test(ref: dict, symbols: Symbols) -> Resolution:
     s = candidates[0]
     want = ref.get("fingerprint", "").replace("struct:", "")
     if want and want != s["fp_struct"]:
-        return Resolution("content-changed", cite_of(s), _location(s),
+        return Resolution("content-changed", cite_of(s, symbols), _location(s),
                           f"the test body changed ({want} then, {s['fp_struct']} now)")
     status = "resolved-relocated" if hint and s["path"] != hint else "resolved"
     return Resolution(status, f"{RUST_CITE}{s['id']}", _location(s),
@@ -294,9 +294,9 @@ def resolve_py_symbol(ref: dict, symbols: Symbols) -> Resolution:
     s = matches[0]
     want = ref.get("fingerprint", "").replace("struct:", "")
     if want and want != s["fp_struct"]:
-        return Resolution("content-changed", cite_of(s), _location(s),
+        return Resolution("content-changed", cite_of(s, symbols), _location(s),
                           "the structure differs from what the reference kept")
-    return Resolution("resolved", cite_of(s), _location(s), _config_note(s))
+    return Resolution("resolved", cite_of(s, symbols), _location(s), _config_note(s))
 
 
 def resolve_spec_entity(ref: dict, symbols: Symbols) -> Resolution:
@@ -326,7 +326,7 @@ def resolve_text_anchor(ref: dict, root: Path, symbols: Symbols) -> Resolution:
     inside = symbols.around(ref["file"], line)
     if inside:
         s = inside[0]
-        return Resolution("resolved", cite_of(s), _location(s), f"the line {line} is inside {s['id']}")
+        return Resolution("resolved", cite_of(s, symbols), _location(s), f"the line {line} is inside {s['id']}")
     return Resolution("resolved", f"{ref['file']}#find={ref['find']}", {"path": ref["file"], "line": line})
 
 
@@ -359,7 +359,7 @@ def resolve_legacy(ref, root: Path, symbols: Symbols) -> Resolution:
         inside = [s for s in symbols.around(ref["file"], line) if s["name"] == ref["test"]]
         if inside:
             s = inside[0]
-            cite = cite_of(s)
+            cite = cite_of(s, symbols)
             return Resolution("resolved", cite, _location(s))
         return Resolution("resolved", f"{ref['file']}#test:{ref['test']}", {"path": ref["file"], "line": line})
     if "find" in ref:
@@ -557,11 +557,11 @@ def convert_ref(ref, root: Path, symbols: Symbols) -> tuple[dict | str, str, str
             if s["lang"] == "rust" and s.get("test_target"):
                 return ({"kind": "rust-test", "crate": s["crate"], "target": s["test_target"],
                          "symbol": s["name"], "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
-                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s))
+                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s, symbols))
             if s["lang"] == "rust":
                 return ({"kind": "rust-test", "crate": s["crate"], "symbol": s["name"],
                          "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},
-                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s))
+                        f"converted: the test `{ref['test']}` of {s['path']}", cite_of(s, symbols))
             return ({"kind": "py-symbol", "module": s["module"], "symbol": s["qualified"].split("::")[-1]
                      if not s["owner"] else f"{s['owner']}::{s['name']}",
                      "path_hint": s["path"], "fingerprint": "struct:" + s["fp_struct"]},

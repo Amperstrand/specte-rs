@@ -338,10 +338,10 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
     for sid in sorted(set(old) & set(new)):
         a, b = old[sid], new[sid]
         if a["path"] != b["path"]:
-            moved.append(sid)   # the identity kept, the place moved (content said below when it changed too)
-        elif a["fp_struct"] != b["fp_struct"]:
-            changed.append(sid)
-        elif a["fp_text"] != b["fp_text"]:
+            moved.append(sid)   # the identity kept, the place moved
+        if a["fp_struct"] != b["fp_struct"]:
+            changed.append(sid)   # said on its own: a move hides no change of content
+        elif a["path"] == b["path"] and a["fp_text"] != b["fp_text"]:
             formatting.append(sid)
     then = sr.Symbols(baseline)   # the index as it was saved, for what a citation named that day
 

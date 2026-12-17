@@ -146,6 +146,8 @@ def blank_rust_comments(text: str, strings_too: bool = False, literals: list[str
             while k < n and text[k] == "#":
                 hashes, k = hashes + 1, k + 1
             end = '"' + "#" * hashes
+            if k < n and text[k] == '"':
+                k += 1   # searched for past the opening quote: `r"}"` is a string of one char
             j = text.find(end, k)
             j = n if j < 0 else j + len(end)
             if strings_too:
@@ -185,16 +187,34 @@ def block_end(clean: str, open_at: int) -> int:
     return len(clean) - 1
 
 
+def item_shape(clean: str, at: int) -> tuple[int | None, int | None]:
+    """(where the `{` that opens the body of the item at `at` stands, where the
+    `;` that ends the item without a body stands): one of the two, or neither
+    when the text ends first. A `;` inside brackets is no terminator - it is
+    one of a type (`[u8; 32]`, which made a function of such a parameter end at
+    its signature) - and a `{` inside them is a const block, not the body."""
+    brackets = braces = 0
+    for i in range(at, len(clean)):
+        c = clean[i]
+        if c in "([":
+            brackets += 1
+        elif c in ")]":
+            brackets = max(0, brackets - 1)
+        elif c == "{":
+            if not brackets and not braces:
+                return i, None
+            braces += 1
+        elif c == "}":
+            braces = max(0, braces - 1)
+        elif c == ";" and not brackets and not braces:
+            return None, i
+    return None, None
+
+
 def find_body(clean: str, at: int) -> tuple[int, int] | None:
-    """(open, close) of the first `{` from `at` on, when one comes before the
-    `;` that would end the item without a body."""
-    open_at = clean.find("{", at)
-    semi = clean.find(";", at)
-    if open_at < 0:
-        return None
-    if semi >= 0 and semi < open_at:
-        return None
-    return open_at, block_end(clean, open_at)
+    """(open, close) of the body of the item at `at`, when it has one."""
+    open_at, _ = item_shape(clean, at)
+    return None if open_at is None else (open_at, block_end(clean, open_at))
 
 
 class Ctx:
@@ -213,9 +233,8 @@ def impl_head(clean: str, at: int) -> tuple[str, str, int] | None:
     closes), read from the head between `impl` and the `{` that opens the body.
     The type is the last path of the head with its generics off; `impl Trait
     for Type` keeps them apart."""
-    open_at = clean.find("{", at)
-    semi = clean.find(";", at)
-    if open_at < 0 or (0 <= semi < open_at):
+    open_at, _ = item_shape(clean, at)
+    if open_at is None:
         return None
     head = clean[at:open_at].strip()
     head = re.sub(r"\s+where\b.*$", "", head, flags=re.S).strip()
@@ -265,7 +284,9 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
         # or in a file of its own under `tests/`; a helper fn beside those tests is a function
         is_test = kind == "fn" and is_test_attr()
         qualified = "::".join(p for p in (mod, owner, name) if p)
-        body_text = text[at:body[1] + 1] if body else text[at:at + len(header)]
+        # the attributes above the item are part of what it is: `#[ignore]`, `#[cfg(..)]`,
+        # `#[should_panic]` change what the item does without a sign in the item itself
+        body_text = "".join(attrs) + (text[at:body[1] + 1] if body else text[at:at + len(header)])
         out.append({
             "id": "::".join(p for p in (crate, qualified) if p) if qualified else name,
             "crate": crate, "module": mod, "name": name, "owner": owner or "",
@@ -347,9 +368,9 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
         item = ITEM.match(stripped)
         if item and not any(c.kind == "fn" for c in stack):
             kind, name = item.group(1), item.group(2)
-            body = find_body(scan, at)
-            header_end = body[0] if body else scan.find(";", at)
-            header_end = header_end if header_end >= 0 else at + len(stripped)
+            open_at, semi = item_shape(scan, at)
+            body = None if open_at is None else (open_at, block_end(scan, open_at))
+            header_end = open_at if open_at is not None else (semi if semi is not None else at + len(stripped))
             header = clean[at:header_end].strip() or stripped
             if kind == "fn":
                 emit("fn", name, at, header, body, test_target if test_target else None)

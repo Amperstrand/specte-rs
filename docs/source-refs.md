@@ -116,7 +116,11 @@ on the host through its alias `host-test`
 
 Three per symbol: of the signature, of the structure and of the raw text. The
 structural one blanks comments, drops whitespace and keeps every token - string
-and char literals verbatim; for Python it is the whole definition: the
+and char literals verbatim; for Rust the attributes above the item stand in it
+(`#[ignore]`, `#[cfg(..)]`, `#[should_panic]` change what an item does without
+a sign in the item itself), and an item ends at its `;` only outside brackets,
+so the `;` of a type (`[u8; 32]`) cuts no function off its body; for Python it
+is the whole definition: the
 arguments and their defaults, the decorators, the bases of a class, and the
 body with its docstring off - so a reformat of the same code gives what it was
 while a change of content does not. Fingerprints are change indicators, not
