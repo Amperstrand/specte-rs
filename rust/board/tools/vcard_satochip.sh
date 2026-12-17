@@ -1,0 +1,246 @@
+#!/bin/bash
+# vcard_satochip.sh — a Satochip with no hardware, at the level a host sees a card: the applet
+# in jCardSim, behind a vpcd slot that a pcscd of this run (a container) serves as a reader.
+# A client of that pcscd gets what it gets with a card in a reader: a reader by name
+# ("SatochipSim"), a card that comes and goes, the protocol of the slot. So the code of specte-rs
+# that talks to the card of the bench (`PcscCard`, T=1 of its own on top of pcscd, the relay
+# `satochip-tool serve --reader`) runs as it does there, with nothing on the bench touched.
+#
+#   vcard_satochip.sh up <0.14-0.2|0.16-0.1>   a factory-fresh card, PIN and PUK of test material
+#                                              set, the relay served on $VCARD_WORK/satochip.sock
+#   vcard_satochip.sh fresh [<version>]        the card factory-fresh again, set up again, on the
+#                                              same reader (another version: the chain comes up again)
+#   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
+#   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
+#
+# Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
+# `Farm-sato-<version>/`: see `vcard_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
+# (default /tmp/specte-vcard: the socket of the relay needs a short path); VCARD_IMAGE
+# (default specte-vcard-pcscd:1, built once from ubuntu:24.04 and its pcscd); VCARD_DRIVER (the
+# vpcd driver of pcscd).
+#
+# What is never done here: anything of the system pcscd (it serves the readers of the bench, and
+# the container is started with `-i`: it does not scan for readers), and anything of another
+# simulator of the host (processes are stopped by the pid this script wrote, nothing by name).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SIM="${VCARD_SIM:-$(cd "$HERE/../../.." && pwd)/build/trusted-reader/sim}"
+TOOL="${SATOCHIP_TOOL:-satochip-tool}"
+WORK="${VCARD_WORK:-/tmp/specte-vcard}"
+IMAGE="${VCARD_IMAGE:-specte-vcard-pcscd:1}"
+DRIVER="${VCARD_DRIVER:-/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so}"
+CONTAINER=specte-vcard-pcscd
+[ -n "$SIM" ] && [ -n "$WORK" ] || { echo "VCARD_SIM and VCARD_WORK are not to be empty" >&2; exit 2; }
+READER=SatochipSim
+AID=5361746F43686970               # "SatoChip"
+PIN=1234                           # test material: the card is a JVM of this run
+PUK=1234567890123456
+
+ensure_image() {  # the pcscd of the run, installed once (the first time needs the network, for
+  # apt); after it, `up` starts in seconds and needs none. The image is built on the network of
+  # the host: on some daemons the bridge of a build has no way out
+  docker image inspect "$IMAGE" > /dev/null 2>&1 && return 0
+  echo "build $IMAGE once: ubuntu:24.04 and its pcscd" >&2
+  local dockerfile="FROM ubuntu:24.04
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq pcscd >/dev/null \
+    && rm -rf /var/lib/apt/lists/*"
+  if ! printf '%s\n' "$dockerfile" | docker build --network host -q -t "$IMAGE" - > /dev/null 2>&1; then
+    if ! printf '%s\n' "$dockerfile" | docker build -q -t "$IMAGE" - > /dev/null 2>&1; then
+      echo "the image $IMAGE could not be built (is the network of the host up to apt's mirrors?)" >&2
+      exit 1
+    fi
+  fi
+}
+
+free_port() { python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])'; }
+pid_of() { [ -f "$1" ] && cat "$1" 2>/dev/null || true; }
+alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
+stop_pid() {  # a process of this script by its pid file, its children after it; and waited for,
+  # so that what it held (a port, the slot) is free when the next one starts
+  local pid; pid="$(pid_of "$1")"
+  [ -n "$pid" ] || return 0
+  local child gone
+  for child in $(pgrep -P "$pid" 2>/dev/null || true); do kill "$child" 2>/dev/null || true; done
+  kill "$pid" 2>/dev/null || true
+  for _ in $(seq 1 40); do
+    gone=yes
+    alive "$pid" && gone=""
+    for child in $(pgrep -P "$pid" 2>/dev/null || true); do alive "$child" && gone=""; done
+    [ -n "$gone" ] && break
+    sleep 0.25
+  done
+  alive "$pid" && kill -9 "$pid" 2>/dev/null || true
+  rm -f "$1"
+}
+
+log_tail() { echo "--- $1:" >&2; tail -n "${2:-6}" "$1" >&2 || true; }
+
+classes_of() {  # version -> the directory of the applet's classes and its class
+  local classes
+  case "$1" in
+    0.14-0.2) classes="$SIM/Farm-sato-v0.14-0.2" ;;
+    0.16-0.1) classes="$SIM/Farm-sato-v0.16-0.1" ;;
+    *) echo "no applet of version $1 here (0.14-0.2, 0.16-0.1)" >&2; exit 2 ;;
+  esac
+  local applet=org.satochip.applet.CardEdge
+  [ -f "$classes/org/satochip/applet/Satochip.class" ] && applet=org.satochip.applet.Satochip
+  echo "$classes $applet"
+}
+
+ports() {
+  [ -f "$WORK/ports" ] || printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' "$(free_port)" "$(free_port)" "$(free_port)" "$(free_port)" > "$WORK/ports"
+  . "$WORK/ports"
+}
+
+control() {  # a command to the control port of the bridge (ping, unplug, replug, fresh, cycle):
+  # the first line of what it answered; nothing when the bridge does not answer
+  exec 3<>"/dev/tcp/127.0.0.1/$CTRL" 2> /dev/null || return 1
+  printf '%s\n' "$1" >&3
+  timeout 5 head -n1 <&3 || true
+  exec 3>&- 2> /dev/null || true
+}
+
+start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behind it
+  local classes applet pid
+  read -r classes applet <<<"$(classes_of "$1")"
+  [ -d "$classes" ] || { echo "no classes of the applet at $classes (vcard_inputs.sh)" >&2; exit 2; }
+  if [ ! -f "$SIM/out/satochip/sim/PowerSimCli.class" ]; then
+    javac -cp "$SIM/simulator.jar" -d "$SIM/out" "$SIM/src/PowerSimCli.java"
+  fi
+  setsid nohup python3 "$SIM/vicc.py" --vpcd-host 127.0.0.1 --vpcd-port "$VPCD" --sim-port "$SIMP" \
+    --aid "$AID" --applet "$applet" --classdir "$classes/" \
+    --java-cmd "java -cp $SIM/out:$SIM/simulator.jar satochip.sim.PowerSimCli" \
+    --sim-control-port "$SIMCTL" --control-port "$CTRL" > "$WORK/vicc.log" 2>&1 < /dev/null &
+  pid=$!; echo "$pid" > "$WORK/vicc.pid"
+  for _ in $(seq 1 80); do
+    grep -q 'power control on' "$WORK/vicc.log" 2>/dev/null && return 0
+    alive "$pid" || break
+    sleep 0.5
+  done
+  log_tail "$WORK/vicc.log" 12
+  echo "the bridge did not come up" >&2; exit 1
+}
+
+wait_reader() {  # the reader of the slot, as that pcscd lists it
+  for _ in $(seq 1 60); do
+    if [ -S "$WORK/run/pcscd.comm" ] && PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers 2>/dev/null | grep -q "^$READER"; then
+      return 0
+    fi
+    docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is gone:" >&2; docker logs --tail 12 "$CONTAINER" >&2 2>/dev/null || true; exit 1; }
+    sleep 1
+  done
+  echo "the reader $READER did not show" >&2; exit 1
+}
+
+start_relay() {
+  local pid
+  rm -f "$WORK/satochip.sock" "$WORK/relay.log"
+  PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" setsid nohup "$TOOL" serve --reader "$READER" --socket "$WORK/satochip.sock" \
+    > "$WORK/relay.log" 2>&1 < /dev/null &
+  pid=$!; echo "$pid" > "$WORK/relay.pid"
+  for _ in $(seq 1 40); do
+    grep -q serving "$WORK/relay.log" 2>/dev/null && return 0
+    alive "$pid" || break
+    sleep 0.25
+  done
+  log_tail "$WORK/relay.log"; echo "the relay did not serve" >&2; exit 1
+}
+
+setup_card() { "$TOOL" --socket "$WORK/satochip.sock" setup --pin "$PIN" --puk "$PUK"; }
+
+card_ready() {  # the relay on the card and the card answering: a few tries, as a bridge that just
+  # started is attached to the slot of the pcscd a moment later
+  local _
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    start_relay
+    if "$TOOL" --socket "$WORK/satochip.sock" status > /dev/null 2>&1; then return 0; fi
+    stop_pid "$WORK/relay.pid"
+    sleep 1
+  done
+  log_tail "$WORK/relay.log"
+  echo "the card behind the relay does not answer" >&2; exit 1
+}
+
+card_up() {  # a factory-fresh card (its JVM is new) on the slot of the pcscd that is up
+  stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
+  rm -f "$WORK/vicc.log"
+  start_card "$1"
+  wait_reader
+  card_ready
+  setup_card
+}
+
+case "${1:-}" in
+  up)
+    version="${2:?an applet version: 0.14-0.2, 0.16-0.1}"
+    if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+      echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
+    fi
+    mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"
+    hex="$(printf '0x%04X' "$VPCD")"
+    cat > "$WORK/vpcd.conf" <<EOF
+FRIENDLYNAME     $READER
+DEVICENAME       /dev/null:$hex
+LIBPATH          $DRIVER
+CHANNELID        $hex
+EOF
+    docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
+    rm -f "$WORK/run/pcscd.comm" "$WORK/run/pcscd.pub"
+    ensure_image
+    # `-i`: the pcscd of the container takes the one reader of vpcd.conf and scans for none
+    docker run -d --name "$CONTAINER" --label ai-legion.lane=specte-trusted-reader --network host \
+      -v "$WORK/run:/run/pcscd" -v "$WORK/vpcd.conf:/etc/vpcd.conf:ro" -v "$DRIVER:$DRIVER:ro" "$IMAGE" \
+      pcscd -f -i --disable-polkit -c /etc/vpcd.conf > /dev/null
+    card_up "$version"
+    echo "up: $WORK"
+    "$TOOL" --socket "$WORK/satochip.sock" status
+    ;;
+  fresh)
+    # Another card, factory-fresh, on the same bridge and the same slot (`fresh` of the control
+    # port: the applet is installed again, the slot ejected and attached again). The relay is
+    # started again: the one before held the card that is gone. Another applet than the one
+    # running is a new bridge, so the chain comes up again.
+    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is not running" >&2; exit 3; }
+    ports
+    version="${2:-$(cat "$WORK/version" 2>/dev/null || echo 0.14-0.2)}"
+    if [ "$version" != "$(cat "$WORK/version" 2>/dev/null)" ]; then
+      "$0" down > /dev/null; exec "$0" up "$version"
+    fi
+    stop_pid "$WORK/relay.pid"
+    answer="$(control fresh)"
+    if [ "$answer" != "OK fresh" ]; then
+      echo "the bridge did not answer \`fresh\` (${answer:-nothing}): the chain comes up again" >&2
+      "$0" down > /dev/null; exec "$0" up "$version"
+    fi
+    sleep 2
+    card_ready
+    setup_card
+    "$TOOL" --socket "$WORK/satochip.sock" status
+    ;;
+  readers)
+    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers
+    ;;
+  status)
+    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    "$TOOL" --socket "$WORK/satochip.sock" status
+    ;;
+  env)
+    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    echo "export PCSCLITE_CSOCK_NAME='$WORK/run/pcscd.comm'"
+    echo "export SPECTE_VCARD_SOCKET='$WORK/satochip.sock'"
+    echo "# the reader: $READER"
+    ;;
+  down)
+    stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
+    docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
+    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock"
+    echo "down: $WORK"
+    ;;
+  *)
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac
