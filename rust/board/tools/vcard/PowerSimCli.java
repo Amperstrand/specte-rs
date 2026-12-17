@@ -41,6 +41,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UncheckedIOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URI;
@@ -110,7 +111,7 @@ public final class PowerSimCli {
     }
 
     private static void serveApdus(int port) throws IOException {
-        try (ServerSocket server = new ServerSocket(port);
+        try (ServerSocket server = new ServerSocket(port, 50, InetAddress.getLoopbackAddress());
              Socket client = server.accept();
              InputStream rawIn = client.getInputStream();
              BufferedOutputStream out = new BufferedOutputStream(client.getOutputStream())) {
@@ -187,7 +188,7 @@ public final class PowerSimCli {
 
     private static void serveControl(int port) {
         Thread thread = new Thread(() -> {
-            try (ServerSocket server = new ServerSocket(port)) {
+            try (ServerSocket server = new ServerSocket(port, 50, InetAddress.getLoopbackAddress())) {
                 System.out.println("powersim: control port " + port);
                 while (true) {
                     try (Socket client = server.accept();

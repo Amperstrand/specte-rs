@@ -14,6 +14,8 @@
 #   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
 #   vcard_satochip.sh control <command>       a command to the bridge of the card (ping, unplug,
 #                                              replug, cycle): the hands of the user
+#   With VCARD_BENCH=1 the card is the one of the bench, under the lease of the labgrid place
+#   vcard-satochip: the same commands, another card (tools/labgrid/vcard-satochip/README.md).
 #   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
 #
 # Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
@@ -40,6 +42,18 @@ DRIVER="${VCARD_DRIVER:-/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstran
 NET="${VCARD_NETWORK:-none}"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
 CONTAINER="specte-vcard-pcscd-$(printf '%s' "$WORK" | cksum | cut -d' ' -f1)"  # of its VCARD_WORK
+# VCARD_BENCH=1: the card of the bench instead of a chain of this lane — the virtual Satochip of
+# the labgrid place vcard-satochip (tools/labgrid/vcard-satochip): `up` takes the lease of the
+# place and starts the card, `down` stops it and gives the place back; `fresh`, `control`,
+# `readers`, `status` and `env` are the same. The same commands, the same relay, another card.
+BENCH="${VCARD_BENCH:-0}"
+PLACE=vcard-satochip                        # the place of the card of the bench
+LANE_SOCKET=/run/pcscd-lane-vsatochip.comm  # the lane pcscd instance of that place
+BENCH_UNIT=vcard-satochip.service           # the card: started under the lease, stopped with it
+BENCH_CONTROL_PORT=36185                    # the control port of that card, on 127.0.0.1
+COORD="${LG_COORDINATOR:-127.0.0.1:20408}"  # the labgrid coordinator
+PCSCD_SOCKET="$WORK/run/pcscd.comm"         # the pcscd the relay and the readers are on
+[ "$BENCH" = 1 ] && PCSCD_SOCKET="$LANE_SOCKET"
 [ -n "$SIM" ] && [ -n "$WORK" ] || { echo "VCARD_SIM and VCARD_WORK are not to be empty" >&2; exit 2; }
 READER=SatochipSim
 AID=5361746F43686970               # "SatoChip"
@@ -131,18 +145,17 @@ in_chain() {  # a command in the network namespace of the chain (nothing of it o
 }
 
 control() {  # a command to the control port of the bridge (ping, unplug, replug, fresh, cycle):
-  # the first line of what it answered; nothing when the bridge does not answer. In the
-  # namespace of the chain, where the port of the bridge is, from the host
-  if [ "$NET" = none ]; then
-    in_chain bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$1" 2> /dev/null || exit 1
-      printf "%s\n" "$2" >&3
-      timeout 5 head -n1 <&3 || true' _ "$CTRL" "$1"
-    return
+  # the first line of what it answered; nothing when the bridge does not answer. The port is
+  # in the namespace of the chain (entered from the host), or on the host for the card of the
+  # bench
+  local port="${CTRL:-0}"
+  local enter=()
+  if [ "$BENCH" = 1 ]; then port="$BENCH_CONTROL_PORT"
+  elif [ "$NET" = none ]; then enter=(nsenter --no-fork --net="$(cat "$WORK/netns")")
   fi
-  exec 3<>"/dev/tcp/127.0.0.1/$CTRL" 2> /dev/null || return 1
-  printf '%s\n' "$1" >&3
-  timeout 5 head -n1 <&3 || true
-  exec 3>&- 2> /dev/null || true
+  "${enter[@]}" bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$1" 2> /dev/null || exit 1
+    printf "%s\n" "$2" >&3
+    timeout 5 head -n1 <&3 || true' _ "$port" "$1"
 }
 
 start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behind it
@@ -171,25 +184,30 @@ start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behin
 }
 
 wait_reader() {  # the reader of the slot, as that pcscd lists it; 1 when there is no way to it
+  local _
   for _ in $(seq 1 60); do
-    if [ -S "$WORK/run/pcscd.comm" ] && PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers 2>/dev/null | grep -q "^$READER"; then
+    if [ -S "$PCSCD_SOCKET" ] && PCSCLITE_CSOCK_NAME="$PCSCD_SOCKET" "$TOOL" readers 2>/dev/null | grep -q "^$READER"; then
       return 0
     fi
-    docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is gone:" >&2; docker logs --tail 12 "$CONTAINER" >&2 2>/dev/null || true; exit 1; }
-    if docker logs "$CONTAINER" 2>&1 | grep -q 'Address already in use'; then
-      echo "the pcscd did not get its port $VPCD: Address already in use" >&2
-      return 1
+    if [ "$BENCH" != 1 ]; then
+      docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is gone:" >&2; docker logs --tail 12 "$CONTAINER" >&2 2>/dev/null; exit 1; }
+      if docker logs "$CONTAINER" 2>&1 | grep -q 'Address already in use'; then
+        echo "the pcscd did not get its port $VPCD: Address already in use" >&2
+        return 1
+      fi
+    else
+      systemctl is-active --quiet "$BENCH_UNIT" || { journalctl -u "$BENCH_UNIT" -n 8 --no-pager >&2 2>/dev/null; echo "the card of the bench is not running ($BENCH_UNIT)" >&2; return 1; }
     fi
     sleep 1
   done
-  docker logs "$CONTAINER" 2>&1 | grep -E "$READER|vpcd|Address already" | tail -6 >&2
+  if [ "$BENCH" != 1 ]; then docker logs "$CONTAINER" 2>&1 | grep -E "$READER|vpcd|Address already" | tail -6 >&2; fi
   echo "the reader $READER did not show" >&2; return 1
 }
 
 start_relay() {
   local pid
   rm -f "$WORK/satochip.sock" "$WORK/relay.log"
-  PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" setsid nohup "$TOOL" serve --reader "$READER" --socket "$WORK/satochip.sock" \
+  PCSCLITE_CSOCK_NAME="$PCSCD_SOCKET" setsid nohup "$TOOL" serve --reader "$READER" --socket "$WORK/satochip.sock" \
     > "$WORK/relay.log" 2>&1 < /dev/null &
   pid=$!; echo "$pid" > "$WORK/relay.pid"
   for _ in $(seq 1 40); do
@@ -213,6 +231,51 @@ card_ready() {  # the relay on the card and the card answering: a few tries, as 
   done
   log_tail "$WORK/relay.log"
   echo "the card behind the relay does not answer" >&2; exit 1
+}
+
+lease() {  # the lease of the place of the card of the bench (labgrid): the one way to that card
+  LG_USERNAME="${LG_USERNAME:-vcard-satochip-$$}" labgrid-client -x "$COORD" -p "$PLACE" "$@"
+}
+
+bench_ready() {  # the control port of the card of the bench answering
+  local _ answer
+  for _ in $(seq 1 60); do
+    answer="$(control ping)"
+    [ "$answer" = "OK pong" ] && return 0
+    sleep 0.5
+  done
+  journalctl -u "$BENCH_UNIT" -n 8 --no-pager >&2 2>/dev/null || true
+  echo "the card of the bench did not answer on its control port" >&2; return 1
+}
+
+bench_up() {  # the card of the bench: the lease of its place, its unit started (a JVM is new:
+  # the applet factory-fresh), the reader waited for, the card set up. `down` gives the place
+  # back. One applet version, that of the card of the bench (VCARD_VERSION of its unit).
+  local version="$1" other
+  mkdir -p "$WORK"
+  command -v labgrid-client > /dev/null || { echo "no labgrid-client: the card of the bench is had through its lease" >&2; exit 2; }
+  if [ -f "$WORK/lease" ]; then
+    other="$(cat "$WORK/checkout" 2> /dev/null)"
+    [ "$other" = "$ROOT" ] || { echo "a card of the bench held by another checkout ($other) at $WORK:" \
+      "VCARD_WORK is the directory of this one" >&2; exit 2; }
+    echo "already up: $WORK (the card of the bench)"; exit 0
+  fi
+  if ! lease acquire > "$WORK/lease.log" 2>&1; then
+    log_tail "$WORK/lease.log" 3; echo "the place $PLACE is not to be had: another lane holds its lease" >&2; exit 1
+  fi
+  echo 1 > "$WORK/lease"
+  mkdir -p "$WORK/run"; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
+  bench_fresh "$version"
+}
+
+bench_fresh() {  # the card of the bench factory-fresh again (a new JVM), set up again
+  [ "$1" = "$(cat "$WORK/version" 2> /dev/null)" ] || { echo "the card of the bench is of one applet ($(cat "$WORK/version")): another version is the chain of this lane (vcard_satochip.sh up $1)" >&2; return 2; }
+  stop_pid "$WORK/relay.pid"
+  systemctl restart "$BENCH_UNIT"
+  bench_ready || return 1
+  wait_reader || return 1
+  card_ready
+  setup_card
 }
 
 card_up() {  # a factory-fresh card (its JVM is new) on the slot of the pcscd that is up
@@ -255,6 +318,11 @@ EOF
 case "${1:-}" in
   up)
     version="${2:?an applet version: 0.14-0.2, 0.16-0.1, 0.16-0.2}"
+    if [ "$BENCH" = 1 ]; then
+      bench_up "$version"
+      echo "up: $WORK (the card of the bench, under the lease of $PLACE)"
+      "$TOOL" --socket "$WORK/satochip.sock" status; exit 0
+    fi
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
       if [ "$(cat "$WORK/checkout" 2> /dev/null)" != "$ROOT" ]; then
         echo "a chain of another checkout ($(cat "$WORK/checkout" 2> /dev/null)) is up at $WORK:" \
@@ -273,7 +341,11 @@ case "${1:-}" in
     # port: the applet is installed again, the slot ejected and attached again). The relay is
     # started again: the one before held the card that is gone. Another applet than the one
     # running is a new bridge, so the chain comes up again.
-    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
+    if [ "$BENCH" = 1 ]; then
+      bench_fresh "${2:-$(cat "$WORK/version")}" && "$TOOL" --socket "$WORK/satochip.sock" status
+      exit $?
+    fi
     docker ps --format '{{.Names}}' | grep -qx "$CONTAINER" || { echo "the pcscd container is not running" >&2; exit 3; }
     ports
     version="${2:-$(cat "$WORK/version" 2>/dev/null || echo 0.14-0.2)}"
@@ -292,31 +364,36 @@ case "${1:-}" in
     "$TOOL" --socket "$WORK/satochip.sock" status
     ;;
   readers)
-    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
-    PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers
+    [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
+    PCSCLITE_CSOCK_NAME="$PCSCD_SOCKET" "$TOOL" readers
     ;;
   control)
-    ports
+    [ "$BENCH" = 1 ] || ports
     control "${2:?a command to the bridge: ping, unplug, replug, fresh, cycle}"
     ;;
   status)
-    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
+    [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
     "$TOOL" --socket "$WORK/satochip.sock" status
     ;;
   env)
-    [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
-    echo "export PCSCLITE_CSOCK_NAME='$WORK/run/pcscd.comm'"
+    [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
+    echo "export PCSCLITE_CSOCK_NAME='$PCSCD_SOCKET'"
     echo "export SPECTE_VCARD_SOCKET='$WORK/satochip.sock'"
     echo "# the reader: $READER"
     ;;
   down)
     stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
     docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
-    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock" "$WORK/netns" "$WORK/checkout"
+    if [ -f "$WORK/lease" ]; then  # the card of the bench: stopped, and the place given back
+      systemctl stop "$BENCH_UNIT" 2> /dev/null || true
+      lease release > /dev/null 2>&1 || true
+    fi
+    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock" "$WORK/netns" "$WORK/checkout" \
+      "$WORK/lease" "$WORK/lease.log"
     echo "down: $WORK"
     ;;
   *)
-    sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

@@ -56,7 +56,7 @@ from_github "simulator.jar" Amperstrand/specter-javacard 0d2fea4 simulator.jar \
 from_here "vicc.py" vicc.py \
   22bb23ea58fdef2393f1ea76f6e24ae8d3393992dc2dfc153d20a1dc9ab0629d "$DIR/vicc.py"
 from_here "PowerSimCli.java" PowerSimCli.java \
-  91aa73bbc20152a193b36dbfd1ecacaaa5117b38d8dc7d1ee2eb347e02682c98 "$DIR/src/PowerSimCli.java"
+  36edb8d19d8a459546041a94bb680c22c1aabccb4f78565fc082960dabfab2eb "$DIR/src/PowerSimCli.java"
 from_github "api_classic-3.0.4.jar" martinpaljak/oracle_javacard_sdks 7cad0e6870977a8ba39851eb64c7941bce1ddb23 \
   jc320v25.0_kit/lib/api_classic-3.0.4.jar \
   9f49da27b8d25418af4f3f03779a10bac68b145cc612a6364435a528a5c75a43 "$DIR/src/api_classic-3.0.4.jar"
