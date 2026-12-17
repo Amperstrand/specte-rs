@@ -532,17 +532,22 @@ def convert_ref(ref, root: Path, symbols: Symbols) -> tuple[dict | str, str, str
     does not say one confidently - what was done, the citation it gives).
 
     The conversion is deterministic: the same tree and the same reference give
-    the same answer. Where the anchor falls inside exactly one symbol, the
-    reference becomes that symbol, with the path it was found at as a hint and
-    the structural fingerprint it had; where it does not, the anchor itself is
-    the identity (a text anchor of a document, a data file, a named test)."""
+    the same answer. Where the anchor falls inside a symbol - the innermost
+    one - the reference becomes that symbol, with the path it was found at as
+    a hint and the structural fingerprint it had; where it does not, the
+    anchor itself is the identity (a text anchor of a document, a data file,
+    a named test). A record that only carries a file - the result of a run,
+    with the reader that reads it - is no reference to the source: it is left
+    as the generator reads it."""
     root = Path(root).resolve()
     if isinstance(ref, str):
         return ref, "kept: a file of the tree", ref
     if "kind" in ref:
         return ref, "kept: already structured", resolve(ref, root, symbols)["citation"]
     if "file" not in ref:
-        return ref, "kept: no file", ref["file"] if "file" in ref else str(ref)
+        return ref, "kept: no file", str(ref)
+    if set(ref) - {"file", "find", "test"}:
+        return ref, "kept: a record, not a reference to the source", ref["file"]
     path = root / ref["file"]
     if "test" in ref:
         line = test_line(path, ref["test"]) if path.is_file() else 0
@@ -601,7 +606,10 @@ def convert_refs(notes: dict, root: Path = ROOT, symbols: Symbols | None = None)
 
     def walk(o, where: str):
         if isinstance(o, dict):
-            if isinstance(o.get("file"), str) and ("find" in o or "test" in o or "reader" in o
+            # a reference names a file, and a text or a test of it. A record of a run
+            # (`{"file": ..., "reader": ...}`) says who reads the file: the generator
+            # reads it as it stands, so it is never rewritten here
+            if isinstance(o.get("file"), str) and ("find" in o or "test" in o
                                                   or not (set(o) - {"file"})):
                 new, said, citation = convert_ref(o, root, symbols)
                 report.append({"where": where, "was": o, "now": new if new != o else None,

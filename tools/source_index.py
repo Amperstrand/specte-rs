@@ -70,35 +70,42 @@ def fp(text: str, digits: int = HEX) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:digits]
 
 
-PLAIN_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
-RAW_STRING = re.compile(r'r#+\u0022(?:[^\u0022]|\u0022(?!#+))*?\u0022#+')   # r#"..."#: as a string of its own rules
-
-
 def rust_fp_struct(text: str) -> str:
     """The structure of a piece of Rust: its comments blanked, its whitespace gone,
-    and its string literals kept verbatim beside it - a reformat of the same code
-    gives this what it was, a change of content does not. (A change that only
-    merges tokens together - `let x` to `letx` - is not a reformat any compiler
-    accepts, and is beyond this rule.)"""
-    strings = PLAIN_STRING.findall(text) + RAW_STRING.findall(text)
-    blanked = blank_rust_comments(text, strings_too=True)
-    return fp(re.sub(r"\s+", "", blanked)) + "|" + fp("".join(strings))
+    and its string and char literals kept verbatim beside it - a reformat of the
+    same code gives this what it was, a change of content does not. (A change
+    that only merges tokens together - `let x` to `letx` - is not a reformat
+    any compiler accepts, and is beyond this rule.) The literals are the ones
+    the reader of the file meets, in its order - not what a pattern finds in
+    the text, which a quote inside a char literal (`'"'`) would lead astray."""
+    literals: list[str] = []
+    blanked = blank_rust_comments(text, strings_too=True, literals=literals)
+    return fp(re.sub(r"\s+", "", blanked)) + "|" + fp("".join(literals))
 
 
 def line_of_offset(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
-def blank_rust_comments(text: str, strings_too: bool = False) -> str:
+def blank_rust_comments(text: str, strings_too: bool = False, literals: list[str] | None = None) -> str:
     """The text with `//` line comments and (nested) `/* */` blocks blanked to
     spaces - same length, same lines, so an offset in it is one in the source -
     and, when `strings_too`, with the inside of every string and char literal
     blanked as well (the quotes stay, so the reader sees a string is there).
     Strings and char literals are read by their own rules (`r#"..."#` by its
     hashes, a lifetime `'a` is not the char literal `'{'`). Brace matching runs
-    on the `strings_too` copy; fingerprints keep the strings they read."""
+    on the `strings_too` copy; a list given as `literals` receives every literal
+    that copy blanked, as it stands in the source, for the fingerprints."""
     out = list(text)
     i, n = 0, len(text)
+
+    def blank(a: int, b: int) -> None:
+        for k in range(a + 1, min(b - 1, n - 1)):
+            if out[k] != "\n":
+                out[k] = " "
+        if literals is not None:
+            literals.append(text[a:b])
+
     while i < n:
         c = text[i]
         if c == "/" and i + 1 < n and text[i + 1] == "/":
@@ -131,9 +138,7 @@ def blank_rust_comments(text: str, strings_too: bool = False) -> str:
                     j += 1
             j = j + 1 if j < n else n
             if strings_too:
-                for k in range(i + 1, min(j - 1, n - 1)):
-                    if out[k] != "\n":
-                        out[k] = " "
+                blank(i, j)
             i = j
         elif c == "r" and i + 1 < n and text[i + 1] in "#\"" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
             hashes = 0
@@ -144,9 +149,7 @@ def blank_rust_comments(text: str, strings_too: bool = False) -> str:
             j = text.find(end, k)
             j = n if j < 0 else j + len(end)
             if strings_too:
-                for k in range(i + 1, min(j - 1, n - 1)):
-                    if out[k] != "\n":
-                        out[k] = " "
+                blank(i, j)
             i = j
         elif c == "'" and i + 1 < n and (text[i + 1] == "\\" or i + 2 < n and text[i + 2] == "'" and text[i + 1] != "'"):
             # a char literal: `'X'` of one character, or `'\n'` by its escape. A
@@ -162,9 +165,7 @@ def blank_rust_comments(text: str, strings_too: bool = False) -> str:
                     j += 1
             j = j + 1 if j < n else n
             if strings_too:
-                for k in range(i + 1, min(j - 1, n - 1)):
-                    if out[k] != "\n":
-                        out[k] = " "
+                blank(i, j)
             i = j
         else:
             i += 1
@@ -441,17 +442,21 @@ def py_signature(node) -> str:
 
 def py_fp_struct(node) -> str:
     """The structure of a function, method or class with its docstring off: a
-    reformat of the same code keeps it, a change of content does not. The
-    Python block structure is the AST itself, so this is the AST dumped."""
-    body = [stmt for stmt in node.body if not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
-                                              and isinstance(stmt.value.value, str))]
-    dumped = []
-    for stmt in body:
-        try:
-            dumped.append(ast.dump(stmt, annotate_fields=False, include_attributes=False))
-        except Exception:
-            dumped.append(getattr(ast, "unparse", str)(stmt))
-    return fp(";".join(dumped))
+    reformat of the same code keeps it, a change of content does not - in the
+    body, and in what stands around it as well: the arguments and their
+    defaults, the decorators, the bases of a class. The Python block structure
+    is the AST itself, so this is the AST dumped, without the places in the
+    file."""
+    whole = node.body
+    if whole and isinstance(whole[0], ast.Expr) and isinstance(whole[0].value, ast.Constant) \
+            and isinstance(whole[0].value.value, str):
+        node.body = whole[1:]   # the docstring is said in words, not in structure
+    try:
+        return fp(ast.dump(node, annotate_fields=False, include_attributes=False))
+    except Exception:
+        return fp(";".join(getattr(ast, "unparse", str)(stmt) for stmt in node.body))
+    finally:
+        node.body = whole   # the node as the reader keeps it stays what it was
 
 
 def py_symbols(root: Path) -> list[dict]:

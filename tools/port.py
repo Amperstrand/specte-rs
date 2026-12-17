@@ -302,15 +302,26 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
             changed.append(sid)
         elif a["fp_text"] != b["fp_text"]:
             formatting.append(sid)
+    then = sr.Symbols(baseline)   # the index as it was saved, for what a citation named that day
+
+    def named_by(parts: list[dict]) -> list[str]:
+        return [p["location"]["symbol"] for p in parts if (p.get("location") or {}).get("symbol")]
+
     cited = {}
     for e in ledger.obligations:
         for c in e.get("evidence", []):
             if not sr.is_citation(c):
                 continue
-            for p in parts_of(c, root, symbols):
-                loc = p.get("location") or {}
-                if loc.get("symbol"):
-                    cited.setdefault(loc["symbol"], []).append(e["id"])
+            names = named_by(parts_of(c, root, symbols))
+            if sr.NAMESPACED.match(c):
+                # a symbol removed since the baseline is in no location today: read against
+                # the baseline, its citation still names the obligations that cited it
+                was = sr.resolve_citation(c, root, then)
+                names += named_by(was["parts"] or [dict(was)])
+            for sid in dict.fromkeys(names):
+                row = cited.setdefault(sid, [])
+                if e["id"] not in row:
+                    row.append(e["id"])
     touched = {sid for sid in set(moved) | set(changed) | set(formatting) | set(removed)
                if (old.get(sid) or new.get(sid, {})).get("kind") == "test"}
     return OrderedDict(

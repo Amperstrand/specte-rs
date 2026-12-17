@@ -54,6 +54,8 @@ cannot convert (a text anchor of a document, a test of a file outside a crate)
 is kept in its old form and named in the conversion report. A structured
 reference keeps where the symbol last was (`path_hint`) and the fingerprint it
 had (`fingerprint`) - so a *move* is seen as a move, and a *change* as a change.
+A record of a run (`{"file": ..., "reader": ...}`) is no reference to the
+source: the conversion leaves it as the generator reads it.
 
 ## The citations
 
@@ -108,10 +110,12 @@ in the crate (`cargo test -p specte-model tests::confirmation::<name> -- --exact
 
 Three per symbol: of the signature, of the structure and of the raw text. The
 structural one blanks comments, drops whitespace and keeps every token - string
-literals verbatim - so a reformat of the same code gives what it was while a
-change of content does not. Fingerprints are change indicators, not proof of
-equivalence: a moved body whose structure still matches is a relocation
-candidate, and one that does not match is never silently accepted.
+and char literals verbatim; for Python it is the whole definition: the
+arguments and their defaults, the decorators, the bases of a class, and the
+body with its docstring off - so a reformat of the same code gives what it was
+while a change of content does not. Fingerprints are change indicators, not
+proof of equivalence: a moved body whose structure still matches is a
+relocation candidate, and one that does not match is never silently accepted.
 
 ## The commands an agent uses
 
@@ -158,5 +162,7 @@ does under a change of the source: a move or a reformat leaves it what it was.
   `rust/model/src/crypto.rs`) are text anchors into fixed files, asked of the
   tree at every build: if the text moves, the build refuses and tells where it
   looked - the same discipline as before, kept.
-- `port.py impact` names the obligations whose *citations* resolve at changed
-  symbols; a change no citation can see is not named by it.
+- `port.py impact` names the obligations whose *citations* name the symbols that
+  changed, moved or were removed since the baseline (a removed one is read
+  against the baseline: today's index no longer says who cited it); a change no
+  citation can see is not named by it.

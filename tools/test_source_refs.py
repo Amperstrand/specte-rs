@@ -141,6 +141,45 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", 'pub fn said() -> &\'static str { "abc" }\n')
         b = self.symbol("said")["fp_struct"]
         self.assertNotEqual(a, b, "a change inside a string is a change of content")
+        # a char literal is content too, and a quote inside one hides no string behind it
+        one = 'pub fn said() -> char { \'a\' }\npub fn text() -> &\'static str { "one" }\n'
+        self.put("rust/device/src/lib.rs", one)
+        a, x = self.symbol("said")["fp_struct"], self.symbol("text")["fp_struct"]
+        self.put("rust/device/src/lib.rs", one.replace("'a'", "'b'"))
+        self.assertNotEqual(a, self.symbol("said")["fp_struct"])
+        self.assertEqual(x, self.symbol("text")["fp_struct"])
+        self.put("rust/device/src/lib.rs", one.replace('"one"', '"two"'))
+        self.assertNotEqual(x, self.symbol("text")["fp_struct"])
+        quote = "'\"'"   # the char literal `'"'`
+        self.put("rust/device/src/lib.rs", one.replace("'a'", quote))
+        x = self.symbol("text")["fp_struct"]
+        self.put("rust/device/src/lib.rs", one.replace("'a'", quote).replace('"one"', '"two"'))
+        self.assertNotEqual(x, self.symbol("text")["fp_struct"], "a quote inside a char literal begins no string")
+
+    def test_a_python_fingerprint_sees_what_stands_around_the_body(self) -> None:
+        code = ('import functools\n\n\n'
+                'def judge(x=1):\n'
+                '    """Said in words."""\n'
+                '    return x\n\n\n'
+                '@functools.lru_cache(maxsize=1)\n'
+                'def cached():\n'
+                '    return 1\n\n\n'
+                'class Screen:\n'
+                '    def draw(self):\n'
+                '        return 1\n')
+        names = ("judge", "cached", "Screen")
+        self.put("python/pkg/mod.py", code)
+        before = {n: self.symbol(n)["fp_struct"] for n in names}
+        # a reformat, and other words in a docstring: the structure is what it was
+        self.put("python/pkg/mod.py",
+                 code.replace("Said in words", "Other words").replace("    return x\n", "    return (x)   # a word\n"))
+        self.assertEqual(before, {n: self.symbol(n)["fp_struct"] for n in names})
+        # the arguments and their defaults, a decorator, the bases of a class: content, not formatting
+        for was, now, the_one in (("x=1", "x=2", "judge"), ("maxsize=1", "maxsize=8", "cached"),
+                                  ("class Screen:", "class Screen(object):", "Screen")):
+            self.put("python/pkg/mod.py", code.replace(was, now))
+            after = {n: self.symbol(n)["fp_struct"] for n in names}
+            self.assertEqual([n for n in names if after[n] != before[n]], [the_one], (was, now))
 
 
 class TestTheResolver(ATreeMadeForTheTest):
@@ -380,6 +419,13 @@ class TestTheCommands(ATreeMadeForTheTest):
         said = json.loads(out)
         self.assertIn("specte-device::Session::slide", said["symbols"]["content_changed"])
         self.assertIn("INV.one", said["obligations_touched"])
+        # the function is removed: today's index says no more who cited it; the baseline still does
+        self.put("rust/device/src/lib.rs", 'pub struct Session { n: u8 }\n')
+        code, out = self.run_cmd("impact", "--baseline", str(baseline))
+        said = json.loads(out)
+        self.assertIn("specte-device::Session::slide", said["symbols"]["removed"])
+        self.assertIn("INV.one", said["obligations_touched"])
+        self.assertIn("specte-device::a_slide_works", said["tests_touched"])   # the unit test of the file went with it
         code, _ = self.run_cmd("impact")
         self.assertEqual(code, 2)   # no baseline, said so
 
@@ -393,6 +439,17 @@ class TestTheCommands(ATreeMadeForTheTest):
         code, out = self.run_cmd("convert-refs")
         self.assertEqual(code, 0)
         self.assertIn("2 references: 1 in their structured form, 1 kept", out)
+        # a record of a run is no reference to the source: the generator reads its `file` and its
+        # `reader` as they stand, so the conversion leaves it alone
+        notes = json.loads((self.root / "port/ledger.json").read_text(encoding="utf-8"))
+        notes["runs"] = [{"id": "run.1", "results": [{"file": "build/robot-spec/results.json", "reader": "robot"}]}]
+        (self.root / "port/ledger.json").write_text(json.dumps(notes, indent=1), encoding="utf-8")
+        code, out = self.run_cmd("convert-refs", "--write")
+        self.assertEqual(code, 0)
+        self.assertIn("2 references: 1 in their structured form, 1 kept", out)   # the record is counted by neither side
+        written = json.loads((self.root / "port/ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual(written["runs"][0]["results"], [{"file": "build/robot-spec/results.json", "reader": "robot"}])
+        self.assertEqual([r.get("kind") for r in written["invariants"][0]["source"]], ["text-anchor", "rust-symbol"])
 
 
 class TheLedgerOfThisRepository(unittest.TestCase):
