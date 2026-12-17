@@ -49,6 +49,7 @@
 
 mod line;
 mod panel;
+mod touch;
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -57,12 +58,9 @@ use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 
 use crate::frame;
-use crate::pointer::{drag, Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
-use crate::tap::{hit, Tap};
-
-use line::{ack, from_hex, is_digit, merge, said, to_hex, trim};
+use line::{ack, from_hex, merge, said, to_hex, trim};
 use panel::animated_part;
 
 pub use crate::board::{Board, CardAsk};
@@ -126,117 +124,6 @@ impl Session {
         drop(self)
     }
 
-    /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
-    /// stands below the screen comes up (`rows` above zero), what stands above it comes
-    /// down. The page that is up moves, and never past its last row. `false` where the
-    /// screen has no page or the page is at that end already; otherwise the panel is given
-    /// the screen again.
-    pub fn scroll(&mut self, rows: i64) -> bool {
-        if !self.model.scroll(rows) {
-            return false;
-        }
-        let snap = self.model.snapshot();
-        self.render_screen(&snap);
-        true
-    }
-
-    /// One reading of the touch controller, as the loop of the firmware hands it over. The
-    /// pointer makes an event of it when the finger did something it tells (a finger that
-    /// trembles tells nothing); a slide of the finger scrolls the page that is up, a row of
-    /// the page for a row of its way ([`Slide`]); a tap is the command of the widget it lands
-    /// on, and its lines go to `out`. A finger that slid does not tap. The event is returned
-    /// for the console to say it.
-    pub fn touch(
-        &mut self,
-        pointer: &mut Pointer,
-        slide: &mut Slide,
-        reading: Option<Sample>,
-        out: &mut Vec<String>,
-    ) -> Option<PointerEvent> {
-        let event = pointer.sample(reading)?;
-        // read before the model acts: nothing may be borrowed from the screen while it does
-        let page = self
-            .screen
-            .pages
-            .first()
-            .map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
-        slide.follow(event, page, |rows| self.scroll(rows));
-        if event.tap {
-            self.tap(i64::from(event.x), i64::from(event.y), out);
-        }
-        Some(event)
-    }
-
-    /// A slide on the page that is up, as a finger makes it on the panel, for the tools whose
-    /// finger is not on the panel: the finger comes down in the middle of the page, goes
-    /// `rows` rows of it up (`rows` above zero: what stands below the screen comes up) or
-    /// down, and leaves. Every reading goes through [`Session::touch`], the way the loop of
-    /// the firmware takes them, so the page moves as it does for a finger: by whole rows,
-    /// never past its last row. Answered as a command that shows a screen is: the screen
-    /// again, then the acknowledgement, which says how far the window moved (`moved`, in rows
-    /// down the page). A slide that moves nothing is refused, and the sequence stays: the
-    /// screen has no page, no rows were asked, or the page is at that end.
-    pub fn slide(&mut self, rows: i64, out: &mut Vec<String>) {
-        let Some(page) = self.screen.pages.first() else {
-            out.push(ack(
-                "slide",
-                self.seq,
-                false,
-                Some("no page on this screen"),
-            ));
-            return;
-        };
-        if rows == 0 {
-            out.push(ack(
-                "slide",
-                self.seq,
-                false,
-                Some("a slide wants rows: above zero, or below"),
-            ));
-            return;
-        }
-        let (x, y, line_h, first) = (
-            page.x + page.w / 2,
-            page.y + page.h / 2,
-            page.line_h,
-            page.first,
-        );
-        // further than the page is long goes as far as its last row
-        let room = page.rows.len() as i64 + 1;
-        let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
-        let [down, gone, up] = drag(x as i32, y as i32, rows.clamp(-room, room), line_h);
-        let mut went = false;
-        for reading in [down, gone] {
-            went |= self
-                .touch(&mut pointer, &mut slide, reading, out)
-                .is_some_and(|event| event.phase == Phase::Move);
-        }
-        // the finger leaves only where it moved: a finger that did not is a tap
-        if went {
-            self.touch(&mut pointer, &mut slide, up, out);
-        }
-        let moved = self
-            .screen
-            .pages
-            .first()
-            .map_or(0, |page| page.first as i64)
-            - first as i64;
-        if moved == 0 {
-            out.push(ack(
-                "slide",
-                self.seq,
-                false,
-                Some("the page is at that end"),
-            ));
-            return;
-        }
-        self.told(&self.model.snapshot(), out);
-        out.push(
-            json!({ "event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": self.seq, "moved": moved })
-                .to_string(),
-        );
-    }
-
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
     pub fn opening(&mut self) -> String {
         self.seq += 1;
@@ -285,49 +172,6 @@ impl Session {
         };
         self.run(&cmd, out, board);
         Flow::Open
-    }
-
-    /// A finger tapped the panel at (`x`, `y`).
-    ///
-    /// The widget there does what its command does and the console says so with the same
-    /// lines: a button or a switch is a `click`, a digit of a keypad is `digits`, any other key
-    /// is `key`. A tap that lands on nothing is silent.
-    pub fn tap(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
-        // what the tap sends is copied first: nothing may be borrowed from the screen while
-        // the model acts
-        let (kind, action, button) = match hit(&self.screen, x, y) {
-            None => return,
-            Some(Tap::Button(b)) => ("click", Action::Click(b.text.clone()), true),
-            Some(Tap::Switch(s)) => ("click", Action::Click(s.action.clone()), false),
-            Some(Tap::Key(k)) if is_digit(&k.key) => {
-                ("digits", Action::Digits(k.key.clone()), false)
-            }
-            Some(Tap::Key(k)) => ("key", Action::Key(k.key.clone()), false),
-        };
-        if button {
-            self.press(action, out);
-        } else {
-            let result = self.act(&action);
-            self.answered(kind, result, out);
-        }
-    }
-
-    /// A button was pressed.
-    ///
-    /// On a masked screen the one button the model refuses is the one that submits the entry:
-    /// the rows of a PIN screen take a `pin`, never a `click`. The tap then submits what was
-    /// typed, as the legacy PIN screen does when the finger presses it, and the refusal is not
-    /// reported.
-    fn press(&mut self, click: Action, out: &mut Vec<String>) {
-        match self.act(&click) {
-            Ok(snap) => self.answered("click", Ok(snap), out),
-            Err(refused) if !self.masked() => self.answered("click", Err(refused), out),
-            Err(_) => {
-                let typed = self.model.typed();
-                let result = self.act(&Action::Pin(typed));
-                self.answered("pin", result, out)
-            }
-        }
     }
 
     /// The spike's control lines.
