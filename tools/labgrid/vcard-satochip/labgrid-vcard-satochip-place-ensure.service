@@ -1,0 +1,7 @@
+[Unit]
+Description=ensure vcard-satochip labgrid place exists (coordinator restart self-healing)
+After=labgrid-coordinator.service labgrid-exporter-vcard-satochip.service
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh

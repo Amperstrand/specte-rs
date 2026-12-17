@@ -1,0 +1,7 @@
+# The reader of the place vcard-satochip on the lane pcscd instance pcscd-lane@vsatochip: the
+# vpcd slot on 127.0.0.1:36183 (0x8D57; the driver takes 36184 too). The card connects to it.
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
+FRIENDLYNAME "SatochipSim"
+DEVICENAME /dev/null:0x8D57
+LIBPATH /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so
+CHANNELID 0x8D57

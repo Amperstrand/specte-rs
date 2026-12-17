@@ -1,0 +1,8 @@
+[Unit]
+Description=periodic vcard-satochip place check (every 5 min)
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target

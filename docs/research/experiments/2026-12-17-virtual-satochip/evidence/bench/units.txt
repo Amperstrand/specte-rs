@@ -1,0 +1,5 @@
+labgrid-exporter-vcard-satochip.service active running
+labgrid-vcard-satochip-place-ensure.service inactive dead
+pcscd-lane@vsatochip.service active running
+pcscd-lane@vsatochip.socket active running
+labgrid-vcard-satochip-place-ensure.timer active waiting

@@ -90,6 +90,8 @@ kills every `PowerSimCli` of the host it points at).
 | Robot suite, with the story of the card that leaves | applet 0.14-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc/` |
 | Robot suite, applet 0.16-0.2 | applet 0.16-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc-0162/` |
 | the legs of the gate that the Rust change can reach, run by hand as the gate words them (the gate itself is the coordinator's) | the mock card; the stories, no card | x86-64; the board target | `cargo test` of the workspace: 54 binaries, **2985 passed, 0 failed**; the host tests of the board workspace (card, device, render): 25 binaries, **311 passed, 0 failed**; `cargo check` of the default image: rc 0; every generated story replayed on the device application built here (`loopback_shadow.py --no-gate`, four loopbacks): **170 of 170**, none skipped | `evidence/gate-legs/` |
+| the card of the bench: the ten journeys | applet 0.14-0.2, built at the deploy | the labgrid place `vcard-satochip` (the lane pcscd instance `pcscd-lane@vsatochip`, the card started under the lease) | **37 of 37** | `evidence/bench/journeys/` |
+| the Robot suite on the card of the bench | the same | the same | **5 of 5**; a second lane refused by the coordinator (`Place vcard-satochip is already acquired by …`); with `down` the card stopped and the place free | `evidence/bench/` |
 | Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4 and 4 of 4, the fifth skipped | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
 | Sparrow by the card, six steps (`sparrow_card.py --smartcard`) | applet 0.14-0.2 built here | pcscd | rc 0, `ok: true`; Core mined `2a0404cd54cea1740f83b2d3314ab9c13756d0300d76c2773e44ef7ca29b38c4`, Sparrow's broadcast byte for byte Core's `finalizepsbt` of the file the device wrote | `evidence/sparrow/` |
 | the slot | | pyscard `SCardStatus` | T=1, ATR `3B 85 81 31 FE 45 80 73 C8 21 10 84` | `evidence/vpcd/pcsc.txt` |
@@ -195,11 +197,14 @@ device 256 on the host); the ten journeys 37 of 37 over pcscd (0.14-0.2) and on 
 
 The physical card was not touched for this: the reader of the bench goes through the same relay.
 
-**Two things called vcard.** `rust/board/tools/vcard.py` on `main` (#137) takes the seat of the
-virtual Java Card the bench exports through labgrid: one card for every project, had by lease,
-running the echo applet today. This chain is its twin for the Satochip applet on the host of a
-lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a place
-`vcard-satochip` of the bench (below). The names are the owner's to tell apart, if they should.
+**Three things called vcard.** `rust/board/tools/vcard.py` on `main` (#137) takes the seat of the
+virtual Java Card of the bench, the place `vcard-javacard`: an echo applet in jCardSim 2.2.2,
+behind the Java bridge of the bench, had by lease. `rust/board/tools/vcard/` is the chain of this
+lane and the bridge that runs the Satochip applet. `tools/labgrid/vcard-satochip/` is that card
+as a place of the bench too, `vcard-satochip`, the twin of the Java Card's: the card runs only
+under its lease, and the journeys and the suite of the lane run on it unchanged. Two mechanisms:
+what a lane can multiply is isolated (a chain of its own), what cannot be is shared by lease. The
+names are the owner's to tell apart, if they should.
 
 ## Found on the way, and changed
 
@@ -224,11 +229,33 @@ lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a pl
   of the chain listening on the host is zero, the hands of the user go through
   `vcard_satochip.sh control`, and a chain belongs to the checkout that started it (another
   is refused). The journeys and the suite of the lane ran again on it: 37 of 37, 5 of 5.
+- **The exporter of the place did not start.** labgrid renders the YAML of an exporter as a
+  template: a line that starts with `#` is a statement to it. The Java Card's file carries no
+  comment; so does neither the one of the Satochip now.
+- **The place-ensure service failed with `203/EXEC`.** The deploy script installed its script
+  under another name than its unit calls. The place existed all the same (the deploy creates it
+  too); the timer would never have healed it after a start of the coordinator.
+- **The port of the place was taken.** `35983`, the next after the Java Card's, is held by a
+  third lane pcscd instance (the driver takes the port after each). The place has a block of its
+  own.
 - **The system `pcscd` of this host** listens on `0.0.0.0:35963` and `:35964` for a vpcd
   reader of another lane (`/etc/reader.conf.d/vpcd-nr7101`): not this lane's, left as it is,
   and named here for the owner.
 
-## Reproduce
+## The card of the bench: a labgrid place
+
+`vcard-satochip` follows the Java Card's pattern one for one — a lane pcscd instance whose vpcd
+slot listens on a port, a card that connects to it, an exporter offering that port as the place's
+resource, a lease — with two differences of this lane. The card runs **only under its lease**:
+`up` of the runner takes the lease and starts the card unit, `down` stops it and gives the place
+back, so no JVM sits on the host while nobody holds the place (the host runs with its swap
+exhausted). And its ports are a block of its own (`36183`–`36187`): three lane pcscd instances
+hold the ports around `35963`–`35984` already. The card's own ports are on the loopback only
+(`PowerSimCli` binds the loopback since the second change of this lane to it); the slot of the
+lane pcscd instance listens on every interface, as the Java Card's does: the lease is what keeps
+the card one card. Runbook: `tools/labgrid/vcard-satochip/README.md`.
+
+## Found on the way, and changed
 
 ```
 rust/board/tools/vcard/vcard_inputs.sh          # once, from the sources (gh for two repositories, curl for two)
@@ -261,7 +288,7 @@ through the device; with one, the device is at its main menu after the PIN.
 | **A slow or a faulty card** (`--apdu-delay-ms` of the bridge; a fault or two of its own: a status word, a short answer) | done for a slow card: `VCARD_VICC_ARGS` of the runner passes the delay (above); a fault needs a few lines in `vicc.py` (MIT) | a slow card: done, no timeout met at 1 s a command; a faulty card: for the error paths of the device and of the host, once a journey asks for it |
 | **One image with the JVM, the bridge and the pcscd** (the applet classes fetched at run time, as now: they are AGPL) | a Dockerfile (~400 MB with a JDK); `up` becomes one `docker run` | on a CI VM or a laptop with no JDK: yes; on this host, where the chain is two scripts, not yet |
 | **The suite in the throwaway job VM** (`CARD_VIA=sim` needs a JDK, the binaries, `bitcoind`; `pcsc` adds docker in the VM) | a leg in the gate (`tools/gate.sh` is the coordinator's), the egress allowlist for GitHub and the kit | yes: the Satochip stack would regress with no bench and no card |
-| **A place `vcard-satochip` of the bench**, managed like `vcard-javacard` (which runs jCardSim 2.2.2, unable to run this applet) | a change to the bench (`MANAGED_BY`, a unit, a lane pcscd instance) | for the lanes that want to lease a virtual Satochip: their call; the private chain here needs no bench change |
+| **A place `vcard-satochip` of the bench**, managed like `vcard-javacard` (which runs jCardSim 2.2.2; this applet was not tried on it) | **done** — `tools/labgrid/vcard-satochip/`: its own exporter, a lane pcscd instance `pcscd-lane@vsatochip`, the card on demand under the lease (no JVM while nobody holds the place); the journeys and the suite of the lane run on it unchanged (`VCARD_BENCH=1`) | for the projects with no toolchain to build one, and for a run that wants the card as a bench gives it: theirs; the chain of a lane needs no bench | `tools/labgrid/vcard-satochip/README.md`, `evidence/bench/` |
 | A virtual reader at the USB level (a CCID gadget behind usbip) | a kernel or gadget stack | no: the vpcd slot already puts pcscd in the path |
 | The board itself in QEMU | an emulation of the unit that does not exist, and the owner ruled QEMU out | no |
 

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Deploys the virtual Satochip as a labgrid resource on this host, the host of the cards of the
+# bench (the coordinator, the exporter of the Java Card and the lane pcscd instances are here).
+#
+#   tools/labgrid/vcard-satochip/deploy.sh [checkout of specte-rs]
+#
+# Twice is once: safe to run again. Needs root, labgrid-client, javac, python3 and the network
+# (the inputs come from their sources, pinned by sha256; the applet's classes are AGPL-3.0 and
+# are built here, never in git). Does not start the card: it runs only under the lease of its
+# place. MANAGED BY: specte-rs tools/labgrid/vcard-satochip/; teardown in README.md.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+SRC=${1:-$(cd "$HERE/../../.." && pwd)}
+INPUTS="$SRC/rust/board/tools/vcard/vcard_inputs.sh"
+PREFIX=/opt/bench/vcard-satochip
+LANE=vsatochip
+[ -x "$INPUTS" ] || { echo "no vcard_inputs.sh under $SRC (a checkout of specte-rs)" >&2; exit 2; }
+for tool in labgrid-client labgrid-exporter javac python3 systemctl install; do
+  command -v "$tool" > /dev/null || { echo "$tool is needed" >&2; exit 2; }
+done
+[ -f /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so ] || { echo "no Amperstrand vpcd driver" >&2; exit 2; }
+umask 022
+# 1. the inputs of the card, and the script that runs them
+"$INPUTS" "$PREFIX"
+install -m 0755 "$HERE/card.sh" "$PREFIX/card.sh"
+echo "deployed by: specte-rs tools/labgrid/vcard-satochip/deploy.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), from $SRC at $(git -C "$SRC" rev-parse HEAD 2> /dev/null || echo unknown)"
+echo "the lane pcscd instance: pcscd-lane@$LANE, config /etc/reader.conf.d.lanes/$LANE/, socket /run/pcscd-lane-$LANE.comm; the place: vcard-satochip (127.0.0.1:36183)"
+# 2. the lane pcscd instance of the place: its reader, and no USB reader of the bench in it
+install -d -m 0755 "/etc/reader.conf.d.lanes/$LANE"
+install -m 0644 "$HERE/vsatochip" "/etc/reader.conf.d.lanes/$LANE/vsatochip"
+mkdir -p "/etc/systemd/system/pcscd-lane@$LANE.service.d"
+install -m 0644 "$HERE/pcscd-lane-$LANE.override.conf" "/etc/systemd/system/pcscd-lane@$LANE.service.d/override.conf"
+# 3. the units: the exporter (its own: the exporter of the Java Card is not touched), the
+#    place kept across starts of the coordinator, and the card on demand
+install -m 0644 "$HERE/exporter-vcard-satochip.yaml" /etc/labgrid/exporter-vcard-satochip.yaml
+install -m 0644 "$HERE/vcard-satochip.service" "$HERE/labgrid-exporter-vcard-satochip.service" \
+  "$HERE/labgrid-vcard-satochip-place-ensure.service" "$HERE/labgrid-vcard-satochip-place-ensure.timer" \
+  /etc/systemd/system/
+install -m 0755 "$HERE/labgrid-vcard-satochip-place-ensure.sh" /usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh
+systemctl daemon-reload
+systemctl enable --now "pcscd-lane@$LANE.socket" > /dev/null 2>&1
+if systemctl is-active --quiet "pcscd-lane@$LANE.service"; then
+  if labgrid-client -p vcard-satochip show 2> /dev/null | grep -q 'acquired: None'; then
+    systemctl restart "pcscd-lane@$LANE.service"   # its new reader config applies
+  else
+    echo "the lane pcscd instance is in use (the place is leased): its new config applies at its next start"
+  fi
+else
+  systemctl start "pcscd-lane@$LANE.service"
+fi
+if systemctl is-active --quiet vcard-satochip.service; then
+  echo "the card is running (a lease holds it): its new inputs apply at its next start"
+fi
+systemctl enable --now labgrid-exporter-vcard-satochip.service > /dev/null 2>&1
+systemctl enable --now labgrid-vcard-satochip-place-ensure.timer > /dev/null 2>&1
+/usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh
+labgrid-client -p vcard-satochip show > /dev/null
+echo "deployed: the place vcard-satochip, the reader SatochipSim of pcscd-lane@$LANE, the card on demand (vcard-satochip.service)"
