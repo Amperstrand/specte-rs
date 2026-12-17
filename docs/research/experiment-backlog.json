@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
- "updated": "2026-12-12",
- "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048; the lane infra/simulation-first of 2026-12-12 (worktree specte-rs-simulation-first, #266) added IMP-049 to IMP-051",
+ "updated": "2026-12-17",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048; the lane infra/simulation-first of 2026-12-12 (worktree specte-rs-simulation-first, #266) added IMP-049 to IMP-051; the lane parity/differential-fuzz of 2026-12-17 (worktree specte-rs-fuzz-diff) added IMP-052 and the evidence of its experiment",
  "status_values": {
   "proposed": "described from evidence, nothing run",
   "measured": "an experiment produced numbers; no change to the product or the process yet",
@@ -639,7 +639,8 @@
     "rust/model/src/lib.rs:905 warns about a foreign key only for '/84h/1h/0h'; python/specter_harness/spec.py:734-738 warns for every path but '/44h/1h/0h'; the legacy firmware warns whenever the key is not ours (src/apps/wallets/manager.py:679)",
     "python/specter_harness/expectations.py:57-59 against rust/model/tests/stories.rs: 'message' is exact membership in Python and a substring of the message in Rust",
     "2026-12-06, legacy simulator, fingerprint and xpub for 8 paths after a typed phrase (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): the firmware answers 9 of 9 for a valid mnemonic and refuses the crawler's phrase (wrong checksum) with the alert 'Keystore error'; the table answers in every case",
-    "2026-12-09-rust-anything.md, M5: its recorder generates 200 cases per function from the types and pools of edge values, each export that fails on purpose needs a recorded failing case, and every gate run sends fresh inputs from a new seed and one-change perturbations through the original and the port"
+    "2026-12-09-rust-anything.md, M5: its recorder generates 200 cases per function from the types and pools of edge values, each export that fails on purpose needs a recorded failing case, and every gate run sends fresh inputs from a new seed and one-change perturbations through the original and the port",
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md: over the library functions and the host lines a real oracle finds 12 families where the stories and the spec model find none of them"
    ],
    "affected_components": [
     "rust/model/src/lib.rs",
@@ -657,7 +658,8 @@
    "owner_approval_required": true,
    "artifacts": [
     "docs/research/experiments/2026-12-06-seeded-defects.md",
-    "docs/research/experiments/2026-12-09-rust-anything.md"
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md"
    ],
    "related": [
     "IMP-001",
@@ -2051,6 +2053,48 @@
     "IMP-049"
    ],
    "measured": "2026-12-12, five trees of main: warm 46 to 86 s of a run as the manifest is, 10 to 18 s with the change (92.0 to 153.3 s of CPU against 20.6 to 33.1), the same tests. Cold +27 to +49 s of CPU in six reads, under the 60 of the criterion. The first build of the simulator after a cold build +24.3 to +25.8 s of CPU more: a cost the criterion did not contemplate (with it a new build directory pays 52 to 73 s of CPU more, once; over the 60 in 3 of the 4 reads that measured both). The image of the firmware unchanged"
+  },
+  {
+   "id": "IMP-052",
+   "title": "A differential run of the port against the legacy oracle over the library functions and the host lines",
+   "kind": "production",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Generated cases asked of the port and of the real MicroPython of the legacy find divergences under a host command and on the lines a host reads that no story sends; the same cases asked of the legacy read by CPython find half of them.",
+   "evidence": [
+    "tools/differential/README.md: the tool (rust/fuzz-driver, mp_oracle.py, orchestrator.py, known_divergences.json)",
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md: 21,000 cases, 18,448 at parity, 2,019 known on 12 families, 533 unreachable on both sides, none unexplained; 7 of the families were not on the books and share six issues",
+    "2026-12-17, the run: xpub m/0x10 answers the key of m/16 on the device and `Invalid path` on the port (#467); a wallet with no name is `Imported` on the port and `Untitled` on the device (#470); addwallet of a tr() descriptor answers `Can't parse descriptor` where D14 says `not in this build` (#471)",
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)"
+   ],
+   "affected_components": [
+    "rust/fuzz-driver",
+    "tools/differential/",
+    "rust/model/src/host_answer.rs",
+    "rust/crypto/src/seam.rs",
+    "rust/wallet/src/path.rs"
+   ],
+   "experiment": "Keep the tool and run it with fresh seeds before a landing that touches the wallet, the seal, the QR encoders or a host command; close the six issues one by one; name tools/differential/test_orchestrator.py in the gate when the owner wills it.",
+   "baseline_metric": "2026-12-17, seed 2026-12-17, 1,000 cases per kind: 18,448 of 21,000 at parity; 2,019 on 12 known families (1,963 open, 56 accepted)",
+   "success_criteria": "a run of the tool ends with 1 on any divergence the ledger does not claim; --fail-on-open ends with 0, that is every family is accepted or fixed; the gate names the test of the tool",
+   "dependencies": [
+    "the six issues #467 to #472 and the two DIV rows the families hang on, decided by the owner",
+    "the owner's word for a line in tools_tests of tools/gate.sh (D1)"
+   ],
+   "estimated_effort": "small per decision; the tool is in the tree",
+   "risk": "low: a tool and a crate that no code of the product calls",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md",
+    "tools/differential/"
+   ],
+   "related": [
+    "IMP-016",
+    "IMP-004",
+    "docs/research/differential-mbt-tooling.md"
+   ],
+   "measured": "2026-12-17, from 7c3e2200: three runs on three seeds end with 0, every case at parity, known or unreachable; the replay of the 690 mismatches of the first run ends the same way (479 known, 203 out of the domain, 8 at parity); nothing of the product was changed"
   }
  ]
 }

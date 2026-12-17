@@ -1,0 +1,132 @@
+# The differential run: the port against the legacy
+
+One command sends the same generated cases to the port and to the legacy and compares the
+answers, case by case:
+
+    cargo build -p specte-fuzz-driver
+    .venv/bin/python tools/differential/orchestrator.py run --cases-per-kind 1000 \
+        --out /tmp/diff-rows.jsonl --summary /tmp/diff-summary.json
+
+It ends with 0 when every case is at parity, is claimed by the ledger, or cannot be asked
+for a reason the tool knows; with 1 otherwise, and the rows say which case ended how. A run
+is reproduced by its seed (`--seed`, `2026-12-17` by default) and its counts; one row of it
+is asked again by `replay <rows.jsonl>`. `.venv/bin/python tools/differential/test_orchestrator.py -v`
+holds the tests of the tool.
+
+## The two sides
+
+- **The port**: `rust/fuzz-driver`, a binary of the workspace that reads a JSON case per
+  line and answers one JSON line. It calls the crates as they are (`specte-wallet`,
+  `specte-model::seal`, `specte-qr-encode`) and, for the host commands, `specte-crypto`
+  behind the `Crypto` seam, the way the model drives it.
+- **The legacy**: `mp_oracle.py`, running inside `bin/micropython_unix` of the legacy tree,
+  built at the commit `spec/legacy/inventory.json` names (`SPECTER_LEGACY_ROOT` names
+  another tree). The modules of the legacy are imported unmodified. The tree must be built
+  (`docs/development.md`); without the binary the run stops: a case is never compared
+  against an emulation. That matters more than it looks: the `int()`, `isspace`, the
+  base64 and the `json.dumps` of MicroPython are not those of CPython, and most of what the
+  first run of 2026-12-17 missed, it missed because its oracle was the legacy read by
+  CPython (`docs/research/experiments/2026-12-17-differential-fuzz/`).
+
+What is swapped on the side of the legacy is as little as the screen: a function that shows
+one gets a function that taps Confirm, a screen class the apps build is replaced by one that
+only is built, and the random bytes of the seal are the IV of the case (`aead_encrypt`
+itself stays the code of the legacy). No number is re-implemented there.
+
+## What is paired
+
+A case has a `cmd` and its fields. `KINDS` in `orchestrator.py` is the table; in short:
+
+| kind | the port | the legacy |
+|---|---|---|
+| `path_parse` | `path::parse` | `bip32.parse_path` (embit bip32.py:292-299) |
+| `slip132` | `slip132::detect_version` | `bip32.detect_version` (bip32.py:257-283), asked as `show_xpub` asks it |
+| `mnemonic_is_valid`, `seed`, `root_key` | `mnemonic::is_valid`, `to_seed`, `root_key` | `bip39.mnemonic_is_valid`, `RAMKeyStore.set_mnemonic` (src/keystore/ram.py:54-62) |
+| `bip85_mnemonic`, `bip85_wif`, `bip85_xprv`, `bip85_hex` | `bip85::derive_*` | `bip85.derive_*` |
+| `xpub_export` | `xpub::export` | `XpubApp.show_xpub` (src/apps/xpubs/xpubs.py:280-296) |
+| `descriptor_parse`, `descriptor_wallet`, `descriptor_address` | `Descriptor::parse`, `parse_named`, `address` | `Descriptor.from_string`, `Wallet.parse` (wallet.py:297-336), `Wallet.get_address` (wallet.py:147-160) |
+| `aead_encrypt`, `aead_decrypt` | `seal::aead_encrypt`, `aead_decrypt` | `helpers.aead_encrypt`, `aead_decrypt` (src/helpers.py:70-106) |
+| `qr_text_parts`, `qr_bcur_parts` | `PsbtQr` in both of its forms | `Base64QREncoder`, `LegacyBCUREncoder` (src/qrencoder.py:73-104) |
+| `host_fingerprint`, `host_xpub` | `RealCrypto::answer` | `XpubApp.process_host_command` (xpubs.py:257-277) |
+| `host_signmessage` | `RealCrypto::sign_message` | `MessageApp.process_host_command` (signmessage.py:26-93) |
+| `host_addwallet` | `check_wallet`, then `add_wallet` and `listwallets` | `ADD_WALLET` of `WalletManager.process_host_command` (src/apps/wallets/manager.py), then `listwallets` |
+
+The `host_*` kinds compare the line a host reads, whole; the others compare the values the
+functions return, and for a refusal its **class** (`Error::class` of the crate against the
+class of the exception of the legacy), never the text of a message.
+
+## The verdicts
+
+`parity`, `class-mismatch`, `value-mismatch`, `port-refuses`, `legacy-refuses`,
+`line-mismatch`, `refusal-text`, `port-panic`, `port-crashed`, `legacy-crashed`,
+`out-of-domain`, `driver-gap`, `oracle-gap`, `unreachable-input`. The docstring of
+`orchestrator.py` says each one. Three of them end a case without a finding:
+
+- `unreachable-input`: neither side can take the case (there is no key of these words);
+- `out-of-domain`: the typed API of the port has no room for the input, and no caller of the
+  legacy has either (a key of 32 bytes is all `aead_encrypt` is ever handed);
+- `known`: a divergence an entry of the ledger claims.
+
+The summary of a run counts them by kind, and `known` by entry.
+
+## The ledger
+
+`known_divergences.json` is a list of entries. Each one claims a divergence by its kinds,
+its verdict, the answers and a tag of the case:
+
+    {
+      "id": "path-vertical-tab",
+      "state": "open",
+      "reference": "#468",
+      "kinds": ["path_parse", "slip132", "xpub_export", "host_xpub", "host_signmessage"],
+      "when": {"verdict": ["port-refuses", "class-mismatch", "line-mismatch", "refusal-text"],
+               "tag": "path:vtab"},
+      "note": "..."
+    }
+
+- `id`: the name of the family; several entries may share one, one per shape of it;
+- `state`: `accepted` (a decision, or a scope the owner closed: a `DIV.*`, a ledger of a
+  README) or `open` (an issue waits for a decision). `--fail-on-open` ends the run with 1
+  when a case lands on an entry still open: the gate of a day when every entry is closed;
+- `reference`: the decision or the issue;
+- `when`: the conditions, all of which must hold. `verdict` (a list), `tag` (a feature of
+  the case, see `tags()` of `orchestrator.py`: `path:radix`, `path:underscore`, `path:vtab`,
+  `path:negative`, `path:range`, `path:garbage`, `msg:base64`, `desc:taproot`, `name:none`,
+  `name:empty`, `name:ampersand`, `name:blanks`, `name:non-ascii`, `qr:empty`,
+  `mnemonic:blanks`), `port_error` / `legacy_error` (the class of a refusal),
+  `port_status` / `legacy_status` (`ok`, `refused`, ...), and for the host kinds
+  `port_line_prefix` / `port_addwallet_prefix` / ... on the other side too.
+
+The first entry that matches a case claims it, so a narrow entry comes before a wide one.
+An entry never makes a divergence go away: the summary counts it, the row carries the id,
+and the exit status is 0 only because the ledger says it is known.
+
+To add one: find the family in the rows (`"known"` is absent and the verdict is not
+`parity`), make sure of its cause on both sides with a minimal case (`replay` on a file
+with the one case), file the issue or find the decision, then write the entry with the
+evidence in its `note`.
+
+## The cases
+
+`generate(seed, per_kind, kinds)` builds them: a generator per kind, each seeded by the seed
+and the name of the kind, each one mixing what a host sends with what stands near it (an
+empty request, a doubled blank, a number too far, an index out of range, a descriptor of
+another network, a key that is not a point). The keys of the descriptors are those of the
+test mnemonic, on both networks. The BC-UR cases keep a payload of at most 1000 bytes and a
+part of at least five characters: more makes hundreds of parts, beyond the heap of the
+oracle, not of the encoder.
+
+## Limits
+
+- The oracle is one process for thousands of cases, and the collector of MicroPython does
+  not compact: where it runs out of memory (`MemoryError`) or dies between two lines, the
+  orchestrator asks the case again of a fresh process, and reports `oracle-gap` where the
+  fresh one fails as well.
+- A case the generator never makes is never compared: the list above is what was thought
+  of, not what a host can send. `replay` takes a file of cases for the others.
+- `replay-bundle` reads the rows of the first run (`fuzz-results.jsonl` of the other agent)
+  in the fields of this tool, its mismatches only.
+- The tool compares functions and lines. What a user sees on a screen is the business of the
+  stories; what a host reads after a tap on a device is the business of the loopback.
+- `known_divergences.json` is the memory of the tool, not the ledger of the port
+  (`rust/wallet/README.md`): an entry moves from one to the other when the owner decides.

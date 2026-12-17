@@ -1,0 +1,871 @@
+#!/usr/bin/env python3
+"""The differential run: the port against the legacy on the same cases.
+
+  .venv/bin/python tools/differential/orchestrator.py run [--cases-per-kind N] [--seed S]
+        [--kinds a,b,...] [--lenient] [--out rows.jsonl] [--summary summary.json]
+  .venv/bin/python tools/differential/orchestrator.py replay <cases.jsonl> [...]
+  .venv/bin/python tools/differential/orchestrator.py replay-bundle <fuzz-results.jsonl> [...]
+
+Two processes answer every case, one JSON line each:
+
+- the port: `rust/fuzz-driver` (built by `cargo build -p specte-fuzz-driver`), the crates of
+  the workspace behind their own functions and the `Crypto` seam;
+- the legacy: `mp_oracle.py`, running inside the MicroPython of the oracle
+  (`bin/micropython_unix` of the legacy tree) over the legacy modules unmodified. The tree
+  is `SPECTER_LEGACY_ROOT`, or the one `spec/legacy/inventory.json` names. Without the
+  binary the run fails: a case is never compared against an emulation.
+
+The cases are generated from a seed, a fixed count per kind (`KINDS`, each with what it
+pairs on the two sides), so a run is reproduced by its seed and its counts, and a finding by
+`replay` on the row of it.
+
+A verdict is one of:
+
+- `parity`: the two answers are the same, or both refuse with the same class (the QR
+  encoders carry no class of the legacy: both refusing is parity there);
+- `class-mismatch`, `value-mismatch`, `port-refuses`, `legacy-refuses`: what it says;
+- `line-mismatch`: a host command answers another line (the port refuses where the legacy
+  answers, or the reverse);
+- `refusal-text`: a host command is refused on both sides, with another text;
+- `port-panic`, `port-crashed`, `legacy-crashed`: a process died on the case;
+- `out-of-domain`: the typed API of the port has no room for the input (a key that is
+  not 32 bytes): nothing of the port is asked, counted and not a finding;
+- `driver-gap`, `oracle-gap`: one side cannot be asked the case although its API has
+  room: the tool is missing a pairing, a finding against the tool;
+- `unreachable-input`: neither side can be asked the case (no key of these words, for
+  one): nothing to compare, counted and not a finding.
+
+With `--lenient`, both refusing is parity, whatever the class or the text.
+
+A divergence that `known_divergences.json` claims becomes `known` and carries the id of its
+entry. An entry is `accepted` (a decision or a scope the owner closed) or `open` (an issue
+waits for a decision); the summary counts both apart. The run ends with 1 when a case ends
+on any verdict other than `parity`, `known`, `unreachable-input` and `out-of-domain`, so a
+new divergence is never quiet; with `--fail-on-open`, an entry still open fails the run too.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import contextlib
+import hashlib
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or "/root/.cargo-target") / "debug" / "specte-fuzz-driver"
+LEDGER = Path(__file__).with_name("known_divergences.json")
+
+TEST_WORDS = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+FINGERPRINT = "73c5da0a"
+NETWORKS = ["main", "test", "regtest", "signet"]
+COIN = {"main": "0", "test": "1", "regtest": "1", "signet": "1"}
+
+# The extended keys of the test mnemonic, by the coin of the network (0: main, 1: the
+# rest), in their canonical and their SLIP-132 forms: inputs of the descriptor cases only.
+KEYS = {
+    ("0", "84h/0h/0h"): ("xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V",
+                         "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"),
+    ("0", "49h/0h/0h"): ("xpub6C6nQwHaWbSrzs5tZ1q7m5R9cPK9eYpNMFesiXsYrgc1P8bvLLAet9JfHjYXKjToD8cBRswJXXbbFpXgwsswVPAZzKMa1jUp2kVkGVUaJa7",
+                         "ypub6Ww3ibxVfGzLrAH1PNcjyAWenMTbbAosGNB6VvmSEgytSER9azLDWCxoJwW7Ke7icmizBMXrzBx9979FfaHxHcrArf3zbeJJJUZPf663zsP"),
+    ("0", "48h/0h/0h/2h"): ("xpub6DkFAXWQ2dHxq2vatrt9qyA3bXYU4ToWQwCHbf5XB2mSTexcHZCeKS1VZYcPoBd5X8yVcbXFHJR9R8UCVpt82VX1VhR28mCyxUFL4r6KFrf",
+                            "Zpub74Jru6aftwwHxCUCWEvP6DgrfFsdA4U6ZRtQ5i8qJpMcC39yZGv3egBhQfV3MS9pZtH5z8iV5qWkJsK6ESs6mSzt4qvGhzJxPeeVS2e1zUG"),
+    ("0", "86h/0h/0h"): ("xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ",
+                         "xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ"),
+    ("0", "0"): ("xpub68jrRzQfUmwSaf5Y37Yd5uwfnMRxiR14M3HBonDr91GB7GKEh7R9Mvu2UeCtbASfXZ9FdNo9FwFx6a37HNXUDiXVQFXuadXmevRBa3y7rL8",
+                 "xpub68jrRzQfUmwSaf5Y37Yd5uwfnMRxiR14M3HBonDr91GB7GKEh7R9Mvu2UeCtbASfXZ9FdNo9FwFx6a37HNXUDiXVQFXuadXmevRBa3y7rL8"),
+    ("1", "84h/1h/0h"): ("xpub6Bm9M1SxZdzL3TxdNV8897FgtTLBgehR1wVNnMyJ5VLRK5n3tFqXxrCVnVQj4zooN4eFSkf6Sma84reWc5ZCXMxPbLXQs3BcaBdTd4YQa3B",
+                         "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"),
+    ("1", "49h/1h/0h"): ("xpub6CkG15Jdw866GKs84e7ysjxAhBQUJBdLZTVbQERCjwh2z6wZSSdjfmaXaMvf6Vm5sbWemK43d7HJMicz41G3vEHA9Sa5N2J9j9vgwyiHdMj",
+                         "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"),
+    ("1", "48h/1h/0h/2h"): ("xpub6EuX7TBEwhFgifQY24vFeMRqeWHGyGCupztDxk7g2ECAqGQ22Fik8E811p8GrM2LfajQzLidXy4qECxhdcxChkjiKhnq2fiVMVjdfSoZQwg",
+                            "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"),
+    ("1", "86h/1h/0h"): ("xpub6DJJUToomnxLc192dPF1RhY1YYYrc5BhnvoQmnM5CZH4ygBqaYWaMrNMLThrkYwsRGsjn3x5Aj9Yt8vrkDyUCwuBpjdscoqAqsPq2kz4rf8",
+                         "xpub6DJJUToomnxLc192dPF1RhY1YYYrc5BhnvoQmnM5CZH4ygBqaYWaMrNMLThrkYwsRGsjn3x5Aj9Yt8vrkDyUCwuBpjdscoqAqsPq2kz4rf8"),
+    ("1", "0"): ("tpubD97UxEEMC3ttrTGPVJXiHqH37UXchoW7tfsVALGzUv24rYywmLGEWNZrigHg7fPuKTgAExK1o35znkXigENi79ynTrHDGAC1Et1bL71jboa",
+                 "tpubD97UxEEMC3ttrTGPVJXiHqH37UXchoW7tfsVALGzUv24rYywmLGEWNZrigHg7fPuKTgAExK1o35znkXigENi79ynTrHDGAC1Et1bL71jboa"),
+}
+
+NUMBERS = [
+    "0", "1", "2", "84", "49", "48", "86", "100", "2147483647", "2147483648", "4294967295",
+    "4294967296", "4294967300", "18446744073709551616", "-1", "-2147483648", "+1", "007",
+    "0x10", "0X10", "0b11", "0o17", "1_0", "_1", "1_", "1__0", "1.0", "1e3", "h", "0x", "\uff11",
+    "", " 1", "1 ", "1\x0b", "\x0b1", "1\x0c", "\u0661", "0xg", "\u200b1",
+]
+HARDENED = ["", "h", "H", "'"]
+SPACES = [" ", "\t", "\n", "\r\n", " \t", "\x0b", "\x0c", "\xa0", "\u3000", "\x200b", "  "]
+
+
+def hexes(rng: random.Random, count: int) -> str:
+    return rng.randbytes(count).hex()
+
+
+def pick(rng: random.Random, items, weights=None):
+    return rng.choices(items, weights=weights, k=1)[0] if weights else rng.choice(items)
+
+
+def path_of(rng: random.Random) -> str:
+    """A derivation path: the forms a host sends, and the forms only a fuzzer sends."""
+    roll = rng.random()
+    if roll < 0.04:
+        return pick(rng, ["", "/", "m", "M", "m/", "/0", "m//", "m//0", "m/0/", "m/0//", "m /0", " m/0",
+                          "m/0 ", "m/0h/1'", "m/0h/1'/2H", "m/84h/1h/0h", "m/84h/1h/0h/", "m/48h/1h/0h/2h"])
+    steps = []
+    for _ in range(pick(rng, [1, 1, 2, 2, 3, 3, 4, 8])):
+        steps.append(pick(rng, NUMBERS) + pick(rng, HARDENED))
+    text = pick(rng, ["m", "m", "m", "M", ""]) + "/" + "/".join(steps)
+    if rng.random() < 0.12:
+        text += rng.choice(["/", "//", " ", "\t"])
+    if rng.random() < 0.06:
+        text = pick(rng, SPACES) + text
+    if rng.random() < 0.06:
+        text += pick(rng, SPACES)
+    if rng.random() < 0.04:
+        text = text.replace("/", pick(rng, SPACES) + "/" + pick(rng, SPACES), 1)
+    return text
+
+
+def network_of(rng: random.Random) -> str:
+    return pick(rng, NETWORKS, [1, 1, 6, 1])
+
+
+def mnemonic_of(rng: random.Random, whitespace: bool = True) -> tuple[str, str]:
+    """A mnemonic with its passphrase: valid ones, and the ways a host can mistype one.
+    With `whitespace`, the ways one is written with other blanks than one space: they are
+    for the kinds of the mnemonic itself, as the two sides read them apart from everything
+    else (`mnemonic_is_valid`)."""
+    from mnemonic import Mnemonic
+
+    valid = TEST_WORDS if rng.random() < 0.4 else Mnemonic("english").to_mnemonic(
+        rng.randbytes(pick(rng, [16, 20, 24, 28, 32])))
+    words = valid.split(" ")
+    if not whitespace and rng.random() < 0.12:
+        return " ".join(words[:-1] + [pick(rng, ["abandons", "zoo", ""])]), ""
+    roll = rng.random() if whitespace else 0
+    if roll < 0.45:
+        return valid, pick(rng, ["", "", "", "TREZOR", "pass phrase", " leading", "trailing ", "\xe9t\xe9", "x" * 100])
+    if roll < 0.55:
+        return pick(rng, SPACES).join(words), ""
+    if roll < 0.62:
+        return pick(rng, SPACES) + valid + pick(rng, SPACES), ""
+    if roll < 0.70:
+        return " ".join(words[:-1] + [pick(rng, ["abandons", "zoo", "AbOut", "", "abou", "123"])]), ""
+    if roll < 0.76:
+        return " ".join(words + words[: pick(rng, [1, 3, 6])]), ""
+    if roll < 0.82:
+        return " ".join(words[:-1]), ""
+    if roll < 0.88:
+        return " ".join(word.upper() if rng.random() < 0.5 else word.capitalize() for word in words), ""
+    if roll < 0.94:
+        return " ".join(words[:-3]), ""
+    return pick(rng, ["", " ", "not a mnemonic", "abandon", "abandon " * 11 + "abandon", ",".join(words)]), ""
+
+
+def descriptor_of(rng: random.Random) -> str:
+    """A wallet descriptor: the forms the wallet of the port reads, and the forms near them."""
+    origin = FINGERPRINT
+    (_, derivation), (plain, slip) = pick(rng, list(KEYS.items()))
+    keys = []
+    for _ in range(pick(rng, [1, 1, 1, 1, 2, 3, 4])):
+        kind = rng.random()
+        if kind < 0.7:
+            key = pick(rng, [plain, slip, "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V"])
+            tail = pick(rng, ["/0/*", "/{0,1}/*", "/*", "", "/0/1", "/0/* ", "/*'", "/2147483648/*"])
+            keys.append("[%s/%s]%s%s" % (origin, derivation, key, tail))
+        elif kind < 0.8:
+            keys.append(pick(rng, [plain, slip]) + pick(rng, ["/0/*", "/*", ""]))
+        elif kind < 0.9:
+            keys.append("[%s/%s]%s" % (origin, pick(rng, ["84h/0h/0h", "84h/1h/0h", "49h/0h/0h", "0"]), pick(rng, [plain, slip])))
+        else:
+            keys.append("02" + hexes(rng, 32))
+    roll = rng.random()
+    if roll < 0.3:
+        text = "wpkh(%s)" % keys[0]
+    elif roll < 0.45:
+        text = "pkh(%s)" % keys[0]
+    elif roll < 0.56:
+        text = "sh(wpkh(%s))" % keys[0]
+    elif roll < 0.72:
+        count = max(2, len(keys))
+        text = "wsh(multi(%d,%s))" % (pick(rng, [1, 2, count, count + 1]), ",".join(keys[:count]))
+    elif roll < 0.82:
+        count = max(2, len(keys))
+        text = "sh(wsh(sortedmulti(%d,%s)))" % (min(2, count), ",".join(keys[:count]))
+    elif roll < 0.9:
+        other = keys[0] if len(keys) < 2 else keys[1]
+        text = pick(rng, ["tr(%s/0/*)" % keys[0], "combo(%s)" % keys[0], "pk(%s)" % keys[0], "addr(bc1qqq)",
+                          "raw(deadbeef)", "sh(wsh(multi(2,%s,%s)))" % (keys[0], other)])
+    else:
+        text = pick(rng, ["", " ", "wpkh(", "wpkh()", "multi(2,xpub)", "wpkh(xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V#abc)",
+                          "wpkh([73c5da0a]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V)"])
+    if rng.random() < 0.08:
+        text = " " + text + " "
+    if rng.random() < 0.06:
+        text += pick(rng, ["#abc", "#", "# " + hexes(rng, 8)])
+    if rng.random() < 0.05:
+        text = text.replace("/", "//", 1)
+    return text
+
+
+def message_of(rng: random.Random) -> str:
+    roll = rng.random()
+    if roll < 0.5:
+        text = pick(rng, ["hello", "", " ", "a b c", "h\xe9llo", "\n", "\x00", "\x7f", "x" * 200, "unicode \U0001d54d", "0x10", "\x0b"])
+        return "ascii:" + text
+    raw = base64.b64encode(rng.randbytes(pick(rng, [0, 1, 5, 20, 40]))).decode()
+    if rng.random() < 0.3:
+        raw = pick(rng, [raw[:-1], raw + "=", raw + "==", raw + "!", raw + raw, raw[: len(raw) // 2] + pick(rng, ["\n", " ", "\t", "\r\n"]) + raw[len(raw) // 2:],
+                         "===", "!!!!", "=", "AYQ==", "gYQ=", "8PY=", raw[:1] + "!!" + raw[2:]])
+    return "base64:" + raw
+
+
+def signmessage_of(rng: random.Random) -> str:
+    roll = rng.random()
+    if roll < 0.1:
+        return pick(rng, ["", "m/0", "m/0 ", " m/0 ascii:hi", "m/0  ascii:hi", "73c5da0a ascii:hi", "73c5da/0 ascii:hi",
+                          "abc/0 ascii:hi", "73c5da0b/0 ascii:hi", "73c5da0a/0 ascii:hi", "73c5da0a0/0 ascii:hi", "m/0 hex:68656c6c6f",
+                          "m/0 ASCII:hello", "m/0 base64:", "m/0 ascii:"])
+    return path_of(rng) + " " + message_of(rng)
+
+
+def addwallet_of(rng: random.Random) -> str:
+    roll = rng.random()
+    if roll < 0.08:
+        return pick(rng, ["", "wpkh(", "&wpkh([73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc/0/*)",
+                          "&", "a&", "a&&b", "  &wpkh(x)"])
+    name = pick(rng, ["", "Default", "mine", "a&b", "  spaced  ", "\xe9t\xe9", "x" * 100, "line\nname", "?", "0", "*"])
+    return name + "&" + descriptor_of(rng)
+
+
+def path_tags(text: str) -> set:
+    """What is odd in the steps of a path: the features the ledger names its entries by."""
+    tags = set()
+    for token in re.split(r"[/ ]+", text):
+        if "\x0b" in token:
+            tags.add("path:vtab")
+        token = token.strip("\t\r\n\x0b\x0c'\"")
+        if token and token[-1] in "hH":
+            token = token[:-1]
+        body = token.strip("\x0b")
+        if not body or body in ("m", "M"):
+            continue
+        if len(body) > 2 and body[:2].lower() in ("0x", "0b", "0o") and all(c in "0123456789abcdefABCDEF" for c in body[2:]):
+            tags.add("path:radix")
+            continue
+        if "_" in body:
+            tags.add("path:underscore")
+        digits = body[1:] if body[:1] in "+-" else body
+        if digits.isdigit():
+            if body[:1] == "-":
+                tags.add("path:negative")
+            if int(digits) >= 2 ** 31:
+                tags.add("path:range")
+        elif not re.fullmatch(r"[+\-]?[0-9a-fA-F_]+", body):
+            tags.add("path:garbage")
+    return tags
+
+
+def tags(case: dict) -> set:
+    """The features of a case the ledger can name (`when.tag`)."""
+    kind = case["cmd"]
+    found = set()
+    if "path" in case or "derivation" in case:
+        found |= path_tags(case.get("path", case.get("derivation", "")))
+    if kind in ("host_xpub", "host_signmessage"):
+        text = case.get("args", "")
+        if kind == "host_signmessage":
+            text = re.split(r" (?:ascii|base64|hex):", text, maxsplit=1)[0]
+            if " base64:" in case.get("args", ""):
+                found.add("msg:base64")
+        found |= path_tags(text)
+    if "descriptor" in case or kind == "host_addwallet":
+        if "tr(" in case.get("descriptor", case.get("args", "")):
+            found.add("desc:taproot")
+    if kind == "host_addwallet":
+        args = case.get("args", "")
+        name = args.split("&", 1)[0]
+        if "&" not in args:
+            found.add("name:none")
+        if args.startswith("&"):
+            found.add("name:empty")
+        if args.count("&") >= 2:
+            found.add("name:ampersand")
+        if name != name.strip(" \t\r\n\x0b\x0c"):
+            found.add("name:blanks")
+        if not args.isascii():
+            found.add("name:non-ascii")
+    if kind == "qr_bcur_parts" and case.get("data") == "":
+        found.add("qr:empty")
+    if kind in ("mnemonic_is_valid", "seed", "root_key"):
+        words = case.get("words", "")
+        if words != " ".join(words.split()):
+            found.add("mnemonic:blanks")
+    return found
+
+
+def g_path_parse(rng):
+    return {"cmd": "path_parse", "path": path_of(rng)}
+
+
+def g_slip132(rng):
+    # the device asks one way only: `detect_version(derivation, default="xpub", network=net)`
+    # (src/apps/xpubs/xpubs.py:285)
+    return {"cmd": "slip132", "path": path_of(rng), "default": "xpub", "network": network_of(rng)}
+
+
+def g_xpub_export(rng):
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    return {"cmd": "xpub_export", "words": words, "passphrase": passphrase, "derivation": path_of(rng), "network": network_of(rng)}
+
+
+def g_host_xpub(rng):
+    words, _ = mnemonic_of(rng, whitespace=False)
+    return {"cmd": "host_xpub", "words": words, "network": network_of(rng), "args": path_of(rng)}
+
+
+def g_host_fingerprint(rng):
+    return {"cmd": "host_fingerprint", "words": mnemonic_of(rng, whitespace=False)[0], "network": network_of(rng)}
+
+
+def g_host_signmessage(rng):
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    return {"cmd": "host_signmessage", "words": words, "passphrase": passphrase, "network": network_of(rng), "args": signmessage_of(rng)}
+
+
+def g_host_addwallet(rng):
+    words, _ = mnemonic_of(rng, whitespace=False)
+    return {"cmd": "host_addwallet", "words": words, "network": network_of(rng), "args": addwallet_of(rng)}
+
+
+def g_mnemonic_is_valid(rng):
+    return {"cmd": "mnemonic_is_valid", "words": mnemonic_of(rng)[0]}
+
+
+def g_seed(rng):
+    words, passphrase = mnemonic_of(rng)
+    return {"cmd": "seed", "words": words, "passphrase": passphrase}
+
+
+def g_root_key(rng):
+    words, passphrase = mnemonic_of(rng)
+    return {"cmd": "root_key", "words": words, "passphrase": passphrase}
+
+
+def _index(rng):
+    return pick(rng, [0, 1, 2, 1000, 2**31 - 1, 2**31, 2**32 - 1, rng.randrange(2**32)])
+
+
+def g_bip85_mnemonic(rng):
+    return {"cmd": "bip85_mnemonic", "words": mnemonic_of(rng, whitespace=False)[0], "num_words": pick(rng, [12, 18, 24, 12, 15, 20, 0, 24]),
+            "index": _index(rng)}
+
+
+def g_bip85_wif(rng):
+    return {"cmd": "bip85_wif", "words": mnemonic_of(rng, whitespace=False)[0], "index": _index(rng)}
+
+
+def g_bip85_xprv(rng):
+    return {"cmd": "bip85_xprv", "words": mnemonic_of(rng, whitespace=False)[0], "index": _index(rng)}
+
+
+def g_bip85_hex(rng):
+    return {"cmd": "bip85_hex", "words": mnemonic_of(rng, whitespace=False)[0], "num_bytes": pick(rng, [16, 17, 20, 32, 33, 63, 64, 0, 8, 15, 65, 100]),
+            "index": _index(rng)}
+
+
+def g_descriptor_parse(rng):
+    return {"cmd": "descriptor_parse", "descriptor": descriptor_of(rng)}
+
+
+def g_descriptor_wallet(rng):
+    return {"cmd": "descriptor_wallet", "descriptor": descriptor_of(rng)}
+
+
+def g_descriptor_address(rng):
+    return {"cmd": "descriptor_address", "descriptor": descriptor_of(rng), "index": _index(rng),
+            "branch": pick(rng, [0, 0, 1, 1, 2, 3]), "network": network_of(rng)}
+
+
+def g_aead_encrypt(rng):
+    return {"cmd": "aead_encrypt", "key": hexes(rng, 32), "adata": hexes(rng, pick(rng, [0, 1, 16, 40])),
+            "plaintext": hexes(rng, pick(rng, [0, 1, 15, 16, 17, 32, 80])), "iv": hexes(rng, 16)}
+
+
+def g_aead_decrypt(rng):
+    case = {"cmd": "aead_decrypt", "key": hexes(rng, 32), "data": hexes(rng, pick(rng, [0, 16, 32, 48, 64, 80]))}
+    if rng.random() < 0.5 and BLOBS:
+        blob = bytearray(pick(rng, BLOBS))
+        key = BLOB_KEYS[BLOBS.index(bytes(blob))] if bytes(blob) in BLOBS else None
+        for _ in range(pick(rng, [0, 1, 1, 2, 5])):
+            what = rng.random()
+            if what < 0.3 and blob:
+                blob[rng.randrange(len(blob))] ^= 1 << rng.randrange(8)
+            elif what < 0.5 and blob:
+                del blob[rng.randrange(len(blob))]
+            elif what < 0.7:
+                blob.append(rng.randrange(256))
+            else:
+                blob[16 + rng.randrange(16) if len(blob) > 32 else rng.randrange(len(blob))] = pick(rng, [0x80, 0, 0x7f])
+        if key and rng.random() < 0.8:
+            case["key"] = key
+        case["data"] = bytes(blob).hex()
+    return case
+
+
+def g_qr_text_parts(rng):
+    return {"cmd": "qr_text_parts", "data": hexes(rng, pick(rng, [0, 1, 2, 3, 10, 50, 100, 150, 300, 301, 1000])),
+            "max_part_len": pick(rng, [1, 2, 3, 5, 10, 50, 100, 150, 200, 300, 301, 500, 1000])}
+
+
+def g_qr_bcur_parts(rng):
+    # a part of one to four characters makes hundreds of parts of a large payload: beyond
+    # the heap of the oracle, not of the encoder
+    case = g_qr_text_parts(rng)
+    case["cmd"] = "qr_bcur_parts"
+    case["max_part_len"] = max(case["max_part_len"], 5)
+    return case
+
+
+BLOBS: list[bytes] = []
+BLOB_KEYS: list[str] = []
+
+
+class Kind:
+    def __init__(self, name, generate, pairs, legacy_class=True):
+        self.name = name
+        self.generate = generate
+        self.pairs = pairs
+        # whether a refusal of the port claims the class the legacy raises
+        self.legacy_class = legacy_class
+
+
+KINDS = {
+    kind.name: kind
+    for kind in [
+        Kind("path_parse", g_path_parse, "`path::parse` and `bip32.parse_path` (embit bip32.py:292-299)"),
+        Kind("slip132", g_slip132, "`slip132::detect_version` and `bip32.detect_version` (bip32.py:257-283)"),
+        Kind("mnemonic_is_valid", g_mnemonic_is_valid, "`mnemonic::is_valid` and `bip39.mnemonic_is_valid`"),
+        Kind("seed", g_seed, "`mnemonic::to_seed` and `RAMKeyStore.set_mnemonic` (src/keystore/ram.py:54-62)"),
+        Kind("root_key", g_root_key, "`mnemonic::root_key` and the `root` of `RAMKeyStore.set_mnemonic`"),
+        Kind("bip85_mnemonic", g_bip85_mnemonic, "`bip85::derive_mnemonic` and `bip85.derive_mnemonic`"),
+        Kind("bip85_wif", g_bip85_wif, "`bip85::derive_wif` and `bip85.derive_wif`"),
+        Kind("bip85_xprv", g_bip85_xprv, "`bip85::derive_xprv` and `bip85.derive_xprv`"),
+        Kind("bip85_hex", g_bip85_hex, "`bip85::derive_hex` and `bip85.derive_hex`"),
+        Kind("xpub_export", g_xpub_export, "`xpub::export` and `XpubApp.show_xpub` (src/apps/xpubs/xpubs.py:280-296)"),
+        Kind("descriptor_parse", g_descriptor_parse, "`Descriptor::parse` and `Descriptor.from_string`"),
+        Kind("descriptor_wallet", g_descriptor_wallet, "`Descriptor::parse_named` and `Wallet.parse` (src/apps/wallets/wallet.py:297-336)"),
+        Kind("descriptor_address", g_descriptor_address, "`Descriptor::address` and `Wallet.get_address` (wallet.py:147-160)"),
+        Kind("aead_encrypt", g_aead_encrypt, "`seal::aead_encrypt` and `helpers.aead_encrypt` (src/helpers.py:70-82)"),
+        Kind("aead_decrypt", g_aead_decrypt, "`seal::aead_decrypt` and `helpers.aead_decrypt` (helpers.py:85-106)"),
+        Kind("qr_text_parts", g_qr_text_parts, "`PsbtQr` (text) and `Base64QREncoder` (src/qrencoder.py:73-82)", legacy_class=False),
+        Kind("qr_bcur_parts", g_qr_bcur_parts, "`PsbtQr` (legacy BC-UR) and `LegacyBCUREncoder` (qrencoder.py:84-104)", legacy_class=False),
+        Kind("host_fingerprint", g_host_fingerprint, "`RealCrypto::answer(\"fingerprint\")` and `XpubApp.process_host_command` (xpubs.py:257-266)"),
+        Kind("host_xpub", g_host_xpub, "`RealCrypto::answer(\"xpub\")` and the `xpub` branch of `XpubApp.process_host_command` (xpubs.py:268-277)"),
+        Kind("host_signmessage", g_host_signmessage, "`RealCrypto::sign_message` and `MessageApp.process_host_command` (src/apps/signmessage/signmessage.py:26-93)"),
+        Kind("host_addwallet", g_host_addwallet, "`check_wallet` then `add_wallet` and `listwallets` of `RealCrypto`, and `ADD_WALLET` in `WalletManager.process_host_command` (src/apps/wallets/manager.py)"),
+    ]
+}
+
+HOST_FIELDS = {"host_addwallet": ["addwallet", "listwallets"]}
+
+
+class Side:
+    """One process answering cases: a JSON line in, a JSON line out."""
+
+    def __init__(self, name, command, env=None, cwd=None):
+        self.name = name
+        self.command = command
+        self.env = env
+        self.cwd = cwd
+        self.process = None
+        self.deaths = 0
+
+    def start(self):
+        self.process = subprocess.Popen(
+            self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            env={**os.environ, **(self.env or {})}, cwd=self.cwd, text=True, encoding="utf-8")
+
+    def stop(self):
+        """Ends the process, and closes what joined it to the run."""
+        if self.process is None:
+            return
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            with contextlib.suppress(OSError, ValueError, AttributeError):
+                stream.close()
+        self.process.kill()
+        self.process.wait()
+        self.process = None
+
+    def restart(self):
+        self.stop()
+        self.start()
+
+    def ask(self, case: dict):
+        """The answer of one case, or a dict saying the process is gone."""
+        if self.process is None:
+            return {"unreachable": "%s is not running" % self.name}
+        if self.process.poll() is not None:
+            # it died between two cases
+            return {"crashed": self.tail()}
+        try:
+            self.process.stdin.write(json.dumps(case) + "\n")
+            self.process.stdin.flush()
+            line = self.process.stdout.readline()
+        except (BrokenPipeError, OSError, ValueError) as error:
+            return {"unreachable": "%s broke the pipe: %s" % (self.name, error)}
+        if not line:
+            self.deaths += 1
+            why = self.tail()
+            self.process.wait()
+            self.process = None
+            return {"crashed": why}
+        try:
+            return json.loads(line, strict=False).get("answer")
+        except ValueError as error:
+            return {"unreachable": "%s did not answer JSON: %s" % (self.name, error)}
+
+
+    def tail(self):
+        """The end of what the process wrote on its error output."""
+        try:
+            return (self.process.stderr.read() if self.process.stderr else "")[-2000:]
+        except (OSError, ValueError):
+            return ""
+
+
+class Port(Side):
+    def __init__(self, driver: Path):
+        super().__init__("the port", [str(driver)])
+
+    def ask(self, case):
+        answer = super().ask(case)
+        return answer if isinstance(answer, dict) else {"unreachable": "the port answered %r" % (answer,)}
+
+
+class Legacy(Side):
+    def __init__(self, root: Path, scratch: Path):
+        binary = root / "bin" / "micropython_unix"
+        if not binary.is_file():
+            raise SystemExit("no oracle binary at %s: build the legacy tree first (docs/development.md); "
+                             "a case is never compared against an emulation" % binary)
+        self.binary = binary
+        super().__init__(
+            "the legacy", [str(binary), str(ROOT / "tools" / "differential" / "mp_oracle.py")],
+            env={"SPECTER_LEGACY_ROOT": str(root), "SPECTER_DIFF_SCRATCH": str(scratch)}, cwd=str(root))
+
+    def ask(self, case, again=True):
+        """The answer of the oracle. Its heap is small and fragments over thousands of
+        cases (its collector does not compact): where it runs out of memory, or dies on
+        it between two lines, the case is asked again of a fresh process; the limit of the
+        build is reported where the fresh one fails as well."""
+        answer = super().ask(case)
+        if again and self.out_of_memory(answer):
+            self.restart()
+            return self.ask(case, again=False)
+        if self.out_of_memory(answer):
+            return {"unreachable": "the legacy ran out of memory: %s" % next(
+                (str(answer[key]) for key in ("message", "unreachable", "crashed") if key in answer), "")}
+        if isinstance(answer, dict):
+            for key in [key for key in answer if key.startswith("exception") or key.startswith("list_exception")]:
+                del answer[key]
+            return answer
+        return {"unreachable": "the legacy answered %r" % (answer,)}
+
+    @staticmethod
+    def out_of_memory(answer) -> bool:
+        if not isinstance(answer, dict):
+            return False
+        if answer.get("error") == "MemoryError":
+            return True
+        return "MemoryError" in str(answer.get("crashed", "")) or "did not answer JSON" in str(answer.get("unreachable", ""))
+
+
+def status(answer) -> str:
+    if "crashed" in answer:
+        return "crashed"
+    if "panic" in answer:
+        return "panic"
+    if "unreachable" in answer:
+        return "unreachable"
+    if "error" in answer:
+        return "refused"
+    return "ok"
+
+
+def refused_line(text) -> bool:
+    return isinstance(text, str) and text.startswith("error:")
+
+
+def verdict_of(kind: str, port: dict, legacy: dict, lenient: bool) -> str:
+    kind_ = KINDS[kind]
+    port_status, legacy_status = status(port), status(legacy)
+    if port_status == "crashed" or legacy_status == "crashed":
+        return "port-crashed" if port_status == "crashed" else "legacy-crashed"
+    if port_status == "panic":
+        return "port-panic"
+    if "out_of_domain" in port:
+        # an input the typed API of the port cannot take: nothing of the port is asked
+        return "out-of-domain"
+    if port_status == "unreachable" and legacy_status == "unreachable":
+        return "unreachable-input"
+    if port_status == "unreachable":
+        return "driver-gap"
+    if legacy_status == "unreachable":
+        return "oracle-gap"
+    if kind.startswith("host_"):
+        fields = HOST_FIELDS.get(kind, ["line"])
+        differing = [field for field in fields if port.get(field) != legacy.get(field)]
+        if not differing:
+            return "parity"
+        if all(refused_line(port.get(field)) and refused_line(legacy.get(field)) for field in differing):
+            return "parity" if lenient else "refusal-text"
+        return "line-mismatch"
+    if port_status == legacy_status == "ok":
+        return "parity" if port == legacy else "value-mismatch"
+    if port_status == legacy_status == "refused":
+        if kind_.legacy_class and not lenient and port["error"] != legacy["error"]:
+            return "class-mismatch"
+        return "parity"
+    if port_status == "refused":
+        return "port-refuses"
+    return "legacy-refuses"
+
+
+def claimed(entry: dict, kind: str, case: dict, port: dict, legacy: dict, verdict: str) -> bool:
+    """Whether an entry of the ledger is this divergence."""
+    if kind not in entry["kinds"] and "*" not in entry["kinds"]:
+        return False
+    when = entry.get("when", {})
+    if "verdict" in when and verdict not in when["verdict"]:
+        return False
+    if "tag" in when and when["tag"] not in tags(case):
+        return False
+    for side, answer in (("port", port), ("legacy", legacy)):
+        if side + "_error" in when and answer.get("error") != when[side + "_error"]:
+            return False
+        if side + "_status" in when and status(answer) != when[side + "_status"]:
+            return False
+        for field in HOST_FIELDS.get(kind, ["line"]):
+            prefix = when.get(side + "_" + field + "_prefix")
+            if prefix is not None and not str(answer.get(field, "")).startswith(prefix):
+                return False
+    return True
+
+
+def load_ledger(path: Path = LEDGER) -> list[dict]:
+    return json.loads(path.read_text()) if path.is_file() else []
+
+
+def compare(kind: str, case: dict, port: dict, legacy: dict, lenient: bool, ledger: list[dict]):
+    """The verdict of a case, and the entry of the ledger that claims it (or `None`)."""
+    verdict = verdict_of(kind, port, legacy, lenient)
+    if verdict in ("parity", "unreachable-input"):
+        return verdict, None
+    for entry in ledger:
+        if claimed(entry, kind, case, port, legacy, verdict):
+            return verdict, entry
+    return verdict, None
+
+
+def generate(seed: str, per_kind: int, kinds: list[str]) -> list[dict]:
+    cases = []
+    identifier = 0
+    for kind in kinds:
+        rng = random.Random("%s:%s" % (seed, kind))
+        seen = set()
+        made = 0
+        while made < per_kind:
+            case = KINDS[kind].generate(rng)
+            text = json.dumps(case, sort_keys=True)
+            if text in seen:
+                continue
+            seen.add(text)
+            identifier += 1
+            made += 1
+            cases.append({"id": identifier, **case})
+    return cases
+
+
+def seed_blobs(port: Side, rng: random.Random) -> None:
+    """Valid seals for the decrypt cases, made by the port: inputs only, both sides read them."""
+    global BLOBS, BLOB_KEYS
+    BLOBS, BLOB_KEYS = [], []
+    for _ in range(12):
+        case = g_aead_encrypt(rng)
+        answer = port.ask(case)
+        if status(answer) == "ok":
+            BLOBS.append(bytes.fromhex(answer["data"]))
+            BLOB_KEYS.append(case["key"])
+
+
+def adapt(case: dict) -> dict:
+    """A case of the first run (another agent's `fuzz/orchestrator.py`) in the fields of this one."""
+    renames = {"data_hex": "data", "key_hex": "key", "adata_hex": "adata", "plaintext_hex": "plaintext",
+               "iv_hex": "iv", "ciphertext_hex": "data"}
+    case = {renames.get(key, key): value for key, value in case.items()}
+    if case.get("cmd") == "xpub_export":
+        case.setdefault("derivation", case.pop("path"))
+    if case.get("cmd") == "descriptor_policy":
+        case["cmd"] = "descriptor_wallet"
+    if case.get("cmd") == "signmessage":
+        case["cmd"] = "host_signmessage"
+        case["network"] = case.get("network", "regtest")
+    return case
+
+
+def run(cases: list[dict], port: Side, legacy: Side, lenient: bool, ledger: list[dict], out, summary_path, seed: str):
+    rows = {"parity": 0}
+    by_kind: dict[str, dict[str, int]] = {}
+    known: dict[str, dict[str, int]] = {}
+    started = time.time()
+    unexplained = []
+    for case in cases:
+        kind = case["cmd"]
+        if kind not in KINDS:
+            raise SystemExit("unknown kind %r" % kind)
+        port_answer = port.ask(case)
+        legacy_answer = legacy.ask(case)
+        verdict, entry = compare(kind, case, port_answer, legacy_answer, lenient, ledger)
+        final = "parity" if verdict == "parity" else ("known" if entry else verdict)
+        rows[final] = rows.get(final, 0) + 1
+        by_kind.setdefault(kind, {})
+        by_kind[kind][final] = by_kind[kind].get(final, 0) + 1
+        if entry:
+            hit = known.setdefault(entry["id"], {"state": entry.get("state", "open"), "cases": 0})
+            hit["cases"] += 1
+        elif final not in ("parity", "unreachable-input", "out-of-domain"):
+            unexplained.append(case["id"])
+        row = {"id": case["id"], "kind": kind, "case": {key: value for key, value in case.items() if key != "cmd"},
+               "port": port_answer, "legacy": legacy_answer, "verdict": verdict}
+        if entry:
+            row["known"] = entry["id"]
+        out.write(json.dumps(row) + "\n")
+        if port.process is None:
+            port.start()
+        if legacy.process is None:
+            legacy.start()
+    out.flush()
+    summary = {
+        "seed": seed,
+        "cases": len(cases),
+        "mode": "lenient" if lenient else "strict",
+        "seconds": round(time.time() - started, 1),
+        "verdicts": rows,
+        "by_kind": by_kind,
+        "known": known,
+        "unexplained": len(unexplained),
+        "unexplained_ids": unexplained,
+        "process_deaths": {"port": port.deaths, "legacy": legacy.deaths},
+        "port_binary_sha256": hashlib.sha256(Path(port.command[0]).read_bytes()).hexdigest(),
+        "legacy_binary_sha256": hashlib.sha256(legacy.binary.read_bytes()).hexdigest(),
+    }
+    if summary_path:
+        Path(summary_path).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    return summary
+
+
+def print_summary(summary: dict) -> None:
+    print("%d cases in %s s, %s mode" % (summary["cases"], summary["seconds"], summary["mode"]))
+    width = max(len(kind) for kind in summary["by_kind"]) if summary["by_kind"] else 4
+    print("%-*s  %s" % (width, "kind", "verdicts"))
+    for kind in sorted(summary["by_kind"]):
+        counts = summary["by_kind"][kind]
+        print("%-*s  %s" % (width, kind, ", ".join("%s %d" % (name, counts[name]) for name in sorted(counts))))
+    print("total: " + ", ".join("%s %d" % (name, summary["verdicts"][name]) for name in sorted(summary["verdicts"])))
+    for identifier, hit in sorted(summary.get("known", {}).items()):
+        print("known %-34s %-8s %d" % (identifier, hit["state"], hit["cases"]))
+    if summary["unexplained"]:
+        print("unexplained: %d (ids in the summary)" % summary["unexplained"])
+
+
+def default_legacy_root() -> Path:
+    if os.getenv("SPECTER_LEGACY_ROOT"):
+        return Path(os.getenv("SPECTER_LEGACY_ROOT"))
+    inventory = ROOT / "spec" / "legacy" / "inventory.json"
+    if inventory.is_file():
+        named = json.loads(inventory.read_text()).get("legacy_root")
+        if named:
+            return Path(named)
+    raise SystemExit("no legacy tree: set SPECTER_LEGACY_ROOT")
+
+
+def read_cases(paths: list[str]) -> list[dict]:
+    cases = []
+    for path in paths:
+        for line in Path(path).read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if "kind" in row:
+                # a row of a run of this tool: the case, with its kind and its number again
+                cases.append({"id": row["id"], "cmd": row["kind"], **row["case"]})
+            elif "case" in row:
+                # a row of the first run (another agent's `fuzz/orchestrator.py`): its
+                # mismatches only, in the fields of this one
+                if row.get("verdict") != "match":
+                    cases.append(adapt(row["case"]))
+            elif "cmd" in row and "verdict" not in row:
+                cases.append(adapt(row))
+            # else the compact row of the first run, (cmd, id, verdict): nothing to replay
+    return cases
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--driver", type=Path, default=DRIVER, help="the binary of the port (default: %s)" % DRIVER)
+    parser.add_argument("--legacy-root", type=Path, default=None, help="the legacy tree (default: SPECTER_LEGACY_ROOT, or what spec/legacy/inventory.json names)")
+    parser.add_argument("--lenient", action="store_true", help="both refusing is parity, whatever the class or the text")
+    parser.add_argument("--fail-on-open", action="store_true", help="end with 1 when a case lands on an entry of the ledger still open")
+    parser.add_argument("--out", type=Path, default=None, help="the rows, one JSON per line")
+    parser.add_argument("--summary", type=Path, default=None, help="the summary, JSON")
+    parser.add_argument("--seed", default="2026-12-17")
+    parser.add_argument("--cases-per-kind", type=int, default=200)
+    parser.add_argument("--kinds", default=None, help="a comma-separated list (default: every kind)")
+    parser.add_argument("command", choices=["run", "replay", "replay-bundle"])
+    parser.add_argument("paths", nargs="*", help="replay: files of cases, or of rows")
+    args = parser.parse_args(argv)
+
+    if not args.driver.is_file():
+        raise SystemExit("no driver at %s: cargo build -p specte-fuzz-driver" % args.driver)
+    kinds = args.kinds.split(",") if args.kinds else list(KINDS)
+    for kind in kinds:
+        if kind not in KINDS:
+            raise SystemExit("unknown kind %r" % kind)
+    if args.command == "run":
+        cases = generate(args.seed, args.cases_per_kind, kinds)
+    else:
+        cases = read_cases(args.paths)
+    if not cases:
+        raise SystemExit("no case to run")
+
+    root = args.legacy_root or default_legacy_root()
+    # the files of the legacy oracle (its wallets, its QR codes) live as long as the run
+    with tempfile.TemporaryDirectory(prefix="specte-diff-") as held:
+        port, legacy = Port(args.driver), Legacy(root, Path(held))
+        try:
+            port.start()
+            legacy.start()
+            if "aead_decrypt" in {case["cmd"] for case in cases}:
+                seed_blobs(port, random.Random("%s:blobs" % args.seed))
+            with contextlib.ExitStack() as stack:
+                out = args.out.open("w") if args.out else stack.enter_context(contextlib.nullcontext(sys.stdout))
+                summary = run(cases, port, legacy, args.lenient, load_ledger(), out, args.summary, args.seed)
+        finally:
+            for side in (port, legacy):
+                side.stop()
+    if args.out:
+        print_summary(summary)
+    open_hit = any(hit["state"] != "accepted" for hit in summary["known"].values())
+    return 1 if summary["unexplained"] or (args.fail_on_open and open_hit) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

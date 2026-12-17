@@ -1,0 +1,320 @@
+[
+  {
+    "id": "path-radix-and-underscore",
+    "state": "open",
+    "reference": "#467",
+    "kinds": [
+      "path_parse",
+      "slip132",
+      "xpub_export",
+      "host_xpub",
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses",
+        "class-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "path:radix"
+    },
+    "note": "The MicroPython of the device reads a step as int() does: 0x10, 0b11 and 0o17 are numbers (bip32.parse_path, embit bip32.py:292-299); rust/wallet/src/path.rs reads digits only."
+  },
+  {
+    "id": "path-radix-and-underscore",
+    "state": "open",
+    "reference": "#467",
+    "kinds": [
+      "path_parse",
+      "slip132",
+      "xpub_export",
+      "host_xpub",
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses",
+        "class-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "path:underscore"
+    },
+    "note": "The same, with an underscore between digits: 1__0h is the step 10h on the device."
+  },
+  {
+    "id": "path-vertical-tab",
+    "state": "open",
+    "reference": "#468",
+    "kinds": [
+      "path_parse",
+      "slip132",
+      "xpub_export",
+      "host_xpub",
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses",
+        "class-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "path:vtab"
+    },
+    "note": "The int() of the MicroPython of the device skips a vertical tab inside a step: m/1<VT>H is m/1h there; the port refuses the path (at the ends of a request both strip it)."
+  },
+  {
+    "id": "path-negative-index",
+    "state": "open",
+    "reference": "#469",
+    "kinds": [
+      "path_parse",
+      "slip132",
+      "xpub_export",
+      "host_xpub",
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses",
+        "class-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "path:negative"
+    },
+    "note": "The device takes a negative step and derives a key of it (its ints are of any size); the port refuses the path. A defect of the device, not reproduced (D16)."
+  },
+  {
+    "id": "path-index-out-of-range",
+    "state": "open",
+    "reference": "#469",
+    "kinds": [
+      "path_parse",
+      "slip132",
+      "xpub_export",
+      "host_xpub",
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses",
+        "class-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "path:range"
+    },
+    "note": "An index of 2^31 or more: parse_path of the device takes it and the derivation dies later (its host answers `error: Unknown error`), the port refuses the path as it reads it (`error: Invalid path: \"...\"`). When a path has another defect too, the two refuse with another class (HDError here, ValueError or IndexError there)."
+  },
+  {
+    "id": "wallet-name-over-usb",
+    "state": "open",
+    "reference": "#470",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "tag": "name:none"
+    },
+    "note": "A payload without `&` names the wallet Untitled on the device (Wallet.parse, src/apps/wallets/wallet.py:298-306); the port names it Imported (host_wallet, rust/model/src/host_answer.rs:60-69)."
+  },
+  {
+    "id": "wallet-name-over-usb",
+    "state": "open",
+    "reference": "#470",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "tag": "name:empty"
+    },
+    "note": "The same, with an empty name: the device keeps it empty, the port names the wallet Imported."
+  },
+  {
+    "id": "wallet-name-over-usb",
+    "state": "open",
+    "reference": "#470",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "tag": "name:ampersand"
+    },
+    "note": "The device cuts the name at the last `&` (a name may hold one); the port cuts at the first and refuses the descriptor."
+  },
+  {
+    "id": "wallet-name-over-usb",
+    "state": "open",
+    "reference": "#470",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "refusal-text"
+      ],
+      "tag": "name:ampersand"
+    },
+    "note": "The same, when the device refuses the wallet for another reason (a key of another network): the port answers its parse error first."
+  },
+  {
+    "id": "wallet-name-over-usb",
+    "state": "open",
+    "reference": "#470",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "tag": "name:blanks"
+    },
+    "note": "The device keeps the blanks around a name (the payload is stripped, the name is not); the port trims the name."
+  },
+  {
+    "id": "addwallet-taproot-wording",
+    "state": "open",
+    "reference": "#471 (DIV.not-in-this-build says `not in this build`)",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "desc:taproot",
+      "port_addwallet_prefix": "error: Can't parse descriptor"
+    },
+    "note": "The device adds a taproot wallet over USB (or refuses it for its network); the port refuses it with `error: Can't parse descriptor`, where D14 records `not in this build`."
+  },
+  {
+    "id": "descriptor-parse-error-text",
+    "state": "open",
+    "reference": "DIV.error-text-of-a-parsing",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "refusal-text"
+      ],
+      "port_addwallet_prefix": "error: Can't parse descriptor",
+      "legacy_addwallet_prefix": "error: Can't parse descriptor\n\n"
+    },
+    "note": "The device adds the text of the error of embit after `Can't parse descriptor` (WalletManager.parse_wallet, src/apps/wallets/manager.py:768-772); the port answers the first line alone."
+  },
+  {
+    "id": "taproot-not-in-this-build",
+    "state": "accepted",
+    "reference": "DIV.not-in-this-build (D14)",
+    "kinds": [
+      "descriptor_parse",
+      "descriptor_wallet",
+      "descriptor_address"
+    ],
+    "when": {
+      "port_error": "OutOfSlice"
+    },
+    "note": "Taproot is not in this build: the descriptor of the port refuses it where the device parses it."
+  },
+  {
+    "id": "descriptor-parse-error-text",
+    "state": "open",
+    "reference": "DIV.error-text-of-a-parsing",
+    "kinds": [
+      "descriptor_parse",
+      "descriptor_wallet",
+      "descriptor_address"
+    ],
+    "when": {
+      "verdict": [
+        "class-mismatch"
+      ],
+      "legacy_error": "ECError",
+      "port_error": "ValueError"
+    },
+    "note": "A public key that is not a point: embit raises ECError(\"Failed parsing public key\"), the port its one class. On the host the difference is the text of the entry above."
+  },
+  {
+    "id": "base64-strict",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, \"Base64 is strict beyond whitespace\"",
+    "kinds": [
+      "host_signmessage"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "msg:base64",
+      "port_line_prefix": "error: Invalid message encoding!"
+    },
+    "note": "a2b_base64 of the MicroPython of the device skips what is not the alphabet and takes loose padding; the port refuses anything but the canonical form. A decision of the port, written in its README."
+  },
+  {
+    "id": "mnemonic-spaces",
+    "state": "open",
+    "reference": "DIV.mnemonic-spaces",
+    "kinds": [
+      "mnemonic_is_valid",
+      "seed",
+      "root_key"
+    ],
+    "when": {
+      "verdict": [
+        "value-mismatch",
+        "legacy-refuses",
+        "port-refuses",
+        "class-mismatch"
+      ],
+      "tag": "mnemonic:blanks"
+    },
+    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key."
+  },
+  {
+    "id": "qr-empty-payload",
+    "state": "open",
+    "reference": "#472",
+    "kinds": [
+      "qr_bcur_parts"
+    ],
+    "when": {
+      "verdict": [
+        "port-refuses"
+      ],
+      "port_error": "EmptyPayload",
+      "tag": "qr:empty"
+    },
+    "note": "LegacyBCUREncoder of the device makes one part of an empty payload (UR:BYTES/GQDD227T); the port refuses it. No path of the device encodes an empty payload."
+  },
+  {
+    "id": "listwallets-json-escaping",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, \"`listwallets` quotes the names as `json.dumps` of Python on a host does\"",
+    "kinds": [
+      "host_addwallet"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "tag": "name:non-ascii"
+    },
+    "note": "json.dumps of the MicroPython of the device writes a character outside ASCII as it is; the port writes it escaped, as CPython does. The same JSON value, another line."
+  }
+]
