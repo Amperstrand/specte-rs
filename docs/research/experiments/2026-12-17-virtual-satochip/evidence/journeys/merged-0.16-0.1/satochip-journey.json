@@ -1,0 +1,368 @@
+{
+  "journeys": [
+    {
+      "name": "boot",
+      "checks": {
+        "says_a_satochip_is_in_the_slot": true,
+        "the_wallet_is_the_real_one": true,
+        "asks_for_the_pin_of_the_card": true,
+        "refuses_fingerprint_before_the_pin": true,
+        "refuses_xpub_before_the_pin": true,
+        "refuses_listwallets_before_the_pin": true
+      },
+      "identity": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "storage": "absent",
+        "smartcard": "satochip"
+      },
+      "screen": {
+        "title": "Enter your PIN code",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Next "
+        ]
+      },
+      "picture": "01-boot.png",
+      "answered_before_the_pin": {
+        "fingerprint": "error: Device is locked",
+        "xpub m/84h/1h/0h": "error: Device is locked",
+        "listwallets": "error: Device is locked"
+      },
+      "seconds": 0.075,
+      "note": ""
+    },
+    {
+      "name": "wrong-pin",
+      "checks": {
+        "says_pin_error": true,
+        "counts_the_tries_of_the_card": true,
+        "asks_for_the_pin_again": true
+      },
+      "alert": {
+        "title": "PIN error",
+        "message": "Invalid PIN!\n4 of 5 attempts left...",
+        "popup": false,
+        "buttons": [
+          "OK"
+        ]
+      },
+      "picture": "02-pin-error.png",
+      "seconds": 0.254,
+      "note": ""
+    },
+    {
+      "name": "provision",
+      "checks": {
+        "opens_the_main_menu": true
+      },
+      "after_the_pin": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Generate new key",
+          "Enter recovery phrase",
+          "Import recovery phrase",
+          "Load key",
+          "Device settings"
+        ]
+      },
+      "card": "no seed before",
+      "after_the_words": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "picture": "03-main-menu.png",
+      "seconds": 0.539,
+      "note": ""
+    },
+    {
+      "name": "key",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "the_default_wallet_is_there": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "wallets": "[\"Default\"]",
+      "derived": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "seconds": 0.033,
+      "note": ""
+    },
+    {
+      "name": "sign",
+      "checks": {
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 11,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/post-merge/journey-0.16-0.1/04-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 356,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "aedd26fa26dcfee7fa2e753e8152544c85386e918eda80ab1de87f00b6c1a20a",
+        "confirmations": 1
+      },
+      "seconds": 1.02,
+      "note": ""
+    },
+    {
+      "name": "signmessage",
+      "checks": {
+        "answered": true,
+        "signature_recovers_to_the_key_derived_here": true
+      },
+      "request": "signmessage m/84h/1h/0h/0/0 ascii:hello from the host",
+      "taps": 1,
+      "panel": {
+        "screen": "Prompt",
+        "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+        "message": "Message:\n\n__________________________________\nhello from the host\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+        "popup": true
+      },
+      "picture": "05-satochip-signmessage.png",
+      "tapped": "Confirm",
+      "answer": "HxBkNoCU0PWdIseWal34RI1a3JzoPIrqXXJRwOxpfWhSee35yKqvKe+T1Ae6hNc32nE9PIbnomiM0Qzj7dHpjLU=",
+      "kind": "answered",
+      "seconds": 0.248,
+      "note": ""
+    },
+    {
+      "name": "refusals",
+      "checks": {
+        "slip77_is_refused": true,
+        "the_recovery_phrase_is_refused": true
+      },
+      "slip77": "error: Not available with a smartcard key",
+      "phrase": {
+        "ok": false,
+        "error": "error: Not available with a smartcard key"
+      },
+      "picture": "06-phrase-refused.png",
+      "seconds": 0.12,
+      "note": ""
+    },
+    {
+      "name": "session",
+      "checks": {
+        "asks_for_the_pin": true,
+        "a_locked_device_refuses_fingerprint": true,
+        "a_locked_device_refuses_xpub": true,
+        "a_locked_device_shows_no_transaction": true,
+        "the_same_key_after_the_pin": true,
+        "nothing_is_kept_over_a_reset": true,
+        "the_same_key_after_the_reset": true
+      },
+      "locked_screen": "PinScreen",
+      "answered_while_locked": {
+        "fingerprint": "error: Device is locked",
+        "xpub m/84h/1h/0h": "error: Device is locked"
+      },
+      "transaction_shown_while_locked": false,
+      "said_after_the_pin": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "boot_seconds": 0.179,
+      "seconds": 0.871,
+      "after": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "note": ""
+    },
+    {
+      "name": "change-pin",
+      "checks": {
+        "the_alert_says_it_changed": true,
+        "the_old_pin_is_refused": true,
+        "the_new_pin_opens_the_menu": true,
+        "changed_back": true,
+        "the_old_pin_opens_again": true
+      },
+      "to_new": {
+        "old": {
+          "title": "Choose your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "new": {
+          "title": "Confirm your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "again": {
+          "title": "Success!",
+          "message": "PIN code is successfully changed!",
+          "popup": false,
+          "buttons": [
+            "OK"
+          ]
+        }
+      },
+      "picture": "07-pin-changed.png",
+      "old_after": {
+        "title": "PIN error",
+        "message": "Invalid PIN!\n4 of 5 attempts left...",
+        "popup": false,
+        "buttons": [
+          "OK"
+        ]
+      },
+      "new_after": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "to_old": {
+        "old": {
+          "title": "Choose your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "new": {
+          "title": "Confirm your PIN code",
+          "message": "",
+          "popup": false,
+          "buttons": [
+            "Next "
+          ]
+        },
+        "again": {
+          "title": "Success!",
+          "message": "PIN code is successfully changed!",
+          "popup": false,
+          "buttons": [
+            "OK"
+          ]
+        }
+      },
+      "old_opens_again": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "seconds": 2.808,
+      "note": ""
+    },
+    {
+      "name": "wipe-device",
+      "checks": {
+        "asks_for_the_pin_of_the_card": true,
+        "the_pin_of_the_card_opens_the_menu": true,
+        "the_key_is_the_same": true,
+        "nothing_is_answered_before_the_pin": true
+      },
+      "after_the_wipe": {
+        "title": "Enter your PIN code",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Next "
+        ]
+      },
+      "refused_before_the_pin": "error: Device is locked",
+      "after_the_pin": {
+        "title": "What do you want to do?",
+        "message": "",
+        "popup": false,
+        "buttons": [
+          "Wallets",
+          "Master public keys",
+          "Deterministic derivation (BIP-85)",
+          "Scan QR code",
+          "Open SD card file",
+          "Lock device",
+          "Settings"
+        ]
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "xpub6Bm9M1SxZdzL3TxdNV8897FgtTLBgehR1wVNnMyJ5VLRK5n3tFqXxrCVnVQj4zooN4eFSkf6Sma84reWc5ZCXMxPbLXQs3BcaBdTd4YQa3B"
+      },
+      "seconds": 0.795,
+      "note": ""
+    }
+  ],
+  "socket": "/tmp/specte-vcard/satochip.sock",
+  "port": null,
+  "out": "/root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/post-merge/journey-0.16-0.1",
+  "core": {
+    "port": 42849
+  },
+  "ok": true
+}

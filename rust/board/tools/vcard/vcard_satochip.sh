@@ -6,7 +6,8 @@
 # that talks to the card of the bench (`PcscCard`, T=1 of its own on top of pcscd, the relay
 # `satochip-tool serve --reader`) runs as it does there, with nothing on the bench touched.
 #
-#   vcard_satochip.sh up <0.14-0.2|0.16-0.1>   a factory-fresh card, PIN and PUK of test material
+#   vcard_satochip.sh up <applet version>      a factory-fresh card (0.14-0.2, 0.16-0.1, 0.16-0.2),
+#                                              PIN and PUK of test material
 #                                              set, the relay served on $VCARD_WORK/satochip.sock
 #   vcard_satochip.sh fresh [<version>]        the card factory-fresh again, set up again, on the
 #                                              same reader (another version: the chain comes up again)
@@ -25,7 +26,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SIM="${VCARD_SIM:-$(cd "$HERE/../../.." && pwd)/build/trusted-reader/sim}"
+SIM="${VCARD_SIM:-$(cd "$HERE/../../../.." && pwd)/build/trusted-reader/sim}"
 TOOL="${SATOCHIP_TOOL:-satochip-tool}"
 WORK="${VCARD_WORK:-/tmp/specte-vcard}"
 IMAGE="${VCARD_IMAGE:-specte-vcard-pcscd:1}"
@@ -77,12 +78,9 @@ stop_pid() {  # a process of this script by its pid file, its children after it;
 log_tail() { echo "--- $1:" >&2; tail -n "${2:-6}" "$1" >&2 || true; }
 
 classes_of() {  # version -> the directory of the applet's classes and its class
-  local classes
-  case "$1" in
-    0.14-0.2) classes="$SIM/Farm-sato-v0.14-0.2" ;;
-    0.16-0.1) classes="$SIM/Farm-sato-v0.16-0.1" ;;
-    *) echo "no applet of version $1 here (0.14-0.2, 0.16-0.1)" >&2; exit 2 ;;
-  esac
+  # Farm-sato-v<version>/: what vcard_inputs.sh built for that version
+  local classes="$SIM/Farm-sato-v$1"
+    [ -d "$classes/org/satochip/applet" ] || { echo "no applet of version $1 in $SIM (vcard_inputs.sh builds 0.14-0.2, 0.16-0.1, 0.16-0.2)" >&2; exit 2; }
   local applet=org.satochip.applet.CardEdge
   [ -f "$classes/org/satochip/applet/Satochip.class" ] && applet=org.satochip.applet.Satochip
   echo "$classes $applet"
@@ -173,7 +171,7 @@ card_up() {  # a factory-fresh card (its JVM is new) on the slot of the pcscd th
 
 case "${1:-}" in
   up)
-    version="${2:?an applet version: 0.14-0.2, 0.16-0.1}"
+    version="${2:?an applet version: 0.14-0.2, 0.16-0.1, 0.16-0.2}"
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
       echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
     fi

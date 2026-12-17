@@ -12,8 +12,8 @@ Environment: `SPECTE_LOOPBACK` names the loopback built (without it the port wou
 one), `SPECTE_WINDOW` the example `window` built (for `surface=window`, which needs a DISPLAY),
 `SATOCHIP_TOOL` the tool built (default: `satochip-tool` of the PATH), `TRUSTED_READER_SIM` the
 directory of the simulator (`simulator.jar`, `out/`, the directories of applet classes),
-`VCARD_SATOCHIP` the script of the virtual reader (default: `vcard_satochip.sh` next to this
-file) and `VCARD_WORK` its directory (default `/tmp/specte-vcard`).
+`VCARD_SATOCHIP` the script of the virtual reader (default: `vcard/vcard_satochip.sh` next to
+this file) and `VCARD_WORK` its directory (default `/tmp/specte-vcard`).
 
 A card in a reader is never started from here: `Use Served Card` takes the socket of a relay
 that is served already, under a lease held by whoever runs the suite. What is started here (the
@@ -141,7 +141,9 @@ class TrustedReaderLibrary:
         bench talks to this one. Factory-fresh, PIN and PUK of test material set, no seed (the
         device writes the test vector, see `Unlock Card`). Said: the socket of the relay.
         Stopped, container included, by `Stop Everything`."""
-        script = os.environ.get("VCARD_SATOCHIP", str(HERE / "vcard_satochip.sh"))
+        script = os.environ.get(
+            "VCARD_SATOCHIP", str(HERE / "vcard" / "vcard_satochip.sh")
+        )
         work = os.environ.get("VCARD_WORK", "/tmp/specte-vcard")
         try:
             for step in (["up", version], ["fresh", version]):

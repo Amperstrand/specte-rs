@@ -1,8 +1,10 @@
 # A Satochip with no hardware: the card, its reader and the pcscd, virtual
 
-Lane `reader/trusted-reader`, worktree at `origin/main` `181fd54c1bc0` (2026-12-17). Follows
-`2026-12-16-trusted-reader/`. Three tools were added under `rust/board/tools/` and one keyword
-to the Robot library; nothing of the firmware, of the device crate or of the wallet was changed.
+Lane `reader/trusted-reader`, worktree at `origin/main` `181fd54c1bc0` (2026-12-17; merged with
+`main` at `92d871da` the same day, and what is below was repeated on that tree). Follows
+`2026-12-16-trusted-reader/`. One directory was added, `rust/board/tools/vcard/` (two scripts
+and the two MIT files of the bridge), with two keywords for the Robot library; nothing of the
+firmware, of the device crate or of the wallet was changed.
 
 ## The short of it
 
@@ -47,16 +49,17 @@ PowerSimCli in a JVM  (jCardSim of the fork + the classes of the applet, `file:/
 | Sparrow Desktop | "by the card" with the key of the device | by the card with the key of the card |
 | Bitcoin Core | a private regtest per run | unchanged |
 
-The script is `rust/board/tools/vcard_satochip.sh`:
+The scripts are in `rust/board/tools/vcard/`; its `README.md` says what each file is and under
+which licence:
 
 ```
-rust/board/tools/vcard_inputs.sh                     # once: the inputs, from their sources (below)
+rust/board/tools/vcard/vcard_inputs.sh                     # once: the inputs, from their sources (below)
 export SATOCHIP_TOOL=<the tool built>
-rust/board/tools/vcard_satochip.sh up 0.14-0.2       # factory-fresh, PIN/PUK set, the relay served
-rust/board/tools/vcard_satochip.sh fresh            # another card, factory-fresh, same reader (3.7 s)
-rust/board/tools/vcard_satochip.sh fresh 0.16-0.1    # another applet: the chain comes up again
-rust/board/tools/vcard_satochip.sh readers | status | env
-rust/board/tools/vcard_satochip.sh down
+rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2       # factory-fresh, PIN/PUK set, the relay served
+rust/board/tools/vcard/vcard_satochip.sh fresh            # another card, factory-fresh, same reader (3.7 s)
+rust/board/tools/vcard/vcard_satochip.sh fresh 0.16-0.1    # another applet: the chain comes up again
+rust/board/tools/vcard/vcard_satochip.sh readers | status | env
+rust/board/tools/vcard/vcard_satochip.sh down
 ```
 
 `up` takes 1.4 s once the image `specte-vcard-pcscd:1` exists (built once from `ubuntu:24.04`
@@ -77,6 +80,8 @@ kills every `PowerSimCli` of the host it points at).
 | `satochip_journey.py`, all ten journeys | applet 0.14-0.2, classes of the nightly farm of ai-legion-small (the first run of the chain) | pcscd | 10 journeys, 37 of 37 checks, rc 0 | `evidence/journeys/pcsc-farm-classes-0.14-0.2/` |
 | idem, applet 0.14-0.2 **built by `vcard_inputs.sh`** from `4a7c1199` | idem | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/fromsrc-0.14-0.2/` |
 | idem, applet 0.16-0.1 **built by `vcard_inputs.sh`** from `048d789a` | idem | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/fromsrc-0.16-0.1/` |
+| idem, applet 0.16-0.2 **built by `vcard_inputs.sh`** from `3e99a03a` (the applet of the CardMan card) | idem | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/fromsrc-0.16-0.2/` |
+| idem, 0.14-0.2 and 0.16-0.1, on the tree merged with `main` (`92d871da`, binaries rebuilt) | built here | pcscd | 10 journeys, 37 of 37 each, rc 0 | `evidence/journeys/merged-*/` |
 | idem, the final script | applet 0.14-0.2 built here | pcscd | 10 journeys, 37 of 37, rc 0 | `evidence/journeys/pcsc-final/` |
 | Robot suite | applet 0.14-0.2 built here | pcscd (`--variable CARD_VIA:pcsc`) | 4 of 4 | `evidence/robot/vcard-pcsc/` |
 | Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4, 4 of 4 | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
@@ -97,7 +102,7 @@ runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
 | input | source, pinned | licence |
 |---|---|---|
 | `simulator.jar` | `Amperstrand/specter-javacard` `0d2fea4`, sha256 `f482d64f…` | Apache-2.0 (MIT repository) |
-| `vicc.py`, `PowerSimCli.java` | the lane electrum-satochip, commit `97b6d6d4…`, sha256 `22bb23ea…`, `8aeee1e7…` | MIT (works of cryptoadvance's) |
+| `vicc.py`, `PowerSimCli.java` | in the tree, `rust/board/tools/vcard/`: of the lane electrum-satochip, commit `97b6d6d4…`, sha256 `22bb23ea…`, `8aeee1e7…` | MIT (`LICENSE.cryptoadvance-MIT` beside them) |
 | `api_classic-3.0.4.jar` | `martinpaljak/oracle_javacard_sdks` `7cad0e68`, sha256 `9f49da27…` | Oracle's Java Card kit, to compile against only |
 | `Farm-sato-v0.14-0.2/` | `Toporin/SatochipApplet` `4a7c1199`, compiled here: `javac --release 8` | **AGPL-3.0** |
 | `Farm-sato-v0.16-0.1/` | `Toporin/SatochipApplet` `048d789a`, compiled here | **AGPL-3.0** |
@@ -106,12 +111,12 @@ runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
   whole build; class files of Java 8, the level the farm's classes have. `PROVENANCE` in the
   directory of the inputs gives the hash of every input and of each tree of classes
   (`evidence/inputs/`).
-- **One gap:** `vicc.py` and `PowerSimCli.java` are of the branch `satochip-lane-stable-4.8.4`
-  of the lane electrum-satochip, which is not on its remote. The script takes them from GitHub if
-  that commit ever lands there, else from a checkout named by `VCARD_ELECTRUM`; the hash is
-  checked either way. Two ways to close it, the owner's to choose: push that branch, or vendor
-  the two MIT files (they keep their copyright headers) next to the scripts.
-- Nothing of this is committed with specte-rs; a run fetches and builds it into
+- **The bridge is vendored** (a decision of the lane, to change at will): `vicc.py` and
+  `PowerSimCli.java` are of the branch `satochip-lane-stable-4.8.4` of the lane
+  electrum-satochip, which is not on its remote. They are in `rust/board/tools/vcard/` with the
+  MIT text of cryptoadvance, and the script takes them only if they are of the pinned content:
+  the pin is what was reviewed. No checkout of another lane is needed.
+- Apart from the two MIT files of the bridge, none of this is committed with specte-rs; a run fetches and builds it into
   `build/trusted-reader/sim` (gitignored). The Robot keyword `Start Simulator Card` reads that
   directory (`TRUSTED_READER_SIM`).
 
@@ -155,13 +160,13 @@ one every surface is judged on.
 ## Reproduce
 
 ```
-rust/board/tools/vcard_inputs.sh          # VCARD_ELECTRUM=<a checkout of the lane electrum-satochip>
+rust/board/tools/vcard/vcard_inputs.sh          # once, from the sources (gh for two repositories, curl for two)
 export SATOCHIP_TOOL=<the tool built> SPECTE_LOOPBACK=<the loopback built> SPECTE_WINDOW=<the window built>
-rust/board/tools/vcard_satochip.sh up 0.14-0.2
+rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2
 python3 rust/board/tools/satochip_journey.py --socket /tmp/specte-vcard/satochip.sock --out <dir> \
     --provision --wrong-pin --change-pin 5678 --wipe-device
 .venv/bin/robot --pythonpath rust/board/tools tests/robot/trusted_reader --variable CARD_VIA:pcsc
-rust/board/tools/vcard_satochip.sh down
+rust/board/tools/vcard/vcard_satochip.sh down
 ```
 
 Sparrow (a binary of 2.5.7 is needed: the tarball of the release, its sha256 against the
@@ -181,7 +186,7 @@ through the device; with one, the device is at its main menu after the PIN.
 | what | takes | worth it |
 |---|---|---|
 | **A journey of a card that leaves**, once the device's answers to it are decided (the three findings above) | a keyword over the control port (the probe that found them is in the evidence) | yes: it is a board item that can be judged with no board |
-| **Any applet version, in a matrix** (v0.16-0.2 `3e99a03a`, the tag of the day, the next) | one line in `vcard_inputs.sh` and one in `vcard_satochip.sh` per version | yes: the drift of the applet against the protocol of specte-rs, with no card and no farm |
+| **Any applet version, in a matrix** | one line in `vcard_inputs.sh` per version (the runner finds `Farm-sato-v<version>`) | done for three: 0.14-0.2, 0.16-0.1, 0.16-0.2, 37 of 37 each; the next tag is one line |
 | **A slow or a faulty card** (`--apdu-delay-ms` of the bridge; a fault or two of its own: a status word, a short answer) | a few lines in `vicc.py` (MIT) | for the error paths of the device and of the host: yes, once a journey asks for it |
 | **One image with the JVM, the bridge and the pcscd** (the applet classes fetched at run time, as now: they are AGPL) | a Dockerfile (~400 MB with a JDK); `up` becomes one `docker run` | on a CI VM or a laptop with no JDK: yes; on this host, where the chain is two scripts, not yet |
 | **The suite in the throwaway job VM** (`CARD_VIA=sim` needs a JDK, the binaries, `bitcoind`; `pcsc` adds docker in the VM) | a leg in the gate (`tools/gate.sh` is the coordinator's), the egress allowlist for GitHub and the kit | yes: the Satochip stack would regress with no bench and no card |
