@@ -265,16 +265,16 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         ledger = ob.build(self.root)
         self.assertFalse(any(e["category"] == "invariant" for e in ledger["obligations"]))
-        self.assertIn("e/tests.rs:6 (`the_value_is_judged`)", ob.render(ledger))
+        self.assertIn("e/tests.rs#test:the_value_is_judged", ob.render(ledger))
         # proven in part: what is proven is cited, and what stays is owed, in course
         n["invariants"][0]["partial"] = "Two differences stay."
         save_note(self.root, n)
         owed = [e for e in ob.build(self.root)["obligations"] if e["category"] == "invariant"]
         self.assertEqual([(e["id"], e["status"], e["partial"], e["evidence"][0]) for e in owed],
-                         [("INV.one", "in course", "Two differences stay.", "e/tests.rs:6 (`the_value_is_judged`)")])
+                         [("INV.one", "in course", "Two differences stay.", "e/tests.rs#test:the_value_is_judged")])
         page = ob.render(ob.build(self.root))
         self.assertIn("what stays of: One thing holds.", page)
-        self.assertIn("e/tests.rs:6 (`the_value_is_judged`)", page)
+        self.assertIn("e/tests.rs#test:the_value_is_judged", page)
         n["invariants"][0]["proof"] = []
         save_note(self.root, n)
         self.refused("invariant 'INV.one': its proof is a test the tree has, or `none`")
@@ -311,7 +311,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
         ledger = ob.build(self.root)
         row = ledger["stories"]["s.1"]
         self.assertEqual(row["judged"], "elsewhere")
-        self.assertEqual(row["judged_elsewhere"]["wallet_address"], ["e/tests.rs:2 (`the_address_is_the_key_s`)",
+        self.assertEqual(row["judged_elsewhere"]["wallet_address"], ["e/tests.rs#test:the_address_is_the_key_s",
                                                                      "journey `recover` on `0123abcd`: `the_address_is_derived_here`"])
         self.assertIn("elsewhere, an example of its kind", ob.render(ledger))
         story(self.root, PING + [{"action": "host", "request": "showaddr wpkh m/84h/1h/0h/0/0", "expect": {"response": "bcrt1q"}}])
@@ -416,7 +416,8 @@ class ATreeMadeForTheTest(unittest.TestCase):
         owed = [e for e in ledger["obligations"] if e["category"] == "host-command"]
         self.assertEqual([(e["id"], e["answer_in_the_gate"], e["refused_by_the_real_wallet"]) for e in owed],
                          [("CMD.secret", "`success`, the rule of the table", "")])
-        self.assertTrue(all("rust/model/src/crypto.rs:" in e["evidence"][1] for e in owed))
+        self.assertTrue(all("rust/model/src/crypto.rs#find=a command the spec gives no example for gets"
+                           in e["evidence"][1] for e in owed))
         page = ob.render(ledger)
         self.assertIn("| id | command | answer in the gate | with the real wallet | needs | sent by hand on the board (report 5) |", page)
         row = ledger["port_map_rows"]["commands.ping"]
@@ -438,7 +439,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertEqual({c: (e["kind"], e["answer_in_the_gate"], e["refused_by_the_real_wallet"]) for c, e in owed.items()},
                          {"addasset": ("unsupported", "`success`, the rule of the table", "not in this build"),
                           "dumpasset": ("unsupported", "the example of the spec", "not in this build")})
-        self.assertTrue(all("rust/crypto/src/lib.rs:2" in e["evidence"] for e in owed.values()))
+        self.assertTrue(all("rust#answer" in e["evidence"] for e in owed.values()))
         page = ob.render(ledger)
         self.assertIn("| `CMD.addasset` | no story sends `addasset` | `success`, the rule of the table | refuses it: not in this build |", page)
         self.assertIn("| `CMD.dumpasset` | no story sends `dumpasset` | the example of the spec | refuses it: not in this build |", page)
@@ -450,16 +451,39 @@ class ATreeMadeForTheTest(unittest.TestCase):
                                                          "other": {"widgets": [], "inputs": ["toggle switch"]}}})
         owed = {e["title"]: e["evidence"] for e in ob.build(self.root)["obligations"] if e["category"] == "transition"}
         froms = [i for i, line in enumerate((self.root / "spec/flows/main.json").read_text(encoding="utf-8").splitlines(), 1) if '"from": ' in line]
-        self.assertEqual({t: w[0] for t, w in owed.items()}, {"a transition no story fires: `boot` click `Start` -> away": f"spec/flows/main.json:{froms[0]}",
-                                                             "a transition no story fires: `away` click `Start` -> boot": f"spec/flows/main.json:{froms[1]}"})
+        self.assertEqual({t: w[0] for t, w in owed.items()}, {"a transition no story fires: `boot` click `Start` -> away": "spec#transition.boot.click.Start",
+                                                             "a transition no story fires: `away` click `Start` -> boot": "spec#transition.away.click.Start"})
         inputs = {e["id"]: e["evidence"][1] for e in ob.build(self.root)["obligations"] if e["category"] == "renderer" and e.get("kind") == "input"}
         toggles = [i for i, line in enumerate((self.root / "spec/screens.json").read_text(encoding="utf-8").splitlines(), 1) if '"toggle switch"' in line]
         self.assertEqual(len(toggles), 2)
-        self.assertEqual(inputs, {"UI.home.input.toggle-switch": f"spec/screens.json:{toggles[0]}",
-                                  "UI.other.input.toggle-switch": f"spec/screens.json:{toggles[1]}"})
+        # an input is cited by its own text, as the spec writes it (docs/source-refs.md): the id the index
+        # keeps - a `toggle switch` of two templates is two inputs - never a slugged guess at it
+        self.assertEqual(inputs, {"UI.home.input.toggle-switch": "spec/screens.json#input.home.toggle switch",
+                                  "UI.other.input.toggle-switch": "spec/screens.json#input.other.toggle switch"})
         # the view model serves a toggle by a click on `toggle` too
         flows(self.root, [{"from": "boot", "do": "click", "arg": "toggle", "to": "away"}])
         self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e.get("kind") == "input"], ["UI.other.input.toggle-switch"])
+
+    def test_the_tool_asks_itself_whether_it_can_read_back_what_it_cites(self) -> None:
+        # a state with a dot of its own: the transition's key is cited as the spec writes it, not slugged
+        flows(self.root, [{"from": "x.sd", "do": "click", "arg": "Back", "to": "boot"}])
+        ledger = ob.build(self.root)
+        self.assertEqual([e["evidence"] for e in ledger["obligations"] if e["category"] == "transition"],
+                         [["spec#transition.x.sd.click.Back"]])
+        # a citation the generator writes and its own resolver cannot read back: refused at the build
+        real = ob.cite_anchor
+
+        def nobody_can_read(root, rel, line, needle, symbols=None):
+            return "rust#no-such-crate::no_such_fn"
+
+        ob.cite_anchor = nobody_can_read
+        try:
+            with self.assertRaises(ob.Refused) as said:
+                ob.build(self.root)
+        finally:
+            ob.cite_anchor = real
+        self.assertIn("cannot read back", str(said.exception))
+        self.assertIn("rust#no-such-crate::no_such_fn: missing", str(said.exception))
 
     def test_a_transition_that_needs_a_peripheral_is_found_in_each_of_its_fields(self) -> None:
         flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "sd.select_file"},
@@ -573,7 +597,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         ledger = ob.build(self.root)
         self.assertEqual(ledger["runs"][0]["read_from"], "the note: its record is prose")
-        self.assertEqual(ledger["runs"][0]["says"], ["e/README.md:1"])
+        self.assertEqual(ledger["runs"][0]["says"], ["e/README.md#find=# the record"])
         put(self.root, "e/board.log", "noise\n" + json.dumps({"target": "serial", "suite": "one", "passed": 1, "failed": 0, "skipped": 0,
                                                                "stories": {"s.1": {"ok": False, "error": "the screen was another"}}}) + "\n")
         n["runs"] = [run_of(results=[{"file": "e/board.log", "reader": "run_stories"}])]
@@ -715,11 +739,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         owed = [e for e in ledger["obligations"] if e["category"] == "divergence"]
         self.assertEqual([e["id"] for e in owed], ["DIV.one", "DIV.unwritten." + hashlib.sha1(second.encode()).hexdigest()[:10]])
         self.assertEqual((owed[1]["title"], owed[1]["evidence"], owed[1]["acceptance"]),
-                         (second, [f"docs/research/registry.json:{[i for i, line in enumerate(lines, 1) if second in line][0]}"],
+                         (second, ["docs/research/registry.json#EXP-TWO"],
                           "an entry of port/ledger.json says what it is, between what, and when it closes"))
         self.assertIn(second, ob.render(ledger))
-        self.assertEqual(ledger["divergences"][0]["evidence"],
-                         [f"docs/research/registry.json:{[i for i, line in enumerate(lines, 1) if 'EXP-ONE' in line][0]}"])
+        self.assertEqual(ledger["divergences"][0]["evidence"], ["docs/research/registry.json#EXP-ONE"])
         n = note(self.root)
         n["divergences"].append({"id": "two", "between": ["a", "b"], "what": "They differ again.", "closes_when": "They agree.",
                                  "status": "open", "registry": "EXP-TWO: another step", "evidence": []})
@@ -767,9 +790,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         row = ledger["stories"]["s.1"]
         self.assertEqual(row["judged"], "elsewhere")
         self.assertEqual(row["judged_elsewhere"], {
-            "memory card": ["e/card.rs:2 (`the_seam_on_fat`)"],
-            "bip85-73c5da0a-mnemonic-12-1.txt": ["e/card.rs:2 (`the_seam_on_fat`)", "e/test_card.py:5 (`test_the_file_is_read_back`)"],
-            "bip85 mnemonic": ["e/test_card.py:5 (`test_the_file_is_read_back`)"]})
+            "memory card": ["e/card.rs#test:the_seam_on_fat"],
+            "bip85-73c5da0a-mnemonic-12-1.txt": ["e/card.rs#test:the_seam_on_fat",
+                                                "py#e::test_card::TheCard::test_the_file_is_read_back"],
+            "bip85 mnemonic": ["py#e::test_card::TheCard::test_the_file_is_read_back"]})
         page = ob.render(ledger)
         self.assertIn("`memory card` is a placeholder; `bip85-73c5da0a-mnemonic-12-1.txt` is a placeholder; `bip85 mnemonic` is a recorded", page)
         self.assertIn("elsewhere, an example of its kind", page)
