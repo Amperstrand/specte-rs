@@ -6,6 +6,7 @@
   .venv/bin/python tools/obligations.py --check         # exit 1 when the committed ledger is not what the tree gives
   .venv/bin/python tools/obligations.py --list [CATEGORY ...]   # what is owed, one line each
   .venv/bin/python tools/obligations.py --journal       # record the journal of the stand-ins again, by the crate's replay
+  .venv/bin/python tools/obligations.py --locations     # write build/navigation.json: where every citation is today
 
 An obligation is one thing the port owes: work that needs doing, a gap in the verification, or
 a decision to take. Each is taken from what the tree says, never from what a note remembers:
@@ -23,6 +24,15 @@ a decision to take. Each is taken from what the tree says, never from what a not
   port-map-row    port/map.json: a row that no story proves on the three executors of the gate
   legacy-item     spec/legacy-map.json: an item stubbed, specified or missing
   divergence      port/ledger.json: an open finding or decision of docs/research/registry.json
+
+How the ledger cites the tree (docs/source-refs.md): a citation names a thing by what it is -
+a symbol (`rust#specte-model::widgets_of`), a spec entity (`spec#command.showaddr`), an anchor
+(`rust/crypto/README.md#find=...`) or a file - and never by the line it happens to stand at
+today. Moving a function or reordering a data file leaves the generated ledger what it was;
+where each citation is today is said by `--locations` (build/navigation.json, not committed)
+and `tools/port.py nav`. Two kinds keep a line number, on purpose: a record of the past (a
+run record, a hand-run table under docs/research/experiments/) is cited at the line of the
+frozen record it is, and the legacy's own sources at the line the legacy tree pinned them.
 
 What a pass proves is read through four tiers (A: the characterization gate: the spec model,
 the loopback and the legacy simulator; B: the simulator with the real wallet; C: the firmware
@@ -73,6 +83,11 @@ from coverage import HW, hardware_transition, key  # noqa: E402
 from legacy_map import replay_stories  # noqa: E402
 from port_map import row_status  # noqa: E402
 from specter_harness.spec import load_spec  # noqa: E402
+from symbol_refs import cite_of as sr_cite_of  # noqa: E402
+from symbol_refs import find_line as _find_line, is_citation, load as symbols_of  # noqa: E402
+from symbol_refs import REF_KINDS, resolve, resolve_citation  # noqa: E402
+from symbol_refs import test_line as _test_line  # noqa: E402
+from symbol_refs import test_line as _test_line  # noqa: E402
 
 NOTES = "port/ledger.json"
 LEDGER = "port/obligations.json"
@@ -229,11 +244,12 @@ def quoted(text) -> str:
 
 
 def find_line(path: Path, needle: str, start: int = 1) -> int:
-    """The first line of a text file, from `start` on, that holds `needle` (1-based)."""
-    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if i >= start and needle in line:
-            return i
-    raise Refused(f"{path}: no line holds {needle!r}")
+    """The first line of a text file, from `start` on, that holds `needle` (1-based); the
+    search itself lives in tools/symbol_refs.py, one rule for every consumer."""
+    line = _find_line(path, needle, start)
+    if not line:
+        raise Refused(f"{path}: no line holds {needle!r}")
+    return line
 
 
 def line_from(path: Path, needle: str, start: int, end: int) -> int:
@@ -247,23 +263,58 @@ def line_from(path: Path, needle: str, start: int, end: int) -> int:
 def test_line(path: Path, test: str) -> int:
     """The line of `fn <test>` in a Rust file, where a `#[test]` stands above it; of the method `<test>` of a
     class of a file of Python's unittest (`def <test>(self`, #196: the tests that read a card with
-    the DOS tools are of that kind)."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    if path.suffix == ".py":
-        for i, line in enumerate(lines):
-            if re.match(r"    def %s\(self" % re.escape(test), line):
-                return i + 1
-        raise Refused(f"{path}: no test method `{test}`")
-    for i, line in enumerate(lines):
-        if re.search(r"\bfn %s\(" % re.escape(test), line):
-            if "#[test]" in "\n".join(lines[max(0, i - 6):i]):
-                return i + 1
-            raise Refused(f"{path}:{i + 1}: `{test}` is there, but no #[test] stands above it")
-    raise Refused(f"{path}: no test function `{test}`")
+    the DOS tools are of that kind). The search itself lives in tools/symbol_refs.py, which says
+    `0` for not there and `-<line>` for a function there with no `#[test]` above it."""
+    line = _test_line(path, test)
+    if line == 0:
+        what = "test method" if path.suffix == ".py" else "test function"
+        raise Refused(f"{path}: no {what} `{test}`")
+    if line < 0:
+        raise Refused(f"{path}:{-line}: `{test}` is there, but no #[test] stands above it")
+    return line
 
 
-def cite(root: Path, ref) -> str:
-    """A reference of port/ledger.json as the ledger cites it: a file and a line, checked."""
+# What a citation of the tree names a thing by: identity, never where it stands today. A
+# record of the past is the exception - it is cited at the line of the frozen record it is.
+RECORDS = "docs/research/experiments/"
+
+
+def frozen(ref: str) -> bool:
+    """A reference into a record of the past: a file under docs/research/experiments/ is
+    never rewritten, so its lines are as good a citation as its anchors."""
+    return ref.startswith(RECORDS)
+
+
+def cite_anchor(root: Path, rel: str, line: int, needle: str, symbols=None) -> str:
+    """A line a text anchor found, cited without the line: the symbol the anchor falls
+    inside when the index holds one, else the anchor itself (the file, the text)."""
+    inside = (symbols or symbols_of(root)).around(rel, line)
+    if inside:
+        return sr_cite_of(inside[0])
+    return f"{rel}#find={needle}"
+
+
+def cite_test(root: Path, rel: str, line: int, test: str, symbols=None) -> str:
+    """A test the tree has, cited without the line: the test's own symbol when the index
+    holds it, else the file and the name."""
+    inside = [s for s in (symbols or symbols_of(root)).around(rel, line) if s["name"] == test]
+    if inside:
+        return sr_cite_of(inside[0])
+    return f"{rel}#test:{test}"
+
+
+def cite(root: Path, ref, symbols=None) -> str:
+    """A reference of port/ledger.json as the ledger cites it: a stable citation of a
+    thing of the tree (identity, not location - docs/source-refs.md), or a file and a line
+    for a record of the past. Checked: the file is in the tree, the test is there, the
+    anchor is found."""
+    if isinstance(ref, dict) and ref.get("kind") in REF_KINDS:   # the structured forms
+        said = resolve(ref, root, symbols)
+        if said["status"] in ("missing", "ambiguous"):
+            detail = f": {said['detail']}" if said["detail"] else ""
+            raise Refused(f"{NOTES} cites {quoted(ref['kind'])} {quoted(str(ref.get('symbol') or ref.get('id') or ref.get('path')))}"
+                          f" and the tree does not give it: {said['status']}{detail}")
+        return said["citation"]   # the tree is asked first: it resolves, or the build is refused
     if isinstance(ref, str):   # a file of the tree, as the tree names it
         if not (root / ref).is_file():
             raise Refused(f"{NOTES} cites {ref!r}: a reference is a file of the tree, or says `file` with `test` or `find`")
@@ -272,9 +323,15 @@ def cite(root: Path, ref) -> str:
     if not path.is_file():
         raise Refused(f"{NOTES} cites {ref['file']}, which is not in the tree")
     if "test" in ref:
-        return f"{ref['file']}:{test_line(path, ref['test'])} (`{ref['test']}`)"
+        line = test_line(path, ref["test"])   # refuses: not there, or no #[test] above it
+        if frozen(ref["file"]):
+            return f"{ref['file']}:{line} (`{ref['test']}`)"
+        return cite_test(root, ref["file"], line, ref["test"], symbols)
     if "find" in ref:
-        return f"{ref['file']}:{find_line(path, ref['find'])}"
+        line = find_line(path, ref["find"])
+        if frozen(ref["file"]):
+            return f"{ref['file']}:{line}"
+        return cite_anchor(root, ref["file"], line, ref["find"], symbols)
     return ref["file"]
 
 
@@ -672,6 +729,7 @@ def entry(category: str, id_: str, title: str, **more) -> OrderedDict:
 def build(root: Path = ROOT) -> OrderedDict:
     """The ledger of the tree at `root`, from the tree and from port/ledger.json."""
     root = Path(root)
+    symbols = symbols_of(root)   # one index of the tree for every citation this build makes
     notes = load(root / NOTES)
     spec = load_spec(root / "spec")
     states = OrderedDict((s, st) for s, st in spec["states"].items() if "file" in st)  # no dyn.error
@@ -768,7 +826,7 @@ def build(root: Path = ROOT) -> OrderedDict:
         if stray:
             raise Refused(f"run {run['id']!r}: its record judges {stray[0]!r}, a story of a suite it does not name")
         runs.append(OrderedDict([(k, v) for k, v in run.items() if k != "stories"]
-                                + [("read_from", read_from), ("says", [cite(root, r) for r in run.get("says", [])]),
+                                + [("read_from", read_from), ("says", [cite(root, r, symbols) for r in run.get("says", [])]),
                                    ("outcome", outcome), ("why", why), ("missing", missing), ("counters", counters)]))
     twice = [f"{k} on {d}" for (k, d), n in Counter((r["tier"], r["date"]) for r in runs).items() if n > 1]
     if twice:
@@ -823,7 +881,7 @@ def build(root: Path = ROOT) -> OrderedDict:
                 else:
                     raise Refused(f"elsewhere, {call}: no journey run in the tree passes the check `{ref['check']}` of `{ref['journey']}`")
             else:
-                found.append(cite(root, ref))
+                found.append(cite(root, ref, symbols))
         return found
 
     # ---- every story: what it rests on, and which tier vouches for it
@@ -879,6 +937,7 @@ def build(root: Path = ROOT) -> OrderedDict:
         else:
             kind = "placeholder" if cannot_see else "recorded"
         story_file = root / "spec" / "stories" / story["file"]
+        find_line(story_file, quoted(sid))   # the tree is asked: the story is where its file says
         story_rows[sid] = OrderedDict(
             suite=suites[sid], kind=kind, tiers=tiers, rests_on=[list(s) for s in rests],
             key_fixture=any(s[1] == KEY_FIXTURE for s in stands),
@@ -887,7 +946,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             judged_elsewhere=OrderedDict((k, v) for k, v in judged_elsewhere.items() if v), nowhere=nowhere,
             skipped_for={run["tier"]: run["why"][sid] for run in vouched
                          if run["outcome"][sid] == "skipped" and tiers[run["tier"]] == "skipped"},
-            evidence=[f"spec/stories/{story['file']}:{find_line(story_file, quoted(sid))}"]
+            evidence=[f"spec#story.{sid}"]   # the story's id is the citation; its file keeps it wherever
             + [f"{run['record']} (tier {run['tier']}, {run['commit']}: {run['executor']})" for run in vouched],
         )
 
@@ -897,8 +956,8 @@ def build(root: Path = ROOT) -> OrderedDict:
     invariants = []
     for inv in notes["invariants"]:
         proofs = inv["proof"] if isinstance(inv["proof"], list) else [inv["proof"]]
-        proof = "none" if proofs == ["none"] else "; ".join(cite(root, p) for p in proofs)
-        sources = [cite(root, r) for r in inv["source"]]
+        proof = "none" if proofs == ["none"] else "; ".join(cite(root, p, symbols) for p in proofs)
+        sources = [cite(root, r, symbols) for r in inv["source"]]
         invariants.append(OrderedDict(inv, proof_where=proof, sources=sources))
         if not proofs or proofs == [""]:
             raise Refused(f"invariant {inv['id']!r}: its proof is a test the tree has, or `none`")
@@ -922,7 +981,8 @@ def build(root: Path = ROOT) -> OrderedDict:
         evidence = []
         for fn in report:
             named = ", ".join(f"`{f}` is {report[fn][f]}" for f in fields if f in report[fn]) or "names none of its fields"
-            evidence.append(f"{FIRMWARE}:{find_line(root / FIRMWARE, f'fn {fn}(&mut self) -> J')} (`!{fn}`: {named})")
+            at = find_line(root / FIRMWARE, f'fn {fn}(&mut self) -> J')
+            evidence.append(f"{cite_anchor(root, FIRMWARE, at, f'fn {fn}(&mut self) -> J', symbols)} (`!{fn}`: {named})")
         out.append(entry("capability", cap_of[cid], title, tier="D", evidence=evidence, fields=fields, use=use,
                          today="`!status` says it is not there" if "false" in said else "neither `!status` nor `!identity` says a thing of it"))
     cap_ids = {e["id"] for e in out if e["category"] == "capability"}
@@ -953,9 +1013,14 @@ def build(root: Path = ROOT) -> OrderedDict:
     for cmd in sorted(set(commands) - sent):
         c, need = commands[cmd], command_peripheral(cmd)
         cpath = root / "spec" / "flows" / command_file[cmd]
-        at = f"spec/flows/{command_file[cmd]}:{find_line(cpath, quoted('id') + ': ' + quoted(cmd))}"
-        rule = f"{MODEL_CRYPTO}:{find_line(root / MODEL_CRYPTO, 'a command the spec gives no example for gets')}"
-        evidence = [at, rule] + ([f"{WALLET}:{find_line(root / WALLET, 'refused(' + quoted('not in this build') + ')')}"] if cmd in not_in_build else [])
+        at = f"spec#command.{cmd}"
+        find_line(cpath, quoted('id') + ': ' + quoted(cmd))   # the tree is asked: the row is in its flow file
+        rule = cite_anchor(root, MODEL_CRYPTO, find_line(root / MODEL_CRYPTO,
+                           'a command the spec gives no example for gets'),
+                          'a command the spec gives no example for gets', symbols)
+        refused_at = find_line(root / WALLET, 'refused(' + quoted('not in this build') + ')') if cmd in not_in_build else None
+        evidence = [at, rule] + ([cite_anchor(root, WALLET, refused_at,
+                   'refused(' + quoted('not in this build') + ')', symbols)] if refused_at else [])
         evidence += by_hand.get(cmd, [])
         out.append(entry("host-command", f"CMD.{slug(cmd)}", f"no story sends `{c.get('request', cmd)}`", evidence=evidence,
                          needs_peripheral=PERIPHERAL.get(need), waits_on=waits_on(need), command=cmd,
@@ -966,13 +1031,13 @@ def build(root: Path = ROOT) -> OrderedDict:
     # ---- the renderer: a row never drawn, an input with nothing behind it
     switches = spec["theme"].get("layout", {}).get("switches", {})
     screens_path, view_model = root / "spec" / "screens.json", root / VIEW_MODEL
-    plain_row = f"{VIEW_MODEL}:{find_line(view_model, 'let plain_row = ')}"
+    plain_row = cite_anchor(root, VIEW_MODEL, find_line(view_model, 'let plain_row = '), 'let plain_row = ', symbols)
     templates = spec["screens"]["screens"]
     begins = sorted(find_line(screens_path, quoted(t) + ': {') for t in templates)
     for tpl, template in templates.items():
         widgets = template.get("widgets", [])
         first = find_line(screens_path, quoted(tpl) + ': {')
-        at = f"spec/screens.json:{first}"
+        at = f"spec#screen.{tpl}"
         end = next((b for b in begins if b > first), 10 ** 6)   # where the next template begins
         for i, w in enumerate(widgets):
             nxt = widgets[i + 1] if i + 1 < len(widgets) else {}
@@ -989,18 +1054,21 @@ def build(root: Path = ROOT) -> OrderedDict:
         for inp in template.get("inputs", []):
             do = "toggle" if inp.startswith("toggle ") else "scroll" if inp == "scroll" else None
             if do and not any(serves(t, do) for t in transitions):
+                line_from(screens_path, quoted(inp), first, end)   # the tree is asked: the input is in the template's block
                 out.append(entry("renderer", f"UI.{tpl}.input.{slug(inp)}", f"an input with no transition behind it: `{tpl}`, `{inp}`",
-                                 evidence=[at, f"spec/screens.json:{line_from(screens_path, quoted(inp), first, end)}"], kind="input"))
+                                 evidence=[at, f"spec/screens.json#input.{tpl}.{slug(inp)}"], kind="input"))
     # ---- transitions and states no story reaches
     used: Counter = Counter()
-    for k, ts in by_key.items():
+    for k, ts in sorted(by_key.items()):   # by key, not by the file order of the flows
         if k in fired_keys:
             continue
         need = next((transition_peripheral(t) for t in ts if transition_peripheral(t)), None)
         base = f"TRANS.{slug(k[0], True)}.{slug(k[1], True)}.{slug(k[2], True)}"
         used[base] += 1
         ways = list(dict.fromkeys(str(t.get("to") or t.get("push") or t.get("pipeline")) for t in ts))
-        evidence = [f"spec/flows/{t['file']}:{transition_line(root / 'spec' / 'flows' / t['file'], t)}" for t in ts]
+        for t in ts:   # the tree is asked: each way is a block its flow file has
+            transition_line(root / 'spec' / 'flows' / t['file'], t)
+        evidence = [f"spec#transition.{slug(k[0], True)}.{slug(k[1], True)}.{slug(k[2], True)}"]
         out.append(entry("transition", base if used[base] == 1 else f"{base}-{used[base]}",
                          f"a transition no story fires: `{k[0]}` {k[1]} `{k[2] or ''}` -> {' | '.join(ways)}",
                          tier="A" if need is None else "A, D", needs_peripheral=PERIPHERAL.get(need), waits_on=waits_on(need),
@@ -1008,9 +1076,10 @@ def build(root: Path = ROOT) -> OrderedDict:
     for s in sorted(set(states) - seen_states):
         need = peripheral(s)
         spath = root / "spec" / "flows" / states[s]["file"]
+        find_line(spath, quoted(s) + ': {')   # the tree is asked: the state is where its flow file says
         out.append(entry("state", f"STATE.{s}", f"a state no story reaches: `{s}`", tier="A" if need is None else "A, D",
                          needs_peripheral=PERIPHERAL.get(need), waits_on=waits_on(need),
-                         evidence=[f"spec/flows/{states[s]['file']}:{find_line(spath, quoted(s) + ': {')}"]))
+                         evidence=[f"spec#state.{s}"]))
     # ---- the rows of the port map
     port_rows = OrderedDict()
     ids_of = {"states": set(states), "menus": set(spec["menus"]["menus"]), "commands": set(commands)}
@@ -1038,7 +1107,8 @@ def build(root: Path = ROOT) -> OrderedDict:
                                                    for x, lv in zip(story_rows[s]["rests_on"], story_rows[s]["level"]) if lv == "shape")]
             computed = [k for k in "BCD" if any(OWN_ANSWER.get(x[1], "").format(what=x[2]) == name
                                                   for s in passed[k] for x in story_rows[s]["rests_on"])]
-            evidence = [f"{PORT_MAP}:{row_line(root, table, rid)}"] + (story_rows[exercise[0]]["evidence"][1:] if exercise else [])
+            row_line(root, table, rid)   # the tree is asked: the row is in the map
+            evidence = [f"{PORT_MAP}#{table}.{rid}"] + (story_rows[exercise[0]]["evidence"][1:] if exercise else [])
             port_rows[name] = OrderedDict(port_map=status, kind=kind, tiers=OrderedDict((k, len(v)) for k, v in passed.items()),
                                           own_answer_in_the_gate=[list(x) for x in own], asked_of_the_wallet=bool(own),
                                           own_answer_compared_by=compared,
@@ -1055,7 +1125,8 @@ def build(root: Path = ROOT) -> OrderedDict:
         for item in items:
             if item["status"] == "ported":
                 continue
-            at = f"{LEGACY_MAP}:{find_line(legacy_path, quoted(item['id']))}"
+            at = f"{LEGACY_MAP}#{item['id']}"
+            find_line(legacy_path, quoted(item['id']))   # the tree is asked: the item is in the map
             out.append(entry("legacy-item", f"LEGACY.{legacy_id(item['id'])}",
                              f"{item['status']}: the legacy's `{item['id'].split(':')[1]}` ({item['legacy']['file']}:{item['legacy']['line']})",
                              evidence=[at] + list(item["open"]), open=item["open"], legacy=f"{item['legacy']['file']}:{item['legacy']['line']}",
@@ -1070,9 +1141,10 @@ def build(root: Path = ROOT) -> OrderedDict:
             raise Refused(f"divergence {div['id']!r}: a closed one says who closed it (`closed_by`) and cites what closed it")
         if div["registry"] and not any(div["registry"] in f for f in follow_up):
             raise Refused(f"divergence {div['id']!r}: the registry no longer carries {div['registry']!r}: say it is closed, or drop it")
-        evidence = [cite(root, r) for r in div.get("evidence", [])]
+        evidence = [cite(root, r, symbols) for r in div.get("evidence", [])]
         if not evidence and div["registry"]:
-            evidence = [f"{REGISTRY}:{find_line(root / REGISTRY, div['registry'])}"]
+            find_line(root / REGISTRY, div["registry"])   # the tree is asked: the registry carries it
+            evidence = [f"{REGISTRY}#{div['registry']}"]
         if not evidence and div.get("issue"):
             evidence = [f"issue {div['issue']}"]   # said on the repository, not in the tree
         if not evidence:
@@ -1087,8 +1159,9 @@ def build(root: Path = ROOT) -> OrderedDict:
     for f in follow_up:
         if f.startswith("EXP-") and not any(d["registry"] and d["registry"] in f for d in notes["divergences"]):
             # the registry moved and the note did not: owed as the registry says it, until the note says more
+            find_line(root / REGISTRY, f[:40])   # the tree is asked: the registry names it
             out.append(entry("divergence", "DIV.unwritten." + hashlib.sha1(f.encode("utf-8")).hexdigest()[:10], f, tier="",
-                             evidence=[f"{REGISTRY}:{find_line(root / REGISTRY, f[:40])}"],
+                             evidence=[f"{REGISTRY}#{re.match(r'EXP-[A-Za-z0-9-]*', f).group(0)}"],
                              acceptance=f"an entry of {NOTES} says what it is, between what, and when it closes",
                              verification="the entry is there, and this obligation is not", executors=[], kind="unwritten",
                              between=["the registry", NOTES], issue="", about=[],
@@ -1139,7 +1212,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             if named:
                 on_board.append(OrderedDict(commit=jr["commit"], record=jr["record"],
                                             passed=[n for n in named if all(v is True for v in jr["of"][n].values())], of=named))
-        journeys.append(OrderedDict(j, evidence=[cite(root, r) for r in j.get("evidence", [])],
+        journeys.append(OrderedDict(j, evidence=[cite(root, r, symbols) for r in j.get("evidence", [])],
                                     blocked=[by_id[b]["title"] for b in j["blocked_by"]], on_board=on_board))
 
     by_category = OrderedDict()
@@ -1198,8 +1271,9 @@ def build(root: Path = ROOT) -> OrderedDict:
             feature_alone_changes=sorted(n for n in sorted(set(said_of(same)) & set(said_of(bare))) if said_of(same)[n] != said_of(bare)[n])
             if same and bare else [])
 
+    find_line(root / KEYWORDS, 'SIGNED-PSBT-PLACEHOLDER')   # the tree is asked: the placeholder is there
     ledger = OrderedDict(
-        keywords_at=f"{KEYWORDS}:{find_line(root / KEYWORDS, 'SIGNED-PSBT-PLACEHOLDER')}",
+        keywords_at=f"{KEYWORDS}#find=SIGNED-PSBT-PLACEHOLDER",
         counts=OrderedDict(not_waived=len(owed), open=sum(e["status"] == "open" for e in owed),
                            in_course=sum(e["status"] == "in course" for e in owed),
                            waived=sum(e["status"] == "waived" for e in out), by_category=by_category,
@@ -1361,6 +1435,12 @@ def render(ledger: OrderedDict) -> str:
           "obligation is one thing the port owes: work that needs doing, a gap in the verification, or a decision to take. "
           "Each one is taken from what the tree says (the port map, the legacy map, the journal of the stand-ins, the spec, "
           "the firmware's source, the research registry), and what a pass proves is read through the tiers below.", ""]
+    L += ["A citation names a thing by what it is - a symbol (`rust#specte-model::widgets_of`), a spec entity "
+          "(`spec#command.showaddr`), an anchor (`rust/crypto/README.md#find=...`) - never by the line it stands at today: "
+          "moving a function or reordering a data file leaves this page what it was. Where each citation is today is said "
+          "by `tools/obligations.py --locations` (build/navigation.json) and `tools/port.py nav`. A record of the past "
+          "(a run record, a hand-run table) is cited at the line of the frozen record it is. Docs/source-refs.md says the "
+          "whole scheme.", ""]
     ids = {e["id"] for e in ledger["obligations"] if e["status"] != "waived"}
     twice = OrderedDict([("a host command", sorted(i[4:] for i in ids if i.startswith("CMD.") and f"PORT.commands.{i[4:]}" in ids)),
                          ("a state", sorted(i[6:] for i in ids if i.startswith("STATE.") and f"PORT.states.{i[6:]}" in ids))])
@@ -1779,6 +1859,27 @@ def summary(ledger: OrderedDict, added: list, closed: list) -> str:
     return "\n".join(L)
 
 
+def navigation(ledger: OrderedDict, root: Path = ROOT) -> OrderedDict:
+    """Where every citation of every obligation is today: path, line and end, by the
+    resolver. Derived data for humans and agents that want to click: build/, never
+    committed, regenerated whenever it is asked for. A citation that does not resolve
+    is said so - the page and the JSON it came from are the truth, not this."""
+    symbols = symbols_of(root)
+    out = OrderedDict()
+    for e in ledger["obligations"]:
+        # a record of a run (`path (tier B, ...)`) or a frozen file:line needs no
+        # resolving - it already says where it is
+        rows = [OrderedDict(citation=c, **{k: v for k, v in resolve_citation(c, root, symbols).items()
+                                         if k != "citation"})
+                for c in e.get("evidence", []) if is_citation(c)]
+        if rows:
+            out[e["id"]] = rows
+    return OrderedDict(schema="navigation/1", obligations=out)
+
+
+NAVIGATION = "build/navigation.json"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="The obligations ledger (generated status, never a hand-written status).")
     ap.add_argument("--write", action="store_true", help="write port/obligations.json and docs/coordination/OBLIGATIONS.md")
@@ -1787,6 +1888,8 @@ def main(argv=None) -> int:
     ap.add_argument("--accept-additions", action="store_true", help="let --write write a ledger that owes more than the committed one")
     ap.add_argument("--journal", action="store_true",
                     help="record the journal of the stand-ins again (the crate's replay of the stories), then do what --write or --check says")
+    ap.add_argument("--locations", action="store_true",
+                    help=f"write {NAVIGATION}: where every citation of every obligation is today (derived, not committed)")
     ap.add_argument("--root", type=Path, default=ROOT, help="another tree (the tests)")
     args = ap.parse_args(argv)
     root = args.root.resolve()
@@ -1805,6 +1908,11 @@ def main(argv=None) -> int:
         old = owed(json.loads((root / LEDGER).read_text(encoding="utf-8")))
     new = owed(ledger)
     added, closed = sorted(new - old), sorted(old - new)
+    if args.locations:
+        nav = root / NAVIGATION
+        nav.parent.mkdir(parents=True, exist_ok=True)
+        nav.write_text(json.dumps(navigation(ledger, root), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {nav.relative_to(root)}")
     if args.write:
         if old and added and not args.accept_additions:
             print(f"obligations: refused: {len(added)} added for {len(closed)} closed: nothing is added without "

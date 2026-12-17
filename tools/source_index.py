@@ -1,0 +1,616 @@
+#!/usr/bin/env python3
+"""The shared index of the source symbols of the tree (docs/source-refs.md).
+
+  .venv/bin/python tools/source_index.py                    # the counts of what it holds
+  .venv/bin/python tools/source_index.py --out build/source-index.json
+  .venv/bin/python tools/source_index.py --check-root DIR   # two runs, one answer
+
+One index, several consumers: `tools/symbol_refs.py` resolves the references of
+`port/ledger.json` through it, `tools/obligations.py` cites a symbol by it, and
+`tools/port.py` builds its context packets and impact reports from it. What it holds:
+
+  symbols   the Rust and Python source symbols: crate or package, module,
+            qualified name, kind (function, method, test, struct, enum, trait,
+            ...), the file and the lines where they are today, their signature
+            and three fingerprints - of the signature, of the structure and of
+            the raw text. The structural one keeps every operator, literal,
+            string and macro call and drops only whitespace and comments, so a
+            reformat of the source leaves it what it was while a change of
+            content does not.
+  entities  the named things of the data: the states, commands, transitions,
+            screens and stories of the spec, the rows of the port map, the
+            items of the legacy map and the entries of the research registry -
+            cited by their id wherever they move inside their file.
+
+The index is derived data, never canonical: two runs on one tree give the same
+bytes (no timestamp, no absolute path, no order of a set), and nothing is
+written unless `--out` says so. It is not a semantic call graph either: the
+symbols come out of the syntax - the Python AST, and a scanner of Rust items
+that reads what a line-oriented reader can (an item a macro defines is not
+seen, and no type is resolved). What depends on what is not claimed here.
+
+Rust module paths are read from the file tree (a file under `src/` is the
+module its path says) and from the `mod x { ... }` blocks a file holds. An
+integration test under `tests/` is its own target, named as one: the symbol
+`specte-device::tests::review::a_slide_on_the_panel...` is the test `a_slide_...`
+of the target `review` of the crate `specte-device`. A method's qualified name
+is `Type::name` in whatever impl block or file of its crate it stands, inherent
+or trait: moving it between files is not a change of identity; the trait an
+impl implements is kept beside. `cfg` conditions are kept as attributes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUST_ROOT, PY_ROOTS = "rust", ("python", "tools")
+SCHEMA = "source-index/1"
+HEX = 16  # the digits of a fingerprint, as the legacy inventory keeps them
+
+ITEM = re.compile(r"^\s*(?:(?:pub(?:\s*\([^)]*\))?\s+)?(?:(?:unsafe|async|const)\s+)*(?:extern\s+\"[^\"]*\"\s+)?)?"
+                  r"(fn|struct|enum|union|trait|type|const|static|macro_rules)\s+([A-Za-z_][A-Za-z0-9_]*)")
+MOD = re.compile(r"^\s*(?:(?:pub(?:\s*\([^)]*\))?|unsafe)\s+)*mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\{|;)")
+IMPL = re.compile(r"^\s*(?:unsafe\s+)?impl\b")
+GENERIC = re.compile(r"<[^<>]*(?:<[^<>]*>[^<>]*)*>")
+FEATURE = re.compile(r'feature\s*=\s*"([^"]+)"')
+TEST_ATTR = re.compile(r"\btest\]")
+CFG_TEST = re.compile(r"cfg\s*\(\s*test\s*\)")
+
+
+def fp(text: str, digits: int = HEX) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:digits]
+
+
+PLAIN_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+RAW_STRING = re.compile(r'r#+\u0022(?:[^\u0022]|\u0022(?!#+))*?\u0022#+')   # r#"..."#: as a string of its own rules
+
+
+def rust_fp_struct(text: str) -> str:
+    """The structure of a piece of Rust: its comments blanked, its whitespace gone,
+    and its string literals kept verbatim beside it - a reformat of the same code
+    gives this what it was, a change of content does not. (A change that only
+    merges tokens together - `let x` to `letx` - is not a reformat any compiler
+    accepts, and is beyond this rule.)"""
+    strings = PLAIN_STRING.findall(text) + RAW_STRING.findall(text)
+    blanked = blank_rust_comments(text, strings_too=True)
+    return fp(re.sub(r"\s+", "", blanked)) + "|" + fp("".join(strings))
+
+
+def line_of_offset(text: str, offset: int) -> int:
+    return text.count("\n", 0, offset) + 1
+
+
+def blank_rust_comments(text: str, strings_too: bool = False) -> str:
+    """The text with `//` line comments and (nested) `/* */` blocks blanked to
+    spaces - same length, same lines, so an offset in it is one in the source -
+    and, when `strings_too`, with the inside of every string and char literal
+    blanked as well (the quotes stay, so the reader sees a string is there).
+    Strings and char literals are read by their own rules (`r#"..."#` by its
+    hashes, a lifetime `'a` is not the char literal `'{'`). Brace matching runs
+    on the `strings_too` copy; fingerprints keep the strings they read."""
+    out = list(text)
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                out[k] = " "
+            i = j
+        elif c == "/" and i + 1 < n and text[i + 1] == "*":
+            depth, start = 1, i
+            i += 2
+            while i < n and depth:
+                if text.startswith("/*", i):
+                    depth, i = depth + 1, i + 2
+                elif text.startswith("*/", i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+            for k in range(start, i):
+                if out[k] != "\n":
+                    out[k] = " "
+        elif c == '"':
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                elif text[j] == '"':
+                    break
+                else:
+                    j += 1
+            j = j + 1 if j < n else n
+            if strings_too:
+                for k in range(i + 1, min(j - 1, n - 1)):
+                    if out[k] != "\n":
+                        out[k] = " "
+            i = j
+        elif c == "r" and i + 1 < n and text[i + 1] in "#\"" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+            hashes = 0
+            k = i + 1
+            while k < n and text[k] == "#":
+                hashes, k = hashes + 1, k + 1
+            end = '"' + "#" * hashes
+            j = text.find(end, k)
+            j = n if j < 0 else j + len(end)
+            if strings_too:
+                for k in range(i + 1, min(j - 1, n - 1)):
+                    if out[k] != "\n":
+                        out[k] = " "
+            i = j
+        elif c == "'" and i + 1 < n and (text[i + 1] == "\\" or i + 2 < n and text[i + 2] == "'" and text[i + 1] != "'"):
+            # a char literal: `'X'` of one character, or `'\n'` by its escape. A
+            # lifetime is `'a` or `'static`: an identifier, whose quote never
+            # closes one after a single character.
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                elif text[j] == "'":
+                    break
+                else:
+                    j += 1
+            j = j + 1 if j < n else n
+            if strings_too:
+                for k in range(i + 1, min(j - 1, n - 1)):
+                    if out[k] != "\n":
+                        out[k] = " "
+            i = j
+        else:
+            i += 1
+    return "".join(out)
+
+
+def block_end(clean: str, open_at: int) -> int:
+    """Where the block that opens at `open_at` closes (the offset of its `}`)."""
+    depth = 0
+    for i in range(open_at, len(clean)):
+        if clean[i] == "{":
+            depth += 1
+        elif clean[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(clean) - 1
+
+
+def find_body(clean: str, at: int) -> tuple[int, int] | None:
+    """(open, close) of the first `{` from `at` on, when one comes before the
+    `;` that would end the item without a body."""
+    open_at = clean.find("{", at)
+    semi = clean.find(";", at)
+    if open_at < 0:
+        return None
+    if semi >= 0 and semi < open_at:
+        return None
+    return open_at, block_end(clean, open_at)
+
+
+class Ctx:
+    """What a line of a Rust file is inside: a mod block, an impl (the type it
+    is for, the trait it implements), a trait or a fn body (nothing is an item
+    inside one), or another item (a struct, an enum) that holds no items."""
+
+    __slots__ = ("kind", "name", "cfg", "end", "trait")
+
+    def __init__(self, kind: str, name: str, cfg: list[str], end: int, trait: str = "") -> None:
+        self.kind, self.name, self.cfg, self.end, self.trait = kind, name, cfg, end, trait
+
+
+def impl_head(clean: str, at: int) -> tuple[str, str, int] | None:
+    """(the type an impl is for, the trait it implements or "", where its block
+    closes), read from the head between `impl` and the `{` that opens the body.
+    The type is the last path of the head with its generics off; `impl Trait
+    for Type` keeps them apart."""
+    open_at = clean.find("{", at)
+    semi = clean.find(";", at)
+    if open_at < 0 or (0 <= semi < open_at):
+        return None
+    head = clean[at:open_at].strip()
+    head = re.sub(r"\s+where\b.*$", "", head, flags=re.S).strip()
+    trait, target = "", head[4:].strip()   # past `impl`
+    if " for " in head:
+        left, right = head.split(" for ", 1)
+        trait, target = left[4:].strip(), right.strip()
+    target = re.sub(GENERIC, "", target.split(" where ")[0]).strip()
+    target = target.split()[-1] if target.split() else target
+    target = target.replace("!", "").strip()
+    return target, trait.split("<")[0].strip(), block_end(clean, open_at)
+
+
+def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: str | None) -> list[dict]:
+    """The symbols of one Rust file. Items are read at mod, impl and trait
+    level; nothing inside a fn body is an item. A `mod x;` (no body) is kept as
+    a module of its file: the file of it carries its symbols."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    clean = blank_rust_comments(text)              # strings kept: the headers read them
+    scan = blank_rust_comments(text, strings_too=True)   # strings blanked: braces are counted outside them
+    out: list[dict] = []
+    stack: list[Ctx] = []
+    attrs: list[str] = []
+
+    def cfg_here() -> list[str]:
+        return [c for ctx in stack for c in ctx.cfg] + [f for a in attrs for f in FEATURE.findall(a)]
+
+    def is_test_attr() -> bool:
+        return any(TEST_ATTR.search(a) for a in attrs)
+
+    def mod_of() -> str:
+        return "::".join([module] + [c.name for c in stack if c.kind == "mod"])
+
+    def owner_of() -> tuple[str | None, list[str]]:
+        for ctx in reversed(stack):
+            if ctx.kind == "impl":
+                return ctx.name, ([ctx.trait] if ctx.trait else [])
+            if ctx.kind == "trait":
+                return ctx.name, []
+        return None, []
+
+    def emit(kind: str, name: str, at: int, header: str, body: tuple[int, int] | None,
+             test_target: str | None) -> None:
+        owner, traits = owner_of()
+        mod = mod_of()
+        is_test = kind == "fn" and (test_target is not None or (is_test_attr() and "test" in cfg_here()))
+        qualified = "::".join(p for p in (mod, owner, name) if p)
+        body_text = text[at:body[1] + 1] if body else text[at:at + len(header)]
+        struct = blank_rust_comments(body_text)   # kept whole: the raw fingerprint reads it
+        out.append({
+            "id": "::".join(p for p in (crate, qualified) if p) if qualified else name,
+            "crate": crate, "module": mod, "name": name, "owner": owner or "",
+            "qualified": qualified,
+            "kind": "test" if is_test else {"fn": "method" if owner else "function"}.get(kind, kind),
+            "lang": "rust", "path": rel, "line": line_of_offset(text, at),
+            "end": line_of_offset(text, body[1]) if body else line_of_offset(text, at),
+            "signature": " ".join(header.split())[:400],
+            "fp_sig": fp(" ".join(header.split())),
+            "fp_struct": rust_fp_struct(body_text),
+            "fp_text": fp(body_text),
+            "cfg": sorted(set(cfg_here())), "traits": sorted(set(traits)),
+            "test_target": test_target or "",
+        })
+
+    offset = 0
+    while offset < len(scan):
+        nl = scan.find("\n", offset)
+        if nl < 0:
+            nl = len(scan)
+        line, start = scan[offset:nl], offset   # what an item is read from: nothing inside a string is one
+        offset = nl + 1
+        stripped = line.strip()
+        if not stripped:
+            continue
+        while stack and start > stack[-1].end:
+            stack.pop()
+        at = start + (len(line) - len(line.lstrip()))
+        if stripped.startswith("#["):
+            # the attribute(s) above an item, one line or several: gathered as they are
+            # written (a string inside one keeps what it holds, `feature = "wallet"`),
+            # and the rest of the line after them read as the item it is. The balance
+            # is read in the blanked twin, the text in the original, at one set of offsets.
+            s, o = line, text[start:nl]
+            while True:
+                lead = len(s) - len(s.lstrip())
+                if not s.lstrip().startswith("#["):
+                    break
+                depth, k = 0, lead - 1
+                for k in range(lead, len(s)):
+                    if s[k] == "[":
+                        depth += 1
+                    elif s[k] == "]":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                if depth != 0:   # the attribute goes on past this line
+                    nn = scan.find("\n", offset)
+                    nn = len(scan) if nn < 0 else nn
+                    s, o = s + "\n" + scan[offset:nn], o + "\n" + text[offset:nn]
+                    offset = nn + 1
+                    continue
+                attrs.append(o[lead:k + 1])
+                s, o = s[k + 1:], o[k + 1:]
+                at = start + k + 1 + (len(s) - len(s.lstrip()))
+            if not s.strip():
+                continue
+            stripped = s.strip()   # `#[cfg(test)] mod tests {`, one line
+        if stripped.startswith("}"):
+            continue
+        mod = MOD.match(stripped)
+        if mod and not any(c.kind == "fn" for c in stack):
+            if mod.group(2) == "{":
+                open_at = scan.find("{", at)
+                stack.append(Ctx("mod", mod.group(1), [f for a in attrs for f in FEATURE.findall(a)]
+                                 + ([] if not any(CFG_TEST.search(a) for a in attrs) else ["test"]),
+                                 block_end(scan, open_at)))
+            else:
+                emit("mod", mod.group(1), at, stripped, None, None)
+            attrs = []
+            continue
+        if IMPL.match(stripped) and not any(c.kind == "fn" for c in stack):
+            head = impl_head(scan, at)
+            if head:
+                target, trait, end = head
+                stack.append(Ctx("impl", target, [f for a in attrs for f in FEATURE.findall(a)], end, trait))
+            attrs = []
+            continue
+        item = ITEM.match(stripped)
+        if item and not any(c.kind == "fn" for c in stack):
+            kind, name = item.group(1), item.group(2)
+            body = find_body(scan, at)
+            header_end = body[0] if body else scan.find(";", at)
+            header_end = header_end if header_end >= 0 else at + len(stripped)
+            header = clean[at:header_end].strip() or stripped
+            if kind == "fn":
+                emit("fn", name, at, header, body, test_target if test_target else None)
+                if body:
+                    stack.append(Ctx("fn", name, [], body[1]))
+            elif kind in ("struct", "union", "enum", "type", "const", "static"):
+                emit(kind, name, at, header, body, None)
+                if body and kind in ("struct", "union", "enum"):
+                    stack.append(Ctx("item", name, [], body[1]))
+            else:   # trait, macro_rules
+                emit(kind, name, at, header, body, None)
+                if kind == "trait" and body:
+                    stack.append(Ctx("trait", name, [f for a in attrs for f in FEATURE.findall(a)], body[1]))
+                elif body:
+                    stack.append(Ctx("item", name, [], body[1]))
+            attrs = []
+            continue
+        if not stripped.startswith(("use", "let", "extern", "crate", "self", "super", "pub use")):
+            attrs = []   # whatever else it is, the attributes above it were not its
+        elif stripped.startswith("use"):
+            attrs = []
+    return out
+
+
+def crate_of(path: Path, root: Path) -> tuple[str, str, str | None]:
+    """(crate, module path from the crate's root, integration-test target) of a
+    Rust file: the deepest Cargo.toml above it names the crate; a file under
+    `src/` is the module its path says; one under `tests/` is its own target."""
+    rel = path.resolve().relative_to(root.resolve()).as_posix()
+    parts = rel.split("/")
+    crate, inner = "", [p for p in parts[:-1] if p not in (RUST_ROOT, "src")]
+    for i in range(len(parts) - 1, 0, -1):
+        toml = root / Path(*parts[:i]) / "Cargo.toml"
+        if toml.is_file():
+            m = re.search(r'^name\s*=\s*"([^"]+)"', toml.read_text(encoding="utf-8"), re.M)
+            if m:
+                crate, inner = m.group(1), parts[i:]
+                break
+    target = None
+    if inner[:1] == ["tests"] and len(inner) == 2 and inner[1].endswith(".rs"):
+        target = inner[1][:-3]   # the integration tests of the crate: a target of its own
+        inner = ["tests", target]
+    elif inner and inner[-1] in ("lib.rs", "main.rs", "mod.rs"):
+        inner = inner[:-1]
+    elif inner and inner[-1].endswith(".rs"):
+        inner = inner[:-1] + [inner[-1][:-3]]
+    if inner[:1] == ["src"]:
+        inner = inner[1:]
+    module = "::".join(p for p in inner if p and p != "mod.rs")
+    return crate, module, target
+
+
+def rust_symbols(root: Path) -> list[dict]:
+    out = []
+    for path in sorted((root / RUST_ROOT).rglob("*.rs")):
+        if "target" in path.parts or "build" in path.parts:
+            continue
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        crate, module, target = crate_of(path, root)
+        out += read_rust_file(path, rel, crate, module, target)
+    return out
+
+
+# -------------------------------------------------------------------- the Python reader
+
+def py_signature(node) -> str:
+    a = node.args
+    args = [x.arg for x in a.posonlyargs + a.args]
+    if a.vararg:
+        args.append("*" + a.vararg.arg)
+    args += [x.arg for x in a.kwonlyargs]
+    if a.kwarg:
+        args.append("**" + a.kwarg.arg)
+    prefix = "async def" if isinstance(node, ast.AsyncFunctionDef) else "def"
+    return f"{prefix} {node.name}({', '.join(args)})"
+
+
+def py_fp_struct(node) -> str:
+    """The structure of a function, method or class with its docstring off: a
+    reformat of the same code keeps it, a change of content does not. The
+    Python block structure is the AST itself, so this is the AST dumped."""
+    body = [stmt for stmt in node.body if not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
+                                              and isinstance(stmt.value.value, str))]
+    dumped = []
+    for stmt in body:
+        try:
+            dumped.append(ast.dump(stmt, annotate_fields=False, include_attributes=False))
+        except Exception:
+            dumped.append(getattr(ast, "unparse", str)(stmt))
+    return fp(";".join(dumped))
+
+
+def py_symbols(root: Path) -> list[dict]:
+    """The Python symbols of the tree: every `.py` file of it, wherever it
+    stands (the harness, the tools, and the tests the Rust crates keep beside
+    them); a module's identity is its path."""
+    out = []
+
+    def emit(node, module: str, rel: str, source: str, owner: str | None, bases: list[str], kind: str) -> None:
+        qname = module.replace(".", "::") + ("::" + owner if owner else "") + "::" + node.name
+        seg = ast.get_source_segment(source, node) or ""
+        is_test = bool(re.match(r"test_", node.name)) or kind == "method" and node.name.startswith("test")
+        signature = py_signature(node) if kind != "class" else f"class {node.name}({', '.join(bases)})"
+        out.append({
+            "id": qname, "crate": module.split(".")[0], "module": module, "name": node.name,
+            "owner": owner or "", "qualified": qname,
+            "kind": "test" if is_test else kind,
+            "lang": "python", "path": rel, "line": node.lineno, "end": node.end_lineno or node.lineno,
+            "signature": signature[:400], "fp_sig": fp(signature),
+            "fp_struct": py_fp_struct(node), "fp_text": fp(seg),
+            "cfg": [], "traits": bases, "test_target": "",
+        })
+
+    for path in sorted(root.rglob("*.py")):
+        if any(p in ("__pycache__", "target", "build", ".venv", ".git", "node_modules", "upload", "download")
+               for p in path.resolve().relative_to(root.resolve()).parts):
+            continue
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        module = py_module_of(rel)
+        source = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue
+
+        def walk(nodes, owner: str | None, bases: list[str]):
+            for node in nodes:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    emit(node, module, rel, source, owner,
+                         bases if owner else [], "method" if owner else "function")
+                    walk(node.body, None, [])
+                elif isinstance(node, ast.ClassDef):
+                    cls_bases = [ast.unparse(b) for b in node.bases]
+                    emit(node, module, rel, source, owner, cls_bases, "class")
+                    walk(node.body, node.name, cls_bases)
+                elif isinstance(node, (ast.If, ast.Try, ast.For, ast.While, ast.With)):
+                    for sub in (node.body + getattr(node, "orelse", []) + getattr(node, "finalbody", [])):
+                        walk([sub], owner, bases)
+
+        walk(tree.body, None, [])
+    return out
+
+
+def py_module_of(rel: str) -> str:
+    parts = rel.split("/")
+    parts[-1] = parts[-1][:-3]
+    return ".".join(p for p in parts if p != "__init__")
+
+
+# -------------------------------------------------------------------- the data entities
+
+def entity(path: str, entity_type: str, eid: str, what: str = "") -> dict:
+    return {"kind": "entity", "entity_type": entity_type, "id": eid, "path": path, "what": what}
+
+
+def data_entities(root: Path) -> list[dict]:
+    """The named things of the data files, cited by their id wherever they move
+    inside their file. Read as plain JSON: no harness, no spec model, no tree."""
+    root = Path(root).resolve()
+    out: list[dict] = []
+
+    def read(rel: str):
+        try:
+            return json.loads((root / rel).read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+    screens = read("spec/screens.json")
+    for tpl in (screens or {}).get("screens", {}):
+        out.append(entity("spec/screens.json", "screen", tpl))
+    flows_dir = root / "spec" / "flows"
+    if flows_dir.is_dir():
+        for f in sorted(flows_dir.glob("*.json")):
+            rel = f.resolve().relative_to(root).as_posix()
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for s in d.get("states", {}):
+                out.append(entity(rel, "state", s))
+            for c in d.get("commands", []):
+                if isinstance(c, dict) and c.get("id"):
+                    out.append(entity(rel, "command", c["id"]))
+            for t in d.get("transitions", []):
+                if isinstance(t, dict):
+                    key = f"{t.get('from')}.{t.get('do')}.{t.get('arg') or ''}"
+                    out.append(entity(rel, "transition", key,
+                                     f"-> {t.get('to') or t.get('push') or t.get('pipeline')}"))
+    stories_dir = root / "spec" / "stories"
+    if stories_dir.is_dir():
+        for f in sorted(stories_dir.glob("*.json")):
+            rel = f.resolve().relative_to(root).as_posix()
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for s in (d if isinstance(d, list) else d.get("stories", [])):
+                if isinstance(s, dict) and s.get("id"):
+                    out.append(entity(rel, "story", s["id"]))
+    port = read("port/map.json") or {}
+    for table in ("states", "menus", "commands"):
+        for rid in port.get(table, {}):
+            out.append(entity("port/map.json", "port-map-row", f"{table}.{rid}"))
+    legacy = read("spec/legacy-map.json") or {}
+    for area, items in legacy.get("areas", {}).items():
+        for item in items:
+            if isinstance(item, dict) and item.get("id"):
+                out.append(entity("spec/legacy-map.json", "legacy-item", item["id"],
+                                  f"{item.get('status')} ({area})"))
+    reg = read("docs/research/registry.json") or {}
+    for f in reg.get("follow_up", []):
+        if isinstance(f, str):
+            m = re.match(r"EXP-[A-Za-z0-9-]*", f)
+            if m:
+                out.append(entity("docs/research/registry.json", "registry-entry", m.group(0)))
+    return sorted(out, key=lambda e: (e["path"], e["entity_type"], e["id"]))
+
+
+# ------------------------------------------------------------------------ the index
+
+def build(root: Path = ROOT) -> dict:
+    """The index of the tree at `root`: its symbols and entities, deterministic."""
+    root = Path(root).resolve()
+    symbols = rust_symbols(root) + py_symbols(root)
+    symbols.sort(key=lambda s: (s["id"], s["path"], s["line"]))
+    entities = data_entities(root)
+    return {
+        "$schema": SCHEMA,
+        "counts": {"rust_symbols": sum(1 for s in symbols if s["lang"] == "rust"),
+                   "python_symbols": sum(1 for s in symbols if s["lang"] == "python"),
+                   "rust_files": len({s["path"] for s in symbols if s["lang"] == "rust"}),
+                   "python_files": len({s["path"] for s in symbols if s["lang"] == "python"}),
+                   "entities": len(entities)},
+        "symbols": symbols,
+        "entities": entities,
+    }
+
+
+def render(index: dict) -> str:
+    return json.dumps(index, indent=1, ensure_ascii=False, sort_keys=False) + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="The shared source index (docs/source-refs.md).")
+    ap.add_argument("--root", type=Path, default=ROOT, help="another tree (the tests)")
+    ap.add_argument("--out", type=Path, help="write the index here (build/ is not committed)")
+    ap.add_argument("--json", action="store_true", help="print the index as JSON")
+    ap.add_argument("--check-root", type=Path, help="build it twice and say whether the bytes agree")
+    args = ap.parse_args(argv)
+    if args.check_root:
+        first, second = render(build(args.check_root)), render(build(args.check_root))
+        print(f"the index of {args.check_root} is {'deterministic' if first == second else 'NOT DETERMINISTIC'} "
+              f"({len(first)} bytes)")
+        return 0 if first == second else 1
+    index = build(args.root)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(render(index), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(render(index))
+    if not args.out and not args.json:
+        print(json.dumps(index["counts"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

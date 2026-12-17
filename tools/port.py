@@ -1,0 +1,576 @@
+#!/usr/bin/env python3
+"""The agent's window on the port's data: what is owed, where it lives, what proves it.
+
+  .venv/bin/python tools/port.py <command> [options]      (docs/source-refs.md says the layer)
+
+  status                       the counts of the committed ledger (port/obligations.json)
+  next [--n 5]                 the first work units the ledger gives, with what each closes
+  context <obligation-id>      ONE obligation as a compact packet: statement, status,
+                               acceptance, sources and their places today, the tests that
+                               judge it, what it waits on, what remains --text (default) or --json
+  symbol <query>               one symbol of the tree: where, signature, fingerprints, the
+                               obligations that cite it
+  tests <obligation-id>|--symbol <q>|--module <m>   the tests that judge a thing, with the
+                               exact command each runs by
+  gaps [--module <m>]          what is owed, by module or family of the spec
+  impact [--baseline <file>]   the tree against a saved index (`port index --out`): symbols
+                               added, removed, moved, changed - and the obligations and tests
+                               the changes touch. Says what it cannot know, too
+  validate                     every reference and citation, resolved; the ones that are not,
+                               said so (exit 1 when one is missing or ambiguous)
+  index [--out FILE]           the source index, deterministic (build/ is not committed)
+  nav [--obligation <id>]      where every citation is today: path and line, for a human or
+                               an agent that wants to click
+  convert-refs [--write]      the hand-written references of port/ledger.json in their
+                               structured form, with a report of what was kept and why
+  parity <file.json>           a function-parity map (schemas/function-parity-map.schema.json)
+                               checked against this tree
+
+Everything here reads the tree and the committed generated files as they are; nothing
+needs the legacy tree, cargo or a board, and nothing writes unless `--out` or `--write`
+says so. The context packet is deterministic: the same tree gives the same bytes, and a
+limit is a limit (--max-bytes, --max-lines) - what does not fit is named, never dropped
+silently. An unresolved reference is shown as unresolved; a dependency the syntax cannot
+see is said to be unseen. Nothing here judges the work: `tools/gate.sh` does.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import symbol_refs as sr  # noqa: E402
+from source_index import build as build_index, render as render_index  # noqa: E402
+
+LEDGER = "port/obligations.json"
+NOTES = "port/ledger.json"
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def die(said: str) -> int:
+    print(f"port: {said}", file=sys.stderr)
+    return 2
+
+
+# ----------------------------------------------------------------- the ledger at hand
+
+class Ledger:
+    """The committed generated ledger (port/obligations.json) and the hand-written half
+    (port/ledger.json), with the lookups an agent asks for: by id, by story, by symbol."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.data = load(root / LEDGER) if (root / LEDGER).is_file() else None
+        self.notes = load(root / NOTES) if (root / NOTES).is_file() else {}
+        self.by_id = OrderedDict((e["id"], e) for e in (self.data or {}).get("obligations", []))
+        self.obligations = (self.data or {}).get("obligations", [])
+        self.units = (self.data or {}).get("backlog", [])
+
+    def unit_of(self, oid: str) -> dict | None:
+        for u in self.units:
+            if oid in u["closes"]:
+                return u
+        return None
+
+    def citing(self, citation: str) -> list[str]:
+        """The obligations whose evidence cites this citation."""
+        return [e["id"] for e in self.obligations if citation in e.get("evidence", [])]
+
+    def tests_of(self, e: dict) -> list[dict]:
+        """The named tests an obligation's citations carry, with the command each runs by."""
+        out = []
+        for c in e.get("evidence", []):
+            if c.startswith("rust#") and "::tests::" in c:
+                parts = c[5:].split("::")
+                crate, target = parts[0], parts[-2] if "::tests::" in c else ""
+                name = parts[-1]
+                cmd = f"cargo test -p {crate} --test {target} {name}"
+                if target and f"specte-{target}" == crate:
+                    cmd = f"cargo test -p {crate} {name}"
+                out.append(OrderedDict(citation=c, command=cmd))
+            elif c.startswith("rust#"):
+                name = c[5:].split("::")[-1]
+                crate = c[5:].split("::")[0]
+                out.append(OrderedDict(citation=c, command=f"cargo test -p {crate} {name} -- --exact"))
+            elif c.startswith(("e/", "rust/", "py/")) and "#test:" in c:
+                out.append(OrderedDict(citation=c, command=f"python3 {c.split('#')[0]}"))
+        seen, uniq = set(), []
+        for t in out:
+            if t["citation"] not in seen:
+                seen.add(t["citation"])
+                uniq.append(t)
+        return uniq
+
+
+# ----------------------------------------------------------------- one obligation's context
+
+def context_packet(ledger: Ledger, oid: str, symbols: sr.Symbols, root: Path,
+                   max_bytes: int = 6000, max_lines: int = 3) -> OrderedDict:
+    """One obligation, everything an agent needs to work on it, nothing more: the
+    statement, the criteria, the sources where they are today, the tests and their
+    commands, what it waits on, what remains. Deterministic: the same tree gives the
+    same packet; the limits are named, never silently applied."""
+    if oid not in ledger.by_id:
+        near = [i for i in ledger.by_id if oid.rsplit(".", 1)[-1].lower() in i.lower()][:6]
+        raise KeyError(f"no obligation `{oid}`" + (f"; the ledger gives {', '.join(near)}" if near else ""))
+    e = ledger.by_id[oid]
+    unit = ledger.unit_of(oid)
+
+    def where(citation: str) -> dict:
+        return dict(sr.resolve_citation(citation, root, symbols))
+
+    evidence = []
+    for c in e.get("evidence", []):
+        r = where(c)
+        loc = r.get("location") or {}
+        evidence.append(OrderedDict(citation=c, status=r.get("status"),
+                                    at=f"{loc.get('path')}:{loc.get('line')}" if loc.get("line") else (loc.get("path") or ""),
+                                    said=r.get("detail") or ""))
+    tests = ledger.tests_of(e)
+    related = OrderedDict(
+        waits_on=[o for o in e.get("waits_on", []) if o in ledger.by_id],
+        about=[o for o in e.get("about", []) if o in ledger.by_id],
+        cited_by=[i for i in ledger.citing(f"spec#story.{e.get('story')}") if i != oid] if e.get("story") else [],
+        unit_closes=[c for c in (unit or {}).get("closes", []) if c != oid])
+    remaining = OrderedDict(
+        unit=(unit or {}).get("title"),
+        acceptance=(unit or {}).get("acceptance") or e.get("acceptance"),
+        verification=(unit or {}).get("verification") or e.get("verification"),
+        issue=(unit or {}).get("claimed") or "")
+    excerpts = []
+    used = 0
+    for c in e.get("evidence", []):
+        if used >= max_bytes:
+            excerpts.append(OrderedDict(citation=c, excerpt="[the byte limit of this packet was reached]"))
+            continue
+        r = sr.resolve_citation(c, root, symbols)
+        loc = r.get("location") or {}
+        path, line = loc.get("path"), loc.get("line")
+        if not path or not (root / path).is_file() or not line:
+            continue
+        try:
+            lines = (root / path).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        head = [l for l in lines[line - 1:line - 1 + max_lines]]
+        if not head:
+            continue
+        excerpt = OrderedDict(citation=c, at=f"{path}:{line}",
+                              lines=head[:max_lines], more=max(0, min(len(lines) - line, max_lines)))
+        excerpts.append(excerpt)
+        used += sum(len(l) for l in head)
+    return OrderedDict(
+        id=oid, category=e["category"], title=e["title"], status=e.get("status", "open"),
+        tier=e.get("tier", ""), executors=e.get("executors", []),
+        statement=e.get("partial") or e["title"],
+        acceptance=e.get("acceptance", ""), verification=e.get("verification", ""),
+        evidence=evidence, tests=tests, related=related, remaining=remaining,
+        excerpts=excerpts,
+        unresolved=[c for c, r in zip(e.get("evidence", []), evidence) if r["status"] in ("missing", "ambiguous")],
+        source=e.get("source", ""),
+    )
+
+
+def render_context(packet: OrderedDict, ledger: Ledger) -> str:
+    """The packet as a person or an agent reads it: headings, one line each, and the
+    commands to run, all deterministic."""
+    L = [f"# {packet['id']} ({packet['status']})", "", packet["title"], ""]
+    L.append(f"- category: {packet['category']} ({packet['source']})")
+    if packet["tier"]:
+        L.append(f"- tier: {packet['tier']}; executors: {', '.join(packet['executors']) or 'none'}")
+    L.append(f"- acceptance: {packet['acceptance']}")
+    L.append(f"- verification: {packet['verification']}")
+    if packet["unresolved"]:
+        L.append(f"- UNRESOLVED: {', '.join(packet['unresolved'])}")
+    for name, refs in packet["related"].items():
+        if refs:
+            L.append(f"- {name}: {', '.join(refs)}")
+    L.append("")
+    L.append("## where it lives today")
+    for r in packet["evidence"]:
+        at = f" -> {r['at']}" if r["at"] else ""
+        L.append(f"- {r['citation']}{at}" + (f"  [{r['status']}]" if r["status"] not in ("resolved",) else ""))
+    if packet["tests"]:
+        L.append("")
+        L.append("## the tests, and how to run them")
+        for t in packet["tests"]:
+            L.append(f"- {t['command']}    ({t['citation']})")
+    L.append("")
+    L.append("## what remains")
+    L.append(f"- work unit: {packet['remaining']['unit']}")
+    L.append(f"- acceptance: {packet['remaining']['acceptance']}")
+    if packet["remaining"]["issue"]:
+        L.append(f"- claimed: {packet['remaining']['issue']}")
+    if packet["excerpts"]:
+        L.append("")
+        L.append("## the source, in place")
+        for x in packet["excerpts"]:
+            L.append(f"    {x['citation']}  ({x['at']})")
+            for l in x.get("lines", []):
+                L.append(f"      {l}")
+    return "\n".join(L) + "\n"
+
+
+# ------------------------------------------------------------------------ impact analysis
+
+def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root: Path) -> OrderedDict:
+    """The tree against a saved index: symbols added, removed, moved and changed, and the
+    obligations and tests the change touches - by the citations they carry. A formatting
+    change is told apart from a change of content by the structural fingerprint. What a
+    syntax-level index cannot see is said at the end, not hidden."""
+    old = {s["id"]: s for s in baseline["symbols"]}
+    new = {s["id"]: s for s in now["symbols"]}
+    added = sorted(set(new) - set(old))
+    removed = sorted(set(old) - set(new))
+    moved, formatting, changed = [], [], []
+    for sid in sorted(set(old) & set(new)):
+        a, b = old[sid], new[sid]
+        if a["path"] != b["path"]:
+            moved.append(sid)   # the identity kept, the place moved (content said below when it changed too)
+        elif a["fp_struct"] != b["fp_struct"]:
+            changed.append(sid)
+        elif a["fp_text"] != b["fp_text"]:
+            formatting.append(sid)
+    cited = {}
+    for e in ledger.obligations:
+        for c in e.get("evidence", []):
+            r = sr.resolve_citation(c, root, symbols)
+            loc = r.get("location") or {}
+            if loc.get("symbol"):
+                cited.setdefault(loc["symbol"], []).append(e["id"])
+    return OrderedDict(
+        baseline=OrderedDict(counts=baseline.get("counts", {}), saved_as="a source index this tree was saved as"),
+        now=now.get("counts", {}),
+        symbols=OrderedDict(added=added, removed=removed, moved=moved,
+                            content_changed=changed, formatting_only=formatting),
+        obligations_touched=sorted({oid for sid in set(added) | set(removed) | set(moved) | set(changed)
+                                    for oid in cited.get(sid, [])}),
+        tests_touched=sorted({sid for sid in set(changed) | set(moved) if "test" in sid.split("::")}),
+        evidence_maybe_stale=sorted({oid for sid in changed for oid in cited.get(sid, [])}),
+        cannot_see=["a syntax-level index: no call graph, no type resolution - an obligation not named here "
+                    "may still be touched by a change its citations cannot see",
+                    "a partial dependency picture proves nothing safe to omit: the full gate stays the judge"])
+
+
+# --------------------------------------------------------------------------- the commands
+
+def cmd_status(a) -> int:
+    root = a.root.resolve()
+    if not (root / LEDGER).is_file():
+        return die(f"{LEDGER} is not there: run tools/obligations.py --write")
+    d = load(root / LEDGER)
+    c = d["counts"]
+    print(f"obligations: {c['not_waived']} owed ({c['open']} open, {c['in_course']} in course), {c['waived']} waived; "
+          f"{len(d['backlog'])} work units")
+    for cat, n in c["by_category"].items():
+        print(f"  {d['categories'][cat]}: {n['open'] + n['in_course']}"
+              + (f" ({n['in_course']} in course)" if n["in_course"] else "")
+              + (f", {n['waived']} waived" if n["waived"] else ""))
+    print(f"tiers: " + "; ".join(f"{k} {v['name']} ({v['run']})" for k, v in d["tiers"].items()))
+    print(f"work units: the first: " + "; ".join(f"{u['n']}. {u['title'][:70]}" for u in d["backlog"][:3]) + " ...")
+    return 0
+
+
+def cmd_next(a) -> int:
+    d = load(a.root.resolve() / LEDGER)
+    for u in d["backlog"][:a.n]:
+        print(f"{u['n']}. {u['title']}")
+        print(f"   closes: {', '.join(u['closes'][:10])}" + (f" and {len(u['closes']) - 10} more" if len(u['closes']) > 10 else ""))
+        print(f"   tier {u['tier']}; claimed {u['claimed'] or 'by nobody'}")
+    return 0
+
+
+def cmd_context(a) -> int:
+    root = a.root.resolve()
+    if not a.obligation:
+        return die("context takes an obligation id (port.py context INV.review-read-whole)")
+    ledger = Ledger(root)
+    if not ledger.data:
+        return die(f"{LEDGER} is not there: run tools/obligations.py --write")
+    symbols = sr.load(root)
+    try:
+        packet = context_packet(ledger, a.obligation, symbols, root, a.max_bytes, a.max_lines)
+    except KeyError as e:
+        return die(str(e)[1:-1])
+    text = render_context(packet, ledger)
+    if len(text) > a.max_bytes and not a.json:
+        text = text[:a.max_bytes] + f"\n... (the packet is {len(text)} bytes; --max-bytes {a.max_bytes} cut it; raise it)"
+    if a.json:
+        print(json.dumps(packet, indent=1, ensure_ascii=False))
+    else:
+        print(text, end="")
+    return 0
+
+
+def cmd_symbol(a) -> int:
+    root = a.root.resolve()
+    symbols = sr.load(root)
+    ledger = Ledger(root)
+    hits = [s for s in symbols.symbols if a.query == s["id"] or a.query == s["name"]
+            or s["qualified"].endswith(a.query) or a.query in s["id"]]
+    hits = hits[:a.n]
+    if not hits:
+        return die(f"no symbol matches {a.query!r}")
+    for s in hits:
+        if a.json:
+            print(json.dumps(OrderedDict(s, cited_by=ledger.citing(f"rust#{s['id']}")), indent=1, ensure_ascii=False))
+            continue
+        print(f"{s['id']}")
+        print(f"  {s['kind']} of {s['path']}:{s['line']}-{s['end']}  ({'rust' if s['lang'] == 'rust' else 'python'})"
+              + (f"  cfg {', '.join(s['cfg'])}" if s["cfg"] else "")
+              + (f"  implements {', '.join(s['traits'])}" if s["traits"] else ""))
+        print(f"  {s['signature']}")
+        print(f"  fp struct {s['fp_struct']}, fp text {s['fp_text']}")
+        cited = ledger.citing(f"rust#{s['id']}")
+        if cited:
+            print(f"  cited by: {', '.join(cited)}")
+    return 0
+
+
+def cmd_tests(a) -> int:
+    root = a.root.resolve()
+    symbols = sr.load(root)
+    ledger = Ledger(root)
+    if a.obligation:
+        if a.obligation not in ledger.by_id:
+            return die(f"no obligation `{a.obligation}`")
+        tests = ledger.tests_of(ledger.by_id[a.obligation])
+        for t in tests:
+            print(f"{t['command']}    # {t['citation']}")
+        if not tests:
+            print(f"port: {a.obligation} cites no named test; its evidence: "
+                  + "; ".join(ledger.by_id[a.obligation].get("evidence", [])))
+        return 0
+    if a.symbol:
+        hits = [s for s in symbols.symbols if s["kind"] == "test" and (a.symbol == s["name"] or s["id"].endswith(a.symbol))]
+        if not hits:
+            return die(f"no test matches {a.symbol!r}")
+        for s in hits:
+            target = s.get("test_target")
+            cmd = (f"cargo test -p {s['crate']} --test {target} {s['name']}" if target
+                   else f"cargo test -p {s['crate']} {s['name']}")
+            print(f"{cmd}    # {s['path']}:{s['line']}")
+        return 0
+    if a.module:
+        hits = [s for s in symbols.symbols if s["kind"] == "test" and a.module in s["module"]]
+        for s in hits[: a.n]:
+            target = s.get("test_target")
+            cmd = (f"cargo test -p {s['crate']} --test {target} {s['name']}" if target
+                   else f"cargo test -p {s['crate']} {s['name']}")
+            print(f"{cmd}    # {s['path']}:{s['line']}")
+        print(f"port: {len(hits)} tests in modules named `{a.module}`"
+              + (" (shown: the first {})".format(a.n) if len(hits) > a.n else ""))
+        return 0
+    return die("tests takes an obligation id, --symbol or --module")
+
+
+def cmd_gaps(a) -> int:
+    root = a.root.resolve()
+    ledger = Ledger(root)
+    owed = [e for e in ledger.obligations if e["status"] != "waived"]
+    if a.module:
+        owed = [e for e in owed if a.module in e["id"].lower() or a.module in e.get("story", "").lower()
+                or a.module in json.dumps(e.get("evidence", []))]
+    for e in owed:
+        print(f"{e['id']}\t{e['status']}\t{e['title']}")
+    print(f"port: {len(owed)} owed" + (f" of module `{a.module}`" if a.module else ""))
+    return 0
+
+
+def cmd_impact(a) -> int:
+    root = a.root.resolve()
+    if not a.baseline:
+        return die("impact needs --baseline <file>, an index a tree was saved as (port.py index --out ...)")
+    baseline = load(Path(a.baseline))
+    if baseline.get("$schema") != "source-index/1":
+        return die(f"{a.baseline} is not a source index (port.py index --out ...)")
+    now = build_index(root)
+    symbols = sr.Symbols(now)
+    ledger = Ledger(root)
+    said = impact(baseline, now, ledger, symbols, root)
+    print(json.dumps(said, indent=1, ensure_ascii=False))
+    return 0
+
+
+def cmd_validate(a) -> int:
+    root = a.root.resolve()
+    symbols = sr.load(root)
+    notes = load(root / NOTES) if (root / NOTES).is_file() else {}
+    bad = []
+
+    def check(ref, where):
+        r = sr.resolve(ref, root, symbols)
+        if r["status"] in ("missing", "ambiguous"):
+            bad.append((where, ref if isinstance(ref, str) else json.dumps(ref, sort_keys=True), r["status"], r["detail"]))
+        return r
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            if isinstance(o.get("file"), str) and any(k in o for k in ("find", "test")):
+                check(o, where)
+            elif o.get("kind") in sr.REF_KINDS:   # a structured reference, not any dict with a `kind`
+                check(o, where)
+            else:
+                for k, v in o.items():
+                    walk(v, f"{where}/{k}")
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                walk(x, f"{where}/{i}")
+    walk(notes, NOTES)
+    ledger = Ledger(root)
+    for e in ledger.obligations:
+        for c in e.get("evidence", []):
+            if sr.is_citation(c):
+                r = sr.resolve_citation(c, root, symbols)
+                if r["status"] in ("missing", "ambiguous"):
+                    bad.append((e["id"], c, r["status"], r["detail"]))
+    for where, ref, status, detail in bad:
+        print(f"{where}: {status}: {ref}" + (f" ({detail})" if detail else ""))
+    print(f"port: {len(bad)} unresolved" + ("" if bad else "; every reference and citation of the ledger resolves"))
+    return 1 if bad else 0
+
+
+def cmd_index(a) -> int:
+    idx = build_index(a.root)
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(render_index(idx), encoding="utf-8")
+        print(f"wrote {a.out}")
+    if a.json or not a.out:
+        print(json.dumps(idx["counts"], indent=1 if a.json else None))
+    return 0
+
+
+def cmd_nav(a) -> int:
+    root = a.root.resolve()
+    ledger = Ledger(root)
+    if not ledger.data:
+        return die(f"{LEDGER} is not there")
+    symbols = sr.load(root)
+    obligations = [a.obligation] if a.obligation else list(ledger.by_id)
+    for oid in obligations:
+        e = ledger.by_id.get(oid)
+        if not e:
+            return die(f"no obligation `{oid}`")
+        rows = []
+        for c in e.get("evidence", []):
+            if not sr.is_citation(c):
+                rows.append((c, "", ""))
+                continue
+            r = sr.resolve_citation(c, root, symbols)
+            loc = r.get("location") or {}
+            rows.append((c, f"{loc.get('path', '')}:{loc.get('line', '')}", r["status"]))
+        print(f"{oid}")
+        for c, at, status in rows:
+            print(f"  {c}  {at}" + (f"  [{status}]" if status not in ("resolved",) else ""))
+    return 0
+
+
+def cmd_convert_refs(a) -> int:
+    root = a.root.resolve()
+    notes = load(root / NOTES)
+    symbols = sr.load(root)
+    converted, report = sr.convert_refs(notes, root, symbols)
+    kept = sum(1 for r in report if r["what"].startswith("kept"))
+    said = [f"port: {len(report)} references: {len(report) - kept} in their structured form, {kept} kept as they are"]
+    for r in report:
+        if r["what"].startswith("kept") and "not a symbol the index holds" not in r["what"]:
+            said.append(f"  {r['what']}: {json.dumps(r['was'], ensure_ascii=False)[:120]}")
+    if a.write:
+        (root / NOTES).write_text(json.dumps(converted, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        said.append(f"wrote {NOTES} (its references in their structured form; every other field untouched)")
+    print("\n".join(said))
+    return 0
+
+
+def cmd_parity(a) -> int:
+    root = a.root.resolve()
+    symbols = sr.load(root)
+    said = check_parity(load(Path(a.map)), symbols, root)
+    print(json.dumps(said, indent=1, ensure_ascii=False))
+    return 0
+
+
+def check_parity(m: dict, symbols: sr.Symbols, root: Path) -> OrderedDict:
+    """A function-parity map checked against this tree: every upstream function with
+    its Rust candidates resolved as symbols (or said missing), and the fingerprints
+    compared where the map carries them. Many-to-many is the rule: one upstream
+    function maps to any number of Rust responsibilities, and one Rust function to any
+    number of upstream ones. What the map says of verification is reported, not judged."""
+    out = []
+    for fn in m.get("functions", []):
+        row = OrderedDict(upstream=fn.get("upstream"), status=fn.get("status", "unknown"),
+                          candidates=[], missing=[])
+        for cand in fn.get("rust", []):
+            the_ref = cand["ref"] if isinstance(cand, dict) and "ref" in cand else cand
+            r = sr.resolve(the_ref, root, symbols) if isinstance(the_ref, dict) else sr.resolve_citation(the_ref, root, symbols)
+            row["candidates" if r["status"] not in ("missing", "ambiguous") else "missing"].append(
+                OrderedDict(ref=the_ref, status=r["status"], at=r.get("location", {}).get("path", ""),
+                            said=r.get("detail", "")))
+        out.append(row)
+    counts = OrderedDict(
+        upstream_functions=len(out),
+        with_candidates=sum(bool(r["candidates"]) for r in out),
+        missing_everywhere=sum(not r["candidates"] for r in out),
+        statuses={s: sum(1 for r in out if r["status"] == s) for s in sorted({r["status"] for r in out})})
+    return OrderedDict(schema=m.get("$schema", ""), counts=counts, functions=out,
+                       said=["checked as symbols against this tree; what the map says of tests and stories is "
+                             "reported as it is, not judged here"])
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="The agent's window on the port's data (docs/source-refs.md).")
+    ap.add_argument("--root", type=Path, default=ROOT, help="another tree")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status", help="the counts of the committed ledger")
+    p = sub.add_parser("next", help="the first work units")
+    p.add_argument("--n", type=int, default=5)
+    p = sub.add_parser("context", help="one obligation as a compact packet")
+    p.add_argument("obligation", metavar="OBLIGATION-ID")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--max-bytes", type=int, default=6000)
+    p.add_argument("--max-lines", type=int, default=3)
+    p = sub.add_parser("symbol", help="one symbol of the tree")
+    p.add_argument("query")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--n", type=int, default=5)
+    p = sub.add_parser("tests", help="the tests that judge a thing")
+    p.add_argument("obligation", nargs="?")
+    p.add_argument("--symbol")
+    p.add_argument("--module")
+    p.add_argument("--n", type=int, default=20)
+    p = sub.add_parser("gaps", help="what is owed")
+    p.add_argument("--module")
+    p = sub.add_parser("impact", help="the tree against a saved index")
+    p.add_argument("--baseline")
+    p = sub.add_parser("validate", help="every reference resolved; exit 1 when one is not")
+    p = sub.add_parser("index", help="the source index")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("nav", help="where every citation is today")
+    p.add_argument("--obligation")
+    p = sub.add_parser("convert-refs", help="the hand-written references in their structured form")
+    p.add_argument("--write", action="store_true")
+    p = sub.add_parser("parity", help="a function-parity map checked against this tree")
+    p.add_argument("map", metavar="FILE.json")
+
+    a = ap.parse_args(argv)
+    for name in ("status", "next", "context", "symbol", "tests", "gaps", "impact", "validate", "index", "nav",
+                 "convert-refs", "parity"):
+        if a.cmd == name:
+            return globals()["cmd_" + name.replace("-", "_")](a)
+    return die(f"unknown command {a.cmd}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
