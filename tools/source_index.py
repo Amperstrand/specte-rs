@@ -208,14 +208,15 @@ def block_end(clean: str, open_at: int) -> int:
     return len(clean) - 1
 
 
-def item_shape(clean: str, at: int) -> tuple[int | None, int | None]:
+def item_shape(clean: str, at: int, body: bool = True) -> tuple[int | None, int | None]:
     """(where the `{` that opens the body of the item at `at` stands, where the
     `;` that ends the item without a body stands): one of the two, or neither
     when the text ends first. A `;` inside brackets is no terminator - it is
     one of a type (`[u8; 32]`, which made a function of such a parameter end at
     its signature) - a `{` inside them is a const block, not the body, and the
     `<...>` of generics counts with them (a const generic's `{ 1 + 2 }` is no
-    body either)."""
+    body either). With `body` false no `{` is one: the initializer of a const
+    or a static is the item, whole, through the `;` that ends it."""
     brackets = braces = angles = 0
     for i in range(at, len(clean)):
         c = clean[i]
@@ -229,7 +230,7 @@ def item_shape(clean: str, at: int) -> tuple[int | None, int | None]:
         elif c == ">" and not brackets and not braces and angles and before not in "-=":
             angles -= 1
         elif c == "{":
-            if not brackets and not braces and not angles:
+            if body and not brackets and not braces and not angles:
                 return i, None
             braces += 1
         elif c == "}":
@@ -325,7 +326,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
             "qualified": qualified,
             "kind": "test" if is_test else {"fn": "method" if owner else "function"}.get(kind, kind),
             "lang": "rust", "path": rel, "line": line_of_offset(text, at),
-            "end": line_of_offset(text, body[1]) if body else line_of_offset(text, at),
+            "end": line_of_offset(text, body[1] if body else at + len(header) - 1),   # through what it is
             "signature": " ".join(header.split())[:400],
             "fp_sig": fp(" ".join(header.split())),
             "fp_struct": rust_fp_struct(body_text),
@@ -404,6 +405,12 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
             open_at, semi = item_shape(scan, at)
             body = None if open_at is None else (open_at, block_end(scan, open_at))
             header_end = open_at if open_at is not None else (semi if semi is not None else at + len(stripped))
+            if kind in ("const", "static"):
+                # the initializer is the item: a block of it (`if false { 1 } else { 2 }`, a closure)
+                # is no body, and no part of it stands outside what the item is
+                end = item_shape(scan, at, body=False)[1]
+                if end is not None:
+                    open_at, body, header_end = None, None, end + 1
             header = clean[at:header_end].strip() or stripped
             if kind == "fn":
                 emit("fn", name, at, header, body, test_target if test_target else None)

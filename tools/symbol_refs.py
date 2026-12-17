@@ -120,6 +120,7 @@ class Symbols:
         self.by_fp: dict[str, list[dict]] = {}
         self.by_name: dict[tuple[str, str], list[dict]] = {}
         self.by_owner_name: dict[tuple[str, str, str], list[dict]] = {}
+        self.by_tail: dict[tuple[str, str, str], list[dict]] = {}   # what the last two names of an id answer
         self.by_entity: dict[tuple[str, str], list[dict]] = {}
         self.answering: dict[str, int] = {}   # how many symbols (no module declaration) answer a short citation
         for s in self.symbols:
@@ -130,6 +131,9 @@ class Symbols:
                 continue
             self.by_name.setdefault((s["crate"], s["name"]), []).append(s)
             self.by_owner_name.setdefault((s["crate"], s["owner"], s["name"]), []).append(s)
+            tail = s["qualified"].split("::")
+            if len(tail) >= 2:
+                self.by_tail.setdefault((s["crate"], tail[-2], tail[-1]), []).append(s)
             if s["kind"] != "mod":
                 short = f"{s['crate']}::{s['owner']}::{s['name']}" if s["owner"] else f"{s['crate']}::{s['name']}"
                 self.answering[short] = self.answering.get(short, 0) + 1
@@ -145,7 +149,9 @@ class Symbols:
         if len(tail) == 1:
             return self.by_name.get((crate, tail[0]), [])
         if len(tail) == 2:
-            return self.by_owner_name.get((crate, tail[0], tail[1]), [])
+            # `a::helper` is a method `helper` of an owner `a` - or a function `helper` of a
+            # module `a`: both answer, and the resolver decides by identity, never by which
+            return self.by_tail.get((crate, tail[0], tail[1]), [])
         return [s for s in self.symbols if s["crate"] == crate
                 and s["qualified"].split("::")[-len(tail):] == tail]
 
@@ -197,8 +203,13 @@ def cite_of(s: dict, symbols: "Symbols | None" = None) -> str:
         return f"{PY_CITE}{s['id']}"   # a Python module is the identity; a file is its path
     sym = f"{s['owner']}::{s['name']}" if s["owner"] else s["name"]
     short = f"{RUST_CITE}{s['crate']}::{sym}" if s["crate"] else f"{RUST_CITE}{sym}"
-    if symbols is not None and symbols.answering.get(f"{s['crate']}::{sym}", 0) > 1:
-        return f"{RUST_CITE}{s['id']}"
+    if symbols is not None:
+        # ... and when the short form is the full id of another symbol (a function `helper` of a
+        # module `a` beside a method `helper` of an owner `a`), which would be read back as that one.
+        # A module declaration shares the name of the file it wires; it is not a symbol and shadows none.
+        other = [t for t in symbols.by_id.get(f"{s['crate']}::{sym}", []) if t["id"] != s["id"] and t["kind"] != "mod"]
+        if other or symbols.answering.get(f"{s['crate']}::{sym}", 0) > 1:
+            return f"{RUST_CITE}{s['id']}"
     return short
 
 
@@ -484,6 +495,10 @@ def _resolve_one(c: str, citation: str, root: Path, symbols: Symbols) -> Resolut
             return Resolution("resolved", c, _location(exact[0]), _defined(exact))
         crate, _, tail = ident.partition("::")
         short = [s for s in (symbols.by_suffix(crate, tail) if tail else exact) if s["kind"] != "mod"]
+        if tail and "::" not in tail:
+            # `crate::name` is how a function, a const, a type is cited (the generator counts no
+            # method under it): a method of that name answers `crate::Owner::name`, not this
+            short = [s for s in short if not s["owner"]]
         if not short and not exact:
             short = [s for s in symbols.uncrated_answering(ident) if s["kind"] != "mod"]
         if len({s["id"] for s in short}) == 1:

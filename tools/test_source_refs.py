@@ -188,6 +188,19 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.assertTrue({"f", "g", "h"} <= names, names)   # nothing after a raw string is lost
         self.assertEqual(self.symbol("g")["end"], 3)
 
+    def test_the_initializer_of_a_const_is_the_item_whole(self) -> None:
+        one = "pub const X: u32 = if false { 1 } else { 2 };\npub fn g() {}\n"
+        self.put("rust/device/src/lib.rs", one)
+        x = self.symbol("X")
+        self.assertEqual(x["signature"], "pub const X: u32 = if false { 1 } else { 2 };")
+        self.assertEqual((x["line"], x["end"]), (1, 1))
+        self.put("rust/device/src/lib.rs", one.replace("else { 2 }", "else { 3 }"))
+        self.assertNotEqual(x["fp_text"], self.symbol("X")["fp_text"], "a change behind the first block is seen")
+        table = "pub const T: [u8; 2] = [\n    1,\n];\npub fn g() {}\n"
+        self.put("rust/device/src/lib.rs", table)
+        self.assertEqual((self.symbol("T")["line"], self.symbol("T")["end"]), (1, 3))   # through its `;`
+        self.assertEqual(self.symbol("g")["line"], 4)
+
     def test_a_raw_byte_string_is_a_string(self) -> None:
         one = 'pub fn raw() -> &\'static [u8] { br#"{"a b":0}"# }\npub fn plain() -> u8 { 1 }\n'
         self.put("rust/device/src/lib.rs", one)
@@ -383,6 +396,27 @@ class TestTheResolver(ATreeMadeForTheTest):
         said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "helper",
                            "path_hint": "rust/device/src/session.rs"}, self.root, symbols)
         self.assertEqual((said["status"], said["citation"]), ("resolved", "rust#specte-device::session::helper"))
+
+    def test_a_short_name_is_a_module_s_and_an_owner_s_at_once(self) -> None:
+        # a function `helper` of a module `a`, and a method `helper` of an owner `a` in another module
+        self.put("rust/device/src/a.rs", "pub fn helper() {}\n")
+        self.put("rust/device/src/lib.rs", LIB + "\nmod a;\n")
+        self.put("rust/device/src/session.rs",
+                 "pub struct a { n: u8 }\nimpl a {\n    pub fn helper(&self) {}\n}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "a::helper"}, self.root, symbols)
+        self.assertEqual(said["status"], "ambiguous")   # nothing is picked between two identities
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "a::helper",
+                           "path_hint": "rust/device/src/a.rs"}, self.root, symbols)
+        self.assertEqual((said["status"], said["citation"]), ("resolved", "rust#specte-device::helper"))   # the one `helper` of the crate
+        said = sr.resolve({"kind": "rust-symbol", "crate": "specte-device", "symbol": "a::helper",
+                           "path_hint": "rust/device/src/session.rs"}, self.root, symbols)
+        # the method's short name would be the function's id: it is cited by what it is, and reads back so
+        self.assertEqual((said["status"], said["citation"]), ("resolved", "rust#specte-device::session::a::helper"))
+        back = sr.resolve_citation("rust#specte-device::session::a::helper", self.root, symbols)
+        self.assertEqual(back["location"]["path"], "rust/device/src/session.rs")
+        back = sr.resolve_citation("rust#specte-device::helper", self.root, symbols)
+        self.assertEqual(back["location"]["path"], "rust/device/src/a.rs")
 
     def test_a_fragment_names_a_thing_of_a_data_file(self) -> None:
         self.put("spec/screens.json", json.dumps({"screens": {"home": {"inputs": ["toggle switch"]}}}))

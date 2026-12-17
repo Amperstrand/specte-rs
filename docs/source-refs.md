@@ -65,7 +65,7 @@ thing by what it is:
 | citation | names |
 |---|---|
 | `rust#specte-model::Model::with_parts` | a Rust symbol: crate, owner, name |
-| `rust#specte-model::parts::helper` | the same, by its module too - written when two symbols of one crate answer the short name (`helper` in two files), so that no citation is born ambiguous |
+| `rust#specte-model::parts::helper` | the same, by its module too - written when two symbols of one crate answer the short name (`helper` in two files), or when the short form would be the id of another symbol (a function `helper` of a module `a` beside a method `helper` of an owner `a`), so that no citation is born ambiguous |
 | `rust#specte-device::tests::review::a_slide_on_the_panel...` | a Rust test: crate, target, name |
 | `py#specter_harness::spec::Model::act` | a Python symbol: module, what it stands in, name - a class for a method, the function too for a closure defined in one |
 | `spec#command.showaddr`, `spec#state.away`, `spec#transition.boot.click.Start`, `spec#transition.x.sd.click.Back`, `spec#screen.menu`, `spec#story.s.1` | a thing of the spec, by its id as the spec writes it (a state with a dot of its own keeps it; nothing is slugged) |
@@ -123,7 +123,8 @@ and char literals verbatim; for Rust the attributes above the item stand in it
 (`#[ignore]`, `#[cfg(..)]`, `#[should_panic]` change what an item does without
 a sign in the item itself), and so do the attributes of the block it stands in
 (an impl under cfg), and an item ends at its `;` only outside brackets,
-so the `;` of a type (`[u8; 32]`) cuts no function off its body; for Python it
+so the `;` of a type (`[u8; 32]`) cuts no function off its body, and the
+initializer of a const or a static is the item whole; for Python it
 is the whole definition: the
 arguments and their defaults, the decorators, the bases of a class, and the
 body with its docstring off - so a reformat of the same code gives what it was
