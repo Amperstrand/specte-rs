@@ -1,0 +1,59 @@
+{
+ "by_kind": {
+  "aead_encrypt": {
+   "out-of-domain": 203
+  },
+  "descriptor_address": {
+   "known": 90
+  },
+  "descriptor_parse": {
+   "known": 143
+  },
+  "descriptor_wallet": {
+   "known": 72
+  },
+  "path_parse": {
+   "known": 14
+  },
+  "qr_bcur_parts": {
+   "known": 160
+  },
+  "xpub_export": {
+   "parity": 8
+  }
+ },
+ "cases": 690,
+ "known": {
+  "path-index-out-of-range": {
+   "cases": 9,
+   "state": "open"
+  },
+  "path-negative-index": {
+   "cases": 5,
+   "state": "open"
+  },
+  "qr-empty-payload": {
+   "cases": 160,
+   "state": "open"
+  },
+  "taproot-not-in-this-build": {
+   "cases": 305,
+   "state": "accepted"
+  }
+ },
+ "legacy_binary_sha256": "110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0",
+ "mode": "strict",
+ "port_binary_sha256": "e4063199645c1b89ab3b0e4322359f4257471a02c1052f37fd77e46e1db76b2a",
+ "process_deaths": {
+  "legacy": 0,
+  "port": 0
+ },
+ "seconds": 1.6,
+ "seed": "2026-12-17",
+ "unexplained": 0,
+ "verdicts": {
+  "known": 479,
+  "out-of-domain": 203,
+  "parity": 8
+ }
+}
