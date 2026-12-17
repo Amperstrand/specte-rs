@@ -215,6 +215,15 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", two.replace("u8 { 1 }", "u8 { 2 }"))
         self.assertEqual(self.symbol("plain")["end"], 2)
 
+    def test_the_header_of_the_impl_a_method_stands_in_is_part_of_it(self) -> None:
+        one = "pub struct S<T>(T);\nimpl S<u32> {\n    pub fn f(&self) -> u8 { 1 }\n}\n"
+        self.put("rust/device/src/lib.rs", one)
+        a = self.symbol("f")["fp_struct"]
+        self.put("rust/device/src/lib.rs", one.replace("impl S<u32>", "impl S<u64>"))
+        self.assertNotEqual(a, self.symbol("f")["fp_struct"])   # the method is for another type now
+        self.put("rust/device/src/lib.rs", one.replace("impl S<u32> {", "impl S<u32> where T: Clone {"))
+        self.assertNotEqual(a, self.symbol("f")["fp_struct"])
+
     def test_the_attributes_of_the_block_an_item_stands_in_are_part_of_it(self) -> None:
         one = '#[cfg(feature = "one")]\nimpl Chip {\n    pub fn fill(&self) -> bool { true }\n}\n'
         self.put("rust/device/src/lib.rs", one)
@@ -624,6 +633,24 @@ class TestTheCommands(ATreeMadeForTheTest):
         said = json.loads(out)
         self.assertIn("specte-device::Chip::fill", said["symbols"]["content_changed"])
         self.assertEqual(said["symbols"]["removed"], [])
+        # an `impl` carried into a file of its own: another id, the citation it had - moved, and changed
+        self.put("rust/device/src/lib.rs", LIB + "\nmod judge;\npub struct S { n: u8 }\nimpl S {\n"
+                                                       "    pub fn f(&self) -> u8 { 1 }\n}\n")
+        ledger = json.loads((self.root / "port/obligations.json").read_text(encoding="utf-8"))
+        ledger["obligations"][0]["evidence"].append("rust#specte-device::S::f")
+        (self.root / "port/obligations.json").write_text(json.dumps(ledger), encoding="utf-8")
+        code, _ = self.run_cmd("index", "--out", str(baseline))
+        self.assertEqual(code, 0)
+        self.put("rust/device/src/lib.rs", LIB + "\nmod judge;\nmod parts;\npub struct S { n: u8 }\n")
+        self.put("rust/device/src/parts.rs", "use crate::S;\nimpl S {\n    pub fn f(&self) -> u8 { 2 }\n}\n")
+        code, out = self.run_cmd("impact", "--baseline", str(baseline))
+        said = json.loads(out)
+        self.assertEqual(said["symbols"]["relocated"], {"specte-device::S::f": "specte-device::parts::S::f"})
+        self.assertIn("specte-device::parts::S::f", said["symbols"]["moved"])
+        self.assertIn("specte-device::parts::S::f", said["symbols"]["content_changed"])
+        self.assertNotIn("specte-device::S::f", said["symbols"]["removed"])
+        self.assertNotIn("specte-device::parts::S::f", said["symbols"]["added"])
+        self.assertIn("INV.one", said["evidence_maybe_stale"])
         code, _ = self.run_cmd("impact")
         self.assertEqual(code, 2)   # no baseline, said so
 

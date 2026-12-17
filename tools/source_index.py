@@ -251,12 +251,13 @@ class Ctx:
     is for, the trait it implements), a trait or a fn body (nothing is an item
     inside one), or another item (a struct, an enum) that holds no items."""
 
-    __slots__ = ("kind", "name", "cfg", "end", "trait", "attrs")
+    __slots__ = ("kind", "name", "cfg", "end", "trait", "attrs", "head")
 
     def __init__(self, kind: str, name: str, cfg: list[str], end: int, trait: str = "",
-                 attrs: tuple[str, ...] = ()) -> None:
+                 attrs: tuple[str, ...] = (), head: str = "") -> None:
         self.kind, self.name, self.cfg, self.end, self.trait = kind, name, cfg, end, trait
         self.attrs = attrs   # the attributes above the block, as written: part of what stands inside it
+        self.head = head     # and so is its own header (`impl S<u32> for T where ..`): what it is for
 
 
 def impl_head(clean: str, at: int) -> tuple[str, str, int] | None:
@@ -317,8 +318,10 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
         qualified = "::".join(p for p in (mod, owner, name) if p)
         # the attributes above the item are part of what it is: `#[ignore]`, `#[cfg(..)]`,
         # `#[should_panic]` change what the item does without a sign in the item itself -
-        # and so are the attributes of the blocks it stands in (an impl under cfg)
-        body_text = ("".join(a for c in stack for a in c.attrs) + "".join(attrs)
+        # and so are the attributes and the headers of the blocks it stands in (an impl under
+        # cfg; `impl S<u32>` is not `impl S<u64>`: the method is for another type)
+        body_text = ("".join(c.attrs and "".join(c.attrs) or "" for c in stack)
+                     + "".join(c.head for c in stack) + "".join(attrs)
                      + (text[at:body[1] + 1] if body else text[at:at + len(header)]))
         out.append({
             "id": "::".join(p for p in (crate, qualified) if p) if qualified else name,
@@ -386,7 +389,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
                 open_at = scan.find("{", at)
                 stack.append(Ctx("mod", mod.group(1), [f for a in attrs for f in FEATURE.findall(a)]
                                  + ([] if not any(CFG_TEST.search(a) for a in attrs) else ["test"]),
-                                 block_end(scan, open_at), attrs=tuple(attrs)))
+                                 block_end(scan, open_at), attrs=tuple(attrs), head=f"mod {mod.group(1)}"))
             else:
                 emit("mod", mod.group(1), at, stripped, None, None)
             attrs = []
@@ -396,7 +399,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
             if head:
                 target, trait, end = head
                 stack.append(Ctx("impl", target, [f for a in attrs for f in FEATURE.findall(a)], end, trait,
-                                 attrs=tuple(attrs)))
+                                 attrs=tuple(attrs), head=text[at:end]))
             attrs = []
             continue
         item = ITEM.match(stripped)
@@ -424,7 +427,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
                 emit(kind, name, at, header, body, None)
                 if kind == "trait" and body:
                     stack.append(Ctx("trait", name, [f for a in attrs for f in FEATURE.findall(a)], body[1],
-                                     attrs=tuple(attrs)))
+                                     attrs=tuple(attrs), head=text[at:body[0]]))
                 elif body:
                     stack.append(Ctx("item", name, [], body[1]))
             attrs = []

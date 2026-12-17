@@ -352,6 +352,25 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
         elif (not moved or moved[-1] != sid) and sorted(s["fp_text"] for s in was) != sorted(s["fp_text"] for s in is_):
             formatting.append(sid)
     then = sr.Symbols(baseline)   # the index as it was saved, for what a citation named that day
+    # a symbol that moved into another module (an `impl` carried into a file of its own) has
+    # another id and the citation it had: it moved, it was not removed and added. Matched by
+    # that citation, only where it is one symbol's on each side
+    gone, came = {}, {}
+    for sid in removed:
+        gone.setdefault(sr.cite_of(old[sid][0], then), []).append(sid)
+    for sid in added:
+        came.setdefault(sr.cite_of(new[sid][0], symbols), []).append(sid)
+    relocated = {}
+    for c in sorted(set(gone) & set(came)):
+        if len(gone[c]) == 1 and len(came[c]) == 1:
+            relocated[gone[c][0]] = came[c][0]
+    for was, is_ in relocated.items():
+        removed.remove(was)
+        added.remove(is_)
+        moved.append(is_)
+        if sorted(s["fp_struct"] for s in old[was]) != sorted(s["fp_struct"] for s in new[is_]):
+            changed.append(is_)
+    moved, changed = sorted(moved), sorted(changed)
 
     def named_by(parts: list[dict]) -> list[str]:
         return [p["location"]["symbol"] for p in parts if (p.get("location") or {}).get("symbol")]
@@ -376,7 +395,7 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
     return OrderedDict(
         baseline=OrderedDict(counts=baseline.get("counts", {}), saved_as="a source index this tree was saved as"),
         now=now.get("counts", {}),
-        symbols=OrderedDict(added=added, removed=removed, moved=moved,
+        symbols=OrderedDict(added=added, removed=removed, moved=moved, relocated=relocated,
                             content_changed=changed, formatting_only=formatting),
         obligations_touched=sorted({oid for sid in set(added) | set(removed) | set(moved) | set(changed)
                                     for oid in cited.get(sid, [])}),

@@ -121,8 +121,9 @@ Three per symbol: of the signature, of the structure and of the raw text. The
 structural one blanks comments, drops whitespace and keeps every token - string
 and char literals verbatim; for Rust the attributes above the item stand in it
 (`#[ignore]`, `#[cfg(..)]`, `#[should_panic]` change what an item does without
-a sign in the item itself), and so do the attributes of the block it stands in
-(an impl under cfg), and an item ends at its `;` only outside brackets,
+a sign in the item itself), and so do the attributes and the header of the
+block it stands in (an impl under cfg; `impl S<u32>` is not `impl S<u64>`),
+and an item ends at its `;` only outside brackets,
 so the `;` of a type (`[u8; 32]`) cuts no function off its body, and the
 initializer of a const or a static is the item whole; for Python it
 is the whole definition: the
@@ -180,5 +181,7 @@ does under a change of the source: a move or a reformat leaves it what it was.
 - `port.py impact` names the obligations whose *citations* name the symbols that
   changed, moved or were removed since the baseline (a removed one is read
   against the baseline: today's index no longer says who cited it); every
-  definition of an identity is compared, a move hides no change of content; a
-  change no citation can see is not named by it.
+  definition of an identity is compared, a move hides no change of content,
+  and a symbol carried into another module - another id, the citation it had -
+  is matched by that citation (`relocated`); a change no citation can see is
+  not named by it.
