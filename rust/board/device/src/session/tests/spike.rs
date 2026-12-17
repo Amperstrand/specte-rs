@@ -1,7 +1,7 @@
 //! Spike control line tests: `!fb`, `!status`, `!identity`, `!reset`, `!wipe`, and unknown lines.
 
 use super::*;
-use crate::frame::Geometry;
+use crate::frame::{Frame, Geometry};
 
 struct ABoard {
     heap: u64,
