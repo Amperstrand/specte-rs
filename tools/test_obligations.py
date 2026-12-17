@@ -456,11 +456,34 @@ class ATreeMadeForTheTest(unittest.TestCase):
         inputs = {e["id"]: e["evidence"][1] for e in ob.build(self.root)["obligations"] if e["category"] == "renderer" and e.get("kind") == "input"}
         toggles = [i for i, line in enumerate((self.root / "spec/screens.json").read_text(encoding="utf-8").splitlines(), 1) if '"toggle switch"' in line]
         self.assertEqual(len(toggles), 2)
-        self.assertEqual(inputs, {"UI.home.input.toggle-switch": "spec/screens.json#input.home.toggle-switch",
-                                  "UI.other.input.toggle-switch": "spec/screens.json#input.other.toggle-switch"})
+        # an input is cited by its own text, as the spec writes it (docs/source-refs.md): the id the index
+        # keeps - a `toggle switch` of two templates is two inputs - never a slugged guess at it
+        self.assertEqual(inputs, {"UI.home.input.toggle-switch": "spec/screens.json#input.home.toggle switch",
+                                  "UI.other.input.toggle-switch": "spec/screens.json#input.other.toggle switch"})
         # the view model serves a toggle by a click on `toggle` too
         flows(self.root, [{"from": "boot", "do": "click", "arg": "toggle", "to": "away"}])
         self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e.get("kind") == "input"], ["UI.other.input.toggle-switch"])
+
+    def test_the_tool_asks_itself_whether_it_can_read_back_what_it_cites(self) -> None:
+        # a state with a dot of its own: the transition's key is cited as the spec writes it, not slugged
+        flows(self.root, [{"from": "x.sd", "do": "click", "arg": "Back", "to": "boot"}])
+        ledger = ob.build(self.root)
+        self.assertEqual([e["evidence"] for e in ledger["obligations"] if e["category"] == "transition"],
+                         [["spec#transition.x.sd.click.Back"]])
+        # a citation the generator writes and its own resolver cannot read back: refused at the build
+        real = ob.cite_anchor
+
+        def nobody_can_read(root, rel, line, needle, symbols=None):
+            return "rust#no-such-crate::no_such_fn"
+
+        ob.cite_anchor = nobody_can_read
+        try:
+            with self.assertRaises(ob.Refused) as said:
+                ob.build(self.root)
+        finally:
+            ob.cite_anchor = real
+        self.assertIn("cannot read back", str(said.exception))
+        self.assertIn("rust#no-such-crate::no_such_fn: missing", str(said.exception))
 
     def test_a_transition_that_needs_a_peripheral_is_found_in_each_of_its_fields(self) -> None:
         flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "sd.select_file"},

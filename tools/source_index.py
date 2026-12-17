@@ -18,9 +18,9 @@ One index, several consumers: `tools/symbol_refs.py` resolves the references of
             reformat of the source leaves it what it was while a change of
             content does not.
   entities  the named things of the data: the states, commands, transitions,
-            screens and stories of the spec, the rows of the port map, the
-            items of the legacy map and the entries of the research registry -
-            cited by their id wherever they move inside their file.
+             screens and their inputs, and stories of the spec, the rows of the
+             port map, the items of the legacy map and the entries of the research
+             registry - cited by their id wherever they move inside their file.
 
 The index is derived data, never canonical: two runs on one tree give the same
 bytes (no timestamp, no absolute path, no order of a set), and nothing is
@@ -45,17 +45,19 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUST_ROOT, PY_ROOTS = "rust", ("python", "tools")
+SKIP_DIRS = frozenset(("__pycache__", "target", "build", ".venv", ".git", "node_modules", "upload", "download"))
 SCHEMA = "source-index/1"
 HEX = 16  # the digits of a fingerprint, as the legacy inventory keeps them
 
 ITEM = re.compile(r"^\s*(?:(?:pub(?:\s*\([^)]*\))?\s+)?(?:(?:unsafe|async|const)\s+)*(?:extern\s+\"[^\"]*\"\s+)?)?"
-                  r"(fn|struct|enum|union|trait|type|const|static|macro_rules)\s+([A-Za-z_][A-Za-z0-9_]*)")
+                  r"(fn|struct|enum|union|trait|type|const|static|macro_rules)(?:\s+mut)?\s+([A-Za-z_][A-Za-z0-9_]*)")   # `const mut X`: X is the item
 MOD = re.compile(r"^\s*(?:(?:pub(?:\s*\([^)]*\))?|unsafe)\s+)*mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\{|;)")
 IMPL = re.compile(r"^\s*(?:unsafe\s+)?impl\b")
 GENERIC = re.compile(r"<[^<>]*(?:<[^<>]*>[^<>]*)*>")
@@ -258,10 +260,11 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
              test_target: str | None) -> None:
         owner, traits = owner_of()
         mod = mod_of()
-        is_test = kind == "fn" and (test_target is not None or (is_test_attr() and "test" in cfg_here()))
+        # a test is a fn `#[test]` stands above - at the root of a crate, under its `cfg(test)`,
+        # or in a file of its own under `tests/`; a helper fn beside those tests is a function
+        is_test = kind == "fn" and is_test_attr()
         qualified = "::".join(p for p in (mod, owner, name) if p)
         body_text = text[at:body[1] + 1] if body else text[at:at + len(header)]
-        struct = blank_rust_comments(body_text)   # kept whole: the raw fingerprint reads it
         out.append({
             "id": "::".join(p for p in (crate, qualified) if p) if qualified else name,
             "crate": crate, "module": mod, "name": name, "owner": owner or "",
@@ -398,12 +401,25 @@ def crate_of(path: Path, root: Path) -> tuple[str, str, str | None]:
     return crate, module, target
 
 
+def source_files(root: Path, suffix: str) -> list[tuple[Path, str]]:
+    """Every file of `suffix` under `root`, its relative path beside it - and no
+    descent into a directory no source is in (a build, a target dir, a venv:
+    walking those for nothing is what made an index of a worked-in tree slow)."""
+    root = Path(root).resolve()
+    out = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            if name.endswith(suffix):
+                path = Path(dirpath) / name
+                out.append((path, path.resolve().relative_to(root).as_posix()))
+    return out
+
+
 def rust_symbols(root: Path) -> list[dict]:
     out = []
-    for path in sorted((root / RUST_ROOT).rglob("*.rs")):
-        if "target" in path.parts or "build" in path.parts:
-            continue
-        rel = path.resolve().relative_to(root.resolve()).as_posix()
+    for path, rel in source_files(root / RUST_ROOT, ".rs"):
+        rel = RUST_ROOT + "/" + rel
         crate, module, target = crate_of(path, root)
         out += read_rust_file(path, rel, crate, module, target)
     return out
@@ -459,11 +475,7 @@ def py_symbols(root: Path) -> list[dict]:
             "cfg": [], "traits": bases, "test_target": "",
         })
 
-    for path in sorted(root.rglob("*.py")):
-        if any(p in ("__pycache__", "target", "build", ".venv", ".git", "node_modules", "upload", "download")
-               for p in path.resolve().relative_to(root.resolve()).parts):
-            continue
-        rel = path.resolve().relative_to(root.resolve()).as_posix()
+    for path, rel in source_files(root, ".py"):
         module = py_module_of(rel)
         source = path.read_text(encoding="utf-8", errors="replace")
         try:
@@ -514,8 +526,12 @@ def data_entities(root: Path) -> list[dict]:
             return None
 
     screens = read("spec/screens.json")
-    for tpl in (screens or {}).get("screens", {}):
+    for tpl, block in ((screens or {}).get("screens", {}) or {}).items():
         out.append(entity("spec/screens.json", "screen", tpl))
+        # an input of a template is named by the template and by its own text, as the spec
+        # writes it - a `toggle switch` of two templates is two inputs
+        for inp in (block.get("inputs") or []) if isinstance(block, dict) else []:
+            out.append(entity("spec/screens.json", "screen-input", f"input.{tpl}.{inp}"))
     flows_dir = root / "spec" / "flows"
     if flows_dir.is_dir():
         for f in sorted(flows_dir.glob("*.json")):

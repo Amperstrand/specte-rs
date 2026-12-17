@@ -21,7 +21,7 @@
   index [--out FILE]           the source index, deterministic (build/ is not committed)
   nav [--obligation <id>]      where every citation is today: path and line, for a human or
                                an agent that wants to click
-  convert-refs [--write]      the hand-written references of port/ledger.json in their
+  convert-refs [--write]       the hand-written references of port/ledger.json in their
                                structured form, with a report of what was kept and why
   parity <file.json>           a function-parity map (schemas/function-parity-map.schema.json)
                                checked against this tree
@@ -74,6 +74,7 @@ class Ledger:
         self.by_id = OrderedDict((e["id"], e) for e in (self.data or {}).get("obligations", []))
         self.obligations = (self.data or {}).get("obligations", [])
         self.units = (self.data or {}).get("backlog", [])
+        self._cited: dict[str, list[str]] | None = None
 
     def unit_of(self, oid: str) -> dict | None:
         for u in self.units:
@@ -81,34 +82,90 @@ class Ledger:
                 return u
         return None
 
-    def citing(self, citation: str) -> list[str]:
-        """The obligations whose evidence cites this citation."""
-        return [e["id"] for e in self.obligations if citation in e.get("evidence", [])]
+    def cited_by(self, symbols: sr.Symbols, root: Path) -> dict[str, list[str]]:
+        """What the evidence of the obligations cites, once resolved: by the
+        citation of each part of it, by the symbol or the entity it is today, and by
+        the string as it stands in the ledger. The ledger cites `Owner::name`; an
+        agent asks for `crate::module::Owner::name`: both find the same row."""
+        if self._cited is not None:
+            return self._cited
+        cited: dict[str, list[str]] = {}
+        for e in self.obligations:
+            for c in e.get("evidence", []):
+                if not sr.is_citation(c):
+                    continue
+                said = sr.resolve_citation(c, root, symbols)
+                for part in said["parts"] or [said]:
+                    keys = {part["citation"], c}
+                    loc = part.get("location") or {}
+                    if loc.get("symbol") in symbols.by_id:
+                        keys.add(("py#" if symbols.by_id[loc["symbol"]][0]["lang"] == "python" else "rust#") + loc["symbol"])
+                    if loc.get("entity"):
+                        keys.add(f"{loc['path']}#{loc['entity']}")
+                    for k in keys:
+                        row = cited.setdefault(k, [])
+                        if e["id"] not in row:
+                            row.append(e["id"])
+        self._cited = cited
+        return cited
 
-    def tests_of(self, e: dict) -> list[dict]:
-        """The named tests an obligation's citations carry, with the command each runs by."""
+    def citing(self, citation: str, symbols: "sr.Symbols | None" = None) -> list[str]:
+        """The obligations whose evidence cites this citation."""
+        exact = [e["id"] for e in self.obligations if citation in e.get("evidence", [])]
+        if symbols is None:
+            return exact
+        resolved = self.cited_by(symbols, self.root).get(citation, [])
+        return list(OrderedDict.fromkeys(exact + resolved))
+
+    def tests_of(self, e: dict, symbols: sr.Symbols) -> list[dict]:
+        """The tests an obligation's evidence names, each with the command it runs by -
+        read from the index, not from the string: a cited function is no test, and a
+        test of `mod tests` is run by its path, not by its bare name."""
         out = []
         for c in e.get("evidence", []):
-            if c.startswith("rust#") and "::tests::" in c:
-                parts = c[5:].split("::")
-                crate, target = parts[0], parts[-2] if "::tests::" in c else ""
-                name = parts[-1]
-                cmd = f"cargo test -p {crate} --test {target} {name}"
-                if target and f"specte-{target}" == crate:
-                    cmd = f"cargo test -p {crate} {name}"
-                out.append(OrderedDict(citation=c, command=cmd))
-            elif c.startswith("rust#"):
-                name = c[5:].split("::")[-1]
-                crate = c[5:].split("::")[0]
-                out.append(OrderedDict(citation=c, command=f"cargo test -p {crate} {name} -- --exact"))
-            elif c.startswith(("e/", "rust/", "py/")) and "#test:" in c:
-                out.append(OrderedDict(citation=c, command=f"python3 {c.split('#')[0]}"))
+            if not sr.is_citation(c):
+                continue
+            said = sr.resolve_citation(c, self.root, symbols)
+            for part in said["parts"] or [said]:
+                loc = part.get("location") or {}
+                found = symbols.by_id.get(loc.get("symbol", ""), [])
+                if len(found) == 1 and found[0]["kind"] == "test":
+                    out.append(OrderedDict(citation=part["citation"], command=command_of(found[0])))
+                elif "#test:" in part["citation"] and part["citation"].split("#", 1)[0].endswith(".py"):
+                    # a named test of a Python file the index does not hold: the file is run
+                    out.append(OrderedDict(citation=part["citation"],
+                                           command=f".venv/bin/python {part['citation'].split('#', 1)[0]}"))
         seen, uniq = set(), []
         for t in out:
             if t["citation"] not in seen:
                 seen.add(t["citation"])
                 uniq.append(t)
         return uniq
+
+
+def command_of(s: dict) -> str:
+    """The command a test runs by, from what the index knows of it: an integration
+    test by its target and its name; a unit test by its path in the crate (`--
+    exact` with a bare name would find none of a `mod tests`); a Python unittest by
+    its file. A module the files under `tests/` share is compiled into each target
+    that declares it, under the path its declaring file gives - which no
+    syntax-level index reads - so its test is run by its name."""
+    if s["lang"] == "python":
+        return f".venv/bin/python {s['path']}"
+    if s.get("test_target"):
+        return f"cargo test -p {s['crate']} --test {s['test_target']} {s['name']}"
+    if "/examples/" in s["path"]:   # a test of an example: a target of its own
+        return f"cargo test -p {s['crate']} --example {s['path'].split('/examples/')[1][:-3]} {s['qualified'].split('::', 1)[1]} -- --exact"
+    if s["module"].startswith("tests::") and not s["path"].rsplit("/tests/", 1)[0].endswith("/src"):
+        return f"cargo test -p {s['crate']} {s['name']}"   # a file under the crate's `tests/` no target of its own: the targets share it
+    return f"cargo test -p {s['crate']} {s['qualified']} -- --exact"
+
+
+def parts_of(citation: str, root: Path, symbols: sr.Symbols) -> list[dict]:
+    """The citations one string of evidence carries, each with what the resolver says
+    of it: a `; `-joined list of proofs is several rows, each with its own place."""
+    said = sr.resolve_citation(citation, root, symbols)
+    return said["parts"] or [dict(said)]
 
 
 # ----------------------------------------------------------------- one obligation's context
@@ -125,21 +182,21 @@ def context_packet(ledger: Ledger, oid: str, symbols: sr.Symbols, root: Path,
     e = ledger.by_id[oid]
     unit = ledger.unit_of(oid)
 
-    def where(citation: str) -> dict:
-        return dict(sr.resolve_citation(citation, root, symbols))
-
-    evidence = []
+    rows: list[tuple[str, dict]] = []   # the citation of each part of the evidence, and what the resolver says of it
     for c in e.get("evidence", []):
-        r = where(c)
+        if sr.is_citation(c):   # a record of a run says where it is already (its path and commit are in the string)
+            rows += [(p["citation"], p) for p in parts_of(c, root, symbols)]
+    evidence = []
+    for c, r in rows:
         loc = r.get("location") or {}
         evidence.append(OrderedDict(citation=c, status=r.get("status"),
                                     at=f"{loc.get('path')}:{loc.get('line')}" if loc.get("line") else (loc.get("path") or ""),
                                     said=r.get("detail") or ""))
-    tests = ledger.tests_of(e)
+    tests = ledger.tests_of(e, symbols)
     related = OrderedDict(
         waits_on=[o for o in e.get("waits_on", []) if o in ledger.by_id],
         about=[o for o in e.get("about", []) if o in ledger.by_id],
-        cited_by=[i for i in ledger.citing(f"spec#story.{e.get('story')}") if i != oid] if e.get("story") else [],
+        cited_by=[i for i in ledger.citing(f"spec#story.{e.get('story')}", symbols) if i != oid] if e.get("story") else [],
         unit_closes=[c for c in (unit or {}).get("closes", []) if c != oid])
     remaining = OrderedDict(
         unit=(unit or {}).get("title"),
@@ -148,11 +205,11 @@ def context_packet(ledger: Ledger, oid: str, symbols: sr.Symbols, root: Path,
         issue=(unit or {}).get("claimed") or "")
     excerpts = []
     used = 0
-    for c in e.get("evidence", []):
+    cut = False
+    for c, r in rows:
         if used >= max_bytes:
-            excerpts.append(OrderedDict(citation=c, excerpt="[the byte limit of this packet was reached]"))
+            cut = True
             continue
-        r = sr.resolve_citation(c, root, symbols)
         loc = r.get("location") or {}
         path, line = loc.get("path"), loc.get("line")
         if not path or not (root / path).is_file() or not line:
@@ -168,6 +225,8 @@ def context_packet(ledger: Ledger, oid: str, symbols: sr.Symbols, root: Path,
                               lines=head[:max_lines], more=max(0, min(len(lines) - line, max_lines)))
         excerpts.append(excerpt)
         used += sum(len(l) for l in head)
+    if cut:
+        excerpts.append(OrderedDict(excerpt="[the byte limit of this packet was reached]"))
     return OrderedDict(
         id=oid, category=e["category"], title=e["title"], status=e.get("status", "open"),
         tier=e.get("tier", ""), executors=e.get("executors", []),
@@ -175,7 +234,7 @@ def context_packet(ledger: Ledger, oid: str, symbols: sr.Symbols, root: Path,
         acceptance=e.get("acceptance", ""), verification=e.get("verification", ""),
         evidence=evidence, tests=tests, related=related, remaining=remaining,
         excerpts=excerpts,
-        unresolved=[c for c, r in zip(e.get("evidence", []), evidence) if r["status"] in ("missing", "ambiguous")],
+        unresolved=list(OrderedDict.fromkeys(r["citation"] for r in evidence if r["status"] in ("missing", "ambiguous"))),
         source=e.get("source", ""),
     )
 
@@ -214,6 +273,9 @@ def render_context(packet: OrderedDict, ledger: Ledger) -> str:
         L.append("")
         L.append("## the source, in place")
         for x in packet["excerpts"]:
+            if "excerpt" in x:   # the packet was cut: said so, never silently
+                L.append(f"    {x['excerpt']}")
+                continue
             L.append(f"    {x['citation']}  ({x['at']})")
             for l in x.get("lines", []):
                 L.append(f"      {l}")
@@ -243,10 +305,14 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
     cited = {}
     for e in ledger.obligations:
         for c in e.get("evidence", []):
-            r = sr.resolve_citation(c, root, symbols)
-            loc = r.get("location") or {}
-            if loc.get("symbol"):
-                cited.setdefault(loc["symbol"], []).append(e["id"])
+            if not sr.is_citation(c):
+                continue
+            for p in parts_of(c, root, symbols):
+                loc = p.get("location") or {}
+                if loc.get("symbol"):
+                    cited.setdefault(loc["symbol"], []).append(e["id"])
+    touched = {sid for sid in set(moved) | set(changed) | set(formatting) | set(removed)
+               if (old.get(sid) or new.get(sid, {})).get("kind") == "test"}
     return OrderedDict(
         baseline=OrderedDict(counts=baseline.get("counts", {}), saved_as="a source index this tree was saved as"),
         now=now.get("counts", {}),
@@ -254,7 +320,7 @@ def impact(baseline: dict, now: dict, ledger: Ledger, symbols: sr.Symbols, root:
                             content_changed=changed, formatting_only=formatting),
         obligations_touched=sorted({oid for sid in set(added) | set(removed) | set(moved) | set(changed)
                                     for oid in cited.get(sid, [])}),
-        tests_touched=sorted({sid for sid in set(changed) | set(moved) if "test" in sid.split("::")}),
+        tests_touched=sorted(touched),
         evidence_maybe_stale=sorted({oid for sid in changed for oid in cited.get(sid, [])}),
         cannot_see=["a syntax-level index: no call graph, no type resolution - an obligation not named here "
                     "may still be touched by a change its citations cannot see",
@@ -321,8 +387,9 @@ def cmd_symbol(a) -> int:
     if not hits:
         return die(f"no symbol matches {a.query!r}")
     for s in hits:
+        cited = ledger.citing(f"{_namespace_of(s)}#{s['id']}", symbols)
         if a.json:
-            print(json.dumps(OrderedDict(s, cited_by=ledger.citing(f"rust#{s['id']}")), indent=1, ensure_ascii=False))
+            print(json.dumps(OrderedDict(s, cited_by=cited), indent=1, ensure_ascii=False))
             continue
         print(f"{s['id']}")
         print(f"  {s['kind']} of {s['path']}:{s['line']}-{s['end']}  ({'rust' if s['lang'] == 'rust' else 'python'})"
@@ -330,10 +397,15 @@ def cmd_symbol(a) -> int:
               + (f"  implements {', '.join(s['traits'])}" if s["traits"] else ""))
         print(f"  {s['signature']}")
         print(f"  fp struct {s['fp_struct']}, fp text {s['fp_text']}")
-        cited = ledger.citing(f"rust#{s['id']}")
         if cited:
             print(f"  cited by: {', '.join(cited)}")
+        if s["kind"] == "test":
+            print(f"  runs by: {command_of(s)}")
     return 0
+
+
+def _namespace_of(s: dict) -> str:
+    return "py" if s["lang"] == "python" else "rust"
 
 
 def cmd_tests(a) -> int:
@@ -343,7 +415,7 @@ def cmd_tests(a) -> int:
     if a.obligation:
         if a.obligation not in ledger.by_id:
             return die(f"no obligation `{a.obligation}`")
-        tests = ledger.tests_of(ledger.by_id[a.obligation])
+        tests = ledger.tests_of(ledger.by_id[a.obligation], symbols)
         for t in tests:
             print(f"{t['command']}    # {t['citation']}")
         if not tests:
@@ -355,18 +427,12 @@ def cmd_tests(a) -> int:
         if not hits:
             return die(f"no test matches {a.symbol!r}")
         for s in hits:
-            target = s.get("test_target")
-            cmd = (f"cargo test -p {s['crate']} --test {target} {s['name']}" if target
-                   else f"cargo test -p {s['crate']} {s['name']}")
-            print(f"{cmd}    # {s['path']}:{s['line']}")
+            print(f"{command_of(s)}    # {s['path']}:{s['line']}")
         return 0
     if a.module:
         hits = [s for s in symbols.symbols if s["kind"] == "test" and a.module in s["module"]]
         for s in hits[: a.n]:
-            target = s.get("test_target")
-            cmd = (f"cargo test -p {s['crate']} --test {target} {s['name']}" if target
-                   else f"cargo test -p {s['crate']} {s['name']}")
-            print(f"{cmd}    # {s['path']}:{s['line']}")
+            print(f"{command_of(s)}    # {s['path']}:{s['line']}")
         print(f"port: {len(hits)} tests in modules named `{a.module}`"
               + (" (shown: the first {})".format(a.n) if len(hits) > a.n else ""))
         return 0
@@ -427,12 +493,29 @@ def cmd_validate(a) -> int:
                 walk(x, f"{where}/{i}")
     walk(notes, NOTES)
     ledger = Ledger(root)
-    for e in ledger.obligations:
-        for c in e.get("evidence", []):
-            if sr.is_citation(c):
-                r = sr.resolve_citation(c, root, symbols)
-                if r["status"] in ("missing", "ambiguous"):
-                    bad.append((e["id"], c, r["status"], r["detail"]))
+    if ledger.data:
+
+        def cite(text: str, where: str) -> None:
+            # every string that begins as a citation, wherever it stands in the ledger: the
+            # evidence of an obligation, the proof of an invariant, a source, a row of the port map
+            r = sr.resolve_citation(text, root, symbols)
+            if r["status"] in ("missing", "ambiguous"):
+                bad.append((where, text, r["status"], r["detail"]))
+
+        def walk_ledger(o, where):
+            if isinstance(o, dict):
+                if isinstance(o.get("id"), str) and o["id"]:
+                    where = f"{where}[{o['id']}]"
+                for k, v in o.items():
+                    walk_ledger(v, f"{where}/{k}")
+            elif isinstance(o, list):
+                for i, x in enumerate(o):
+                    # a row with an id is said by it, not by its place in the list
+                    walk_ledger(x, where if isinstance(x, dict) and isinstance(x.get("id"), str) and x["id"] else f"{where}/{i}")
+            elif isinstance(o, str) and sr.is_citation(o):
+                cite(o, where)
+
+        walk_ledger(ledger.data, "ledger")
     for where, ref, status, detail in bad:
         print(f"{where}: {status}: {ref}" + (f" ({detail})" if detail else ""))
     print(f"port: {len(bad)} unresolved" + ("" if bad else "; every reference and citation of the ledger resolves"))
@@ -464,11 +547,12 @@ def cmd_nav(a) -> int:
         rows = []
         for c in e.get("evidence", []):
             if not sr.is_citation(c):
-                rows.append((c, "", ""))
+                rows.append((c, "", ""))   # a record of a run: it says where it is
                 continue
-            r = sr.resolve_citation(c, root, symbols)
-            loc = r.get("location") or {}
-            rows.append((c, f"{loc.get('path', '')}:{loc.get('line', '')}", r["status"]))
+            for p in parts_of(c, root, symbols):
+                loc = p.get("location") or {}
+                rows.append((p["citation"], f"{loc.get('path', '')}:{loc.get('line', '')}" if loc.get("line")
+                             else loc.get("path", ""), p["status"]))
         print(f"{oid}")
         for c, at, status in rows:
             print(f"  {c}  {at}" + (f"  [{status}]" if status not in ("resolved",) else ""))

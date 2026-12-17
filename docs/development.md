@@ -245,6 +245,10 @@ tool takes `--port`, `--booted` and `--image`, and the board is the owner's to r
   suites, gate run, port map, legacy map, ledger) in step; the check of `port/rendered.json` runs
   one test of `specte-render` with cargo (on a shared build host, through `heavy`). A pull request that moves what the ledger reads
   writes the ledger again with `tools/obligations.py --write`, in the same pull request.
+- The ledger cites a thing by what it is - a symbol, a thing of the spec, a text of a document -
+  never by the line it stands at today: `docs/source-refs.md` says the forms, and
+  `tools/port.py context <obligation>` gives an agent one obligation with where each citation
+  is today and the exact command of every test it names.
 - The pull request says what was tested and what was not. The gate is the coordinator's
   (`tools/land.sh`); the merge is behind the claim of the integration point (#50).
 

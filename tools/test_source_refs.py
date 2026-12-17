@@ -14,7 +14,6 @@ underneath it. Nothing here needs cargo, the network, a bench or a board.
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -72,7 +71,9 @@ class ATreeMadeForTheTest(unittest.TestCase):
         (self.root / "e/doc.md").write_text("# the record\na thing is said here\n", encoding="utf-8")
 
     def put(self, rel: str, text: str) -> None:
-        (self.root / rel).write_text(text, encoding="utf-8")
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
 
     def symbol(self, name: str) -> dict:
         idx = si.build(self.root)
@@ -94,6 +95,28 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.assertIn("specte-device::tests::review::a_slide_works", by)
         self.assertEqual(by["specte-device::wallet_answer"]["cfg"], ["wallet"])
         self.assertEqual(by["specte-device::tests::review::a_slide_works"]["kind"], "test")
+
+    def test_a_test_is_what_test_stands_above_and_an_item_is_never_called_mut(self) -> None:
+        self.put("rust/device/tests/review.rs",
+                 "static mut TAKEN: bool = false;\nstatic mut_thing: u8 = 3;\n\n"
+                 "fn a_helper_of_the_tests() {}\n\n#[test]\nfn a_slide_works() {\n    assert!(true);\n}\n")
+        kinds = {}
+        for s in si.build(self.root)["symbols"]:
+            kinds.setdefault(s["name"], []).append(s["kind"])
+        self.assertEqual(kinds["a_slide_works"], ["test", "test"])   # the unit test, and the integration test
+        self.assertEqual(kinds["a_helper_of_the_tests"], ["function"])   # beside the tests of a `tests/` file, not one
+        self.assertEqual((kinds["TAKEN"], kinds["mut_thing"]), (["static"], ["static"]))   # `static mut X`: X is the item
+        self.assertNotIn("mut", kinds)
+
+    def test_nothing_is_read_out_of_a_build_a_target_or_a_venv(self) -> None:
+        for d in (".venv/lib", "build", "rust/target/debug", "python/pkg/__pycache__"):
+            self.put(f"{d}/x.py", "def not_a_symbol_of_the_tree(): pass\n")
+        self.put("python/pkg/__init__.py", "")
+        self.put("python/pkg/mod.py", "def kept(): pass\n")
+        self.put("rust/device/build/inside.rs", "fn not_read_either() {}\n")
+        names = {s["name"] for s in si.build(self.root)["symbols"]}
+        self.assertIn("kept", names)
+        self.assertFalse({"not_a_symbol_of_the_tree", "not_read_either"} & names)
 
     def test_deterministic(self) -> None:
         self.assertEqual(si.render(si.build(self.root)), si.render(si.build(self.root)))
@@ -169,6 +192,59 @@ class TestTheResolver(ATreeMadeForTheTest):
         self.assertEqual((r["status"], r["location"]["path"]), ("resolved", "rust/device/src/lib.rs"))
         self.assertEqual(sr.resolve_citation("rust#nope::x", self.root)["status"], "missing")
 
+    def test_several_citations_in_one_string_and_a_note_after_one(self) -> None:
+        # the ledger joins several proofs with `; `, and notes a citation in parentheses after it
+        both = sr.resolve_citation("rust#specte-device::Session::slide; e/doc.md#find=a thing is said here", self.root)
+        self.assertEqual(both["status"], "resolved")
+        self.assertEqual([p["citation"] for p in both["parts"]],
+                         ["rust#specte-device::Session::slide", "e/doc.md#find=a thing is said here"])
+        self.assertEqual([p["location"]["path"] for p in both["parts"]], ["rust/device/src/lib.rs", "e/doc.md"])
+        one_gone = sr.resolve_citation("rust#specte-device::Session::slide; e/doc.md#find=not there", self.root)
+        self.assertEqual((one_gone["status"], one_gone["detail"]),
+                         ("missing", "e/doc.md#find=not there: missing: e/doc.md holds no line with 'not there'"))
+        noted = sr.resolve_citation("rust#specte-device::Session::slide (`!status`: `sd` is false; `card` is true)", self.root)
+        self.assertEqual((noted["status"], noted["citation"]), ("resolved", "rust#specte-device::Session::slide"))
+        # a part that begins as a citation begins one; the note of a citation ends where the next part begins
+        self.assertEqual(sr.split_citations("e/doc.md#find=a thing is said here; e/doc.md#find=Nothing; rust#specte-device::Session::slide (`a`; `b`)"),
+                         ["e/doc.md#find=a thing is said here", "e/doc.md#find=Nothing", "rust#specte-device::Session::slide"])
+        self.assertEqual(sr.split_citations("e/doc.md#find=a thing is said here"), ["e/doc.md#find=a thing is said here"])
+        self.assertEqual(sr.split_citations("rust#specte-device::Session::slide (`!status`: `sd` is false; `card` is true)"),
+                         ["rust#specte-device::Session::slide"])
+
+    def test_a_name_two_symbols_answer_is_cited_by_its_qualified_one(self) -> None:
+        self.put("rust/device/src/session.rs", "impl Session {\n    pub fn other(&self) {}\n}\n\nfn helper() {}\n")
+        self.put("rust/device/src/lib.rs", LIB + "\nfn helper() {}\n")
+        symbols = sr.Symbols(si.build(self.root))
+        at_root = symbols.by_id["specte-device::helper"][0]
+        in_session = symbols.by_id["specte-device::session::helper"][0]
+        self.assertEqual((sr.cite_of(at_root), sr.cite_of(in_session)),
+                         ("rust#specte-device::helper", "rust#specte-device::helper"))   # the short name: not an identity here
+        self.assertEqual((sr.cite_of(at_root, symbols), sr.cite_of(in_session, symbols)),
+                         ("rust#specte-device::helper", "rust#specte-device::session::helper"))
+        for c in ("rust#specte-device::helper", "rust#specte-device::session::helper"):
+            self.assertEqual(sr.resolve_citation(c, self.root, symbols)["status"], "resolved", c)
+
+    def test_a_fragment_names_a_thing_of_a_data_file(self) -> None:
+        self.put("spec/screens.json", json.dumps({"screens": {"home": {"inputs": ["toggle switch"]}}}))
+        self.put("port/map.json", json.dumps({"states": {"away": {}}, "menus": {"main": {}}}))
+        self.put("spec/legacy-map.json", json.dumps({"areas": {"ux": [{"id": "src/gui/screens.py:Alert", "status": "stubbed"}]}}))
+        self.put("docs/research/registry.json", json.dumps({"follow_up": ["EXP-ONE: something is owed"]}))
+        self.put("spec/flows/main.json", json.dumps({"states": {"boot": {}},
+                                                     "transitions": [{"from": "x.sd", "do": "click", "arg": "", "to": "boot"}]}))
+        for c in ("spec/screens.json#input.home.toggle switch", "port/map.json#states.away", "port/map.json#menus.main",
+                  "spec/legacy-map.json#src/gui/screens.py:Alert", "docs/research/registry.json#EXP-ONE",
+                  "spec#transition.x.sd.click.", "spec#state.boot"):
+            self.assertEqual(sr.resolve_citation(c, self.root)["status"], "resolved", c)
+        # nothing is guessed: an id the index does not hold is missing, said so by name
+        said = sr.resolve_citation("spec/screens.json#input.home.toggleswitch", self.root)
+        self.assertEqual((said["status"], said["detail"]),
+                         ("missing", "the index holds nothing named `input.home.toggleswitch` in spec/screens.json"))
+        said = sr.resolve_citation("port/map.json#states.nowhere", self.root)
+        self.assertEqual((said["status"], said["detail"]),
+                         ("missing", "the index holds nothing named `states.nowhere` in port/map.json"))
+        said = sr.resolve_citation("no/such.json#states.away", self.root)
+        self.assertEqual((said["status"], said["detail"]), ("missing", "no/such.json is not in the tree"))
+
 
 class TestTheCommands(ATreeMadeForTheTest):
     """The agent's CLI over a tree that has no obligations (the ledger is not
@@ -188,10 +264,10 @@ class TestTheCommands(ATreeMadeForTheTest):
             "obligations": [{"id": "INV.one", "category": "invariant", "title": "One thing holds.",
                              "status": "open", "tier": "C", "executors": ["loopback"],
                              "acceptance": "a test", "verification": "the tier the invariant names",
-                             "dependencies": [], "source": "an invariant", "partial": "nothing tests it",
-                             "evidence": ["rust#specte-device::Session::slide",
-                                          "rust#specte-device::tests::review::a_slide_works",
-                                          "e/doc.md#find=a thing is said here"]}],
+                              "dependencies": [], "source": "an invariant", "partial": "nothing tests it",
+                              "evidence": ["rust#specte-device::Session::slide",
+                                           "rust#specte-device::tests::review::a_slide_works; rust#specte-device::a_slide_works",
+                                           "e/doc.md#find=a thing is said here"]}],
             "stories": {}, "port_map_rows": {}, "invariants": [], "divergences": []}, indent=1) + "\n", encoding="utf-8")
 
     def run_cmd(self, *args: str) -> tuple[int, str]:
@@ -201,6 +277,18 @@ class TestTheCommands(ATreeMadeForTheTest):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = port_cli.main(["--root", str(self.root), *args])
         return code, out.getvalue()
+
+    def test_the_command_a_test_runs_by(self) -> None:
+        self.put("rust/device/src/session/tests/host.rs", "#[cfg(test)]\nmod tests {\n    #[test]\n    fn a_unit_test() {}\n}\n")
+        self.put("rust/device/tests/support/freed.rs", "#[test]\nfn a_shared_test() {}\n")
+        self.put("rust/device/examples/window.rs", "#[test]\nfn an_example_test() {}\n")
+        self.put("python/pkg/test_x.py", "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        pass\n")
+        commands = {s["name"]: port_cli.command_of(s) for s in si.build(self.root)["symbols"] if s["kind"] == "test"}
+        self.assertEqual(commands["a_slide_works"], "cargo test -p specte-device --test review a_slide_works")
+        self.assertEqual(commands["a_unit_test"], "cargo test -p specte-device session::tests::host::tests::a_unit_test -- --exact")
+        self.assertEqual(commands["a_shared_test"], "cargo test -p specte-device a_shared_test")   # a module the targets share
+        self.assertEqual(commands["an_example_test"], "cargo test -p specte-device --example window window::an_example_test -- --exact")
+        self.assertEqual(commands["test_a"], ".venv/bin/python python/pkg/test_x.py")
 
     def test_status_next_and_gaps(self) -> None:
         code, out = self.run_cmd("status")
@@ -225,7 +313,18 @@ class TestTheCommands(ATreeMadeForTheTest):
         packet = json.loads(out)
         self.assertEqual(packet["id"], "INV.one")
         self.assertEqual(packet["remaining"]["issue"], "#1")
-        self.assertTrue(packet["tests"])
+        self.assertEqual(packet["unresolved"], [])
+        # where each citation lives today, a joined proof one row each
+        self.assertEqual([(r["citation"], r["at"]) for r in packet["evidence"]],
+                         [("rust#specte-device::Session::slide", "rust/device/src/lib.rs:8"),
+                          ("rust#specte-device::tests::review::a_slide_works", "rust/device/tests/review.rs:2"),
+                          ("rust#specte-device::a_slide_works", "rust/device/src/lib.rs:19"),
+                          ("e/doc.md#find=a thing is said here", "e/doc.md:2")])
+        # the tests, and how each runs by: a cited function is no test, and a unit test is run by its path
+        self.assertEqual([t["command"] for t in packet["tests"]],
+                         ["cargo test -p specte-device --test review a_slide_works", "cargo test -p specte-device a_slide_works -- --exact"])
+        code, _ = self.run_cmd("tests", "INV.two")
+        self.assertEqual(code, 2)
         code, out = self.run_cmd("context", "NOPE")
         self.assertEqual(code, 2)
 
@@ -243,6 +342,26 @@ class TestTheCommands(ATreeMadeForTheTest):
         code, out = self.run_cmd("nav", "--obligation", "INV.one")
         self.assertEqual(code, 0)
         self.assertIn("rust/device/tests/review.rs:2", out)
+        self.assertEqual(sum(1 for l in out.splitlines() if "a_slide_works" in l), 2)   # the two tests, each where it is
+
+    def test_validate_reads_the_whole_ledger_and_nothing_but_citations(self) -> None:
+        ledger = json.loads((self.root / "port/obligations.json").read_text(encoding="utf-8"))
+        ledger["obligations"][0]["evidence"].append(
+            "docs/research/experiments/2026-12-10-a-run/README.md (tier B, 6187762: the simulator)")   # a record of a run
+        ledger["invariants"] = [{"id": "INV.two", "proof_where": "rust#specte-device::Session::slide; rust#nope::x",
+                                 "sources": ["port/map.json#states.away"]}]
+        ledger["stories"] = [{"id": "crawl.001", "evidence": ["spec#story.crawl.001", "a journey `x` on `0123abcd`: `a`"]}]
+        (self.root / "port/obligations.json").write_text(json.dumps(ledger), encoding="utf-8")
+        code, out = self.run_cmd("validate")
+        self.assertEqual(code, 1)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("ledger/")], [
+            "ledger/stories[crawl.001]/evidence/0: missing: spec#story.crawl.001 (the spec has no story `crawl.001`)",
+            "ledger/invariants[INV.two]/proof_where: missing: rust#specte-device::Session::slide; rust#nope::x "
+            "(rust#nope::x: missing: no symbol nope::x)",
+            "ledger/invariants[INV.two]/sources/0: missing: port/map.json#states.away (port/map.json is not in the tree)",
+        ])
+        self.assertEqual(out.strip().splitlines()[-1], "port: 3 unresolved")
+        self.assertNotIn("obligations[INV.one]", out)   # the record of the run is not a citation: it says where it is
 
     def test_impact_needs_a_baseline_and_reads_one(self) -> None:
         baseline = self.root / "build/index-baseline.json"
@@ -274,6 +393,53 @@ class TestTheCommands(ATreeMadeForTheTest):
         code, out = self.run_cmd("convert-refs")
         self.assertEqual(code, 0)
         self.assertIn("2 references: 1 in their structured form, 1 kept", out)
+
+
+class TheLedgerOfThisRepository(unittest.TestCase):
+    """The ledger committed with this tree, read against the tree as it stands: every
+    citation it carries resolves to something the tree has. The tree is only read -
+    no legacy tree, no cargo, no network, no bench - so this says in seconds whether
+    a commit left the ledger pointing at nothing (docs/source-refs.md)."""
+
+    def citations(self, o, where=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield from self.citations(v, f"{where}/{k}")
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                yield from self.citations(x, f"{where}/{i}")
+        elif isinstance(o, str) and sr.is_citation(o):
+            yield where, o
+
+    def test_every_citation_of_the_committed_ledger_resolves(self) -> None:
+        root = HERE.parent
+        if not (root / "port/obligations.json").is_file():
+            self.skipTest("this tree holds no ledger")
+        ledger = json.loads((root / "port/obligations.json").read_text(encoding="utf-8"))
+        symbols = sr.load(root)
+        bad, seen = [], 0
+        for where, c in self.citations(ledger):
+            seen += 1
+            r = sr.resolve_citation(c, root, symbols)
+            if r["status"] in ("missing", "ambiguous"):
+                bad.append(f"{where}: {c} -> {r['status']}: {r['detail']}")
+        self.assertEqual(bad, [])
+        self.assertGreater(seen, 1000)   # the ledger cites the tree everywhere; an empty walk is no pass
+
+    def test_the_tests_it_cites_are_tests_and_run_by_their_path(self) -> None:
+        root = HERE.parent
+        ledger = json.loads((root / "port/obligations.json").read_text(encoding="utf-8")) if (root / "port/obligations.json").is_file() else None
+        if ledger is None:
+            self.skipTest("this tree holds no ledger")
+        symbols = sr.load(root)
+        tests = port_cli.Ledger(root).tests_of({"evidence": [c for _, c in self.citations(ledger)]}, symbols)
+        self.assertTrue(tests)
+        for t in tests:
+            r = sr.resolve_citation(t["citation"], root, symbols)
+            s = symbols.by_id[r["location"]["symbol"]][0]
+            self.assertEqual(s["kind"], "test", t["citation"])
+            if s["lang"] == "rust" and not s["test_target"]:
+                self.assertTrue(t["command"].endswith(f" {s['qualified']} -- --exact"), t["command"])   # a bare name finds no unit test
 
 
 if __name__ == "__main__":

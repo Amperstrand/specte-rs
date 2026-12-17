@@ -63,12 +63,15 @@ thing by what it is:
 | citation | names |
 |---|---|
 | `rust#specte-model::Model::with_parts` | a Rust symbol: crate, owner, name |
+| `rust#specte-model::parts::helper` | the same, by its module too - written when two symbols of one crate answer the short name (`helper` in two files), so that no citation is born ambiguous |
 | `rust#specte-device::tests::review::a_slide_on_the_panel...` | a Rust test: crate, target, name |
 | `py#specter_harness::spec::Model::act` | a Python symbol: module, owner, name |
-| `spec#command.showaddr`, `spec#state.away`, `spec#transition.boot.click.Start`, `spec#screen.menu`, `spec#story.s.1` | a thing of the spec, by its id |
+| `spec#command.showaddr`, `spec#state.away`, `spec#transition.boot.click.Start`, `spec#transition.x.sd.click.Back`, `spec#screen.menu`, `spec#story.s.1` | a thing of the spec, by its id as the spec writes it (a state with a dot of its own keeps it; nothing is slugged) |
 | `port/map.json#states.away` | a row of the port map, by its table and id |
 | `spec/legacy-map.json#src/gui/core.py:thing` | an item of the legacy map, by its id |
 | `docs/research/registry.json#EXP-ONE` | an entry of the research registry, by its id |
+| `docs/research/registry.json#find=a text of an entry` | a place inside an entry the note names by its text |
+| `spec/screens.json#input.home.toggle switch` | an input of a screen of the spec, by the template and by the input's own text as the spec writes it |
 | `rust/crypto/README.md#find=**What the review does not do yet.**` | a place of a document, by its text |
 | `e/tests.rs#test:the_value_is_judged` | a named test of a file no crate holds (the fallback form) |
 | `rust/crypto/README.md` | a file |
@@ -78,7 +81,28 @@ thing by what it is:
 citations the committed artifacts were written in, until they are regenerated),
 and says one of: `resolved`, `resolved-relocated`, `formatting-only`,
 `content-changed`, `moved-candidate`, `ambiguous`, `missing`. An ambiguous
-reference is never silently chosen; a missing one refuses the build.
+reference is never silently chosen; a missing one refuses the build - and the
+generator asks itself so before it writes: a build ends with every citation it
+wrote read back by the same resolver, and a ledger that would cite an identity
+the navigation cannot find is refused as a defect of the tool
+(`tools/test_obligations.py` holds this). `tools/port.py validate` reads the
+whole committed ledger the same way, wherever a citation stands.
+
+A string of evidence can carry several citations: proofs are joined with `; `
+(`rust#specte-model::Model::new; rust#specte-model::widgets_of`) and a citation
+can carry a note in parentheses after it
+(`rust#specte-board::Facts::status (`!status`: ...)`). Each is resolved on its
+own - one row each in the context packet and the navigation - and the string is
+as good as its worst part. A namespaced identity ends where its note begins;
+an anchor is text, and ends only where the next citation begins.
+
+A test is a function `#[test]` stands above, wherever it is: at the root of a
+crate, under its `cfg(test)`, or in a file of its own under `tests/`. A helper
+beside those tests is a function. `tools/port.py` names the command each runs
+by, exactly: an integration test by its target and its name
+(`cargo test -p specte-device --test review <name>`), a unit test by its path
+in the crate (`cargo test -p specte-model tests::confirmation::<name> -- --exact`
+- a bare name finds no test of a `mod tests`), a Python unittest by its file.
 
 ## The fingerprints
 
@@ -106,10 +130,12 @@ candidate, and one that does not match is never silently accepted.
 .venv/bin/python tools/port.py impact --baseline build/index-baseline.json
                                                       # added, removed, moved, changed symbols -
                                                       # and the obligations and tests they touch
-.venv/bin/python tools/port.py validate                # every reference resolved (exit 1 if one is not)
+.venv/bin/python tools/port.py validate                # every reference and every citation of the ledger
+                                                      # resolved (exit 1 if one is not)
 .venv/bin/python tools/port.py nav --obligation INV.review-read-whole
 .venv/bin/python tools/port.py convert-refs --write    # the hand-written refs, structured
 .venv/bin/python tools/port.py parity function-parity-map.json
+.venv/bin/python tools/obligations.py --locations      # build/navigation.json: where every citation is today
 ```
 
 Everything above reads the tree and the committed files as they are; nothing
@@ -117,6 +143,12 @@ needs the legacy tree, cargo or a board. A selected subset of tests is for
 iteration - the full gate (`tools/gate.sh`) stays the judge. `tools/port.py
 impact` says what a syntax-level index cannot see: it is no proof that an
 unaffected test is safe to omit.
+
+`tools/test_source_refs.py` holds this layer against a small tree made for the
+test - and, at its end, the ledger committed with this repository: every
+citation in it resolves against the tree as it stands, and every test it names
+is a test. `tools/test_reference_stability.py` holds what the generated ledger
+does under a change of the source: a move or a reformat leaves it what it was.
 
 ## The limits, said plainly
 

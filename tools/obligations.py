@@ -87,7 +87,6 @@ from symbol_refs import cite_of as sr_cite_of  # noqa: E402
 from symbol_refs import find_line as _find_line, is_citation, load as symbols_of  # noqa: E402
 from symbol_refs import REF_KINDS, resolve, resolve_citation  # noqa: E402
 from symbol_refs import test_line as _test_line  # noqa: E402
-from symbol_refs import test_line as _test_line  # noqa: E402
 
 NOTES = "port/ledger.json"
 LEDGER = "port/obligations.json"
@@ -290,7 +289,7 @@ def cite_anchor(root: Path, rel: str, line: int, needle: str, symbols=None) -> s
     inside when the index holds one, else the anchor itself (the file, the text)."""
     inside = (symbols or symbols_of(root)).around(rel, line)
     if inside:
-        return sr_cite_of(inside[0])
+        return sr_cite_of(inside[0], symbols)
     return f"{rel}#find={needle}"
 
 
@@ -299,7 +298,7 @@ def cite_test(root: Path, rel: str, line: int, test: str, symbols=None) -> str:
     holds it, else the file and the name."""
     inside = [s for s in (symbols or symbols_of(root)).around(rel, line) if s["name"] == test]
     if inside:
-        return sr_cite_of(inside[0])
+        return sr_cite_of(inside[0], symbols)
     return f"{rel}#test:{test}"
 
 
@@ -1056,7 +1055,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             if do and not any(serves(t, do) for t in transitions):
                 line_from(screens_path, quoted(inp), first, end)   # the tree is asked: the input is in the template's block
                 out.append(entry("renderer", f"UI.{tpl}.input.{slug(inp)}", f"an input with no transition behind it: `{tpl}`, `{inp}`",
-                                 evidence=[at, f"spec/screens.json#input.{tpl}.{slug(inp)}"], kind="input"))
+                                 evidence=[at, f"spec/screens.json#input.{tpl}.{inp}"], kind="input"))
     # ---- transitions and states no story reaches
     used: Counter = Counter()
     for k, ts in sorted(by_key.items()):   # by key, not by the file order of the flows
@@ -1068,7 +1067,9 @@ def build(root: Path = ROOT) -> OrderedDict:
         ways = list(dict.fromkeys(str(t.get("to") or t.get("push") or t.get("pipeline")) for t in ts))
         for t in ts:   # the tree is asked: each way is a block its flow file has
             transition_line(root / 'spec' / 'flows' / t['file'], t)
-        evidence = [f"spec#transition.{slug(k[0], True)}.{slug(k[1], True)}.{slug(k[2], True)}"]
+        # the transition's key as the spec writes it is its id in the index (tools/source_index.py);
+        # the id of the obligation is that key slugged, and says nothing about where the block stands
+        evidence = [f"spec#transition.{k[0]}.{k[1]}.{k[2] or ''}"]
         out.append(entry("transition", base if used[base] == 1 else f"{base}-{used[base]}",
                          f"a transition no story fires: `{k[0]}` {k[1]} `{k[2] or ''}` -> {' | '.join(ways)}",
                          tier="A" if need is None else "A, D", needs_peripheral=PERIPHERAL.get(need), waits_on=waits_on(need),
@@ -1144,7 +1145,10 @@ def build(root: Path = ROOT) -> OrderedDict:
         evidence = [cite(root, r, symbols) for r in div.get("evidence", [])]
         if not evidence and div["registry"]:
             find_line(root / REGISTRY, div["registry"])   # the tree is asked: the registry carries it
-            evidence = [f"{REGISTRY}#{div['registry']}"]
+            # the note names an entry by its id, or by a text of it: the id is an entity of the
+            # registry, the text an anchor in it
+            evidence = [f"{REGISTRY}#{div['registry']}" if re.fullmatch(r"EXP-[A-Za-z0-9-]*", div["registry"])
+                        else f"{REGISTRY}#find={div['registry']}"]
         if not evidence and div.get("issue"):
             evidence = [f"issue {div['issue']}"]   # said on the repository, not in the tree
         if not evidence:
@@ -1312,7 +1316,34 @@ def build(root: Path = ROOT) -> OrderedDict:
         raise Refused(f"{with_peripheral} transitions are said to need a peripheral, and tools/coverage.py's rule gives "
                       f"{ledger['beside']['transitions']['never_and_peripheral']} that were never fired: transition_peripheral "
                       "and tools/coverage.py disagree")
+    # and again: every citation this build wrote is one its own resolver reads back (tools/symbol_refs.py).
+    # A ledger that cites an identity the navigation cannot find would look stable and lead nowhere
+    unreadable = unreadable_citations(ledger, root, symbols)
+    if unreadable:
+        raise Refused("the ledger cites what tools/symbol_refs.py cannot read back - a defect of this tool, not of the tree:\n  "
+                      + "\n  ".join(unreadable[:12]))
     return ledger
+
+
+def unreadable_citations(ledger: OrderedDict, root: Path, symbols) -> list[str]:
+    """The citations of a built ledger that resolve to `missing` or `ambiguous`:
+    every string that begins as a citation (docs/source-refs.md), wherever it stands."""
+    bad = []
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{where}/{k}")
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                walk(x, f"{where}/{i}")
+        elif isinstance(o, str) and is_citation(o):
+            said = resolve_citation(o, root, symbols)
+            if said["status"] in ("missing", "ambiguous"):
+                bad.append(f"{where}: {o}: {said['status']}" + (f": {said['detail']}" if said["detail"] else ""))
+
+    walk(ledger, "")
+    return bad
 
 
 def build_units(obligations: list, journeys: list) -> list:
@@ -1867,11 +1898,17 @@ def navigation(ledger: OrderedDict, root: Path = ROOT) -> OrderedDict:
     symbols = symbols_of(root)
     out = OrderedDict()
     for e in ledger["obligations"]:
-        # a record of a run (`path (tier B, ...)`) or a frozen file:line needs no
-        # resolving - it already says where it is
-        rows = [OrderedDict(citation=c, **{k: v for k, v in resolve_citation(c, root, symbols).items()
-                                         if k != "citation"})
-                for c in e.get("evidence", []) if is_citation(c)]
+        rows = []
+        for c in e.get("evidence", []):
+            # a record of a run (`path (tier B, ...)`) or a frozen file:line needs no
+            # resolving - it already says where it is
+            if not is_citation(c):
+                continue
+            said = resolve_citation(c, root, symbols)
+            # a string of several proofs (`; `-joined) is one row each: each has its own place
+            for part in said["parts"] or [said]:
+                rows.append(OrderedDict(citation=part["citation"], status=part["status"],
+                                        location=OrderedDict(part["location"]), detail=part["detail"]))
         if rows:
             out[e["id"]] = rows
     return OrderedDict(schema="navigation/1", obligations=out)
