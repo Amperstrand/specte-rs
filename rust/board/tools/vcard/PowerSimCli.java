@@ -9,7 +9,11 @@
 //   ping    answers "OK pong"
 //   power   a power cycle: CLEAR_ON_RESET transient memory is zeroed and the
 //           applet is deselected. Applet instances and persistent state stay,
-//           which is what a card keeps across a removal and reinsertion.
+//           which is what a card keeps across a removal and reinsertion. As a
+//           card that powers up, the card manager is selected again: jCardSim
+//           leaves nothing selected after its reset, and an applet cannot be
+//           selected then (it answers 6999) until something is (change of the
+//           lane specte-rs reader/trusted-reader, 2026-12-17).
 //
 // A factory-fresh applet needs a new JVM: deleting and installing the applet
 // in a running one throws SystemException (jcardsim). vicc.py does that for
@@ -219,7 +223,12 @@ public final class PowerSimCli {
             case "ping":
                 return "OK pong";
             case "power":
-                simulator.reset();
+                synchronized (simulator) {
+                    simulator.reset();
+                    // as a card that powers up: its card manager is selected (after a reset
+                    // of jCardSim nothing is, and an applet cannot be selected then)
+                    simulator.transmitCommand(new byte[] {0x00, (byte) 0xA4, 0x04, 0x00});
+                }
                 System.out.println("powersim: power cycle (transient memory cleared, applet kept)");
                 return "OK power-cycled";
             default:

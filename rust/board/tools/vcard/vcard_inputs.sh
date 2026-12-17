@@ -6,7 +6,7 @@
 #
 #   simulator.jar           Amperstrand/specter-javacard      0d2fea4   MIT repository; the jar Apache-2.0
 #   vicc.py                 this directory (of the lane electrum-satochip, 97b6d6d)   MIT, see LICENSE.cryptoadvance-MIT
-#   PowerSimCli.java        this directory (of the lane electrum-satochip, 97b6d6d)   MIT
+#   PowerSimCli.java        this directory (of the lane electrum-satochip, 97b6d6d, changed here: README.md)   MIT
 #   api_classic-3.0.4.jar   martinpaljak/oracle_javacard_sdks  7cad0e68  Oracle's Java Card API, to compile against
 #   Farm-sato-v0.14-0.2/    Toporin/SatochipApplet 4a7c1199, compiled here   AGPL-3.0
 #   Farm-sato-v0.16-0.1/    Toporin/SatochipApplet 048d789a, compiled here   AGPL-3.0
@@ -56,7 +56,7 @@ from_github "simulator.jar" Amperstrand/specter-javacard 0d2fea4 simulator.jar \
 from_here "vicc.py" vicc.py \
   22bb23ea58fdef2393f1ea76f6e24ae8d3393992dc2dfc153d20a1dc9ab0629d "$DIR/vicc.py"
 from_here "PowerSimCli.java" PowerSimCli.java \
-  8aeee1e7459aff4b6e6c62c78e3b9c1ef5cf24ca5b29eb24976277360c241d84 "$DIR/src/PowerSimCli.java"
+  91aa73bbc20152a193b36dbfd1ecacaaa5117b38d8dc7d1ee2eb347e02682c98 "$DIR/src/PowerSimCli.java"
 from_github "api_classic-3.0.4.jar" martinpaljak/oracle_javacard_sdks 7cad0e6870977a8ba39851eb64c7941bce1ddb23 \
   jc320v25.0_kit/lib/api_classic-3.0.4.jar \
   9f49da27b8d25418af4f3f03779a10bac68b145cc612a6364435a528a5c75a43 "$DIR/src/api_classic-3.0.4.jar"
@@ -76,9 +76,9 @@ tree_hash() { (cd "$1" && find . -type f -name '*.class' | sort | xargs sha256su
   for f in simulator.jar vicc.py src/PowerSimCli.java src/api_classic-3.0.4.jar; do
     printf '%s  %s\n' "$(sha256sum < "$DIR/$f" | cut -c1-64)" "$f"
   done
-  for d in Farm-sato-v*; do
-    [ -d "$DIR/$d" ] && printf '%s  %s  (%s classes, %s)\n' "$(tree_hash "$DIR/$d")" "$d" \
-      "$(find "$DIR/$d" -name '*.class' | wc -l)" "$(cd "$DIR/$d" && find . -name '*.class' | sort | tr '\n' ' ')"
+  for d in "$DIR"/Farm-sato-v*; do
+    [ -d "$d" ] && printf '%s  %s  (%s classes, %s)\n' "$(tree_hash "$d")" "${d##*/}" \
+      "$(find "$d" -name '*.class' | wc -l)" "$(cd "$d" && find . -name '*.class' | sort | tr '\n' ' ' | cut -c1-60)"
   done
   echo "# javac: $(javac -version 2>&1)"
 } > "$DIR/PROVENANCE"
