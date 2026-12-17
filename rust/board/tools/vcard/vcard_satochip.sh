@@ -18,7 +18,8 @@
 # `Farm-sato-<version>/`: see `vcard_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
 # (default /tmp/specte-vcard: the socket of the relay needs a short path); VCARD_IMAGE
 # (default specte-vcard-pcscd:1, built once from ubuntu:24.04 and its pcscd); VCARD_DRIVER (the
-# vpcd driver of pcscd).
+# vpcd driver of pcscd); VCARD_VICC_ARGS (more arguments of the bridge, as
+# "--apdu-delay-ms 300": a card that is slow to answer).
 #
 # What is never done here: anything of the system pcscd (it serves the readers of the bench, and
 # the container is started with `-i`: it does not scan for readers), and anything of another
@@ -100,8 +101,9 @@ control() {  # a command to the control port of the bridge (ping, unplug, replug
 }
 
 start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behind it
-  local classes applet pid
+  local classes applet pid extra
   read -r classes applet <<<"$(classes_of "$1")"
+  read -r -a extra <<<"${VCARD_VICC_ARGS:-}"
   [ -d "$classes" ] || { echo "no classes of the applet at $classes (vcard_inputs.sh)" >&2; exit 2; }
   if [ ! -f "$SIM/out/satochip/sim/PowerSimCli.class" ]; then
     javac -cp "$SIM/simulator.jar" -d "$SIM/out" "$SIM/src/PowerSimCli.java"
@@ -109,7 +111,8 @@ start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behin
   setsid nohup python3 "$SIM/vicc.py" --vpcd-host 127.0.0.1 --vpcd-port "$VPCD" --sim-port "$SIMP" \
     --aid "$AID" --applet "$applet" --classdir "$classes/" \
     --java-cmd "java -cp $SIM/out:$SIM/simulator.jar satochip.sim.PowerSimCli" \
-    --sim-control-port "$SIMCTL" --control-port "$CTRL" > "$WORK/vicc.log" 2>&1 < /dev/null &
+    --sim-control-port "$SIMCTL" --control-port "$CTRL" ${extra[@]+"${extra[@]}"} \
+    > "$WORK/vicc.log" 2>&1 < /dev/null &
   pid=$!; echo "$pid" > "$WORK/vicc.pid"
   for _ in $(seq 1 80); do
     grep -q 'power control on' "$WORK/vicc.log" 2>/dev/null && return 0

@@ -38,5 +38,6 @@ rust/board/tools/vcard/vcard_inputs.sh                   # once (gh for two repo
 export SATOCHIP_TOOL=<the tool built>
 rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2     # a factory-fresh card, the relay served
 rust/board/tools/vcard/vcard_satochip.sh fresh           # another card, on the same reader
+VCARD_VICC_ARGS="--apdu-delay-ms 300" rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2   # a card slow to answer
 rust/board/tools/vcard/vcard_satochip.sh down
 ```
