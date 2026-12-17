@@ -387,7 +387,10 @@ class TrustedReaderLibrary:
     @keyword("Start Isolated Regtest")
     def start_isolated_regtest(self) -> int:
         """A private node of Bitcoin Core on regtest, in the directory of the run (the shared
-        nodes of the bench are not touched). Said: its RPC port."""
+        nodes of the bench are not touched); the node of a story before is stopped first. Said:
+        its RPC port."""
+        if self._core is not None:
+            self._core.stop()
         self._core = j.Core(shutil.which("bitcoind") or "bitcoind", datadir=self.out)
         return self._core.port
 
