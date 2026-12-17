@@ -101,10 +101,16 @@ an anchor is text, and ends only where the next citation begins.
 A test is a function `#[test]` stands above, wherever it is: at the root of a
 crate, under its `cfg(test)`, or in a file of its own under `tests/`. A helper
 beside those tests is a function. `tools/port.py` names the command each runs
-by, exactly: an integration test by its target and its name
-(`cargo test -p specte-device --test review <name>`), a unit test by its path
-in the crate (`cargo test -p specte-model tests::confirmation::<name> -- --exact`
-- a bare name finds no test of a `mod tests`), a Python unittest by its file.
+by, exactly, and the directory it runs in: an integration test by its target and
+its name (`cd rust && cargo test -p specte-model --test stories <name>`), a unit
+test by its path in the crate
+(`cd rust && cargo test -p specte-model tests::confirmation::<name> -- --exact)`
+- a bare name finds no test of a `mod tests`), a Python unittest by its file
+(`.venv/bin/python <file>`, from the root). The directory and the subcommand
+are read from the tree, never assumed: `rust/` is one workspace, and
+`rust/board` is one of its own, built for the board by default, whose tests run
+on the host through its alias `host-test`
+(`cd rust/board && cargo host-test -p specte-device session::tests::<name> -- --exact`).
 
 ## The fingerprints
 

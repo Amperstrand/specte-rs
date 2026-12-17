@@ -247,7 +247,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
         return any(TEST_ATTR.search(a) for a in attrs)
 
     def mod_of() -> str:
-        return "::".join([module] + [c.name for c in stack if c.kind == "mod"])
+        return "::".join(p for p in [module] + [c.name for c in stack if c.kind == "mod"] if p)   # the root of a crate is no segment
 
     def owner_of() -> tuple[str | None, list[str]]:
         for ctx in reversed(stack):
@@ -509,7 +509,7 @@ def py_symbols(root: Path) -> list[dict]:
 def py_module_of(rel: str) -> str:
     parts = rel.split("/")
     parts[-1] = parts[-1][:-3]
-    return ".".join(p for p in parts if p != "__init__")
+    return ".".join(p for p in parts if p != "__init__" and not p.startswith("."))   # a hidden directory is no segment
 
 
 # -------------------------------------------------------------------- the data entities

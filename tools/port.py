@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -118,9 +119,10 @@ class Ledger:
         return list(OrderedDict.fromkeys(exact + resolved))
 
     def tests_of(self, e: dict, symbols: sr.Symbols) -> list[dict]:
-        """The tests an obligation's evidence names, each with the command it runs by -
-        read from the index, not from the string: a cited function is no test, and a
-        test of `mod tests` is run by its path, not by its bare name."""
+        """The tests an obligation's evidence names, each with the command it runs by
+        and the directory it runs in - read from the index, not from the string: a
+        cited function is no test, and a test of `mod tests` is run by its path, not
+        by its bare name."""
         out = []
         for c in e.get("evidence", []):
             if not sr.is_citation(c):
@@ -130,10 +132,11 @@ class Ledger:
                 loc = part.get("location") or {}
                 found = symbols.by_id.get(loc.get("symbol", ""), [])
                 if len(found) == 1 and found[0]["kind"] == "test":
-                    out.append(OrderedDict(citation=part["citation"], command=command_of(found[0])))
+                    where, command = command_of(found[0], self.root)
+                    out.append(OrderedDict(citation=part["citation"], cwd=where, command=command))
                 elif "#test:" in part["citation"] and part["citation"].split("#", 1)[0].endswith(".py"):
                     # a named test of a Python file the index does not hold: the file is run
-                    out.append(OrderedDict(citation=part["citation"],
+                    out.append(OrderedDict(citation=part["citation"], cwd=".",
                                            command=f".venv/bin/python {part['citation'].split('#', 1)[0]}"))
         seen, uniq = set(), []
         for t in out:
@@ -143,22 +146,60 @@ class Ledger:
         return uniq
 
 
-def command_of(s: dict) -> str:
-    """The command a test runs by, from what the index knows of it: an integration
-    test by its target and its name; a unit test by its path in the crate (`--
-    exact` with a bare name would find none of a `mod tests`); a Python unittest by
-    its file. A module the files under `tests/` share is compiled into each target
-    that declares it, under the path its declaring file gives - which no
-    syntax-level index reads - so its test is run by its name."""
+def cargo_of(path: str, root: Path) -> tuple[str, str]:
+    """(the directory cargo runs in, the cargo command) for a Rust file of the tree.
+    A crate is run in the workspace it is a member of: `rust/`, built for the host;
+    or `rust/board`, a workspace of its own that builds for the board by default and
+    tests on the host through its alias `host-test` (`docs/development.md`). Both
+    are read from the tree - the manifest with members above the crate, the alias
+    in the config beside it - never assumed. A crate no workspace holds is run in
+    its own directory."""
+    root = root.resolve()
+    here = (root / path).parent
+    workspace = crate = None
+    for d in (here, *here.parents):
+        manifest = d / "Cargo.toml"
+        if manifest.is_file():
+            text = manifest.read_text(encoding="utf-8", errors="replace")
+            if crate is None and re.search(r'^name\s*=\s*"', text, re.M):
+                crate = d
+            if re.search(r"^\[workspace\]", text, re.M) and re.search(r"^members\s*=", text, re.M):
+                workspace = d
+                break
+        if d == root:
+            break
+    workspace = (workspace or crate or here).resolve()
+    config = workspace / ".cargo" / "config.toml"
+    host_test = config.is_file() and re.search(r'^host-test\s*=\s*"test\b', config.read_text(encoding="utf-8", errors="replace"), re.M)
+    return (workspace.relative_to(root).as_posix() or "."), ("cargo host-test" if host_test else "cargo test")
+
+
+def command_of(s: dict, root: Path) -> tuple[str, str]:
+    """(the directory of the tree the command runs in, the command) that runs a test
+    and it alone, from what the index knows of it: a Rust test in the workspace of
+    its crate (`cargo_of`) - an integration test by its target and its name, a unit
+    test by its path in the crate (`--exact` with a bare name would find none of a
+    `mod tests`); a Python unittest by its file, from the root. A module the files
+    under `tests/` share is compiled into each target that declares it, under the
+    path its declaring file gives - which no syntax-level index reads - so its test
+    is run by its name."""
     if s["lang"] == "python":
-        return f".venv/bin/python {s['path']}"
+        return ".", f".venv/bin/python {s['path']}"
+    where, cargo = cargo_of(s["path"], root)
+    package = f"-p {s['crate']} " if s["crate"] else ""
     if s.get("test_target"):
-        return f"cargo test -p {s['crate']} --test {s['test_target']} {s['name']}"
+        return where, f"{cargo} {package}--test {s['test_target']} {s['name']}"
     if "/examples/" in s["path"]:   # a test of an example: a target of its own
-        return f"cargo test -p {s['crate']} --example {s['path'].split('/examples/')[1][:-3]} {s['qualified'].split('::', 1)[1]} -- --exact"
+        return where, f"{cargo} {package}--example {s['path'].split('/examples/')[1][:-3]} {s['qualified'].split('::', 1)[1]} -- --exact"
     if s["module"].startswith("tests::") and not s["path"].rsplit("/tests/", 1)[0].endswith("/src"):
-        return f"cargo test -p {s['crate']} {s['name']}"   # a file under the crate's `tests/` no target of its own: the targets share it
-    return f"cargo test -p {s['crate']} {s['qualified']} -- --exact"
+        return where, f"{cargo} {package}{s['name']}"   # a file under the crate's `tests/` no target of its own: the targets share it
+    return where, f"{cargo} {package}{s['qualified']} -- --exact"
+
+
+def as_one_line(where: str, command: str) -> str:
+    """The command as it is typed: from the directory it runs in (`cd rust/board &&
+    cargo host-test ...`), or as it is when that is the root."""
+    return command if where == "." else f"cd {where} && {command}"
 
 
 def parts_of(citation: str, root: Path, symbols: sr.Symbols) -> list[dict]:
@@ -262,7 +303,7 @@ def render_context(packet: OrderedDict, ledger: Ledger) -> str:
         L.append("")
         L.append("## the tests, and how to run them")
         for t in packet["tests"]:
-            L.append(f"- {t['command']}    ({t['citation']})")
+            L.append(f"- {as_one_line(t['cwd'], t['command'])}    ({t['citation']})")
     L.append("")
     L.append("## what remains")
     L.append(f"- work unit: {packet['remaining']['unit']}")
@@ -411,7 +452,7 @@ def cmd_symbol(a) -> int:
         if cited:
             print(f"  cited by: {', '.join(cited)}")
         if s["kind"] == "test":
-            print(f"  runs by: {command_of(s)}")
+            print(f"  runs by: {as_one_line(*command_of(s, root))}")
     return 0
 
 
@@ -428,7 +469,7 @@ def cmd_tests(a) -> int:
             return die(f"no obligation `{a.obligation}`")
         tests = ledger.tests_of(ledger.by_id[a.obligation], symbols)
         for t in tests:
-            print(f"{t['command']}    # {t['citation']}")
+            print(f"{as_one_line(t['cwd'], t['command'])}    # {t['citation']}")
         if not tests:
             print(f"port: {a.obligation} cites no named test; its evidence: "
                   + "; ".join(ledger.by_id[a.obligation].get("evidence", [])))
@@ -438,12 +479,12 @@ def cmd_tests(a) -> int:
         if not hits:
             return die(f"no test matches {a.symbol!r}")
         for s in hits:
-            print(f"{command_of(s)}    # {s['path']}:{s['line']}")
+            print(f"{as_one_line(*command_of(s, root))}    # {s['path']}:{s['line']}")
         return 0
     if a.module:
         hits = [s for s in symbols.symbols if s["kind"] == "test" and a.module in s["module"]]
         for s in hits[: a.n]:
-            print(f"{command_of(s)}    # {s['path']}:{s['line']}")
+            print(f"{as_one_line(*command_of(s, root))}    # {s['path']}:{s['line']}")
         print(f"port: {len(hits)} tests in modules named `{a.module}`"
               + (" (shown: the first {})".format(a.n) if len(hits) > a.n else ""))
         return 0

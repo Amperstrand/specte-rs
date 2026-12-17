@@ -322,12 +322,28 @@ class TestTheCommands(ATreeMadeForTheTest):
         self.put("rust/device/tests/support/freed.rs", "#[test]\nfn a_shared_test() {}\n")
         self.put("rust/device/examples/window.rs", "#[test]\nfn an_example_test() {}\n")
         self.put("python/pkg/test_x.py", "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        pass\n")
-        commands = {s["name"]: port_cli.command_of(s) for s in si.build(self.root)["symbols"] if s["kind"] == "test"}
-        self.assertEqual(commands["a_slide_works"], "cargo test -p specte-device --test review a_slide_works")
-        self.assertEqual(commands["a_unit_test"], "cargo test -p specte-device session::tests::host::tests::a_unit_test -- --exact")
-        self.assertEqual(commands["a_shared_test"], "cargo test -p specte-device a_shared_test")   # a module the targets share
-        self.assertEqual(commands["an_example_test"], "cargo test -p specte-device --example window window::an_example_test -- --exact")
-        self.assertEqual(commands["test_a"], ".venv/bin/python python/pkg/test_x.py")
+        commands = {s["name"]: port_cli.command_of(s, self.root) for s in si.build(self.root)["symbols"]
+                    if s["kind"] == "test"}
+        self.assertEqual(commands["a_slide_works"], ("rust/device", "cargo test -p specte-device --test review a_slide_works"))
+        self.assertEqual(commands["a_unit_test"],
+                         ("rust/device", "cargo test -p specte-device session::tests::host::tests::a_unit_test -- --exact"))
+        self.assertEqual(commands["a_shared_test"], ("rust/device", "cargo test -p specte-device a_shared_test"))   # a module the targets share
+        self.assertEqual(commands["an_example_test"],
+                         ("rust/device", "cargo test -p specte-device --example window window::an_example_test -- --exact"))
+        # a workspace of its own under `rust/`, built for the board by default: read from the tree, and its tests
+        # run on the host through the alias it defines
+        self.put("rust/board/Cargo.toml", '[workspace]\nmembers = ["card"]\n')
+        self.put("rust/board/card/Cargo.toml", '[package]\nname = "specte-card"\n')
+        self.put("rust/board/.cargo/config.toml",
+                 '[build]\ntarget = "thumbv7em-none-eabihf"\n\n[alias]\nhost-test = "test --target x86_64-unknown-linux-gnu"\n')
+        self.put("rust/board/card/src/lib.rs", "#[cfg(test)]\nmod tests {\n    #[test]\n    fn on_the_host() {}\n}\n")
+        commands = {s["name"]: port_cli.command_of(s, self.root) for s in si.build(self.root)["symbols"] if s["kind"] == "test"}
+        self.assertEqual(commands["on_the_host"], ("rust/board", "cargo host-test -p specte-card tests::on_the_host -- --exact"))
+        self.put("rust/board/.cargo/config.toml", '[build]\ntarget = "thumbv7em-none-eabihf"\n')
+        commands = {s["name"]: port_cli.command_of(s, self.root) for s in si.build(self.root)["symbols"] if s["kind"] == "test"}
+        self.assertEqual(commands["on_the_host"], ("rust/board", "cargo test -p specte-card tests::on_the_host -- --exact"))   # no alias: plain test
+        self.assertEqual(commands["test_a"], (".", ".venv/bin/python python/pkg/test_x.py"))
+        self.assertEqual(port_cli.as_one_line(*commands["test_a"]), ".venv/bin/python python/pkg/test_x.py")   # the root: no `cd`
 
     def test_status_next_and_gaps(self) -> None:
         code, out = self.run_cmd("status")
@@ -346,7 +362,7 @@ class TestTheCommands(ATreeMadeForTheTest):
         self.assertIn("One thing holds.", out)
         self.assertIn("rust#specte-device::Session::slide", out)
         self.assertIn("rust/device/src/lib.rs", out)   # where it lives today
-        self.assertIn("cargo test -p specte-device --test review a_slide_works", out)   # the exact command
+        self.assertIn("cd rust/device && cargo test -p specte-device --test review a_slide_works", out)   # the exact command
         code, out = self.run_cmd("context", "INV.one", "--json")
         self.assertEqual(code, 0)
         packet = json.loads(out)
@@ -360,8 +376,9 @@ class TestTheCommands(ATreeMadeForTheTest):
                           ("rust#specte-device::a_slide_works", "rust/device/src/lib.rs:19"),
                           ("e/doc.md#find=a thing is said here", "e/doc.md:2")])
         # the tests, and how each runs by: a cited function is no test, and a unit test is run by its path
-        self.assertEqual([t["command"] for t in packet["tests"]],
-                         ["cargo test -p specte-device --test review a_slide_works", "cargo test -p specte-device a_slide_works -- --exact"])
+        self.assertEqual([(t["cwd"], t["command"]) for t in packet["tests"]],
+                         [("rust/device", "cargo test -p specte-device --test review a_slide_works"),
+                          ("rust/device", "cargo test -p specte-device a_slide_works -- --exact")])
         code, _ = self.run_cmd("tests", "INV.two")
         self.assertEqual(code, 2)
         code, out = self.run_cmd("context", "NOPE")
@@ -374,7 +391,7 @@ class TestTheCommands(ATreeMadeForTheTest):
         self.assertIn("cited by: INV.one", out)
         code, out = self.run_cmd("tests", "--symbol", "a_slide_works")
         self.assertEqual(code, 0)
-        self.assertIn("cargo test -p specte-device --test review a_slide_works", out)
+        self.assertIn("cd rust/device && cargo test -p specte-device --test review a_slide_works", out)
         code, out = self.run_cmd("validate")
         self.assertEqual((code, out.strip().splitlines()[-1]), (0, "port: 0 unresolved; every reference and "
                                                                     "citation of the ledger resolves"))
@@ -497,6 +514,9 @@ class TheLedgerOfThisRepository(unittest.TestCase):
             self.assertEqual(s["kind"], "test", t["citation"])
             if s["lang"] == "rust" and not s["test_target"]:
                 self.assertTrue(t["command"].endswith(f" {s['qualified']} -- --exact"), t["command"])   # a bare name finds no unit test
+                self.assertEqual(t["cwd"], "rust" if s["path"].startswith("rust/") and not s["path"].startswith("rust/board/")
+                                 else "rust/board", t)   # the workspace of its crate: where the command runs
+                self.assertEqual(t["command"].split()[0:2] in (["cargo", "test"], ["cargo", "host-test"]), True, t)
 
 
 if __name__ == "__main__":
