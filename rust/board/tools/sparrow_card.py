@@ -5,6 +5,8 @@
 
 Runs six steps in regtest with the public test mnemonic (abandon x11 + about, fingerprint 73c5da0a):
   1. Device unlocks on loopback (--wallet=real --sd=<card.img>) and saves 73c5da0a-84h-1h-0h.txt.
+     With --smartcard <relay socket> the key is a Satochip's behind the relay (the test vector is
+     written through the device where the card has no seed).
   2. Sparrow Desktop (under Xvfb, connected to a private regtest bitcoind) imports that file via
      File -> Import Wallet -> Specter DIY -> Import File... and derives the first receive address.
   3. Bitcoin Core funds that address (1.0 BTC); Sparrow builds a 0.5 BTC spend and saves its PSBT
@@ -472,10 +474,23 @@ class SparrowDesktop:
         self._xvfb_log.close()
 
 
-def step1_device_export(dev: journey.Device, card_img: Path, card_dir: Path) -> tuple[str, bytes]:
+def step1_device_export(dev: journey.Device, card_img: Path, card_dir: Path,
+                        via_card: bool = False) -> tuple[str, bytes]:
     click = lambda text: dev.command(json.dumps({"cmd": "click", "text": text}))
     screen = lambda: dev.command(json.dumps({"cmd": "screen"}))
-    card_drives.unlocked(click, dev.command, journey.TEST_WORDS, screen)
+    if via_card:
+        # The key is the card's (`--smartcard`): past its PIN the device is at its main menu
+        # where the card has a seed, and at the menu that asks for one where it has none. The
+        # words are written through the device then, as `satochip_journey.py --provision` does.
+        card_drives.enter_the_pin(dev.command)
+        if not card_drives.main_menu(screen()):
+            click("Enter recovery phrase")
+            dev.command(json.dumps({"cmd": "mnemonic", "value": journey.TEST_WORDS}))
+            click(card_drives.DONE)
+            if not card_drives.main_menu(screen()):
+                raise StepError(1, "the card was not given the test vector")
+    else:
+        card_drives.unlocked(click, dev.command, journey.TEST_WORDS, screen)
     alert = card_drives.to_single_key_save(click, dev.command)
     dev.picture("step1-export-saved")
     card_drives.back_from_single_key(click, screen)
@@ -817,6 +832,7 @@ def run_e2e(
     rpc_port: int | None = None,
     display: str | None = None,
     keep_scratch: bool = False,
+    smartcard: str | None = None,
 ) -> RunResult:
     missing = check_prereqs(sparrow_bin)
     if missing:
@@ -846,11 +862,14 @@ def run_e2e(
     prev_signals = _install_signal_handlers()
     try:
         active_step = 1
-        port = LoopbackPort("regtest", more=["--wallet=real", f"--sd={card_img}"])
+        more = ["--wallet=real", f"--sd={card_img}"]
+        if smartcard:
+            more.append(f"--smartcard={smartcard}")
+        port = LoopbackPort("regtest", more=more)
         dev = journey.Device(port, device_dir)
         if not wait_for_boot(port, 30):
             raise StepError(1, "loopback device did not boot within 30 s")
-        export_name, export_bytes = step1_device_export(dev, card_img, card_dir)
+        export_name, export_bytes = step1_device_export(dev, card_img, card_dir, via_card=bool(smartcard))
         (card_out / export_name).write_bytes(export_bytes)
         result.steps_completed.append(1)
 
@@ -943,8 +962,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="Directory for pictures, card artifacts, core/judge.txt, and result.json")
     parser.add_argument("--rpc-port", type=int, default=None, help="Loopback RPC port for private regtest bitcoind (default: free port)")
     parser.add_argument("--display", default=None, help="Xvfb display (default: first free :90..:119)")
+    parser.add_argument("--smartcard", default=None,
+                        help="Optional socket of a relay to a Satochip (satochip-tool serve --socket <path>): "
+                             "the key of the wallet is the card's, not the device's own")
     parser.add_argument("--keep-scratch", action="store_true", help="Keep temporary Core/Sparrow/card-image scratch directory")
     args = parser.parse_args(argv)
+    # the device takes the card as `--smartcard=unix:<path>`; a bare path is the same card
+    smartcard = args.smartcard if (not args.smartcard or args.smartcard.startswith("unix:")) else f"unix:{args.smartcard}"
 
     missing = check_prereqs(args.sparrow)
     if missing:
@@ -957,6 +981,7 @@ def main(argv: list[str] | None = None) -> int:
         rpc_port=args.rpc_port,
         display=args.display,
         keep_scratch=args.keep_scratch,
+        smartcard=smartcard,
     )
     print(json.dumps(res.to_dict(), indent=2))
     return 0 if res.ok else 1
