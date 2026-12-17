@@ -3,6 +3,7 @@
 use super::*;
 use alloc::format;
 use alloc::string::ToString;
+use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 use specte_model::{Clock, Spec, Var};
 use std::boxed::Box;
