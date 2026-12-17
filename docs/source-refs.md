@@ -67,7 +67,7 @@ thing by what it is:
 | `rust#specte-model::Model::with_parts` | a Rust symbol: crate, owner, name |
 | `rust#specte-model::parts::helper` | the same, by its module too - written when two symbols of one crate answer the short name (`helper` in two files), so that no citation is born ambiguous |
 | `rust#specte-device::tests::review::a_slide_on_the_panel...` | a Rust test: crate, target, name |
-| `py#specter_harness::spec::Model::act` | a Python symbol: module, owner, name |
+| `py#specter_harness::spec::Model::act` | a Python symbol: module, what it stands in, name - a class for a method, the function too for a closure defined in one |
 | `spec#command.showaddr`, `spec#state.away`, `spec#transition.boot.click.Start`, `spec#transition.x.sd.click.Back`, `spec#screen.menu`, `spec#story.s.1` | a thing of the spec, by its id as the spec writes it (a state with a dot of its own keeps it; nothing is slugged) |
 | `port/map.json#states.away` | a row of the port map, by its table and id |
 | `spec/legacy-map.json#src/gui/core.py:thing` | an item of the legacy map, by its id |
@@ -121,7 +121,8 @@ Three per symbol: of the signature, of the structure and of the raw text. The
 structural one blanks comments, drops whitespace and keeps every token - string
 and char literals verbatim; for Rust the attributes above the item stand in it
 (`#[ignore]`, `#[cfg(..)]`, `#[should_panic]` change what an item does without
-a sign in the item itself), and an item ends at its `;` only outside brackets,
+a sign in the item itself), and so do the attributes of the block it stands in
+(an impl under cfg), and an item ends at its `;` only outside brackets,
 so the `;` of a type (`[u8; 32]`) cuts no function off its body; for Python it
 is the whole definition: the
 arguments and their defaults, the decorators, the bases of a class, and the

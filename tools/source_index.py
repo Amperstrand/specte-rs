@@ -250,10 +250,12 @@ class Ctx:
     is for, the trait it implements), a trait or a fn body (nothing is an item
     inside one), or another item (a struct, an enum) that holds no items."""
 
-    __slots__ = ("kind", "name", "cfg", "end", "trait")
+    __slots__ = ("kind", "name", "cfg", "end", "trait", "attrs")
 
-    def __init__(self, kind: str, name: str, cfg: list[str], end: int, trait: str = "") -> None:
+    def __init__(self, kind: str, name: str, cfg: list[str], end: int, trait: str = "",
+                 attrs: tuple[str, ...] = ()) -> None:
         self.kind, self.name, self.cfg, self.end, self.trait = kind, name, cfg, end, trait
+        self.attrs = attrs   # the attributes above the block, as written: part of what stands inside it
 
 
 def impl_head(clean: str, at: int) -> tuple[str, str, int] | None:
@@ -313,8 +315,10 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
         is_test = kind == "fn" and is_test_attr()
         qualified = "::".join(p for p in (mod, owner, name) if p)
         # the attributes above the item are part of what it is: `#[ignore]`, `#[cfg(..)]`,
-        # `#[should_panic]` change what the item does without a sign in the item itself
-        body_text = "".join(attrs) + (text[at:body[1] + 1] if body else text[at:at + len(header)])
+        # `#[should_panic]` change what the item does without a sign in the item itself -
+        # and so are the attributes of the blocks it stands in (an impl under cfg)
+        body_text = ("".join(a for c in stack for a in c.attrs) + "".join(attrs)
+                     + (text[at:body[1] + 1] if body else text[at:at + len(header)]))
         out.append({
             "id": "::".join(p for p in (crate, qualified) if p) if qualified else name,
             "crate": crate, "module": mod, "name": name, "owner": owner or "",
@@ -381,7 +385,7 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
                 open_at = scan.find("{", at)
                 stack.append(Ctx("mod", mod.group(1), [f for a in attrs for f in FEATURE.findall(a)]
                                  + ([] if not any(CFG_TEST.search(a) for a in attrs) else ["test"]),
-                                 block_end(scan, open_at)))
+                                 block_end(scan, open_at), attrs=tuple(attrs)))
             else:
                 emit("mod", mod.group(1), at, stripped, None, None)
             attrs = []
@@ -390,7 +394,8 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
             head = impl_head(scan, at)
             if head:
                 target, trait, end = head
-                stack.append(Ctx("impl", target, [f for a in attrs for f in FEATURE.findall(a)], end, trait))
+                stack.append(Ctx("impl", target, [f for a in attrs for f in FEATURE.findall(a)], end, trait,
+                                 attrs=tuple(attrs)))
             attrs = []
             continue
         item = ITEM.match(stripped)
@@ -411,7 +416,8 @@ def read_rust_file(path: Path, rel: str, crate: str, module: str, test_target: s
             else:   # trait, macro_rules
                 emit(kind, name, at, header, body, None)
                 if kind == "trait" and body:
-                    stack.append(Ctx("trait", name, [f for a in attrs for f in FEATURE.findall(a)], body[1]))
+                    stack.append(Ctx("trait", name, [f for a in attrs for f in FEATURE.findall(a)], body[1],
+                                     attrs=tuple(attrs)))
                 elif body:
                     stack.append(Ctx("item", name, [], body[1]))
             attrs = []
@@ -537,21 +543,25 @@ def py_symbols(root: Path) -> list[dict]:
         except SyntaxError:
             continue
 
-        def walk(nodes, owner: str | None, bases: list[str]):
+        def walk(nodes, chain: list[str], in_class: bool, bases: list[str]):
+            # `chain` is what a definition stands in - its class, the function a closure is
+            # defined in, a class inside one - and is part of its identity: the `helper`
+            # of one function is not the `helper` of another
+            owner = "::".join(chain) or None
             for node in nodes:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    emit(node, module, rel, source, owner,
-                         bases if owner else [], "method" if owner else "function")
-                    walk(node.body, None, [])
+                    emit(node, module, rel, source, owner, bases if in_class else [],
+                         "method" if in_class else "function")
+                    walk(node.body, chain + [node.name], False, [])
                 elif isinstance(node, ast.ClassDef):
                     cls_bases = [ast.unparse(b) for b in node.bases]
                     emit(node, module, rel, source, owner, cls_bases, "class")
-                    walk(node.body, node.name, cls_bases)
+                    walk(node.body, chain + [node.name], True, cls_bases)
                 elif isinstance(node, (ast.If, ast.Try, ast.For, ast.While, ast.With)):
                     for sub in (node.body + getattr(node, "orelse", []) + getattr(node, "finalbody", [])):
-                        walk([sub], owner, bases)
+                        walk([sub], chain, in_class, bases)
 
-        walk(tree.body, None, [])
+        walk(tree.body, [], False, [])
     return out
 
 

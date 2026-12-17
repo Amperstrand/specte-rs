@@ -202,6 +202,31 @@ class TestTheIndex(ATreeMadeForTheTest):
         self.put("rust/device/src/lib.rs", two.replace("u8 { 1 }", "u8 { 2 }"))
         self.assertEqual(self.symbol("plain")["end"], 2)
 
+    def test_the_attributes_of_the_block_an_item_stands_in_are_part_of_it(self) -> None:
+        one = '#[cfg(feature = "one")]\nimpl Chip {\n    pub fn fill(&self) -> bool { true }\n}\n'
+        self.put("rust/device/src/lib.rs", one)
+        a = self.symbol("fill")["fp_struct"]
+        self.put("rust/device/src/lib.rs", one.replace('"one"', '"two"'))
+        b = self.symbol("fill")["fp_struct"]
+        self.assertNotEqual(a, b)   # whether the impl stands at all is part of what its method is
+
+    def test_a_nested_definition_is_named_by_what_it_stands_in(self) -> None:
+        self.put("python/pkg/m.py",
+                 "def outer_a():\n    def helper():\n        return 1\n\n\n"
+                 "def outer_b():\n    def helper():\n        return 2\n\n    class Inside:\n"
+                 "        def run(self):\n            pass\n")
+        said = si.build(self.root)
+        self.assertEqual({s["id"] for s in said["symbols"] if s["lang"] == "python"},
+                         {"python::pkg::m::outer_a", "python::pkg::m::outer_a::helper", "python::pkg::m::outer_b",
+                          "python::pkg::m::outer_b::helper", "python::pkg::m::outer_b::Inside",
+                          "python::pkg::m::outer_b::Inside::run"})   # the `helper` of one function is not the other's
+        self.assertEqual([s["kind"] for s in said["symbols"] if s["id"].endswith("::run")], ["method"])
+        symbols = sr.Symbols(said)
+        anchor = sr.resolve({"file": "python/pkg/m.py", "find": "return 2"}, self.root, symbols)
+        self.assertEqual(anchor["citation"], "py#python::pkg::m::outer_b::helper")
+        back = sr.resolve_citation(anchor["citation"], self.root, symbols)
+        self.assertEqual((back["status"], back["location"]["line"]), ("resolved", 7))   # reads back as the second
+
     def test_an_attribute_is_part_of_what_an_item_is(self) -> None:
         body = "fn t() {\n    assert!(true);\n}\n"
         self.put("rust/device/src/lib.rs", "#[test]\n" + body)
