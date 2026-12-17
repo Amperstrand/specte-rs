@@ -85,7 +85,6 @@ class TrustedReaderLibrary:
         self._jvm: subprocess.Popen | None = None
         self._sockets: Path | None = None
         self._vcard: str | None = None
-        self._control_port = 0
         self._relay: subprocess.Popen | None = None
         self._core: j.Core | None = None
         self.port = None
@@ -177,11 +176,6 @@ class TrustedReaderLibrary:
             raise AssertionError(
                 f"vcard_satochip.sh did not end in time: {step}"
             ) from error
-        # the port of the bridge where a story plays the hands of the user (Take The Card Out)
-        ports = dict(
-            line.split("=", 1) for line in (Path(work) / "ports").read_text().split()
-        )
-        self._control_port = int(ports["CTRL"])
         self._status_was = self.card_status()
         return self.socket
 
@@ -488,18 +482,20 @@ class TrustedReaderLibrary:
 
     # ------------------------------------------------------------- the card in hand
     def _card_control(self, command: str) -> str:
-        """One line to the control port of the bridge of the virtual card: the hands of the
-        user. The bridge answers "OK <command>"."""
-        if not self._control_port:
+        """One command to the bridge of the virtual card, through its runner ("control"): the
+        hands of the user. The bridge answers "OK <command>"; its port is not on the host."""
+        if self._vcard is None:
             raise AssertionError(
-                "no bridge to take the card out of: the story needs a virtual card "
-                "(Start Virtual Card)"
+                "no virtual card to take out: the story needs one (Start Virtual Card)"
             )
-        with socket.create_connection(
-            ("127.0.0.1", self._control_port), timeout=10
-        ) as stream:
-            stream.sendall((command + "\n").encode())
-            said = stream.makefile("rb").readline().decode(errors="replace").strip()
+        done = subprocess.run(
+            [self._vcard, "control", command],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        said = (done.stdout.splitlines() or [""])[0].strip()
         logger.info(f"the card: {command} -> {said}")
         if not said.startswith("OK"):
             raise AssertionError(f"the bridge did not {command} the card: {said}")

@@ -209,6 +209,8 @@ lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a pl
   use"), had no reader, and the suite on applet 0.16-0.2 failed five times over. The ports
   are taken below that range now, and a pcscd that does not get its port is named and started
   once more with other ports (tried by hand with a listener squatting on the port: 3 s).
+  The chain has a network namespace of its own since (the last bullet), where its ports are
+  nobody else's.
 - **A chain that failed to come up stayed up.** The library of the lane recorded the chain
   only once it was up, so the teardown of the suite left the container and the bridge of a
   failed start. Known as started before it is; tried by hand with a tool that cannot answer:
@@ -216,8 +218,15 @@ lane: no lease, no bench, its own bridge, the same ATR. The two can meet in a pl
 - **The node of a story before.** `Start Isolated Regtest` forgot the node it had started:
   with two stories asking for one, the first stayed up after `Stop Everything`. Stopped first
   now; the count of the nodes of the host is the same before and after the suite.
-- **The slot listens on every interface** of the host while the chain is up (`--network
-  host`): not changed. The card holds test material only.
+- **Nothing of the chain on the host.** The pcscd and the bridge ran on the network of the
+  host, the slot listening on every interface. They are in a network namespace of their own
+  now (the container on no network, the bridge entered into it): the count of the processes
+  of the chain listening on the host is zero, the hands of the user go through
+  `vcard_satochip.sh control`, and a chain belongs to the checkout that started it (another
+  is refused). The journeys and the suite of the lane ran again on it: 37 of 37, 5 of 5.
+- **The system `pcscd` of this host** listens on `0.0.0.0:35963` and `:35964` for a vpcd
+  reader of another lane (`/etc/reader.conf.d/vpcd-nr7101`): not this lane's, left as it is,
+  and named here for the owner.
 
 ## Reproduce
 

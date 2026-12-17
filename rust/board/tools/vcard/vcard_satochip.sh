@@ -12,15 +12,19 @@
 #   vcard_satochip.sh fresh [<version>]        the card factory-fresh again, set up again, on the
 #                                              same reader (another version: the chain comes up again)
 #   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
+#   vcard_satochip.sh control <command>       a command to the bridge of the card (ping, unplug,
+#                                              replug, cycle): the hands of the user
 #   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
 #
 # Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
 # `Farm-sato-<version>/`: see `vcard_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
 # (default /tmp/specte-vcard: the socket of the relay needs a short path); VCARD_IMAGE
 # (default specte-vcard-pcscd:1, built once from ubuntu:24.04 and its pcscd); VCARD_DRIVER (the
-# vpcd driver of pcscd); the four ports of the chain are in $VCARD_WORK/ports, taken once
-# below the range of the ephemeral ports; VCARD_VICC_ARGS (more arguments of the bridge, as
-# "--apdu-delay-ms 300": a card that is slow to answer).
+# vpcd driver of pcscd); VCARD_NETWORK (default none: the pcscd and the bridge of the chain
+# in a network namespace of their own, so that nothing of it listens on the host; `host`:
+# both on the network of the host, for where nsenter is not permitted); the four ports of the
+# chain are in $VCARD_WORK/ports, 35963 and 35967..35969 in the namespace of it; VCARD_VICC_ARGS (more
+# arguments of the bridge, as "--apdu-delay-ms 300": a card that is slow to answer).
 #
 # What is never done here: anything of the system pcscd (it serves the readers of the bench, and
 # the container is started with `-i`: it does not scan for readers), and anything of another
@@ -33,7 +37,9 @@ TOOL="${SATOCHIP_TOOL:-satochip-tool}"
 WORK="${VCARD_WORK:-/tmp/specte-vcard}"
 IMAGE="${VCARD_IMAGE:-specte-vcard-pcscd:1}"
 DRIVER="${VCARD_DRIVER:-/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so}"
-CONTAINER=specte-vcard-pcscd
+NET="${VCARD_NETWORK:-none}"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+CONTAINER="specte-vcard-pcscd-$(printf '%s' "$WORK" | cksum | cut -d' ' -f1)"  # of its VCARD_WORK
 [ -n "$SIM" ] && [ -n "$WORK" ] || { echo "VCARD_SIM and VCARD_WORK are not to be empty" >&2; exit 2; }
 READER=SatochipSim
 AID=5361746F43686970               # "SatoChip"
@@ -56,7 +62,8 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
   fi
 }
 
-free_port() {  # a port free for a listener of the chain, in 21000..29999: below the range of
+free_port() {  # a port free for a listener of the chain on the network of the host
+  # (VCARD_NETWORK=host), in 21000..29999: below the range of
   # the ephemeral ports (32768-60999 here), where an outgoing connection of any process of
   # the host can take a port between this probe and the bind; once the slot of the pcscd lost
   # its port that way ("Address already in use"), and the reader never showed
@@ -106,15 +113,32 @@ classes_of() {  # version -> the directory of the applet's classes and its class
   echo "$classes $applet"
 }
 
-ports() {  # four ports, kept in $WORK/ports for as long as the directory lives; no two the same
-  until [ -f "$WORK/ports" ] && [ "$(cut -d= -f2 "$WORK/ports" | sort -u | wc -l)" = 4 ]; do
-    printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' "$(free_port)" "$(free_port)" "$(free_port)" "$(free_port)" > "$WORK/ports"
-  done
+ports() {  # the four ports of the chain, in $WORK/ports
+  if [ "$NET" = none ]; then  # the namespace is the chain's: its ports are nobody else's
+    # the driver of the slot takes VPCD and VPCD+1: the rest of the chain starts at VPCD+4
+    printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' 35963 35967 35968 35969 > "$WORK/ports"
+  else  # on the network of the host: below the range of the ephemeral ports, no two the same
+    until [ -f "$WORK/ports" ] && [ "$(cut -d= -f2 "$WORK/ports" | sort -u | wc -l)" = 4 ]; do
+      printf 'VPCD=%s\nSIMP=%s\nSIMCTL=%s\nCTRL=%s\n' "$(free_port)" "$(free_port)" "$(free_port)" "$(free_port)" > "$WORK/ports"
+    done
+  fi
   . "$WORK/ports"
 }
 
+in_chain() {  # a command in the network namespace of the chain (nothing of it on the host)
+  [ -f "$WORK/netns" ] || { echo "no network namespace of the chain: is it up?" >&2; return 1; }
+  nsenter --no-fork --net="$(cat "$WORK/netns")" -- "$@"
+}
+
 control() {  # a command to the control port of the bridge (ping, unplug, replug, fresh, cycle):
-  # the first line of what it answered; nothing when the bridge does not answer
+  # the first line of what it answered; nothing when the bridge does not answer. In the
+  # namespace of the chain, where the port of the bridge is, from the host
+  if [ "$NET" = none ]; then
+    in_chain bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$1" 2> /dev/null || exit 1
+      printf "%s\n" "$2" >&3
+      timeout 5 head -n1 <&3 || true' _ "$CTRL" "$1"
+    return
+  fi
   exec 3<>"/dev/tcp/127.0.0.1/$CTRL" 2> /dev/null || return 1
   printf '%s\n' "$1" >&3
   timeout 5 head -n1 <&3 || true
@@ -129,7 +153,9 @@ start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behin
   if [ ! -f "$SIM/out/satochip/sim/PowerSimCli.class" ]; then
     javac -cp "$SIM/simulator.jar" -d "$SIM/out" "$SIM/src/PowerSimCli.java"
   fi
-  setsid nohup python3 "$SIM/vicc.py" --vpcd-host 127.0.0.1 --vpcd-port "$VPCD" --sim-port "$SIMP" \
+  local enter=()
+  [ "$NET" = none ] && enter=(nsenter --no-fork --net="$(cat "$WORK/netns")")
+  "${enter[@]}" setsid nohup python3 "$SIM/vicc.py" --vpcd-host 127.0.0.1 --vpcd-port "$VPCD" --sim-port "$SIMP" \
     --aid "$AID" --applet "$applet" --classdir "$classes/" \
     --java-cmd "java -cp $SIM/out:$SIM/simulator.jar satochip.sim.PowerSimCli" \
     --sim-control-port "$SIMCTL" --control-port "$CTRL" ${extra[@]+"${extra[@]}"} \
@@ -218,18 +244,25 @@ EOF
   rm -f "$WORK/run/pcscd.comm" "$WORK/run/pcscd.pub"
   ensure_image
   # `-i`: the pcscd of the container takes the one reader of vpcd.conf and scans for none
-  docker run -d --name "$CONTAINER" --label ai-legion.lane=specte-trusted-reader --network host \
+  docker run -d --name "$CONTAINER" --label ai-legion.lane=specte-trusted-reader --network "$NET" \
     -v "$WORK/run:/run/pcscd" -v "$WORK/vpcd.conf:/etc/vpcd.conf:ro" -v "$DRIVER:$DRIVER:ro" "$IMAGE" \
     pcscd -f -i --disable-polkit -c /etc/vpcd.conf > /dev/null
+  if [ "$NET" = none ]; then
+    echo "/proc/$(docker inspect -f '{{.State.Pid}}' "$CONTAINER")/ns/net" > "$WORK/netns"
+  fi
 }
 
 case "${1:-}" in
   up)
     version="${2:?an applet version: 0.14-0.2, 0.16-0.1, 0.16-0.2}"
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+      if [ "$(cat "$WORK/checkout" 2> /dev/null)" != "$ROOT" ]; then
+        echo "a chain of another checkout ($(cat "$WORK/checkout" 2> /dev/null)) is up at $WORK:" \
+          "VCARD_WORK is the directory of this one" >&2; exit 2
+      fi
       echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
     fi
-    mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"
+    mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
     pcscd_up
     card_up "$version"
     echo "up: $WORK"
@@ -262,6 +295,10 @@ case "${1:-}" in
     [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
     PCSCLITE_CSOCK_NAME="$WORK/run/pcscd.comm" "$TOOL" readers
     ;;
+  control)
+    ports
+    control "${2:?a command to the bridge: ping, unplug, replug, fresh, cycle}"
+    ;;
   status)
     [ -f "$WORK/vpcd.conf" ] || { echo "nothing is up" >&2; exit 3; }
     "$TOOL" --socket "$WORK/satochip.sock" status
@@ -275,11 +312,11 @@ case "${1:-}" in
   down)
     stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
     docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
-    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock"
+    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock" "$WORK/netns" "$WORK/checkout"
     echo "down: $WORK"
     ;;
   *)
-    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

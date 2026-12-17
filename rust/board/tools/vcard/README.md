@@ -9,12 +9,16 @@ A card taken out (`unplug` on the control port) and put back (`replug`) is the s
 seed and its PIN stay, its session is gone with its power, and the relay takes it again at its
 next command. `fresh` is another card, factory-fresh.
 
-The four ports of the chain are in `$VCARD_WORK/ports`, taken once below the range of the
-ephemeral ports: a port of that range is one an outgoing connection of the host can take
-between the probe and the bind, and a pcscd that did not get the port of its slot has no
-reader (the runner says so, and starts once more with other ports). While the chain is up the
-slot listens on every interface of the host (the pcscd is on the network of the host): the card
-holds test material only.
+Nothing of the chain listens on the host. The pcscd and the bridge are in a network
+namespace of their own (the container on no network, the bridge entered into it with
+`nsenter`): the four ports of the chain, in `$VCARD_WORK/ports`, are 35963 and 35967..35969
+*there*. Nothing else reaches the card, and no other run takes a port of it. The hands of the
+user reach the bridge through the runner: `vcard_satochip.sh control ping|unplug|replug|
+cycle|fresh`. A chain belongs to the checkout that started it (`$VCARD_WORK/checkout`): a
+second checkout is refused until `VCARD_WORK` names a directory of its own. Where `nsenter`
+is not permitted, `VCARD_NETWORK=host` puts the pcscd and the bridge on the network of the
+host as before (the ports probed below the range of the ephemeral ones, and the slot listening
+on every interface).
 
 What a run needs to put a Satochip at the level a host sees a card, with nothing on the bench:
 
