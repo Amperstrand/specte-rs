@@ -827,7 +827,7 @@
       ],
       "source": [
         {
-          "file": "rust/board/device/src/session.rs",
+          "file": "rust/board/device/src/session/protocol.rs",
           "find": "With a `confirm` label the request is driven to its end by tapping that label"
         }
       ],
