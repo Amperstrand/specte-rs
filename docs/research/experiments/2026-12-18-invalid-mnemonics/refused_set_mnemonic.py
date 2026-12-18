@@ -9,7 +9,7 @@ unmodified, on the path of `tools/differential/mp_oracle.py`:
         docs/research/experiments/2026-12-18-invalid-mnemonics/refused_set_mnemonic.py
 
 `RAMKeyStore.set_mnemonic` keeps the words before it judges them
-(f469-disco/src/keystore/ram.py:61-64), so after `Invalid mnemonic` the keystore holds two
+(src/keystore/ram.py:61-64), so after `Invalid mnemonic` the keystore holds two
 things that are not one key: the words it refused, and the root key of the words it had.
 The answer is kept beside this file, in `refused_set_mnemonic.txt`.
 """
