@@ -477,6 +477,18 @@ KINDS = {
 HOST_FIELDS = {"host_addwallet": ["addwallet", "listwallets"]}
 
 
+def wire(case: dict) -> str:
+    """The line a case is written as: JSON with the characters as they are (UTF-8).
+
+    The JSON of MicroPython reads an escaped pair of surrogates (`\\ud835\\udcd4`, what
+    `json.dumps` writes for a character beyond the BMP) as two lone surrogates, and a host
+    sends the bytes of UTF-8, which the legacy decodes as one character. A case written in
+    the escaped form reached the legacy as another request than the one sent (2026-12-18:
+    a signature of a message holding U+1D54D).
+    """
+    return json.dumps(case, ensure_ascii=False)
+
+
 class Side:
     """One process answering cases: a JSON line in, a JSON line out."""
 
@@ -516,7 +528,7 @@ class Side:
             # it died between two cases
             return {"crashed": self.tail()}
         try:
-            self.process.stdin.write(json.dumps(case) + "\n")
+            self.process.stdin.write(wire(case) + "\n")
             self.process.stdin.flush()
             line = self.process.stdout.readline()
         except (BrokenPipeError, OSError, ValueError) as error:
