@@ -1,0 +1,165 @@
+{
+ "by_kind": {
+  "aead_decrypt": {
+   "parity": 400
+  },
+  "aead_encrypt": {
+   "parity": 400
+  },
+  "bip85_hex": {
+   "parity": 400
+  },
+  "bip85_mnemonic": {
+   "parity": 400
+  },
+  "bip85_wif": {
+   "parity": 400
+  },
+  "bip85_xprv": {
+   "parity": 400
+  },
+  "descriptor_address": {
+   "known": 32,
+   "parity": 368
+  },
+  "descriptor_parse": {
+   "known": 21,
+   "parity": 379
+  },
+  "descriptor_wallet": {
+   "known": 32,
+   "parity": 368
+  },
+  "host_addwallet": {
+   "known": 237,
+   "parity": 126,
+   "unreachable-input": 37
+  },
+  "host_fingerprint": {
+   "parity": 345,
+   "unreachable-input": 55
+  },
+  "host_showaddr": {
+   "known": 44,
+   "parity": 307,
+   "unreachable-input": 49
+  },
+  "host_signmessage": {
+   "known": 36,
+   "parity": 306,
+   "unreachable-input": 58
+  },
+  "host_verify_address": {
+   "known": 138,
+   "parity": 221,
+   "unreachable-input": 41
+  },
+  "host_xpub": {
+   "known": 63,
+   "parity": 291,
+   "unreachable-input": 46
+  },
+  "mnemonic_is_valid": {
+   "known": 75,
+   "parity": 325
+  },
+  "path_parse": {
+   "known": 84,
+   "parity": 316
+  },
+  "qr_bcur_parts": {
+   "known": 10,
+   "parity": 390
+  },
+  "qr_text_parts": {
+   "parity": 400
+  },
+  "root_key": {
+   "known": 53,
+   "parity": 347
+  },
+  "seed": {
+   "known": 37,
+   "parity": 363
+  },
+  "slip132": {
+   "known": 94,
+   "parity": 306
+  },
+  "xpub_export": {
+   "known": 59,
+   "parity": 341
+  }
+ },
+ "cases": 9200,
+ "known": {
+  "base64-strict": {
+   "cases": 4,
+   "state": "accepted"
+  },
+  "descriptor-parse-error-text": {
+   "cases": 243,
+   "state": "open"
+  },
+  "listwallets-json-escaping": {
+   "cases": 4,
+   "state": "accepted"
+  },
+  "mnemonic-spaces": {
+   "cases": 165,
+   "state": "open"
+  },
+  "path-index-out-of-range": {
+   "cases": 68,
+   "state": "open"
+  },
+  "path-negative-index": {
+   "cases": 19,
+   "state": "open"
+  },
+  "path-radix-and-underscore": {
+   "cases": 220,
+   "state": "open"
+  },
+  "path-vertical-tab": {
+   "cases": 36,
+   "state": "open"
+  },
+  "qr-empty-payload": {
+   "cases": 10,
+   "state": "open"
+  },
+  "taproot-not-in-this-build": {
+   "cases": 22,
+   "state": "accepted"
+  },
+  "unknown-error-text": {
+   "cases": 105,
+   "state": "open"
+  },
+  "verify-index-radix": {
+   "cases": 66,
+   "state": "open"
+  },
+  "wallet-name-over-usb": {
+   "cases": 53,
+   "state": "open"
+  }
+ },
+ "legacy_binary_sha256": "110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0",
+ "mode": "strict",
+ "port_binary_sha256": "d754b40b969894e1d01b8548dc4f2546b4476e5f2fec8a97d297036496958288",
+ "process_deaths": {
+  "legacy": 0,
+  "port": 0
+ },
+ "seconds": 41.1,
+ "seed": "2026-12-18",
+ "unexplained": 0,
+ "unexplained_ids": [],
+ "verdicts": {
+  "known": 1015,
+  "parity": 7899,
+  "unreachable-input": 286
+ }
+}

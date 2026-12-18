@@ -75,6 +75,7 @@ class _Screen:
 # stand-ins, so the code between them is the code of the legacy
 manager_module.Prompt = _Screen
 manager_module.ConfirmWalletScreen = _Screen
+manager_module.WalletScreen = _Screen
 signmessage_module.Prompt = _Screen
 
 
@@ -170,7 +171,9 @@ async def _confirm(screen):
 
 def _host_line(app, request):
     """The line the USB host answers to a request (`process_command`, src/hosts/usb.py:
-    158-173 and the handlers at :166-181), with what raised it when something did."""
+    158-178), with what raised it when something did. An exception that is no `BaseError`
+    is answered as the device answers it, `error: Unknown error` alone (usb.py:176-178); the
+    simulator of the legacy answers the exception after it (usb.py:174-175)."""
     async def go():
         return await app.process_host_command(BytesIO(request), _confirm)
 
@@ -225,6 +228,25 @@ def _host(case):
             "exception": why,
             "list_exception": why2,
         }
+    if command in ("host_showaddr", "host_verify_address"):
+        # the same wallets app, with the wallet of the case added before the request or
+        # without one: the `Default` wallet is made by `init` as the device makes it
+        BaseApp.TEMPDIR = _scratch("tmp")
+        manager = manager_module.WalletManager(_scratch("wallets"))
+        manager.init(keystore, network, _loader, None)
+        added = b"none"
+        if case.get("add"):
+            added, _ = _host_line(manager, b"addwallet " + _text(case, "add").encode())
+        if command == "host_showaddr":
+            request = b"showaddr " + args
+        else:
+            # a request without a command word: the app knows it by its shape (`parse_stream`,
+            # src/apps/wallets/manager.py:202-203), and skips the scheme of Bitcoin itself
+            request = _text(case, "request").encode()
+            if manager.parse_stream(BytesIO(request))[0] != manager_module.VERIFY_ADDRESS:
+                return {"unreachable": "the wallets app does not read the request as one to verify an address"}
+        line, why = _host_line(manager, request)
+        return {"addwallet": added.decode(), "line": line.decode(), "exception": why}
     raise ValueError("unknown host command %s" % command)
 
 

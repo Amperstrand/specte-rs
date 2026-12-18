@@ -8,7 +8,8 @@
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -30,7 +31,8 @@
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -74,7 +76,8 @@
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -96,7 +99,8 @@
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -108,6 +112,39 @@
       "tag": "path:range"
     },
     "note": "An index of 2^31 or more: parse_path of the device takes it and the derivation dies later (its host answers `error: Unknown error`), the port refuses the path as it reads it (`error: Invalid path: \"...\"`). When a path has another defect too, the two refuse with another class (HDError here, ValueError or IndexError there)."
+  },
+  {
+    "id": "verify-index-radix",
+    "state": "open",
+    "reference": "#467",
+    "kinds": [
+      "host_verify_address"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "index:radix"
+    },
+    "note": "The index of a verification is read with int() on the device (manager.py:267): 0x0, 1_0 and 0x3e8 are numbers, and the address is verified. The port reads it with python_int (rust/model/src/crypto.rs), which refuses the forms and answers the message of a ValueError the device does not raise."
+  },
+  {
+    "id": "unknown-error-text",
+    "state": "open",
+    "reference": "#479",
+    "kinds": [
+      "host_showaddr",
+      "host_verify_address"
+    ],
+    "when": {
+      "verdict": [
+        "refusal-text"
+      ],
+      "port_line_prefix": "error: Unknown error ",
+      "legacy_line_prefix": "error: Unknown error"
+    },
+    "note": "An exception the wallets app does not plan: the device answers `error: Unknown error` (src/hosts/usb.py:176-178), the port the message of the exception after it, as the simulator of the legacy does (usb.py:174-175, platform.py:7): a redeem script that is not hex, an index that is not a number."
   },
   {
     "id": "wallet-name-over-usb",
