@@ -96,13 +96,24 @@ fn without_a_key_nothing_of_the_key_is_answered() {
 
 /// Words make a key or not, as the legacy's `bip39.mnemonic_is_valid` says: the test
 /// mnemonic yes, words of the word list with a wrong checksum or count no, and the
-/// word `backup` no.
+/// word `backup` no. The words are judged as written (`mnemonic_to_bytes` splits them on
+/// one space, f469-disco/libs/common/embit/src/embit/bip39.py:13): a blank before or
+/// after them, another than one space between them, or a word in another spelling is
+/// no mnemonic, where the port read a key of them until 2026-12-18 (`DIV.mnemonic-spaces`,
+/// closed by D21).
 #[test]
 fn words_are_a_key_or_not_before_any_prompt() {
     let crypto = RealCrypto::new(Network::Regtest);
     assert!(crypto.mnemonic_is_valid(WORDS));
-    assert!(crypto.mnemonic_is_valid(&format!("  {WORDS}  ")));
+    let padded = format!("  {WORDS}  ");
+    let tab = WORDS.replace(' ', "\t");
+    let nbsp = WORDS.replace(' ', "\u{a0}");
+    let fullwidth = WORDS.replace('a', "\u{ff41}");
     for words in [
+        padded.as_str(),
+        tab.as_str(),
+        nbsp.as_str(),
+        fullwidth.as_str(),
         "abandon abandon",
         "backup",
         "bip39: word",
@@ -112,7 +123,23 @@ fn words_are_a_key_or_not_before_any_prompt() {
     }
 }
 
-/// A mnemonic the device cannot make a key of is refused, and changes nothing.
+/// The key holds the words as the device holds them (`self.mnemonic = mnemonic.strip()`,
+/// src/keystore/ram.py:62): the blanks of ASCII before and after them are gone when the
+/// phrase is shown again.
+#[test]
+fn the_key_holds_the_words_the_device_strips() {
+    let mut crypto = RealCrypto::new(Network::Regtest);
+    crypto
+        .load_words(&format!("\t{WORDS}\r\n"))
+        .expect("the device strips these before it judges the words");
+    assert_eq!(said(crypto.phrase()), ok(WORDS));
+    assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("73c5da0a"));
+}
+
+/// A mnemonic the device cannot make a key of is refused, and changes nothing: not the
+/// key, not the wallets, not the words of the key. The legacy keeps the words it refused
+/// beside the key of the words it had (`src/keystore/ram.py:61-64`;
+/// `docs/research/experiments/2026-12-18-invalid-mnemonics/README.md`): the port does not.
 #[test]
 fn an_invalid_mnemonic_is_refused() {
     let mut crypto = RealCrypto::new(Network::Regtest);
@@ -129,6 +156,18 @@ fn an_invalid_mnemonic_is_refused() {
         err("error: Invalid mnemonic")
     );
     assert!(crypto.has_key());
+    assert_eq!(crypto.wallets(), before);
+    assert_eq!(said(crypto.phrase()), ok(WORDS));
+    let tab = WORDS.replace(' ', "\t");
+    let nbsp = WORDS.replace(' ', "\u{a0}");
+    for written in [tab.as_str(), nbsp.as_str()] {
+        assert_eq!(
+            said(crypto.load_words(written).map(|_| "")),
+            err("error: Invalid mnemonic"),
+            "{written:?}"
+        );
+    }
+    assert_eq!(said(crypto.phrase()), ok(WORDS));
     assert_eq!(crypto.wallets(), before);
 }
 

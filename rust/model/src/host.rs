@@ -7,7 +7,16 @@ use alloc::vec::Vec;
 
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::crypto::is_space;
 use crate::{json_string_list, no_app_knows_line, Action, Model, Review, Reviewed, Snapshot, Var};
+
+/// The words as the backup app of the legacy reads them: `stream.read().strip()`
+/// (src/apps/backup.py:23). `str.strip()` on the device takes off the blanks of ASCII
+/// only (measured on the oracle, 2026-12-18: U+00A0, U+2028 and U+3000 stay, where the
+/// `str::trim` of Rust would take them): words behind another blank make no key there.
+fn device_strip(words: &str) -> &str {
+    words.trim_matches(is_space)
+}
 
 impl Model {
     /// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
@@ -282,9 +291,10 @@ impl Model {
             Some("mnemonic.imported") => {
                 // the legacy reads the first line of the request as the words of a mnemonic
                 // (`maybe_import_mnemonic`, src/specter.py: cut at a carriage return, then
-                // at a line feed). Its other forms of one (digits, raw bytes) are not in
-                // this build, and what makes no key gets no screen: the answer is that of
-                // a request no app knows
+                // at a line feed) and judges that line as it is cut (`bip39.mnemonic_is_valid`
+                // strips nothing, :666-670): a blank before or after the words is refused.
+                // Its other forms of one (digits, raw bytes) are not in this build, and what
+                // makes no key gets no screen: the answer is that of a request no app knows
                 let first = self
                     .host_args
                     .split('\r')
@@ -293,7 +303,6 @@ impl Model {
                     .split('\n')
                     .next()
                     .unwrap_or("")
-                    .trim()
                     .to_string();
                 if self.crypto.mnemonic_is_valid(&first) {
                     self.set("import words", Var::Str(first));
@@ -346,7 +355,7 @@ impl Model {
                 // (src/apps/backup.py:23-25), and the USB host answers "error: " and the message
                 // of the error alone: `self.respond(b"error: %s" % e)` (src/hosts/usb.py:169-170),
                 // and the error of an app prints no name of its own (src/errors.py)
-                let words = self.host_args.trim().to_string();
+                let words = device_strip(&self.host_args).to_string();
                 if !self.crypto.mnemonic_is_valid(&words) {
                     self.host_result = Some(String::from("error: Invalid mnemonic!"));
                     None

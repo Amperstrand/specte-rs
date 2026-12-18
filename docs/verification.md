@@ -118,8 +118,9 @@ with `--card`, fifteen of fifteen pass (including `card`, `sd-host`, and `power-
 What is owed is written down, and read from the tree:
 
 - `port/ledger.json` is the hand-written half: 28 security invariants with the test that is
-  their proof, 39 divergences from the legacy (29 open, 10 closed, including
-  `DIV.qr-code-drawn-once` closed by #315), the runs of the tiers, the journeys.
+  their proof, 40 divergences from the legacy (29 open, 11 closed, including
+  `DIV.qr-code-drawn-once` closed by #315 and `DIV.mnemonic-spaces` closed under D21), the
+  runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
   `docs/coordination/OBLIGATIONS.md`. At `2dafb20`: 367 owed (359 open, 8 in course), none
   waived, in 139 work units. By kind: 97 transitions, 85 stand-ins, 46 rows of the port map,
