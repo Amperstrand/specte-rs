@@ -418,7 +418,7 @@ fn host(case: &Fields) -> Value {
                 .strip_prefix(&format!("{word} "))
                 .unwrap_or(&request);
             // the host is answered the address `showaddr` shows, or success for one it
-            // verified, however the screen closes (`wallet.address`, rust/model/src/host.rs)
+            // verified, when the screen closes (`wallet.address`, rust/model/src/host.rs)
             let answered =
                 crypto
                     .show_address(word, asked, network_name)

@@ -388,7 +388,6 @@ def signmessage_of(rng: random.Random) -> str:
 
 SHOWADDR_SCRIPTS = ["wpkh", "wpkh", "wpkh", "wpkh", "sh-wpkh", "pkh", "wsh", "sh-wsh", "sh", "WPKH", "", "tr"]
 ACCOUNTS = ["84h", "84h", "84h", "84h", "49h", "44h", "48h", "86h", "0"]
-INDEXES = ["0", "1", "5", "1000", "2147483647", "2147483648", "-1", "0x10", "0h", "1'", "1_0", ""]
 
 
 def showaddr_args_of(rng: random.Random, coin: str, fingerprint: str):
