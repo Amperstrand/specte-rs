@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     claimed = [path.parent for path, manifest in found if "workspace" in manifest]   # what a workspace covers
     for path, manifest in found:
-        rel = path.relative_to(tree).as_posix().removesuffix("/Cargo.toml") or "."
+        rel = path.parent.relative_to(tree).as_posix()     # "." for the root of the tree
         if not is_root(path, manifest):
             if ur_patches(manifest):   # read from the root of a workspace only
                 differs.append(f"{rel}/Cargo.toml: a block for ur is read from the root of its workspace "
