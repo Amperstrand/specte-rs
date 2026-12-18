@@ -6,7 +6,7 @@ Documentation     The trusted reader on a Satochip: the device of specte-rs (one
 ...
 ...               Simulator, factory-fresh (default; the test vector is written through the
 ...               device, as the first use of a card is):
-...               robot --pythonpath rust/board/tools tests/robot/trusted_reader
+...               robot --pythonpath rust/board/tools tests/trusted_reader
 ...               A card in a reader of the bench (non-mutating journeys only; the lease of the
 ...               place is held by the caller):
 ...               robot --variable CARD_SOCKET:/path/of/the/relay.sock ...

@@ -233,8 +233,12 @@ card_ready() {  # the relay on the card and the card answering: a few tries, as 
   echo "the card behind the relay does not answer" >&2; exit 1
 }
 
-lease() {  # the lease of the place of the card of the bench (labgrid): the one way to that card
-  LG_USERNAME="${LG_USERNAME:-vcard-satochip-$$}" labgrid-client -x "$COORD" -p "$PLACE" "$@"
+lease() {  # the lease of the place of the card of the bench (labgrid): the one way to that card.
+  # Under the name it was taken with ($WORK/lease.identity): `down` gives back what `up` took,
+  # whoever calls it.
+  local name="${LG_USERNAME:-}"
+  [ -f "$WORK/lease.identity" ] && name="$(cat "$WORK/lease.identity")"
+  LG_USERNAME="${name:-vcard-satochip-$$}" labgrid-client -x "$COORD" -p "$PLACE" "$@"
 }
 
 bench_ready() {  # the control port of the card of the bench answering
@@ -251,7 +255,7 @@ bench_ready() {  # the control port of the card of the bench answering
 bench_up() {  # the card of the bench: the lease of its place, its unit started (a JVM is new:
   # the applet factory-fresh), the reader waited for, the card set up. `down` gives the place
   # back. One applet version, that of the card of the bench (VCARD_VERSION of its unit).
-  local version="$1" other
+  local version="$1" other name
   mkdir -p "$WORK"
   command -v labgrid-client > /dev/null || { echo "no labgrid-client: the card of the bench is had through its lease" >&2; exit 2; }
   if [ -f "$WORK/lease" ]; then
@@ -260,10 +264,11 @@ bench_up() {  # the card of the bench: the lease of its place, its unit started 
       "VCARD_WORK is the directory of this one" >&2; exit 2; }
     echo "already up: $WORK (the card of the bench)"; exit 0
   fi
-  if ! lease acquire > "$WORK/lease.log" 2>&1; then
+  name="${LG_USERNAME:-vcard-satochip-$$}"
+  if ! LG_USERNAME="$name" labgrid-client -x "$COORD" -p "$PLACE" acquire > "$WORK/lease.log" 2>&1; then
     log_tail "$WORK/lease.log" 3; echo "the place $PLACE is not to be had: another lane holds its lease" >&2; exit 1
   fi
-  echo 1 > "$WORK/lease"
+  echo 1 > "$WORK/lease"; echo "$name" > "$WORK/lease.identity"
   mkdir -p "$WORK/run"; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
   bench_fresh "$version"
 }
@@ -353,7 +358,7 @@ case "${1:-}" in
       "$0" down > /dev/null; exec "$0" up "$version"
     fi
     stop_pid "$WORK/relay.pid"
-    answer="$(control fresh)"
+    answer="$(control fresh)" || answer=""   # a bridge that does not answer: the chain comes up again
     if [ "$answer" != "OK fresh" ]; then
       echo "the bridge did not answer \`fresh\` (${answer:-nothing}): the chain comes up again" >&2
       "$0" down > /dev/null; exec "$0" up "$version"
@@ -382,14 +387,20 @@ case "${1:-}" in
     echo "# the reader: $READER"
     ;;
   down)
+    # a chain of another checkout at $WORK is not this one's to stop (as `up` refuses to take it)
+    if [ "$(cat "$WORK/checkout" 2> /dev/null)" != "$ROOT" ] && { { [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; } || [ -f "$WORK/lease" ]; }; then
+      echo "a chain of another checkout ($(cat "$WORK/checkout" 2> /dev/null)) is up at $WORK:" \
+        "not this one's to stop; VCARD_WORK is the directory of this one" >&2; exit 2
+    fi
     stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
     docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
     if [ -f "$WORK/lease" ]; then  # the card of the bench: stopped, and the place given back
       systemctl stop "$BENCH_UNIT" 2> /dev/null || true
-      lease release > /dev/null 2>&1 || true
+      lease release > /dev/null 2>&1 || echo "the place $PLACE was not given back:" \
+        "LG_USERNAME=$(cat "$WORK/lease.identity" 2> /dev/null) labgrid-client -p $PLACE release" >&2
     fi
     rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock" "$WORK/netns" "$WORK/checkout" \
-      "$WORK/lease" "$WORK/lease.log"
+      "$WORK/lease" "$WORK/lease.log" "$WORK/lease.identity"
     echo "down: $WORK"
     ;;
   *)

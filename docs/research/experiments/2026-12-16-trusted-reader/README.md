@@ -11,7 +11,7 @@ were added; everything else was run as it is.
   (already: `--wallet=real`, `--smartcard=unix:<relay>`, a console on its standard streams, a
   PNG of every frame with `--dump=`), the relay `satochip-tool serve`, and the journeys that
   drive the console. Run as they are, on the simulator and on the card of the bench.
-- **Robot Framework**: `tests/robot/trusted_reader/satochip_trusted_reader.robot` (one story,
+- **Robot Framework**: `tests/trusted_reader/satochip_trusted_reader.robot` (one story,
   four tests) over `rust/board/tools/trusted_reader.py`, a library of 21 keywords that wrap
   what exists (`console.LoopbackPort`, `journey.Device`, `journey.Core`, `satochip_journey`).
   `python/specter_harness/` is not touched: its targets are the spec model, the legacy
@@ -127,7 +127,7 @@ The Robot suite:
 
 ```
 SPECTE_LOOPBACK=$T/examples/loopback SPECTE_WINDOW=$T/examples/window SATOCHIP_TOOL=$T/satochip-tool \
-  .venv/bin/robot --pythonpath rust/board/tools tests/robot/trusted_reader \
+  .venv/bin/robot --pythonpath rust/board/tools tests/trusted_reader \
   [--variable SURFACE:window]                                  # the desktop window, needs a DISPLAY
   [--variable CARD_SOCKET:/path/of/a/served/relay.sock]        # a card in a reader; provisions nothing
 ```

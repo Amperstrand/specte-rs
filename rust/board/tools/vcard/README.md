@@ -14,7 +14,8 @@ namespace of their own (the container on no network, the bridge entered into it 
 `nsenter`): the four ports of the chain, in `$VCARD_WORK/ports`, are 35963 and 35967..35969
 *there*. Nothing else reaches the card, and no other run takes a port of it. The hands of the
 user reach the bridge through the runner: `vcard_satochip.sh control ping|unplug|replug|
-cycle|fresh`. A chain belongs to the checkout that started it (`$VCARD_WORK/checkout`): a
+cycle|fresh`. A chain belongs to the checkout that started it (`$VCARD_WORK/checkout`), and
+`down` of another checkout refuses it as `up` does: a
 second checkout is refused until `VCARD_WORK` names a directory of its own. Where `nsenter`
 is not permitted, `VCARD_NETWORK=host` puts the pcscd and the bridge on the network of the
 host as before (the ports probed below the range of the ephemeral ones, and the slot listening

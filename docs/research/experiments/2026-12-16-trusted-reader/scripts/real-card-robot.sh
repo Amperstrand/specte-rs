@@ -34,7 +34,7 @@ cd "$W"
 PYTHONDONTWRITEBYTECODE=1 SPECTE_LOOPBACK="$T/examples/loopback" SPECTE_WINDOW="$T/examples/window" \
   SATOCHIP_TOOL="$TOOL" timeout 420 "$W/.venv/bin/robot" --pythonpath rust/board/tools \
   --outputdir "$RUN/robot" --variable "CARD_SOCKET:$SOCK" --loglevel INFO:INFO \
-  tests/robot/trusted_reader > "$RUN/robot.out" 2>&1 < /dev/null
+  tests/trusted_reader > "$RUN/robot.out" 2>&1 < /dev/null
 rc=$?
 kill "$relay" 2>/dev/null; wait "$relay" 2>/dev/null; relay=""
 tail -22 "$RUN/robot.out"
