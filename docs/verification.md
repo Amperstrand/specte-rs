@@ -240,11 +240,11 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
 
 - the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 65 files (51 `test_*.py` of
   `rust/board/tools/`, `tools/specgen/` and `tools/`, and 14 `tools/test_*.sh`),
-  833 tests (831 passed, 2 skipped by a test) at `415fcb60`, the gate of #488; the file that
-  joined is `tools/test_ur_patch_guard.py`, of which one test reads this tree: where every
-  workspace takes `ur` from (#487). A file goes in the list when the worst of three runs
-  alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in
-  the script), and never by a glob.
+  834 tests (832 passed, 2 skipped by a test) at `16062e85`, read by the gate of #488; the file
+  that joined is `tools/test_ur_patch_guard.py`, of which one test reads this tree: where
+  every workspace takes `ur` from (#487). A file goes in the list when the worst of three
+  runs alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in the script),
+  and never by a glob.
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).
