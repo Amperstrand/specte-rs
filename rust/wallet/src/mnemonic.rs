@@ -1,6 +1,14 @@
 //! The `bip39` crate does the work; this module exists only because the legacy device
 //! reports a mnemonic with unknown words, a wrong word count or a bad checksum as
-//! `KeyStoreError`, a class no crate returns.
+//! `KeyStoreError`, a class no crate returns, and because the crate reads a mnemonic
+//! with more ease than the device does.
+//!
+//! The words are read as the device reads them (D21, 2026-12-18). [`is_valid`] is
+//! `bip39.mnemonic_is_valid` of the legacy, which asks `mnemonic_to_bytes`
+//! (f469-disco/libs/common/embit/src/embit/bip39.py:10-63): the words are what a split on
+//! one space gives, each is in the list as written, and nothing is normalized. [`to_seed`],
+//! and what is built on it, are `RAMKeyStore.set_mnemonic` (src/keystore/ram.py:54-64):
+//! the words are stripped as `str.strip()` does it on the device, then judged as above.
 //!
 //! A caller that wants the key of the words alone calls [`root_key`]: the seed never
 //! leaves that function, and its bytes are wiped the moment the key is built. One that
@@ -17,29 +25,53 @@ use zeroize::Zeroizing;
 
 use crate::{error::Error, key::HdKey};
 
+/// The blank `str.strip()` of the MicroPython of the device takes off: that of ASCII, a
+/// vertical tab and a form feed included, and nothing else. Measured on the oracle
+/// (`fa39eb7`, 2026-12-18): U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029,
+/// U+202F, U+205F and U+3000 stay, where the `str::trim` of Rust would take them.
+fn is_device_blank(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\u{0b}' | '\u{0c}' | '\r')
+}
+
+/// The words as the device holds them: `mnemonic.strip()` before `set_mnemonic` judges
+/// them (src/keystore/ram.py:62).
+pub fn strip(words: &str) -> &str {
+    words.trim_matches(is_device_blank)
+}
+
+/// The mnemonic as the device reads one: the words are what a split on one space gives
+/// (`bip39.py:13`), so a double, a leading or a trailing space is no word (`:20-21`), and
+/// they are read as written: the crate alone would take a word in any spelling NFKD makes
+/// one, and between any blanks (`Mnemonic::parse_in`).
+fn parse(words: &str) -> Result<Mnemonic, Error> {
+    if words.split(' ').any(str::is_empty) {
+        return Err(Error::KeyStoreError);
+    }
+    let parsed = Mnemonic::parse_in(Language::English, words).map_err(|_| Error::KeyStoreError)?;
+    if parsed.words().ne(words.split(' ')) {
+        return Err(Error::KeyStoreError);
+    }
+    Ok(parsed)
+}
+
 /// Whether the mnemonic is a valid English BIP-39 mnemonic: known words, a valid word
-/// count and a valid checksum.
-///
-/// The words are read as `str.split` reads them without an argument, so a double, a
-/// leading or a trailing blank between and around them is no error here, and the key is
-/// the one of the same words with one space between each. The device refuses such a
-/// mnemonic with `Invalid mnemonic` (`bip39.mnemonic_is_valid` goes through a split on
-/// one space, f469-disco/libs/common/embit/src/embit/bip39.py:13-16, :66-72;
-/// `src/keystore/ram.py:62-64`): a divergence the port keeps, `DIV.mnemonic-spaces`.
+/// count and a valid checksum, as `bip39.mnemonic_is_valid` of the legacy says
+/// (`bip39.py:66-72`). The words are judged as they are: a blank before or after them,
+/// or another than one space between them, makes no mnemonic.
 pub fn is_valid(mnemonic: &str) -> bool {
-    Mnemonic::parse_in(Language::English, mnemonic).is_ok()
+    parse(mnemonic).is_ok()
 }
 
 /// 64 bytes of PBKDF2-HMAC-SHA512 over the mnemonic, salted with `mnemonic` and the
 /// passphrase, as the legacy takes both (`mnemonic_to_seed` of the embit vendored in the
 /// firmware, f469-disco/libs/common/embit/src/embit/bip39.py:75-87): the passphrase salts the seed as it
 /// was typed, not in the form NFKD gives it. An invalid mnemonic is a `KeyStoreError`.
+/// The words are those of [`strip`], as `set_mnemonic` holds them before it derives.
 ///
 /// The seed is returned as it is: wiping it is the caller's work. A caller that only
 /// wants the key of it calls [`root_key`].
 pub fn to_seed(mnemonic: &str, passphrase: &str) -> Result<[u8; 64], Error> {
-    let parsed =
-        Mnemonic::parse_in(Language::English, mnemonic).map_err(|_| Error::KeyStoreError)?;
+    let parsed = parse(strip(mnemonic))?;
     Ok(parsed.to_seed_normalized(passphrase))
 }
 
@@ -69,8 +101,8 @@ pub enum SeedQr {
 /// lowercase hex (`hexlify(qr_msg).decode()`) and the code holds the bytes. An invalid
 /// mnemonic is a `KeyStoreError`.
 pub fn seed_qr(words: &str, form: SeedQr) -> Result<(String, Vec<u8>), Error> {
-    let mnemonic =
-        Mnemonic::parse_in(Language::English, words).map_err(|_| Error::KeyStoreError)?;
+    let words = strip(words);
+    let mnemonic = parse(words)?;
     Ok(match form {
         // `qr_msg = self.mnemonic; msg = self.mnemonic`: the phrase as the device holds it
         SeedQr::Plaintext => (words.to_string(), words.as_bytes().to_vec()),
@@ -157,12 +189,84 @@ mod tests {
         assert_eq!(root_key("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon", ""), Err(Error::KeyStoreError));
     }
 
+    /// The words are what a split on one space gives (`bip39.py:13`): another blank than
+    /// one space between them, or one before or after them, and the device refuses the
+    /// mnemonic (`bip39.mnemonic_is_valid`; judged before any screen, src/specter.py:669-670).
+    #[test]
+    fn the_words_are_split_on_one_space() {
+        let leading = format!(" {WORDS}");
+        let trailing = format!("{WORDS} ");
+        let double = format!("{}about", "abandon  ".repeat(11));
+        let tab = WORDS.replace(' ', "\t");
+        let nbsp = WORDS.replace(' ', "\u{a0}");
+        let ideographic = format!("\u{3000}{WORDS}\u{3000}");
+        for written in [leading.as_str(), trailing.as_str()] {
+            assert!(!is_valid(written), "{written:?}");
+        }
+        for written in [
+            double.as_str(),
+            tab.as_str(),
+            nbsp.as_str(),
+            ideographic.as_str(),
+        ] {
+            assert!(!is_valid(written), "{written:?}");
+            assert_eq!(
+                to_seed(written, ""),
+                Err(Error::KeyStoreError),
+                "{written:?}"
+            );
+        }
+    }
+
+    /// The crate reads a word in any spelling NFKD makes one; the device reads it as
+    /// written, and a word not in the list is no word (`bip39.py:20-21`).
+    #[test]
+    fn the_words_are_read_as_written() {
+        let fullwidth = WORDS.replace('a', "\u{ff41}");
+        let decomposed = WORDS.replace('o', "\u{f6}");
+        for written in [fullwidth.as_str(), decomposed.as_str()] {
+            assert!(!is_valid(written), "{written:?}");
+            assert_eq!(
+                root_key(written, ""),
+                Err(Error::KeyStoreError),
+                "{written:?}"
+            );
+        }
+        assert!(!is_valid(&WORDS.to_uppercase()));
+    }
+
+    /// `set_mnemonic` strips the words before it judges them (src/keystore/ram.py:62),
+    /// with the `str.strip()` of the device: the blanks of ASCII, and not the others
+    /// (measured on the oracle, 2026-12-18). `bip39.mnemonic_is_valid` strips nothing.
+    #[test]
+    fn the_key_is_made_of_the_words_the_device_strips() {
+        let key = to_seed(WORDS, "").expect("the seed of the words");
+        for padded in [
+            format!("\t{WORDS}\r\n"),
+            format!(" {WORDS} "),
+            format!("\u{b}{WORDS}\u{c}"),
+        ] {
+            assert!(!is_valid(&padded), "judged as written: {padded:?}");
+            assert_eq!(to_seed(&padded, ""), Ok(key), "{padded:?}");
+        }
+        for kept in [
+            format!("\u{a0}{WORDS}"),
+            format!("{WORDS}\u{2028}"),
+            format!("\u{3000}{WORDS}"),
+        ] {
+            assert_eq!(to_seed(&kept, ""), Err(Error::KeyStoreError), "{kept:?}");
+        }
+    }
+
     /// The three forms of the code of the recovery phrase, as the legacy's simulator shows
     /// them for the test mnemonic (#198): the words, four digits per word, and the entropy
     /// itself under its hex.
     #[test]
     fn the_code_of_the_phrase_in_its_three_forms() {
         let (text, bytes) = seed_qr(WORDS, SeedQr::Plaintext).expect("plaintext");
+        assert_eq!((text.as_str(), bytes.as_slice()), (WORDS, WORDS.as_bytes()));
+        // the phrase as the device holds it: stripped (`self.mnemonic`)
+        let (text, bytes) = seed_qr(&format!(" {WORDS}\t"), SeedQr::Plaintext).expect("plaintext");
         assert_eq!((text.as_str(), bytes.as_slice()), (WORDS, WORDS.as_bytes()));
         let (digits, bytes) = seed_qr(WORDS, SeedQr::Digits).expect("digits");
         assert_eq!(digits, format!("{}{}", "0000".repeat(11), "0003"));

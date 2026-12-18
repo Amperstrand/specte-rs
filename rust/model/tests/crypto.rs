@@ -2878,6 +2878,46 @@ fn words_that_make_no_key_get_no_prompt() {
     assert_eq!(model.state, "menu.main");
 }
 
+/// The words of an import reach the wallet as the legacy cut them from the request,
+/// blanks included (`bip39.mnemonic_is_valid` strips nothing, src/specter.py:666-670):
+/// whether they make a key is the wallet's to say, and the device refuses a blank before
+/// or after them (`docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md`).
+#[test]
+fn an_import_hands_the_wallet_the_words_as_cut() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let padded = format!(" {WORDS}\t");
+    // the wallet of this test counts words and trims nothing: twelve words make a key
+    let screen = model
+        .host_begin(&padded)
+        .expect("twelve words for the wallet of the test");
+    assert_eq!(screen.state, "mnemonic.imported");
+    assert_eq!(model.str_var("import words"), padded);
+    assert_eq!(log.so_far()[..1], [format!("valid {padded}")]);
+}
+
+/// The backup strips the words as the device does before it judges them
+/// (`stream.read().strip()`, src/apps/backup.py:23): the blanks of ASCII, and only those
+/// (measured on the oracle, 2026-12-18: U+00A0, U+2028 and U+3000 stay, where the
+/// `str::trim` of Rust would take them).
+#[test]
+fn the_backup_strips_the_blanks_of_the_device_and_no_others() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let screen = model
+        .host_begin(&format!("bip39: \t{WORDS}\r\n"))
+        .expect("the prompt");
+    assert_eq!(screen.state, "prompt.backup");
+    assert_eq!(log.so_far()[..1], [format!("valid {WORDS}")]);
+    assert_eq!(model.str_var("mnemonic"), WORDS);
+    // a no-break space is not a blank of the device: it stays with the first word
+    let kept = format!("\u{a0}{WORDS}");
+    model
+        .host_begin(&format!("bip39: {kept}"))
+        .expect("the wallet of this test counts words");
+    assert_eq!(log.so_far()[2..], [format!("valid {kept}")]);
+}
+
 /// The table of BIP-85 lists what the app derives from the key, and never the words of
 /// another key: a wallet that holds words and derives nothing shows none (the test vector
 /// stands in for no derivation), and where nothing is known of a key the flow holds what

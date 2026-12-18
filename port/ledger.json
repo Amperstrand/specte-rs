@@ -1359,23 +1359,28 @@
         "rust/wallet/src/mnemonic.rs",
         "the embit of the legacy"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "accepts a mnemonic with double, leading or trailing spaces",
       "kind": "finding",
-      "closes_when": "Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted.",
+      "closes_when": "Closed on main (2026-12-18, the lane parity/differential-fuzz under D21, #501, #503): the port is strict, single spaces, as the firmware, with a test. `is_valid` judges the words as written, as `bip39.mnemonic_is_valid` does; a key is made of them once the blanks of ASCII at their ends are taken off, as `set_mnemonic` does (src/keystore/ram.py:62). The run of the differential tool on the same 25,000 cases: the 407 rows of the family are at parity, and no other row moved (docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md).",
       "evidence": [
         {
           "file": "rust/wallet/src/mnemonic.rs",
-          "find": "Mnemonic::parse_in(Language::English, mnemonic)"
+          "test": "the_words_are_split_on_one_space"
         },
         {
-          "file": "rust/crypto/README.md",
-          "find": "refuses a leading, trailing or doubled one"
+          "file": "rust/wallet/src/mnemonic.rs",
+          "test": "the_key_is_made_of_the_words_the_device_strips"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md",
+          "find": "407 rows moved, all to parity, and no other row moved"
         }
       ],
       "issue": "#88",
       "about": [],
-      "tier": "B"
+      "tier": "B",
+      "closed_by": "the lane parity/differential-fuzz (2026-12-18, D21 on #501, #503)"
     },
     {
       "id": "vectors-without-port",

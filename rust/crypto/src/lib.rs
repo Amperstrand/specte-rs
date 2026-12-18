@@ -122,7 +122,9 @@ impl Loaded {
         Ok(Loaded {
             root,
             fingerprint,
-            words: Zeroizing::new(words.to_string()),
+            // the words as the device holds them: `self.mnemonic = mnemonic.strip()`
+            // before the key is made of it (src/keystore/ram.py:62)
+            words: Zeroizing::new(mnemonic::strip(words).to_string()),
             blinding: message::master_blinding_key(&seed[..]),
         })
     }

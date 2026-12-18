@@ -243,26 +243,6 @@
     "note": "a2b_base64 of the MicroPython of the device skips what is not the alphabet and takes loose padding; the port refuses anything but the canonical form. A decision of the port, written in its README."
   },
   {
-    "id": "mnemonic-spaces",
-    "state": "accepted",
-    "reference": "rust/wallet/src/mnemonic.rs, `is_valid`; DIV.mnemonic-spaces",
-    "kinds": [
-      "mnemonic_is_valid",
-      "seed",
-      "root_key"
-    ],
-    "when": {
-      "verdict": [
-        "value-mismatch",
-        "legacy-refuses",
-        "port-refuses",
-        "class-mismatch"
-      ],
-      "tag": "mnemonic:blanks"
-    },
-    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key. Kept: the words are the words whatever blank stands between them, and the key is the one of the mnemonic written with single spaces."
-  },
-  {
     "id": "qr-empty-payload",
     "state": "accepted",
     "reference": "rust/qr-encode/src/lib.rs, Error::EmptyPayload; #472",
