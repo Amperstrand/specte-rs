@@ -19,6 +19,13 @@ use crate::{error::Error, key::HdKey};
 
 /// Whether the mnemonic is a valid English BIP-39 mnemonic: known words, a valid word
 /// count and a valid checksum.
+///
+/// The words are read as `str.split` reads them without an argument, so a double, a
+/// leading or a trailing blank between and around them is no error here, and the key is
+/// the one of the same words with one space between each. The device refuses such a
+/// mnemonic with `Invalid mnemonic` (`bip39.mnemonic_is_valid` goes through a split on
+/// one space, f469-disco/libs/common/embit/src/embit/bip39.py:13-16, :66-72;
+/// `src/keystore/ram.py:62-64`): a divergence the port keeps, `DIV.mnemonic-spaces`.
 pub fn is_valid(mnemonic: &str) -> bool {
     Mnemonic::parse_in(Language::English, mnemonic).is_ok()
 }
