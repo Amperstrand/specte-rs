@@ -62,7 +62,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or "/root/.cargo-target") / "debug" / "specte-fuzz-driver"
+# where the tools of the tree build (`tools/regen.py`, `tools/obligations.py`): `build/cargo-target`
+# of the tree, or what `CARGO_TARGET_DIR` names; never the shared target directory of a host
+DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or ROOT / "build" / "cargo-target") / "debug" / "specte-fuzz-driver"
 LEDGER = Path(__file__).with_name("known_divergences.json")
 
 TEST_WORDS = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
@@ -838,6 +840,22 @@ class Side:
 class Port(Side):
     def __init__(self, driver: Path):
         super().__init__("the port", [str(driver)])
+
+    def start(self):
+        super().start()
+        # a driver built before a kind was added answers the kind as an unknown command: said
+        # here, once, before a case is asked
+        said = self.ask({"id": 0, "cmd": "hello"})
+        commands = said.get("commands") if isinstance(said, dict) else None
+        if not isinstance(commands, list):
+            self.stop()
+            raise SystemExit("the driver at %s does not answer `hello`: an old build? "
+                             "cargo build -p specte-fuzz-driver" % self.command[0])
+        missing = sorted(kind for kind in KINDS if kind not in commands)
+        if missing:
+            self.stop()
+            raise SystemExit("the driver at %s was built before there were %s: "
+                             "cargo build -p specte-fuzz-driver" % (self.command[0], ", ".join(missing)))
 
     def ask(self, case):
         answer = super().ask(case)
