@@ -335,7 +335,12 @@ fn answer(keys: &mut Keys, case: &Fields) -> Value {
                 }
             }
         }
-        "host_fingerprint" | "host_xpub" | "host_signmessage" | "host_addwallet" => host(case),
+        "host_fingerprint"
+        | "host_xpub"
+        | "host_signmessage"
+        | "host_addwallet"
+        | "host_showaddr"
+        | "host_verify_address" => host(case),
         other => json!({ "unreachable": format!("unknown command {other:?}") }),
     }
 }
@@ -380,26 +385,69 @@ fn host(case: &Fields) -> Value {
         }
         "host_xpub" => json!({ "line": line(crypto.answer("xpub", args, network_name)) }),
         "host_signmessage" => json!({ "line": line(crypto.sign_message(args, network_name)) }),
-        "host_addwallet" => {
-            // `host_wallet` of the model (rust/model/src/host_answer.rs:60-69): the name is
-            // what stands before the first `&`, and `Imported` where there is none or it is
-            // empty; the rest is the descriptor
-            let (name, descriptor) = match args.split_once('&') {
-                Some((name, descriptor)) => {
-                    (if name.is_empty() { "Imported" } else { name }, descriptor)
+        "host_addwallet" => json!({
+            "addwallet": wallet_added(&mut crypto, args),
+            "listwallets": line(crypto.answer("listwallets", "", network_name)),
+        }),
+        "host_showaddr" | "host_verify_address" => {
+            // a wallet the host added before the request, or none: the `Default` wallet is
+            // there in both
+            let added = match case.get("add").and_then(Value::as_str) {
+                Some(add) => wallet_added(&mut crypto, add),
+                None => String::from("none"),
+            };
+            let (word, request) = if text(case, "cmd") == "host_showaddr" {
+                ("showaddr", format!("showaddr {args}"))
+            } else {
+                // no command word: the wallets app reads the request as one to verify an
+                // address when its first 40 bytes name an index, or under the scheme of
+                // Bitcoin (`parse_stream`, src/apps/wallets/manager.py:196-203)
+                let request = text(case, "request");
+                let head = &request.as_bytes()[..request.len().min(40)];
+                let names_an_index = head.windows(6).any(|window| window == b"index=");
+                if !request.starts_with("bitcoin:")
+                    && !request.starts_with("BITCOIN:")
+                    && !names_an_index
+                {
+                    return json!({ "unreachable": "the wallets app does not read the request as one to verify an address" });
                 }
-                None => ("Imported", args),
+                ("verify_address", request.to_string())
             };
-            let added = match crypto.check_wallet(name, descriptor) {
-                Err(refused) => refused,
-                Ok(_) => match crypto.add_wallet(name, descriptor) {
-                    Ok(()) => String::from("success"),
-                    Err(refused) => refused,
-                },
-            };
-            json!({ "addwallet": added, "listwallets": line(crypto.answer("listwallets", "", network_name)) })
+            // `host_begin` of the model: one with its command word is what follows the word
+            let asked = request
+                .strip_prefix(&format!("{word} "))
+                .unwrap_or(&request);
+            // the host is answered the address `showaddr` shows, or success for one it
+            // verified, however the screen closes (`wallet.address`, rust/model/src/host.rs)
+            let answered =
+                crypto
+                    .show_address(word, asked, network_name)
+                    .map(|shown| match (&shown, word) {
+                        (_, "verify_address") => String::from("success"),
+                        (Some(shown), _) => shown.address.clone(),
+                        (None, _) => String::from("success"),
+                    });
+            json!({ "addwallet": added, "line": line(answered) })
         }
-        _ => unreachable!("the caller names the four host commands"),
+        _ => unreachable!("the caller names the host commands"),
+    }
+}
+
+/// What the host reads for an `addwallet` request: the check of the model, then the adding.
+fn wallet_added(crypto: &mut RealCrypto, args: &str) -> String {
+    // `host_wallet` of the model (rust/model/src/host_answer.rs:60-69): the name is
+    // what stands before the first `&`, and `Imported` where there is none or it is
+    // empty; the rest is the descriptor
+    let (name, descriptor) = match args.split_once('&') {
+        Some((name, descriptor)) => (if name.is_empty() { "Imported" } else { name }, descriptor),
+        None => ("Imported", args),
+    };
+    match crypto.check_wallet(name, descriptor) {
+        Err(refused) => refused,
+        Ok(_) => match crypto.add_wallet(name, descriptor) {
+            Ok(()) => String::from("success"),
+            Err(refused) => refused,
+        },
     }
 }
 

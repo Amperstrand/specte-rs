@@ -2066,7 +2066,8 @@
     "tools/differential/README.md: the tool (rust/fuzz-driver, mp_oracle.py, orchestrator.py, known_divergences.json)",
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md: 21,000 cases, 18,448 at parity, 2,019 known on 12 families, 533 unreachable on both sides, none unexplained; 7 of the families were not on the books and share six issues",
     "2026-12-17, the run: xpub m/0x10 answers the key of m/16 on the device and `Invalid path` on the port (#467); a wallet with no name is `Imported` on the port and `Untitled` on the device (#470); addwallet of a tr() descriptor answers `Can't parse descriptor` where D14 says `not in this build` (#471)",
-    "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)"
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)",
+    "docs/research/experiments/2026-12-18-differential-addresses/README.md: showaddr and verify_address, 800 cases, 528 at parity, 182 on 4 families, 90 unreachable; a family not on the books (#479: the device answers `Unknown error` alone, the port the message of the exception) and the index of a verification read otherwise than the device does (#467)"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2087,14 +2088,15 @@
    "owner_approval_required": false,
    "artifacts": [
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md",
-    "tools/differential/"
+    "tools/differential/",
+    "docs/research/experiments/2026-12-18-differential-addresses/README.md"
    ],
    "related": [
     "IMP-016",
     "IMP-004",
     "docs/research/differential-mbt-tooling.md"
    ],
-   "measured": "2026-12-17, from 7c3e2200: three runs on three seeds end with 0, every case at parity, known or unreachable; the replay of the 690 mismatches of the first run ends the same way (479 known, 203 out of the domain, 8 at parity); nothing of the product was changed"
+   "measured": "2026-12-17, from 7c3e2200: three runs on three seeds end with 0, every case at parity, known or unreachable; the replay of the 690 mismatches of the first run ends the same way (479 known, 203 out of the domain, 8 at parity); nothing of the product was changed; 2026-12-18, from df61b580: two kinds more, three runs of 9,200 cases end with 0, every case at parity, known or unreachable; nothing of the product was changed"
   }
  ]
 }

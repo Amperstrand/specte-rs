@@ -50,6 +50,7 @@ import argparse
 import base64
 import contextlib
 import hashlib
+import hmac
 import json
 import os
 import random
@@ -135,6 +136,155 @@ def path_of(rng: random.Random) -> str:
 
 def network_of(rng: random.Random) -> str:
     return pick(rng, NETWORKS, [1, 1, 6, 1])
+
+
+# The addresses of the device, as the networks write them: the prefix of Bech32, and the
+# version byte of an address of P2PKH and of P2SH.
+HRP = {"main": "bc", "test": "tb", "regtest": "bcrt", "signet": "tb"}
+P2PKH_VERSION = {"main": 0x00, "test": 0x6F, "regtest": 0x6F, "signet": 0x6F}
+P2SH_VERSION = {"main": 0x05, "test": 0xC4, "regtest": 0xC4, "signet": 0xC4}
+_CURVE_P = 2 ** 256 - 2 ** 32 - 977
+_CURVE_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+_CURVE_G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+            0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+
+
+def _point_add(one, other):
+    """The sum of two points of secp256k1, `None` being the point at infinity."""
+    if one is None:
+        return other
+    if other is None:
+        return one
+    if one[0] == other[0]:
+        if (one[1] + other[1]) % _CURVE_P == 0:
+            return None
+        slope = 3 * one[0] * one[0] * pow(2 * one[1], -1, _CURVE_P) % _CURVE_P
+    else:
+        slope = (other[1] - one[1]) * pow(other[0] - one[0], -1, _CURVE_P) % _CURVE_P
+    x = (slope * slope - one[0] - other[0]) % _CURVE_P
+    return (x, (slope * (one[0] - x) - one[1]) % _CURVE_P)
+
+
+def _point_mul(number: int):
+    result, base = None, _CURVE_G
+    while number:
+        if number & 1:
+            result = _point_add(result, base)
+        base = _point_add(base, base)
+        number >>= 1
+    return result
+
+
+def _hash160(data: bytes) -> bytes:
+    return hashlib.new("ripemd160", hashlib.sha256(data).digest()).digest()
+
+
+def _steps_of(path: str) -> list:
+    """The steps of a path the tool writes itself (`m/84h/1h/0h/0/5`)."""
+    steps = []
+    for body in path.strip("/").split("/"):
+        if not body or body == "m":
+            continue
+        hardened = body[-1] in "hH'"
+        steps.append(int(body.rstrip("hH'") if hardened else body) + (0x80000000 if hardened else 0))
+    return steps
+
+
+def _public_key(words: str, passphrase: str, path: str) -> bytes:
+    """The compressed public key at the path, from BIP-39 and BIP-32 as the device reads
+    them: a third derivation, asked of neither side, for the requests that carry an
+    address."""
+    seed = hashlib.pbkdf2_hmac("sha512", words.encode(), ("mnemonic" + passphrase).encode(), 2048)
+    derived = hmac.new(b"Bitcoin seed", seed, hashlib.sha512).digest()
+    key, chain = int.from_bytes(derived[:32], "big"), derived[32:]
+    for step in _steps_of(path):
+        if step >= 0x80000000:
+            data = b"\x00" + key.to_bytes(32, "big") + step.to_bytes(4, "big")
+        else:
+            x, y = _point_mul(key)
+            data = (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big") + step.to_bytes(4, "big")
+        derived = hmac.new(chain, data, hashlib.sha512).digest()
+        key = (int.from_bytes(derived[:32], "big") + key) % _CURVE_N
+        chain = derived[32:]
+    x, y = _point_mul(key)
+    return (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big")
+
+
+def fingerprint_of(words: str, passphrase: str) -> str:
+    """The fingerprint of the master key of a mnemonic (four bytes, eight characters), as the
+    device answers `fingerprint`."""
+    return _hash160(_public_key(words, passphrase, "m"))[:4].hex()
+
+
+def _bech32(prefix: str, program: bytes) -> str:
+    charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+
+    def polymod(values):
+        generators = [0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3]
+        check = 1
+        for value in values:
+            top = check >> 25
+            check = (check & 0x1FFFFFF) << 5 ^ value
+            for i in range(5):
+                check ^= generators[i] if (top >> i) & 1 else 0
+        return check
+
+    grouped, acc, bits = [0], 0, 0
+    for value in program:
+        acc = (acc << 8) | value
+        bits += 8
+        while bits >= 5:
+            bits -= 5
+            grouped.append((acc >> bits) & 31)
+    if bits:
+        grouped.append((acc << (5 - bits)) & 31)
+    expanded = [ord(char) >> 5 for char in prefix] + [0] + [ord(char) & 31 for char in prefix]
+    check = polymod(expanded + grouped + [0] * 6) ^ 1
+    return prefix + "1" + "".join(charset[value] for value in grouped + [(check >> 5 * (5 - i)) & 31 for i in range(6)])
+
+
+def _base58check(payload: bytes) -> str:
+    alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    payload += hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    number, text = int.from_bytes(payload, "big"), ""
+    while number:
+        number, rest = divmod(number, 58)
+        text = alphabet[rest] + text
+    return "1" * (len(payload) - len(payload.lstrip(b"\x00"))) + text
+
+
+def address_of(words: str, passphrase: str, path: str, script_type: str, network: str) -> str:
+    """The address of the key of the device at the path, as `showaddr` answers it."""
+    digest = _hash160(_public_key(words, passphrase, path))
+    if script_type == "wpkh":
+        return _bech32(HRP[network], digest)
+    if script_type == "sh-wpkh":
+        return _base58check(bytes([P2SH_VERSION[network]]) + _hash160(b"\x00\x14" + digest))
+    if script_type == "pkh":
+        return _base58check(bytes([P2PKH_VERSION[network]]) + digest)
+    raise ValueError("no address of this form: %r" % script_type)
+
+
+def _mp_int(text: str):
+    """`int()` of MicroPython, as the legacy reads the index of a request (`int(arg[6:])`,
+    src/apps/wallets/manager.py:267): or `None` where it raises."""
+    body = text.strip(" \t\n\r\x0b\x0c")
+    sign = 1
+    if body[:1] and body[:1] in "+-":
+        sign, body = (-1 if body[0] == "-" else 1), body[1:]
+    radix = 10
+    for prefix, base in (("0x", 16), ("0X", 16), ("0b", 2), ("0B", 2), ("0o", 8), ("0O", 8)):
+        if body.startswith(prefix):
+            body, radix = body[len(prefix):], base
+            if not body:
+                return 0
+            break
+    if not body or body.startswith("_") or body.endswith("_") or "__" in body:
+        return None
+    try:
+        return sign * int(body.replace("_", ""), radix)
+    except ValueError:
+        return None
 
 
 def mnemonic_of(rng: random.Random, whitespace: bool = True) -> tuple[str, str]:
@@ -236,6 +386,84 @@ def signmessage_of(rng: random.Random) -> str:
     return path_of(rng) + " " + message_of(rng)
 
 
+SHOWADDR_SCRIPTS = ["wpkh", "wpkh", "wpkh", "wpkh", "sh-wpkh", "pkh", "wsh", "sh-wsh", "sh", "WPKH", "", "tr"]
+ACCOUNTS = ["84h", "84h", "84h", "84h", "49h", "44h", "48h", "86h", "0"]
+INDEXES = ["0", "1", "5", "1000", "2147483647", "2147483648", "-1", "0x10", "0h", "1'", "1_0", ""]
+
+
+def showaddr_args_of(rng: random.Random, coin: str, fingerprint: str):
+    """`<script type> <path>[,<path>...][ <redeem script>]`, as the legacy `showaddr` reads
+    it (`WalletManager.process_host_command`, src/apps/wallets/manager.py:275-286), and
+    whether a wallet of the device owns the address it names (the `Default` wallet:
+    `wpkh`, `84h`, the coin of the network, the branches 0 and 1)."""
+    script_type = pick(rng, SHOWADDR_SCRIPTS)
+    if script_type in ("wsh", "sh-wsh", "sh"):
+        return script_type + " " + pick(rng, ["m/0", "m", "", fingerprint]) + " " + pick(
+            rng, [hexes(rng, 35), hexes(rng, 34), hexes(rng, 64), "", "zz", hexes(rng, 35)[:-1], "00"]), False
+    if rng.random() < 0.5:
+        # the path of a wallet of the device: `m` or the fingerprint of the key ahead of it
+        ahead = pick(rng, ["m", "m", "m", fingerprint])
+        path = ahead + "/84h/%sh/0h%s" % (coin, pick(rng, ["/0/0", "/0/1", "/1/0", "/0/5", "/1/1000", "/0/2147483647"]))
+        owned = script_type == "wpkh"
+    else:
+        account = pick(rng, ACCOUNTS)
+        ahead = pick(rng, ["m", fingerprint, "73c5da0b", "", "M", "m/"])
+        rest = pick(rng, ["/0/0", "/0/", "/0", "/", "", "/0/2147483648", "/0/-1", "/0/0x10", "/0/0h", "/0/1_0", "//0", "/2/0", "/0/0'"])
+        path = ahead + "/" + account + "/%sh/0h" % coin + rest if account != "0" else ahead + "/0" + rest
+        owned = False
+    if rng.random() < 0.1:
+        # two paths: the legacy wants one
+        path += pick(rng, [",m/0", "," + path, ",m/84h/%sh/0h/0/0" % coin])
+        owned = False
+    args = script_type + " " + path
+    if rng.random() < 0.06:
+        # a blank ahead, or a word the legacy reads as the type of the script: no wallet then
+        args = pick(rng, [" ", "", "  wpkh m/84h/%sh/0h/0/0" % coin]) + args
+        owned = False
+    return args, owned
+
+
+def verify_request_of(rng: random.Random, words: str, passphrase: str, network: str):
+    """A request to verify an address, as a host sends it (`<address>?index=<n>`, under the
+    scheme of Bitcoin or not; `VERIFY_ADDRESS`, src/apps/wallets/manager.py:260-273), and
+    whether the address is the one of the `Default` wallet at the index the request names
+    (its branch 0: the legacy asks the first wallet for the address at the index before any
+    is compared, `find_wallet_from_address`)."""
+    coin = COIN[network]
+    number = pick(rng, [0, 1, 5, 1000])
+    index = pick(rng, ["%d" % number, "%d" % number, "%d" % number, "  %d " % number, "+%d" % number, "0%03d" % number,
+                       "0x%x" % number, "1_0", "2147483647", "2147483648", "-1", "0x10", "1h", "", "1.0", "1\x0b", "\x0b1", "00x10"])
+    read = _mp_int(index)
+    branch = pick(rng, ["0", "0", "0", "0", "1"])
+    # the address of the request: the one of the device at the index (the wallet is `wpkh`),
+    # or another one (another index, another form, the test mnemonic instead of the words)
+    shape = rng.random()
+    if shape < 0.12:
+        path, said, form = "m/84h/%sh/0h/%s/%d" % (coin, branch, number + 1), words, "wpkh"
+    elif shape < 0.16:
+        path, said, form = "m/84h/%sh/0h/%s/%d" % (coin, branch, number), TEST_WORDS, "wpkh"
+    elif shape < 0.2:
+        path, said, form = "m/84h/%sh/0h/%s/%d" % (coin, branch, number), words, pick(rng, ["sh-wpkh", "pkh"])
+    else:
+        path, said, form = "m/84h/%sh/0h/%s/%d" % (coin, branch, number), words, "wpkh"
+    address = address_of(said, passphrase if said is words else "", path, form, network)
+    owned = shape >= 0.2 and branch == "0" and read == number
+    # the wallets app knows a request without the scheme of Bitcoin by the index in its
+    # first 40 bytes (`parse_stream`, manager.py:196-203), and an address fills them: a host
+    # puts the scheme ahead
+    roll = rng.random()
+    request = ("BITCOIN:" if roll < 0.12 else "bitcoin:") + "%s?index=%s" % (address, index)
+    if 0.12 <= roll < 0.22:
+        request += pick(rng, ["&foo=bar", "&index=1", "&", "&index="])
+    elif 0.22 <= roll < 0.26:
+        # the index named another way, or not at all: a refusal on both sides
+        ahead = "bitcoin:" + address
+        request = pick(rng, [ahead + "?", ahead + "?foo=1", ahead + "?INDEX=1", ahead + "?index" + index,
+                             ahead + "?index=1?index=2", ahead + "?index=5&bitcoin:x"])
+        owned = False
+    return request, owned
+
+
 def addwallet_of(rng: random.Random) -> str:
     roll = rng.random()
     if roll < 0.08:
@@ -273,6 +501,17 @@ def path_tags(text: str) -> set:
     return tags
 
 
+def index_tags(request: str) -> set:
+    """The features of the index a request to verify an address names (the first argument
+    called `index`, as the two sides read it)."""
+    digits = next((part[6:] for part in request.split("?")[-1].split("&") if part.startswith("index=")), None)
+    if digits is None:
+        return set()
+    if re.fullmatch(r"\s*[-+]?[0-9]+\s*", digits):
+        return set()
+    return {"index:radix" if _mp_int(digits) is not None else "index:invalid"}
+
+
 def tags(case: dict) -> set:
     """The features of a case the ledger can name (`when.tag`)."""
     kind = case["cmd"]
@@ -302,6 +541,15 @@ def tags(case: dict) -> set:
             found.add("name:blanks")
         if not args.isascii():
             found.add("name:non-ascii")
+    if kind in ("host_showaddr", "host_verify_address"):
+        found.add("addr:owned" if case.get("owned") else "addr:unowned")
+        if kind == "host_showaddr":
+            parts = case.get("args", "").split(" ")
+            found |= path_tags(parts[1] if len(parts) > 1 else "")
+            if parts[0] in ("wsh", "sh-wsh", "sh"):
+                found.add("addr:redeem")
+        else:
+            found |= index_tags(case.get("request", ""))
     if kind == "qr_bcur_parts" and case.get("data") == "":
         found.add("qr:empty")
     if kind in ("mnemonic_is_valid", "seed", "root_key"):
@@ -343,6 +591,35 @@ def g_host_signmessage(rng):
 def g_host_addwallet(rng):
     words, _ = mnemonic_of(rng, whitespace=False)
     return {"cmd": "host_addwallet", "words": words, "network": network_of(rng), "args": addwallet_of(rng)}
+
+
+def g_host_showaddr(rng):
+    """`showaddr`, with a wallet the host added before it three times in ten or without
+    one: the `Default` wallet of the device is there in both."""
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    network = network_of(rng)
+    args, owned = showaddr_args_of(rng, COIN[network], fingerprint_of(words, passphrase))
+    case = {"cmd": "host_showaddr", "words": words, "network": network, "args": args, "owned": owned}
+    if passphrase:
+        case["passphrase"] = passphrase
+    if rng.random() < 0.3:
+        # the name has no `&`: the two sides read one name alike
+        case["add"] = "mine&" + descriptor_of(rng)
+    return case
+
+
+def g_host_verify_address(rng):
+    """A request to verify an address: no command word, the wallets app knows it by its
+    shape (the first 40 bytes name an index, or the scheme of Bitcoin comes first)."""
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    network = network_of(rng)
+    request, owned = verify_request_of(rng, words, passphrase, network)
+    case = {"cmd": "host_verify_address", "words": words, "network": network, "request": request, "owned": owned}
+    if passphrase:
+        case["passphrase"] = passphrase
+    if rng.random() < 0.3:
+        case["add"] = "mine&" + descriptor_of(rng)
+    return case
 
 
 def g_mnemonic_is_valid(rng):
@@ -471,10 +748,16 @@ KINDS = {
         Kind("host_xpub", g_host_xpub, "`RealCrypto::answer(\"xpub\")` and the `xpub` branch of `XpubApp.process_host_command` (xpubs.py:268-277)"),
         Kind("host_signmessage", g_host_signmessage, "`RealCrypto::sign_message` and `MessageApp.process_host_command` (src/apps/signmessage/signmessage.py:26-93)"),
         Kind("host_addwallet", g_host_addwallet, "`check_wallet` then `add_wallet` and `listwallets` of `RealCrypto`, and `ADD_WALLET` in `WalletManager.process_host_command` (src/apps/wallets/manager.py)"),
+        Kind("host_showaddr", g_host_showaddr, "`RealCrypto::show_address(\"showaddr\")` and `DERIVE_ADDRESS` in `WalletManager.process_host_command` (src/apps/wallets/manager.py:275-286, `showaddr` :683-724)"),
+        Kind("host_verify_address", g_host_verify_address, "`RealCrypto::show_address(\"verify_address\")` and `VERIFY_ADDRESS` in `WalletManager.process_host_command` (src/apps/wallets/manager.py:260-273)"),
     ]
 }
 
-HOST_FIELDS = {"host_addwallet": ["addwallet", "listwallets"]}
+HOST_FIELDS = {
+    "host_addwallet": ["addwallet", "listwallets"],
+    "host_showaddr": ["line"],
+    "host_verify_address": ["line"],
+}
 
 
 def wire(case: dict) -> str:

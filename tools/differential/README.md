@@ -50,6 +50,12 @@ A case has a `cmd` and its fields. `KINDS` in `orchestrator.py` is the table; in
 | `host_fingerprint`, `host_xpub` | `RealCrypto::answer` | `XpubApp.process_host_command` (xpubs.py:257-277) |
 | `host_signmessage` | `RealCrypto::sign_message` | `MessageApp.process_host_command` (signmessage.py:26-93) |
 | `host_addwallet` | `check_wallet`, then `add_wallet` and `listwallets` | `ADD_WALLET` of `WalletManager.process_host_command` (src/apps/wallets/manager.py), then `listwallets` |
+| `host_showaddr` | `RealCrypto::show_address("showaddr")` | `DERIVE_ADDRESS` of `WalletManager.process_host_command` (manager.py:275-286, `showaddr` :683-724) |
+| `host_verify_address` | `RealCrypto::show_address("verify_address")` | `VERIFY_ADDRESS` of `WalletManager.process_host_command` (manager.py:260-273) |
+
+The two address commands run with a wallet the host added before the request (`add`), or
+without one: the `Default` wallet of the device is there on both sides. The host is answered
+the address `showaddr` shows, `success` for one it verified, or the refusal (`line`).
 
 The `host_*` kinds compare the line a host reads, whole; the others compare the values the
 functions return, and for a refusal its **class** (`Error::class` of the crate against the
@@ -93,7 +99,8 @@ its verdict, the answers and a tag of the case:
   the case, see `tags()` of `orchestrator.py`: `path:radix`, `path:underscore`, `path:vtab`,
   `path:negative`, `path:range`, `path:garbage`, `msg:base64`, `desc:taproot`, `name:none`,
   `name:empty`, `name:ampersand`, `name:blanks`, `name:non-ascii`, `qr:empty`,
-  `mnemonic:blanks`), `port_error` / `legacy_error` (the class of a refusal),
+  `mnemonic:blanks`, `addr:owned`, `addr:unowned`, `addr:redeem`, `index:radix`,
+  `index:invalid`), `port_error` / `legacy_error` (the class of a refusal),
   `port_status` / `legacy_status` (`ok`, `refused`, ...), and for the host kinds
   `port_line_prefix` / `port_addwallet_prefix` / ... on the other side too.
 
@@ -116,12 +123,28 @@ test mnemonic, on both networks. The BC-UR cases keep a payload of at most 1000 
 part of at least five characters: more makes hundreds of parts, beyond the heap of the
 oracle, not of the encoder.
 
+A request to verify an address carries an address the tool derives itself, a third way
+(`address_of`: BIP-39, BIP-32, Bech32 and Base58), so that a request that is to succeed is
+one that should: the address of the `Default` wallet (it is `wpkh`) at the index the request
+names, on its branch 0. `showaddr` needs no address: its path says whether a wallet of the
+device owns it. The three agree on the vectors of the test mnemonic (`test_orchestrator.py`).
+
 ## Limits
 
 - A case reaches both sides as UTF-8, never with an escaped pair of surrogates (`wire`): the
   JSON of MicroPython reads `\ud835\udcd4` as two lone surrogates, and a host sends the four
   bytes of the character. Found on 2026-12-18 as a signature "differing" over a message that
   held U+1D54D; the two sides sign alike once the case arrives whole.
+- The oracle answers as the device does for an exception the wallets app does not plan:
+  `error: Unknown error`, alone (`src/hosts/usb.py:176-178`). The same code on the simulator
+  of the legacy answers the exception after it (`usb.py:174-175`; `platform.simulator` is
+  `sys.platform in ["linux", "darwin"]`, `src/platform.py:7`), and that is the line the port
+  answers: the family `unknown-error-text` (#479).
+- A request to verify an address has no command word: the wallets app knows it by its shape
+  (`parse_stream`, manager.py:196-203). The tool asks it of the two sides when its first 40
+  bytes name an index, or the scheme of Bitcoin comes first, as the model routes it. A
+  request under 20 bytes is not read as a command by the device's app (`get_prefix`,
+  `src/app.py:32-43`) where the model reads one: the generator makes none.
 - The oracle is one process for thousands of cases, and the collector of MicroPython does
   not compact: where it runs out of memory (`MemoryError`) or dies between two lines, the
   orchestrator asks the case again of a fresh process, and reports `oracle-gap` where the

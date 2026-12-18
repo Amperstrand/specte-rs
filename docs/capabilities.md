@@ -80,7 +80,8 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
 - Tested outside the stories, by the tests of `rust/crypto` and `rust/model` and by
   `rust/board/tools/commands.py`: `backup`, `import_mnemonic`, `slip77`. `showaddr` and
   `verify_address` are behind the `Crypto` seam (`rust/model/src/crypto.rs`) and no story
-  exercises them.
+  exercises them; the differential run asks them of the port and of the device
+  (`tools/differential`, `docs/research/experiments/2026-12-18-differential-addresses/`).
 - **Not ported, an open divergence from the legacy** (`exports-by-file`, #88): the import of
   a wallet from a file of Coldcard, Specter or Blue Wallet that the host sends. The request
   is tried as a mnemonic and refused.

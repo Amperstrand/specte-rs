@@ -30,7 +30,8 @@ VERDICTS = {
 TAGS = {
     "path:radix", "path:underscore", "path:vtab", "path:negative", "path:range", "path:garbage",
     "msg:base64", "desc:taproot", "name:none", "name:empty", "name:ampersand", "name:blanks",
-    "name:non-ascii", "qr:empty", "mnemonic:blanks",
+    "name:non-ascii", "qr:empty", "mnemonic:blanks", "addr:owned", "addr:unowned",
+    "addr:redeem", "index:radix", "index:invalid",
 }
 
 
@@ -72,6 +73,14 @@ class TheVerdicts(unittest.TestCase):
         other = {"addwallet": "success", "listwallets": '["Default", "b"]'}
         self.assertEqual(orchestrator.verdict_of("host_addwallet", same, dict(same), False), "parity")
         self.assertEqual(orchestrator.verdict_of("host_addwallet", same, other, False), "line-mismatch")
+
+    def test_the_address_commands_compare_the_line_the_host_reads(self):
+        port = {"addwallet": "success", "line": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"}
+        # what became of the wallet added before is said, not compared
+        self.assertEqual(orchestrator.verdict_of("host_showaddr", port, dict(port, addwallet="error: x"), False), "parity")
+        self.assertEqual(orchestrator.verdict_of("host_verify_address", port, dict(port, line="success"), False), "line-mismatch")
+        both = {"addwallet": "none", "line": "error: Unknown error"}
+        self.assertEqual(orchestrator.verdict_of("host_verify_address", dict(both, line="error: Unknown error x"), both, False), "refusal-text")
 
     def test_what_cannot_be_asked(self):
         gone = {"unreachable": "no key"}
@@ -140,6 +149,17 @@ class TheLedger(unittest.TestCase):
         self.assertEqual(orchestrator.compare("descriptor_parse", {"cmd": "descriptor_parse"}, refused("OutOfSlice"), {"ok": True}, False, [entry])[1]["id"], "e")
         self.assertIsNone(orchestrator.compare("descriptor_parse", {"cmd": "descriptor_parse"}, refused("ValueError"), {"ok": True}, False, [entry])[1])
 
+    def test_a_family_is_claimed_by_the_lines_of_the_two_sides(self):
+        entry = {"id": "e", "state": "open", "reference": "#2", "kinds": ["host_verify_address"],
+                 "when": {"verdict": ["refusal-text"], "port_line_prefix": "error: Unknown error ",
+                          "legacy_line_prefix": "error: Unknown error"}}
+        device = {"addwallet": "none", "line": "error: Unknown error"}
+        port = dict(device, line="error: Unknown error invalid syntax for integer with base 10: '1h'")
+        self.assertEqual(orchestrator.compare("host_verify_address", {"cmd": "host_verify_address"}, port, device, False, [entry])[1]["id"], "e")
+        other = dict(device, line="error: Can't find wallet owning address bc1q")
+        self.assertIsNone(orchestrator.compare("host_verify_address", {"cmd": "host_verify_address"}, port, other, False, [entry])[1])
+        self.assertIsNone(orchestrator.compare("host_verify_address", {"cmd": "host_verify_address"}, device, device, False, [entry])[1])
+
     def test_the_ledger_of_the_tree_is_well_formed(self):
         ledger = orchestrator.load_ledger()
         self.assertTrue(ledger)
@@ -178,6 +198,16 @@ class TheTags(unittest.TestCase):
         self.assertEqual(orchestrator.tags({"cmd": "host_xpub", "args": "m/0x10"}), {"path:radix"})
         self.assertEqual(orchestrator.tags({"cmd": "host_signmessage", "args": "m/0 ascii:0x10"}), set())
         self.assertEqual(orchestrator.tags({"cmd": "host_signmessage", "args": "m/_1 base64:aGk="}), {"path:underscore", "msg:base64"})
+
+    def test_the_paths_and_the_indexes_of_the_address_commands(self):
+        self.assertEqual(orchestrator.tags({"cmd": "host_showaddr", "args": "wpkh m/84h/1h/0h/0/5", "owned": True}), {"addr:owned"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_showaddr", "args": "wsh m/0 00", "owned": False}), {"addr:unowned", "addr:redeem"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_showaddr", "args": "pkh m/0x10", "owned": False}), {"addr:unowned", "path:radix"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?index=5&foo=bar", "owned": True}), {"addr:owned"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bitcoin:bc1q?index=0x5", "owned": True}), {"addr:owned", "index:radix"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?index=1_0", "owned": False}), {"addr:unowned", "index:radix"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?index=1h", "owned": False}), {"addr:unowned", "index:invalid"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?foo=1", "owned": False}), {"addr:unowned"})
 
     def test_descriptors_names_payloads_and_words(self):
         self.assertEqual(orchestrator.tags({"cmd": "descriptor_parse", "descriptor": "tr(xpub)"}), {"desc:taproot"})
@@ -218,6 +248,40 @@ class TheCases(unittest.TestCase):
         for made in orchestrator.generate("wire", 200, list(orchestrator.KINDS)):
             self.assertEqual(json.loads(orchestrator.wire(made)), made)
             self.assertNotIn("\\ud", orchestrator.wire(made))
+
+    def test_an_address_the_tool_derives_a_third_way(self):
+        # what the oracle of 2026-12-18 and the port answer for the test mnemonic
+        self.assertEqual(orchestrator.fingerprint_of(WORDS, ""), "73c5da0a")
+        self.assertEqual(orchestrator.address_of(WORDS, "", "m/84h/0h/0h/0/0", "wpkh", "main"), "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu")
+        self.assertEqual(orchestrator.address_of(WORDS, "", "m/49h/0h/0h/0/0", "sh-wpkh", "main"), "37VucYSaXLCAsxYyAPfbSi9eh4iEcbShgf")
+        self.assertEqual(orchestrator.address_of(WORDS, "", "m/44h/0h/0h/0/0", "pkh", "main"), "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA")
+        self.assertEqual(orchestrator.address_of(WORDS, "", "m/84h/1h/0h/0/0", "wpkh", "regtest"), "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk")
+        with self.assertRaises(ValueError):
+            orchestrator.address_of(WORDS, "", "m", "tr", "main")
+
+    def test_the_int_of_micropython(self):
+        read = ["5", " 5 ", "+5", "005", "0x5", "1_0", "\x0b1", "007", "0x", "-0x10", "0b11"]
+        self.assertEqual([orchestrator._mp_int(text) for text in read], [5, 5, 5, 5, 5, 10, 1, 7, 0, -16, 3])
+        for text in ["1h", "", "1.0", "_1", "1_", "1__0", "0xg", "0b12", "+", "-", "00x10"]:
+            self.assertIsNone(orchestrator._mp_int(text), text)
+
+    def test_the_address_commands_make_what_the_wallets_app_reads(self):
+        shown = orchestrator.generate("showaddr", 300, ["host_showaddr"])
+        self.assertGreater(sum(1 for case in shown if case["owned"]), 30)
+        for case in shown:
+            parts = case["args"].split(" ")
+            if case["owned"]:
+                # the `Default` wallet owns the addresses in the form `wpkh` only
+                self.assertEqual(parts[0], "wpkh")
+            if parts[0] in ("wsh", "sh-wsh", "sh"):
+                self.assertEqual(len(parts), 3, case)
+        verified = orchestrator.generate("verify", 300, ["host_verify_address"])
+        self.assertGreater(sum(1 for case in verified if case["owned"]), 30)
+        for case in verified:
+            request = case["request"]
+            # the scheme of Bitcoin ahead: the index comes where the first 40 bytes of the
+            # wallets app of the device do not reach
+            self.assertTrue(request.startswith(("bitcoin:", "BITCOIN:")), request)
 
     def test_slip132_is_asked_the_way_the_device_asks_it(self):
         for case in orchestrator.generate("slip", 50, ["slip132"]):
@@ -284,6 +348,36 @@ class TheRun(unittest.TestCase):
             self.assertTrue(verdict in ("parity", "unreachable-input") or entry is not None, (case, port, legacy, verdict))
             seen.add("known" if entry else verdict)
         self.assertTrue({"parity", "known"} <= seen, seen)
+
+    def test_the_owned_addresses_are_shown_verified_and_alike_on_the_two_sides(self):
+        # the address the tool derives itself is the one the device answers, and the port
+        self.port.start()
+        self.legacy.start()
+        asked = 0
+        for case in orchestrator.generate("owned", 80, ["host_showaddr", "host_verify_address"]):
+            if not case["owned"]:
+                continue
+            port, legacy = self.port.ask(case), self.legacy.ask(case)
+            if "unreachable" in port or "unreachable" in legacy:
+                # no key of these words
+                continue
+            if case["cmd"] == "host_verify_address":
+                self.assertEqual(legacy["line"], "success", (case, legacy))
+                if "index:radix" in orchestrator.index_tags(case["request"]):
+                    # the port reads the index another way (#467): claimed, or a finding
+                    verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
+                    self.assertIsNotNone(entry, (case, port, verdict))
+                    continue
+            verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
+            self.assertEqual((verdict, entry), ("parity", None), (case, port, legacy))
+            if case["cmd"] == "host_verify_address":
+                self.assertEqual(port["line"], "success", (case, port))
+            else:
+                script, path = case["args"].split(" ")[:2]
+                path = path if path.startswith("m") else "m" + path[8:]
+                self.assertEqual(port["line"], orchestrator.address_of(case["words"], case.get("passphrase", ""), path, script, case["network"]), case)
+            asked += 1
+        self.assertGreater(asked, 5)
 
     def test_the_test_words_give_the_fingerprint_of_the_device_on_both_sides(self):
         self.port.start()
