@@ -288,6 +288,16 @@ def typed_path(keys: Any) -> str:
     return "m/" + text
 
 
+def wallet_name_of(payload: str) -> str:
+    """The name of the wallet a host adds with `addwallet`: everything before the last `&` of
+    the payload, `Untitled` without one, as `Wallet.parse` of the device gives it
+    (src/apps/wallets/wallet.py:298-306). The port trims the name and gives `Untitled` to an
+    empty one, where the device keeps both: two documented divergences (#470, #489), and the
+    model follows the port."""
+    name = payload.rsplit("&", 1)[0].strip() if "&" in payload else "Untitled"
+    return name or "Untitled"
+
+
 def _truncate_card_name(name: str) -> str:
     if len(name) <= 33:
         return name
@@ -1211,7 +1221,7 @@ class SpecModel:
                 self.vars["label"] = self.vars["label_new"]
             if first_screen == "wallet.confirm":
                 self._keep_wallet_screen()
-                self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+                self.vars["new_wallet_name"] = wallet_name_of(request.split(" ", 1)[1])
                 self.vars["wallet.name"] = self.vars["new_wallet_name"]
                 origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
                 if origin and origin.group(1) != "/44h/1h/0h":
@@ -1250,7 +1260,7 @@ class SpecModel:
             return snap
         if first_screen == "wallet.confirm":
             self._keep_wallet_screen()
-            self.vars["new_wallet_name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+            self.vars["new_wallet_name"] = wallet_name_of(request.split(" ", 1)[1])
             self.vars["wallet.name"] = self.vars["new_wallet_name"]
             # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
             # other origin path in the descriptor is a key that is not ours
