@@ -130,23 +130,6 @@
     "note": "The index of a verification is read with int() on the device (manager.py:267): 0x0, 1_0 and 0x3e8 are numbers, and the address is verified. The port reads it with python_int (rust/model/src/crypto.rs), which refuses the forms and answers the message of a ValueError the device does not raise. Decided as the paths are (the ledger of the wallet crate, entry 14). The words the port answers are another family, `unknown-error-text` (#479)."
   },
   {
-    "id": "unknown-error-text",
-    "state": "open",
-    "reference": "#479",
-    "kinds": [
-      "host_showaddr",
-      "host_verify_address"
-    ],
-    "when": {
-      "verdict": [
-        "refusal-text"
-      ],
-      "port_line_prefix": "error: Unknown error ",
-      "legacy_line_prefix": "error: Unknown error"
-    },
-    "note": "An exception the wallets app does not plan: the device answers `error: Unknown error` (src/hosts/usb.py:176-178), the port the message of the exception after it, as the simulator of the legacy does (usb.py:174-175, platform.py:7): a redeem script that is not hex, an index that is not a number."
-  },
-  {
     "id": "wallet-name-over-usb",
     "state": "accepted",
     "reference": "rust/crypto/README.md, Decisions, the name of a wallet the host adds; #470",
@@ -195,8 +178,8 @@
   },
   {
     "id": "descriptor-parse-error-text",
-    "state": "open",
-    "reference": "DIV.error-text-of-a-parsing",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Known limits (`Can't parse descriptor` without the text of embit's error); DIV.error-text-of-a-parsing",
     "kinds": [
       "host_addwallet"
     ],
@@ -207,7 +190,7 @@
       "port_addwallet_prefix": "error: Can't parse descriptor",
       "legacy_addwallet_prefix": "error: Can't parse descriptor\n\n"
     },
-    "note": "The device adds the text of the error of embit after `Can't parse descriptor` (WalletManager.parse_wallet, src/apps/wallets/manager.py:768-772); the port answers the first line alone."
+    "note": "The device adds the text of the error of embit after `Can't parse descriptor` (WalletManager.parse_wallet, src/apps/wallets/manager.py:768-772); the port answers the first line alone. Kept: the text is embit's own, of no use to a host; the port has one class for what it cannot parse."
   },
   {
     "id": "taproot-not-in-this-build",
@@ -225,8 +208,8 @@
   },
   {
     "id": "descriptor-parse-error-text",
-    "state": "open",
-    "reference": "DIV.error-text-of-a-parsing",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Known limits (`Can't parse descriptor` without the text of embit's error); DIV.error-text-of-a-parsing",
     "kinds": [
       "descriptor_parse",
       "descriptor_wallet",
@@ -239,7 +222,7 @@
       "legacy_error": "ECError",
       "port_error": "ValueError"
     },
-    "note": "A public key that is not a point: embit raises ECError(\"Failed parsing public key\"), the port its one class. On the host the difference is the text of the entry above."
+    "note": "A public key that is not a point: embit raises ECError(\"Failed parsing public key\"), the port its one class. On the host the difference is the text of the entry above. Kept: the text is embit's own, of no use to a host; the port has one class for what it cannot parse."
   },
   {
     "id": "base64-strict",
@@ -260,8 +243,8 @@
   },
   {
     "id": "mnemonic-spaces",
-    "state": "open",
-    "reference": "DIV.mnemonic-spaces",
+    "state": "accepted",
+    "reference": "rust/wallet/src/mnemonic.rs, `is_valid`; DIV.mnemonic-spaces",
     "kinds": [
       "mnemonic_is_valid",
       "seed",
@@ -276,7 +259,7 @@
       ],
       "tag": "mnemonic:blanks"
     },
-    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key."
+    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key. Kept: the words are the words whatever blank stands between them, and the key is the one of the mnemonic written with single spaces."
   },
   {
     "id": "qr-empty-payload",

@@ -141,8 +141,9 @@ device owns it. The three agree on the vectors of the test mnemonic (`test_orche
 - The oracle answers as the device does for an exception the wallets app does not plan:
   `error: Unknown error`, alone (`src/hosts/usb.py:176-178`). The same code on the simulator
   of the legacy answers the exception after it (`usb.py:174-175`; `platform.simulator` is
-  `sys.platform in ["linux", "darwin"]`, `src/platform.py:7`), and that is the line the port
-  answers: the family `unknown-error-text` (#479).
+  `sys.platform in ["linux", "darwin"]`, `src/platform.py:7`). The port answered that line
+  for a redeem script of `showaddr` that is not hex and for an index of `verify_address`
+  that is not a number: #479, fixed, and the two are at parity.
 - A request to verify an address has no command word: the wallets app knows it by its shape
   (`parse_stream`, manager.py:196-203). The tool asks it of the two sides when its first 40
   bytes name an index, or the scheme of Bitcoin comes first, as the model routes it. A

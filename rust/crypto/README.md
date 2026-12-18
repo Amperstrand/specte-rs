@@ -181,7 +181,11 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - **An exception the legacy does not know** (its host answers `error: Unknown error`):
   the wallet answers the same for what cannot happen unless the request is malformed in a
   way the legacy does not check either: a path of `signmessage` that does not parse, a
-  fingerprint that is not eight bytes of hex.
+  fingerprint that is not eight bytes of hex, a redeem script of `showaddr` that is not
+  hex, an index of `verify_address` that is not a number. The two words alone, as the
+  device sends them (src/hosts/usb.py:176-178): the simulator of the legacy answers the
+  message of the exception after them (`usb.py:174-175`), where the stories were recorded,
+  and so did the port for the last two (#479).
 - **The key accessors are public.** `Loaded::derive` and `Loaded::blinding` are how the
   recorded tests read the key (the loopback only hands the wallet its entropy); the
   device's own flow derives nothing outside a wallet's descriptor. The blinding key is a
