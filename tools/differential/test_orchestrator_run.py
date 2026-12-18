@@ -64,14 +64,16 @@ class TheRun(unittest.TestCase):
         self.port.start()
         self.legacy.start()
         asked = 0
-        for case in orchestrator.generate("owned", 80, ["host_showaddr", "host_verify_address"]):
+        for case in orchestrator.generate("owned", 80, ["host_showaddr", "host_verify_address",
+                                                        "host_showaddr_multi", "host_verify_address_multi"]):
             if not case["owned"]:
                 continue
             port, legacy = self.port.ask(case), self.legacy.ask(case)
             if "unreachable" in port or "unreachable" in legacy:
                 # no key of these words
                 continue
-            if case["cmd"] == "host_verify_address":
+            verifying = case["cmd"] in ("host_verify_address", "host_verify_address_multi")
+            if verifying:
                 self.assertEqual(legacy["line"], "success", (case, legacy))
                 if "index:radix" in orchestrator.index_tags(case["request"]):
                     # the port reads the index another way (#467): claimed, or a finding
@@ -80,8 +82,11 @@ class TheRun(unittest.TestCase):
                     continue
             verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
             self.assertEqual((verdict, entry), ("parity", None), (case, port, legacy))
-            if case["cmd"] == "host_verify_address":
+            if verifying:
                 self.assertEqual(port["line"], "success", (case, port))
+            elif "expected" in case:
+                # a wallet with a policy: the address of the script the tool built
+                self.assertEqual(port["line"], case["expected"], case)
             else:
                 script, path = case["args"].split(" ")[:2]
                 path = path if path.startswith("m") else "m" + path[8:]

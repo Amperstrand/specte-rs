@@ -89,7 +89,7 @@ KEYS = {
                          "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"),
     ("1", "49h/1h/0h"): ("xpub6CkG15Jdw866GKs84e7ysjxAhBQUJBdLZTVbQERCjwh2z6wZSSdjfmaXaMvf6Vm5sbWemK43d7HJMicz41G3vEHA9Sa5N2J9j9vgwyiHdMj",
                          "upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY"),
-    ("1", "48h/1h/0h/2h"): ("xpub6EuX7TBEwhFgifQY24vFeMRqeWHGyGCupztDxk7g2ECAqGQ22Fik8E811p8GrM2LfajQzLidXy4qECxhdcxChkjiKhnq2fiVMVjdfSoZQwg",
+    ("1", "48h/1h/0h/2h"): ("xpub6EuX7TBEwhFgifQY24vFeMRqeWHGyGCupztDxk7G2ECAqGQ22Fik8E811p8GrM2LfajQzLidXy4qECxhdcxChkjiKhnq2fiVMVjdfSoZQwg",
                             "Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq"),
     ("1", "86h/1h/0h"): ("xpub6DJJUToomnxLc192dPF1RhY1YYYrc5BhnvoQmnM5CZH4ygBqaYWaMrNMLThrkYwsRGsjn3x5Aj9Yt8vrkDyUCwuBpjdscoqAqsPq2kz4rf8",
                          "xpub6DJJUToomnxLc192dPF1RhY1YYYrc5BhnvoQmnM5CZH4ygBqaYWaMrNMLThrkYwsRGsjn3x5Aj9Yt8vrkDyUCwuBpjdscoqAqsPq2kz4rf8"),
@@ -145,6 +145,8 @@ def network_of(rng: random.Random) -> str:
 HRP = {"main": "bc", "test": "tb", "regtest": "bcrt", "signet": "tb"}
 P2PKH_VERSION = {"main": 0x00, "test": 0x6F, "regtest": 0x6F, "signet": 0x6F}
 P2SH_VERSION = {"main": 0x05, "test": 0xC4, "regtest": 0xC4, "signet": 0xC4}
+XPUB_VERSION = bytes.fromhex("0488b21e")
+TPUB_VERSION = bytes.fromhex("043587cf")
 _CURVE_P = 2 ** 256 - 2 ** 32 - 977
 _CURVE_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 _CURVE_G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
@@ -256,30 +258,57 @@ def _steps_of(path: str) -> list:
     return steps
 
 
-def _public_key(words: str, passphrase: str, path: str) -> bytes:
+def _public_key(words: str, passphrase: str, path: str, root: tuple = None) -> bytes:
     """The compressed public key at the path, from BIP-39 and BIP-32 as the device reads
     them: a third derivation, asked of neither side, for the requests that carry an
     address."""
-    seed = hashlib.pbkdf2_hmac("sha512", words.encode(), ("mnemonic" + passphrase).encode(), 2048)
-    derived = hmac.new(b"Bitcoin seed", seed, hashlib.sha512).digest()
-    key, chain = int.from_bytes(derived[:32], "big"), derived[32:]
-    for step in _steps_of(path):
-        if step >= 0x80000000:
-            data = b"\x00" + key.to_bytes(32, "big") + step.to_bytes(4, "big")
-        else:
-            x, y = _point_mul(key)
-            data = (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big") + step.to_bytes(4, "big")
-        derived = hmac.new(chain, data, hashlib.sha512).digest()
-        key = (int.from_bytes(derived[:32], "big") + key) % _CURVE_N
-        chain = derived[32:]
+    return _compressed(_derived(words, passphrase, path, root)[0])
+
+
+def _compressed(key: int) -> bytes:
     x, y = _point_mul(key)
     return (b"\x02" if y % 2 == 0 else b"\x03") + x.to_bytes(32, "big")
 
 
-def fingerprint_of(words: str, passphrase: str) -> str:
+def _root(words: str, passphrase: str) -> tuple[int, bytes]:
+    """The key and the chain code of the master key of the mnemonic: BIP-39, then BIP-32."""
+    seed = hashlib.pbkdf2_hmac("sha512", words.encode(), ("mnemonic" + passphrase).encode(), 2048)
+    derived = hmac.new(b"Bitcoin seed", seed, hashlib.sha512).digest()
+    return int.from_bytes(derived[:32], "big"), derived[32:]
+
+
+def _derived(words: str, passphrase: str, path: str, root: tuple = None) -> tuple[int, bytes]:
+    """The key and its chain code at the path, from the mnemonic or from its root already
+    read: the mnemonic is read once where many keys of it are asked."""
+    key, chain = _root(words, passphrase) if root is None else root
+    for step in _steps_of(path):
+        if step >= 0x80000000:
+            data = b"\x00" + key.to_bytes(32, "big") + step.to_bytes(4, "big")
+        else:
+            data = _compressed(key) + step.to_bytes(4, "big")
+        derived = hmac.new(chain, data, hashlib.sha512).digest()
+        key = (int.from_bytes(derived[:32], "big") + key) % _CURVE_N
+        chain = derived[32:]
+    return key, chain
+
+
+def xpub_of(words: str, passphrase: str, path: str, coin: str = "0", root: tuple = None) -> str:
+    """The extended public key at the path, as a host writes it in a descriptor: the bytes
+    of BIP-32 under the version of the coin (`xpub` for the coin 0, `tpub` for the rest:
+    the wallets app refuses a key of another network, src/apps/wallets/manager.py:777),
+    the fingerprint of the key before and the number of the last step."""
+    key, chain = _derived(words, passphrase, path, root)
+    steps = _steps_of(path)
+    parent = (_hash160(_public_key(words, passphrase, path.rsplit("/", 1)[0], root))[:4]
+              if steps and "/" in path else bytes(4))
+    return _base58check((XPUB_VERSION if coin == "0" else TPUB_VERSION) + bytes([len(steps)]) + parent
+                        + (steps[-1] if steps else 0).to_bytes(4, "big") + chain + _compressed(key))
+
+
+def fingerprint_of(words: str, passphrase: str, root: tuple = None) -> str:
     """The fingerprint of the master key of a mnemonic (four bytes, eight characters), as the
     device answers `fingerprint`."""
-    return _hash160(_public_key(words, passphrase, "m"))[:4].hex()
+    return _hash160(_public_key(words, passphrase, "m", root))[:4].hex()
 
 
 def _bech32(prefix: str, program: bytes) -> str:
@@ -333,24 +362,27 @@ def address_of(words: str, passphrase: str, path: str, script_type: str, network
 
 def _mp_int(text: str):
     """`int()` of MicroPython, as the legacy reads the index of a request (`int(arg[6:])`,
-    src/apps/wallets/manager.py:267): or `None` where it raises."""
+    src/apps/wallets/manager.py:267): or `None` where it raises. As its simulator reads it
+    (measured, 2026-12-18): the whitespace of ASCII is stepped over at the two ends only,
+    and a no-break space is not one of it; underscores are skipped anywhere, and alone they
+    are 0, where nothing at all raises; `0x`, `0X`, `0b`, `0B`, `0o` and `0O` at the start
+    set the radix; only the digits and the letters of ASCII are read."""
     body = text.strip(" \t\n\r\x0b\x0c")
     sign = 1
-    if body[:1] and body[:1] in "+-":
+    if body[:1] in ("+", "-"):
         sign, body = (-1 if body[0] == "-" else 1), body[1:]
-    radix = 10
+    allowed, radix = "0123456789", 10
     for prefix, base in (("0x", 16), ("0X", 16), ("0b", 2), ("0B", 2), ("0o", 8), ("0O", 8)):
         if body.startswith(prefix):
-            body, radix = body[len(prefix):], base
-            if not body:
-                return 0
+            body, radix = body[2:], base
+            allowed = "0123456789abcdefABCDEF"[:base]
             break
-    if not body or body.startswith("_") or body.endswith("_") or "__" in body:
+    digits = body.replace("_", "")
+    if not digits:
+        return 0 if body else None
+    if not all(char in allowed for char in digits):
         return None
-    try:
-        return sign * int(body.replace("_", ""), radix)
-    except ValueError:
-        return None
+    return sign * int(digits, radix)
 
 
 def mnemonic_of(rng: random.Random, whitespace: bool = True) -> tuple[str, str]:
@@ -488,6 +520,13 @@ def showaddr_args_of(rng: random.Random, coin: str, fingerprint: str):
     return args, owned
 
 
+def _index_text(rng: random.Random, number: int) -> str:
+    """The index of a request to verify an address, as a host writes it and as one writes
+    it wrong: four times in five the number, then what MicroPython reads otherwise."""
+    return pick(rng, ["%d" % number, "%d" % number, "%d" % number, "  %d " % number, "+%d" % number, "0%03d" % number,
+                      "0x%x" % number, "1_0", "2147483647", "2147483648", "-1", "0x10", "1h", "", "1.0", "1\x0b", "\x0b1", "00x10"])
+
+
 def verify_request_of(rng: random.Random, words: str, passphrase: str, network: str):
     """A request to verify an address, as a host sends it (`<address>?index=<n>`, under the
     scheme of Bitcoin or not; `VERIFY_ADDRESS`, src/apps/wallets/manager.py:260-273), and
@@ -496,8 +535,7 @@ def verify_request_of(rng: random.Random, words: str, passphrase: str, network: 
     is compared, `find_wallet_from_address`)."""
     coin = COIN[network]
     number = pick(rng, [0, 1, 5, 1000])
-    index = pick(rng, ["%d" % number, "%d" % number, "%d" % number, "  %d " % number, "+%d" % number, "0%03d" % number,
-                       "0x%x" % number, "1_0", "2147483647", "2147483648", "-1", "0x10", "1h", "", "1.0", "1\x0b", "\x0b1", "00x10"])
+    index = _index_text(rng, number)
     read = _mp_int(index)
     branch = pick(rng, ["0", "0", "0", "0", "1"])
     # the address of the request: the one of the device at the index (the wallet is `wpkh`),
@@ -527,6 +565,96 @@ def verify_request_of(rng: random.Random, words: str, passphrase: str, network: 
                              ahead + "?index=1?index=2", ahead + "?index=5&bitcoin:x"])
         owned = False
     return request, owned
+
+
+MULTI_WRAPPERS = ("wsh", "sh-wsh", "sh")
+
+
+def _script_address(script: bytes, wrapper: str, network: str) -> str:
+    """The address of a redeem script under the wrapper the request names, as `showaddr`
+    computes it (manager.py:710-716): `wsh` is P2WSH, `sh-wsh` the P2SH of that script,
+    `sh` the P2SH of the redeem script."""
+    if wrapper == "wsh":
+        return _bech32(HRP[network], hashlib.sha256(script).digest())
+    inner = b"\x00\x20" + hashlib.sha256(script).digest() if wrapper == "sh-wsh" else script
+    return _base58check(bytes([P2SH_VERSION[network]]) + _hash160(inner))
+
+
+def multisig_of(rng: random.Random, words: str, passphrase: str, network: str, root: tuple = None) -> dict:
+    """A wallet of the device with a policy of m-of-n, and what the host asks of it.
+
+    The keys are the device's own, one account each (`48h/<coin>/<n>h`, the derivation of
+    BIP-48, or the one of BIP-84), on one branch or on the two of the device. The script is
+    the one of the wallet at an index of a branch, as `showaddr` reads a redeem script
+    (`WalletManager.showaddr`, src/apps/wallets/manager.py:683-724).
+    """
+    coin = COIN[network]
+    root = _root(words, passphrase) if root is None else root
+    count = pick(rng, [2, 2, 2, 3])
+    needed = 1 if count == 2 and rng.random() < 0.2 else (2 if count == 2 else pick(rng, [1, 2, 3]))
+    purpose = pick(rng, ["48", "48", "84"])
+    accounts = sorted(rng.sample(range(4), count))
+    branches = pick(rng, [[0], [0], [0, 1]])
+    multi = {
+        "fingerprint": fingerprint_of(words, passphrase, root),
+        "needed": needed,
+        "count": count,
+        "ordered": rng.random() < 0.5,
+        "wrapper": pick(rng, MULTI_WRAPPERS),
+        "branches": branches,
+        "index": pick(rng, [0, 1, 2, 5]),
+        "branch": pick(rng, branches),
+        "derivations": ["%sh/%sh/%dh" % (purpose, coin, account) for account in accounts],
+        "keys": [],
+        "own": [],
+    }
+    for derivation in multi["derivations"]:
+        xpub = xpub_of(words, passphrase, "m/" + derivation, coin, root)
+        # the fingerprint of the key itself: what a short derivation path names
+        multi["own"].append(_hash160(_public_key(words, passphrase, "m/" + derivation, root))[:4].hex())
+        multi["keys"].append("[%s/%s]%s%s/*" % (multi["fingerprint"], derivation, xpub,
+                                                "/{0,1}" if len(branches) == 2 else "/0"))
+    return multi
+
+
+def _descriptor_of(multi: dict, origin: str = None) -> str:
+    """The descriptor of the wallet, its keys under the fingerprint of the mnemonic or
+    under another one."""
+    keys = [key if origin is None else key.replace("[%s/" % multi["fingerprint"], "[%s/" % origin, 1)
+            for key in multi["keys"]]
+    inner = "%s(%d,%s)" % ("sortedmulti" if multi["ordered"] else "multi", multi["needed"], ",".join(keys))
+    return {"wsh": "wsh(%s)", "sh-wsh": "sh(wsh(%s))", "sh": "sh(%s)"}[multi["wrapper"]] % inner
+
+
+def _multisig_script(multi: dict, words: str, passphrase: str, index=None, branch=None, swapped=False,
+                     root: tuple = None) -> bytes:
+    """The redeem script of the wallet at the index of the branch: `m`, the keys pushed one
+    after the other, `n CHECKMULTISIG`; the keys in the order of their bytes where the
+    wallet sorts them. Swapped, the first two change places: the script of no wallet that
+    does not sort."""
+    index = multi["index"] if index is None else index
+    branch = multi["branch"] if branch is None else branch
+    keys = [_public_key(words, passphrase, "m/%s/%d/%d" % (derivation, branch, index), root)
+            for derivation in multi["derivations"]]
+    if multi["ordered"]:
+        keys.sort()
+    if swapped:
+        keys[0], keys[1] = keys[1], keys[0]
+    return (bytes([0x50 + multi["needed"]]) + b"".join(b"\x21" + key for key in keys)
+            + bytes([0x50 + multi["count"], 0xae]))
+
+
+def _placing_path(rng: random.Random, multi: dict, index: int, branch: int) -> str:
+    """A path a wallet is looked for with (`find_wallet_from_address`, manager.py:801-824):
+    the whole derivation of one of its keys, behind `m` or behind the fingerprint of the
+    mnemonic, or the short one behind the fingerprint of the key itself."""
+    rest = "/%d/%d" % (branch, index)
+    which = rng.randrange(len(multi["derivations"]))
+    form = pick(rng, ["m", "m", "fp", "own"])
+    ahead = {"m": "m", "fp": multi["fingerprint"]}.get(form)
+    if ahead is None:
+        return multi["own"][which] + rest
+    return ahead + "/" + multi["derivations"][which] + rest
 
 
 def addwallet_of(rng: random.Random) -> str:
@@ -606,9 +734,11 @@ def tags(case: dict) -> set:
             found.add("name:blanks")
         if not args.isascii():
             found.add("name:non-ascii")
-    if kind in ("host_showaddr", "host_verify_address"):
+    if kind in ("host_showaddr", "host_showaddr_multi", "host_verify_address", "host_verify_address_multi"):
         found.add("addr:owned" if case.get("owned") else "addr:unowned")
-        if kind == "host_showaddr":
+        if "multi(" in case.get("add", ""):
+            found.add("addr:multi")
+        if kind in ("host_showaddr", "host_showaddr_multi"):
             parts = case.get("args", "").split(" ")
             found |= path_tags(parts[1] if len(parts) > 1 else "")
             if parts[0] in ("wsh", "sh-wsh", "sh"):
@@ -684,6 +814,75 @@ def g_host_verify_address(rng):
         case["passphrase"] = passphrase
     if rng.random() < 0.3:
         case["add"] = "mine&" + descriptor_of(rng)
+    return case
+
+
+def g_host_showaddr_multi(rng):
+    """`showaddr` with the redeem script of a wallet of the device with a policy of m-of-n,
+    which the host added before the request (`add`): three cases in four are answered the
+    address of the wallet at the index the path places; near them a request that names no
+    address of the wallet (another index, the keys in another order, another wrapper), and
+    one whose wallet has the fingerprint of another key in the origin of its keys."""
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    network = network_of(rng)
+    root = _root(words, passphrase)
+    multi = multisig_of(rng, words, passphrase, network, root)
+    index, wrapper, origin, swapped = multi["index"], multi["wrapper"], None, False
+    owned = True
+    roll = rng.random()
+    if roll < 0.12:
+        # the path places another index than the script is the one of
+        index, owned = index + 1, False
+    elif roll < 0.2 and not multi["ordered"] and multi["count"] > 1:
+        swapped, owned = True, False
+    elif roll < 0.27:
+        # the address is computed under another wrapper than the one of the wallet
+        wrapper, owned = pick(rng, [form for form in MULTI_WRAPPERS if form != wrapper]), False
+    elif roll < 0.34:
+        origin = "73c5da0b" if multi["fingerprint"] != "73c5da0b" else "73c5da0a"
+    path = _placing_path(rng, multi, index, multi["branch"])
+    script = _multisig_script(multi, words, passphrase, index, multi["branch"], swapped, root)
+    if origin is not None:
+        # behind `m` or the fingerprint of the mnemonic no key of the wallet is placed;
+        # behind the fingerprint of a key one still is
+        owned = path[:8] in multi["own"]
+    case = {"cmd": "host_showaddr_multi", "words": words, "network": network,
+            "args": "%s %s %s" % (wrapper, path, script.hex()),
+            "add": "Multi&" + _descriptor_of(multi, origin), "owned": owned}
+    if owned:
+        case["expected"] = _script_address(script, multi["wrapper"], network)
+    if passphrase:
+        case["passphrase"] = passphrase
+    return case
+
+
+def g_host_verify_address_multi(rng):
+    """A request to verify an address of a wallet of the device with a policy of m-of-n,
+    which the host added before the request (`add`): a case in three names plainly the index
+    of the address of the wallet, on its first branch, and is verified; the others carry the
+    index as a host writes it wrong, or the address of the second branch (the wallets app
+    verifies the first only) or of another index."""
+    words, passphrase = mnemonic_of(rng, whitespace=False)
+    network = network_of(rng)
+    root = _root(words, passphrase)
+    multi = multisig_of(rng, words, passphrase, network, root)
+    number = pick(rng, [0, 1, 5])
+    index, branch, owned = number, 0, True
+    roll = rng.random()
+    if roll < 0.12 and len(multi["branches"]) == 2:
+        branch, owned = 1, False
+    elif roll < 0.2:
+        index, owned = number + 1, False
+    text = _index_text(rng, number)
+    address = _script_address(_multisig_script(multi, words, passphrase, index, branch, False, root),
+                              multi["wrapper"], network)
+    request = pick(rng, ["bitcoin:", "BITCOIN:"]) + "%s?index=%s" % (address, text)
+    if rng.random() < 0.1:
+        request += pick(rng, ["&foo=bar", "&index=1", "&", "&index="])
+    case = {"cmd": "host_verify_address_multi", "words": words, "network": network, "request": request,
+            "owned": owned and _mp_int(text) == number, "add": "Multi&" + _descriptor_of(multi)}
+    if passphrase:
+        case["passphrase"] = passphrase
     return case
 
 
@@ -809,6 +1008,10 @@ KINDS = {
         Kind("aead_decrypt", g_aead_decrypt, "`seal::aead_decrypt` and `helpers.aead_decrypt` (helpers.py:85-106)"),
         Kind("qr_text_parts", g_qr_text_parts, "`PsbtQr` (text) and `Base64QREncoder` (src/qrencoder.py:73-82)", legacy_class=False),
         Kind("qr_bcur_parts", g_qr_bcur_parts, "`PsbtQr` (legacy BC-UR) and `LegacyBCUREncoder` (qrencoder.py:84-104)", legacy_class=False),
+        Kind("host_showaddr_multi", g_host_showaddr_multi,
+                     "`RealCrypto::show_address(\"showaddr\")` on a wallet with a policy, added by `ADD_WALLET`, and `DERIVE_ADDRESS` on it (manager.py:275-286, `showaddr` :683-724)"),
+        Kind("host_verify_address_multi", g_host_verify_address_multi,
+                     "`RealCrypto::show_address(\"verify_address\")` on a wallet with a policy, added by `ADD_WALLET`, and `VERIFY_ADDRESS` on it (manager.py:260-273)"),
         Kind("host_fingerprint", g_host_fingerprint, "`RealCrypto::answer(\"fingerprint\")` and `XpubApp.process_host_command` (xpubs.py:257-266)"),
         Kind("host_xpub", g_host_xpub, "`RealCrypto::answer(\"xpub\")` and the `xpub` branch of `XpubApp.process_host_command` (xpubs.py:268-277)"),
         Kind("host_signmessage", g_host_signmessage, "`RealCrypto::sign_message` and `MessageApp.process_host_command` (src/apps/signmessage/signmessage.py:26-93)"),
@@ -822,6 +1025,8 @@ HOST_FIELDS = {
     "host_addwallet": ["addwallet", "listwallets"],
     "host_showaddr": ["line"],
     "host_verify_address": ["line"],
+    "host_showaddr_multi": ["line"],
+    "host_verify_address_multi": ["line"],
 }
 
 
