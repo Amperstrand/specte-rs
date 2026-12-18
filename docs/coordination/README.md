@@ -56,12 +56,14 @@ For a pull request whose head is `H`:
    owner's word first (`DECISIONS.md`, D1, of 2026-12-09). Anything else merges when the
    gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
-3. `tools/gate.sh all` there, with a build directory of its own
-   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` for the gate worktree and
-   `/root/.cargo-target-specte-owner` for the checkout of the coordinator since 2026-12-11;
-   `/root/.cargo-target-specte-coordinator` in the window of 2026-12-10): the shared
-   `/root/.cargo-target` lets one checkout's stale artifact fail another's gate
-   (`docs/handoff/hermes.md`, decision 8).
+3. `tools/gate.sh all` there, with a build directory of its own, one per gated worktree:
+   `CARGO_TARGET_DIR=<a directory of that worktree>`. `tools/land.sh gate` takes it as
+   `--target-dir DIR` (or `SPECTE_GATE_TARGET_DIR=DIR`, or `CARGO_TARGET_DIR=DIR`) and refuses
+   to run without one (#58), because without it cargo builds where `~/.cargo/config.toml`
+   sends every cargo of the host, the shared `/root/.cargo-target`, which lets one checkout's
+   stale artifact fail another's gate (`docs/handoff/hermes.md`, decision 8). A directory
+   that is cold costs about six minutes and 8 GB; one that is warm, about five minutes and
+   nothing more (#58, measured 2026-12-18).
 4. Read the gate's own result line, not the exit code of the command around it.
 5. Post the evidence as a comment on the pull request.
 6. Claim the integration point (#50) and squash-merge through `tools/land.sh` (wait at least
