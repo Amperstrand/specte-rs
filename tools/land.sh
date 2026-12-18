@@ -8,7 +8,8 @@
 #   tools/land.sh claim <body-file>
 #     posts the claim only if the point is free; prints the comment id
 #   tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT] [--expected-tree SHA]
-#     refuses unless the last word on the point is that claim (and optional gate log is PASS), then squash-merges
+#     refuses unless the last word on the point is that claim (and optional gate log is PASS) and the body file is
+#     there, then squash-merges; a non-zero exit of gh after the merge is read back from the pull request (#346)
 # Optional env:
 #   SPECTE_REPO             GitHub owner/repo (default: Amperstrand/specte-rs)
 #   SPECTE_POINT            integration point issue number (default: 50)
@@ -31,7 +32,7 @@ GIT_BIN="${GIT_BIN:-git}"
 HEAVY_BIN="${HEAVY_BIN:-heavy}"
 
 usage() {
-  sed -n '2,22p' "$0"
+  sed -n '2,23p' "$0"
 }
 
 resolve_python() {
@@ -138,14 +139,24 @@ cmd_merge() {
   fi
 
   "$GIT_BIN" -C "$REPO_ROOT" fetch -q origin
-  local pr head body head_ref h
+  local pr head body head_ref h readback
   IFS='=' read -r pr head body <<<"$spec"
+  [ -f "$body" ] || { echo "REFUSED: the body file is not there (by its path from where this runs): $body"; exit 2; }
   head_ref=$("$GH_BIN" pr view "$pr" -R "$REPO" --json headRefName --jq .headRefName) || { echo "REFUSED: could not resolve #$pr"; exit 4; }
   h=$("$GIT_BIN" -C "$REPO_ROOT" rev-parse "origin/$head_ref") || { echo "REFUSED: origin/$head_ref not found"; exit 4; }
   [ "$h" = "$head" ] || { echo "REFUSED: #$pr head is $h, not $head"; exit 4; }
-  "$GH_BIN" pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$head" --body-file "$body" \
-    || { echo "MERGE FAILED: #$pr"; exit 5; }
-  echo "merged #$pr at $(date -u +%T); compare the tree of main with the gated tree, then post the release with the comment id $myid"
+  if "$GH_BIN" pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$head" --body-file "$body"; then
+    echo "merged #$pr at $(date -u +%T); compare the tree of main with the gated tree, then post the release with the comment id $myid"
+  else
+    readback=$("$GH_BIN" pr view "$pr" -R "$REPO" --json state,mergedAt,mergeCommit --jq '"\(.state) mergedAt=\(.mergedAt) commit=\(.mergeCommit.oid)"' 2>/dev/null) || readback=""
+    case "$readback" in
+      MERGED\ *)
+        echo "merged #$pr at $(date -u +%T): gh pr merge exited non-zero after the merge (the pull request reads: $readback); its line above says what failed; compare the tree of main with the gated tree, then post the release with the comment id $myid"
+        ;;
+      *)
+        echo "MERGE FAILED: #$pr (the pull request reads: ${readback:-not read})"; exit 5 ;;
+    esac
+  fi
 
   if [ -n "$expected_tree" ]; then
     "$GIT_BIN" -C "$REPO_ROOT" fetch -q origin
