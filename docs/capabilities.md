@@ -87,6 +87,9 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
   is tried as a mnemonic and refused.
 - **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`, and
   a taproot descriptor (`tr(…)`) the host sends with `addwallet` (#471).
+- **The name of a wallet the host adds** is what stands before the last `&` of the payload,
+  and `Untitled` without one, as on the device. The port trims the name and gives `Untitled`
+  to an empty one, where the device keeps both: two documented divergences (#470).
 
 ## Not in this build, or behind no device
 
