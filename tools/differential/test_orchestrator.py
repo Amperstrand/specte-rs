@@ -207,6 +207,18 @@ class TheCases(unittest.TestCase):
             self.assertIsInstance(case["id"], int)
             self.assertEqual(json.loads(json.dumps(case)), case)
 
+    def test_a_case_is_written_as_the_bytes_a_host_sends(self):
+        # the JSON of MicroPython reads an escaped pair of surrogates as two lone ones
+        case = {"cmd": "host_signmessage", "args": "m ascii:unicode \U0001d54d é\x0b"}
+        line = orchestrator.wire(case)
+        self.assertIn("\U0001d54d é", line)
+        self.assertNotIn("\\ud", line)
+        self.assertEqual(line.encode("utf-8").count("\U0001d54d".encode("utf-8")), 1)
+        self.assertEqual(json.loads(line), case)
+        for made in orchestrator.generate("wire", 200, list(orchestrator.KINDS)):
+            self.assertEqual(json.loads(orchestrator.wire(made)), made)
+            self.assertNotIn("\\ud", orchestrator.wire(made))
+
     def test_slip132_is_asked_the_way_the_device_asks_it(self):
         for case in orchestrator.generate("slip", 50, ["slip132"]):
             self.assertEqual((case["default"], case["network"] in orchestrator.NETWORKS), ("xpub", True))

@@ -118,6 +118,10 @@ oracle, not of the encoder.
 
 ## Limits
 
+- A case reaches both sides as UTF-8, never with an escaped pair of surrogates (`wire`): the
+  JSON of MicroPython reads `\ud835\udcd4` as two lone surrogates, and a host sends the four
+  bytes of the character. Found on 2026-12-18 as a signature "differing" over a message that
+  held U+1D54D; the two sides sign alike once the case arrives whole.
 - The oracle is one process for thousands of cases, and the collector of MicroPython does
   not compact: where it runs out of memory (`MemoryError`) or dies between two lines, the
   orchestrator asks the case again of a fresh process, and reports `oracle-gap` where the
