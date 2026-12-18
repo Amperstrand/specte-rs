@@ -53,6 +53,29 @@ legacy glyph look; it is not a gate.
 3. `port/map.json` names the Rust module, the UI element and the tests for it.
 4. A screenshot of the Rust port next to the legacy one has been looked at once.
 
+## Known divergences
+
+The port aligns with the legacy device. Where it does not, the difference is recorded
+as a known divergence, with or before the change that makes it, never after it and
+never only in what a session remembers (D21, 2026-12-18). A difference is recorded
+where it lives:
+
+- `port/ledger.json`, rendered as the `DIV.*` rows of `docs/coordination/OBLIGATIONS.md`:
+  a difference a user or a host can meet (a screen, a flow, a command, what a key is
+  made of). A row is open until the owner accepts it or a change takes it out; a
+  closed one says who closed it, on what word, and cites what proves it. The count
+  only goes down (`tools/obligations.py`).
+- `tools/differential/known_divergences.json`: what the differential run claims,
+  function by function (`tools/differential/README.md`, "The ledger"). It is the
+  memory of the tool, not the ledger of the port: an entry moves to one of the two
+  other places when the owner decides.
+- the ledger of known deviations of the README of the crate that carries the
+  difference (`rust/wallet/README.md`, `rust/crypto/README.md`): a difference of a
+  library.
+
+A difference the port keeps on purpose is recorded the same way, even when what it
+does not copy is an error of the legacy.
+
 ## Keeping two projects in sync
 
 The same machinery works after the port exists. When the upstream project
