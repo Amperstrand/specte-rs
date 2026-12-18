@@ -445,10 +445,23 @@ assert_eq "gate: unset worktree refused exit 2" "$rc" "2"
 
 # Dirty worktree refused
 echo "dirty" > "$GATE_WT/dirty.tmp"
-out=$(bash "$LAND" gate 42 --worktree "$GATE_WT" 2>&1); rc=$?
+out=$(CARGO_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 42 --worktree "$GATE_WT" 2>&1); rc=$?
 assert_eq "gate: dirty worktree refused exit 2" "$rc" "2"
 assert_contains "gate: dirty message" "$out" "is dirty"
 rm -f "$GATE_WT/dirty.tmp"
+
+# No build directory of its own is refused (#58), before anything is asked of GitHub
+out=$(env -u CARGO_TARGET_DIR -u SPECTE_GATE_TARGET_DIR bash "$LAND" gate 42 --worktree "$GATE_WT" --dry-run 2>&1); rc=$?
+assert_eq "gate: no build directory refused exit 2" "$rc" "2"
+assert_contains "gate: no build directory message" "$out" "REFUSED: no build directory of its own"
+assert_contains "gate: no build directory names the ways" "$out" "--target-dir DIR"
+assert_contains "gate: no build directory names the shared one" "$out" "/root/.cargo-target"
+out=$(env -u CARGO_TARGET_DIR SPECTE_GATE_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/dry-out-env" --dry-run 2>&1); rc=$?
+assert_eq "gate: SPECTE_GATE_TARGET_DIR is a build directory" "$rc" "0"
+assert_contains "gate: SPECTE_GATE_TARGET_DIR is in the plan" "$out" "target_dir:   $TMP/cargo-t"
+out=$(CARGO_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/dry-out-env2" --dry-run 2>&1); rc=$?
+assert_eq "gate: CARGO_TARGET_DIR is a build directory" "$rc" "0"
+assert_contains "gate: CARGO_TARGET_DIR is in the plan" "$out" "target_dir:   $TMP/cargo-t"
 
 # --dry-run does not modify HEAD or write output files
 BEFORE_HEAD=$(git_local "$GATE_WT" rev-parse HEAD)
@@ -478,7 +491,7 @@ assert_contains "gate stubbed PASS: passed CARGO_TARGET_DIR" "$(cat "$GATE_REC")
 assert_contains "gate stubbed PASS: ran gate via heavy" "$(cat "$HEAVY_LOG")" "bash tools/gate.sh all"
 
 # Full stubbed FAIL run (still records union + manifest, exits 1)
-out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_GATE_RESULT=FAIL \
+out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_GATE_RESULT=FAIL CARGO_TARGET_DIR="$TMP/cargo-t" \
   bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-fail" 2>&1); rc=$?
 assert_eq "gate stubbed FAIL: exits 1" "$rc" "1"
 assert_contains "gate stubbed FAIL: prints FAIL result" "$out" "result:      FAIL"
@@ -486,7 +499,7 @@ assert_eq "gate stubbed FAIL: still writes manifest" "$( [ -s "$TMP/out-fail/man
 
 # Stubbed regen --check failure fails gate overall even if gate.sh passes
 out=$(SPECTE_GATE_WORKTREE="$GATE_WT" FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_FAIL=1 STUB_GATE_RESULT=PASS \
-  bash "$LAND" gate 42 --out-dir "$TMP/out-regen-fail" 2>&1); rc=$?
+  SPECTE_GATE_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 42 --out-dir "$TMP/out-regen-fail" 2>&1); rc=$?
 assert_eq "gate regen fail: exits 1" "$rc" "1"
 assert_contains "gate regen fail: prints regen FAIL" "$out" "regen:       FAIL"
 assert_contains "gate regen fail: overall result FAIL" "$out" "result:      FAIL"
@@ -498,9 +511,9 @@ printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-spec/
 printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-rust/output.xml"
 printf '<robot generator="Robot 7.5.1"></robot>\n' > "$GATE_WT/build/robot-legacy/output.xml"
 printf 'kept by a lane\n' > "$GATE_WT/build/crawl/kept.txt"
-out=$(bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-old-evidence-dry" --dry-run 2>&1); rc=$?
+out=$(CARGO_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-old-evidence-dry" --dry-run 2>&1); rc=$?
 assert_contains "gate old evidence: the plan names the removal" "$out" "build/robot-{spec,rust,legacy} (the evidence of an earlier gate run, #322)"
-out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_REFUSES_OLD_EVIDENCE=1 \
+out=$(FAKE_HEAVY_LOG="$HEAVY_LOG" STUB_REGEN_REFUSES_OLD_EVIDENCE=1 CARGO_TARGET_DIR="$TMP/cargo-t" \
   bash "$LAND" gate 42 --worktree "$GATE_WT" --out-dir "$TMP/out-old-evidence" 2>&1); rc=$?
 assert_eq "gate old evidence: exits 0" "$rc" "0"
 assert_contains "gate old evidence: result PASS" "$out" "result:      PASS"
@@ -510,7 +523,7 @@ assert_eq "gate old evidence: the output of this run is there" "$( [ -s "$GATE_W
 assert_eq "gate old evidence: what is not the gate's stays" "$( [ -f "$GATE_WT/build/crawl/kept.txt" ] && echo yes || echo no )" "yes"
 
 # Merge conflict in gate aborts cleanly and exits 4
-out=$(bash "$LAND" gate 43 --worktree "$GATE_WT" --out-dir "$TMP/out-conflict" 2>&1); rc=$?
+out=$(CARGO_TARGET_DIR="$TMP/cargo-t" bash "$LAND" gate 43 --worktree "$GATE_WT" --out-dir "$TMP/out-conflict" 2>&1); rc=$?
 assert_eq "gate conflict: exits 4" "$rc" "4"
 assert_contains "gate conflict: prints conflict message" "$out" "REFUSED: merge conflict"
 assert_eq "gate conflict: leaves worktree clean" "$(git_local "$GATE_WT" status --porcelain)" ""
