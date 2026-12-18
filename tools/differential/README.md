@@ -3,7 +3,7 @@
 One command sends the same generated cases to the port and to the legacy and compares the
 answers, case by case:
 
-    cargo build -p specte-fuzz-driver
+    (cd rust && CARGO_TARGET_DIR=../build/cargo-target cargo build -p specte-fuzz-driver)
     .venv/bin/python tools/differential/orchestrator.py run --cases-per-kind 1000 \
         --out /tmp/diff-rows.jsonl --summary /tmp/diff-summary.json
 
@@ -18,7 +18,10 @@ holds the tests of the tool.
 - **The port**: `rust/fuzz-driver`, a binary of the workspace that reads a JSON case per
   line and answers one JSON line. It calls the crates as they are (`specte-wallet`,
   `specte-model::seal`, `specte-qr-encode`) and, for the host commands, `specte-crypto`
-  behind the `Crypto` seam, the way the model drives it.
+  behind the `Crypto` seam, the way the model drives it. It is looked for in
+  `build/cargo-target/debug/` of the tree, or where `CARGO_TARGET_DIR` names (`--driver`
+  says another). Asked `hello` it says its commands, and a run stops before its first case
+  where a kind of the orchestrator is not among them: a driver built before the kind.
 - **The legacy**: `mp_oracle.py`, running inside `bin/micropython_unix` of the legacy tree,
   built at the commit `spec/legacy/inventory.json` names (`SPECTER_LEGACY_ROOT` names
   another tree). The modules of the legacy are imported unmodified. The tree must be built

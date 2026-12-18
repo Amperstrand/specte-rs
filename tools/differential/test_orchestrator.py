@@ -298,6 +298,19 @@ class TheCases(unittest.TestCase):
         self.assertEqual(orchestrator.adapt({"cmd": "descriptor_policy", "descriptor": "pk(x)"})["cmd"], "descriptor_wallet")
         self.assertEqual(orchestrator.adapt({"cmd": "signmessage", "path": "m/0", "message": "ascii:a"})["cmd"], "host_signmessage")
 
+    def test_a_driver_of_another_day_is_refused_before_a_case_is_asked(self):
+        with tempfile.TemporaryDirectory() as held:
+            for said in ('{"id": 0, "answer": {"unreachable": "unknown command \\"hello\\""}}',
+                         '{"id": 0, "answer": {"commands": ["path_parse"]}}'):
+                driver = Path(held) / "driver.py"
+                driver.write_text("#!%s\nimport sys\nfor line in sys.stdin:\n    print(%r, flush=True)\n" % (sys.executable, said))
+                driver.chmod(0o755)
+                port = orchestrator.Port(driver)
+                with self.assertRaises(SystemExit) as refused:
+                    port.start()
+                self.assertIn("cargo build -p specte-fuzz-driver", str(refused.exception))
+                self.assertIsNone(port.process)
+
     def test_what_is_read_back(self):
         rows = [
             json.dumps({"id": 7, "kind": "path_parse", "case": {"path": "m/0"}, "port": {}, "legacy": {}, "verdict": "parity"}),

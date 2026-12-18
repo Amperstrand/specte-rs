@@ -117,10 +117,40 @@ fn array<const N: usize>(case: &Fields, key: &str, what: &str) -> Result<[u8; N]
     })
 }
 
+/// Every command the driver answers. `hello` says them: the orchestrator holds its own kinds
+/// against them, so a driver built before a kind was added is refused at the start of a run,
+/// not asked cases it answers as unknown.
+const COMMANDS: &[&str] = &[
+    "path_parse",
+    "slip132",
+    "mnemonic_is_valid",
+    "seed",
+    "root_key",
+    "bip85_mnemonic",
+    "bip85_wif",
+    "bip85_xprv",
+    "bip85_hex",
+    "xpub_export",
+    "descriptor_parse",
+    "descriptor_wallet",
+    "descriptor_address",
+    "aead_encrypt",
+    "aead_decrypt",
+    "qr_text_parts",
+    "qr_bcur_parts",
+    "host_fingerprint",
+    "host_xpub",
+    "host_signmessage",
+    "host_addwallet",
+    "host_showaddr",
+    "host_verify_address",
+];
+
 /// The answer to one case, by its command.
 fn answer(keys: &mut Keys, case: &Fields) -> Value {
     let (words, passphrase) = (text(case, "words"), text(case, "passphrase"));
     match text(case, "cmd") {
+        "hello" => json!({ "commands": COMMANDS }),
         "mnemonic_is_valid" => json!({ "valid": mnemonic::is_valid(words) }),
         "seed" => match mnemonic::to_seed(words, passphrase) {
             Ok(seed) => json!({ "seed": hex(&seed) }),
@@ -497,5 +527,41 @@ fn main() {
                 json!({ "panic": text })
             });
         write_line(&mut out, &id, &answer);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hello_names_every_command_the_driver_answers() {
+        let hello = json!({ "cmd": "hello" });
+        let said = answer(&mut Keys::default(), hello.as_object().unwrap());
+        let said: Vec<&str> = said["commands"]
+            .as_array()
+            .expect("hello answers the commands")
+            .iter()
+            .map(|command| command.as_str().expect("a command is a word"))
+            .collect();
+        assert_eq!(said, COMMANDS);
+        assert_eq!(
+            said.len(),
+            said.iter().collect::<std::collections::BTreeSet<_>>().len()
+        );
+        for command in COMMANDS {
+            // a command of the list is one the match below answers: with no field of its own
+            // it refuses or says the case unreachable, and never says the command unknown
+            let case = json!({ "cmd": command });
+            let answered = answer(&mut Keys::default(), case.as_object().unwrap());
+            let unknown = match answered.get("unreachable").and_then(Value::as_str) {
+                Some(text) => text.starts_with("unknown command"),
+                None => false,
+            };
+            assert!(
+                !unknown,
+                "`{command}` is said by `hello` and answered by nobody"
+            );
+        }
     }
 }
