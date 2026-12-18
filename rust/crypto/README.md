@@ -245,7 +245,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of
   its own; the legacy carries the text of embit's error there, or answers `Unknown error`.
   A descriptor the wallet crate cannot parse is refused with `Can't parse descriptor`
-  without the text of embit's error, which the legacy adds.
+  without the text of embit's error, which the legacy adds. A descriptor outside the
+  first slice of the wallet crate (taproot, a policy that is no multisig, Liquid) is
+  refused with `not in this build`, the words of its scope (D14), where the device adds
+  the taproot wallet (#471).
 - On the board, the firmware with the wallet links only with the small tables of
   `specte-wallet` (the feature `wallet` of `specte-board`): see `rust/board/README.md`.
 - A signature that fails after the confirmation (a wallet that cannot sign, a sighash

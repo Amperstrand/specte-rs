@@ -706,11 +706,16 @@ impl RealCrypto {
 
     /// The descriptor of a wallet the host sends, as the legacy `parse_wallet` and
     /// `check_network` read it: it parses, it is not one the device already has, and its
-    /// keys are on the network of the device.
+    /// keys are on the network of the device. Taproot and the rest outside the first slice
+    /// of the wallet crate are refused with the words of their scope (`not in this build`,
+    /// D14), the way the scan of a code refuses them; the legacy adds the text of embit's
+    /// error to every other refusal, and the wallet crate has only the class.
     fn checked(&self, descriptor: &str) -> Result<Descriptor, String> {
-        let descriptor = Descriptor::parse_wallet_with(&self.secp, descriptor)
-            // the legacy adds the text of embit's error; the wallet crate has only the class
-            .map_err(|_| refused("Can't parse descriptor"))?;
+        let descriptor =
+            Descriptor::parse_wallet_with(&self.secp, descriptor).map_err(|error| match error {
+                specte_wallet::Error::OutOfSlice => refused("not in this build"),
+                _ => refused("Can't parse descriptor"),
+            })?;
         if self
             .wallets
             .iter()

@@ -84,7 +84,8 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
 - **Not ported, an open divergence from the legacy** (`exports-by-file`, #88): the import of
   a wallet from a file of Coldcard, Specter or Blue Wallet that the host sends. The request
   is tried as a mnemonic and refused.
-- **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`.
+- **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`, and
+  a taproot descriptor (`tr(…)`) the host sends with `addwallet` (#471).
 
 ## Not in this build, or behind no device
 
