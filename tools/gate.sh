@@ -189,6 +189,8 @@ tools_tests=(
   "rust/board/tools/test_story_report.py"                     # 1.6 s / 2.3 s
   "rust/board/tools/test_usb_sign.py"                         # 1.1 s / 1.1 s
   "rust/board/tools/test_vcard.py"                            # 0.0 s / 0.1 s: one test needs the bench host
+  "tools/differential/test_orchestrator.py"                  # 3.7 s / 3.9 s: the verdicts, the ledger, the tags, the cases and the curve, on answers made in the test
+  "tools/differential/test_orchestrator_run.py oracle"       # 2.8 s / 2.9 s: the driver of the port, which `cargo test` builds, and the oracle, on a fixed handful of cases
   "tools/legacy_sim/test_fb_dump.py oracle"                   # 3.2 s / 3.2 s
   "tools/specgen/test_card_files.py"                          # 0.1 s / 0.1 s
   "tools/specgen/test_errors.py"                              # 0.5 s / 0.5 s

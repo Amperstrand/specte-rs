@@ -10,8 +10,13 @@ answers, case by case:
 It ends with 0 when every case is at parity, is claimed by the ledger, or cannot be asked
 for a reason the tool knows; with 1 otherwise, and the rows say which case ended how. A run
 is reproduced by its seed (`--seed`, `2026-12-17` by default) and its counts; one row of it
-is asked again by `replay <rows.jsonl>`. `.venv/bin/python tools/differential/test_orchestrator.py -v`
-holds the tests of the tool.
+is asked again by `replay <rows.jsonl>`. Two files hold the tests of the tool:
+`.venv/bin/python tools/differential/test_orchestrator.py -v`, the verdicts, the ledger, the
+tags and the cases on answers made in the test; and
+`.venv/bin/python tools/differential/test_orchestrator_run.py -v`, the driver and the oracle on
+real cases, skipped where either binary is missing. The gate runs both (the list `tools_tests`
+of `tools/gate.sh`), and its `cargo test` leaves the driver built: every landing asks a fixed
+handful of cases of every kind of the port and of the device.
 
 ## The two sides
 

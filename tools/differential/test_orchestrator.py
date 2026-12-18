@@ -3,9 +3,10 @@
 
     .venv/bin/python tools/differential/test_orchestrator.py -v
 
-The verdicts, the ledger and the tags are tried on answers made here, without the driver
-and without the oracle. One test runs the two of them on a handful of cases, and is
-skipped where either binary is missing.
+The verdicts, the ledger, the tags, the cases and the multiplication of the curve are tried
+on answers made here, without the driver and without the oracle. The tests that run the two
+of them on real cases are in `test_orchestrator_run.py`. The gate runs both files (the list
+`tools_tests` of `tools/gate.sh`).
 """
 
 from __future__ import annotations
@@ -327,76 +328,24 @@ class TheCases(unittest.TestCase):
         self.assertEqual([(case["id"], case["path"]) for case in cases], [(7, "m/0"), (8, "m/1"), (11, "m/2")])
 
 
-class TheRun(unittest.TestCase):
-    """The two processes on a handful of real cases: skipped without the binaries."""
+class TheCurve(unittest.TestCase):
+    """The multiplication of the generator that the address derivation stands on."""
 
-    def setUp(self):
-        if not orchestrator.DRIVER.is_file():
-            self.skipTest("no driver at %s: cargo build -p specte-fuzz-driver" % orchestrator.DRIVER)
-        try:
-            self.root = orchestrator.default_legacy_root()
-        except SystemExit as error:
-            self.skipTest(str(error))
-        if not (self.root / "bin" / "micropython_unix").is_file():
-            self.skipTest("no oracle binary in %s" % self.root)
-        self.held = tempfile.TemporaryDirectory(prefix="specte-diff-")
-        self.port = orchestrator.Port(orchestrator.DRIVER)
-        self.legacy = orchestrator.Legacy(self.root, Path(self.held.name))
+    def test_the_generator_is_multiplied_as_by_hand(self):
+        rng = random.Random("the-curve")
+        for number in [0, 1, 2, 15, 16, 17, 2 ** 128 - 1, 2 ** 128 + 1, 2 ** 255,
+                       orchestrator._CURVE_N - 1, orchestrator._CURVE_N + 5, 2 ** 256 + 12345,
+                       *(rng.getrandbits(256) for _ in range(40))]:
+            self.assertEqual(orchestrator._point_mul(number),
+                             orchestrator._point_mul_by_hand(number), number)
 
-    def tearDown(self):
-        self.port.stop()
-        self.legacy.stop()
-        self.held.cleanup()
-
-    def test_a_handful_of_cases_ends_on_parity_or_on_an_entry_of_the_ledger(self):
-        self.port.start()
-        self.legacy.start()
-        cases = [case for kind in ("host_xpub", "path_parse", "aead_encrypt") for case in orchestrator.generate("the-run", 8, [kind])]
-        seen = set()
-        for case in cases:
-            port, legacy = self.port.ask(case), self.legacy.ask(case)
-            verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-            # `compare` gives the verdict and the entry that claims it: a claimed divergence
-            # keeps its verdict and is `known` in the summary of a run
-            self.assertTrue(verdict in ("parity", "unreachable-input") or entry is not None, (case, port, legacy, verdict))
-            seen.add("known" if entry else verdict)
-        self.assertTrue({"parity", "known"} <= seen, seen)
-
-    def test_the_owned_addresses_are_shown_verified_and_alike_on_the_two_sides(self):
-        # the address the tool derives itself is the one the device answers, and the port
-        self.port.start()
-        self.legacy.start()
-        asked = 0
-        for case in orchestrator.generate("owned", 80, ["host_showaddr", "host_verify_address"]):
-            if not case["owned"]:
-                continue
-            port, legacy = self.port.ask(case), self.legacy.ask(case)
-            if "unreachable" in port or "unreachable" in legacy:
-                # no key of these words
-                continue
-            if case["cmd"] == "host_verify_address":
-                self.assertEqual(legacy["line"], "success", (case, legacy))
-                if "index:radix" in orchestrator.index_tags(case["request"]):
-                    # the port reads the index another way (#467): claimed, or a finding
-                    verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-                    self.assertIsNotNone(entry, (case, port, verdict))
-                    continue
-            verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-            self.assertEqual((verdict, entry), ("parity", None), (case, port, legacy))
-            if case["cmd"] == "host_verify_address":
-                self.assertEqual(port["line"], "success", (case, port))
-            else:
-                script, path = case["args"].split(" ")[:2]
-                path = path if path.startswith("m") else "m" + path[8:]
-                self.assertEqual(port["line"], orchestrator.address_of(case["words"], case.get("passphrase", ""), path, script, case["network"]), case)
-            asked += 1
-        self.assertGreater(asked, 5)
-
-    def test_the_test_words_give_the_fingerprint_of_the_device_on_both_sides(self):
-        self.port.start()
-        self.legacy.start()
-        case = {"id": 1, "cmd": "host_fingerprint", "words": WORDS, "network": "regtest"}
-        self.assertEqual(self.port.ask(case), self.legacy.ask(case))
+    def test_the_sum_of_two_multiplications_is_the_multiplication_of_the_sum(self):
+        rng = random.Random("the-sum")
+        for _ in range(20):
+            one, other = rng.getrandbits(200), rng.getrandbits(200)
+            self.assertEqual(orchestrator._point_add(orchestrator._point_mul(one),
+                                                      orchestrator._point_mul(other)),
+                             orchestrator._point_mul(one + other))
 
 
 if __name__ == "__main__":
