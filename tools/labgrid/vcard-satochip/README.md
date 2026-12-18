@@ -26,14 +26,17 @@ Two kinds of things, two mechanisms.
 | the ports of the card: control `36185` (the hands of the user), the JVM `36186`–`36187` | loopback only | the two servers of `PowerSimCli` bind the loopback since the lane's second change to it |
 | the place: exporter `ai-legion-vcard-satochip` → `vcard-satochip/NetworkService` `127.0.0.1:36183` | `labgrid-exporter-vcard-satochip.service`, `/etc/labgrid/exporter-vcard-satochip.yaml` | its own exporter: the exporter of the Java Card is not touched |
 | the place kept across starts of the coordinator | `labgrid-vcard-satochip-place-ensure.{service,timer}` | every 5 minutes, as for the Java Card |
+| the card stopped when no lane holds the lease (a holder that died) | `labgrid-vcard-satochip-reap.{service,timer}` | every minute: the lease asked for twice, three seconds apart; nothing stopped when the coordinator does not answer |
 
 ## The lease
 
 `labgrid-client -p vcard-satochip acquire | release`, the identity in `LG_USERNAME`, as for every
 place. One holder at a time: a second lane gets `Place vcard-satochip is already acquired by …`.
 `up` of the runner starts the card, `down` stops it and gives the place back. A holder that dies
-leaves its lease to the lock janitor, and the card running until the next holder — whose `up`
-restarts it: a new JVM, the applet factory-fresh.
+loses the card within a minute (`labgrid-vcard-satochip-reap.timer` stops a card whose place is
+not leased); its lease stays until someone lets it go in its name:
+`LG_USERNAME=<that identity> labgrid-client -p vcard-satochip release`. The next holder starts a
+new JVM in any case: the applet factory-fresh.
 
 ## Take the card from a lane
 
@@ -65,18 +68,32 @@ the reader config of the lane pcscd instance, restarts that instance unless the 
 and recreates the place if the coordinator forgot it. A card that is running keeps its old inputs
 until its next start.
 
+## Verify it
+
+```sh
+tools/labgrid/vcard-satochip/verify.sh
+SATOCHIP_TOOL=<the tool built> tools/labgrid/vcard-satochip/verify.sh --card
+```
+
+After every deploy and after a start of the host. The first form touches nothing; the second
+takes the lease of the place for a moment, so not while another lane holds it. Exit 0 when all is
+well, 1 when something is not, 3 when a check could not be made (it says which).
+
 ## Teardown
 
 ```sh
 systemctl disable --now vcard-satochip.service labgrid-exporter-vcard-satochip.service \
-  labgrid-vcard-satochip-place-ensure.timer pcscd-lane@vsatochip.service pcscd-lane@vsatochip.socket
+  labgrid-vcard-satochip-place-ensure.timer labgrid-vcard-satochip-reap.timer \
+  pcscd-lane@vsatochip.service pcscd-lane@vsatochip.socket
 labgrid-client -p vcard-satochip del                     # when no lane holds the lease
 rm -f /etc/systemd/system/vcard-satochip.service \
   /etc/systemd/system/labgrid-exporter-vcard-satochip.service \
   /etc/systemd/system/labgrid-vcard-satochip-place-ensure.service \
   /etc/systemd/system/labgrid-vcard-satochip-place-ensure.timer \
   /etc/labgrid/exporter-vcard-satochip.yaml \
-  /usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh
+  /usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh \
+  /usr/local/sbin/labgrid-vcard-satochip-reap.sh \
+  /etc/systemd/system/labgrid-vcard-satochip-reap.service /etc/systemd/system/labgrid-vcard-satochip-reap.timer
 rm -rf /etc/systemd/system/pcscd-lane@vsatochip.service.d /etc/reader.conf.d.lanes/vsatochip \
   /opt/bench/vcard-satochip
 systemctl daemon-reload
@@ -102,3 +119,9 @@ instances are. Tried from the lane `reader/trusted-reader`: the place taken
 the card stopped and the place free. While nobody holds the lease, nothing of the card runs: the
 listeners of its ports are those of the lane pcscd instance alone. The evidence:
 `docs/research/experiments/2026-12-17-virtual-satochip/evidence/bench/`.
+
+The day after (2026-12-18): `verify.sh` says the place is as its deploy left it (21 checks with
+`--card`, none skipped); the reaper was tried both ways (the card kept while the place was
+leased, stopped once not); a deploy that meets a port of its block in other hands stops before
+touching anything (tried with a listener of this lane on `36185`); and the runner gives the
+lease back under the name it took it, whoever calls `down`.

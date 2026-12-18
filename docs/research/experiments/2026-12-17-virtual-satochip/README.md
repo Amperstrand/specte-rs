@@ -141,6 +141,15 @@ runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
   the binding of the secure channel to hardware, the applet's resistance on silicon.
 - pcscd lists two slots of the one reader (`SatochipSim 00 00` and `00 01`); the relay takes the
   first. The pcscd of the container does no hotplug (`-i`), by design.
+- **The commands cross a raw stream.** Between the bridge and the JVM a command is not framed:
+  the server infers its end from the bytes of the APDU and from whether more have arrived. A
+  command that TCP cut right after its header would reach the applet short. Not seen in the runs
+  here (a command of at most 261 bytes arrives in one piece on the loopback); the fix belongs
+  where the bridge files are kept (#495).
+- **A reset of the slot does not reset the card.** The bridge keeps silent on the power messages
+  of vpcd, by its design: a host that reconnects with a reset gets the card as it was, and a
+  power cycle is `control cycle`. The five cycles a factory reset of the applet needs do nothing
+  here: that is for a real card, and the journeys wipe the device, never the card (#495).
 
 **A card that leaves in the middle: what the device did, and what it does now**
 (`evidence/card-leaves/`: the first run as `card-leaves-before.json`, the run after the change
@@ -208,6 +217,21 @@ names are the owner's to tell apart, if they should.
 
 ## Found on the way, and changed
 
+Three of the automated review of the pull request (#474; the others it named were answered by
+earlier commits of this branch):
+
+- **A refused start stopped the neighbour's chain.** When `up` refuses because another
+  checkout's chain is up at `VCARD_WORK`, the teardown of the suite ran `down` on it all the
+  same. A refusal now records no chain to stop, and `down` itself refuses a chain of another
+  checkout (tried: refused by both, the neighbour's container and relay still up after the
+  suite's teardown).
+- **The way back of `fresh` was dead.** With a bridge that died, `answer="$(control fresh)"` ended
+  the script under `errexit` before the "start once more" it announces. A bridge that does not
+  answer is a chain that comes up again, as said (tried with the bridge killed).
+- **The suite sat in the generated tree.** `tests/robot/` is regenerated and never edited by
+  hand (`AGENTS.md`); the hand-written suite lives in `tests/trusted_reader/` since. The evidence
+  keeps the path of the runs it records.
+
 - **A port lost between the probe and the bind.** The ports of the chain were taken in the
   range of the ephemeral ports, where an outgoing connection of any process of the host can
   land too: once the pcscd of the run did not get the port of its slot ("Address already in
@@ -253,9 +277,13 @@ exhausted). And its ports are a block of its own (`36183`–`36187`): three lane
 hold the ports around `35963`–`35984` already. The card's own ports are on the loopback only
 (`PowerSimCli` binds the loopback since the second change of this lane to it); the slot of the
 lane pcscd instance listens on every interface, as the Java Card's does: the lease is what keeps
-the card one card. Runbook: `tools/labgrid/vcard-satochip/README.md`.
+the card one card. Runbook: `tools/labgrid/vcard-satochip/README.md`. And two pieces keep it
+true without a human: `verify.sh` of the place says after a deploy whether all is as it should
+be (it found, on its first run with `--card`, a lease the runner could not give back under
+another name), and `labgrid-vcard-satochip-reap.timer` stops the card when no lane holds the
+place (a holder that died: tried both ways).
 
-## Found on the way, and changed
+## Reproduce
 
 ```
 rust/board/tools/vcard/vcard_inputs.sh          # once, from the sources (gh for two repositories, curl for two)
@@ -263,7 +291,7 @@ export SATOCHIP_TOOL=<the tool built> SPECTE_LOOPBACK=<the loopback built> SPECT
 rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2
 python3 rust/board/tools/satochip_journey.py --socket /tmp/specte-vcard/satochip.sock --out <dir> \
     --provision --wrong-pin --change-pin 5678 --wipe-device
-.venv/bin/robot --pythonpath rust/board/tools tests/robot/trusted_reader --variable CARD_VIA:pcsc
+.venv/bin/robot --pythonpath rust/board/tools tests/trusted_reader --variable CARD_VIA:pcsc
 rust/board/tools/vcard/vcard_satochip.sh down
 ```
 

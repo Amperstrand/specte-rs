@@ -19,6 +19,17 @@ for tool in labgrid-client labgrid-exporter javac python3 systemctl install; do
   command -v "$tool" > /dev/null || { echo "$tool is needed" >&2; exit 2; }
 done
 [ -f /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so ] || { echo "no Amperstrand vpcd driver" >&2; exit 2; }
+# the ports of the place are nobody else's before anything is touched: free, or the place's own
+lane_pid_unit="pcscd-lane@$LANE.service"
+for port in 36183 36184 36185 36186 36187; do
+  for pid in $(ss -ltnpH "sport = :$port" 2> /dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
+    holder=$(ps -o unit= -p "$pid" 2> /dev/null | tr -d ' ')
+    case "$holder" in "$lane_pid_unit" | vcard-satochip.service) ;; *)
+      echo "port $port is held by $holder (pid $pid: $(ps -o comm= -p "$pid" 2> /dev/null)):" \
+        "the place keeps its block, nothing is deployed" >&2; exit 2 ;;
+    esac
+  done
+done
 umask 022
 # 1. the inputs of the card, and the script that runs them
 "$INPUTS" "$PREFIX"
@@ -37,6 +48,8 @@ install -m 0644 "$HERE/vcard-satochip.service" "$HERE/labgrid-exporter-vcard-sat
   "$HERE/labgrid-vcard-satochip-place-ensure.service" "$HERE/labgrid-vcard-satochip-place-ensure.timer" \
   /etc/systemd/system/
 install -m 0755 "$HERE/labgrid-vcard-satochip-place-ensure.sh" /usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh
+install -m 0644 "$HERE/labgrid-vcard-satochip-reap.service" "$HERE/labgrid-vcard-satochip-reap.timer" /etc/systemd/system/
+install -m 0755 "$HERE/labgrid-vcard-satochip-reap.sh" /usr/local/sbin/labgrid-vcard-satochip-reap.sh
 systemctl daemon-reload
 systemctl enable --now "pcscd-lane@$LANE.socket" > /dev/null 2>&1
 if systemctl is-active --quiet "pcscd-lane@$LANE.service"; then
@@ -53,6 +66,7 @@ if systemctl is-active --quiet vcard-satochip.service; then
 fi
 systemctl enable --now labgrid-exporter-vcard-satochip.service > /dev/null 2>&1
 systemctl enable --now labgrid-vcard-satochip-place-ensure.timer > /dev/null 2>&1
+systemctl enable --now labgrid-vcard-satochip-reap.timer > /dev/null 2>&1
 /usr/local/sbin/labgrid-vcard-satochip-place-ensure.sh
 labgrid-client -p vcard-satochip show > /dev/null
 echo "deployed: the place vcard-satochip, the reader SatochipSim of pcscd-lane@$LANE, the card on demand (vcard-satochip.service)"
