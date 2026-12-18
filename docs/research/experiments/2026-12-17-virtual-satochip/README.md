@@ -89,7 +89,7 @@ kills every `PowerSimCli` of the host it points at).
 | Robot suite, before the change of the card that leaves | applet 0.14-0.2 built here | pcscd (`--variable CARD_VIA:pcsc`) | 4 of 4 | `evidence/robot/vcard-pcsc-before-change/` |
 | Robot suite, with the story of the card that leaves | applet 0.14-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc/` |
 | Robot suite, applet 0.16-0.2 | applet 0.16-0.2 built here | pcscd | **5 of 5** | `evidence/robot/vcard-pcsc-0162/` |
-| the legs of the gate that the Rust change can reach, run by hand as the gate words them (the gate itself is the coordinator's) | the mock card; the stories, no card | x86-64; the board target | `cargo test` of the workspace: 54 binaries, **2985 passed, 0 failed**; the host tests of the board workspace (card, device, render): 25 binaries, **311 passed, 0 failed**; `cargo check` of the default image: rc 0; every generated story replayed on the device application built here (`loopback_shadow.py --no-gate`, four loopbacks): **170 of 170**, none skipped | `evidence/gate-legs/` |
+| the legs of the gate that the Rust change can reach, run by hand as the gate words them (the gate itself is the coordinator's) | the mock card; the stories, no card | x86-64; the board target | `cargo test` of the workspace: 54 binaries, **2988 passed, 0 failed**; the host tests of the board workspace (card, device, render): 25 binaries, **311 passed, 0 failed**; `cargo check` of the default image: rc 0; every generated story replayed on the device application built here (`loopback_shadow.py --no-gate`, four loopbacks): **170 of 170**, none skipped | `evidence/gate-legs/` |
 | the card of the bench: the ten journeys | applet 0.14-0.2, built at the deploy | the labgrid place `vcard-satochip` (the lane pcscd instance `pcscd-lane@vsatochip`, the card started under the lease) | **37 of 37** | `evidence/bench/journeys/` |
 | the Robot suite on the card of the bench | the same | the same | **5 of 5**; a second lane refused by the coordinator (`Place vcard-satochip is already acquired by …`); with `down` the card stopped and the place free | `evidence/bench/` |
 | Robot suite | applet 0.14-0.2 built here | TCP (`--sim`), loopback and window | 4 of 4 and 4 of 4, the fifth skipped | `evidence/robot/sim-tcp/`, `evidence/robot/window/` |
@@ -105,6 +105,12 @@ the card. A device with a keystore of its own asks for the PIN twice there.
 The physical card was not touched in this second part: its code path is the one the pcscd chain
 runs, and it was shown the day before (`2026-12-16-trusted-reader/`).
 
+**Run again on the tree merged with `main`** (2026-12-18, twelve commits further: the model,
+a wallet added over USB, the tools of the ledger): every leg of the rows above, with the
+binaries built from that tree. Same verdicts: workspace **2988 passed, 0 failed**, board **311
+passed, 0 failed**, the firmware check rc 0, the shadow replay **170 of 170**, the suite from
+`tests/trusted_reader/` **5 of 5**, the journeys **37 of 37**, and the card of the bench verified
+by `verify.sh --card` (21 checks, none skipped).
 ## Inputs, from their sources (`vcard_inputs.sh`)
 
 | input | source, pinned | licence |
