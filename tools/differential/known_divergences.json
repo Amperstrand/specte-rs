@@ -185,9 +185,9 @@
     "note": "The device keeps the blanks around a name (the payload is stripped, the name is not); the port trims the name."
   },
   {
-    "id": "addwallet-taproot-wording",
-    "state": "open",
-    "reference": "#471 (DIV.not-in-this-build says `not in this build`)",
+    "id": "taproot-not-in-this-build",
+    "state": "accepted",
+    "reference": "DIV.not-in-this-build (D14); #471",
     "kinds": [
       "host_addwallet"
     ],
@@ -197,9 +197,9 @@
         "refusal-text"
       ],
       "tag": "desc:taproot",
-      "port_addwallet_prefix": "error: Can't parse descriptor"
+      "port_addwallet_prefix": "error: not in this build"
     },
-    "note": "The device adds a taproot wallet over USB (or refuses it for its network); the port refuses it with `error: Can't parse descriptor`, where D14 records `not in this build`."
+    "note": "Taproot is not in this build: the device adds a taproot wallet over USB (or refuses it for its network), and the port answers `error: not in this build` (D14), as the scan of a code does. Until #471 it answered `error: Can't parse descriptor`."
   },
   {
     "id": "descriptor-parse-error-text",
