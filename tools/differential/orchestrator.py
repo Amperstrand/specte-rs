@@ -827,12 +827,12 @@ def g_host_showaddr_multi(rng):
     network = network_of(rng)
     root = _root(words, passphrase)
     multi = multisig_of(rng, words, passphrase, network, root)
-    index, wrapper, origin, swapped = multi["index"], multi["wrapper"], None, False
+    index, placed, wrapper, origin, swapped = multi["index"], multi["index"], multi["wrapper"], None, False
     owned = True
     roll = rng.random()
     if roll < 0.12:
-        # the path places another index than the script is the one of
-        index, owned = index + 1, False
+        # the path places another index than the one of the script
+        placed, owned = placed + 1, False
     elif roll < 0.2 and not multi["ordered"] and multi["count"] > 1:
         swapped, owned = True, False
     elif roll < 0.27:
@@ -840,7 +840,7 @@ def g_host_showaddr_multi(rng):
         wrapper, owned = pick(rng, [form for form in MULTI_WRAPPERS if form != wrapper]), False
     elif roll < 0.34:
         origin = "73c5da0b" if multi["fingerprint"] != "73c5da0b" else "73c5da0a"
-    path = _placing_path(rng, multi, index, multi["branch"])
+    path = _placing_path(rng, multi, placed, multi["branch"])
     script = _multisig_script(multi, words, passphrase, index, multi["branch"], swapped, root)
     if origin is not None:
         # behind `m` or the fingerprint of the mnemonic no key of the wallet is placed;
@@ -867,20 +867,22 @@ def g_host_verify_address_multi(rng):
     root = _root(words, passphrase)
     multi = multisig_of(rng, words, passphrase, network, root)
     number = pick(rng, [0, 1, 5])
-    index, branch, owned = number, 0, True
+    index, branch = number, 0
     roll = rng.random()
     if roll < 0.12 and len(multi["branches"]) == 2:
-        branch, owned = 1, False
+        branch = 1
     elif roll < 0.2:
-        index, owned = number + 1, False
+        index = number + 1
     text = _index_text(rng, number)
     address = _script_address(_multisig_script(multi, words, passphrase, index, branch, False, root),
                               multi["wrapper"], network)
     request = pick(rng, ["bitcoin:", "BITCOIN:"]) + "%s?index=%s" % (address, text)
     if rng.random() < 0.1:
         request += pick(rng, ["&foo=bar", "&index=1", "&", "&index="])
+    # the wallets app verifies the address of the wallet at the index it reads, on the first
+    # branch: the request is verified where that index is the one of its address
     case = {"cmd": "host_verify_address_multi", "words": words, "network": network, "request": request,
-            "owned": owned and _mp_int(text) == number, "add": "Multi&" + _descriptor_of(multi)}
+            "owned": branch == 0 and _mp_int(text) == index, "add": "Multi&" + _descriptor_of(multi)}
     if passphrase:
         case["passphrase"] = passphrase
     return case
