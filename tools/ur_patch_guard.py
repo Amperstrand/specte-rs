@@ -123,40 +123,41 @@ def manifests(tree: Path) -> list[tuple[Path, dict]]:
     return found
 
 
-def judge(rel: str, manifest: dict, lock: dict) -> list[str]:
-    """What differs in one workspace (`rel` is the directory of its root, from the tree):
-    nothing, or one line per difference, each naming the file to change."""
+def judge(pre: str, manifest: dict, lock: dict) -> list[str]:
+    """What differs in one workspace (`pre` stands before the names of its files: the
+    directory of its root from the tree, and nothing for the root of the tree): nothing, or
+    one line per difference, each naming the file to change."""
     entries = [package for package in lock.get("package", []) if package.get("name") == "ur"]
     patches = ur_patches(manifest)
     differs = []
     if BOUNDED_IN is not None:
         for package in entries:
             if package.get("source") != REGISTRY:
-                differs.append(f"{rel}/Cargo.lock: ur comes from {shown(package.get('source'))}, and the pin "
+                differs.append(f"{pre}Cargo.lock: ur comes from {shown(package.get('source'))}, and the pin "
                                f"is over: crates.io has the limits since {BOUNDED_IN} ({RECORD})")
             elif not at_least(package.get("version", ""), BOUNDED_IN):
-                differs.append(f"{rel}/Cargo.lock: ur {package.get('version')} is older than {BOUNDED_IN}, "
+                differs.append(f"{pre}Cargo.lock: ur {package.get('version')} is older than {BOUNDED_IN}, "
                                f"the first release with the limits ({RECORD})")
         if patches:
-            differs.append(f"{rel}/Cargo.toml: the block goes: crates.io has the limits since "
+            differs.append(f"{pre}Cargo.toml: the block goes: crates.io has the limits since "
                            f"{BOUNDED_IN} ({RECORD})")
         return differs
     for package in entries:
         if package.get("source") != pinned_source():
-            differs.append(f"{rel}/Cargo.lock: ur comes from {shown(package.get('source'))}, not from "
-                           f"{PINNED['rev'][:8]} of dspicher/ur-rs: pin it in {rel}/Cargo.toml ({RECORD})")
+            differs.append(f"{pre}Cargo.lock: ur comes from {shown(package.get('source'))}, not from "
+                           f"{PINNED['rev'][:8]} of dspicher/ur-rs: pin it in {pre}Cargo.toml ({RECORD})")
     if entries and not patches and all(package.get("source") == pinned_source() for package in entries):
-        differs.append(f"{rel}/Cargo.toml: the lock names the commit and no block holds it: the next "
+        differs.append(f"{pre}Cargo.toml: the lock names the commit and no block holds it: the next "
                        f"build without --locked takes the registry ({RECORD})")
     for patch in patches:
         if (patch.get("git") != PINNED["git"] or patch.get("rev") != PINNED["rev"]
                 or "branch" in patch or "tag" in patch):
-            differs.append(f"{rel}/Cargo.toml: the block pins {short(patch)} of {patch.get('git')}, not "
+            differs.append(f"{pre}Cargo.toml: the block pins {short(patch)} of {patch.get('git')}, not "
                            f"{PINNED['rev'][:8]} of dspicher/ur-rs ({RECORD})")
     if len(patches) > 1:
-        differs.append(f"{rel}/Cargo.toml: {len(patches)} blocks patch ur")
+        differs.append(f"{pre}Cargo.toml: {len(patches)} blocks patch ur")
     if not entries and patches:
-        differs.append(f"{rel}/Cargo.toml: the block is here and this workspace resolves no ur: it "
+        differs.append(f"{pre}Cargo.toml: the block is here and this workspace resolves no ur: it "
                        f"belongs where ur is resolved ({RECORD})")
     return differs
 
@@ -178,39 +179,40 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     claimed = [path.parent for path, manifest in found if "workspace" in manifest]   # what a workspace covers
     for path, manifest in found:
-        rel = path.parent.relative_to(tree).as_posix()     # "." for the root of the tree
+        where = path.parent.relative_to(tree).as_posix()   # "." for the root of the tree
+        pre = "" if where == "." else where + "/"           # what stands before a file of the workspace
         if not is_root(path, manifest):
             if ur_patches(manifest):   # read from the root of a workspace only
-                differs.append(f"{rel}/Cargo.toml: a block for ur is read from the root of its workspace "
+                differs.append(f"{pre}Cargo.toml: a block for ur is read from the root of its workspace "
                                f"only, and this is not one ({RECORD})")
             elif ("package" in manifest and not path.with_name("Cargo.lock").is_file()
                   and not any(parent in claimed for parent in path.parents)):
-                lines.append(f"ur {rel}: not read (a package no workspace of the tree claims, and no lock)")
+                lines.append(f"ur {where}: not read (a package no workspace of the tree claims, and no lock)")
             continue
         roots += 1
         lock_path = path.with_name("Cargo.lock")
         if not lock_path.is_file():
             if manifest.get("package") or manifest.get("workspace", {}).get("members"):
-                differs.append(f"{rel}/Cargo.lock: none is committed, and nothing else says where its ur "
+                differs.append(f"{pre}Cargo.lock: none is committed, and nothing else says where its ur "
                                f"would come from ({RECORD})")
             else:
-                lines.append(f"ur {rel}: nothing to resolve (no package, no member)")
+                lines.append(f"ur {where}: nothing to resolve (no package, no member)")
             continue
         try:
             lock = load(lock_path)
         except UNREADABLE as error:
-            unreadable.append(f"{rel}/Cargo.lock: {flat(error)}")
+            unreadable.append(f"{pre}Cargo.lock: {flat(error)}")
             continue
-        found_differs = judge(rel, manifest, lock)
+        found_differs = judge(pre, manifest, lock)
         differs.extend(found_differs)
         entries = [package for package in lock.get("package", []) if package.get("name") == "ur"]
         if not found_differs:
             with_ur += bool(entries)
-            where = "none"
+            said = "none"
             if entries:
-                where = (f"{entries[0].get('version')} from crates.io" if BOUNDED_IN is not None
-                         else f"{PINNED['rev'][:8]} of dspicher/ur-rs, the block in Cargo.toml")
-            lines.append(f"ur {rel}: {where}")
+                said = (f"{entries[0].get('version')} from crates.io" if BOUNDED_IN is not None
+                        else f"{PINNED['rev'][:8]} of dspicher/ur-rs, the block in Cargo.toml")
+            lines.append(f"ur {where}: {said}")
     for line in differs:
         print(f"ur_patch_guard: DIFFERS: {line}")
     for line in lines:

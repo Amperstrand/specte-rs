@@ -80,6 +80,15 @@ class Guard(unittest.TestCase):
         self.assertEqual(self.failing(), [f"app/Cargo.toml: the lock names the commit and no block holds it: "
                                           f"the next build without --locked takes the registry ({RECORD})"])
 
+    def test_a_workspace_at_the_root_of_the_tree_is_named_by_its_files_alone(self):
+        workspace(self.tree)
+        status, lines = self.run_tool()
+        self.assertEqual((status, lines), (0, [f"ur .: {REV[:8]} {PASSING}",
+                                              "ur_patch_guard: agree (1 workspace, 1 with ur)"]))
+        workspace(self.tree, block="")
+        self.assertEqual(self.failing(), ["Cargo.toml: the lock names the commit and no block holds it: "
+                                          f"the next build without --locked takes the registry ({RECORD})"])
+
     def test_a_workspace_that_resolves_no_ur_passes(self):
         workspace(self.tree / "app", block="", ur=None)
         status, lines = self.run_tool()
