@@ -200,7 +200,14 @@ case "${1:-}" in
       view)
         PR="${3:-}"
         shift 3
-        if printf '%s\n' "$*" | grep -q -- '--jq'; then
+        if printf '%s\n' "$*" | grep -q -- '--json state,mergedAt,mergeCommit'; then
+          [ "${FAKE_GH_VIEW_STATE_FAIL:-0}" != "1" ] || exit 1
+          if [ -f "$STATE/pr-${PR}.merged" ]; then
+            cat "$STATE/pr-${PR}.merged"
+          else
+            echo "OPEN mergedAt=null commit=null"
+          fi
+        elif printf '%s\n' "$*" | grep -q -- '--jq'; then
           cat "$STATE/pr-${PR}.ref"
         else
           cat "$STATE/pr-${PR}.json"
@@ -353,6 +360,51 @@ out=$(SPECTE_GATE_LOG="$FAIL_LOG" SPECTE_ALLOW_RED_REASON="env red reason" SPECT
 assert_eq "merge: env overrides allow red + verify tree" "$rc" "0"
 assert_contains "merge: env red reason printed" "$out" "env red reason"
 assert_contains "merge: env expected tree MATCH" "$out" "tree check: MATCH"
+
+# What a non-zero exit of gh pr merge means (#346): the repository deletes the head branch on the merge, and the
+# delete of gh answers 404 when it comes late. The hook stands for a gh that merged and then failed on that delete.
+cat > "$TMP/state/on-merge-42.sh" <<SCRIPT
+#!/usr/bin/env bash
+set -euo pipefail
+SQUASH=\$(git -C "$BARE" -c user.name=tester -c user.email=t@example.invalid -c commit.gpgsign=false commit-tree "$PR42_UNION_TREE" -p "$MAIN_HEAD" -m "squash PR #42")
+git -C "$BARE" update-ref refs/heads/main "\$SQUASH"
+echo "MERGED 2026-12-12T16:01:00Z commit=\$SQUASH" > "$FAKE_GH_STATE/pr-42.merged"
+echo "failed to delete remote branch feat/clean: HTTP 404: Reference does not exist" >&2
+SCRIPT
+: > "$TMP/state/merges.log"
+out=$(FAKE_GH_MERGE_EXIT=1 bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --expected-tree "$PR42_UNION_TREE" 2>&1); rc=$?
+assert_eq "merge: a 404 on the delete of the head branch after a sound merge exits 0" "$rc" "0"
+assert_contains "merge: a sound merge: the line of gh stays" "$out" "HTTP 404: Reference does not exist"
+assert_contains "merge: a sound merge: said merged" "$out" "merged #42"
+assert_contains "merge: a sound merge: the non-zero exit of gh after it is said" "$out" "gh pr merge exited non-zero after the merge"
+assert_contains "merge: a sound merge: what the pull request reads is printed" "$out" "the pull request reads: MERGED"
+assert_contains "merge: a sound merge: the tree check runs after it" "$out" "tree check: MATCH"
+assert_not_contains "merge: a sound merge: not MERGE FAILED" "$out" "MERGE FAILED"
+
+# A gh that did not merge: the pull request reads OPEN, and the exit is 5 as before
+rm -f "$TMP/state/on-merge-42.sh" "$TMP/state/pr-42.merged"
+: > "$TMP/state/merges.log"
+out=$(FAKE_GH_MERGE_EXIT=1 bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: gh failed and the pull request is open: exit 5" "$rc" "5"
+assert_contains "merge: gh failed and the pull request is open: MERGE FAILED" "$out" "MERGE FAILED: #42"
+assert_contains "merge: gh failed and the pull request is open: what it reads" "$out" "the pull request reads: OPEN mergedAt=null commit=null"
+assert_not_contains "merge: gh failed and the pull request is open: not said merged" "$out" "merged #42"
+
+# A gh that did not merge and a pull request that cannot be read back: exit 5
+: > "$TMP/state/merges.log"
+out=$(FAKE_GH_MERGE_EXIT=1 FAKE_GH_VIEW_STATE_FAIL=1 bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: gh failed and the pull request is not read: exit 5" "$rc" "5"
+assert_contains "merge: gh failed and the pull request is not read: said so" "$out" "MERGE FAILED: #42 (the pull request reads: not read)"
+
+# The body file is looked for before the head is asked of GitHub (#346: a path relative to another directory)
+: > "$TMP/state/merges.log"
+views_before=$(grep -c -- 'pr view' "$TMP/state/gh.log" || true)
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$TMP/no-such-body.md" 2>&1); rc=$?
+views_after=$(grep -c -- 'pr view' "$TMP/state/gh.log" || true)
+assert_eq "merge: body file that is not there refused exit 2" "$rc" "2"
+assert_contains "merge: body file that is not there: message" "$out" "REFUSED: the body file is not there"
+assert_eq "merge: body file that is not there: the head is not asked of GitHub" "$views_after" "$views_before"
+assert_eq "merge: body file that is not there: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
 
 rm -f "$TMP/state/on-merge-42.sh"
 # Reset bare origin/main back to MAIN_HEAD for remaining tests
