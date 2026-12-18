@@ -1,6 +1,11 @@
 //! No crate parses a derivation path with the error classes of the legacy device
 //! (`IndexError` for an empty step, `ValueError` for a non-number) nor writes it the
 //! way the device prints it, so this module does: text in, numbers out.
+//!
+//! A step is read in decimal, with a sign. The `int()` of MicroPython reads more (`0x10`,
+//! `1__0`, a vertical tab as a blank, a negative number), so the device reads another path
+//! than the one written: not reproduced (D16), see entry 14 of the ledger in the README of
+//! the crate (#467, #468, #469).
 
 use alloc::format;
 use alloc::string::String;

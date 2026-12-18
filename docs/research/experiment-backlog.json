@@ -2067,7 +2067,8 @@
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md: 21,000 cases, 18,448 at parity, 2,019 known on 12 families, 533 unreachable on both sides, none unexplained; 7 of the families were not on the books and share six issues",
     "2026-12-17, the run: xpub m/0x10 answers the key of m/16 on the device and `Invalid path` on the port (#467); a wallet with no name is `Imported` on the port and `Untitled` on the device (#470); addwallet of a tr() descriptor answers `Can't parse descriptor` where D14 says `not in this build` (#471)",
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)",
-    "docs/research/experiments/2026-12-18-differential-addresses/README.md: showaddr and verify_address, 800 cases, 528 at parity, 182 on 4 families, 90 unreachable; a family not on the books (#479: the device answers `Unknown error` alone, the port the message of the exception) and the index of a verification read otherwise than the device does (#467)"
+    "docs/research/experiments/2026-12-18-differential-addresses/README.md: showaddr and verify_address, 800 cases, 528 at parity, 182 on 4 families, 90 unreachable; a family not on the books (#479: the device answers `Unknown error` alone, the port the message of the exception) and the index of a verification read otherwise than the device does (#467)",
+    "2026-12-18: #467, #468, #469 and #472 decided under D9 from D16: the paths the device reads and the crate refuses are entry 14 of the ledger of the wallet crate, the BC-UR of an empty payload is said at `Error::EmptyPayload`; the entries of the tool are `accepted`"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2080,7 +2081,7 @@
    "baseline_metric": "2026-12-17, seed 2026-12-17, 1,000 cases per kind: 18,448 of 21,000 at parity; 2,019 on 12 known families (1,963 open, 56 accepted)",
    "success_criteria": "a run of the tool ends with 1 on any divergence the ledger does not claim; --fail-on-open ends with 0, that is every family is accepted or fixed; the gate names the test of the tool",
    "dependencies": [
-    "the six issues #467 to #472 and the two DIV rows the families hang on, decided by the owner",
+    "the owner's word on #470 (the name of a wallet added over USB: the spec model, `python/specter_harness/spec.py`, is where the port's rule comes from), #479 (the text after `Unknown error` on a host line) and on the two DIV rows of `descriptor-parse-error-text` and `mnemonic-spaces`",
     "the owner's word for a line in tools_tests of tools/gate.sh (D1)"
    ],
    "estimated_effort": "small per decision; the tool is in the tree",
