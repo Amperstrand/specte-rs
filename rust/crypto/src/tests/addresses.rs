@@ -238,16 +238,13 @@ fn showaddr_refuses_what_the_legacy_refuses() {
     );
     assert_eq!(
         refused("wpkh m/84h/1h/0h/0/0 zz"),
-        line("error: Unknown error non-hex digit found")
+        line("error: Unknown error")
     );
     assert_eq!(
         refused("wpkh m/84h/1h/0h/0/0, m/44h/1h/0h/0/0"),
-        line("error: Unknown error odd-length string")
+        line("error: Unknown error")
     );
-    assert_eq!(
-        refused("wpkh foo"),
-        line("error: Unknown error odd-length string")
-    );
+    assert_eq!(refused("wpkh foo"), line("error: Unknown error"));
     assert_eq!(
         refused("pkh m/84h/1h/0h/0/0"),
         line("error: Can't find wallet owning address mzYpQmSAGYWWyTLiLGbGaG8T3rHdjNcV11")
@@ -306,15 +303,15 @@ fn verify_address_finds_the_wallet_at_the_index() {
     );
     assert_eq!(
         verify(&format!("bitcoin:{A0}?index=abc")),
-        line("error: Unknown error invalid syntax for integer with base 10: 'abc'")
+        line("error: Unknown error")
     );
     assert_eq!(
         verify(&format!("bitcoin:{A0}?index=")),
-        line("error: Unknown error invalid syntax for integer with base 10: ''")
+        line("error: Unknown error")
     );
     assert_eq!(
         verify(&format!("bitcoin:{A0}?a=1?index=0")),
-        line("error: Unknown error too many values to unpack (expected 2)")
+        line("error: Unknown error")
     );
     assert_eq!(
         verify(&format!("bitcoin:{A0}index=0")),

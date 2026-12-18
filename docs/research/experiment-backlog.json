@@ -2066,7 +2066,11 @@
     "tools/differential/README.md: the tool (rust/fuzz-driver, mp_oracle.py, orchestrator.py, known_divergences.json)",
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md: 21,000 cases, 18,448 at parity, 2,019 known on 12 families, 533 unreachable on both sides, none unexplained; 7 of the families were not on the books and share six issues",
     "2026-12-17, the run: xpub m/0x10 answers the key of m/16 on the device and `Invalid path` on the port (#467); a wallet with no name is `Imported` on the port and `Untitled` on the device (#470); addwallet of a tr() descriptor answers `Can't parse descriptor` where D14 says `not in this build` (#471)",
-    "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)"
+    "docs/research/experiments/2026-12-17-differential-fuzz/README.md, the first run of the other agent: its oracle was the legacy read by CPython, so its matching kinds agree with the port where the device does not (the radix prefixes, the vertical tab, the base64, the JSON)",
+    "docs/research/experiments/2026-12-18-differential-addresses/README.md: showaddr and verify_address, 800 cases, 528 at parity, 182 on 4 families, 90 unreachable; a family not on the books (#479: the device answers `Unknown error` alone, the port the message of the exception) and the index of a verification read otherwise than the device does (#467)",
+    "2026-12-18: #467, #468, #469 and #472 decided under D9 from D16: the paths the device reads and the crate refuses are entry 14 of the ledger of the wallet crate, the BC-UR of an empty payload is said at `Error::EmptyPayload`; the entries of the tool are `accepted`",
+    "2026-12-18: #470 decided (the owner's word of the day: a choice of the legacy that makes no sense is a documented divergence, and the port implements what is best): the name of a wallet added over USB stands before the last `&` and is `Untitled` without one, as on the device; the port trims a name and gives `Untitled` to an empty one. On `host_addwallet`, seed `names-1`, 600 cases: 204 at parity, 88 unreachable on both sides, and of the 308 known 19 are the two divergences of the name",
+    "2026-12-18: #479 decided: for a request the wallets app does not plan, the port answers `error: Unknown error` alone, as the device sends it (the simulator of the legacy, and the port in two places, added the text of the exception). The two families still named open in the ledger of the tool are ones the port documents and keeps (`descriptor-parse-error-text`, `mnemonic-spaces`) and are accepted; no family is open. Seed `unknown-1`, 9,200 cases: 8,064 at parity, 846 known (all accepted), 290 unreachable on both sides, exit 0"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2079,7 +2083,6 @@
    "baseline_metric": "2026-12-17, seed 2026-12-17, 1,000 cases per kind: 18,448 of 21,000 at parity; 2,019 on 12 known families (1,963 open, 56 accepted)",
    "success_criteria": "a run of the tool ends with 1 on any divergence the ledger does not claim; --fail-on-open ends with 0, that is every family is accepted or fixed; the gate names the test of the tool",
    "dependencies": [
-    "the six issues #467 to #472 and the two DIV rows the families hang on, decided by the owner",
     "the owner's word for a line in tools_tests of tools/gate.sh (D1)"
    ],
    "estimated_effort": "small per decision; the tool is in the tree",
@@ -2087,14 +2090,15 @@
    "owner_approval_required": false,
    "artifacts": [
     "docs/research/experiments/2026-12-17-differential-fuzz/README.md",
-    "tools/differential/"
+    "tools/differential/",
+    "docs/research/experiments/2026-12-18-differential-addresses/README.md"
    ],
    "related": [
     "IMP-016",
     "IMP-004",
     "docs/research/differential-mbt-tooling.md"
    ],
-   "measured": "2026-12-17, from 7c3e2200: three runs on three seeds end with 0, every case at parity, known or unreachable; the replay of the 690 mismatches of the first run ends the same way (479 known, 203 out of the domain, 8 at parity); nothing of the product was changed"
+   "measured": "2026-12-17, from 7c3e2200: three runs on three seeds end with 0, every case at parity, known or unreachable; the replay of the 690 mismatches of the first run ends the same way (479 known, 203 out of the domain, 8 at parity); nothing of the product was changed; 2026-12-18, from df61b580: two kinds more, three runs of 9,200 cases end with 0, every case at parity, known or unreachable; nothing of the product was changed"
   }
  ]
 }

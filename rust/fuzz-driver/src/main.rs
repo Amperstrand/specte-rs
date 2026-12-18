@@ -117,10 +117,40 @@ fn array<const N: usize>(case: &Fields, key: &str, what: &str) -> Result<[u8; N]
     })
 }
 
+/// Every command the driver answers. `hello` says them: the orchestrator holds its own kinds
+/// against them, so a driver built before a kind was added is refused at the start of a run,
+/// not asked cases it answers as unknown.
+const COMMANDS: &[&str] = &[
+    "path_parse",
+    "slip132",
+    "mnemonic_is_valid",
+    "seed",
+    "root_key",
+    "bip85_mnemonic",
+    "bip85_wif",
+    "bip85_xprv",
+    "bip85_hex",
+    "xpub_export",
+    "descriptor_parse",
+    "descriptor_wallet",
+    "descriptor_address",
+    "aead_encrypt",
+    "aead_decrypt",
+    "qr_text_parts",
+    "qr_bcur_parts",
+    "host_fingerprint",
+    "host_xpub",
+    "host_signmessage",
+    "host_addwallet",
+    "host_showaddr",
+    "host_verify_address",
+];
+
 /// The answer to one case, by its command.
 fn answer(keys: &mut Keys, case: &Fields) -> Value {
     let (words, passphrase) = (text(case, "words"), text(case, "passphrase"));
     match text(case, "cmd") {
+        "hello" => json!({ "commands": COMMANDS }),
         "mnemonic_is_valid" => json!({ "valid": mnemonic::is_valid(words) }),
         "seed" => match mnemonic::to_seed(words, passphrase) {
             Ok(seed) => json!({ "seed": hex(&seed) }),
@@ -335,7 +365,12 @@ fn answer(keys: &mut Keys, case: &Fields) -> Value {
                 }
             }
         }
-        "host_fingerprint" | "host_xpub" | "host_signmessage" | "host_addwallet" => host(case),
+        "host_fingerprint"
+        | "host_xpub"
+        | "host_signmessage"
+        | "host_addwallet"
+        | "host_showaddr"
+        | "host_verify_address" => host(case),
         other => json!({ "unreachable": format!("unknown command {other:?}") }),
     }
 }
@@ -380,26 +415,70 @@ fn host(case: &Fields) -> Value {
         }
         "host_xpub" => json!({ "line": line(crypto.answer("xpub", args, network_name)) }),
         "host_signmessage" => json!({ "line": line(crypto.sign_message(args, network_name)) }),
-        "host_addwallet" => {
-            // `host_wallet` of the model (rust/model/src/host_answer.rs:60-69): the name is
-            // what stands before the first `&`, and `Imported` where there is none or it is
-            // empty; the rest is the descriptor
-            let (name, descriptor) = match args.split_once('&') {
-                Some((name, descriptor)) => {
-                    (if name.is_empty() { "Imported" } else { name }, descriptor)
+        "host_addwallet" => json!({
+            "addwallet": wallet_added(&mut crypto, args),
+            "listwallets": line(crypto.answer("listwallets", "", network_name)),
+        }),
+        "host_showaddr" | "host_verify_address" => {
+            // a wallet the host added before the request, or none: the `Default` wallet is
+            // there in both
+            let added = match case.get("add").and_then(Value::as_str) {
+                Some(add) => wallet_added(&mut crypto, add),
+                None => String::from("none"),
+            };
+            let (word, request) = if text(case, "cmd") == "host_showaddr" {
+                ("showaddr", format!("showaddr {args}"))
+            } else {
+                // no command word: the wallets app reads the request as one to verify an
+                // address when its first 40 bytes name an index, or under the scheme of
+                // Bitcoin (`parse_stream`, src/apps/wallets/manager.py:196-203)
+                let request = text(case, "request");
+                let head = &request.as_bytes()[..request.len().min(40)];
+                let names_an_index = head.windows(6).any(|window| window == b"index=");
+                if !request.starts_with("bitcoin:")
+                    && !request.starts_with("BITCOIN:")
+                    && !names_an_index
+                {
+                    return json!({ "unreachable": "the wallets app does not read the request as one to verify an address" });
                 }
-                None => ("Imported", args),
+                ("verify_address", request.to_string())
             };
-            let added = match crypto.check_wallet(name, descriptor) {
-                Err(refused) => refused,
-                Ok(_) => match crypto.add_wallet(name, descriptor) {
-                    Ok(()) => String::from("success"),
-                    Err(refused) => refused,
-                },
-            };
-            json!({ "addwallet": added, "listwallets": line(crypto.answer("listwallets", "", network_name)) })
+            // `host_begin` of the model: one with its command word is what follows the word
+            let asked = request
+                .strip_prefix(&format!("{word} "))
+                .unwrap_or(&request);
+            // the host is answered the address `showaddr` shows, or success for one it
+            // verified, when the screen closes (`wallet.address`, rust/model/src/host.rs)
+            let answered =
+                crypto
+                    .show_address(word, asked, network_name)
+                    .map(|shown| match (&shown, word) {
+                        (_, "verify_address") => String::from("success"),
+                        (Some(shown), _) => shown.address.clone(),
+                        (None, _) => String::from("success"),
+                    });
+            json!({ "addwallet": added, "line": line(answered) })
         }
-        _ => unreachable!("the caller names the four host commands"),
+        _ => unreachable!("the caller names the host commands"),
+    }
+}
+
+/// What the host reads for an `addwallet` request: the check of the model, then the adding.
+fn wallet_added(crypto: &mut RealCrypto, args: &str) -> String {
+    // `host_wallet` of the model (rust/model/src/host_answer.rs): the name is what stands
+    // before the last `&`, trimmed, and `Untitled` where there is none or it is empty; the
+    // rest is the descriptor
+    let (name, descriptor) = match args.rsplit_once('&') {
+        Some((name, descriptor)) => (name.trim(), descriptor),
+        None => ("Untitled", args),
+    };
+    let name = if name.is_empty() { "Untitled" } else { name };
+    match crypto.check_wallet(name, descriptor) {
+        Err(refused) => refused,
+        Ok(_) => match crypto.add_wallet(name, descriptor) {
+            Ok(()) => String::from("success"),
+            Err(refused) => refused,
+        },
     }
 }
 
@@ -449,5 +528,41 @@ fn main() {
                 json!({ "panic": text })
             });
         write_line(&mut out, &id, &answer);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hello_names_every_command_the_driver_answers() {
+        let hello = json!({ "cmd": "hello" });
+        let said = answer(&mut Keys::default(), hello.as_object().unwrap());
+        let said: Vec<&str> = said["commands"]
+            .as_array()
+            .expect("hello answers the commands")
+            .iter()
+            .map(|command| command.as_str().expect("a command is a word"))
+            .collect();
+        assert_eq!(said, COMMANDS);
+        assert_eq!(
+            said.len(),
+            said.iter().collect::<std::collections::BTreeSet<_>>().len()
+        );
+        for command in COMMANDS {
+            // a command of the list is one the match below answers: with no field of its own
+            // it refuses or says the case unreachable, and never says the command unknown
+            let case = json!({ "cmd": command });
+            let answered = answer(&mut Keys::default(), case.as_object().unwrap());
+            let unknown = match answered.get("unreachable").and_then(Value::as_str) {
+                Some(text) => text.starts_with("unknown command"),
+                None => false,
+            };
+            assert!(
+                !unknown,
+                "`{command}` is said by `hello` and answered by nobody"
+            );
+        }
     }
 }

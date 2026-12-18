@@ -1,14 +1,15 @@
 [
   {
     "id": "path-radix-and-underscore",
-    "state": "open",
-    "reference": "#467",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #467",
     "kinds": [
       "path_parse",
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -23,14 +24,15 @@
   },
   {
     "id": "path-radix-and-underscore",
-    "state": "open",
-    "reference": "#467",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #467",
     "kinds": [
       "path_parse",
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -45,8 +47,8 @@
   },
   {
     "id": "path-vertical-tab",
-    "state": "open",
-    "reference": "#468",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #468",
     "kinds": [
       "path_parse",
       "slip132",
@@ -67,14 +69,15 @@
   },
   {
     "id": "path-negative-index",
-    "state": "open",
-    "reference": "#469",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #469",
     "kinds": [
       "path_parse",
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -89,14 +92,15 @@
   },
   {
     "id": "path-index-out-of-range",
-    "state": "open",
-    "reference": "#469",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #469",
     "kinds": [
       "path_parse",
       "slip132",
       "xpub_export",
       "host_xpub",
-      "host_signmessage"
+      "host_signmessage",
+      "host_showaddr"
     ],
     "when": {
       "verdict": [
@@ -110,24 +114,25 @@
     "note": "An index of 2^31 or more: parse_path of the device takes it and the derivation dies later (its host answers `error: Unknown error`), the port refuses the path as it reads it (`error: Invalid path: \"...\"`). When a path has another defect too, the two refuse with another class (HDError here, ValueError or IndexError there)."
   },
   {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
+    "id": "verify-index-radix",
+    "state": "accepted",
+    "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #467",
     "kinds": [
-      "host_addwallet"
+      "host_verify_address"
     ],
     "when": {
       "verdict": [
-        "line-mismatch"
+        "line-mismatch",
+        "refusal-text"
       ],
-      "tag": "name:none"
+      "tag": "index:radix"
     },
-    "note": "A payload without `&` names the wallet Untitled on the device (Wallet.parse, src/apps/wallets/wallet.py:298-306); the port names it Imported (host_wallet, rust/model/src/host_answer.rs:60-69)."
+    "note": "The index of a verification is read with int() on the device (manager.py:267): 0x0, 1_0 and 0x3e8 are numbers, and the address is verified. The port reads it with python_int (rust/model/src/crypto.rs), which refuses the forms and answers the message of a ValueError the device does not raise. Decided as the paths are (the ledger of the wallet crate, entry 14). The words the port answers are another family, `unknown-error-text` (#479)."
   },
   {
     "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Decisions, the name of a wallet the host adds; #470",
     "kinds": [
       "host_addwallet"
     ],
@@ -137,42 +142,12 @@
       ],
       "tag": "name:empty"
     },
-    "note": "The same, with an empty name: the device keeps it empty, the port names the wallet Imported."
+    "note": "A name that is empty (`&wpkh(...)`): the device keeps it empty and lists a wallet of an empty name (Wallet.parse, src/apps/wallets/wallet.py:298-306); the port names the wallet Untitled, as one sent without a name. A documented divergence (#470)."
   },
   {
     "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
-    "kinds": [
-      "host_addwallet"
-    ],
-    "when": {
-      "verdict": [
-        "line-mismatch"
-      ],
-      "tag": "name:ampersand"
-    },
-    "note": "The device cuts the name at the last `&` (a name may hold one); the port cuts at the first and refuses the descriptor."
-  },
-  {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
-    "kinds": [
-      "host_addwallet"
-    ],
-    "when": {
-      "verdict": [
-        "refusal-text"
-      ],
-      "tag": "name:ampersand"
-    },
-    "note": "The same, when the device refuses the wallet for another reason (a key of another network): the port answers its parse error first."
-  },
-  {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Decisions, the name of a wallet the host adds; #470",
     "kinds": [
       "host_addwallet"
     ],
@@ -182,12 +157,12 @@
       ],
       "tag": "name:blanks"
     },
-    "note": "The device keeps the blanks around a name (the payload is stripped, the name is not); the port trims the name."
+    "note": "The device strips the payload and not the name, and keeps the blanks at the end of a name (`  spaced  ` is `spaced  `); the port trims the name. A documented divergence (#470)."
   },
   {
-    "id": "addwallet-taproot-wording",
-    "state": "open",
-    "reference": "#471 (DIV.not-in-this-build says `not in this build`)",
+    "id": "taproot-not-in-this-build",
+    "state": "accepted",
+    "reference": "DIV.not-in-this-build (D14); #471",
     "kinds": [
       "host_addwallet"
     ],
@@ -197,14 +172,14 @@
         "refusal-text"
       ],
       "tag": "desc:taproot",
-      "port_addwallet_prefix": "error: Can't parse descriptor"
+      "port_addwallet_prefix": "error: not in this build"
     },
-    "note": "The device adds a taproot wallet over USB (or refuses it for its network); the port refuses it with `error: Can't parse descriptor`, where D14 records `not in this build`."
+    "note": "Taproot is not in this build: the device adds a taproot wallet over USB (or refuses it for its network), and the port answers `error: not in this build` (D14), as the scan of a code does. Until #471 it answered `error: Can't parse descriptor`."
   },
   {
     "id": "descriptor-parse-error-text",
-    "state": "open",
-    "reference": "DIV.error-text-of-a-parsing",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Known limits (`Can't parse descriptor` without the text of embit's error); DIV.error-text-of-a-parsing",
     "kinds": [
       "host_addwallet"
     ],
@@ -215,7 +190,7 @@
       "port_addwallet_prefix": "error: Can't parse descriptor",
       "legacy_addwallet_prefix": "error: Can't parse descriptor\n\n"
     },
-    "note": "The device adds the text of the error of embit after `Can't parse descriptor` (WalletManager.parse_wallet, src/apps/wallets/manager.py:768-772); the port answers the first line alone."
+    "note": "The device adds the text of the error of embit after `Can't parse descriptor` (WalletManager.parse_wallet, src/apps/wallets/manager.py:768-772); the port answers the first line alone. Kept: the text is embit's own, of no use to a host; the port has one class for what it cannot parse."
   },
   {
     "id": "taproot-not-in-this-build",
@@ -233,8 +208,8 @@
   },
   {
     "id": "descriptor-parse-error-text",
-    "state": "open",
-    "reference": "DIV.error-text-of-a-parsing",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Known limits (`Can't parse descriptor` without the text of embit's error); DIV.error-text-of-a-parsing",
     "kinds": [
       "descriptor_parse",
       "descriptor_wallet",
@@ -247,7 +222,7 @@
       "legacy_error": "ECError",
       "port_error": "ValueError"
     },
-    "note": "A public key that is not a point: embit raises ECError(\"Failed parsing public key\"), the port its one class. On the host the difference is the text of the entry above."
+    "note": "A public key that is not a point: embit raises ECError(\"Failed parsing public key\"), the port its one class. On the host the difference is the text of the entry above. Kept: the text is embit's own, of no use to a host; the port has one class for what it cannot parse."
   },
   {
     "id": "base64-strict",
@@ -268,8 +243,8 @@
   },
   {
     "id": "mnemonic-spaces",
-    "state": "open",
-    "reference": "DIV.mnemonic-spaces",
+    "state": "accepted",
+    "reference": "rust/wallet/src/mnemonic.rs, `is_valid`; DIV.mnemonic-spaces",
     "kinds": [
       "mnemonic_is_valid",
       "seed",
@@ -284,12 +259,12 @@
       ],
       "tag": "mnemonic:blanks"
     },
-    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key."
+    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key. Kept: the words are the words whatever blank stands between them, and the key is the one of the mnemonic written with single spaces."
   },
   {
     "id": "qr-empty-payload",
-    "state": "open",
-    "reference": "#472",
+    "state": "accepted",
+    "reference": "rust/qr-encode/src/lib.rs, Error::EmptyPayload; #472",
     "kinds": [
       "qr_bcur_parts"
     ],

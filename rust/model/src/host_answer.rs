@@ -75,14 +75,17 @@ impl Model {
         self.close_host_popup()
     }
 
-    /// The name and the descriptor of the wallet the host wants to add.
+    /// The name and the descriptor of the wallet the host wants to add, as `Wallet.parse` of
+    /// the device gives them (src/apps/wallets/wallet.py:298-306): the name is what stands
+    /// before the last `&`, so that a name may hold one, and `Untitled` without one. Two
+    /// things are the port's own, said in the README of `rust/crypto`: the blanks at the ends
+    /// of a name are not part of it, and an empty name is no name (#470).
     pub(crate) fn host_wallet(&self) -> (String, String) {
-        // a payload with no name in it is all descriptor, and the wallet is "Imported"
-        let (name, descriptor) = self
-            .host_args
-            .split_once('&')
-            .unwrap_or(("Imported", self.host_args.as_str()));
-        let name = if name.is_empty() { "Imported" } else { name };
+        let (name, descriptor) = match self.host_args.rsplit_once('&') {
+            Some((name, descriptor)) => (name.trim(), descriptor),
+            None => ("Untitled", self.host_args.as_str()),
+        };
+        let name = if name.is_empty() { "Untitled" } else { name };
         (name.to_string(), descriptor.to_string())
     }
 

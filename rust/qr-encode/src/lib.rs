@@ -30,6 +30,10 @@ pub const DEFAULT_RATE_MS: u64 = 500;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
+    /// No bytes to encode. Not as the legacy, whose encoder in Legacy BC-UR makes one part
+    /// of an empty payload (`UR:BYTES/GQDD227T`, `src/qrencoder.py:84-104`) and whose
+    /// encoder in Base64 divides by zero. No path of the device encodes nothing, and the
+    /// refusal is kept (#472).
     EmptyPayload,
     InvalidPartLen,
     UrEncode,

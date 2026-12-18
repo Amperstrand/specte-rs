@@ -207,9 +207,63 @@ fn a_wallet_the_host_adds_is_checked() {
     assert_eq!(crypto.wallets(), ["Default", "My Wallet"]);
     crypto.add_wallet(" Padded ", "wpkh([73c5da0a/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)").expect("added");
     assert_eq!(crypto.wallets(), ["Default", "My Wallet", "Padded"]);
+    // a wallet the host sends with a name that is empty is Untitled, as one without a name:
+    // the port's own, where the device lists a wallet of an empty name (#470)
+    for branch in ["1", "2"] {
+        let unnamed = format!(
+            "wpkh([73c5da0a/49h/1h/0h]{TPUB}/{branch}/*)",
+            TPUB = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+        );
+        crypto.add_wallet("", &unnamed).expect("added");
+    }
+    assert_eq!(
+        crypto.wallets(),
+        ["Default", "My Wallet", "Padded", "Untitled", "Untitled"]
+    );
     crypto.remove_wallet("My Wallet");
     crypto.remove_wallet("Nope");
-    assert_eq!(crypto.wallets(), ["Default", "Padded"]);
+    assert_eq!(
+        crypto.wallets(),
+        ["Default", "Padded", "Untitled", "Untitled"]
+    );
+}
+
+/// Taproot is not in this build (D14, `DIV.not-in-this-build`): the device adds the
+/// wallet of a `tr()` descriptor the host sends (`Wallet.parse`, src/apps/wallets/
+/// wallet.py:297-336; the differential run of 2026-12-17, #471), and the port refuses it
+/// with the words of the scope wherever a descriptor is read for the host: the check, the
+/// adding and the line of the policy. A descriptor that does not parse keeps the refusal
+/// of the legacy.
+#[test]
+fn a_taproot_wallet_of_the_host_is_not_in_this_build() {
+    let mut crypto = loaded(Network::Regtest);
+    let root = crypto.answer("xpub", "m", "regtest").expect("root");
+    let taproot = format!("tr([73c5da0a/86h/1h/0h]{root}/0/*)");
+    assert_eq!(
+        said(
+            crypto
+                .check_wallet("Taproot", &taproot)
+                .map(|mine| mine.to_string())
+        ),
+        err("error: not in this build")
+    );
+    assert_eq!(
+        crypto.add_wallet("Taproot", &taproot).unwrap_err(),
+        "error: not in this build"
+    );
+    assert_eq!(
+        crypto.wallet_policy(&taproot).unwrap_err(),
+        "error: not in this build"
+    );
+    assert_eq!(
+        crypto.wallet_policy("tr(").unwrap_err(),
+        "error: not in this build"
+    );
+    assert!(crypto.wallets().iter().all(|name| name != "Taproot"));
+    assert_eq!(
+        crypto.add_wallet("Bad", "wpkh(").unwrap_err(),
+        "error: Can't parse descriptor"
+    );
 }
 
 /// The names go over the line as JSON quotes them: a quote or a backslash in a name

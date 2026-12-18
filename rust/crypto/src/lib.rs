@@ -39,7 +39,6 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use bip39::{Language, Mnemonic};
-use bitcoin::hex::error::HexToBytesError;
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::{All, Secp256k1, Signing};
 use bitcoin::ScriptBuf;
@@ -79,17 +78,12 @@ pub(crate) fn stripped(request: &str) -> &str {
     request.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
 }
 
-/// Hex digits as the legacy reads them (`binascii.unhexlify` of MicroPython): the two
-/// lines are what its simulator answers for text that is not hex, where the device
-/// answers `Unknown error` alone. An odd count of digits is said before a character that
-/// is no digit, as the legacy says it.
+/// Hex digits as the legacy reads them (`binascii.unhexlify` of MicroPython). Text that is
+/// not hex raises there, and the host of the device answers `Unknown error`, alone
+/// (src/hosts/usb.py:176-178): the simulator of the legacy answers the text of the
+/// exception after the two words (`usb.py:174-175`), and the port does not (#479).
 fn unhex(text: &str) -> Result<Vec<u8>, String> {
-    Vec::<u8>::from_hex(text).map_err(|why| {
-        refused(match why {
-            HexToBytesError::OddLengthString(_) => "Unknown error odd-length string",
-            HexToBytesError::InvalidChar(_) => "Unknown error non-hex digit found",
-        })
-    })
+    Vec::<u8>::from_hex(text).map_err(|_| refused("Unknown error"))
 }
 
 /// The key of the device while it is loaded.
@@ -706,11 +700,16 @@ impl RealCrypto {
 
     /// The descriptor of a wallet the host sends, as the legacy `parse_wallet` and
     /// `check_network` read it: it parses, it is not one the device already has, and its
-    /// keys are on the network of the device.
+    /// keys are on the network of the device. Taproot and the rest outside the first slice
+    /// of the wallet crate are refused with the words of their scope (`not in this build`,
+    /// D14), the way the scan of a code refuses them; the legacy adds the text of embit's
+    /// error to every other refusal, and the wallet crate has only the class.
     fn checked(&self, descriptor: &str) -> Result<Descriptor, String> {
-        let descriptor = Descriptor::parse_wallet_with(&self.secp, descriptor)
-            // the legacy adds the text of embit's error; the wallet crate has only the class
-            .map_err(|_| refused("Can't parse descriptor"))?;
+        let descriptor =
+            Descriptor::parse_wallet_with(&self.secp, descriptor).map_err(|error| match error {
+                specte_wallet::Error::OutOfSlice => refused("not in this build"),
+                _ => refused("Can't parse descriptor"),
+            })?;
         if self
             .wallets
             .iter()

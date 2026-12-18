@@ -123,7 +123,7 @@ impl Crypto for RealCrypto {
         let parsed = self.checked(descriptor)?;
         let signable = self.owns(&parsed)?;
         let name = name.trim();
-        let name = if name.is_empty() { "Imported" } else { name };
+        let name = if name.is_empty() { "Untitled" } else { name };
         let gaps = gaps_of(&parsed);
         self.wallets.push(Wallet {
             name: String::from(name),

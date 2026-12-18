@@ -61,7 +61,7 @@ fatfs = { git = "https://github.com/rafalh/rust-fatfs", rev = "38b3a7950bf0e765e
 # the suffix of a reply, #128 its manifests.
 gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "67ad08c7efb0e82509bc0bba53edaa9002f9cf89", default-features = false, features = ["async"] }
 
-# `ur` from the fork of the organization, by a patch of the registry crate, and no
+# `ur` from the `master` of dspicher/ur-rs, by a patch of the registry crate, and no
 # dependency changed: the decoder of 0.5.2 takes the numbers a part declares (the count of
 # fragments, the length of the message) and allocates in proportion before it has anything to
 # check them against. One QR frame of 111 characters makes it ask for 34 GB, and the process
@@ -70,14 +70,15 @@ gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "67a
 # scanner crate, `DecoderLimits` of `specte-qr-encode`), and they stay: they set the numbers
 # of the device. The patch puts a bound into `ur` itself, on by default (10,000 fragments, a
 # message of 1 MiB, 40,000 parts kept), for every caller in the workspace, the ones to come
-# included. The rest is the code of the registry: one commit on the `master` of dspicher/ur-rs
-# (`9b3064d`, 0.5.2), offered upstream as dspicher/ur-rs#262 and kept on `main` of the fork
-# until a release on crates.io has it. The version is still 0.5.2, so every requirement on
-# `ur` is met and the workspace has one copy of the crate. The record of the sites, the steps
-# to resync and the way out: Amperstrand/ops#84. A patch is read from the root of its own
-# workspace only; `rust/Cargo.toml` carries the same block for the host.
+# included. The rest is the code of the registry: the `master` of dspicher/ur-rs is 0.5.2
+# (`9b3064d`) plus that one commit, `fcbb85df`, taken upstream on 2026-12-17 as
+# dspicher/ur-rs#262. No release on crates.io has it (0.5.2 is the latest), so the patch
+# stays until one does. The version is still 0.5.2, so every requirement on `ur` is met and
+# the workspace has one copy of the crate. The record of the sites and the way out:
+# Amperstrand/ops#84. A patch is read from the root of its own workspace only;
+# `rust/Cargo.toml` carries the same block for the host.
 [patch.crates-io]
-ur = { git = "https://github.com/Amperstrand/ur-rs.git", rev = "348bdf5713222caa2f939f8b980ce15d449ce6b7" }
+ur = { git = "https://github.com/dspicher/ur-rs.git", rev = "fcbb85df53b2949502bdfef6e3d4cf7c439cfce4" }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
 # `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the

@@ -231,6 +231,7 @@ tools_tests=(
   "tools/test_serial_board.py"                                # 9.6 s / 9.6 s
   "tools/test_supervisor_nightly.py"                          # 0.1 s / 0.1 s
   "tools/test_timings.py"                                     # 0.3 s / 0.3 s
+  "tools/test_ur_patch_guard.py"                              # 0.1 s / 0.2 s: one test reads this tree
 )
 # Named, and in neither list (docs/verification.md says the same):
 # - the nightly's, over the threshold: rust/board/tools/test_usb_wire.py (194.5 s to 199.7 s; red

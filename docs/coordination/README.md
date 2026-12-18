@@ -40,6 +40,12 @@ sits uncommitted in a worktree, and that two lanes do not do the same thing.
 6. **Never**: force-push a branch the coordinator does not own; commit in a lane's
    worktree while that lane is active; start hardware work; change a file that judges or
    reports the work without the owner's word.
+7. **A word that closes an issue closes it**: a keyword of GitHub (`closes`, `fixes`,
+   `resolves` and their forms) before `#N`, in the title of a pull request, in its body or
+   in the body of its squash, closes #N at the merge; GitHub reads the keyword and not a
+   negation (a negated `close #338` in the body of #345 closed #338: #346). The words stand
+   there only for an issue the merge is to close; an issue that stays open is named
+   without them (`Refs #N`, or its number).
 
 ## The merge procedure
 
@@ -62,6 +68,12 @@ For a pull request whose head is `H`:
    60 s after the claim before merging):
    `tools/land.sh claim <claim-body-file>`
    `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file>`
+   Both body files by a path from where the tool runs (an absolute path is safe): a body
+   file that is not there is refused before the head is asked of GitHub (#346). `MERGE
+   FAILED` means the pull request is not merged. When `gh pr merge` exits non-zero after a
+   sound merge (the repository deleted the head branch already, and the delete of `gh`
+   answers `404`), the tool reads the pull request back, says `merged`, and its tree
+   check follows; the line of `gh` above says what failed (#346).
 7. Read back `state`, `mergedAt`, `mergeCommit`; then compare the tree of `origin/main`
    with the tree that was gated. When they differ, `main` moved under the merge: run the
    gate on `main` before the next merge and say so in the ledger. Post the release on #50

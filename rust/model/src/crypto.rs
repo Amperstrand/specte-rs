@@ -160,7 +160,6 @@ pub fn read_verify_address(request: &str) -> Result<(String, Option<String>), St
         _ => request,
     };
     let data = data.replace("bitcoin:", "");
-    let unknown = |message: &str| format!("error: Unknown error {message}");
     if !data.contains("index=") || !data.contains('?') {
         return Err(String::from(
             "error: Can't verify address with unknown index",
@@ -168,13 +167,15 @@ pub fn read_verify_address(request: &str) -> Result<(String, Option<String>), St
     }
     let parts: Vec<&str> = data.split('?').collect();
     if parts.len() != 2 {
-        return Err(unknown("too many values to unpack (expected 2)"));
+        // `split` of the legacy asks two values of what it splits, and raises where there
+        // are more: an exception its wallets app does not plan
+        return Err(unknown());
     }
     // the first argument called `index` says the index
     let mut index = None;
     for arg in parts[1].split('&') {
         if let Some(digits) = arg.strip_prefix("index=") {
-            index = Some(python_int(digits).map_err(|text| unknown(&text))?);
+            index = Some(python_int(digits)?);
             break;
         }
     }
@@ -225,10 +226,10 @@ pub fn python_bytes(text: &str) -> String {
 /// whitespace of ASCII before it, a sign, digits, the whitespace of ASCII after them.
 /// Answered as `%d` writes the number back: no sign in front of a positive one, no
 /// zeros in front. The number stays text: Python's integers have no end, and the legacy
-/// prints the number it was given however large it is. What does not read so is the
-/// message of its `ValueError`, for all that follows the sign, printed as MicroPython
-/// prints a text ([`python_quoted`]). Underscores anywhere, and a `0x`, `0b` or `0o`
-/// prefix, that its `int()` reads are not read here.
+/// prints the number it was given however large it is. What does not read so is
+/// [`unknown`], the line of the device for the `ValueError` its `int()` raises. Underscores
+/// anywhere, and a `0x`, `0b` or `0o` prefix, that its `int()` reads are not read here (the
+/// ledger of the wallet crate, entry 14).
 fn python_int(text: &str) -> Result<String, String> {
     let text = text.trim_start_matches(is_space);
     let (negative, rest) = match text.as_bytes().first() {
@@ -236,15 +237,9 @@ fn python_int(text: &str) -> Result<String, String> {
         Some(b'+') => (false, &text[1..]),
         _ => (false, text),
     };
-    let invalid = || {
-        format!(
-            "invalid syntax for integer with base 10: {}",
-            python_quoted(rest.as_bytes())
-        )
-    };
     let digits = rest.trim_end_matches(is_space);
     if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(invalid());
+        return Err(unknown());
     }
     let digits = digits.trim_start_matches('0');
     if digits.is_empty() {
@@ -256,6 +251,14 @@ fn python_int(text: &str) -> Result<String, String> {
     }
     number.push_str(digits);
     Ok(number)
+}
+
+/// The line of the device for an exception its wallets app does not plan
+/// (src/hosts/usb.py:176-178). The simulator of the legacy answers the text of the
+/// exception after the two words (`usb.py:174-175`), where the stories were recorded; the
+/// port answers as the device does (#479).
+fn unknown() -> String {
+    String::from("error: Unknown error")
 }
 
 /// The whitespace MicroPython steps over in the text it reads a number from: that of
@@ -882,7 +885,7 @@ impl Crypto for VectorCrypto {
         // the device lists the wallet from now on, by the name the wallet of a key gives it
         let name = name.trim();
         self.wallets.push(String::from(if name.is_empty() {
-            "Imported"
+            "Untitled"
         } else {
             name
         }));
@@ -1290,30 +1293,18 @@ mod tests {
         }
     }
 
-    /// What MicroPython's `int()` does not read is refused with the message of its
-    /// `ValueError`, measured the same way: all that follows the sign, in its quotes.
+    /// What MicroPython's `int()` does not read is `Unknown error`, as the device answers
+    /// the `ValueError` of the legacy. The simulator of the legacy answers the message of
+    /// the exception after the two words; the port does not (#479).
     #[test]
-    fn what_is_not_an_index_says_so_as_micropython_does() {
-        let read = |text: &str| python_int(text);
-        for (text, quoted) in [
-            ("abc ", "'abc '"),
-            ("  abc", "'abc'"),
-            (" abc ", "'abc '"),
-            ("- ", "' '"),
-            ("+ ", "' '"),
-            ("+ 1", "' 1'"),
-            ("-\t", "'\\t'"),
-            ("--1", "'-1'"),
-            ("1 x", "'1 x'"),
-            ("", "''"),
-            (" ", "''"),
-            ("+", "''"),
-            ("\u{a0}", "'\\xc2\\xa0'"),
-            ("1\u{a0}", "'1\\xc2\\xa0'"),
+    fn what_is_not_an_index_is_unknown_error() {
+        for text in [
+            "abc ", "  abc", " abc ", "- ", "+ ", "+ 1", "-\t", "--1", "1 x", "", " ", "+",
+            "\u{a0}", "1\u{a0}",
         ] {
             assert_eq!(
-                read(text),
-                Err(format!("invalid syntax for integer with base 10: {quoted}")),
+                python_int(text),
+                Err(String::from("error: Unknown error")),
                 "{text:?}"
             );
         }
@@ -1358,9 +1349,11 @@ mod tests {
         );
         assert_eq!(
             read(&format!("bitcoin:{address}?index=abc ")),
-            Err(String::from(
-                "error: Unknown error invalid syntax for integer with base 10: 'abc '"
-            ))
+            Err(String::from("error: Unknown error"))
+        );
+        assert_eq!(
+            read(&format!("bitcoin:{address}?a=1?index=0")),
+            Err(String::from("error: Unknown error"))
         );
         assert_eq!(
             read(&format!("bitcoin:{address}")),

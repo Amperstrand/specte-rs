@@ -1951,17 +1951,44 @@ fn what_the_wallet_read_does_not_outlive_the_request() {
     }
 }
 
-/// A wallet the host sends with no name in it is "Imported", and all of the payload is its
-/// descriptor.
+/// A wallet the host sends with no name in it is "Untitled", as `Wallet.parse` of the
+/// device names it, and all of the payload is its descriptor (#470).
 #[test]
-fn a_wallet_the_host_sends_without_a_name_is_imported() {
+fn a_wallet_the_host_sends_without_a_name_is_untitled() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     let first = model
         .host_begin(&format!("addwallet {DESCRIPTOR}"))
         .expect("a screen");
-    assert_eq!(first.title, "Add wallet \"Imported\"?");
-    assert_eq!(log.so_far(), [format!("check Imported {DESCRIPTOR}")]);
+    assert_eq!(first.title, "Add wallet \"Untitled\"?");
+    assert_eq!(log.so_far(), [format!("check Untitled {DESCRIPTOR}")]);
+}
+
+/// The name of a wallet the host sends stands before the last `&`, as on the device, so a
+/// name may hold one; the blanks at its ends are not part of it, and an empty name is no
+/// name: the two are the port's own (#470).
+#[test]
+fn a_name_may_hold_an_ampersand_and_an_empty_one_is_untitled() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    for (payload, name) in [
+        (format!("Tom & Jerry&{DESCRIPTOR}"), "Tom & Jerry"),
+        (format!("a&b&{DESCRIPTOR}"), "a&b"),
+        (format!("  spaced  &{DESCRIPTOR}"), "spaced"),
+        (format!("&{DESCRIPTOR}"), "Untitled"),
+        (format!("   &{DESCRIPTOR}"), "Untitled"),
+    ] {
+        let first = model
+            .host_begin(&format!("addwallet {payload}"))
+            .expect("a screen");
+        assert_eq!(first.title, format!("Add wallet \"{name}\"?"), "{payload}");
+        // the log holds what was asked since the model was made: the check of this request is its last line
+        assert_eq!(
+            log.so_far().pop(),
+            Some(format!("check {name} {DESCRIPTOR}")),
+            "{payload}"
+        );
+    }
 }
 
 /// Renaming and deleting a wallet on the device reaches the wallet.

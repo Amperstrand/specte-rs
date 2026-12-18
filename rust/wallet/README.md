@@ -320,6 +320,24 @@ the signatures it uses), which is why each verdict above is taken from the trans
    it came, where the legacy signs it again and answers without the final scripts it came
    with.
 
+14. **The paths the device reads and the crate refuses (#467, #468, #469).** `parse_path` of
+   the legacy reads a step with the `int()` of MicroPython
+   (`f469-disco/libs/common/embit/src/embit/bip32.py:292-299`): `0x10`, `0b11` and `0o17` are
+   numbers, and so is `1__0`; a vertical tab inside a step is a blank; an integer of any size
+   is taken, a negative one too. So `xpub m/0x10` answers the key of `m/16` on the device,
+   `xpub m/1\x0bH` the key of `m/1h`, `xpub m/-1` a key of a negative index, and
+   `m/2147483648h` dies in embit (`HDError`, which its host answers `Unknown error`). The
+   crate reads a step in decimal, with a sign (`rust/wallet/src/path.rs`), and refuses the
+   rest as it reads the path: `ValueError` in the library; `error: Invalid path: "…"` on
+   `xpub`, `error: Unknown error` on `signmessage` and `showaddr`. It is the better answer to
+   a text no host sends (a path is not read as another path), and it is not reproduced, by
+   D16 (`docs/playbook/reasoning.md:184-196`). The index of a request to verify an address is
+   read with the same `int()` on the device (`src/apps/wallets/manager.py:267`) and refused by
+   the port for the same forms (`python_int`, `rust/model/src/crypto.rs`). Measured by
+   `tools/differential` on the oracle `fa39eb7`:
+   `docs/research/experiments/2026-12-17-differential-fuzz/` and
+   `2026-12-18-differential-addresses/`.
+
 ## Own modules, and why no crate provides them
 
 Each module opens with its sentence in its own words; this is the list.

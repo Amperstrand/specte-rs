@@ -80,11 +80,16 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
 - Tested outside the stories, by the tests of `rust/crypto` and `rust/model` and by
   `rust/board/tools/commands.py`: `backup`, `import_mnemonic`, `slip77`. `showaddr` and
   `verify_address` are behind the `Crypto` seam (`rust/model/src/crypto.rs`) and no story
-  exercises them.
+  exercises them; the differential run asks them of the port and of the device
+  (`tools/differential`, `docs/research/experiments/2026-12-18-differential-addresses/`).
 - **Not ported, an open divergence from the legacy** (`exports-by-file`, #88): the import of
   a wallet from a file of Coldcard, Specter or Blue Wallet that the host sends. The request
   is tried as a mnemonic and refused.
-- **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`.
+- **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`, and
+  a taproot descriptor (`tr(…)`) the host sends with `addwallet` (#471).
+- **The name of a wallet the host adds** is what stands before the last `&` of the payload,
+  and `Untitled` without one, as on the device. The port trims the name and gives `Untitled`
+  to an empty one, where the device keeps both: two documented divergences (#470).
 
 ## Not in this build, or behind no device
 
