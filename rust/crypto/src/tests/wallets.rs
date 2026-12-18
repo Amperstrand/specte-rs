@@ -207,9 +207,25 @@ fn a_wallet_the_host_adds_is_checked() {
     assert_eq!(crypto.wallets(), ["Default", "My Wallet"]);
     crypto.add_wallet(" Padded ", "wpkh([73c5da0a/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)").expect("added");
     assert_eq!(crypto.wallets(), ["Default", "My Wallet", "Padded"]);
+    // a wallet the host sends with a name that is empty is Untitled, as one without a name:
+    // the port's own, where the device lists a wallet of an empty name (#470)
+    for branch in ["1", "2"] {
+        let unnamed = format!(
+            "wpkh([73c5da0a/49h/1h/0h]{TPUB}/{branch}/*)",
+            TPUB = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+        );
+        crypto.add_wallet("", &unnamed).expect("added");
+    }
+    assert_eq!(
+        crypto.wallets(),
+        ["Default", "My Wallet", "Padded", "Untitled", "Untitled"]
+    );
     crypto.remove_wallet("My Wallet");
     crypto.remove_wallet("Nope");
-    assert_eq!(crypto.wallets(), ["Default", "Padded"]);
+    assert_eq!(
+        crypto.wallets(),
+        ["Default", "Padded", "Untitled", "Untitled"]
+    );
 }
 
 /// Taproot is not in this build (D14, `DIV.not-in-this-build`): the device adds the

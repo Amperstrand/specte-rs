@@ -465,13 +465,14 @@ fn host(case: &Fields) -> Value {
 
 /// What the host reads for an `addwallet` request: the check of the model, then the adding.
 fn wallet_added(crypto: &mut RealCrypto, args: &str) -> String {
-    // `host_wallet` of the model (rust/model/src/host_answer.rs:60-69): the name is
-    // what stands before the first `&`, and `Imported` where there is none or it is
-    // empty; the rest is the descriptor
-    let (name, descriptor) = match args.split_once('&') {
-        Some((name, descriptor)) => (if name.is_empty() { "Imported" } else { name }, descriptor),
-        None => ("Imported", args),
+    // `host_wallet` of the model (rust/model/src/host_answer.rs): the name is what stands
+    // before the last `&`, trimmed, and `Untitled` where there is none or it is empty; the
+    // rest is the descriptor
+    let (name, descriptor) = match args.rsplit_once('&') {
+        Some((name, descriptor)) => (name.trim(), descriptor),
+        None => ("Untitled", args),
     };
+    let name = if name.is_empty() { "Untitled" } else { name };
     match crypto.check_wallet(name, descriptor) {
         Err(refused) => refused,
         Ok(_) => match crypto.add_wallet(name, descriptor) {

@@ -148,23 +148,8 @@
   },
   {
     "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
-    "kinds": [
-      "host_addwallet"
-    ],
-    "when": {
-      "verdict": [
-        "line-mismatch"
-      ],
-      "tag": "name:none"
-    },
-    "note": "A payload without `&` names the wallet Untitled on the device (Wallet.parse, src/apps/wallets/wallet.py:298-306); the port names it Imported (host_wallet, rust/model/src/host_answer.rs:60-69)."
-  },
-  {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Decisions, the name of a wallet the host adds; #470",
     "kinds": [
       "host_addwallet"
     ],
@@ -174,42 +159,12 @@
       ],
       "tag": "name:empty"
     },
-    "note": "The same, with an empty name: the device keeps it empty, the port names the wallet Imported."
+    "note": "A name that is empty (`&wpkh(...)`): the device keeps it empty and lists a wallet of an empty name (Wallet.parse, src/apps/wallets/wallet.py:298-306); the port names the wallet Untitled, as one sent without a name. A documented divergence (#470)."
   },
   {
     "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
-    "kinds": [
-      "host_addwallet"
-    ],
-    "when": {
-      "verdict": [
-        "line-mismatch"
-      ],
-      "tag": "name:ampersand"
-    },
-    "note": "The device cuts the name at the last `&` (a name may hold one); the port cuts at the first and refuses the descriptor."
-  },
-  {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
-    "kinds": [
-      "host_addwallet"
-    ],
-    "when": {
-      "verdict": [
-        "refusal-text"
-      ],
-      "tag": "name:ampersand"
-    },
-    "note": "The same, when the device refuses the wallet for another reason (a key of another network): the port answers its parse error first."
-  },
-  {
-    "id": "wallet-name-over-usb",
-    "state": "open",
-    "reference": "#470",
+    "state": "accepted",
+    "reference": "rust/crypto/README.md, Decisions, the name of a wallet the host adds; #470",
     "kinds": [
       "host_addwallet"
     ],
@@ -219,7 +174,7 @@
       ],
       "tag": "name:blanks"
     },
-    "note": "The device keeps the blanks around a name (the payload is stripped, the name is not); the port trims the name."
+    "note": "The device strips the payload and not the name, and keeps the blanks at the end of a name (`  spaced  ` is `spaced  `); the port trims the name. A documented divergence (#470)."
   },
   {
     "id": "taproot-not-in-this-build",

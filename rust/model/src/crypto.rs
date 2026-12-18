@@ -882,7 +882,7 @@ impl Crypto for VectorCrypto {
         // the device lists the wallet from now on, by the name the wallet of a key gives it
         let name = name.trim();
         self.wallets.push(String::from(if name.is_empty() {
-            "Imported"
+            "Untitled"
         } else {
             name
         }));
