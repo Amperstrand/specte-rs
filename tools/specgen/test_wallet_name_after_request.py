@@ -119,6 +119,32 @@ class WalletScreenAfterAddWallet(unittest.TestCase):
             ["Default", "Legacy", BACK],
         )
 
+    def test_the_name_is_what_the_port_gives(self) -> None:
+        """`Wallet.parse` of the device: the name stands before the last `&`, and `Untitled`
+        without one (src/apps/wallets/wallet.py:298-306). The port trims the name and gives
+        `Untitled` to an empty one, where the device keeps both (#470, #489): the spec model
+        follows the port."""
+        descriptor = f"wpkh([73c5da0a/44h/1h/0h]{XPUB}/0/*)"
+        for payload, name in [
+            (f"Tom & Jerry&{descriptor}", "Tom & Jerry"),
+            (f"a&b&{descriptor}", "a&b"),
+            (f"  spaced  &{descriptor}", "spaced"),
+            (f"&{descriptor}", "Untitled"),
+            (descriptor, "Untitled"),
+        ]:
+            request = f"addwallet {payload}"
+            model = open_default_wallet(self.spec)
+            popup = model.act({"do": "host", "request": request, "confirm": "Confirm"})
+            self.assertEqual(popup["state"], "wallet.confirm", payload)
+            self.assertEqual(popup["title"], f'Add wallet "{name}"?', payload)
+            self.assertEqual(model.host_result, "success", payload)
+            self.assertEqual(model.vars["wallets"], ["Default", name], payload)
+            # the two-phase path names the wallet the same
+            model = open_default_wallet(self.spec)
+            popup = model.act({"do": "host", "request": request, "stop_at_prompt": True})
+            self.assertEqual(popup["title"], f'Add wallet "{name}"?', payload)
+            self.assertEqual(model.vars["wallet.name"], name, payload)
+
     def test_two_phase_confirm_restores_default_and_keeps_legacy(self) -> None:
         """Two-phase `addwallet` (`stop_at_prompt=True`) confirmed over `Default` shows
         `Legacy` during the confirmation and restores `Default` on `$pop`."""

@@ -11,7 +11,6 @@ warning that no key is the device's and then the confirmation of the wallet
 """
 from __future__ import annotations
 
-import json
 import socket
 import sys
 import threading
@@ -242,33 +241,6 @@ class HostRequestAndConfirm(unittest.TestCase):
         before = taps()
         self.assertEqual(lib.host_request_and_confirm("setlabel Foo", "Confirm", response="Foo", timeout=2.0), "Foo")
         self.assertEqual(taps() - before, 1)
-
-    def test_the_spec_model_names_a_wallet_the_host_adds_as_the_port_does(self):
-        # `Wallet.parse` of the device: the name stands before the last `&`, `Untitled` without
-        # one (src/apps/wallets/wallet.py:298-306). The port trims the name and gives `Untitled`
-        # to an empty one: two documented divergences (#470, #489), and the model follows the port.
-        session = device.DeviceSession(target="spec")
-        self.addCleanup(session.close)
-        lib = keywords.SpecterLibrary()
-        lib.session = session
-        lib.target = "spec"
-        session.enter_pin("1234")
-        session.enter_pin("1234")
-        session.click("Enter recovery phrase")
-        session.enter_mnemonic("abandon " * 11 + "about")
-        session.click("\uf00c Done")
-        descriptor = "wpkh([73c5da0a/44h/1h/0h]" + REQUEST.split("]", 1)[1]
-        listed = json.loads(session.host_query("listwallets").decode())
-        for payload, name in [
-            ("Tom & Jerry&" + descriptor, "Tom & Jerry"),
-            ("a&b&" + descriptor, "a&b"),
-            ("  spaced  &" + descriptor, "spaced"),
-            ("&" + descriptor, "Untitled"),
-            (descriptor, "Untitled"),
-        ]:
-            self.assertEqual(lib.host_request_and_confirm("addwallet " + payload, "Confirm", response="success", timeout=2.0), "success", payload)
-            listed.append(name)
-            self.assertEqual(session.host_query("listwallets").decode(), json.dumps(listed), payload)
 
 
 if __name__ == "__main__":
