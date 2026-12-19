@@ -101,6 +101,37 @@ class TheRun(unittest.TestCase):
         self.assertEqual(self.port.ask(case), self.legacy.ask(case))
 
 
+    def test_the_test_words_go_through_the_two_doors_alike(self):
+        self.port.start()
+        self.legacy.start()
+        ledger = orchestrator.load_ledger()
+        asked = 0
+        for kind, request, screen in (("host_import_mnemonic", WORDS, "mnemonic.imported"),
+                                      ("host_backup", "bip39: " + WORDS, "prompt.backup")):
+            case = {"id": 1, "cmd": kind, "request": request, "network": "regtest"}
+            port, device = self.port.ask(case), self.legacy.ask(case)
+            # the answer of the oracle is one line of JSON: what the legacy prints on the way
+            # is not on its standard output
+            self.assertEqual(set(device), {"screen", "words", "line", "after", "after_asked"}, device)
+            self.assertEqual((port["screen"], port["words"], port["after"]), (screen, WORDS, "73c5da0a"), port)
+            self.assertEqual((orchestrator.SCREEN_OF[device["screen"]], device["words"], device["after"]),
+                             (screen, WORDS, "73c5da0a"), device)
+            verdict, entry = orchestrator.compare(kind, case, port, device, False, ledger)
+            if kind == "host_backup":
+                self.assertEqual((verdict, port["line"], device["line"]), ("parity", "success", "success"), port)
+            else:
+                # the device loses the answer of a confirmed import (#150): the entry claims it
+                self.assertEqual((entry["id"], port["line"], device["line"]),
+                                 ("import-answer", "success", "error: User cancelled"), port)
+            asked += 1
+        # a text the door makes no mnemonic of: both refuse, each printing another thing of it (#176)
+        case = {"id": 2, "cmd": "host_import_mnemonic", "request": " " + WORDS, "network": "regtest"}
+        port, device = self.port.ask(case), self.legacy.ask(case)
+        self.assertEqual((port["screen"], device["screen"], port["after"], device["after"]), ("", "", "none", "none"))
+        self.assertEqual(device["line"], "error: Can't find matching app for this request:\n\n b''", device)
+        self.assertEqual(orchestrator.compare(case["cmd"], case, port, device, False, ledger)[1]["id"], "import-refused-text")
+        self.assertEqual(asked, 2)
+
     def test_every_kind_on_a_fixed_handful_is_at_parity_or_known(self):
         # what the gate leans on: on a fixed handful of cases of every kind the port answers
         # as the device does, or the difference is an entry of the ledger

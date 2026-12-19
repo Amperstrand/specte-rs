@@ -12,12 +12,21 @@ raises, or, for the host commands, `{"line": <the line a host reads>, "exception
 (src/hosts/usb.py:166-181: the message of a `BaseError`, `Unknown error` for any other
 exception on the device).
 
+For the two doors of a mnemonic (`host_import_mnemonic`, `host_backup`) the request is
+asked of `Specter.process_host_request` itself (src/specter.py:679-729): the Specter it
+runs on is a stand-in with the GUI of the oracle, the keystore of the case and the apps of
+the device that a request of these kinds can reach (the backup app); where no app claims
+the request, the code falls to `maybe_import_mnemonic` (:650-677) as on the device. A
+screen a door opens is recorded as it is built (`_door_screen`), and Confirm is tapped at
+it (`_confirm`): one run of the code of the legacy for the request and for its answer.
+
 What is swapped for a stand-in is as little as the screen: a function that shows one gets
 an async function that taps Confirm, and a screen class an app builds on the path of the
 oracle is replaced by a class that only is built (with no display, building the real ones
 crashes the interpreter). The class of the screen of an xpub keeps what `show_xpub` gives
-it. The randomness of the seal is the IV of the case (the `rng` of `helpers` is replaced
-for one case, so `aead_encrypt` itself stays the code of the legacy). Nothing of a number
+it, and the `print` of the specter module prints nothing (`_unprinted`). The randomness of
+the seal is the IV of the case (the `rng` of `helpers` is replaced for one case, so
+`aead_encrypt` itself stays the code of the legacy). Nothing of a number
 is re-implemented: the `int` that reads a step of a path is the one of this MicroPython.
 
 The environment:
@@ -57,8 +66,12 @@ from apps.xpubs import xpubs as xpubs_module  # noqa: E402
 from apps.signmessage import signmessage as signmessage_module  # noqa: E402
 from apps.wallets import manager as manager_module  # noqa: E402
 from apps.wallets.wallet import Wallet  # noqa: E402
+from apps.backup import App as BackupApp  # noqa: E402
+import apps.backup as backup_module  # noqa: E402
+import specter as specter_module  # noqa: E402
 import helpers  # noqa: E402
 import qrencoder  # noqa: E402
+import doors  # noqa: E402
 
 REAL_RNG = helpers.rng
 COUNTER = [0]
@@ -79,6 +92,42 @@ manager_module.WalletScreen = _Screen
 signmessage_module.Prompt = _Screen
 
 
+def _unprinted(*args, **kwargs):
+    """Stands in for the `print` of the specter module: what it prints is a trace of the
+    console (the error the import door raised, src/specter.py:705), not a line a host reads.
+    The standard output of the oracle is the protocol, and its standard error is a pipe
+    nobody reads until the process dies (`tail` of the orchestrator): the trace would stop
+    the oracle at its 64 KB."""
+
+
+def _door_screen(name):
+    """Stands in for a screen a door of a mnemonic builds (`MnemonicPrompt` of the import,
+    `Prompt` and its `MnemonicTable` of the backup): keeps the words its table shows, and
+    is the screen the door built last (`_SHOWN`)."""
+
+    class _StandIn:
+        def __init__(self, *args, **kwargs):
+            self.name = name
+            self.what = kwargs
+            self.words = None
+            self.message = args[1] if len(args) > 1 else None
+            _SHOWN[0] = self
+
+        def align(self, *args, **kwargs):
+            pass
+
+        def set_mnemonic(self, mnemonic):
+            self.words = mnemonic
+
+    return _StandIn
+
+
+specter_module.print = _unprinted
+specter_module.MnemonicPrompt = _door_screen("MnemonicPrompt")
+backup_module.Prompt = _door_screen("Prompt")
+backup_module.MnemonicTable = _door_screen("Prompt")
+
+
 def _text(case, key):
     return case.get(key) or ""
 
@@ -96,6 +145,13 @@ def _loader(title=None):
     pass
 
 
+def _empty_keystore():
+    """`RAMKeyStore` as a device without a key holds it."""
+    keystore = RAMKeyStore()
+    keystore.show_loader = _loader
+    return keystore
+
+
 def _keystore(case):
     """`RAMKeyStore` with the mnemonic of the case loaded as the device loads it."""
     keystore = RAMKeyStore()
@@ -106,9 +162,6 @@ def _keystore(case):
 
 async def _confirm_false(scr):
     return False
-
-
-_SHOWN = [None]
 
 
 class _XpubScreen:
@@ -135,6 +188,9 @@ def _wallet_fields(wallet, name=False):
     if name:
         fields["name"] = wallet.name
     return fields
+
+
+_SHOWN = [None]
 
 
 class _FixedRandom:
@@ -169,14 +225,12 @@ async def _confirm(screen):
     return True
 
 
-def _host_line(app, request):
+def _usb_line(go):
     """The line the USB host answers to a request (`process_command`, src/hosts/usb.py:
-    158-178), with what raised it when something did. An exception that is no `BaseError`
-    is answered as the device answers it, `error: Unknown error` alone (usb.py:176-178); the
-    simulator of the legacy answers the exception after it (usb.py:174-175)."""
-    async def go():
-        return await app.process_host_command(BytesIO(request), _confirm)
-
+    158-178) for what the coroutine `go()` returns, with what raised when something did.
+    An exception that is no `BaseError` is answered as the device answers it, `error:
+    Unknown error` alone (usb.py:176-178); the simulator of the legacy answers the
+    exception after it (usb.py:174-175)."""
     try:
         result = asyncio.run(go())
     except BaseError as error:
@@ -188,6 +242,78 @@ def _host_line(app, request):
     if result is True:
         return b"success", None
     return result[0].read(), None
+
+
+def _host_line(app, request):
+    return _usb_line(lambda: app.process_host_command(BytesIO(request), _confirm))
+
+
+class _DoorGui:
+    """The GUI as `process_host_request` asks of it: a loader that shows nothing."""
+
+    def show_loader(self, title=None):
+        pass
+
+    def hide_loader(self):
+        pass
+
+
+class _DoorDevice:
+    """The Specter the two doors run on: what `process_host_request` and
+    `maybe_import_mnemonic` ask of it (src/specter.py:650-729), its GUI, its apps, its
+    keystore and `init_apps` once a key is loaded. The apps are the backup app, the one a
+    request of these kinds can reach (`doors.py` says why any other is not asked);
+    `init_apps` makes the wallets of the key again on the device, and nothing here."""
+
+    def __init__(self, keystore, network):
+        self.gui = _DoorGui()
+        self.keystore = keystore
+        app = BackupApp(_scratch("backup"))
+        app.init(keystore, network, _loader, None)
+        self.apps = [app]
+
+    def init_apps(self):
+        pass
+
+    maybe_import_mnemonic = specter_module.Specter.maybe_import_mnemonic
+
+
+def _doors(case):
+    """The two doors of a mnemonic of the device, the request as a host sends it: the
+    screen the request opens and the words its table shows (both empty where none opens),
+    the line the host reads with Confirm tapped (`line`), and the key the device holds
+    after it (`after`: the fingerprint the host reads, `none` where it is refused; the
+    line as read is `after_asked`)."""
+    request = _text(case, "request").encode()
+    elsewhere = doors.claimed_elsewhere(request)
+    if elsewhere:
+        return {"unreachable": "not a request of a door of a mnemonic: %s answers it" % elsewhere}
+    try:
+        keystore = _keystore(case) if case.get("words") else _empty_keystore()
+    except Exception as error:
+        # no key, so nothing is answered: the port has no key of these words either
+        return {"unreachable": "no key: %s: %s" % (type(error).__name__, str(error))}
+    network = case["network"]
+    device = _DoorDevice(keystore, network)
+    _SHOWN[0] = None
+    line, why = _usb_line(
+        lambda: specter_module.Specter.process_host_request(device, BytesIO(request), True, None, _confirm))
+    shown = _SHOWN[0]
+    screen = shown.name if shown is not None else ""
+    words = ""
+    if shown is not None:
+        words = shown.words if shown.words is not None else (shown.what.get("mnemonic") or "")
+    app = xpubs_module.XpubApp(_scratch("xpubs"))
+    app.init(keystore, network, _loader, None)
+    held, _ = _host_line(app, b"fingerprint")
+    return {
+        "screen": screen,
+        "words": words,
+        "line": line.decode(),
+        "after": "none" if held.startswith(b"error:") else held.decode(),
+        "after_asked": held.decode(),
+        "exception": why,
+    }
 
 
 def _host(case):
@@ -319,6 +445,8 @@ def _run(case):
         return _qr_parts(qrencoder.Base64QREncoder, case)
     if command == "qr_bcur_parts":
         return _qr_parts(qrencoder.LegacyBCUREncoder, case)
+    if command in ("host_import_mnemonic", "host_backup"):
+        return _doors(case)
     return _host(case)
 
 

@@ -62,6 +62,7 @@ A case has a `cmd` and its fields. `KINDS` in `orchestrator.py` is the table; in
 | `host_verify_address` | `RealCrypto::show_address("verify_address")` | `VERIFY_ADDRESS` of `WalletManager.process_host_command` (manager.py:260-273) |
 | `host_showaddr_multi` | the same, with the redeem script of a wallet with a policy of m-of-n | the same, on the wallet with a policy that the host added (`find_wallet_from_address` :801-824) |
 | `host_verify_address_multi` | the same, on the wallet with a policy | the same, on the wallet with a policy |
+| `host_import_mnemonic`, `host_backup` | `Model::host_begin` with the real wallet, then Confirm | `Specter.process_host_request` (src/specter.py:679-729) falling to `maybe_import_mnemonic` (:650-677); `process_host_command` of the backup app (src/apps/backup.py:17-33) |
 
 The two address commands run with a wallet the host added before the request (`add`), or
 without one: the `Default` wallet of the device is there on both sides. The host is answered
@@ -83,11 +84,23 @@ The `host_*` kinds compare the line a host reads, whole; the others compare the 
 functions return, and for a refusal its **class** (`Error::class` of the crate against the
 class of the exception of the legacy), never the text of a message.
 
+The two kinds of the doors compare four strings: the screen the request opens (`screen`:
+a state of the model, the class of the screen the legacy built, read as its pair), the
+words its table shows (`words`), the line the host reads once Confirm is tapped (`line`),
+and the key the device holds after the request (`after`: the fingerprint as a host reads
+it, or `none` where that request is refused; the line as it was read stays in
+`after_asked`). The device starts with a key (`words`, with its passphrase) or without
+one. The oracle asks the real `process_host_request` of a stand-in Specter that holds the
+backup app alone, so `doors.py` says which requests another app of the device claims: the
+two sides answer `unreachable` for them, and the generator makes none. An empty request is
+`unreachable` on both sides too: the USB host of the device answers it without asking an
+app.
+
 ## The verdicts
 
 `parity`, `class-mismatch`, `value-mismatch`, `port-refuses`, `legacy-refuses`,
-`line-mismatch`, `refusal-text`, `port-panic`, `port-crashed`, `legacy-crashed`,
-`out-of-domain`, `driver-gap`, `oracle-gap`, `unreachable-input`. The docstring of
+`line-mismatch`, `screen-mismatch`, `refusal-text`, `port-panic`, `port-crashed`,
+`legacy-crashed`, `out-of-domain`, `driver-gap`, `oracle-gap`, `unreachable-input`. The docstring of
 `orchestrator.py` says each one. Three of them end a case without a finding:
 
 - `unreachable-input`: neither side can take the case (there is no key of these words);
@@ -121,8 +134,11 @@ its verdict, the answers and a tag of the case:
   the case, see `tags()` of `orchestrator.py`: `path:radix`, `path:underscore`, `path:vtab`,
   `path:negative`, `path:range`, `path:garbage`, `msg:base64`, `desc:taproot`, `name:none`,
   `name:empty`, `name:ampersand`, `name:blanks`, `name:non-ascii`, `qr:empty`,
-  `mnemonic:blanks`, `addr:owned`, `addr:unowned`, `addr:redeem`, `index:radix`,
-  `index:invalid`), `port_error` / `legacy_error` (the class of a refusal),
+  `mnemonic:blanks`, `addr:owned`, `addr:unowned`, `addr:redeem`, `addr:multi`,
+  `index:radix`, `index:invalid`, and for the doors `key:none`, `key:before`, `door:text`,
+  `door:digital`, `door:binary`, `door:other-form`, `door:app`, `door:shaped`,
+  `door:worded`, `door:blank-ascii`, `door:blank-other`, `door:words-valid`,
+  `door:words-invalid`), `port_error` / `legacy_error` (the class of a refusal),
   `port_status` / `legacy_status` (`ok`, `refused`, ...), and for the host kinds
   `port_line_prefix` / `port_addwallet_prefix` / ... on the other side too.
 
@@ -169,6 +185,14 @@ device owns it. The three agree on the vectors of the test mnemonic (`test_orche
   bytes name an index, or the scheme of Bitcoin comes first, as the model routes it. A
   request under 20 bytes is not read as a command by the device's app (`get_prefix`,
   `src/app.py:32-43`) where the model reads one: the generator makes none.
+- The kinds of the doors make the other way round on purpose: a first word that is no
+  command with a marker of a descriptor or of an address behind it, and the words
+  `import_mnemonic` and `verify_address`, which the model answers and the device does not
+  (`door-routing-by-shape`, `door-routing-by-word`: #506). The oracle holds the backup app
+  alone, so these requests reach its import door as they reach the device's.
+- The fingerprint of a device that holds no key is not compared by the kinds of the doors
+  (`after` is `none` where the request is refused): the device answers `error: Unknown
+  error` there (`hexlify` of nothing), the port `error: Device is locked` (#507).
 - The oracle is one process for thousands of cases, and the collector of MicroPython does
   not compact: where it runs out of memory (`MemoryError`) or dies between two lines, the
   orchestrator asks the case again of a fresh process, and reports `oracle-gap` where the

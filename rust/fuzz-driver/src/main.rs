@@ -21,11 +21,16 @@
 //!   behind the `Crypto` seam: `answer` for a table command, `sign_message`,
 //!   `check_wallet` and then `add_wallet` for `addwallet`, the way the model drives them
 //!   when the user taps Confirm. There the line is compared whole, an error line included.
+//! - the doors of the model (`host_import_mnemonic`, `host_backup`): the request is asked
+//!   of `Model::host_begin` itself, with the real wallet behind it, as a host sends it:
+//!   the screen it opens and the words their table shows, the line the host reads once
+//!   Confirm is tapped, and the key the device holds after it.
 //!
 //! Nothing here is a test of the port: a divergence is a finding to triage, and the ledger
 //! of the tool (`known_divergences.json`) says which ones are known.
 
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, BufWriter, Write};
 use std::panic::{self, AssertUnwindSafe};
 
@@ -34,7 +39,7 @@ use bitcoin::secp256k1::Secp256k1;
 use serde_json::{json, Map, Value};
 use specte_crypto::RealCrypto;
 use specte_model::seal;
-use specte_model::Crypto;
+use specte_model::{Crypto, Model, Spec, SystemClock, Var};
 use specte_qr_encode::{PsbtQr, QrFormat};
 use specte_wallet::bip85;
 use specte_wallet::descriptor::{Descriptor, Reading};
@@ -146,6 +151,8 @@ const COMMANDS: &[&str] = &[
     "host_verify_address",
     "host_showaddr_multi",
     "host_verify_address_multi",
+    "host_import_mnemonic",
+    "host_backup",
 ];
 
 /// The answer to one case, by its command.
@@ -375,6 +382,7 @@ fn answer(keys: &mut Keys, case: &Fields) -> Value {
         | "host_verify_address"
         | "host_showaddr_multi"
         | "host_verify_address_multi" => host(case),
+        "host_import_mnemonic" | "host_backup" => doors(case),
         other => json!({ "unreachable": format!("unknown command {other:?}") }),
     }
 }
@@ -487,6 +495,94 @@ fn wallet_added(crypto: &mut RealCrypto, args: &str) -> String {
             Err(refused) => refused,
         },
     }
+}
+
+/// The device the two doors of a mnemonic are asked of: a model on its main menu, so its
+/// host is open (`host_closed` is false there), with the key of the case in its wallet
+/// where the case names one and no key otherwise. The wallet is the real one, as on the
+/// board.
+fn device(case: &Fields, network_name: &str) -> Result<Model, String> {
+    let network = Network::from_name(network_name).ok_or("unknown network")?;
+    let mut crypto = RealCrypto::new(network);
+    let words = text(case, "words");
+    if !words.is_empty() {
+        crypto
+            .load_words(words)
+            .map_err(|why| format!("no key: {why}"))?;
+    }
+    // the passphrase of the case is the one in the settings of the device, as the legacy
+    // derives its key again with one
+    let passphrase = text(case, "passphrase");
+    if !passphrase.is_empty() {
+        crypto
+            .with_passphrase(passphrase)
+            .map_err(|why| format!("no key: {why}"))?;
+    }
+    let mut variables = BTreeMap::new();
+    variables.insert(
+        String::from("network"),
+        Var::Str(String::from(network_name)),
+    );
+    Ok(Model::with_crypto(
+        Spec::load(),
+        "menu.main",
+        variables,
+        Box::new(SystemClock),
+        Box::new(crypto),
+    ))
+}
+
+/// The two doors of a mnemonic of the model (`Model::host_begin`, rust/model/src/host.rs),
+/// with the real wallet behind them: a bare text of words a host sends for an import, and
+/// `bip39:` with a phrase for a backup. The request is asked of a model as a host sends
+/// it: what screen it opens first and the words its table shows (`screen` and `words`,
+/// both empty where none opens), and then the request asked again and Confirm tapped at
+/// every screen of it, the line the host reads (`line`), followed by the key the device
+/// holds after the request (`after`): the fingerprint as a host reads it, or `none` where
+/// that request is refused, a device without a key refusing it in its own words on either
+/// side (the line as it was read is `after_asked`).
+fn doors(case: &Fields) -> Value {
+    let network_name = match case.get("network") {
+        None | Some(Value::Null) => "regtest",
+        Some(Value::String(name)) => name.as_str(),
+        Some(_) => return json!({ "unreachable": "network is a name" }),
+    };
+    let request = text(case, "request");
+    if request.is_empty() {
+        // the USB host of the legacy answers an empty line and asks no app
+        // (`process_command`, src/hosts/usb.py:70-73): no door is asked on either side
+        return json!({ "unreachable": "an empty request: the USB host answers an empty line and asks no app" });
+    }
+    let mut model = match device(case, network_name) {
+        Ok(model) => model,
+        Err(why) => return json!({ "unreachable": why }),
+    };
+    let (screen, words) = match model.host_begin(request) {
+        Some(shown) => {
+            let words = model.phrase_for(&shown.state);
+            (shown.state, words)
+        }
+        None => (String::new(), String::new()),
+    };
+    // a request left open by the first question is over before this one begins
+    // (`host_begin`): nothing of it was confirmed, so the device holds what it held
+    let asked = model
+        .host(request, Some("Confirm"))
+        .map_err(|why| json!({ "error": "ModelError", "message": why }));
+    if let Err(answer) = asked {
+        return answer;
+    }
+    let line = model.host_result.take().unwrap_or_default();
+    if let Err(why) = model.host("fingerprint", None) {
+        return json!({ "error": "ModelError", "message": why });
+    }
+    let asked = model.host_result.take().unwrap_or_default();
+    let after = if asked.starts_with("error:") {
+        String::from("none")
+    } else {
+        asked.clone()
+    };
+    json!({ "screen": screen, "words": words, "line": line, "after": after, "after_asked": asked })
 }
 
 fn write_line(out: &mut impl Write, id: &Value, answer: &Value) {
