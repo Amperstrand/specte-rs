@@ -203,9 +203,10 @@ class WhatDoesNotChange(unittest.TestCase):
         out = model.act({"do": "host", "request": "not a valid request"})
         self.assertIsNone(out["screen"])
         self.assertNotIn("popup", out)
+        # the line shows what is left of the request after its first 240 bytes: nothing (#176)
         self.assertEqual(
             model.host_result,
-            "error: Can't find matching app for this request:\n\n b'not a valid request'",
+            "error: Can't find matching app for this request:\n\n b''",
         )
         self.assertEqual(model.state, "menu.main")
         self.assertEqual(len(model.stack), depth)
