@@ -20,7 +20,9 @@
 #   With VCARD_BENCH=1 the card is the one of the bench, under the lease of the labgrid place
 #   vcard-satochip: the same commands, another card, of one applet (the card says which: `up`
 #   with another version than that is refused and the place given back;
-#   tools/labgrid/vcard-satochip/README.md).
+#   tools/labgrid/vcard-satochip/README.md). Before the card of the bench is stopped, started
+#   again or touched, the coordinator is asked whether the place is still in the hands of
+#   this chain.
 #   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
 #
 # Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
@@ -132,6 +134,27 @@ mine() {  # the chain at $WORK is this checkout's, or nothing's; said and 2 when
   echo "a chain of another checkout ($other) is up at $WORK:" \
     "not this one's to touch; VCARD_WORK is the directory of this one" >&2
   return 2
+}
+
+lease_ours() {  # under VCARD_BENCH=1: the place is still in the hands of this chain. The
+  # coordinator names who holds it (`acquired: <name>`); another name than the one this chain
+  # took it under ($WORK/lease.identity), or none, says the lease is gone from this chain (the
+  # coordinator started again, another lane since): the card of the bench is not this one's to
+  # stop, to start again, or to touch, whatever the files at $WORK say; and no lease file, no
+  # lease. The coordinator not answering: as before, nothing is asked of it.
+  [ "$BENCH" = 1 ] || return 0
+  [ -f "$WORK/lease" ] || { echo "no lease of $PLACE at $WORK: the card of the bench is not in the hands of this chain" >&2; return 2; }
+  local who name shown
+  name="$(cat "$WORK/lease.identity" 2> /dev/null)"
+  [ -n "$name" ] || return 0
+  shown="$(labgrid-client -x "$COORD" -p "$PLACE" show 2> /dev/null)" || return 0
+  who="$(printf '%s\n' "$shown" | sed -n 's/^ *acquired: *//p' | head -n 1)"
+  if [ -n "$who" ] && [ "$who" != "$name" ] && [[ "$who" != */"$name" ]]; then
+    echo "the place $PLACE is not in the hands of this chain any more (acquired: $who; this chain took it as $name):" \
+      "the card of the bench is not this one's to touch" >&2
+    return 2
+  fi
+  return 0
 }
 
 bench_applet() {  # the applet the card of the bench says it is (the status of the tool:
@@ -285,7 +308,8 @@ bench_up() {  # the card of the bench: the lease of its place, its unit started 
     other="$(cat "$WORK/checkout" 2> /dev/null)"
     [ "$other" = "$ROOT" ] || { echo "a card of the bench held by another checkout ($other) at $WORK:" \
       "VCARD_WORK is the directory of this one" >&2; exit 2; }
-    echo "already up: $WORK (the card of the bench)"; exit 0
+    if lease_ours; then echo "already up: $WORK (the card of the bench)"; exit 0; fi
+    rm -f "$WORK/lease" "$WORK/lease.identity" "$WORK/lease.log"   # a lease gone from this chain
   fi
   name="${LG_USERNAME:-vcard-satochip-$$}"
   if ! LG_USERNAME="$name" labgrid-client -x "$COORD" -p "$PLACE" acquire > "$WORK/lease.log" 2>&1; then
@@ -390,6 +414,7 @@ case "${1:-}" in
     [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
     mine || exit 2   # the card that is reset is this checkout's
     if [ "$BENCH" = 1 ]; then
+      lease_ours || exit 2
       bench_fresh "${2:-$(cat "$WORK/version")}" && "$TOOL" --socket "$WORK/satochip.sock" status
       exit $?
     fi
@@ -416,6 +441,7 @@ case "${1:-}" in
     ;;
   control)
     mine || exit 2   # the hands of the user on the card of this checkout's chain
+    lease_ours || exit 2
     [ "$BENCH" = 1 ] || ports
     control "${2:?a command to the bridge: ping, unplug, replug, fresh, cycle}"
     ;;
@@ -436,16 +462,20 @@ case "${1:-}" in
     stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
     docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
     if [ -f "$WORK/lease" ]; then  # the card of the bench: stopped, and the place given back
-      systemctl stop "$BENCH_UNIT" 2> /dev/null || true
-      lease release > /dev/null 2>&1 || echo "the place $PLACE was not given back:" \
-        "LG_USERNAME=$(cat "$WORK/lease.identity" 2> /dev/null) labgrid-client -p $PLACE release" >&2
+      if lease_ours; then
+        systemctl stop "$BENCH_UNIT" 2> /dev/null || true
+        lease release > /dev/null 2>&1 || echo "the place $PLACE was not given back:" \
+          "LG_USERNAME=$(cat "$WORK/lease.identity" 2> /dev/null) labgrid-client -p $PLACE release" >&2
+      else
+        echo "the card was not stopped: only the files of that lease are dropped here" >&2
+      fi
     fi
     rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/version" "$WORK/satochip.sock" "$WORK/netns" \
       "$WORK/checkout" "$WORK/lease" "$WORK/lease.log" "$WORK/lease.identity"
     echo "down: $WORK"
     ;;
   *)
-    sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

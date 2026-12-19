@@ -28,7 +28,9 @@ by the coordinator. For a project with no toolchain to build one, and for a run 
 card as a bench gives it. The card is of one applet, that of its unit (`0.14-0.2` today): `up`
 asks the card which it is, and refuses a run that asked for another (the card stopped, the
 place given back). And an `up` that fails, on either card, leaves nothing up: what its start
-had put up is taken down, the lease given back. `tools/labgrid/vcard-satochip/README.md`.
+had put up is taken down, the lease given back. Before the card of the bench is stopped,
+started again or touched, the coordinator is asked whether the place is still this chain's:
+the files at `VCARD_WORK` are not the lease. `tools/labgrid/vcard-satochip/README.md`.
 
 What a run needs to put a Satochip at the level a host sees a card, with nothing on the bench:
 

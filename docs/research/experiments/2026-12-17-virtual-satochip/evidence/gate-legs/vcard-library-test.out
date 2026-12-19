@@ -1,0 +1,16 @@
+$ .venv/bin/python rust/board/tools/test_trusted_reader_library.py -v   # library of this tree
+test_the_log_of_the_simulator_is_cleared_before_its_jvm_starts (__main__.TheLogsOfARun.test_the_log_of_the_simulator_is_cleared_before_its_jvm_starts) ... ok
+test_the_log_of_the_simulator_stands_while_the_relay_starts (__main__.TheLogsOfARun.test_the_log_of_the_simulator_stands_while_the_relay_starts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.104s
+
+OK
+
+$ the same file, the library of 21d62228 put in place of the one of this tree:
+FAIL: test_the_log_of_the_simulator_is_cleared_before_its_jvm_starts (__main__.TheLogsOfARun.test_the_log_of_the_simulator_is_cleared_before_its_jvm_starts)
+AssertionError: 'a line of an earlier run\n' != ''
+FAIL: test_the_log_of_the_simulator_stands_while_the_relay_starts (__main__.TheLogsOfARun.test_the_log_of_the_simulator_stands_while_the_relay_starts)
+AssertionError: False is not true : the log of the running simulator was removed
+Ran 2 tests in 0.104s
+FAILED (failures=2)

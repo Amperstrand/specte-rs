@@ -107,6 +107,8 @@ class TrustedReaderLibrary:
             else "org.satochip.applet.CardEdge"
         )
         port = _free_port()
+        # the log is of this run: a line of an earlier one would say nothing of this JVM
+        (self.out / "simulator.log").unlink(missing_ok=True)
         with (self.out / "simulator.log").open("ab") as log:
             self._jvm = subprocess.Popen(
                 [
@@ -209,9 +211,10 @@ class TrustedReaderLibrary:
             )
         path = str(self._sockets / "satochip.sock")
         Path(path).unlink(missing_ok=True)
-        # the logs are of this run: a line of an earlier run would say "serving" too soon
-        for name in ("relay.log", "simulator.log"):
-            (self.out / name).unlink(missing_ok=True)
+        # the log of the relay is of this run: a line of an earlier one would say "serving" too
+        # soon. Not the log of the simulator: its JVM is running, and writes to that file still
+        # (it is cleared before the JVM starts).
+        (self.out / "relay.log").unlink(missing_ok=True)
         with (self.out / "relay.log").open("ab") as log:
             self._relay = subprocess.Popen(
                 [TOOL, "serve", *card, "--socket", path],

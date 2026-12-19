@@ -56,7 +56,11 @@ card of the bench (`VCARD_VERSION`, default `0.14-0.2`, in `/etc/default/vcard-s
 asks the card which it is, and refuses a run that asked for another (the card stopped, the
 place given back). `fresh` and `control` are for the run of the checkout that did the `up`: at
 a `VCARD_WORK` where the chain is another checkout's they refuse, as `up` and `down` do. An
-`up` that fails leaves nothing up: the card stopped, the place given back.
+`up` that fails leaves nothing up: the card stopped, the place given back. And the files at
+`VCARD_WORK` are not the lease: before the card of the bench is stopped, started again or
+touched, the runner asks the coordinator whether the place is still in the hands of this chain
+(its `acquired:` against `lease.identity`). A lease the coordinator no longer knows (it started
+again, another lane since) is refused: `down` drops the files of it and leaves the card alone.
 
 Direct PC/SC, without the relay: `PCSCLITE_CSOCK_NAME=/run/pcscd-lane-vsatochip.comm`, the reader
 `SatochipSim 00 00`. Never the system pcscd for this card.

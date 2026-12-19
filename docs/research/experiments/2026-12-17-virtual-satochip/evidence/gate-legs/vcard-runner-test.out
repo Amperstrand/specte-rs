@@ -2,8 +2,12 @@ $ .venv/bin/python rust/board/tools/test_vcard_satochip_runner.py -v   # runner 
 test_a_card_that_does_not_start_gives_the_place_back (__main__.TheCardOfTheBench.test_a_card_that_does_not_start_gives_the_place_back) ... ok
 test_a_version_the_card_is_not_is_refused_and_the_place_given_back (__main__.TheCardOfTheBench.test_a_version_the_card_is_not_is_refused_and_the_place_given_back) ... ok
 test_bench_up_takes_no_simulator_chain_of_another_checkout (__main__.TheCardOfTheBench.test_bench_up_takes_no_simulator_chain_of_another_checkout) ... ok
+test_down_stops_no_card_of_a_lease_this_chain_lost (__main__.TheCardOfTheBench.test_down_stops_no_card_of_a_lease_this_chain_lost) ... ok
+test_fresh_and_control_are_refused_once_the_lease_is_gone (__main__.TheCardOfTheBench.test_fresh_and_control_are_refused_once_the_lease_is_gone) ... ok
 test_fresh_with_another_version_is_refused (__main__.TheCardOfTheBench.test_fresh_with_another_version_is_refused) ... ok
+test_no_hands_on_the_card_of_the_bench_without_a_lease (__main__.TheCardOfTheBench.test_no_hands_on_the_card_of_the_bench_without_a_lease) ... ok
 test_the_version_the_card_is_goes_on (__main__.TheCardOfTheBench.test_the_version_the_card_is_goes_on) ... ok
+test_up_takes_the_lease_again_once_the_old_one_is_gone (__main__.TheCardOfTheBench.test_up_takes_the_lease_again_once_the_old_one_is_gone) ... ok
 test_a_start_that_fails_is_undone (__main__.TheChainOfAnotherCheckout.test_a_start_that_fails_is_undone) ... ok
 test_control_is_refused (__main__.TheChainOfAnotherCheckout.test_control_is_refused) ... ok
 test_down_is_refused_whatever_runs_of_that_chain (__main__.TheChainOfAnotherCheckout.test_down_is_refused_whatever_runs_of_that_chain) ... ok
@@ -14,30 +18,50 @@ test_the_chain_of_this_checkout_goes_on (__main__.TheChainOfAnotherCheckout.test
 test_up_takes_no_chain_of_another_checkout_whatever_runs (__main__.TheChainOfAnotherCheckout.test_up_takes_no_chain_of_another_checkout_whatever_runs) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 1.424s
+Ran 17 tests in 2.108s
 
 OK
 
+$ the same file, the runner of 21d62228 put in place of the one of this tree (a copy of the tree under /tmp):
+FAIL: test_down_stops_no_card_of_a_lease_this_chain_lost (__main__.TheCardOfTheBench.test_down_stops_no_card_of_a_lease_this_chain_lost)
+FAIL: test_fresh_and_control_are_refused_once_the_lease_is_gone (__main__.TheCardOfTheBench.test_fresh_and_control_are_refused_once_the_lease_is_gone)
+FAIL: test_no_hands_on_the_card_of_the_bench_without_a_lease (__main__.TheCardOfTheBench.test_no_hands_on_the_card_of_the_bench_without_a_lease)
+FAIL: test_up_takes_the_lease_again_once_the_old_one_is_gone (__main__.TheCardOfTheBench.test_up_takes_the_lease_again_once_the_old_one_is_gone)
+Ran 17 tests in 2.049s
+FAILED (failures=4)
+
 $ the same file, the runner of 6426861b put in place of the one of this tree (a copy of the tree under /tmp):
 FAIL: test_bench_up_takes_no_simulator_chain_of_another_checkout (__main__.TheCardOfTheBench.test_bench_up_takes_no_simulator_chain_of_another_checkout)
-Ran 13 tests in 13.278s
-FAILED (failures=1)
+FAIL: test_down_stops_no_card_of_a_lease_this_chain_lost (__main__.TheCardOfTheBench.test_down_stops_no_card_of_a_lease_this_chain_lost)
+FAIL: test_fresh_and_control_are_refused_once_the_lease_is_gone (__main__.TheCardOfTheBench.test_fresh_and_control_are_refused_once_the_lease_is_gone)
+FAIL: test_no_hands_on_the_card_of_the_bench_without_a_lease (__main__.TheCardOfTheBench.test_no_hands_on_the_card_of_the_bench_without_a_lease)
+FAIL: test_up_takes_the_lease_again_once_the_old_one_is_gone (__main__.TheCardOfTheBench.test_up_takes_the_lease_again_once_the_old_one_is_gone)
+Ran 17 tests in 13.658s
+FAILED (failures=5)
 
 $ the same file, the runner of 6e06a8a2 put in place of the one of this tree (a copy of the tree under /tmp):
 FAIL: test_a_card_that_does_not_start_gives_the_place_back (__main__.TheCardOfTheBench.test_a_card_that_does_not_start_gives_the_place_back)
 FAIL: test_bench_up_takes_no_simulator_chain_of_another_checkout (__main__.TheCardOfTheBench.test_bench_up_takes_no_simulator_chain_of_another_checkout)
+FAIL: test_down_stops_no_card_of_a_lease_this_chain_lost (__main__.TheCardOfTheBench.test_down_stops_no_card_of_a_lease_this_chain_lost)
+FAIL: test_fresh_and_control_are_refused_once_the_lease_is_gone (__main__.TheCardOfTheBench.test_fresh_and_control_are_refused_once_the_lease_is_gone)
+FAIL: test_no_hands_on_the_card_of_the_bench_without_a_lease (__main__.TheCardOfTheBench.test_no_hands_on_the_card_of_the_bench_without_a_lease)
+FAIL: test_up_takes_the_lease_again_once_the_old_one_is_gone (__main__.TheCardOfTheBench.test_up_takes_the_lease_again_once_the_old_one_is_gone)
 FAIL: test_a_start_that_fails_is_undone (__main__.TheChainOfAnotherCheckout.test_a_start_that_fails_is_undone)
 FAIL: test_down_is_refused_whatever_runs_of_that_chain (__main__.TheChainOfAnotherCheckout.test_down_is_refused_whatever_runs_of_that_chain)
 FAIL: test_up_takes_no_chain_of_another_checkout_whatever_runs (__main__.TheChainOfAnotherCheckout.test_up_takes_no_chain_of_another_checkout_whatever_runs)
-Ran 13 tests in 35.934s
-FAILED (failures=5)
+Ran 17 tests in 36.783s
+FAILED (failures=9)
 
 $ the same file, the runner of 76b063f9 put in place of the one of this tree (a copy of the tree under /tmp):
 FAIL: test_a_card_that_does_not_start_gives_the_place_back (__main__.TheCardOfTheBench.test_a_card_that_does_not_start_gives_the_place_back)
 FAIL: test_a_version_the_card_is_not_is_refused_and_the_place_given_back (__main__.TheCardOfTheBench.test_a_version_the_card_is_not_is_refused_and_the_place_given_back)
 FAIL: test_bench_up_takes_no_simulator_chain_of_another_checkout (__main__.TheCardOfTheBench.test_bench_up_takes_no_simulator_chain_of_another_checkout)
+FAIL: test_down_stops_no_card_of_a_lease_this_chain_lost (__main__.TheCardOfTheBench.test_down_stops_no_card_of_a_lease_this_chain_lost)
+FAIL: test_fresh_and_control_are_refused_once_the_lease_is_gone (__main__.TheCardOfTheBench.test_fresh_and_control_are_refused_once_the_lease_is_gone)
 FAIL: test_fresh_with_another_version_is_refused (__main__.TheCardOfTheBench.test_fresh_with_another_version_is_refused)
+FAIL: test_no_hands_on_the_card_of_the_bench_without_a_lease (__main__.TheCardOfTheBench.test_no_hands_on_the_card_of_the_bench_without_a_lease)
 FAIL: test_the_version_the_card_is_goes_on (__main__.TheCardOfTheBench.test_the_version_the_card_is_goes_on)
+FAIL: test_up_takes_the_lease_again_once_the_old_one_is_gone (__main__.TheCardOfTheBench.test_up_takes_the_lease_again_once_the_old_one_is_gone)
 FAIL: test_a_start_that_fails_is_undone (__main__.TheChainOfAnotherCheckout.test_a_start_that_fails_is_undone)
 FAIL: test_control_is_refused (__main__.TheChainOfAnotherCheckout.test_control_is_refused) [unplug]
 FAIL: test_control_is_refused (__main__.TheChainOfAnotherCheckout.test_control_is_refused) [replug]
@@ -48,5 +72,5 @@ FAIL: test_down_is_refused_whatever_runs_of_that_chain (__main__.TheChainOfAnoth
 FAIL: test_fresh_is_refused_and_the_relay_of_the_other_stands (__main__.TheChainOfAnotherCheckout.test_fresh_is_refused_and_the_relay_of_the_other_stands)
 FAIL: test_fresh_is_refused_for_the_card_of_the_bench (__main__.TheChainOfAnotherCheckout.test_fresh_is_refused_for_the_card_of_the_bench)
 FAIL: test_up_takes_no_chain_of_another_checkout_whatever_runs (__main__.TheChainOfAnotherCheckout.test_up_takes_no_chain_of_another_checkout_whatever_runs)
-Ran 13 tests in 185.642s
-FAILED (failures=15)
+Ran 17 tests in 215.810s
+FAILED (failures=19)

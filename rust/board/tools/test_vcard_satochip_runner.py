@@ -17,6 +17,8 @@ import socket
 import subprocess
 import tempfile
 import threading
+import os
+import signal
 import time
 import unittest
 from pathlib import Path
@@ -33,6 +35,19 @@ printf '%s\\n' "${0##*/} $*" >> "$VCARD_TEST_LOG"
 [[ $1 == restart && ${VCARD_TEST_RESTART_RC:-0} -ne 0 ]] && exit "$VCARD_TEST_RESTART_RC"
 exit 0
 """
+# The coordinator of the test: who holds the place is one file, and nothing else is known.
+LG_STUB = """#!/bin/bash
+printf '%s\\n' "labgrid-client $*" >> "$VCARD_TEST_LOG"
+holder=""; [ -f "${VCARD_TEST_STATE:-/nonexistent}" ] && holder="$(cat "$VCARD_TEST_STATE")"
+case "$*" in
+  *" acquire") printf '%s\\n' "${LG_USERNAME:-}" > "$VCARD_TEST_STATE" ;;
+  *" release") : > "$VCARD_TEST_STATE" ;;
+  *" show")
+    if [ -n "$holder" ]; then printf "Place 'vcard-satochip':\\n  acquired: ai-legion/%s\\n" "$holder"
+    else printf "Place 'vcard-satochip':\\n  acquired: None\\n"; fi ;;
+esac
+exit 0
+"""
 TOOL = """#!/bin/bash
 # satochip-tool, as the runner asks of it: `--socket <path> <command>`, or `<command>`
 printf '%s\\n' "satochip-tool $*" >> "$VCARD_TEST_LOG"
@@ -45,6 +60,13 @@ case "${1:-}" in
 esac
 exit 0
 """
+
+
+def sleeper() -> int:
+    """A process that stands for one of the chain (a relay), not a child of this one: when the
+    runner kills it, it is reaped at once, as the relay of a run is."""
+    pid = subprocess.run(["bash", "-c", "sleep 120 > /dev/null 2>&1 & echo $!"], capture_output=True, text=True, check=True).stdout.strip()
+    return int(pid)
 
 
 def free_port() -> int:
@@ -62,7 +84,9 @@ class Run:
         self.bin = top / "bin"
         self.bin.mkdir()
         self.log = top / "calls.log"
-        for name, body in (("docker", STUB), ("systemctl", STUB), ("labgrid-client", STUB), ("satochip-tool", TOOL)):
+        self.holder = top / "holder"   # what the coordinator of the test says: who holds the place
+        self.identity = f"test-vcard-runner-{os.getpid()}"
+        for name, body in (("docker", STUB), ("systemctl", STUB), ("labgrid-client", LG_STUB), ("satochip-tool", TOOL)):
             path = self.bin / name
             path.write_text(body)
             path.chmod(0o755)
@@ -94,7 +118,8 @@ class Run:
             VCARD_BENCH_PCSCD_SOCKET=str(self.lane),
             VCARD_BENCH_CONTROL_PORT=str(self.port),
             VCARD_TEST_RESTART_RC=str(restart_rc),
-            LG_USERNAME=f"test-vcard-runner-{os.getpid()}",
+            VCARD_TEST_STATE=str(self.holder),
+            LG_USERNAME=self.identity,
             **({"VCARD_BENCH": "1"} if bench else {}),
         )
 
@@ -276,6 +301,67 @@ class TheCardOfTheBench(Refusal, unittest.TestCase):
         self.assertEqual(self.run.calls(), [])
         self.assertIsNone(relay.poll(), "the relay of the other checkout was stopped")
         self.assertEqual((self.run.work / "checkout").read_text().strip(), OTHER, "the chain was taken for this one's")
+
+    def lost_lease(self) -> subprocess.Popen:
+        """The files of a chain of this checkout on the card of the bench, its relay standing,
+        and a coordinator that says another holds the place now (it started again, another lane since)."""
+        relay = sleeper()
+        self.addCleanup(self.end, relay)
+        (self.run.work / "relay.pid").write_text(f"{relay}\n")
+        (self.run.work / "lease").write_text("1\n")
+        (self.run.work / "lease.identity").write_text(self.run.identity + "\n")
+        (self.run.work / "checkout").write_text(str(ROOT) + "\n")
+        (self.run.work / "version").write_text("0.14-0.2\n")
+        self.run.holder.write_text("another-lane\n")
+        return relay
+
+    @staticmethod
+    def end(pid: int) -> None:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    def test_down_stops_no_card_of_a_lease_this_chain_lost(self) -> None:
+        relay = self.lost_lease()
+        done = self.run.run("down", bench=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("not in the hands of this chain any more (acquired: ai-legion/another-lane", done.stderr)
+        calls = self.run.calls()
+        self.assertTrue(any(call.startswith("labgrid-client") and call.endswith(" show") for call in calls), calls)
+        self.assertFalse(any(call.startswith("systemctl") for call in calls), calls)
+        self.assertFalse(any(call.endswith(" release") for call in calls), calls)
+        self.assertFalse(Path(f"/proc/{relay}").exists(), "the relay of this checkout was left running")
+        self.assertFalse((self.run.work / "lease").exists(), "the files of the lost lease were left")
+        self.assertEqual(self.run.holder.read_text().strip(), "another-lane", "the place of another was let go")
+
+    def test_fresh_and_control_are_refused_once_the_lease_is_gone(self) -> None:
+        relay = self.lost_lease()
+        for step in ("fresh", "control"):
+            done = self.run.run(step, bench=True)
+            self.assertEqual(done.returncode, 2, done.stderr)
+            self.assertIn("the card of the bench is not this one's to touch", done.stderr)
+        self.assertEqual(self.run.calls(), [f"labgrid-client -x 127.0.0.1:20408 -p vcard-satochip show"] * 2)
+        self.assertTrue(Path(f"/proc/{relay}").exists(), "the relay of this checkout was stopped")
+        self.assertTrue((self.run.work / "lease").exists())
+
+    def test_up_takes_the_lease_again_once_the_old_one_is_gone(self) -> None:
+        self.lost_lease()
+        done = self.run.run("up", "0.14-0.2", bench=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("not in the hands of this chain any more", done.stderr)
+        self.took(self.run.calls())
+        self.assertEqual(self.run.holder.read_text().strip(), self.run.identity)
+
+    def test_no_hands_on_the_card_of_the_bench_without_a_lease(self) -> None:
+        # the files of a simulator chain of this checkout (no lease): the control port of the
+        # card of the bench is not reached from there
+        (self.run.work / "checkout").write_text(str(ROOT) + "\n")
+        (self.run.work / "vpcd.conf").write_text("FRIENDLYNAME SatochipSim\n")
+        done = self.run.run("control", "ping", bench=True)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("no lease of vcard-satochip", done.stderr)
+        self.assertEqual(self.run.calls(), [])
 
     def test_a_card_that_does_not_start_gives_the_place_back(self) -> None:
         done = self.run.run("up", "0.14-0.2", bench=True, restart_rc=1)

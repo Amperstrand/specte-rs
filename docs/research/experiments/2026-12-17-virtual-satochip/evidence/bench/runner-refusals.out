@@ -2,8 +2,13 @@
 ### up 0.14-0.2 under VCARD_BENCH=1 at the simulator chain of another checkout (its relay standing, no lease)
 a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
 rc=2
-relay of the other checkout 555913 still up
+relay of the other checkout 768897 still up
 place: acquired: None; checkout file: /elsewhere/other
+
+### control ping under VCARD_BENCH=1 with no lease (nothing is up)
+no lease of vcard-satochip at /tmp/opencode/vpctest/bench2: the card of the bench is not in the hands of this chain
+rc=2
+card unit: inactive
 
 ### up 0.14-0.2
 _: connect: Connection refused
@@ -29,7 +34,7 @@ rc=2
 a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
 rc=2
 card unit: active
-relay 556420 still up
+relay 769378 still up
 status after: socket: /tmp/opencode/vpctest/bench2/satochip.sock
 status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
 card state unchanged
@@ -43,7 +48,25 @@ socket: /tmp/opencode/vpctest/bench2/satochip.sock
 status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
 rc=0
 
-### down
+### a lease the coordinator no longer knows: released by hand, the card still up
+released place vcard-satochip
+place: acquired: None
+the place vcard-satochip is not in the hands of this chain any more (acquired: None; this chain took it as guard-768894): the card of the bench is not this one's to touch
+rc=2
+the place vcard-satochip is not in the hands of this chain any more (acquired: None; this chain took it as guard-768894): the card of the bench is not this one's to touch
+rc=2
+the place vcard-satochip is not in the hands of this chain any more (acquired: None; this chain took it as guard-768894): the card of the bench is not this one's to touch
+the card was not stopped: only the files of that lease are dropped here
+down: /tmp/opencode/vpctest/bench2
+rc=0
+card unit: active; restarted by this chain: no
+files left: relay.log run 
+after 60 s more: card unit inactive (the reaper: a card whose place nobody holds)
+
+### up 0.14-0.2 again, then down
+_: connect: Connection refused
+_: line 1: /dev/tcp/127.0.0.1/36185: Connection refused
+up rc=0
 down: /tmp/opencode/vpctest/bench2
 rc=0
 
