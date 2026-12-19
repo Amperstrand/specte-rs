@@ -950,7 +950,7 @@ def door_tags(case: dict) -> set:
     src/specter.py:654-671: `text`, `digital`, `binary`); the app of the backup where its
     first word is `bip39:` (`app`); what the model reads by the shape of the request where
     the device reads none (`shaped`, the device needing no first word: `get_prefix`,
-    src/app.py:36-46) or by a word that is a command of its table alone (`worded`); the
+    src/app.py:32-43) or by a word that is a command of its table alone (`worded`); the
     blanks of ASCII it carries, and the others; and the key the device holds before."""
     request = case.get("request", "")
     raw = request.encode()[:240]

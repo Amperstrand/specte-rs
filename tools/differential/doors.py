@@ -13,7 +13,7 @@ The MicroPython of the oracle reads this module too: no syntax it has not.
 """
 
 # the `prefixes` of the apps (src/apps/__init__.py names the apps): the first word of the
-# request when there is one (`get_prefix`, src/app.py:36-46)
+# request when there is one (`get_prefix`, src/app.py:32-43)
 PREFIXED = {
     b"getrandom": "getrandom",
     b"fingerprint": "xpubs",

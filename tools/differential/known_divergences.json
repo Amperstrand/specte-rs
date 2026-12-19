@@ -307,7 +307,7 @@
       "tag": "door:shaped",
       "legacy_line_prefix": "error: Can't find matching app"
     },
-    "note": "A request whose first word is no command and whose first 40 bytes hold a marker of a descriptor or of an address: the model reads a wallet to add, an address to verify or a PSBT to sign (`cmd_of`, rust/model/src/host.rs:64-78). The device reads the shape of a request only when it has no first word, that is when its first 20 bytes hold no blank and it is 20 bytes or more (`get_prefix`, src/app.py:36-46; `parse_stream`, src/apps/wallets/manager.py:153-166): it hands this one to its import door, which refuses it: a text that makes no mnemonic, or 16 to 32 bytes whose count is no multiple of 4. An issue waits for the change."
+    "note": "A request whose first word is no command and whose first 40 bytes hold a marker of a descriptor or of an address: the model reads a wallet to add, an address to verify or a PSBT to sign (`cmd_of`, rust/model/src/host.rs:64-78). The device reads the shape of a request only when it has no first word, that is when its first 20 bytes hold no blank and it is 20 bytes or more (`get_prefix`, src/app.py:32-43; `parse_stream`, src/apps/wallets/manager.py:153-166): it hands this one to its import door, which refuses it: a text that makes no mnemonic, or 16 to 32 bytes whose count is no multiple of 4. An issue waits for the change."
   },
   {
     "id": "import-other-forms",
