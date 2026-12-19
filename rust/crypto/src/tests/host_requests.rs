@@ -119,15 +119,22 @@ fn the_requests_outside_the_table_are_refused() {
     // command of that name
     assert_eq!(
         said(crypto.answer("backup", "", "")),
-        err("error: Can't find matching app for this request:\n\n b'backup'")
+        err("error: Can't find matching app for this request:\n\n b''")
     );
-    // no app knows it: the legacy says so, and shows the request as Python prints it
+    // no app knows it: the legacy says so, and shows what is left of the request after
+    // its door of the mnemonic read 240 bytes (src/specter.py:653, :707)
     assert_eq!(
         said(crypto.answer("nonsense", "", "")),
-        err("error: Can't find matching app for this request:\n\n b'nonsense'")
+        err("error: Can't find matching app for this request:\n\n b''")
     );
     assert_eq!(
         said(crypto.answer("sign", "cHNidP8B", "")),
-        err("error: Can't find matching app for this request:\n\n b'sign cHNidP8B'")
+        err("error: Can't find matching app for this request:\n\n b''")
+    );
+    // the request is made one again, as the host sent it: the hundred bytes that follow
+    // its 240th
+    assert_eq!(
+        said(crypto.answer("nonsense", &format!("{}left of it", "x".repeat(231)), "")),
+        err("error: Can't find matching app for this request:\n\n b'left of it'")
     );
 }

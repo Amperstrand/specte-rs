@@ -2822,22 +2822,23 @@ fn the_backup_of_the_legacy_loads_the_words_of_its_request() {
 
 /// The word `backup` alone, with or without anything after it, is the request of no app
 /// of the legacy, as any request that is not a mnemonic is: no panel, and the line of its
-/// host with the request as MicroPython prints it.
+/// host with what is left of the request after its first 240 bytes (#176).
 #[test]
 fn the_bare_word_backup_is_the_request_of_no_app() {
     let log = Log::default();
     let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let nothing = "error: Can't find matching app for this request:\n\n b''";
     assert!(model.host_begin("backup").is_none());
-    assert_eq!(
-        model.host_result.as_deref(),
-        Some("error: Can't find matching app for this request:\n\n b'backup'")
-    );
+    assert_eq!(model.host_result.as_deref(), Some(nothing));
     assert!(model.host_begin(&format!("backup {WORDS}")).is_none());
+    assert_eq!(model.host_result.as_deref(), Some(nothing));
+    // over 240 bytes the line holds the hundred bytes that follow them
+    assert!(model
+        .host_begin(&format!("nonsense {}zzzzz", "x".repeat(231)))
+        .is_none());
     assert_eq!(
         model.host_result.as_deref(),
-        Some(
-            "error: Can't find matching app for this request:\n\n b'backup abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'"
-        )
+        Some("error: Can't find matching app for this request:\n\n b'zzzzz'")
     );
     assert_eq!(model.state, "menu.main");
     assert!(!model.in_host_request());
@@ -2858,8 +2859,8 @@ fn an_import_reads_the_first_line_of_the_request() {
     assert_eq!(model.str_var("import words"), WORDS);
     let digits = "0000".repeat(12);
     assert!(model.host_begin(&digits).is_none());
-    let line = format!("error: Can't find matching app for this request:\n\n b'{digits}'");
-    assert_eq!(model.host_result.as_deref(), Some(line.as_str()));
+    let line = "error: Can't find matching app for this request:\n\n b''";
+    assert_eq!(model.host_result.as_deref(), Some(line));
     assert!(!model.in_host_request());
 }
 

@@ -124,12 +124,23 @@ class TheRun(unittest.TestCase):
                 self.assertEqual((entry["id"], port["line"], device["line"]),
                                  ("import-answer", "success", "error: User cancelled"), port)
             asked += 1
-        # a text the door makes no mnemonic of: both refuse, each printing another thing of it (#176)
+        # a text the door makes no mnemonic of: both refuse, with the line of the legacy,
+        # what is left of the request after its first 240 bytes (#176, taken out)
         case = {"id": 2, "cmd": "host_import_mnemonic", "request": " " + WORDS, "network": "regtest"}
         port, device = self.port.ask(case), self.legacy.ask(case)
         self.assertEqual((port["screen"], device["screen"], port["after"], device["after"]), ("", "", "none", "none"))
         self.assertEqual(device["line"], "error: Can't find matching app for this request:\n\n b''", device)
-        self.assertEqual(orchestrator.compare(case["cmd"], case, port, device, False, ledger)[1]["id"], "import-refused-text")
+        self.assertEqual(port["line"], device["line"], port)
+        self.assertEqual(orchestrator.compare(case["cmd"], case, port, device, False, ledger), ("parity", None))
+        # the same over 240 bytes: the hundred bytes that follow them (a text that makes no
+        # mnemonic, 240 bytes of it)
+        case = {"id": 3, "cmd": "host_import_mnemonic",
+                "request": "nonsense " + "x" * 231 + " left of it", "network": "regtest"}
+        port, device = self.port.ask(case), self.legacy.ask(case)
+        self.assertEqual((port["screen"], device["screen"], port["after"], device["after"]), ("", "", "none", "none"))
+        self.assertEqual(port["line"], device["line"], (port, device))
+        self.assertEqual(port["line"], "error: Can't find matching app for this request:\n\n b' left of it'", port)
+        self.assertEqual(orchestrator.compare(case["cmd"], case, port, device, False, ledger), ("parity", None))
         self.assertEqual(asked, 2)
 
     def test_every_kind_on_a_fixed_handful_is_at_parity_or_known(self):

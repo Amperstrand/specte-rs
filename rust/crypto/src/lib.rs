@@ -483,11 +483,11 @@ impl RealCrypto {
                 Err(refused("the device asks before it answers this"))
             }
             "set_mnemonic" | "addasset" | "dumpassets" => Err(refused("not in this build")),
-            // no app knows the request: the legacy says so, and shows the request
+            // no app knows the request: the legacy says so, and shows what is left of the
+            // request after its door of the mnemonic read 240 bytes (src/specter.py:653,
+            // :707); the command and its arguments are joined again, as the host sent them
             _ => Err(refused(specte_model::no_app_knows_line(
                 &if args.is_empty() {
-                    // the legacy prints what is left of the request after it tried to read it
-                    // as a mnemonic; the request is printed from its first byte here
                     String::from(command)
                 } else {
                     format!("{command} {args}")

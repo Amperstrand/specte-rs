@@ -30,11 +30,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+     "command": "hello"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "a command ended by a line feed alone",
@@ -46,11 +44,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+     "command": "hello"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "a command ended by a carriage return alone",
@@ -62,11 +58,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+     "command": "hello"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "the client's form: the start-over and the command in one write",
@@ -207,11 +201,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello\n\ngetlabel",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'\r\n"
+     "command": "hello\n\ngetlabel"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "CRLF ends the command before two line feeds start over",
@@ -223,11 +215,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "getlabel\n\ngetlabel",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\n\\ngetlabel'\r\n"
+     "command": "getlabel\n\ngetlabel"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "CRLF is looked for before two carriage returns start over",
@@ -239,11 +229,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "getlabel\r\rgetlabel",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\r\\rgetlabel'\r\n"
+     "command": "getlabel\r\rgetlabel"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "of two commands in one read the second is thrown away",
@@ -255,11 +243,9 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+     "command": "hello"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "an end that comes in two reads ends two commands",
@@ -316,11 +302,9 @@
      "after": 4,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\r\n"
+     "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "over 240 bytes the legacy echoes the hundred bytes that follow them",
@@ -339,11 +323,9 @@
      "after": 8,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n",
-     "command": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'\r\n"
+     "command": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "the wallets of the device",
@@ -405,11 +387,9 @@
      "after": 3,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
+     "command": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
     }
-   ],
-   "issue": "#176"
+   ]
   },
   {
    "name": "the acknowledgement comes before the user is asked",
