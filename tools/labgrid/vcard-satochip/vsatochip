@@ -1,8 +1,11 @@
 # The reader of the place vcard-satochip on the lane pcscd instance pcscd-lane@vsatochip. The
-# card connects to the vpcd slot 0x8D57 on 127.0.0.1:36183. The driver listens on every
-# interface today, on 36183 and on 36184 (slot 1): #505 is the opt-in to the loopback.
+# card connects to the vpcd slot 0x8D57 on 127.0.0.1:36183. The driver is a copy of its own, a
+# build with IFDVPCD_LISTEN (ccid-firmware-rs, tests/hardware/host/build_libifdvpcd_amperstrand.sh;
+# put there by hand: README.md), and the instance opts into the loopback in its override: the
+# listeners are on 127.0.0.1, on 36183 and on 36184 (slot 1). The shared library
+# libifdvpcd-amperstrand.so is not this reader's (#505).
 # MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
 FRIENDLYNAME "SatochipSim"
 DEVICENAME /dev/null:0x8D57
-LIBPATH /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so
+LIBPATH /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so
 CHANNELID 0x8D57

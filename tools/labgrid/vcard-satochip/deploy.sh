@@ -7,7 +7,9 @@
 # Twice is once: safe to run again. Needs root, labgrid-client, javac, python3 and the network
 # (the inputs come from their sources, pinned by sha256; the applet's classes are AGPL-3.0 and
 # are built here, never in git). Does not start the card: it runs only under the lease of its
-# place. MANAGED BY: specte-rs tools/labgrid/vcard-satochip/; teardown in README.md.
+# place. The driver of the reader is a copy of its own, put on the host by hand (README.md): a
+# build with IFDVPCD_LISTEN, without which the slot would listen on every interface (#505).
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/; teardown in README.md.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=${1:-$(cd "$HERE/../../.." && pwd)}
@@ -15,10 +17,12 @@ INPUTS="$SRC/rust/board/tools/vcard/vcard_inputs.sh"
 PREFIX=/opt/bench/vcard-satochip
 LANE=vsatochip
 [ -x "$INPUTS" ] || { echo "no vcard_inputs.sh under $SRC (a checkout of specte-rs)" >&2; exit 2; }
-for tool in labgrid-client labgrid-exporter javac python3 systemctl install; do
+for tool in labgrid-client labgrid-exporter javac python3 systemctl install strings sha256sum; do
   command -v "$tool" > /dev/null || { echo "$tool is needed" >&2; exit 2; }
 done
-[ -f /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so ] || { echo "no Amperstrand vpcd driver" >&2; exit 2; }
+DRIVER=/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so
+[ -f "$DRIVER" ] || { echo "no driver of its own for the place: $DRIVER (a build of ccid-firmware-rs with IFDVPCD_LISTEN, put there by hand: README.md)" >&2; exit 2; }
+strings "$DRIVER" | grep -q IFDVPCD_LISTEN || { echo "$DRIVER is a build without IFDVPCD_LISTEN: the slot would listen on every interface (#505)" >&2; exit 2; }
 # the ports of the place are nobody else's before anything is touched: free, or the place's own
 lane_pid_unit="pcscd-lane@$LANE.service"
 for port in 36183 36184 36185 36186 36187; do
@@ -34,6 +38,8 @@ umask 022
 # 1. the inputs of the card, and the script that runs them
 "$INPUTS" "$PREFIX"
 install -m 0755 "$HERE/card.sh" "$PREFIX/card.sh"
+# the driver of the reader is not among the inputs, and is not built here: it is named, by hash
+echo "$(sha256sum "$DRIVER" | cut -d' ' -f1)  $(basename "$DRIVER")  (the driver of the reader SatochipSim: a build of ccid-firmware-rs with IFDVPCD_LISTEN; its listeners on the loopback, #505)" >> "$PREFIX/PROVENANCE"
 echo "deployed by: specte-rs tools/labgrid/vcard-satochip/deploy.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), from $SRC at $(git -C "$SRC" rev-parse HEAD 2> /dev/null || echo unknown)"
 echo "the lane pcscd instance: pcscd-lane@$LANE, config /etc/reader.conf.d.lanes/$LANE/, socket /run/pcscd-lane-$LANE.comm; the place: vcard-satochip (127.0.0.1:36183)"
 # 2. the lane pcscd instance of the place: its reader, and no USB reader of the bench in it

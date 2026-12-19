@@ -66,6 +66,31 @@ for port in 36183 36184; do
   ss -ltnH "sport = :$port" 2> /dev/null | grep -q . || no "nothing listens on $port: the lane pcscd instance has no reader of the place"
 done
 
+# the slot of the place listens on the loopback only (#505): the driver of its own, the reader
+# naming it, the override of the instance, and what the kernel says of the two listeners — read
+# from its table, never asked: a connection to the slot would be the card
+DRIVER=/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so
+OVERRIDE="/etc/systemd/system/pcscd-lane@$LANE.service.d/override.conf"
+READER_CONF="/etc/reader.conf.d.lanes/$LANE/vsatochip"
+if [ -f "$DRIVER" ]; then
+  if strings "$DRIVER" 2> /dev/null | grep -q IFDVPCD_LISTEN; then ok "the driver of its own is a build with IFDVPCD_LISTEN ($(basename "$DRIVER"))"
+  else no "the driver of its own is a build without IFDVPCD_LISTEN: $DRIVER" ; fi
+else
+  no "no driver of its own for the place: $DRIVER (README.md)"
+fi
+if grep -q "^LIBPATH $DRIVER\$" "$READER_CONF" 2> /dev/null; then ok "the reader of the place names the driver of its own"
+else no "the reader of the place does not name the driver of its own: $(grep '^LIBPATH' "$READER_CONF" 2> /dev/null | cut -c1-120)"; fi
+if grep -qx "Environment=IFDVPCD_LISTEN=loopback" "$OVERRIDE" 2> /dev/null; then ok "the override of the instance opts the slot into the loopback"
+else no "the override of the instance has no Environment=IFDVPCD_LISTEN=loopback: $OVERRIDE"; fi
+for port in 36183 36184; do
+  where=$(ss -ltnH "sport = :$port" 2> /dev/null | awk '{print $4}' | sed 's/:[0-9]*$//' | sort -u | tr '\n' ' ')
+  case "$where" in
+    "127.0.0.1 ") ok "the listener of $port is on the loopback" ;;
+    " ") ;;   # nothing listens there: said above
+    *) no "the listener of $port is on $where: the network reaches the slot of the place (#505)" ;;
+  esac
+done
+
 if [ -n "${SATOCHIP_TOOL:-}" ] && [ -x "${SATOCHIP_TOOL:-}" ]; then
   readers=$(PCSCLITE_CSOCK_NAME="/run/pcscd-lane-$LANE.comm" "$SATOCHIP_TOOL" readers 2>&1)
   if echo "$readers" | grep -q '^SatochipSim'; then ok "the lane pcscd instance lists the reader: $(echo "$readers" | head -1)"

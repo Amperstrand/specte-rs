@@ -22,7 +22,8 @@ Two kinds of things, two mechanisms.
 | --- | --- | --- |
 | the inputs: `simulator.jar`, `vicc.py`, `PowerSimCli.java` (built into `out/`), `Farm-sato-v<version>/` (the applet's classes: AGPL-3.0, built at deploy, never in git) | `/opt/bench/vcard-satochip/` | `PROVENANCE` beside them; `vcard_inputs.sh` of specte-rs, every input pinned by sha256 |
 | the card: `vcard-satochip.service` → `card.sh`, the bridge in the foreground and the JVM of the applet behind it | on demand | started by the holder of the lease, stopped by it; not enabled at boot: no JVM while nobody holds the place |
-| the reader: lane pcscd instance `pcscd-lane@vsatochip` (`/etc/reader.conf.d.lanes/vsatochip/`), reader `SatochipSim 00 00`, socket `/run/pcscd-lane-vsatochip.comm` | always up | its vpcd slot on `36183` (the driver listens on `36184` too: slot 1 of the reader); the card connects to it |
+| the reader: lane pcscd instance `pcscd-lane@vsatochip` (`/etc/reader.conf.d.lanes/vsatochip/`), reader `SatochipSim 00 00`, socket `/run/pcscd-lane-vsatochip.comm` | always up | its vpcd slot on `36183` (the driver listens on `36184` too: slot 1 of the reader), on `127.0.0.1` only since 2026-12-19 (#505); the card connects to it. The driver is a copy of its own: the row below |
+| the driver of the reader: `libifdvpcd-amperstrand-vsatochip.so`, a build of ccid-firmware-rs with `IFDVPCD_LISTEN`, put there by hand ("The driver of the reader" below); the instance opts into the loopback in `pcscd-lane-vsatochip.override.conf` | `/usr/local/lib/pcsc/drivers/serial/`; its sha256 is in `PROVENANCE` | the shared `libifdvpcd-amperstrand.so` (the build of 2026-10-31, without the option) stays what it is: the readers that name it are other lanes' |
 | the ports of the card: control `36185` (the hands of the user), the JVM `36186`–`36187` | loopback only | the two servers of `PowerSimCli` bind the loopback since the lane's second change to it |
 | the place: exporter `ai-legion-vcard-satochip` → `vcard-satochip/NetworkService` `127.0.0.1:36183` | `labgrid-exporter-vcard-satochip.service`, `/etc/labgrid/exporter-vcard-satochip.yaml` | its own exporter: the exporter of the Java Card is not touched |
 | the place kept across starts of the coordinator | `labgrid-vcard-satochip-place-ensure.{service,timer}` | every 5 minutes, as for the Java Card |
@@ -87,6 +88,29 @@ After every deploy and after a start of the host. The first form touches nothing
 takes the lease of the place for a moment, so not while another lane holds it. Exit 0 when all is
 well, 1 when something is not, 3 when a check could not be made (it says which).
 
+## The driver of the reader
+
+`libifdvpcd-amperstrand-vsatochip.so` is not built by `deploy.sh` and is not among the inputs:
+it is put on the host by hand, once, and `deploy.sh` refuses without it. A build with the option
+comes from ccid-firmware-rs (`tests/hardware/host/build_libifdvpcd_amperstrand.sh`: upstream
+vsmartcard at the pin of the script, the patches of Amperstrand, and `libifdvpcd-listen.patch`),
+into the directory of the script:
+
+```sh
+git -C <a checkout of ccid-firmware-rs> worktree add --detach /tmp/ccid-main origin/main
+/tmp/ccid-main/tests/hardware/host/build_libifdvpcd_amperstrand.sh build
+strings /tmp/ccid-main/tests/hardware/host/libifdvpcd-amperstrand.so | grep IFDVPCD_LISTEN
+install -m 0644 /tmp/ccid-main/tests/hardware/host/libifdvpcd-amperstrand.so \
+  /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so
+tools/labgrid/vcard-satochip/deploy.sh && tools/labgrid/vcard-satochip/verify.sh
+```
+
+On 2026-12-19: built from ccid-firmware-rs `e79ced07` (upstream `93286a90`), sha256 `b059adc0…`,
+and its five cases in `test_libifdvpcd_listen.py` pass against it (against the shared library
+the two of the loopback fail). Where the listeners are today: `ss -ltnp | grep pcscd`. Back to
+the shared library: `LIBPATH` of the reader to `libifdvpcd-amperstrand.so`, the last line of the
+override away, then `deploy.sh` of a tree so changed.
+
 ## Teardown
 
 ```sh
@@ -104,6 +128,7 @@ rm -f /etc/systemd/system/vcard-satochip.service \
   /etc/systemd/system/labgrid-vcard-satochip-reap.service /etc/systemd/system/labgrid-vcard-satochip-reap.timer
 rm -rf /etc/systemd/system/pcscd-lane@vsatochip.service.d /etc/reader.conf.d.lanes/vsatochip \
   /opt/bench/vcard-satochip
+rm -f /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so   # the copy of the place
 systemctl daemon-reload
 ```
 
@@ -114,14 +139,16 @@ systemctl daemon-reload
   line that starts with `#` is a statement to it (the exporter fails to start).
 - The name of a script is the name its unit calls: the place-ensure service failed with `203/EXEC`
   once, the script being installed under another name.
-- The slot of the lane pcscd instance listens on every interface (the driver binds `0.0.0.0` on
-  `36183` and on `36184`, as the one of the Java Card does on `35973`): the lease is what keeps
-  the card one card, and it does not keep a client on the network from the slot. The card holds
-  test material only. The way out is the option of the driver, `IFDVPCD_LISTEN=loopback`
-  (Amperstrand/ccid-firmware-rs#656), tried on this instance on 2026-12-19 with a private copy
-  of the build: `127.0.0.1` on both ports, and the 21 checks with the card ok. It is #505: a
-  build with the option installed on the bench, then one line in
-  `pcscd-lane-vsatochip.override.conf` and a check in `verify.sh`.
+- The slot of the lane pcscd instance listens on the loopback only, since 2026-12-19 (#505).
+  Before, the driver bound `0.0.0.0` on `36183` and on `36184`, as the one of the Java Card does
+  on `35973`: the lease kept the card one card, and did not keep a client on the network from the
+  slot. The option of the driver, `IFDVPCD_LISTEN=loopback` (Amperstrand/ccid-firmware-rs#656),
+  is in a build of ccid-firmware-rs; the shared library on the host is the build of 2026-10-31,
+  without it, and is not this place's to replace (Amperstrand/ccid-firmware-rs#655: the readers
+  that name it are other lanes'). The place has a copy of its own of such a build, as the Java
+  Card has one (`libifdvpcd-amperstrand-vjc2.so`) and the boltcard lane one
+  (`libifdvpcd-amperstrand-table.so`). `verify.sh` reads the two listeners from the table of the
+  kernel, never with a connection to the slot.
 
 ## State on 2026-12-17
 
@@ -138,3 +165,10 @@ The day after (2026-12-18): `verify.sh` says the place is as its deploy left it 
 leased, stopped once not); a deploy that meets a port of its block in other hands stops before
 touching anything (tried with a listener of this lane on `36185`); and the runner gives the
 lease back under the name it took it, whoever calls `down`.
+
+On 2026-12-19, later: the place opted into the loopback (#505). The verify of that change, run
+before its deploy, said five times `NOT` (no driver of its own, the reader naming the shared one,
+no line in the override, the two listeners on `0.0.0.0`); after the deploy, with `--card`: 26
+checks ok, none skipped, the card taken, asked and let go through the slot on `127.0.0.1`. The
+other vpcd readers of the host listen on every interface as before: not this place's. The
+evidence: `docs/research/experiments/2026-12-17-virtual-satochip/evidence/bench/listeners-loopback.out`.

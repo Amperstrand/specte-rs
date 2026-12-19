@@ -1,0 +1,133 @@
+# The slot of the place vcard-satochip on the loopback (#505), on ai-legion, 2026-12-19
+# The driver of the reader: a copy of its own, a build of ccid-firmware-rs e79ced075 (tests/hardware/host/build_libifdvpcd_amperstrand.sh build)
+built: libifdvpcd-amperstrand.so (upstream 93286a90d2411120ae17299f9902e1fdd8954185 + amperstrand + pthread-lock + listen)
+$ sha256sum libifdvpcd-amperstrand.so; strings libifdvpcd-amperstrand.so | grep -c IFDVPCD_LISTEN
+b059adc04bdd960a6c22ab0cef0d8ef193b4d3cf67277621d9a07e5dcc81b1f4  libifdvpcd-amperstrand.so  (26840 bytes)
+2
+
+$ python3 -m pytest test_libifdvpcd_listen.py -q   # ccid-firmware-rs: five cases, against the build
+.....                                                                    [100%]
+5 passed in 0.56s
+$ IFDVPCD_LIB=/usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so python3 -m pytest test_libifdvpcd_listen.py -q   # the shared library of the bench (2026-10-31): able to fail
+FAILED test_libifdvpcd_listen.py::test_listener_follows_IFDVPCD_LISTEN[loopback]
+FAILED test_libifdvpcd_listen.py::test_listener_follows_IFDVPCD_LISTEN[unknown]
+2 failed, 3 passed in 0.57s
+
+$ ss -ltnpH | grep pcscd   # before: every listener of every vpcd reader on 0.0.0.0
+0.0.0.0:35963 users:(("pcscd",pid=198539,fd=6))
+0.0.0.0:35964 users:(("pcscd",pid=198539,fd=7))
+0.0.0.0:35973 users:(("pcscd",pid=2747900,fd=6))
+0.0.0.0:35974 users:(("pcscd",pid=2747900,fd=7))
+0.0.0.0:35982 users:(("pcscd",pid=2265004,fd=5))
+0.0.0.0:35983 users:(("pcscd",pid=2265004,fd=6))
+127.0.0.1:36183 users:(("pcscd",pid=1081543,fd=6))
+127.0.0.1:36184 users:(("pcscd",pid=1081543,fd=7))
+
+$ tools/labgrid/vcard-satochip/verify.sh   # the verify of this change, run before the deploy of it: what it says of the place as it was
+ok: pcscd-lane@vsatochip.socket is active
+ok: pcscd-lane@vsatochip.service is active
+ok: labgrid-exporter-vcard-satochip.service is active
+ok: labgrid-vcard-satochip-place-ensure.timer is active
+ok: labgrid-vcard-satochip-reap.timer is active
+ok: vcard-satochip.service is not enabled at boot
+ok: no unit of the place failed
+ok: /opt/bench/vcard-satochip/card.sh
+ok: /opt/bench/vcard-satochip/vicc.py
+ok: /opt/bench/vcard-satochip/simulator.jar
+ok: /opt/bench/vcard-satochip/out/satochip/sim/PowerSimCli.class
+ok: /opt/bench/vcard-satochip/PROVENANCE
+ok: /opt/bench/vcard-satochip/Farm-sato-v0.14-0.2
+ok: the place vcard-satochip exists (acquired: None)
+ok: its match is there
+ok: its resource is at the coordinator
+ok: port 36183 is the place's own (pcscd-lane@vsatochip.service)
+ok: port 36184 is the place's own (pcscd-lane@vsatochip.service)
+NOT: no driver of its own for the place: /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand-vsatochip.so (README.md)
+NOT: the reader of the place does not name the driver of its own: LIBPATH /usr/local/lib/pcsc/drivers/serial/libifdvpcd-amperstrand.so
+NOT: the override of the instance has no Environment=IFDVPCD_LISTEN=loopback: /etc/systemd/system/pcscd-lane@vsatochip.service.d/override.conf
+NOT: the listener of 36183 is on 0.0.0.0 : the network reaches the slot of the place (#505)
+NOT: the listener of 36184 is on 0.0.0.0 : the network reaches the slot of the place (#505)
+skipped: the reader of the lane instance (needs SATOCHIP_TOOL)
+verify: something is not as it should be
+
+$ tools/labgrid/vcard-satochip/deploy.sh; echo rc=$?   # from the checkout of the change (the reader config and the override rewritten, the lane pcscd instance started again: the place was free)
+deployed by: specte-rs tools/labgrid/vcard-satochip/deploy.sh, 2026-12-19T15:11:08Z, from /root/src/worktrees/specte-rs-place-loopback at 8d08372ebf716ed36543e01ea507c23a1e1e6d8c
+the lane pcscd instance: pcscd-lane@vsatochip, config /etc/reader.conf.d.lanes/vsatochip/, socket /run/pcscd-lane-vsatochip.comm; the place: vcard-satochip (127.0.0.1:36183)
+deployed: the place vcard-satochip, the reader SatochipSim of pcscd-lane@vsatochip, the card on demand (vcard-satochip.service)
+rc=0
+PROVENANCE: b059adc04bdd960a6c22ab0cef0d8ef193b4d3cf67277621d9a07e5dcc81b1f4  libifdvpcd-amperstrand-vsatochip.so  (the driver of the reader SatochipSim: a build 
+
+$ ss -ltnpH | grep pcscd   # after: the two of the place on 127.0.0.1, the others as they were
+0.0.0.0:35963 users:(("pcscd",pid=198539,fd=6))
+0.0.0.0:35964 users:(("pcscd",pid=198539,fd=7))
+0.0.0.0:35973 users:(("pcscd",pid=2747900,fd=6))
+0.0.0.0:35974 users:(("pcscd",pid=2747900,fd=7))
+0.0.0.0:35982 users:(("pcscd",pid=2265004,fd=5))
+0.0.0.0:35983 users:(("pcscd",pid=2265004,fd=6))
+127.0.0.1:36183 users:(("pcscd",pid=1081543,fd=6))
+127.0.0.1:36184 users:(("pcscd",pid=1081543,fd=7))
+
+$ tools/labgrid/vcard-satochip/verify.sh; echo rc=$?
+ok: pcscd-lane@vsatochip.socket is active
+ok: pcscd-lane@vsatochip.service is active
+ok: labgrid-exporter-vcard-satochip.service is active
+ok: labgrid-vcard-satochip-place-ensure.timer is active
+ok: labgrid-vcard-satochip-reap.timer is active
+ok: vcard-satochip.service is not enabled at boot
+ok: no unit of the place failed
+ok: /opt/bench/vcard-satochip/card.sh
+ok: /opt/bench/vcard-satochip/vicc.py
+ok: /opt/bench/vcard-satochip/simulator.jar
+ok: /opt/bench/vcard-satochip/out/satochip/sim/PowerSimCli.class
+ok: /opt/bench/vcard-satochip/PROVENANCE
+ok: /opt/bench/vcard-satochip/Farm-sato-v0.14-0.2
+ok: the place vcard-satochip exists (acquired: None)
+ok: its match is there
+ok: its resource is at the coordinator
+ok: port 36183 is the place's own (pcscd-lane@vsatochip.service)
+ok: port 36184 is the place's own (pcscd-lane@vsatochip.service)
+ok: the driver of its own is a build with IFDVPCD_LISTEN (libifdvpcd-amperstrand-vsatochip.so)
+ok: the reader of the place names the driver of its own
+ok: the override of the instance opts the slot into the loopback
+ok: the listener of 36183 is on the loopback
+ok: the listener of 36184 is on the loopback
+skipped: the reader of the lane instance (needs SATOCHIP_TOOL)
+verify: all that could be checked is well; some checks were skipped
+rc=3
+
+ok: pcscd-lane@vsatochip.socket is active
+ok: pcscd-lane@vsatochip.service is active
+ok: labgrid-exporter-vcard-satochip.service is active
+ok: labgrid-vcard-satochip-place-ensure.timer is active
+ok: labgrid-vcard-satochip-reap.timer is active
+ok: vcard-satochip.service is not enabled at boot
+ok: no unit of the place failed
+ok: /opt/bench/vcard-satochip/card.sh
+ok: /opt/bench/vcard-satochip/vicc.py
+ok: /opt/bench/vcard-satochip/simulator.jar
+ok: /opt/bench/vcard-satochip/out/satochip/sim/PowerSimCli.class
+ok: /opt/bench/vcard-satochip/PROVENANCE
+ok: /opt/bench/vcard-satochip/Farm-sato-v0.14-0.2
+ok: the place vcard-satochip exists (acquired: None)
+ok: its match is there
+ok: its resource is at the coordinator
+ok: port 36183 is the place's own (pcscd-lane@vsatochip.service)
+ok: port 36184 is the place's own (pcscd-lane@vsatochip.service)
+ok: the driver of its own is a build with IFDVPCD_LISTEN (libifdvpcd-amperstrand-vsatochip.so)
+ok: the reader of the place names the driver of its own
+ok: the override of the instance opts the slot into the loopback
+ok: the listener of 36183 is on the loopback
+ok: the listener of 36184 is on the loopback
+ok: the lane pcscd instance lists the reader: SatochipSim 00 00
+ok: the card taken under a lease, asked, set up: status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3,
+ok: the place is free again
+verify: the place vcard-satochip is as its deploy left it
+rc=0
+
+$ journalctl -u vcard-satochip.service -n 60 | grep -E "Started|serving vpcd|attached to vpcd slot|ping -> OK|signal 15|Stopped"
+ai-legion systemd[1]: Started vcard-satochip.service - Virtual Satochip: the Satochip applet in jCardSim behind the bridge of specte-r
+ai-legion card.sh[1113810]: 16:20:47 vicc: serving vpcd 127.0.0.1:36183 (ATR 3B858131FE458073C8211084)
+ai-legion card.sh[1113810]: 16:20:47 vicc: attached to vpcd slot
+ai-legion card.sh[1113810]: 16:20:48 vicc: power control: ping -> OK pong
+ai-legion card.sh[1113810]: 16:20:48 vicc: signal 15 — shutting down
+ai-legion systemd[1]: Stopped vcard-satochip.service - Virtual Satochip: the Satochip applet in jCardSim behind the bridge of specte-r
