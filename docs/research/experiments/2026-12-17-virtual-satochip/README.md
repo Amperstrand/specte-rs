@@ -111,6 +111,15 @@ binaries built from that tree. Same verdicts: workspace **2988 passed, 0 failed*
 passed, 0 failed**, the firmware check rc 0, the shadow replay **170 of 170**, the suite from
 `tests/trusted_reader/` **5 of 5**, the journeys **37 of 37**, and the card of the bench verified
 by `verify.sh --card` (21 checks, none skipped).
+
+**A third time, on `main` five commits further** (2026-12-19: a mnemonic read as the device
+reads it, the tool of the differential, the ledger): the merge is clean, and the verdicts are
+the same with the binaries built from it. Workspace **2995 passed, 0 failed** (55 binaries: a
+test file of `main` came along), board **311 passed, 0 failed**, the firmware check rc 0, the
+board image rc 0, the shadow replay **170 of 170**, the journeys **37 of 37** and the suite
+**5 of 5** on the card of the bench, and `verify.sh --card` after a deploy from that tree (21
+checks, none skipped). The three outputs under `evidence/gate-legs/` are of this run.
+
 ## Inputs, from their sources (`vcard_inputs.sh`)
 
 | input | source, pinned | licence |

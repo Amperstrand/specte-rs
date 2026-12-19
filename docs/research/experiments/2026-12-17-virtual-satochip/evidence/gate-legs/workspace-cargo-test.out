@@ -30,34 +30,11 @@ warning: constant `SIGN` is never used
 21 | pub const SIGN: &str = "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493d...
    |           ^^^^
 
-warning: multiple variants are never constructed
-  --> model/tests/support/commands.rs:27:5
+warning: enum `Place` is never used
+  --> model/tests/support/commands.rs:25:10
    |
 25 | pub enum Place {
-   |          ----- variants in this enum
-26 |     /// The first start: no PIN is set, the screen asks for one.
-27 |     NoPin,
-   |     ^^^^^
-28 |     /// A start with a PIN set: the device is locked.
-29 |     PinSetLocked,
-   |     ^^^^^^^^^^^^
-30 |     /// The PIN was entered, the device has no key (the init menu).
-31 |     EnteredNoKey,
-   |     ^^^^^^^^^^^^
-...
-35 |     Locked,
-   |     ^^^^^^
-36 |     /// The PIN was entered again after the lock.
-37 |     UnlockedAgain,
-   |     ^^^^^^^^^^^^^
-38 |     /// On the way to the export of the key: the keystore is locked and asks for the PIN.
-39 |     ExportPin,
-   |     ^^^^^^^^^
-40 |     /// The device was wiped and started over.
-41 |     AfterReset,
-   |     ^^^^^^^^^^
-   |
-   = note: `Place` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   |          ^^^^^
 
 warning: constant `PLACES` is never used
   --> model/tests/support/commands.rs:44:11
@@ -70,6 +47,18 @@ warning: constant `CLOSED` is never used
    |
 58 | pub const CLOSED: [Place; 5] = [
    |           ^^^^^^
+
+warning: function `slug` is never used
+  --> model/tests/support/commands.rs:66:8
+   |
+66 | pub fn slug(place: Place) -> &'static str {
+   |        ^^^^
+
+warning: function `state_of` is never used
+  --> model/tests/support/commands.rs:80:8
+   |
+80 | pub fn state_of(place: Place) -> &'static str {
+   |        ^^^^^^^^
 
 warning: function `commands` is never used
   --> model/tests/support/commands.rs:92:8
@@ -88,30 +77,6 @@ warning: function `leave` is never used
     |
 128 | pub fn leave(cmd: &str) -> &'static str {
     |        ^^^^^
-
-warning: function `asked` is never used
-   --> model/tests/support/commands.rs:245:8
-    |
-245 | pub fn asked(
-    |        ^^^^^
-
-warning: enum `Place` is never used
-  --> model/tests/support/commands.rs:25:10
-   |
-25 | pub enum Place {
-   |          ^^^^^
-
-warning: function `slug` is never used
-  --> model/tests/support/commands.rs:66:8
-   |
-66 | pub fn slug(place: Place) -> &'static str {
-   |        ^^^^
-
-warning: function `state_of` is never used
-  --> model/tests/support/commands.rs:80:8
-   |
-80 | pub fn state_of(place: Place) -> &'static str {
-   |        ^^^^^^^^
 
 warning: function `booted` is never used
    --> model/tests/support/commands.rs:138:8
@@ -143,6 +108,41 @@ warning: function `at` is never used
 197 | pub fn at(
     |        ^^
 
+warning: function `asked` is never used
+   --> model/tests/support/commands.rs:245:8
+    |
+245 | pub fn asked(
+    |        ^^^^^
+
+warning: multiple variants are never constructed
+  --> model/tests/support/commands.rs:27:5
+   |
+25 | pub enum Place {
+   |          ----- variants in this enum
+26 |     /// The first start: no PIN is set, the screen asks for one.
+27 |     NoPin,
+   |     ^^^^^
+28 |     /// A start with a PIN set: the device is locked.
+29 |     PinSetLocked,
+   |     ^^^^^^^^^^^^
+30 |     /// The PIN was entered, the device has no key (the init menu).
+31 |     EnteredNoKey,
+   |     ^^^^^^^^^^^^
+...
+35 |     Locked,
+   |     ^^^^^^
+36 |     /// The PIN was entered again after the lock.
+37 |     UnlockedAgain,
+   |     ^^^^^^^^^^^^^
+38 |     /// On the way to the export of the key: the keystore is locked and asks for the PIN.
+39 |     ExportPin,
+   |     ^^^^^^^^^
+40 |     /// The device was wiped and started over.
+41 |     AfterReset,
+   |     ^^^^^^^^^^
+   |
+   = note: `Place` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
 warning: constant `TEXT_PSBT_HEX` is never used
   --> model/tests/../../qr-encode/tests/support/legacy_frames.rs:42:11
    |
@@ -158,19 +158,19 @@ warning: constant `DECODED` is never used
    |           ^^^^^^^
 
 
-running 47 tests
-...............................................
-test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 48 tests
+................................................
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
 
 running 7 tests
 .......
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 
 
 running 6 tests
 ......
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.55s
 
 
 running 1 test
@@ -180,7 +180,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 13 tests
 .............
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
 
 
 running 8 tests
@@ -195,17 +195,22 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 19 tests
 ...................
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
 
 
 running 12 tests
 ............
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.61s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.77s
 
 
 running 1 test
 .
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 1 test
@@ -216,12 +221,12 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 109 tests
 ....................................................................................... 87/109
 ......................
-test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
 
 
-running 64 tests
-................................................................
-test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+running 66 tests
+..................................................................
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
 
 running 5 tests
@@ -231,7 +236,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 9 tests
 .........
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
 
 running 10 tests
@@ -261,12 +266,12 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 5 tests
 .....
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
 
 
 running 12 tests
 ............
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
 
 running 18 tests
@@ -276,7 +281,7 @@ test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 17 tests
 .................
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
 
 running 6 tests
@@ -296,12 +301,12 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 13 tests
 .............
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
 
 running 1 test
 .
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
 
 
 running 10 tests
@@ -374,9 +379,9 @@ running 4 tests
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 66 tests
-..................................................................
-test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+running 69 tests
+.....................................................................
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
 
 
 running 4 tests
@@ -422,7 +427,7 @@ running 2334 tests
 ....................................................................................... 2175/2334
 ....................................................................................... 2262/2334
 ........................................................................
-test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 
 
 running 0 tests
@@ -439,7 +444,7 @@ running 1 test
 .
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-all doctests ran in 0.13s; merged doctests compilation took 0.12s
+all doctests ran in 0.13s; merged doctests compilation took 0.13s
 
 running 0 tests
 
