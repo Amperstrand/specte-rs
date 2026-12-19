@@ -325,11 +325,15 @@ back, so no JVM sits on the host while nobody holds the place (the host runs wit
 exhausted). And its ports are a block of its own (`36183`–`36187`): three lane pcscd instances
 hold the ports around `35963`–`35984` already. The card's own ports are on the loopback only
 (`PowerSimCli` binds the loopback since the second change of this lane to it); the slot of the
-lane pcscd instance listens on every interface, as the Java Card's does: the lease is what keeps
-the card one card, and not a client on the network from the slot. The driver has an option for
-that, `IFDVPCD_LISTEN=loopback` (Amperstrand/ccid-firmware-rs#656), tried on the instance on
+lane pcscd instance listened on every interface, as the Java Card's does: the lease is what
+keeps the card one card, and not a client on the network from the slot. The driver has an option
+for that, `IFDVPCD_LISTEN=loopback` (Amperstrand/ccid-firmware-rs#656), tried on the instance on
 2026-12-19 with a private copy of the build: `127.0.0.1` on both ports, and the 21 checks with
-the card ok. The place opts in once a build with the option is on the bench (#505).
+the card ok. The place opted in the same day (#505): a copy of its own of a build with the
+option, the override of its instance, and five checks in `verify.sh`; the listeners are on
+`127.0.0.1`, and the 26 checks with the card are ok. The shared library of the host stays the
+build of 2026-10-31, and the other vpcd readers of the host listen on every interface as before:
+not this lane's (`evidence/bench/listeners-loopback.out`).
 Runbook: `tools/labgrid/vcard-satochip/README.md`. And two pieces keep it
 true without a human: `verify.sh` of the place says after a deploy whether all is as it should
 be (it found, on its first run with `--card`, a lease the runner could not give back under

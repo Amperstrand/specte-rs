@@ -27,10 +27,13 @@ between `35963` and `35984`, two of them outside any lease.
 - The vpcd driver listens on every interface (`0.0.0.0`), and takes the port of the reader and
   the one after it (slot 1 of the same reader: `VPCDSLOTS=2`). A place has a block of ports of
   its own (below): never the next free port after another place. A build of the driver with the
-  option `IFDVPCD_LISTEN` (Amperstrand/ccid-firmware-rs#656; not the one on the bench on
-  2026-12-19) keeps the listeners of a reader on `127.0.0.1` with
+  option `IFDVPCD_LISTEN` (Amperstrand/ccid-firmware-rs#656; the shared library on the bench is
+  the build of 2026-10-31, without it) keeps the listeners of a reader on `127.0.0.1` with
   `Environment=IFDVPCD_LISTEN=loopback` in the override of its instance: for a place whose card
-  lives on the host (#505 for `vcard-satochip`), never for a slot reached over the network.
+  lives on the host, never for a slot reached over the network. `vcard-satochip` has a copy of
+  its own of such a build, `libifdvpcd-amperstrand-vsatochip.so` (#505, 2026-12-19), as the
+  Java Card and the boltcard lane have copies of theirs; `vcard-javacard` still listens on
+  every interface (`tools/labgrid/vcard/`).
 - The coordinator forgets its places when it starts again: every place has a
   `labgrid-<place>-place-ensure` timer.
 - `verify.sh` of the place runs after every deploy and after a start of the host. A deploy that
@@ -45,7 +48,7 @@ As listened on `ai-legion` on 2026-12-17. To see today's: `ss -ltnp | grep pcscd
 | the system `pcscd` | the reader `NR7101_9eSIM` (`/etc/reader.conf.d/vpcd-nr7101`) | 35963, 35964 | the nr7101 lane |
 | `pcscd-lane@vjavacard` | the slot of the place `vcard-javacard` | 35973, 35974 | `tools/labgrid/vcard/` |
 | the container `electrum-satochip-pcscd-sim` | the chain of the lane electrum-satochip, on the network of the host | 35982, 35983 | that lane |
-| `pcscd-lane@vsatochip` | the slot of the place `vcard-satochip`; the control port of its card; the JVM of its card (the loopback) | 36183, 36184; 36185; 36186, 36187 | `tools/labgrid/vcard-satochip/` |
+| `pcscd-lane@vsatochip` | the slot of the place `vcard-satochip`; the control port of its card; the JVM of its card (the loopback) | 36183, 36184 (on `127.0.0.1` since 2026-12-19); 36185; 36186, 36187 | `tools/labgrid/vcard-satochip/` |
 
 Configured and not listening on that day: `pcscd-lane@nucula`
 (`/etc/reader.conf.d.lanes/nucula/vpcd-nucula-35967`, port 35967). The other lane configs under
