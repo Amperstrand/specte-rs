@@ -340,22 +340,5 @@
       "legacy_line_prefix": "error: User cancelled"
     },
     "note": "The answer of a confirmed import. The door of the device loads the key and returns nothing (src/specter.py:673-677), so its USB host answers `error: User cancelled` for a confirmed import as for a cancelled one (src/hosts/usb.py:77-81). The Rust model answers `success`, as the command table of the spec says (spec/flows/host.json:224). The key held after the request is compared apart (`after`), and is the same."
-  },
-  {
-    "id": "import-refused-text",
-    "state": "open",
-    "reference": "#176",
-    "kinds": [
-      "host_import_mnemonic",
-      "host_backup"
-    ],
-    "when": {
-      "verdict": [
-        "refusal-text"
-      ],
-      "port_line_prefix": "error: Can't find matching app for this request:\n\n b'",
-      "legacy_line_prefix": "error: Can't find matching app for this request:\n\n b'"
-    },
-    "note": "A text the import door of the device makes no mnemonic of, or 16 to 32 bytes whose count is no multiple of 4 (`mnemonic_from_bytes`, embit bip39.py:99-101): the two sides refuse it alike and print another thing of it. The device prints what its stream holds after the door read 240 bytes of the request (`stream.read(100)`, src/specter.py:707): nothing for a request of 240 bytes or less. The models print the first 100 bytes of the request (`no_app_knows_line`, rust/model/src/hostlines.rs). An issue waits for the change."
   }
 ]

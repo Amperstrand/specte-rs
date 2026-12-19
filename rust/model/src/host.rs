@@ -106,8 +106,8 @@ impl Model {
     }
 
     /// The line of the legacy's host for a request no app knows and that makes no key
-    /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
-    /// hundred bytes.
+    /// (`maybe_import_mnemonic` refused it): what is left of the request after its first
+    /// 240 bytes, as MicroPython prints a hundred bytes at most ([`no_app_knows_line`]).
     pub(crate) fn no_app_knows(request: &str) -> String {
         format!("error: {}", no_app_knows_line(request))
     }

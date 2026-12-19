@@ -17,7 +17,7 @@ use alloc::format;
 use alloc::string::String;
 use core::fmt;
 
-use crate::python_bytes;
+use crate::python_quoted;
 
 /// The alert of the legacy for an error of a host (`raise HostError(str(e))`): the name
 /// of its class, and the message alone, as a `BaseError` prints it (src/errors.py).
@@ -33,13 +33,18 @@ pub(crate) fn unexpected(said: impl fmt::Display) -> String {
 }
 
 /// The line of the legacy's host for a request no app knows and that makes no key
-/// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
-/// hundred bytes ([`python_bytes`]). Without `error: ` in front: the model puts it there
-/// (`Model::no_app_knows`), and so does the wallet.
+/// (`maybe_import_mnemonic` refused it, src/specter.py:650-677): what is left of the request
+/// after the door of the mnemonic read its first 240 bytes (`stream.read(240)`,
+/// src/specter.py:653), a hundred bytes at most (`stream.read(100)` of the refusal,
+/// src/specter.py:707), as MicroPython prints bytes ([`python_quoted`]). Nothing is left,
+/// `b''`, for a request of 240 bytes or fewer (#176). Without `error: ` in front: the model
+/// puts it there (`Model::no_app_knows`), and so does the wallet.
 pub fn no_app_knows_line(request: &str) -> String {
+    let bytes = request.as_bytes();
+    let rest = bytes.get(240..).unwrap_or(&[]);
     format!(
-        "Can't find matching app for this request:\n\n {}",
-        python_bytes(request)
+        "Can't find matching app for this request:\n\n b{}",
+        python_quoted(&rest[..rest.len().min(100)])
     )
 }
 
@@ -97,40 +102,58 @@ mod tests {
         );
     }
 
-    /// The line of the legacy's host for a request no app knows: the request as
-    /// MicroPython prints its first hundred bytes. Both hosts of the model print it with
-    /// `error: ` in front (`rust/model/tests/crypto.rs`,
+    /// The line of the legacy's host for a request no app knows: what is left of the request
+    /// after the door of the mnemonic read its first 240 bytes, a hundred bytes at most, as
+    /// MicroPython prints bytes (the lines the oracle wrote for each case, 2026-12-19).
+    /// Both hosts of the model print it with `error: ` in front (`rust/model/tests/crypto.rs`,
     /// `rust/crypto/src/tests/host_requests.rs`).
     #[test]
     fn the_line_of_a_request_no_app_knows_is_the_legacy_s() {
+        let line = |shown: &str| format!("Can't find matching app for this request:\n\n {shown}");
+        let nothing = line("b''");
+        // a request of 240 bytes or fewer: the door read all of it
+        assert_eq!(no_app_knows_line("backup"), nothing);
+        assert_eq!(no_app_knows_line("nonsense"), nothing);
+        assert_eq!(no_app_knows_line("sign cHNidP8B"), nothing);
+        assert_eq!(no_app_knows_line(""), nothing);
+        assert_eq!(no_app_knows_line(&"x".repeat(240)), nothing);
+        // what follows the 240 bytes, a hundred at most
+        let sixteen = "0123456789abcdef";
         assert_eq!(
-            no_app_knows_line("backup"),
-            "Can't find matching app for this request:\n\n b'backup'"
+            no_app_knows_line(&format!("{}{}", "x".repeat(240), sixteen.repeat(7))),
+            line(&format!("b'{}0123'", sixteen.repeat(6)))
+        );
+        // the escapes of Python, and a byte outside the printable ASCII
+        assert_eq!(
+            no_app_knows_line(&format!("{}a\nb", "x".repeat(240))),
+            line("b'a\\nb'")
         );
         assert_eq!(
-            no_app_knows_line("nonsense"),
-            "Can't find matching app for this request:\n\n b'nonsense'"
+            no_app_knows_line(&format!("{}a\\nb", "x".repeat(240))),
+            line("b'a\\\\nb'")
         );
         assert_eq!(
-            no_app_knows_line("sign cHNidP8B"),
-            "Can't find matching app for this request:\n\n b'sign cHNidP8B'"
+            no_app_knows_line(&format!("{}\u{7f}\u{0}\t", "x".repeat(240))),
+            line("b'\\x7f\\x00\\t'")
+        );
+        // the cut is at a byte: the second byte of a character of two is printed alone
+        assert_eq!(
+            no_app_knows_line(&format!("{}\u{e9}zzzzz", "x".repeat(239))),
+            line("b'\\xa9zzzzz'")
+        );
+        // a quote among the bytes that were read changes nothing; one among those that are
+        // left is printed between double quotes when there is no double one
+        assert_eq!(
+            no_app_knows_line(&format!("it's{}", "x".repeat(236))),
+            nothing
         );
         assert_eq!(
-            no_app_knows_line(""),
-            "Can't find matching app for this request:\n\n b''"
+            no_app_knows_line(&format!("{}it's rest", "x".repeat(240))),
+            line("b\"it's rest\"")
         );
-        // no more than the first hundred bytes of the request
         assert_eq!(
-            no_app_knows_line(&"x".repeat(300)),
-            format!(
-                "Can't find matching app for this request:\n\n b'{}'",
-                "x".repeat(100)
-            )
-        );
-        // a request with a single quote and no double one is printed between double quotes
-        assert_eq!(
-            no_app_knows_line("it's"),
-            "Can't find matching app for this request:\n\n b\"it's\""
+            no_app_knows_line(&format!("{}a\\b'c\"d", "x".repeat(240))),
+            line("b'a\\\\b\\'c\"d'")
         );
     }
 

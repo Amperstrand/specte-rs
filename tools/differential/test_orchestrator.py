@@ -191,30 +191,33 @@ class TheLedger(unittest.TestCase):
 
     def test_the_families_of_the_doors_claim_what_is_theirs(self):
         # the answers of the two sides on the least case of each family, as the run of
-        # 2026-12-19 read them
+        # 2026-12-19 read them; the port prints the line of the legacy since #176 was
+        # taken out: what is left of the request after its first 240 bytes
         ledger = orchestrator.load_ledger()
         confirmed = {"screen": "mnemonic.imported", "words": WORDS, "line": "success", "after": "73c5da0a"}
         shown = {"screen": "MnemonicPrompt", "words": WORDS, "line": "error: User cancelled", "after": "73c5da0a"}
-        refused = {"screen": "", "words": "", "line": REFUSED_ECHO + WORDS[:90] + "'", "after": "none"}
-        refused_by_device = dict(refused, line=REFUSED_ECHO + "'")
+        refused = {"screen": "", "words": "", "line": REFUSED_ECHO + "'", "after": "none"}
 
         def claim(kind, request, port, device):
             return orchestrator.compare(kind, {"cmd": kind, "request": request}, port, device, False, ledger)
 
         self.assertEqual(claim("host_import_mnemonic", WORDS, confirmed, shown)[1]["id"], "import-answer")
-        self.assertEqual(claim("host_import_mnemonic", " " + WORDS, refused, refused_by_device)[1]["id"], "import-refused-text")
+        # a text that makes no mnemonic: the two refuse with the same line, and parity
+        # claims nothing (the entry `import-refused-text` left with #176)
+        self.assertEqual(claim("host_import_mnemonic", " " + WORDS, refused, refused), ("parity", None))
+        self.assertNotIn("import-refused-text", [entry["id"] for entry in ledger])
         # the other forms of the device open its screen; the model refuses the request as one
         # no app knows
         digital = "0000" * 11 + "0003"
-        self.assertEqual(claim("host_import_mnemonic", digital, refused, dict(shown, line=REFUSED_ECHO + "'"))[1]["id"],
+        self.assertEqual(claim("host_import_mnemonic", digital, refused, shown)[1]["id"],
                          "import-other-forms")
         # a first word that is no command, and what the model reads by the shape of the request
         self.assertEqual(
             claim("host_import_mnemonic", "abandon index=0", dict(refused, line="error: Can't verify address with unknown index"),
-                  refused_by_device)[1]["id"],
+                  refused)[1]["id"],
             "door-routing-by-shape")
         # a word that is a command of the model and the prefix of no app of the device
-        self.assertEqual(claim("host_import_mnemonic", "import_mnemonic " + WORDS, confirmed, refused_by_device)[1]["id"],
+        self.assertEqual(claim("host_import_mnemonic", "import_mnemonic " + WORDS, confirmed, refused)[1]["id"],
                          "door-routing-by-word")
         # where the two read alike, parity claims nothing
         verdict, entry = claim("host_import_mnemonic", WORDS, dict(confirmed, line="error: User cancelled"), shown)

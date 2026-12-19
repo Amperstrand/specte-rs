@@ -1,0 +1,15 @@
+rows before/after: 27000 27000; same ids: True
+same cases: True
+verdict changes (kind, known before, verdict before, verdict after, known after):
+   454 ('host_import_mnemonic', 'import-refused-text', 'refusal-text', 'parity', None)
+   334 ('host_backup', 'import-refused-text', 'refusal-text', 'parity', None)
+   21 ('host_import_mnemonic', 'door-routing-by-shape', 'refusal-text', 'parity', None)
+   14 ('host_import_mnemonic', 'door-routing-by-word', 'refusal-text', 'parity', None)
+moved to parity: 823; from parity: 0
+legacy answers changed: 0
+port answers changed, by kind and field: {('host_backup', 'line'): 339, ('host_import_mnemonic', 'line'): 654}
+where the port's answer changed and the verdict stays: {('screen-mismatch', 'import-other-forms'): 170}
+of the rows moved: 32 over 240 bytes (the echo is not empty), 32 of them blanks there
+tags of the rows moved: {'door:binary': 69, 'door:blank-ascii': 350, 'door:blank-other': 143, 'door:digital': 14, 'door:other-form': 83, 'door:shaped': 21, 'door:text': 740, 'door:worded': 14, 'door:words-invalid': 740}
+rows where the port prints the refusal: 993; the line of the device: 842; verdicts: {'parity': 823, 'screen-mismatch': 170}
+totals after: {'class-mismatch': 356, 'line-mismatch': 557, 'parity': 23633, 'port-refuses': 451, 'refusal-text': 866, 'screen-mismatch': 186, 'unreachable-input': 951}

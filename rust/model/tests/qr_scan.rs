@@ -496,7 +496,8 @@ fn a_wallet_that_refuses_to_sign_is_the_alert_of_the_host() {
 #[test]
 fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
     // the code is the request as it is, and no app knows it nor does it make a key
-    // (`maybe_import_mnemonic`, src/specter.py:703)
+    // (`maybe_import_mnemonic`, src/specter.py:650-677): the alert shows what is left of
+    // the code after the first 240 bytes, nothing here (src/specter.py:707, #176)
     let mut d = scanning(Ok(String::new()));
     let alert = d.model.scan_frame("hello world").expect("the code is read");
     assert_eq!(
@@ -504,7 +505,7 @@ fn a_code_no_app_knows_is_the_alert_of_the_host_with_the_line_of_the_legacy() {
         (
             "error".into(),
             "Host error".into(),
-            "Can't find matching app for this request:\n\n b'hello world'".into()
+            "Can't find matching app for this request:\n\n b''".into()
         )
     );
     // the device recovers: the alert's OK is the menu, and the next scan reads a code

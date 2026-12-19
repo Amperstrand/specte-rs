@@ -128,12 +128,14 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   not ascii)`) after them; the legacy replaces the whole text with `Hex message:` for a
   message that is not text.
 - **A request no app knows** is refused with the line of the legacy's `HostError`, which
-  shows the request as MicroPython prints bytes (`b'...'`; between double quotes when it
-  has a single quote and no double one). The legacy prints what is left of the request
-  after it tried to read it as a mnemonic (nothing, `b''`, for a request shorter than 240
-  bytes); here the request is shown from its first byte. The model has a line of its
-  own for it (`no_app_knows`), for a request that is neither a command nor words that
-  make a key; the wallet's line stands for what reaches the wallet directly.
+  shows, as MicroPython prints bytes (`b'...'`; between double quotes when it has a single
+  quote and no double one), what is left of the request after the door of the mnemonic of
+  the legacy read its first 240 bytes (`stream.read(240)`, `stream.read(100)`,
+  src/specter.py:653 and :707): nothing, `b''`, for a request of 240 bytes or fewer, and
+  at most the hundred bytes that follow them otherwise (#176; the port printed the first
+  hundred bytes until 2026-12-19). The model has a line of its own for it (`no_app_knows`),
+  for a request that is neither a command nor words that make a key; the wallet's line
+  stands for what reaches the wallet directly.
 - **`xpub`** asks for the key before it reads the path, as the legacy does; the path is
   the request stripped of the whitespace of ASCII, as `bytes.strip()` strips it (a
   vertical tab and a form feed included, a space of UTF-8 not).
