@@ -1,0 +1,17 @@
+$ labgrid-client -p vcard-satochip show   (while the lane held the lease: see bench-up.out)
+Place 'vcard-satochip':
+  comment: Virtual Satochip (the Satochip applet in jCardSim behind the bridge of specte-rs), a software smartcard: lease it to use it. PC/SC through the lane pcscd instance pcscd-lane@vsatochip (reader SatochipSim), never the system pcscd. The card runs only under its lease. MANAGED BY: specte-rs tools/labgrid/vcard-satochip/
+  matches:
+    */vcard-satochip/*
+  acquired: None
+  acquired resources:
+  created: 2026-12-17 22:24:23.510410
+  changed: 2026-12-17 22:28:30.497189
+Matching resource 'NetworkService' (ai-legion-vcard-satochip/vcard-satochip/NetworkService/NetworkService):
+  {'acquired': None,
+   'avail': True,
+   'cls': 'NetworkService',
+   'params': {'address': '127.0.0.1',
+              'extra': {'proxy': 'ai-legion', 'proxy_required': False},
+              'port': 36183,
+              'username': 'vpcd'}}

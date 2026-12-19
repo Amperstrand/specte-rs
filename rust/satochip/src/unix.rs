@@ -53,10 +53,24 @@ impl UnixCard {
         write_frame(&mut self.stream, tag, payload).map_err(|_| TransportError::CardAbsent)?;
         match read_frame(&mut self.stream) {
             Ok((ANSWER, payload)) => Ok(payload),
-            Ok((FAILURE, payload)) if payload == b"unsupported" => Err(TransportError::Unsupported),
-            Ok((FAILURE, _)) | Err(_) => Err(TransportError::CommunicationFailed),
+            Ok((FAILURE, payload)) => Err(relayed(&payload)),
+            Err(_) => Err(TransportError::CommunicationFailed),
             Ok(_) => Err(TransportError::MalformedResponse),
         }
+    }
+}
+
+/// What the relay said of its card, an error of the transport again. The relay writes the
+/// text of the error of its card, so the two the device acts on are read back from it:
+/// `unsupported`, and a card that is not there (the card was pulled while a transaction was
+/// on the screen of the device: the host and the panel are to say that, and not that the
+/// card cannot be reached). Anything else, the relay gone included, is the one line of a
+/// card that does not answer.
+fn relayed(text: &[u8]) -> TransportError {
+    match text {
+        b"unsupported" => TransportError::Unsupported,
+        b"card is not present" => TransportError::CardAbsent,
+        _ => TransportError::CommunicationFailed,
     }
 }
 
@@ -124,4 +138,32 @@ pub fn serve<C: CardTransport>(mut card: C, listener: UnixListener) -> io::Resul
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The relay writes what its card said; the two the device acts on are read back, and
+    /// nothing else is mistaken for them.
+    #[test]
+    fn what_the_relay_said_of_its_card_is_read_back() {
+        assert!(matches!(relayed(b"unsupported"), TransportError::Unsupported));
+        assert!(matches!(
+            relayed(b"card is not present"),
+            TransportError::CardAbsent
+        ));
+        for said in [
+            &b"failed to communicate with card"[..],
+            &b"malformed response"[..],
+            &b"card is not present now"[..],
+            &b""[..],
+        ] {
+            assert!(
+                matches!(relayed(said), TransportError::CommunicationFailed),
+                "{}",
+                String::from_utf8_lossy(said)
+            );
+        }
+    }
 }

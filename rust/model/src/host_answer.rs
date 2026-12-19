@@ -52,8 +52,26 @@ impl Model {
 
     /// The request ends here with a refusal of the wallet: back to the screen the request
     /// came from, the way a request the user backed out of ends.
+    ///
+    /// Not when the session with the card is gone (the card left while the transaction was on
+    /// screen): nothing was signed, the keystore is locked from that moment, and the user is
+    /// told so on the panel ([`hostlines::card_session_lost`]), as the camera and the card
+    /// hosts tell of an error. The OK of the alert goes to the PIN screen, where the user is
+    /// asked for the card again.
     pub(crate) fn request_refused(&mut self) -> Snapshot {
         self.leave_request();
+        if self.crypto.card_session_lost() {
+            self.crypto.lock();
+            self.host_closed = true;
+            self.stack.clear();
+            let said = self
+                .host_result
+                .as_deref()
+                .and_then(|line| line.strip_prefix("error: "))
+                .unwrap_or("the card did not answer");
+            let line = hostlines::card_session_lost(said);
+            return self.enter("error", 1, "", Some(&line));
+        }
         self.close_host_popup()
     }
 

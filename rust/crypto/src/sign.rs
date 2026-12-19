@@ -286,6 +286,10 @@ pub enum SignWith<'a> {
 struct CardHashSigner<'a> {
     fingerprint: [u8; 4],
     card: &'a RefCell<Box<dyn RemoteKey>>,
+    /// What the card said when it refused to sign (a card that is not there, one that lost
+    /// its session): the answer of the request, and not the line of a wallet without a key
+    /// ([`sign`]).
+    said: Option<String>,
 }
 
 impl HashSigner for CardHashSigner<'_> {
@@ -302,7 +306,10 @@ impl HashSigner for CardHashSigner<'_> {
         self.card
             .borrow_mut()
             .sign_hash(path, &digest)
-            .map_err(|_| WalletError::PSBTError)
+            .map_err(|said| {
+                self.said = Some(said);
+                WalletError::PSBTError
+            })
     }
 }
 
@@ -376,8 +383,16 @@ pub fn sign(
                 let mut card_signer = CardHashSigner {
                     fingerprint: *fingerprint,
                     card,
+                    said: None,
                 };
-                auth.sign_by(&mut card_signer, secp)
+                let signed = auth.sign_by(&mut card_signer, secp);
+                // The card refused: nothing of ours was signed because of it, and the host
+                // is told what the card said (a card that left while the transaction was on
+                // screen, one that lost its session), not that the wallet has no key
+                if let Some(said) = card_signer.said {
+                    return Err(said);
+                }
+                signed
             }
             (None, SignWith::Local(_)) => unreachable!(),
         };

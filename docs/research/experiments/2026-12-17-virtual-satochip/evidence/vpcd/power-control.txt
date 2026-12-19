@@ -1,0 +1,24 @@
+ping -> OK pong
+unplug -> OK unplug
+replug -> OK replug
+fresh -> OK fresh
+cycle -> OK cycle
+## the relay after the card left under it
+error: failed to communicate with card
+## relay.log
+serving /tmp/specte-vcard/satochip.sock
+## vicc.log (tail)
+powersim: apdu client disconnected
+15:37:23 vicc: starting simulator: /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/sim/out:/root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/sim/simulator.jar satochip.sim.PowerSimCli -p (classes file:///root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/sim/Farm-sato-v0.14-0.2/)
+getInstance of assymetric algo: 33
+getInstance of assymetric algo: 33 is OK!
+powersim: applet org.satochip.applet.CardEdge installed and selected
+powersim: control port 56775
+powersim: apdu client connected on port 38195
+15:37:23 vicc: power control: fresh -> OK fresh
+15:37:23 vicc: attached to vpcd slot
+15:37:25 vicc: card unplugged (vpcd slot ejected)
+powersim: power cycle (transient memory cleared, applet kept)
+15:37:25 vicc: simulator power -> OK power-cycled
+15:37:25 vicc: power control: cycle -> OK cycle
+15:37:25 vicc: attached to vpcd slot

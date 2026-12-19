@@ -1,0 +1,66 @@
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+PASS boot (0.077 s)
+PASS wrong-pin (0.217 s)
+PASS provision (0.6 s)
+PASS key (0.034 s)
+PASS sign (1.093 s)
+PASS signmessage (0.225 s)
+PASS refusals (0.127 s)
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+PASS session (0.771 s)
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+PASS change-pin (2.779 s)
+PASS wipe-device (0.719 s)
+journey        verdict s      checks
+boot           PASS   0.077  6
+wrong-pin      PASS   0.217  3
+provision      PASS   0.6    1
+key            PASS   0.034  4
+sign           PASS   1.093  3
+signmessage    PASS   0.225  2
+refusals       PASS   0.127  2
+session        PASS   0.771  7
+change-pin     PASS   2.779  5
+wipe-device    PASS   0.719  4
+    ok  boot: says_a_satochip_is_in_the_slot
+    ok  boot: the_wallet_is_the_real_one
+    ok  boot: asks_for_the_pin_of_the_card
+    ok  boot: refuses_fingerprint_before_the_pin
+    ok  boot: refuses_xpub_before_the_pin
+    ok  boot: refuses_listwallets_before_the_pin
+    ok  wrong-pin: says_pin_error
+    ok  wrong-pin: counts_the_tries_of_the_card
+    ok  wrong-pin: asks_for_the_pin_again
+    ok  provision: opens_the_main_menu
+    ok  key: fingerprint_is_the_vectors
+    ok  key: xpub_is_derived_here
+    ok  key: xpub_is_the_vectors
+    ok  key: the_default_wallet_is_there
+    ok  sign: core_finalized
+    ok  sign: core_mempool
+    ok  sign: core_mined
+    ok  signmessage: answered
+    ok  signmessage: signature_recovers_to_the_key_derived_here
+    ok  refusals: slip77_is_refused
+    ok  refusals: the_recovery_phrase_is_refused
+    ok  session: asks_for_the_pin
+    ok  session: a_locked_device_refuses_fingerprint
+    ok  session: a_locked_device_refuses_xpub
+    ok  session: a_locked_device_shows_no_transaction
+    ok  session: the_same_key_after_the_pin
+    ok  session: nothing_is_kept_over_a_reset
+    ok  session: the_same_key_after_the_reset
+    ok  change-pin: the_alert_says_it_changed
+    ok  change-pin: the_old_pin_is_refused
+    ok  change-pin: the_new_pin_opens_the_menu
+    ok  change-pin: changed_back
+    ok  change-pin: the_old_pin_opens_again
+    ok  wipe-device: asks_for_the_pin_of_the_card
+    ok  wipe-device: the_pin_of_the_card_opens_the_menu
+    ok  wipe-device: the_key_is_the_same
+    ok  wipe-device: nothing_is_answered_before_the_pin

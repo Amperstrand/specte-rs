@@ -1,0 +1,7 @@
+[Unit]
+Description=stop the card of vcard-satochip when no lane holds its lease
+After=labgrid-coordinator.service
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/labgrid-vcard-satochip-reap.sh

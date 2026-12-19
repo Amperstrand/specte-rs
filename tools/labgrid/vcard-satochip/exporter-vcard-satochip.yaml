@@ -1,0 +1,5 @@
+vcard-satochip:
+  NetworkService:
+    address: 127.0.0.1
+    port: 36183
+    username: vpcd

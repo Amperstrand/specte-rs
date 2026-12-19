@@ -1,0 +1,19 @@
+[Unit]
+Description=Virtual Satochip: the Satochip applet in jCardSim behind the bridge of specte-rs (labgrid place vcard-satochip; on demand, under a lease; source of truth: specte-rs tools/labgrid/vcard-satochip/)
+After=network.target pcscd-lane@vsatochip.service
+Wants=pcscd-lane@vsatochip.service
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/deploy.sh; not enabled at boot on purpose:
+# the card runs only while a lane holds the lease of its place (teardown in README.md).
+
+[Service]
+Type=simple
+Environment=VCARD_SIM=/opt/bench/vcard-satochip
+EnvironmentFile=-/etc/default/vcard-satochip
+ExecStart=/opt/bench/vcard-satochip/card.sh
+Restart=on-failure
+RestartSec=2
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=20
+
+[Install]
+WantedBy=multi-user.target

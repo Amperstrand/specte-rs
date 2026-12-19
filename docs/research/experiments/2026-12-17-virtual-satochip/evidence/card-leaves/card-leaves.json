@@ -1,0 +1,125 @@
+{
+  "name": "card-leaves-in-sign",
+  "checks": {},
+  "booted": true,
+  "unlock": {
+    "name": "provision",
+    "checks": {
+      "opens_the_main_menu": true
+    },
+    "after_the_pin": {
+      "title": "What do you want to do?",
+      "message": "",
+      "popup": false,
+      "buttons": [
+        "Generate new key",
+        "Enter recovery phrase",
+        "Import recovery phrase",
+        "Load key",
+        "Device settings"
+      ]
+    },
+    "card": "no seed before",
+    "after_the_words": {
+      "title": "What do you want to do?",
+      "message": "",
+      "popup": false,
+      "buttons": [
+        "Wallets",
+        "Master public keys",
+        "Deterministic derivation (BIP-85)",
+        "Scan QR code",
+        "Open SD card file",
+        "Lock device",
+        "Settings"
+      ]
+    },
+    "picture": "01-main-menu.png",
+    "seconds": 0.727
+  },
+  "review_picture": "02-1-review.png",
+  "control": {
+    "unplug": "OK unplug",
+    "replug": "OK replug"
+  },
+  "after_confirm": [
+    {
+      "event": "screen",
+      "screen": "Alert",
+      "template": "alert",
+      "title": "Smartcard error",
+      "message": "Nothing was signed (card is not present).\n\nPut the card back and enter its PIN."
+    },
+    {
+      "event": "host",
+      "result": "error: card is not present"
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "seconds_to_answer": 2.22,
+  "after_confirm_picture": "03-2-after-confirm.png",
+  "screen_after": {
+    "event": "screen",
+    "screen": "Alert",
+    "template": "alert",
+    "title": "Smartcard error",
+    "message": "Nothing was signed (card is not present).\n\nPut the card back and enter its PIN."
+  },
+  "after_ok": [
+    {
+      "event": "screen",
+      "screen": "PinScreen",
+      "template": "pin",
+      "title": "Enter your PIN code"
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "after_ok_picture": "04-3-after-ok.png",
+  "locked": [
+    {
+      "event": "host",
+      "result": "error: Device is locked"
+    },
+    {
+      "event": "ack"
+    }
+  ],
+  "pin_again": {
+    "title": "What do you want to do?",
+    "message": "",
+    "popup": false,
+    "buttons": [
+      "Wallets",
+      "Master public keys",
+      "Deterministic derivation (BIP-85)",
+      "Scan QR code",
+      "Open SD card file",
+      "Lock device",
+      "Settings"
+    ]
+  },
+  "request_after_replug": {
+    "taps": 2,
+    "seconds": 0.35,
+    "answer": "a PSBT of 356 bytes",
+    "core": {
+      "complete": true,
+      "mempool": true,
+      "txid": "50c02fb3bac2f1b6a3c90a99818f59646debd66fb053ddc98fd84bc9fcacc570",
+      "confirmations": 1
+    }
+  },
+  "screen_last": {
+    "event": "screen",
+    "screen": "Menu",
+    "template": "menu",
+    "title": "What do you want to do?"
+  },
+  "relay_log": [
+    "serving /tmp/specte-vcard/satochip.sock"
+  ]
+}

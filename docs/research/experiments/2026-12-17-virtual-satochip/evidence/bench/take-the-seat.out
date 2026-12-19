@@ -1,0 +1,7 @@
+_: connect: Connection refused
+_: line 1: /dev/tcp/127.0.0.1/36185: Connection refused
+socket: /tmp/specte-vcard/satochip.sock
+set up: PIN and PUK of the card are set
+up: /tmp/specte-vcard (the card of the bench, under the lease of vcard-satochip)
+socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up

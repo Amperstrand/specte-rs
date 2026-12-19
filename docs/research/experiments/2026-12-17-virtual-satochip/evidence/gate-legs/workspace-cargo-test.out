@@ -1,0 +1,462 @@
+warning: constant `REFUSAL` is never used
+ --> model/tests/support/commands.rs:9:11
+  |
+9 | pub const REFUSAL: &str = "error: Device is locked";
+  |           ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `OTHER_WORDS` is never used
+  --> model/tests/support/commands.rs:14:11
+   |
+14 | pub const OTHER_WORDS: &str = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
+   |           ^^^^^^^^^^^
+
+warning: constant `FINGERPRINT` is never used
+  --> model/tests/support/commands.rs:15:11
+   |
+15 | pub const FINGERPRINT: &str = "73c5da0a";
+   |           ^^^^^^^^^^^
+
+warning: constant `XPUB` is never used
+  --> model/tests/support/commands.rs:16:11
+   |
+16 | pub const XPUB: &str = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXp...
+   |           ^^^^
+
+warning: constant `SIGN` is never used
+  --> model/tests/support/commands.rs:21:11
+   |
+21 | pub const SIGN: &str = "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493d...
+   |           ^^^^
+
+warning: enum `Place` is never used
+  --> model/tests/support/commands.rs:25:10
+   |
+25 | pub enum Place {
+   |          ^^^^^
+
+warning: constant `PLACES` is never used
+  --> model/tests/support/commands.rs:44:11
+   |
+44 | pub const PLACES: [Place; 8] = [
+   |           ^^^^^^
+
+warning: constant `CLOSED` is never used
+  --> model/tests/support/commands.rs:58:11
+   |
+58 | pub const CLOSED: [Place; 5] = [
+   |           ^^^^^^
+
+warning: function `slug` is never used
+  --> model/tests/support/commands.rs:66:8
+   |
+66 | pub fn slug(place: Place) -> &'static str {
+   |        ^^^^
+
+warning: function `state_of` is never used
+  --> model/tests/support/commands.rs:80:8
+   |
+80 | pub fn state_of(place: Place) -> &'static str {
+   |        ^^^^^^^^
+
+warning: function `commands` is never used
+  --> model/tests/support/commands.rs:92:8
+   |
+92 | pub fn commands(first_address: &str) -> Vec<(&'static str, String)> {
+   |        ^^^^^^^^
+
+warning: function `go` is never used
+   --> model/tests/support/commands.rs:120:8
+    |
+120 | pub fn go(cmd: &str) -> &'static str {
+    |        ^^
+
+warning: function `leave` is never used
+   --> model/tests/support/commands.rs:128:8
+    |
+128 | pub fn leave(cmd: &str) -> &'static str {
+    |        ^^^^^
+
+warning: function `booted` is never used
+   --> model/tests/support/commands.rs:138:8
+    |
+138 | pub fn booted(
+    |        ^^^^^^
+
+warning: function `typed` is never used
+   --> model/tests/support/commands.rs:168:4
+    |
+168 | fn typed(model: &mut specte_model::Model, words: &str) {
+    |    ^^^^^
+
+warning: function `to_card_switch` is never used
+   --> model/tests/support/commands.rs:176:8
+    |
+176 | pub fn to_card_switch(model: &mut specte_model::Model) {
+    |        ^^^^^^^^^^^^^^
+
+warning: function `with_key` is never used
+   --> model/tests/support/commands.rs:188:4
+    |
+188 | fn with_key(model: &mut specte_model::Model) {
+    |    ^^^^^^^^
+
+warning: function `at` is never used
+   --> model/tests/support/commands.rs:197:8
+    |
+197 | pub fn at(
+    |        ^^
+
+warning: function `asked` is never used
+   --> model/tests/support/commands.rs:245:8
+    |
+245 | pub fn asked(
+    |        ^^^^^
+
+warning: multiple variants are never constructed
+  --> model/tests/support/commands.rs:27:5
+   |
+25 | pub enum Place {
+   |          ----- variants in this enum
+26 |     /// The first start: no PIN is set, the screen asks for one.
+27 |     NoPin,
+   |     ^^^^^
+28 |     /// A start with a PIN set: the device is locked.
+29 |     PinSetLocked,
+   |     ^^^^^^^^^^^^
+30 |     /// The PIN was entered, the device has no key (the init menu).
+31 |     EnteredNoKey,
+   |     ^^^^^^^^^^^^
+...
+35 |     Locked,
+   |     ^^^^^^
+36 |     /// The PIN was entered again after the lock.
+37 |     UnlockedAgain,
+   |     ^^^^^^^^^^^^^
+38 |     /// On the way to the export of the key: the keystore is locked and asks for the PIN.
+39 |     ExportPin,
+   |     ^^^^^^^^^
+40 |     /// The device was wiped and started over.
+41 |     AfterReset,
+   |     ^^^^^^^^^^
+   |
+   = note: `Place` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: constant `TEXT_PSBT_HEX` is never used
+  --> model/tests/../../qr-encode/tests/support/legacy_frames.rs:42:11
+   |
+42 | pub const TEXT_PSBT_HEX: &str = "70736274ff010071020000000147fccf114dcd12609cd0ad095572685e3d3a808c833fae0740c51a69df9a2405010000000...
+   |           ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `DECODED` is never used
+  --> model/tests/../../qr-encode/tests/support/legacy_frames.rs:78:11
+   |
+78 | pub const DECODED: [(&str, &str); 10] = [
+   |           ^^^^^^^
+
+
+running 48 tests
+................................................
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.55s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+running 19 tests
+...................
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.77s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 109 tests
+....................................................................................... 87/109
+......................
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+
+running 66 tests
+..................................................................
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 16 tests
+................
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 18 tests
+..................
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 17 tests
+.................
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 16 tests
+................
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+.......................
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+...........
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 19 tests
+...................
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 69 tests
+.....................................................................
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 2334 tests
+....................................................................................... 87/2334
+....................................................................................... 174/2334
+....................................................................................... 261/2334
+....................................................................................... 348/2334
+....................................................................................... 435/2334
+....................................................................................... 522/2334
+....................................................................................... 609/2334
+....................................................................................... 696/2334
+....................................................................................... 783/2334
+....................................................................................... 870/2334
+....................................................................................... 957/2334
+....................................................................................... 1044/2334
+....................................................................................... 1131/2334
+....................................................................................... 1218/2334
+....................................................................................... 1305/2334
+....................................................................................... 1392/2334
+....................................................................................... 1479/2334
+....................................................................................... 1566/2334
+....................................................................................... 1653/2334
+....................................................................................... 1740/2334
+....................................................................................... 1827/2334
+....................................................................................... 1914/2334
+....................................................................................... 2001/2334
+....................................................................................... 2088/2334
+....................................................................................... 2175/2334
+....................................................................................... 2262/2334
+........................................................................
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.13s; merged doctests compilation took 0.13s
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

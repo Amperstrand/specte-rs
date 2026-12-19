@@ -1,0 +1,44 @@
+<= specte-device window: framebuffer window with console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+PASS boot (0.244 s)
+PASS provision (2.048 s)
+PASS key (0.077 s)
+PASS sign (1.412 s)
+PASS signmessage (0.589 s)
+PASS refusals (0.81 s)
+<= specte-device window: framebuffer window with console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Enter your PIN code"}
+PASS session (2.568 s)
+journey        verdict s      checks
+boot           PASS   0.244  6
+provision      PASS   2.048  1
+key            PASS   0.077  4
+sign           PASS   1.412  3
+signmessage    PASS   0.589  2
+refusals       PASS   0.81   2
+session        PASS   2.568  7
+    ok  boot: says_a_satochip_is_in_the_slot
+    ok  boot: the_wallet_is_the_real_one
+    ok  boot: asks_for_the_pin_of_the_card
+    ok  boot: refuses_fingerprint_before_the_pin
+    ok  boot: refuses_xpub_before_the_pin
+    ok  boot: refuses_listwallets_before_the_pin
+    ok  provision: opens_the_main_menu
+    ok  key: fingerprint_is_the_vectors
+    ok  key: xpub_is_derived_here
+    ok  key: xpub_is_the_vectors
+    ok  key: the_default_wallet_is_there
+    ok  sign: core_finalized
+    ok  sign: core_mempool
+    ok  sign: core_mined
+    ok  signmessage: answered
+    ok  signmessage: signature_recovers_to_the_key_derived_here
+    ok  refusals: slip77_is_refused
+    ok  refusals: the_recovery_phrase_is_refused
+    ok  session: asks_for_the_pin
+    ok  session: a_locked_device_refuses_fingerprint
+    ok  session: a_locked_device_refuses_xpub
+    ok  session: a_locked_device_shows_no_transaction
+    ok  session: the_same_key_after_the_pin
+    ok  session: nothing_is_kept_over_a_reset
+    ok  session: the_same_key_after_the_reset

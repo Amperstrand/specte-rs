@@ -13,7 +13,7 @@ with one handshake, and gates the commands that differ by the version the card r
 |---|---|---|
 | the loopback of the host, a real card | `--wallet=real --smartcard=unix:<socket>`, the socket of a relay (`satochip-tool serve`) over a reader of pcscd | 10 journeys of 10 on a Gemalto J3R180 with the applet v0.14-0.2, on a bench reader, on 2026-12-14 (`satochip_journey.py`) |
 | the loopback of the host, the simulators | the same, the relay over `--sim` to jcardsim | the same 10 journeys of 10 on v0.14-0.2 and on v0.16-0.1, and the lifecycle of a card to the end (setup, block, unblock, reset, factory reset) |
-| the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (10) and `cross.rs` (2), and the tests of the crate over the mock (22) | the flows of the model with a card behind the `Crypto` seam, and the session of the client: its bounds, a card that leaves or is swapped, a channel that is lost, a card the transport took from cold |
+| the device crate without hardware | `SatochipKey` over `MockCard`: `rust/satochip/tests/device_flow.rs` (11) and `cross.rs` (2), and the tests of the crate over the mock (22) | the flows of the model with a card behind the `Crypto` seam, and the session of the client: its bounds, a card that leaves or is swapped, a channel that is lost, a card the transport took from cold |
 | T=1 over a line of characters | `rust/satochip/tests/t1.rs` (12), a peer that speaks T=1 as a card does (the side of the standard, over `MockCard`) | the protocol: the ATR, the PPS, the sizes, the numbers of the blocks over a session, the chaining both ways, the S-blocks both ways, the faults of the line, the card taken from cold, the seats that are empty or deaf |
 | the tool | `satochip-tool` (`cargo run -p specte-satochip --features tool -- …`) | the commands of the applet from a host, on the real card and on the simulators |
 | the firmware | the feature `satochip` of `specte-board` (`firmware/src/scard.rs`) | **on the board of a bench unit: the ten journeys in one run, 37 checks of 37** (report 6, below) |
@@ -73,8 +73,12 @@ with one handshake, and gates the commands that differ by the version the card r
    card from cold.
 - `unix.rs`: a card reached through a socket of the host. The frame is a tag and a body:
    `0x01` transmits, `0x02` resets, `0x03` asks whether a card is there; `0x81` answers,
-   `0x80` fails. The relay is the tool's `serve`.
-- `pcsc.rs`, `sim.rs`: the reader of pcscd and a simulator of jcardsim, for the tool.
+   `0x80` fails, with the text of the error of the card; the client reads `card is not present`
+   back from it, and anything else is `failed to communicate with card`. The relay is the
+   tool's `serve`.
+- `pcsc.rs`, `sim.rs`: the reader of pcscd and a simulator of jcardsim, for the tool. Over a
+   reader of pcscd the card is taken again where pcscd says it left (removed, reset, no card)
+   and the command goes once more: a card put back in its reader needs no relay started again.
 - `mock.rs`: the applet as a mock, for the tests of every crate above it.
 
 In the model, the card is behind the `Crypto` seam (`rust/model/src/crypto.rs`):
@@ -114,8 +118,12 @@ again, and the wallets are made anew where the key changed.
     PIN is verified on the card at once.
 - **The card leaves** while the device is open, or the line fails: the device is locked
     from that moment. The host is refused (`error: Device is locked`), and the next tap,
-    on whatever screen, takes the device back to "Enter your PIN code". The card in its
-    seat again, and the PIN opens the device again. Once the wallet has pinned the
+    on whatever screen, takes the device back to "Enter your PIN code". A request that
+    waited for its signature (the card taken while a transaction was on screen) ends
+    otherwise: nothing is signed, the host has what the card said (`error: card is not
+    present`), and the panel says "Smartcard error: Nothing was signed (card is not
+    present). Put the card back and enter its PIN.", its OK going to "Enter your PIN code".
+    The card in its seat again, and the PIN opens the device again. Once the wallet has pinned the
     authentikey of the card (below, in Limits: from the first unlock of a start), another
     card in its place is refused at the handshake, before the PIN is sent: "Smartcard
     error: the card is not the one that was provisioned".
@@ -157,6 +165,14 @@ The commands: `status`, `info`, `setup`, `import-seed`, `unlock`, `xpub`, `sign`
 is one session with the card, so a command that needs the PIN takes `--pin`. The tool
 relays the card to the device with `serve --socket <path>`; a simulator of jcardsim is a
 reader with `--sim <host>:<port>`.
+
+**A Satochip with no hardware, at the level of PC/SC**: `rust/board/tools/vcard/` brings the
+inputs of the card from their sources and runs the applet behind a vpcd slot that a pcscd of
+the run serves, with the relay of specte-rs on the reader `SatochipSim` — the path of the card
+of the bench, with no bench and no lease: `vcard_satochip.sh up 0.14-0.2`, then the commands
+above on that reader. A card taken out and put back is the same card (`unplug`, `replug` on the
+control port of the bridge); `fresh` is another one, factory-fresh. The report:
+`docs/research/experiments/2026-12-17-virtual-satochip/README.md`.
 
 The device of the loopback, with the card behind the relay:
 

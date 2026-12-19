@@ -25,6 +25,22 @@ fn transport(error: pcsc::Error) -> TransportError {
     }
 }
 
+/// Whether pcscd says by `error` that the card left the reader since it was given its handle:
+/// it was removed, reset or unpowered, the reader holds no card now, or the reader is not
+/// there. The handle is not good after that, and the card is taken again
+/// ([`PcscCard::transmit`]). Anything else is the card's answer or the line's, and is the
+/// error of the transport as it is.
+fn card_left(error: pcsc::Error) -> bool {
+    matches!(
+        error,
+        pcsc::Error::RemovedCard
+            | pcsc::Error::ResetCard
+            | pcsc::Error::UnpoweredCard
+            | pcsc::Error::NoSmartcard
+            | pcsc::Error::ReaderUnavailable
+    )
+}
+
 impl PcscCard {
     /// The readers of the host.
     pub fn readers() -> Result<Vec<String>, Error> {
@@ -74,8 +90,25 @@ impl PcscCard {
 }
 
 impl CardTransport for PcscCard {
+    /// The command goes to the card, and where the card left the reader since it was taken
+    /// (a card pulled while a transaction was on the screen of the device, put back after),
+    /// it is taken again and the command goes once more: a reader that is always there, as
+    /// the one of a desktop, must not need the relay to be started again for a card that
+    /// comes back. The session the card had is gone with its power, and what the card
+    /// answers to the command says so to the client ([`crate::Satochip`]). A card that is
+    /// not back: the error says so ([`TransportError::CardAbsent`]).
     fn transmit(&mut self, apdu: &[u8]) -> Result<ApduResponse, TransportError> {
         let mut buffer = [0u8; 261];
+        let error = match self.card.transmit(apdu, &mut buffer) {
+            Ok(raw) => return ApduResponse::from_raw(raw),
+            Err(error) => error,
+        };
+        if !card_left(error) {
+            return Err(transport(error));
+        }
+        self.card
+            .reconnect(ShareMode::Shared, Protocols::T1, Disposition::ResetCard)
+            .map_err(transport)?;
         let raw = self.card.transmit(apdu, &mut buffer).map_err(transport)?;
         ApduResponse::from_raw(raw)
     }

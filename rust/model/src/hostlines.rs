@@ -10,7 +10,8 @@
 //!
 //! The line of the port for an error of the smartcard the key of the device is on
 //! ([`smartcard_error`]) stands beside the three: it is the port's own, and written once
-//! too.
+//! too. So does what the panel says when the card left in the middle of a request
+//! ([`card_session_lost`]).
 
 use alloc::format;
 use alloc::string::String;
@@ -48,6 +49,16 @@ pub fn no_app_knows_line(request: &str) -> String {
 /// the name of its class (`Keystore error`, `PIN error`, src/keystore/core.py).
 pub(crate) fn smartcard_error(said: impl fmt::Display) -> String {
     format!("Smartcard error: {said}")
+}
+
+/// The alert of the port when a request was refused because the session with the smartcard
+/// is gone (the card left while the transaction was on the screen): what was not done, what
+/// the card said, and what to do. With the title of [`smartcard_error`]: the `error` state
+/// of the spec splits a line at the first `: ` into its title and its message.
+pub(crate) fn card_session_lost(said: impl fmt::Display) -> String {
+    format!(
+        "Smartcard error: Nothing was signed ({said}).\n\nPut the card back and enter its PIN."
+    )
 }
 
 #[cfg(test)]
@@ -120,6 +131,23 @@ mod tests {
         assert_eq!(
             no_app_knows_line("it's"),
             "Can't find matching app for this request:\n\n b\"it's\""
+        );
+    }
+
+    /// What the panel says when the session with the card is gone at the end of a request:
+    /// the title of an error of the smartcard, then that nothing was signed, why, and what
+    /// to do.
+    #[test]
+    fn the_line_of_a_request_the_card_left_says_that_nothing_was_signed() {
+        let line = card_session_lost("card is not present");
+        assert_eq!(
+            line,
+            "Smartcard error: Nothing was signed (card is not present).\n\nPut the card back and enter its PIN."
+        );
+        // the title and the message the `error` state makes of it
+        assert_eq!(
+            line.split_once(": ").map(|(t, m)| (t, m.lines().next().unwrap_or(""))),
+            Some(("Smartcard error", "Nothing was signed (card is not present)."))
         );
     }
 

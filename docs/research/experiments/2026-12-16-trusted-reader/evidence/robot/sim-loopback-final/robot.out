@@ -1,0 +1,22 @@
+==============================================================================
+Trusted Reader                                                                
+==============================================================================
+Trusted Reader.Satochip Trusted Reader :: The trusted reader on a Satochip:...
+==============================================================================
+The device boots on the card and keeps its key behind the PIN         | PASS |
+------------------------------------------------------------------------------
+The card's key is the test vector                                     | PASS |
+------------------------------------------------------------------------------
+A transaction is shown, approved on the device, signed by the card... | PASS |
+------------------------------------------------------------------------------
+Nothing of the card was changed                                       | PASS |
+------------------------------------------------------------------------------
+Trusted Reader.Satochip Trusted Reader :: The trusted reader on a ... | PASS |
+4 tests, 4 passed, 0 failed
+==============================================================================
+Trusted Reader                                                        | PASS |
+4 tests, 4 passed, 0 failed
+==============================================================================
+Output:  /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/robot/sim-loopback-final/output.xml
+Log:     /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/robot/sim-loopback-final/log.html
+Report:  /root/src/worktrees/specte-rs-trusted-reader/build/trusted-reader/robot/sim-loopback-final/report.html

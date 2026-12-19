@@ -1,0 +1,3 @@
+
+labgrid-client: Error: Place vcard-satochip is already acquired by ai-legion/opencode-trusted-reader. To work simultaneously, opencode-trusted-reader can execute 'labgrid-client -p vcard-satochip allow ai-legion/another-lane' on ai-legion.
+the place vcard-satochip is not to be had: another lane holds its lease

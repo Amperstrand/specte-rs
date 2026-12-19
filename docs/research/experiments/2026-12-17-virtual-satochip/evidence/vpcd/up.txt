@@ -1,0 +1,6 @@
+socket: /tmp/specte-vcard/satochip.sock
+set up: PIN and PUK of the card are set
+up: /tmp/specte-vcard
+socket: /tmp/specte-vcard/satochip.sock
+status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
+down: /tmp/specte-vcard

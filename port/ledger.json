@@ -1123,7 +1123,7 @@
     },
     {
       "id": "no-alert-after-a-failed-signature",
-      "what": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
+      "what": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. Except where the session with the smartcard is gone: the port shows the `error` state the card hosts use then (`Smartcard error: Nothing was signed`), and the legacy has no Satochip.",
       "between": [
         "the legacy",
         "the model of the port"

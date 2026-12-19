@@ -1,0 +1,12 @@
+[Unit]
+Description=labgrid exporter — virtual Satochip (ai-legion-vcard-satochip; source of truth: specte-rs tools/labgrid/vcard-satochip/)
+After=network.target labgrid-coordinator.service
+# MANAGED BY: specte-rs tools/labgrid/vcard-satochip/deploy.sh; teardown in README.md.
+
+[Service]
+ExecStart=/usr/local/bin/labgrid-exporter -c 127.0.0.1:20408 -n ai-legion-vcard-satochip /etc/labgrid/exporter-vcard-satochip.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
