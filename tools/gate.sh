@@ -187,8 +187,10 @@ tools_tests=(
   "rust/board/tools/test_sparrow_card.py loopback"            # 0.8 s / 0.9 s
   "rust/board/tools/test_stepped_clock.py loopback"           # 1.0 s / 1.1 s
   "rust/board/tools/test_story_report.py"                     # 1.6 s / 2.3 s
+  "rust/board/tools/test_trusted_reader_library.py"            # 0.1 s / 0.1 s: the interpreter with Robot, nothing else
   "rust/board/tools/test_usb_sign.py"                         # 1.1 s / 1.1 s
   "rust/board/tools/test_vcard.py"                            # 0.0 s / 0.1 s: one test needs the bench host
+  "rust/board/tools/test_vcard_satochip_runner.py"             # 2.1 s / 2.1 s: the runner of the lane with stand-ins on the PATH; sockets on the loopback, no card
   "tools/differential/test_orchestrator.py"                  # 8.8 s / 9.0 s: the verdicts, the ledger, the tags, the cases and the curve, on answers made in the test
   "tools/differential/test_orchestrator_run.py oracle"       # 6.7 s / 6.9 s: the driver of the port, which `cargo test` builds, and the oracle, on a fixed handful of cases
   "tools/legacy_sim/test_fb_dump.py oracle"                   # 3.2 s / 3.2 s
