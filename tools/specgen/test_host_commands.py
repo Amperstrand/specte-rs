@@ -79,24 +79,43 @@ class TheNameOfARequest(unittest.TestCase):
         self.assertEqual(self.command("set_mnemonic"), "import_mnemonic")
 
     def test_a_psbt_without_a_name_is_a_signing_request(self):
-        # src/apps/wallets/manager.py, parse_stream: `UR:BYTES/` or the base64 prefix of a PSBT
+        # src/apps/wallets/manager.py, parse_stream: `UR:BYTES/` or the base64 prefix of a PSBT.
+        # The shape is read when the request has no first word: 20 bytes or more with no blank
+        # in its 20 first bytes. Under 20 bytes with no blank the request is its own word
+        # (get_prefix, src/app.py:32-43), and one no app has names nothing
         self.assertEqual(self.command(PSBT), "sign")
-        self.assertEqual(self.command("UR:BYTES/1/of_x"), "sign")
-        self.assertEqual(self.command("UR:crypto-abc"), "import_mnemonic")
+        self.assertEqual(self.command("UR:BYTES/1/of_x/LB/am"), "sign")
+        self.assertEqual(self.command("UR:BYTES/1/of_x"), "import_mnemonic")
+        self.assertEqual(self.command("UR:crypto-abc-0000000000"), "import_mnemonic")
 
     def test_a_descriptor_without_a_name_is_a_wallet_to_add(self):
         # parse_stream: `&`, `tr(`, `wsh(` or `sh(` in the first 40 bytes, and no `?` there
-        self.assertEqual(self.command("My wallet&wpkh(x)"), "addwallet")
-        self.assertEqual(self.command("tr(x)#abc"), "addwallet")
-        self.assertEqual(self.command("bc1q?x&y"), "import_mnemonic")
+        self.assertEqual(self.command("wpkh(xyzabcdefgh)&name"), "addwallet")
+        self.assertEqual(self.command("tr(xyzabcdefghi)#abc"), "addwallet")
+        self.assertEqual(self.command("bc1qxy2kgdygjrsqtzq?x&y"), "import_mnemonic")
         self.assertEqual(self.command("wpkh(x)#abc"), "import_mnemonic")
 
     def test_an_address_is_verified(self):
         # parse_stream: the scheme of an address, or `index=` in the first 40 bytes
-        self.assertEqual(self.command("bitcoin:bc1qxy"), "verify_address")
-        self.assertEqual(self.command("BITCOIN:BC1Q"), "verify_address")
-        self.assertEqual(self.command("name index=3"), "verify_address")
+        self.assertEqual(self.command("bitcoin:bc1qxy2kgdygjr"), "verify_address")
+        self.assertEqual(self.command("BITCOIN:BC1QXY2KGDYGJR"), "verify_address")
+        self.assertEqual(self.command("bc1qxy2kgdygjrsqtzq2?index=3"), "verify_address")
         self.assertEqual(self.command("x" * 41 + "index=3"), "import_mnemonic")
+
+    def test_a_first_word_that_is_no_command_names_nothing(self):
+        # the first word is what the 20 first bytes hold before a blank, or the whole of a
+        # request shorter than 20 bytes with no blank (`get_prefix`, src/app.py:32-43): when
+        # no app has it, no app takes the request and no shape is read behind it
+        # (`parse_stream` is called only when the prefix is None, src/apps/wallets/manager.py).
+        # The request is tried as a mnemonic, as the legacy tries it (#506)
+        for request in ("My wallet&wpkh(x)", "tr(x)#abc", "bc1q?x&y", "UR:BYTES/1/of_x", "cHNidP8BAAAAAAAA",
+                        "bitcoin:bc1qxy", "BITCOIN:BC1Q", "name index=3", "foo sh(x)#abc",
+                        "foo bitcoin:bc1qxy2kgdygjr?index=0", "foo " + PSBT):
+            with self.subTest(request):
+                self.assertEqual(self.command(request), "import_mnemonic")
+        # the two rows the table detects by the payload are not said by their name
+        self.assertEqual(self.command("import_mnemonic " + GOOD), "import_mnemonic")
+        self.assertEqual(self.command("verify_address bitcoin:bc1qxy2kgdygjr?index=0"), "import_mnemonic")
 
 
 class WhatTheModelAnswers(unittest.TestCase):
