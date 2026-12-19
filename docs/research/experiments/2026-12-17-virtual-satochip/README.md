@@ -117,8 +117,20 @@ reads it, the tool of the differential, the ledger): the merge is clean, and the
 the same with the binaries built from it. Workspace **2995 passed, 0 failed** (55 binaries: a
 test file of `main` came along), board **311 passed, 0 failed**, the firmware check rc 0, the
 board image rc 0, the shadow replay **170 of 170**, the journeys **37 of 37** and the suite
-**5 of 5** on the card of the bench, and `verify.sh --card` after a deploy from that tree (21
-checks, none skipped). The three outputs under `evidence/gate-legs/` are of this run.
+**5 of 5** on the card of the bench, and `verify.sh --card` after a deploy from `2dd75662` (no
+file of the place changed with the merge: 21 checks, none skipped). The three outputs under
+`evidence/gate-legs/` are of this run.
+
+**Two findings of Codex on the runner, answered the same day.** As it was, `fresh` and
+`control` went on at a `VCARD_WORK` where the chain was another checkout's: they stopped its
+relay, and `fresh` reset its card (P1). And on the bench, `up <version>` took the version asked
+for as the one served, the card being of one applet whatever was asked (P2). Now `fresh` and
+`control` refuse as `up` and `down` do, and the card of the bench is asked which applet it is:
+another one than was asked for stops the card, gives the place back, and says so.
+`rust/board/tools/test_vcard_satochip_runner.py` locks both in (8 tests: the host's commands are
+stubs on the PATH, the card of the bench two sockets of the test; 1.5 s), and fails against the
+runner of `76b063f9` (10 failures: `evidence/gate-legs/vcard-runner-test.out`). On the card of
+the bench itself, the three refusals and the two ways (`evidence/bench/runner-refusals.out`).
 
 ## Inputs, from their sources (`vcard_inputs.sh`)
 

@@ -14,8 +14,12 @@
 #   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
 #   vcard_satochip.sh control <command>       a command to the bridge of the card (ping, unplug,
 #                                              replug, cycle): the hands of the user
+#   `fresh` and `control` are for the chain of this checkout: at a VCARD_WORK where another
+#   checkout's chain is up they refuse, as `up` refuses to take it and `down` to stop it.
 #   With VCARD_BENCH=1 the card is the one of the bench, under the lease of the labgrid place
-#   vcard-satochip: the same commands, another card (tools/labgrid/vcard-satochip/README.md).
+#   vcard-satochip: the same commands, another card, of one applet (the card says which: `up`
+#   with another version than that is refused and the place given back;
+#   tools/labgrid/vcard-satochip/README.md).
 #   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
 #
 # Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
@@ -48,9 +52,10 @@ CONTAINER="specte-vcard-pcscd-$(printf '%s' "$WORK" | cksum | cut -d' ' -f1)"  #
 # `readers`, `status` and `env` are the same. The same commands, the same relay, another card.
 BENCH="${VCARD_BENCH:-0}"
 PLACE=vcard-satochip                        # the place of the card of the bench
-LANE_SOCKET=/run/pcscd-lane-vsatochip.comm  # the lane pcscd instance of that place
+LANE_SOCKET="${VCARD_BENCH_PCSCD_SOCKET:-/run/pcscd-lane-vsatochip.comm}"  # the lane pcscd instance of that place
 BENCH_UNIT=vcard-satochip.service           # the card: started under the lease, stopped with it
-BENCH_CONTROL_PORT=36185                    # the control port of that card, on 127.0.0.1
+BENCH_CONTROL_PORT="${VCARD_BENCH_CONTROL_PORT:-36185}"  # the control port of that card, on 127.0.0.1
+# (the two names of the place are said again by the test of the runner, with a socket of its own)
 COORD="${LG_COORDINATOR:-127.0.0.1:20408}"  # the labgrid coordinator
 PCSCD_SOCKET="$WORK/run/pcscd.comm"         # the pcscd the relay and the readers are on
 [ "$BENCH" = 1 ] && PCSCD_SOCKET="$LANE_SOCKET"
@@ -117,6 +122,23 @@ stop_pid() {  # a process of this script by its pid file, its children after it;
 }
 
 log_tail() { echo "--- $1:" >&2; tail -n "${2:-6}" "$1" >&2 || true; }
+
+mine() {  # the chain at $WORK is this checkout's, or nothing's; said and 2 when it is another's
+  # (as `up` refuses to take it and `down` to stop it): `fresh` resets that card, `control` is
+  # the hands of the user on it
+  local other; other="$(cat "$WORK/checkout" 2> /dev/null || true)"
+  if [ -z "$other" ] || [ "$other" = "$ROOT" ]; then return 0; fi
+  echo "a chain of another checkout ($other) is up at $WORK:" \
+    "not this one's to touch; VCARD_WORK is the directory of this one" >&2
+  return 2
+}
+
+bench_applet() {  # the applet the card of the bench says it is (the status of the tool:
+  # `protocol 0.14, applet 0.2, …`): 0.14-0.2. The card is of one applet, that of its unit;
+  # what `up` was asked for does not make it so
+  "$TOOL" --socket "$WORK/satochip.sock" status 2> /dev/null \
+    | sed -n 's/^status: protocol \([0-9]*\.[0-9]*\), applet \([0-9]*\.[0-9]*\),.*/\1-\2/p' | head -n 1
+}
 
 classes_of() {  # version -> the directory of the applet's classes and its class
   # Farm-sato-v<version>/: what vcard_inputs.sh built for that version
@@ -271,6 +293,13 @@ bench_up() {  # the card of the bench: the lease of its place, its unit started 
   echo 1 > "$WORK/lease"; echo "$name" > "$WORK/lease.identity"
   mkdir -p "$WORK/run"; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
   bench_fresh "$version"
+  have="$(bench_applet || true)"
+  if [ "$have" != "$version" ]; then
+    "$0" down > /dev/null 2>&1 || true   # the card stopped, the place given back
+    rm -f "$WORK/version"
+    echo "the card of the bench is of applet ${have:-none it says}, not $version: another version is the chain of this lane (vcard_satochip.sh up $version)" >&2
+    exit 2
+  fi
 }
 
 bench_fresh() {  # the card of the bench factory-fresh again (a new JVM), set up again
@@ -347,6 +376,7 @@ case "${1:-}" in
     # started again: the one before held the card that is gone. Another applet than the one
     # running is a new bridge, so the chain comes up again.
     [ -f "$WORK/vpcd.conf" ] || [ -f "$WORK/lease" ] || { echo "nothing is up" >&2; exit 3; }
+    mine || exit 2   # the card that is reset is this checkout's
     if [ "$BENCH" = 1 ]; then
       bench_fresh "${2:-$(cat "$WORK/version")}" && "$TOOL" --socket "$WORK/satochip.sock" status
       exit $?
@@ -373,6 +403,7 @@ case "${1:-}" in
     PCSCLITE_CSOCK_NAME="$PCSCD_SOCKET" "$TOOL" readers
     ;;
   control)
+    mine || exit 2   # the hands of the user on the card of this checkout's chain
     [ "$BENCH" = 1 ] || ports
     control "${2:?a command to the bridge: ping, unplug, replug, fresh, cycle}"
     ;;
@@ -404,7 +435,7 @@ case "${1:-}" in
     echo "down: $WORK"
     ;;
   *)
-    sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
