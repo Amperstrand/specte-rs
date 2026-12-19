@@ -228,7 +228,7 @@ def _host(case):
             "exception": why,
             "list_exception": why2,
         }
-    if command in ("host_showaddr", "host_verify_address"):
+    if command in ("host_showaddr", "host_verify_address", "host_showaddr_multi", "host_verify_address_multi"):
         # the same wallets app, with the wallet of the case added before the request or
         # without one: the `Default` wallet is made by `init` as the device makes it
         BaseApp.TEMPDIR = _scratch("tmp")
@@ -237,7 +237,7 @@ def _host(case):
         added = b"none"
         if case.get("add"):
             added, _ = _host_line(manager, b"addwallet " + _text(case, "add").encode())
-        if command == "host_showaddr":
+        if command.startswith("host_showaddr"):
             request = b"showaddr " + args
         else:
             # a request without a command word: the app knows it by its shape (`parse_stream`,

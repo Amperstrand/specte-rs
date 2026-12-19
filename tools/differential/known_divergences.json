@@ -118,7 +118,8 @@
     "state": "accepted",
     "reference": "rust/wallet/README.md, Ledger of known deviations, entry 14 (D16); #467",
     "kinds": [
-      "host_verify_address"
+      "host_verify_address",
+      "host_verify_address_multi"
     ],
     "when": {
       "verdict": [
@@ -127,7 +128,7 @@
       ],
       "tag": "index:radix"
     },
-    "note": "The index of a verification is read with int() on the device (manager.py:267): 0x0, 1_0 and 0x3e8 are numbers, and the address is verified. The port reads it with python_int (rust/model/src/crypto.rs), which refuses the forms and answers the message of a ValueError the device does not raise. Decided as the paths are (the ledger of the wallet crate, entry 14). The words the port answers are another family, `unknown-error-text` (#479)."
+    "note": "The index of a verification is read with int() on the device (manager.py:267): 0x0, 1_0 and 0x3e8 are numbers, and the address is verified. The port reads it with python_int (rust/model/src/crypto.rs), which refuses the forms and answers the message of a ValueError the device does not raise. Decided as the paths are (the ledger of the wallet crate, entry 14). The words the port answers are another family, `unknown-error-text` (#479). The same on a wallet with a policy of m-of-n that the host added (`host_verify_address_multi`, 2026-12-18): the address at the index the device reads is verified, `error: Unknown error` on the port."
   },
   {
     "id": "wallet-name-over-usb",
@@ -240,26 +241,6 @@
       "port_line_prefix": "error: Invalid message encoding!"
     },
     "note": "a2b_base64 of the MicroPython of the device skips what is not the alphabet and takes loose padding; the port refuses anything but the canonical form. A decision of the port, written in its README."
-  },
-  {
-    "id": "mnemonic-spaces",
-    "state": "accepted",
-    "reference": "rust/wallet/src/mnemonic.rs, `is_valid`; DIV.mnemonic-spaces",
-    "kinds": [
-      "mnemonic_is_valid",
-      "seed",
-      "root_key"
-    ],
-    "when": {
-      "verdict": [
-        "value-mismatch",
-        "legacy-refuses",
-        "port-refuses",
-        "class-mismatch"
-      ],
-      "tag": "mnemonic:blanks"
-    },
-    "note": "bip39.mnemonic_is_valid of the device splits the words on one space and refuses a mnemonic with any other blank (a tab, a line break, a double space, U+3000); the port splits on any whitespace and makes a key of it: the words reach the seed and the root key. Kept: the words are the words whatever blank stands between them, and the key is the one of the mnemonic written with single spaces."
   },
   {
     "id": "qr-empty-payload",

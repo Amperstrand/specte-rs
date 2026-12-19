@@ -211,9 +211,12 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - A mnemonic reaches the device from the host as words: those of the legacy's backup
   request, or the first line of a text as its import reads it. The other forms its import
   knows (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build,
-  and are refused as a request no app knows. The words are split on any whitespace and the
-  ends are trimmed; the `bip39.mnemonic_is_valid` of the legacy splits on one space, and
-  refuses a leading, trailing or doubled one.
+  and are refused as a request no app knows. The words are read as the device reads them
+  (D21, 2026-12-18; `specte_wallet::mnemonic`): judged as written, split on one space, as
+  its `bip39.mnemonic_is_valid` does, and made a key of once the blanks of ASCII at their
+  ends are taken off, as its `set_mnemonic` does (`src/keystore/ram.py:62`). Until that
+  day the port read a key of words between any blanks (`DIV.mnemonic-spaces`, closed; the
+  record is `docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md`).
 - The hosts of the legacy are off from the boot until the PIN is set or entered
   (`Host.enabled` of `src/hosts/core.py`; the main menu calls `enable()` for its USB host,
   src/specter.py:334-338). The port is closed to its host for as long, by the model

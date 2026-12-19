@@ -10,8 +10,13 @@ answers, case by case:
 It ends with 0 when every case is at parity, is claimed by the ledger, or cannot be asked
 for a reason the tool knows; with 1 otherwise, and the rows say which case ended how. A run
 is reproduced by its seed (`--seed`, `2026-12-17` by default) and its counts; one row of it
-is asked again by `replay <rows.jsonl>`. `.venv/bin/python tools/differential/test_orchestrator.py -v`
-holds the tests of the tool.
+is asked again by `replay <rows.jsonl>`. Two files hold the tests of the tool:
+`.venv/bin/python tools/differential/test_orchestrator.py -v`, the verdicts, the ledger, the
+tags and the cases on answers made in the test; and
+`.venv/bin/python tools/differential/test_orchestrator_run.py -v`, the driver and the oracle on
+real cases, skipped where either binary is missing. The gate runs both (the list `tools_tests`
+of `tools/gate.sh`), and its `cargo test` leaves the driver built: every landing asks a fixed
+handful of cases of every kind of the port and of the device.
 
 ## The two sides
 
@@ -55,10 +60,24 @@ A case has a `cmd` and its fields. `KINDS` in `orchestrator.py` is the table; in
 | `host_addwallet` | `check_wallet`, then `add_wallet` and `listwallets` | `ADD_WALLET` of `WalletManager.process_host_command` (src/apps/wallets/manager.py), then `listwallets` |
 | `host_showaddr` | `RealCrypto::show_address("showaddr")` | `DERIVE_ADDRESS` of `WalletManager.process_host_command` (manager.py:275-286, `showaddr` :683-724) |
 | `host_verify_address` | `RealCrypto::show_address("verify_address")` | `VERIFY_ADDRESS` of `WalletManager.process_host_command` (manager.py:260-273) |
+| `host_showaddr_multi` | the same, with the redeem script of a wallet with a policy of m-of-n | the same, on the wallet with a policy that the host added (`find_wallet_from_address` :801-824) |
+| `host_verify_address_multi` | the same, on the wallet with a policy | the same, on the wallet with a policy |
 
 The two address commands run with a wallet the host added before the request (`add`), or
 without one: the `Default` wallet of the device is there on both sides. The host is answered
 the address `showaddr` shows, `success` for one it verified, or the refusal (`line`).
+
+The two `*_multi` kinds make that wallet one with a policy of m-of-n whose keys are the
+device's own, one account for each (`48h/<coin>/<n>h`, or the `84h` of BIP-84), on its branch
+0 or on the two. The tool builds the descriptor (`xpub_of`: the bytes of BIP-32 under the
+version of the coin), the redeem script of the wallet at an index (`m`, the keys pushed one
+after the other, `n CHECKMULTISIG`), and the address of that script under `wsh`, `sh-wsh` or
+`sh`: a third derivation, kept in the case as `expected`. `showaddr` is asked with the
+script and a path that places it, the whole derivation of one of the keys or the short one
+behind the fingerprint of the key; a verification with the address at the index the request
+names, on the first branch. Near them stand the same request for another index, the keys in
+another order, another wrapper, the origin of the keys under another fingerprint, and the
+address of the second branch.
 
 The `host_*` kinds compare the line a host reads, whole; the others compare the values the
 functions return, and for a refusal its **class** (`Error::class` of the crate against the
@@ -122,7 +141,8 @@ evidence in its `note`.
 and the name of the kind, each one mixing what a host sends with what stands near it (an
 empty request, a doubled blank, a number too far, an index out of range, a descriptor of
 another network, a key that is not a point). The keys of the descriptors are those of the
-test mnemonic, on both networks. The BC-UR cases keep a payload of at most 1000 bytes and a
+test mnemonic, on both networks; the wallets with a policy carry the keys of the mnemonic of
+their case. The BC-UR cases keep a payload of at most 1000 bytes and a
 part of at least five characters: more makes hundreds of parts, beyond the heap of the
 oracle, not of the encoder.
 

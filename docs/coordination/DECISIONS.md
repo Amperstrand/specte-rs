@@ -6,7 +6,8 @@ not count: the entry does, and the session that found the rule says so in its re
 
 Entries D1 to D8 below were given on 2026-12-09, in an interview with the owner in the session
 of the lane of #25. Entries D9 to D14 were given on 2026-12-12, during the consolidation window
-(`docs/windows/2026-12-11-ownership.md`, checkpoints nine and ten).
+(`docs/windows/2026-12-11-ownership.md`, checkpoints nine and ten). D21 was given on 2026-12-18,
+in the session of the lane `parity/differential-fuzz` (#501).
 
 ## D1. What merges without a word
 
@@ -135,8 +136,8 @@ On the simulator's engine (#278, #279, #317):
 This authorizes landing retirement C3 (`python/specter_harness/{__init__,device,keywords,serial_board}.py`,
 deletion of `python/specter_harness/rust_sim.py`, `tools/supervisor.py`, `tools/ab_report.py`)
 and C4 (`rust/sim/` removal) during the block with both runbook checks run by the landing session.
-D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under
-this entry as one commit.
+D1 and D9 hold unchanged after `2026-12-14T05:00Z`; a different word reverts any change made under this
+entry as one commit.
 
 ## D16. One engine: the loopback; rust/sim is deleted (2026-12-13)
 
@@ -234,3 +235,30 @@ of widget types of their own; (2) "rendered completely" keeps its meaning for th
 The word covers the change to the D1 files `tools/status.py` and `tools/supervisor.py` that this
 asks for, and nothing else of D1. D1 and D9 hold unchanged otherwise; a different word reverts any
 change made under this entry as one commit.
+
+## D21. Align with Specter-DIY; a difference from the device is a known divergence (2026-12-18)
+
+Given on 2026-12-18 by the owner, in the session of the lane `parity/differential-fuzz` (an
+opencode session, worktree `specte-rs-fuzz-diff`), recorded on #501, after the survey
+`docs/research/experiments/2026-12-18-invalid-mnemonics/README.md` and answering its question
+(whether an invalid mnemonic should be allowed with a warning; both messages of the owner are
+on #501):
+
+> lets document this and align with the other wallet best practices. we probably want to align with specter-diy and if we ever dont we should make it a known divergence. keep working at this and the remaining todos. commit and push as appropriate and merge as appropriate. work unattended for the next 8 or so hours
+
+This decides, for #501 and #88: (1) an invalid mnemonic (a word outside the list, a count BIP-39
+does not know, a checksum that does not verify) is refused as the legacy device refuses it, and no
+path of the port accepts one with a warning; (2) the port aligns with the legacy device, and where
+it does not the difference is recorded as a known divergence, with or before the change that
+makes it (`docs/parity.md`, "Known divergences"), as the divergences recorded under D14 and D16
+are; (3) the difference of that kind the port had, `mnemonic-spaces` (#88, line 4), is taken
+out: the port reads a mnemonic as the device reads it.
+
+The words "commit and push as appropriate and merge as appropriate" cover the pull requests of
+this lane for this work; each lands as D1 says, on a full gate with its evidence on it. Nothing of
+D1 changes: no file that judges is touched under this entry. D1 and D9 hold unchanged; a different
+word reverts any change made under this entry as one commit.
+
+Done by #502 (this entry, the survey and the record of the full run of the differential tool) and
+by #503 ((3): the port reads a mnemonic as the device reads it, and `DIV.mnemonic-spaces` is
+closed).

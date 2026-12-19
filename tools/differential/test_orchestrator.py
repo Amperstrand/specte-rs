@@ -3,13 +3,15 @@
 
     .venv/bin/python tools/differential/test_orchestrator.py -v
 
-The verdicts, the ledger and the tags are tried on answers made here, without the driver
-and without the oracle. One test runs the two of them on a handful of cases, and is
-skipped where either binary is missing.
+The verdicts, the ledger, the tags, the cases and the multiplication of the curve are tried
+on answers made here, without the driver and without the oracle. The tests that run the two
+of them on real cases are in `test_orchestrator_run.py`. The gate runs both files (the list
+`tools_tests` of `tools/gate.sh`).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -31,7 +33,7 @@ TAGS = {
     "path:radix", "path:underscore", "path:vtab", "path:negative", "path:range", "path:garbage",
     "msg:base64", "desc:taproot", "name:none", "name:empty", "name:ampersand", "name:blanks",
     "name:non-ascii", "qr:empty", "mnemonic:blanks", "addr:owned", "addr:unowned",
-    "addr:redeem", "index:radix", "index:invalid",
+    "addr:redeem", "addr:multi", "index:radix", "index:invalid",
 }
 
 
@@ -208,6 +210,12 @@ class TheTags(unittest.TestCase):
         self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?index=1_0", "owned": False}), {"addr:unowned", "index:radix"})
         self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?index=1h", "owned": False}), {"addr:unowned", "index:invalid"})
         self.assertEqual(orchestrator.tags({"cmd": "host_verify_address", "request": "bc1q?foo=1", "owned": False}), {"addr:unowned"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_showaddr_multi", "args": "wsh m/0 00", "owned": True,
+                                            "add": "Multi&wsh(multi(2,a,b))"}), {"addr:owned", "addr:redeem", "addr:multi"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_verify_address_multi", "request": "bc1q?index=0x5", "owned": False,
+                                            "add": "Multi&sh(multi(1,a))"}), {"addr:unowned", "index:radix", "addr:multi"})
+        self.assertEqual(orchestrator.tags({"cmd": "host_showaddr", "args": "wpkh m/0", "owned": True,
+                                            "add": "mine&wsh(multi(1,a))"}), {"addr:owned", "addr:multi"})
 
     def test_descriptors_names_payloads_and_words(self):
         self.assertEqual(orchestrator.tags({"cmd": "descriptor_parse", "descriptor": "tr(xpub)"}), {"desc:taproot"})
@@ -260,10 +268,106 @@ class TheCases(unittest.TestCase):
             orchestrator.address_of(WORDS, "", "m", "tr", "main")
 
     def test_the_int_of_micropython(self):
-        read = ["5", " 5 ", "+5", "005", "0x5", "1_0", "\x0b1", "007", "0x", "-0x10", "0b11"]
-        self.assertEqual([orchestrator._mp_int(text) for text in read], [5, 5, 5, 5, 5, 10, 1, 7, 0, -16, 3])
-        for text in ["1h", "", "1.0", "_1", "1_", "1__0", "0xg", "0b12", "+", "-", "00x10"]:
+        # what the simulator of the legacy reads (`bin/micropython_unix`, 2026-12-18)
+        read = {"5": 5, " 5 ": 5, "+5": 5, "005": 5, "0x5": 5, "1_0": 10, "\x0b1": 1, "007": 7, "-0x10": -16, "0b11": 3,
+                "0X5": 5, "0B11": 3, "0O17": 15, "08": 8, "_1": 1, "1_": 1, "1__0": 10, "0x_5": 5, "0x_5_0": 80,
+                "1_000": 1000, "-_1": -1, "_": 0, "0x_": 0, "-_": 0, " _ ": 0}
+        self.assertEqual([orchestrator._mp_int(text) for text in read], list(read.values()))
+        for text in ["0x", "0X", "0b", "1h", "", "1.0", "0xg", "0b12", "0o18", "+", "-", "00x10", "_0x5", "0_x5",
+                     "_-1", "-\x0b1", "\xa01", "1\xa0", "1 0", "1e3", "\u0663"]:
             self.assertIsNone(orchestrator._mp_int(text), text)
+
+    def test_the_keys_of_the_table_are_the_test_mnemonic_s_own(self):
+        # every key of the table passes its checksum, and under its version are the bytes
+        # `xpub_of` derives for the test mnemonic
+        alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+        def fields(text):
+            number = 0
+            for char in text:
+                number = number * 58 + alphabet.index(char)
+            raw = number.to_bytes(82, "big")
+            self.assertEqual(hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4], raw[-4:], text)
+            return raw[4:-4]
+
+        for (coin, derivation), (plain, slip) in orchestrator.KEYS.items():
+            derived = fields(orchestrator.xpub_of(orchestrator.TEST_WORDS, "", "m/" + derivation, coin))
+            self.assertEqual(fields(plain), derived, (coin, derivation))
+            self.assertEqual(fields(slip), derived, (coin, derivation))
+        self.assertTrue(orchestrator.xpub_of(orchestrator.TEST_WORDS, "", "m/0", "0").startswith("xpub"))
+        self.assertTrue(orchestrator.xpub_of(orchestrator.TEST_WORDS, "", "m/0", "1").startswith("tpub"))
+
+    def test_a_wallet_with_a_policy_is_asked_with_its_own_script(self):
+        alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+        def passes_checksum(text):
+            number = 0
+            for char in text:
+                number = number * 58 + alphabet.index(char)
+            raw = number.to_bytes(82, "big")
+            self.assertEqual(hashlib.sha256(hashlib.sha256(raw[:-4]).digest()).digest()[:4], raw[-4:], text)
+
+        def wallet(case):
+            """The wrapper, the m of the m-of-n, whether the wallet sorts its keys, the keys."""
+            _, descriptor = case["add"].split("&", 1)
+            if descriptor.startswith("sh(wsh("):
+                wrapper, inner = "sh-wsh", descriptor[7:-2]
+            elif descriptor.startswith("sh("):
+                wrapper, inner = "sh", descriptor[3:-1]
+            else:
+                self.assertTrue(descriptor.startswith("wsh("), descriptor)
+                wrapper, inner = "wsh", descriptor[4:-1]
+            ordered = inner.startswith("sortedmulti(")
+            needed, rest = inner[inner.index("(") + 1:-1].split(",", 1)
+            keys = [rest] if ",[" not in rest else [rest.split(",[")[0]] + ["[" + key for key in rest.split(",[")[1:]]
+            return wrapper, int(needed), ordered, keys
+
+        def prefix(network, wrapper):
+            self.assertIn(network, ("main", "test", "regtest", "signet"))
+            return ("bc1q" if network == "main" else "bcrt1q" if network == "regtest" else "tb1q") \
+                if wrapper == "wsh" else ("3" if network == "main" else "2")
+
+        shown = orchestrator.generate("policy", 200, ["host_showaddr_multi"])
+        self.assertGreater(sum(1 for case in shown if case["owned"]), 50)
+        for case in shown:
+            wrapper, needed, ordered, keys = wallet(case)
+            self.assertLessEqual(needed, len(keys), case)
+            self.assertIn(len(keys), (2, 3), case)
+            # one account for each key, of the coin of the network, its key of the coin's version
+            origins = [key.split("]")[0] for key in keys]
+            self.assertEqual(len(set(origins)), len(keys), case)
+            for key in keys:
+                self.assertRegex(key.split("]")[0], r"^\[[0-9a-f]{8}/(48|84)h/[01]h/[0-3]h$")
+                self.assertEqual(key.split("]")[0].split("/")[2], "0h" if case["network"] == "main" else "1h")
+                extended = key.split("]", 1)[1]
+                self.assertIn(extended.rsplit("/", 2)[-2], ("{0,1}", "0"), case)
+                self.assertEqual(extended.startswith("tpub"), case["network"] != "main", case)
+                passes_checksum(extended.split("/")[0])
+            asked, path, hexed = case["args"].split(" ")
+            self.assertIn(asked, ("wsh", "sh-wsh", "sh"))
+            self.assertRegex(path, r"^(m|[0-9a-f]{8})/(48|84)h/[01]h/[0-3]h/[01]/[0-9]+$|^[0-9a-f]{8}/[01]/[0-9]+$")
+            script = bytes.fromhex(hexed)
+            self.assertEqual((script[0] - 0x50, script[-2] - 0x50, script[-1]), (needed, len(keys), 0xAE), case)
+            pushed = [script[1 + 34 * i:35 + 34 * i] for i in range(len(keys))]
+            self.assertEqual(len(script), 3 + 34 * len(keys), case)
+            self.assertTrue(all(item[:1] == b"\x21" and item[1] in (2, 3) for item in pushed), case)
+            if ordered and case["owned"]:
+                self.assertEqual(pushed, sorted(pushed), case)
+            if case["owned"]:
+                self.assertEqual(asked, wrapper, case)
+                self.assertTrue(case["expected"].startswith(prefix(case["network"], wrapper)), case)
+            else:
+                self.assertNotIn("expected", case)
+        verified = orchestrator.generate("policy-v", 200, ["host_verify_address_multi"])
+        self.assertGreater(sum(1 for case in verified if case["owned"]), 30)
+        for case in verified:
+            wrapper, needed, ordered, keys = wallet(case)
+            scheme, rest = case["request"].split(":", 1)
+            self.assertEqual(scheme.lower(), "bitcoin")
+            address, index = rest.split("?index=")
+            self.assertTrue(address.startswith(prefix(case["network"], wrapper)), case)
+            if case["owned"]:
+                self.assertIn(orchestrator._mp_int(index.split("&")[0]), (0, 1, 5), case)
 
     def test_the_address_commands_make_what_the_wallets_app_reads(self):
         shown = orchestrator.generate("showaddr", 300, ["host_showaddr"])
@@ -327,76 +431,24 @@ class TheCases(unittest.TestCase):
         self.assertEqual([(case["id"], case["path"]) for case in cases], [(7, "m/0"), (8, "m/1"), (11, "m/2")])
 
 
-class TheRun(unittest.TestCase):
-    """The two processes on a handful of real cases: skipped without the binaries."""
+class TheCurve(unittest.TestCase):
+    """The multiplication of the generator that the address derivation stands on."""
 
-    def setUp(self):
-        if not orchestrator.DRIVER.is_file():
-            self.skipTest("no driver at %s: cargo build -p specte-fuzz-driver" % orchestrator.DRIVER)
-        try:
-            self.root = orchestrator.default_legacy_root()
-        except SystemExit as error:
-            self.skipTest(str(error))
-        if not (self.root / "bin" / "micropython_unix").is_file():
-            self.skipTest("no oracle binary in %s" % self.root)
-        self.held = tempfile.TemporaryDirectory(prefix="specte-diff-")
-        self.port = orchestrator.Port(orchestrator.DRIVER)
-        self.legacy = orchestrator.Legacy(self.root, Path(self.held.name))
+    def test_the_generator_is_multiplied_as_by_hand(self):
+        rng = random.Random("the-curve")
+        for number in [0, 1, 2, 15, 16, 17, 2 ** 128 - 1, 2 ** 128 + 1, 2 ** 255,
+                       orchestrator._CURVE_N - 1, orchestrator._CURVE_N + 5, 2 ** 256 + 12345,
+                       *(rng.getrandbits(256) for _ in range(40))]:
+            self.assertEqual(orchestrator._point_mul(number),
+                             orchestrator._point_mul_by_hand(number), number)
 
-    def tearDown(self):
-        self.port.stop()
-        self.legacy.stop()
-        self.held.cleanup()
-
-    def test_a_handful_of_cases_ends_on_parity_or_on_an_entry_of_the_ledger(self):
-        self.port.start()
-        self.legacy.start()
-        cases = [case for kind in ("host_xpub", "path_parse", "aead_encrypt") for case in orchestrator.generate("the-run", 8, [kind])]
-        seen = set()
-        for case in cases:
-            port, legacy = self.port.ask(case), self.legacy.ask(case)
-            verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-            # `compare` gives the verdict and the entry that claims it: a claimed divergence
-            # keeps its verdict and is `known` in the summary of a run
-            self.assertTrue(verdict in ("parity", "unreachable-input") or entry is not None, (case, port, legacy, verdict))
-            seen.add("known" if entry else verdict)
-        self.assertTrue({"parity", "known"} <= seen, seen)
-
-    def test_the_owned_addresses_are_shown_verified_and_alike_on_the_two_sides(self):
-        # the address the tool derives itself is the one the device answers, and the port
-        self.port.start()
-        self.legacy.start()
-        asked = 0
-        for case in orchestrator.generate("owned", 80, ["host_showaddr", "host_verify_address"]):
-            if not case["owned"]:
-                continue
-            port, legacy = self.port.ask(case), self.legacy.ask(case)
-            if "unreachable" in port or "unreachable" in legacy:
-                # no key of these words
-                continue
-            if case["cmd"] == "host_verify_address":
-                self.assertEqual(legacy["line"], "success", (case, legacy))
-                if "index:radix" in orchestrator.index_tags(case["request"]):
-                    # the port reads the index another way (#467): claimed, or a finding
-                    verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-                    self.assertIsNotNone(entry, (case, port, verdict))
-                    continue
-            verdict, entry = orchestrator.compare(case["cmd"], case, port, legacy, False, orchestrator.load_ledger())
-            self.assertEqual((verdict, entry), ("parity", None), (case, port, legacy))
-            if case["cmd"] == "host_verify_address":
-                self.assertEqual(port["line"], "success", (case, port))
-            else:
-                script, path = case["args"].split(" ")[:2]
-                path = path if path.startswith("m") else "m" + path[8:]
-                self.assertEqual(port["line"], orchestrator.address_of(case["words"], case.get("passphrase", ""), path, script, case["network"]), case)
-            asked += 1
-        self.assertGreater(asked, 5)
-
-    def test_the_test_words_give_the_fingerprint_of_the_device_on_both_sides(self):
-        self.port.start()
-        self.legacy.start()
-        case = {"id": 1, "cmd": "host_fingerprint", "words": WORDS, "network": "regtest"}
-        self.assertEqual(self.port.ask(case), self.legacy.ask(case))
+    def test_the_sum_of_two_multiplications_is_the_multiplication_of_the_sum(self):
+        rng = random.Random("the-sum")
+        for _ in range(20):
+            one, other = rng.getrandbits(200), rng.getrandbits(200)
+            self.assertEqual(orchestrator._point_add(orchestrator._point_mul(one),
+                                                      orchestrator._point_mul(other)),
+                             orchestrator._point_mul(one + other))
 
 
 if __name__ == "__main__":

@@ -144,6 +144,8 @@ const COMMANDS: &[&str] = &[
     "host_addwallet",
     "host_showaddr",
     "host_verify_address",
+    "host_showaddr_multi",
+    "host_verify_address_multi",
 ];
 
 /// The answer to one case, by its command.
@@ -370,7 +372,9 @@ fn answer(keys: &mut Keys, case: &Fields) -> Value {
         | "host_signmessage"
         | "host_addwallet"
         | "host_showaddr"
-        | "host_verify_address" => host(case),
+        | "host_verify_address"
+        | "host_showaddr_multi"
+        | "host_verify_address_multi" => host(case),
         other => json!({ "unreachable": format!("unknown command {other:?}") }),
     }
 }
@@ -419,14 +423,17 @@ fn host(case: &Fields) -> Value {
             "addwallet": wallet_added(&mut crypto, args),
             "listwallets": line(crypto.answer("listwallets", "", network_name)),
         }),
-        "host_showaddr" | "host_verify_address" => {
+        "host_showaddr"
+        | "host_verify_address"
+        | "host_showaddr_multi"
+        | "host_verify_address_multi" => {
             // a wallet the host added before the request, or none: the `Default` wallet is
             // there in both
             let added = match case.get("add").and_then(Value::as_str) {
                 Some(add) => wallet_added(&mut crypto, add),
                 None => String::from("none"),
             };
-            let (word, request) = if text(case, "cmd") == "host_showaddr" {
+            let (word, request) = if text(case, "cmd").starts_with("host_showaddr") {
                 ("showaddr", format!("showaddr {args}"))
             } else {
                 // no command word: the wallets app reads the request as one to verify an

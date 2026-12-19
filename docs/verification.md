@@ -52,7 +52,7 @@ a lane never runs it on its own work. In mode `all` it takes seventeen steps, in
 | 14 | Robot, target `legacy_sim` | the real legacy firmware, up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`); one union, written only when every story ran exactly once |
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
-| 17 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why |
+| 17 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/differential/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why |
 
 The gate, the nightly run and the specgen ladder run no leg of `rust_sim`: the `rust_sim`
 target was removed from the harness on 2026-12-13, and its crate, `rust/sim`, is deleted (D16).
@@ -118,8 +118,9 @@ with `--card`, fifteen of fifteen pass (including `card`, `sd-host`, and `power-
 What is owed is written down, and read from the tree:
 
 - `port/ledger.json` is the hand-written half: 28 security invariants with the test that is
-  their proof, 39 divergences from the legacy (29 open, 10 closed, including
-  `DIV.qr-code-drawn-once` closed by #315), the runs of the tiers, the journeys.
+  their proof, 40 divergences from the legacy (29 open, 11 closed, including
+  `DIV.qr-code-drawn-once` closed by #315 and `DIV.mnemonic-spaces` closed under D21), the
+  runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
   `docs/coordination/OBLIGATIONS.md`. At `2dafb20`: 367 owed (359 open, 8 in course), none
   waived, in 139 work units. By kind: 97 transitions, 85 stand-ins, 46 rows of the port map,
@@ -238,13 +239,15 @@ Since 2026-12-14 (#342/#382, `docs/coordination/DECISIONS.md` D17), the tests of
 run in the gate and nightly, each file alone, and every `test_*.py` of `rust/board/tools/`,
 `tools/` and `python/` is in one of three places:
 
-- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 65 files (51 `test_*.py` of
-  `rust/board/tools/`, `tools/specgen/` and `tools/`, and 14 `tools/test_*.sh`),
-  834 tests (832 passed, 2 skipped by a test) at `16062e85`, read by the gate of #488; the file
-  that joined is `tools/test_ur_patch_guard.py`, of which one test reads this tree: where
-  every workspace takes `ur` from (#487). A file goes in the list when the worst of three
-  runs alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in the script),
-  and never by a glob.
+- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
+  `rust/board/tools/`, `tools/differential/`, `tools/specgen/` and `tools/`, and 14
+  `tools/test_*.sh`), 873 tests (871 passed, 2 skipped by a test) at `097ceed4`, read by the
+  gate of #500; the files that joined are the two of the differential tool
+  (`tools/differential/`): `test_orchestrator.py`, and `test_orchestrator_run.py`, which asks
+  a fixed handful of cases of every kind of the port and of the device (the driver, which the
+  step of cargo builds, and the oracle). A file goes in the list when the worst of three runs
+  alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in the script), and never
+  by a glob.
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).

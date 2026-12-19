@@ -261,9 +261,10 @@ fn unknown() -> String {
     String::from("error: Unknown error")
 }
 
-/// The whitespace MicroPython steps over in the text it reads a number from: that of
-/// ASCII (a no-break space is not one, measured).
-fn is_space(c: char) -> bool {
+/// The whitespace MicroPython steps over in the text it reads a number from, and the
+/// one its `str.strip()` takes off the ends of a text: that of ASCII (a no-break space
+/// is not one, measured).
+pub(crate) fn is_space(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
 }
 
