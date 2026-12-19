@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048; the lane infra/simulation-first of 2026-12-12 (worktree specte-rs-simulation-first, #266) added IMP-049 to IMP-051; the lane parity/differential-fuzz of 2026-12-17 (worktree specte-rs-fuzz-diff) added IMP-052 and the evidence of its experiment",
  "status_values": {
   "proposed": "described from evidence, nothing run",
@@ -2074,7 +2074,8 @@
     "2026-12-18: the gate runs the tests of the tool: `tools/differential/test_orchestrator.py` (32 tests, 3.7 s) and `tools/differential/test_orchestrator_run.py` (4 tests, 2.8 s; the driver and the oracle on a fixed handful of cases of every kind) are two lines of `tools_tests` in `tools/gate.sh`, decided under D9 as #488 did; `cargo test` builds the driver for an integration test of its crate. The multiplication of the generator reads a table now: an address of the test mnemonic is derived in 3.4 ms where it took 29 ms",
     "2026-12-18: #500: the tool asks `showaddr` and `verify_address` on a wallet with a policy of m-of-n that the host added (`host_showaddr_multi`, `host_verify_address_multi`): docs/research/experiments/2026-12-18-differential-multisig/README.md, 10,000 cases (400 of each of the 25 kinds), 8,687 at parity, 931 known on 12 families all accepted, 382 unreachable, none unexplained; the 252 addresses of the wallets with a policy that were to succeed were the tool's own third derivation on the two sides; the port derives and finds the addresses of a wallet with a policy as the device does",
     "2026-12-18: #502: the full run of `main` at `9a84e819`, seed `2026-12-18-evening`, 1,000 cases of each of the 25 kinds: 21,691 at parity, 2,289 known on 12 families all accepted, 1,020 unreachable on both sides (a mnemonic with its last word taken off or replaced, refused alike), none unexplained (docs/research/experiments/2026-12-18-differential-multisig/full-run-of-main.md)",
-    "2026-12-18: #503: the family `mnemonic-spaces` leaves the ledger of the tool, the first a change of the product takes out: the port reads a mnemonic as the device reads it (D21, #501), and on the same 25,000 cases 22,098 are at parity, 1,882 known on 11 families all accepted, 1,020 unreachable; 407 rows moved to parity and no other row moved (docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md)"
+    "2026-12-18: #503: the family `mnemonic-spaces` leaves the ledger of the tool, the first a change of the product takes out: the port reads a mnemonic as the device reads it (D21, #501), and on the same 25,000 cases 22,098 are at parity, 1,882 known on 11 families all accepted, 1,020 unreachable; 407 rows moved to parity and no other row moved (docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md)",
+    "2026-12-19: #508: two kinds more (`host_import_mnemonic`, `host_backup`, IMP-053), the run of seed `2026-12-19-morning`, 1,000 cases of each of the 27 kinds: 22,810 at parity, 3,239 known on 16 families (12 accepted, 4 open: #88, #176 and the two of #506), 951 unreachable on both sides, none unexplained, exit 0 (docs/research/experiments/2026-12-19-differential-model-doors/README.md)"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2095,7 +2096,8 @@
     "tools/differential/",
     "docs/research/experiments/2026-12-18-differential-addresses/README.md",
     "docs/research/experiments/2026-12-18-differential-multisig/full-run-of-main.md",
-    "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md"
+    "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md",
+    "docs/research/experiments/2026-12-19-differential-model-doors/README.md"
    ],
    "related": [
     "IMP-016",
@@ -2110,12 +2112,14 @@
    "kind": "production",
    "category": "test-quality",
    "priority": "P2",
-   "status": "proposed",
+   "status": "done",
    "hypothesis": "Generated requests sent to the door the model has for a host request (`Model::host_begin`), the bare words of an import and `bip39:` with a phrase, asked of the device at the same time, show where the model hands the wallet other words than the legacy hands its keystore. The eight kinds of the host ask the wallet of the port directly, and no generated case asked those two doors when #503 found that the model trimmed both with a wider set than the device strips with.",
    "evidence": [
     "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md, Limits: the kinds of the host ask the `Crypto` seam of the port (`root_key`), not `Model::host_begin`; what the model hands the wallet for an import and for a backup is pinned by two tests with a wallet of the test, and by reading",
     "rust/model/src/host.rs before #503: the first line of an import was trimmed with `str::trim` (U+00A0, U+2028, U+3000 taken) where the legacy judges the line as it is cut (src/specter.py:669-670), and the words of a backup likewise where the legacy strips six characters (src/apps/backup.py:23; `str.strip()` of its MicroPython, measured: docs/research/experiments/2026-12-18-invalid-mnemonics/strip_set.txt)",
-    "tools/differential/orchestrator.py: the kinds `host_*` go through the wallets app of the legacy and `Crypto` of the port; no kind reaches `mnemonic.imported` or `prompt.backup`"
+    "tools/differential/orchestrator.py: the kinds `host_*` go through the wallets app of the legacy and `Crypto` of the port; no kind reaches `mnemonic.imported` or `prompt.backup`",
+    "2026-12-19: #508: the two kinds are in the run and in the fixed handful of the gate. Seed `2026-12-19-morning`, 1,000 cases of each (in a run of 27,000): `host_import_mnemonic` 1,000 known on five families (246 `import-answer`, accepted, #150; 172 `import-other-forms`, #88; 91 `door-routing-by-shape` and 37 `door-routing-by-word`, #506; 454 `import-refused-text`, #176), `host_backup` 661 at parity and 339 known (334 `import-refused-text`, 5 `import-other-forms`); none unreachable, nothing unexplained, exit 0. For a text of valid words the two sides open the same screen with the same words and hold the same key after the request, 246 of 246; a phrase of the backup that makes no mnemonic is refused alike, 420 of 420 (docs/research/experiments/2026-12-19-differential-model-doors/README.md)",
+    "2026-12-19: #508: measured on the way: the import door of the device reads a digital form (four digits a word) and a raw one (16 to 32 bytes whose count is a multiple of 4) that the models do not (#88); the device loads the key on Confirm and its host answers `error: User cancelled` (#150, accepted); the models read the shape of a request behind a first word that is no command, and the Rust model answers `import_mnemonic` and `verify_address`, which no app of the device has (#506, filed); the fingerprint of a device without a key is `error: Unknown error` on the device and `error: Device is locked` on the port (#507, filed)"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2131,11 +2135,17 @@
    "estimated_effort": "a day: two generators, a question of the port and of the device each, the compare of a first screen",
    "risk": "low: a tool and a crate that no code of the product calls",
    "owner_approval_required": false,
-   "artifacts": [],
+   "artifacts": [
+    "docs/research/experiments/2026-12-19-differential-model-doors/README.md",
+    "docs/research/experiments/2026-12-19-differential-model-doors/summary-run.json"
+   ],
    "related": [
     "IMP-052",
-    "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md"
-   ]
+    "docs/research/experiments/2026-12-18-invalid-mnemonics/alignment.md",
+    "#506",
+    "#507"
+   ],
+   "measured": "2026-12-19, seed `2026-12-19-morning`, 1,000 cases of each of the two kinds: 661 at parity, 1,339 known on five families of the ledger of the tool (one accepted, four open on #88, #176 and #506), none unreachable, nothing unexplained; the whole run of 27 kinds ends with 0 in the strict mode. The three criteria hold. Nothing of the product was changed: what differs is decided, filed, or both."
   }
  ]
 }

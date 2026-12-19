@@ -26,6 +26,8 @@ A verdict is one of:
 - `class-mismatch`, `value-mismatch`, `port-refuses`, `legacy-refuses`: what it says;
 - `line-mismatch`: a host command answers another line (the port refuses where the legacy
   answers, or the reverse);
+- `screen-mismatch`: a door of a mnemonic opens another screen, or a table of other
+  words (the port refuses where the device asks to confirm, or the reverse);
 - `refusal-text`: a host command is refused on both sides, with another text;
 - `port-panic`, `port-crashed`, `legacy-crashed`: a process died on the case;
 - `out-of-domain`: the typed API of the port has no room for the input (a key that is
@@ -60,6 +62,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+import doors
 
 ROOT = Path(__file__).resolve().parents[2]
 # where the tools of the tree build (`tools/regen.py`, `tools/obligations.py`): `build/cargo-target`
@@ -751,6 +755,8 @@ def tags(case: dict) -> set:
         words = case.get("words", "")
         if words != " ".join(words.split()):
             found.add("mnemonic:blanks")
+    if kind in ("host_import_mnemonic", "host_backup"):
+        found |= door_tags(case)
     return found
 
 
@@ -786,6 +792,209 @@ def g_host_signmessage(rng):
 def g_host_addwallet(rng):
     words, _ = mnemonic_of(rng, whitespace=False)
     return {"cmd": "host_addwallet", "words": words, "network": network_of(rng), "args": addwallet_of(rng)}
+
+
+# ---------------------------------------------------------------- the doors of a mnemonic
+# the blanks the device strips with `str.strip()` (measured on its simulator: the six of
+# ASCII), and the others, which it leaves where they stand
+DEVICE_BLANKS = " \t\n\r\x0b\x0c"
+OTHER_BLANKS = ["\xa0", "\u3000", "\x200b"]
+# what the model reads in the first 40 bytes of a request whose first word is no command
+# (`cmd_of`, rust/model/src/host.rs:64-78), as the wallets app reads it where the device
+# sends one there (`doors.py`); and the first words of these cases, none a command
+SHAPED_TAILS = [" index=0", " index=abc", " bitcoin:bc1qqq", " BITCOIN:BC1QQQ", " cHNidP8B", " &wpkh(x)",
+                " tr(x)", " sh(wsh(", " wsh(multi(2,x,x))"]
+SHAPED_HEADS = ["abandon", "zoo", "x", "My wallet", "abandonn", "123", "0x10"]
+# words that are commands of the table of the model and the prefix of no app of the device
+# (`cmd_of`, rust/model/src/host.rs:43-63): the model answers them, the device does not
+WORDED_HEADS = ["import_mnemonic", "verify_address", "backup", "set_mnemonic"]
+
+
+def _english():
+    """The word list of BIP-39, read once."""
+    global _WORDLIST
+    try:
+        return _WORDLIST
+    except NameError:
+        from mnemonic import Mnemonic
+        _WORDLIST = Mnemonic("english")
+        return _WORDLIST
+
+
+def _is_mnemonic(text: str) -> bool:
+    """Whether a phrase is a mnemonic as the device judges one (`bip39.mnemonic_is_valid`):
+    words of its list between single blanks, and the checksum; the checksum is asked of the
+    `mnemonic` package."""
+    words = text.split(" ")
+    if len(words) not in (12, 15, 18, 21, 24) or any(word not in _english().wordlist for word in words):
+        return False
+    return _english().check(text)
+
+
+def valid_words_of(rng: random.Random):
+    """A mnemonic the key of a device is made of: the test words, or one made of entropy
+    of the seed."""
+    if rng.random() < 0.4:
+        return TEST_WORDS
+    return _english().to_mnemonic(rng.randbytes(pick(rng, [16, 20, 24, 28, 32])))
+
+
+def digital_of(rng: random.Random, valid: str) -> str:
+    """The digital form of a device (src/specter.py:662-665): four digits a word, the index
+    of the word in the list; sometimes a word outside the list, sometimes another
+    checksum."""
+    index_of = {word: i for i, word in enumerate(_english().wordlist)}
+    digits = ["%04d" % index_of[word] for word in valid.split(" ")]
+    roll = rng.random()
+    if roll < 0.7:
+        return "".join(digits)
+    if roll < 0.85:
+        digits[pick(rng, range(len(digits)))] = pick(rng, ["9999", "2048", "abcd", "-001"])
+        return "".join(digits)
+    digits[-1] = "%04d" % ((int(digits[-1]) + pick(rng, [1, 2, 3])) % 2048)
+    return "".join(digits)
+
+
+def raw_of(rng: random.Random) -> str:
+    """The raw form of a device (src/specter.py:666-668): 16 to 32 bytes, in the characters
+    a case can carry (a request is a text). The door makes a mnemonic of a multiple of 4
+    bytes only (`mnemonic_from_bytes`, embit bip39.py:99-101): 18 and 30 make none."""
+    return rng.randbytes(pick(rng, [8, 10, 12, 16, 9, 15])).hex()
+
+
+def import_request_of(rng: random.Random) -> str:
+    """A request a host sends where a mnemonic could be: a line of words, of which the door
+    of the device reads the first line (src/specter.py:668-671); the other forms the device
+    knows, digital and raw; a first word that is no command followed by what the model
+    reads as a wallet to add or an address to verify; or a word that is a command of the
+    model and the prefix of no app."""
+    roll = rng.random()
+    if roll < 0.62:
+        text, _ = mnemonic_of(rng, whitespace=True)
+        if rng.random() < 0.05:
+            # past the 240 bytes the door reads (src/specter.py:654): what stands after them
+            # is what the device prints of the request when it refuses it
+            text += " " * pick(rng, [200, 250])
+        # the USB host answers an empty request itself (src/hosts/usb.py:70-73)
+        return text or " "
+    if roll < 0.74:
+        return digital_of(rng, valid_words_of(rng))
+    if roll < 0.82:
+        return raw_of(rng)
+    if roll < 0.92:
+        return pick(rng, SHAPED_HEADS) + pick(rng, SHAPED_TAILS)
+    head = pick(rng, WORDED_HEADS)
+    if rng.random() < 0.15:
+        return head
+    return head + " " + pick(rng, [valid_words_of(rng), mnemonic_of(rng, whitespace=False)[0], "not a mnemonic"])
+
+
+def backup_request_of(rng: random.Random) -> str:
+    """A request of the backup app: `bip39:` and a phrase, as a file of a backup names it
+    and as it is mistyped. The app claims the request by its first word (`bip39:` alone)
+    and strips the phrase with `str.strip()` of the device (src/apps/backup.py:20-23): the
+    blanks of ASCII at its ends go, the others stay and make the phrase no mnemonic. With
+    another blank than the space after the colon, no app claims the request: the door of
+    the import reads it."""
+    valid = valid_words_of(rng)
+    words = valid.split(" ")
+    roll = rng.random()
+    if roll < 0.55:
+        body = valid
+    elif roll < 0.62:
+        body = pick(rng, [" ", "  ", "\t", " \t"]).join(words)
+    elif roll < 0.70:
+        body = pick(rng, ["\n", "\r\n", " \n", "\n ", "\r", "\x0b", "\x0c"]).join(words)
+    elif roll < 0.74:
+        body = " ".join(words[:-1] + [pick(rng, ["abandons", "zoo", "AbOut", "", "abou", "123"])])
+    elif roll < 0.80:
+        body = " ".join(words + words[: pick(rng, [1, 3, 12])])
+    elif roll < 0.86:
+        body = " ".join(words[:-1])
+    elif roll < 0.92:
+        body = " ".join(word.upper() if rng.random() < 0.5 else word.capitalize() for word in words)
+    else:
+        body = pick(rng, ["", "not a mnemonic", "abandon", ",".join(words)])
+    around = pick(rng, ["", "", "", " ", "  ", "\t", "\r\n", " \t", "\x0b", "\x0c",
+                        "\xa0", "\u3000", "\x200b", " \xa0", "\xa0 "])
+    request = "bip39:" + pick(rng, [" ", " ", " ", "  ", "", "\t"]) + body + around
+    if rng.random() < 0.05:
+        request += pick(rng, ["\n", "\r\n"]) + pick(rng, ["", "x"])
+    return request
+
+
+def key_before(rng: random.Random) -> dict:
+    """The key the device holds before the request, or none: a device waits for a mnemonic
+    as often as it holds one."""
+    if rng.random() < 0.5:
+        return {}
+    # a key that is one: words that make no key would ask nothing of either side
+    _, passphrase = mnemonic_of(rng, whitespace=False)
+    return {"words": valid_words_of(rng), "passphrase": passphrase}
+
+
+def g_host_import_mnemonic(rng):
+    request = import_request_of(rng)
+    while doors.claimed_elsewhere(request.encode()):
+        request = import_request_of(rng)
+    return {"cmd": "host_import_mnemonic", "request": request, "network": network_of(rng), **key_before(rng)}
+
+
+def g_host_backup(rng):
+    return {"cmd": "host_backup", "request": backup_request_of(rng), "network": network_of(rng), **key_before(rng)}
+
+
+def door_tags(case: dict) -> set:
+    """What a request of a door of a mnemonic is, as the two sides read it apart from the
+    doors themselves: the form the door of the device takes it in (`maybe_import_mnemonic`,
+    src/specter.py:654-671: `text`, `digital`, `binary`); the app of the backup where its
+    first word is `bip39:` (`app`); what the model reads by the shape of the request where
+    the device reads none (`shaped`, the device needing no first word: `get_prefix`,
+    src/app.py:32-43) or by a word that is a command of its table alone (`worded`); the
+    blanks of ASCII it carries, and the others; and the key the device holds before."""
+    request = case.get("request", "")
+    raw = request.encode()[:240]
+    found = {"key:none" if "words" not in case else "key:before"}
+    stripped = raw.strip(DEVICE_BLANKS.encode())
+    if 48 <= len(stripped) <= 96 and len(stripped) % 12 == 0 and b" " not in stripped:
+        found |= {"door:digital", "door:other-form"}
+    elif 16 <= len(raw) <= 32:
+        found |= {"door:binary", "door:other-form"}
+    else:
+        found.add("door:text")
+    if request.split(" ")[0] == "bip39:":
+        found.add("door:app")
+    head = raw[:40]
+    marked = (head.startswith(b"cHNi") or head.startswith(b"UR:BYTES/")
+              or ((b"&" in head or b"tr(" in head or b"wsh(" in head or b"sh(" in head) and b"?" not in head)
+              or b"bitcoin:" in head or b"BITCOIN:" in head or b"index=" in head)
+    if marked and (b" " in raw[:20] or len(raw) < 20) and doors.claimed_elsewhere(raw) is None:
+        found.add("door:shaped")
+    # `backup` and `set_mnemonic` are refused by the model as by the device; the two others
+    # are answered by it
+    if request.split(" ")[0] in ("import_mnemonic", "verify_address"):
+        found.add("door:worded")
+    if "door:text" in found and "door:app" not in found:
+        line = raw.decode("utf-8", "replace").split("\r")[0].split("\n")[0]
+        if _is_mnemonic(line):
+            found.add("door:words-valid")
+        else:
+            found.add("door:words-invalid")
+        if line.strip(DEVICE_BLANKS) != line or "  " in line or any(c in line for c in "\t\x0b\x0c"):
+            found.add("door:blank-ascii")
+        if any(blank in line for blank in OTHER_BLANKS):
+            found.add("door:blank-other")
+    if "door:app" in found:
+        phrase = request[len("bip39:"):]
+        stripped = phrase.strip(DEVICE_BLANKS)
+        found.add("door:words-valid" if _is_mnemonic(stripped) else "door:words-invalid")
+        # `bip39: ` and the words is the form of a backup: more blanks at the ends is a case
+        # of blanks, and a blank inside the phrase stays there
+        if phrase not in (stripped, " " + stripped) or "  " in stripped or any(c in stripped for c in "\t\n\r\x0b\x0c"):
+            found.add("door:blank-ascii")
+        if any(blank in phrase for blank in OTHER_BLANKS):
+            found.add("door:blank-other")
+    return found
 
 
 def g_host_showaddr(rng):
@@ -1020,6 +1229,10 @@ KINDS = {
         Kind("host_addwallet", g_host_addwallet, "`check_wallet` then `add_wallet` and `listwallets` of `RealCrypto`, and `ADD_WALLET` in `WalletManager.process_host_command` (src/apps/wallets/manager.py)"),
         Kind("host_showaddr", g_host_showaddr, "`RealCrypto::show_address(\"showaddr\")` and `DERIVE_ADDRESS` in `WalletManager.process_host_command` (src/apps/wallets/manager.py:275-286, `showaddr` :683-724)"),
         Kind("host_verify_address", g_host_verify_address, "`RealCrypto::show_address(\"verify_address\")` and `VERIFY_ADDRESS` in `WalletManager.process_host_command` (src/apps/wallets/manager.py:260-273)"),
+        Kind("host_import_mnemonic", g_host_import_mnemonic,
+             "`Model::host_begin` with the real wallet for a bare text of words, and `Specter.process_host_request` falling to `maybe_import_mnemonic` (src/specter.py:650-677, :679-729)"),
+        Kind("host_backup", g_host_backup,
+             "`Model::host_begin` with the real wallet for `bip39:` and a phrase, and `process_host_command` of the backup app (src/apps/backup.py:17-33)"),
     ]
 }
 
@@ -1029,7 +1242,12 @@ HOST_FIELDS = {
     "host_verify_address": ["line"],
     "host_showaddr_multi": ["line"],
     "host_verify_address_multi": ["line"],
+    "host_import_mnemonic": ["screen", "words", "line", "after"],
+    "host_backup": ["screen", "words", "line", "after"],
 }
+
+# the screen a door of the legacy opens, named by the state of the model that is its pair
+SCREEN_OF = {"MnemonicPrompt": "mnemonic.imported", "Prompt": "prompt.backup"}
 
 
 def wire(case: dict) -> str:
@@ -1205,9 +1423,14 @@ def verdict_of(kind: str, port: dict, legacy: dict, lenient: bool) -> str:
         return "oracle-gap"
     if kind.startswith("host_"):
         fields = HOST_FIELDS.get(kind, ["line"])
+        if "screen" in fields:
+            # a door of a mnemonic: the legacy names the screen by its class
+            legacy = dict(legacy, screen=SCREEN_OF.get(legacy.get("screen"), legacy.get("screen")))
         differing = [field for field in fields if port.get(field) != legacy.get(field)]
         if not differing:
             return "parity"
+        if "screen" in differing or "words" in differing:
+            return "screen-mismatch"
         if all(refused_line(port.get(field)) and refused_line(legacy.get(field)) for field in differing):
             return "parity" if lenient else "refusal-text"
         return "line-mismatch"

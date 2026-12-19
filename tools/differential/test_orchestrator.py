@@ -21,20 +21,25 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import doors  # noqa: E402
 import orchestrator  # noqa: E402
 
 WORDS = orchestrator.TEST_WORDS
 VERDICTS = {
     "parity", "class-mismatch", "value-mismatch", "port-refuses", "legacy-refuses", "line-mismatch",
-    "refusal-text", "port-panic", "port-crashed", "legacy-crashed", "out-of-domain", "driver-gap",
-    "oracle-gap", "unreachable-input",
+    "screen-mismatch", "refusal-text", "port-panic", "port-crashed", "legacy-crashed", "out-of-domain",
+    "driver-gap", "oracle-gap", "unreachable-input",
 }
 TAGS = {
     "path:radix", "path:underscore", "path:vtab", "path:negative", "path:range", "path:garbage",
     "msg:base64", "desc:taproot", "name:none", "name:empty", "name:ampersand", "name:blanks",
     "name:non-ascii", "qr:empty", "mnemonic:blanks", "addr:owned", "addr:unowned",
     "addr:redeem", "addr:multi", "index:radix", "index:invalid",
+    "key:none", "key:before", "door:text", "door:digital", "door:binary", "door:other-form", "door:app",
+    "door:shaped", "door:worded", "door:blank-ascii", "door:blank-other", "door:words-valid",
+    "door:words-invalid",
 }
+REFUSED_ECHO = "error: Can't find matching app for this request:\n\n b'"
 
 
 def refused(cls):
@@ -83,6 +88,28 @@ class TheVerdicts(unittest.TestCase):
         self.assertEqual(orchestrator.verdict_of("host_verify_address", port, dict(port, line="success"), False), "line-mismatch")
         both = {"addwallet": "none", "line": "error: Unknown error"}
         self.assertEqual(orchestrator.verdict_of("host_verify_address", dict(both, line="error: Unknown error x"), both, False), "refusal-text")
+
+    def test_a_door_of_a_mnemonic_compares_its_screen_its_words_the_line_and_the_key(self):
+        def door(screen, words, line, after):
+            return {"screen": screen, "words": words, "line": line, "after": after, "after_asked": after}
+        # the legacy names the screen by its class: the pair of the state of the model
+        port = door("mnemonic.imported", WORDS, "success", "73c5da0a")
+        device = door("MnemonicPrompt", WORDS, "success", "73c5da0a")
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", port, device, False), "parity")
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", dict(port, screen="Prompt"), dict(device, screen="Prompt"), False), "screen-mismatch")
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", port, dict(device, words="zoo"), False), "screen-mismatch")
+        # the model refuses where the device asks to confirm a mnemonic
+        refused = door("", "", REFUSED_ECHO + "abandon'", "none")
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", refused, device, False), "screen-mismatch")
+        # the device loses the answer of a confirmed import (#150), and the key is compared
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", port, dict(device, line="error: User cancelled"), False), "line-mismatch")
+        self.assertEqual(orchestrator.verdict_of("host_import_mnemonic", port, dict(device, after="fdf9d4e6"), False), "line-mismatch")
+        both = dict(refused, line=REFUSED_ECHO + "'")
+        self.assertEqual(orchestrator.verdict_of("host_backup", refused, both, False), "refusal-text")
+        self.assertEqual(orchestrator.verdict_of("host_backup", refused, both, True), "parity")
+        # a screen read alike, another line: one side answers, the other refuses
+        self.assertEqual(orchestrator.verdict_of("host_backup", dict(port, screen="prompt.backup"),
+                                                  dict(port, screen="Prompt", line="error: Invalid mnemonic!"), False), "line-mismatch")
 
     def test_what_cannot_be_asked(self):
         gone = {"unreachable": "no key"}
@@ -162,6 +189,39 @@ class TheLedger(unittest.TestCase):
         self.assertIsNone(orchestrator.compare("host_verify_address", {"cmd": "host_verify_address"}, port, other, False, [entry])[1])
         self.assertIsNone(orchestrator.compare("host_verify_address", {"cmd": "host_verify_address"}, device, device, False, [entry])[1])
 
+    def test_the_families_of_the_doors_claim_what_is_theirs(self):
+        # the answers of the two sides on the least case of each family, as the run of
+        # 2026-12-19 read them
+        ledger = orchestrator.load_ledger()
+        confirmed = {"screen": "mnemonic.imported", "words": WORDS, "line": "success", "after": "73c5da0a"}
+        shown = {"screen": "MnemonicPrompt", "words": WORDS, "line": "error: User cancelled", "after": "73c5da0a"}
+        refused = {"screen": "", "words": "", "line": REFUSED_ECHO + WORDS[:90] + "'", "after": "none"}
+        refused_by_device = dict(refused, line=REFUSED_ECHO + "'")
+
+        def claim(kind, request, port, device):
+            return orchestrator.compare(kind, {"cmd": kind, "request": request}, port, device, False, ledger)
+
+        self.assertEqual(claim("host_import_mnemonic", WORDS, confirmed, shown)[1]["id"], "import-answer")
+        self.assertEqual(claim("host_import_mnemonic", " " + WORDS, refused, refused_by_device)[1]["id"], "import-refused-text")
+        # the other forms of the device open its screen; the model refuses the request as one
+        # no app knows
+        digital = "0000" * 11 + "0003"
+        self.assertEqual(claim("host_import_mnemonic", digital, refused, dict(shown, line=REFUSED_ECHO + "'"))[1]["id"],
+                         "import-other-forms")
+        # a first word that is no command, and what the model reads by the shape of the request
+        self.assertEqual(
+            claim("host_import_mnemonic", "abandon index=0", dict(refused, line="error: Can't verify address with unknown index"),
+                  refused_by_device)[1]["id"],
+            "door-routing-by-shape")
+        # a word that is a command of the model and the prefix of no app of the device
+        self.assertEqual(claim("host_import_mnemonic", "import_mnemonic " + WORDS, confirmed, refused_by_device)[1]["id"],
+                         "door-routing-by-word")
+        # where the two read alike, parity claims nothing
+        verdict, entry = claim("host_import_mnemonic", WORDS, dict(confirmed, line="error: User cancelled"), shown)
+        self.assertEqual((verdict, entry), ("parity", None))
+        verdict, entry = claim("host_backup", "bip39: " + WORDS, dict(confirmed, screen="prompt.backup"), dict(shown, screen="Prompt", line="success"))
+        self.assertEqual((verdict, entry), ("parity", None))
+
     def test_the_ledger_of_the_tree_is_well_formed(self):
         ledger = orchestrator.load_ledger()
         self.assertTrue(ledger)
@@ -216,6 +276,26 @@ class TheTags(unittest.TestCase):
                                             "add": "Multi&sh(multi(1,a))"}), {"addr:unowned", "index:radix", "addr:multi"})
         self.assertEqual(orchestrator.tags({"cmd": "host_showaddr", "args": "wpkh m/0", "owned": True,
                                             "add": "mine&wsh(multi(1,a))"}), {"addr:owned", "addr:multi"})
+
+    def test_the_request_of_a_door(self):
+        def tags(request, kind="host_import_mnemonic", **case):
+            return orchestrator.tags(dict(case, cmd=kind, request=request))
+        self.assertEqual(tags(WORDS), {"key:none", "door:text", "door:words-valid"})
+        self.assertEqual(tags(WORDS, words=WORDS), {"key:before", "door:text", "door:words-valid"})
+        self.assertEqual(tags(" " + WORDS), {"key:none", "door:text", "door:words-invalid", "door:blank-ascii"})
+        self.assertEqual(tags(WORDS.replace(" ", "\xa0", 1)), {"key:none", "door:text", "door:words-invalid", "door:blank-other"})
+        self.assertEqual(tags("0" * 48), {"key:none", "door:digital", "door:other-form"})
+        self.assertEqual(tags("0123456789abcdef"), {"key:none", "door:binary", "door:other-form"})
+        self.assertEqual(tags("abandon index=0"), {"key:none", "door:text", "door:words-invalid", "door:shaped"})
+        self.assertEqual(tags("abandon&wsh(x)"), {"key:none", "door:text", "door:words-invalid", "door:shaped"})
+        # behind no first word the device reads the shape too: not a case of the model alone
+        self.assertEqual(tags("wpkh(x)&" + "x" * 30), {"key:none", "door:text", "door:words-invalid"})
+        self.assertEqual(tags("import_mnemonic " + WORDS), {"key:none", "door:text", "door:words-invalid", "door:worded"})
+        self.assertEqual(tags("verify_address " + WORDS), {"key:none", "door:text", "door:words-invalid", "door:worded"})
+        self.assertEqual(tags("bip39: " + WORDS, "host_backup"), {"key:none", "door:text", "door:app", "door:words-valid"})
+        self.assertEqual(tags("bip39:\t" + WORDS, "host_backup"), {"key:none", "door:text", "door:words-invalid", "door:blank-ascii"})
+        self.assertEqual(tags("bip39:  " + WORDS + "\xa0", "host_backup"),
+                         {"key:none", "door:text", "door:app", "door:words-invalid", "door:blank-ascii", "door:blank-other"})
 
     def test_descriptors_names_payloads_and_words(self):
         self.assertEqual(orchestrator.tags({"cmd": "descriptor_parse", "descriptor": "tr(xpub)"}), {"desc:taproot"})
@@ -387,6 +467,22 @@ class TheCases(unittest.TestCase):
             # wallets app of the device do not reach
             self.assertTrue(request.startswith(("bitcoin:", "BITCOIN:")), request)
 
+    def test_the_two_doors_are_asked_what_a_host_sends_a_mnemonic(self):
+        for kind in ("host_import_mnemonic", "host_backup"):
+            for case in orchestrator.generate("doors", 400, [kind]):
+                request = case["request"]
+                # never empty (src/hosts/usb.py:70-73) and never the request of another app
+                self.assertTrue(request, case)
+                self.assertIsNone(doors.claimed_elsewhere(request.encode()), case)
+                self.assertIn(case["network"], orchestrator.NETWORKS)
+        backups = orchestrator.generate("doors", 400, ["host_backup"])
+        self.assertTrue(all(case["request"].startswith("bip39:") for case in backups))
+        self.assertGreater(sum("door:app" in orchestrator.tags(case) for case in backups), 150)
+        tags = [orchestrator.tags(case) for case in orchestrator.generate("doors", 400, ["host_import_mnemonic"])]
+        for wanted, least in (("door:words-valid", 60), ("door:other-form", 60), ("door:shaped", 15),
+                              ("door:worded", 10), ("door:blank-other", 5), ("key:before", 100), ("key:none", 100)):
+            self.assertGreater(sum(wanted in found for found in tags), least, wanted)
+
     def test_slip132_is_asked_the_way_the_device_asks_it(self):
         for case in orchestrator.generate("slip", 50, ["slip132"]):
             self.assertEqual((case["default"], case["network"] in orchestrator.NETWORKS), ("xpub", True))
@@ -429,6 +525,30 @@ class TheCases(unittest.TestCase):
             path.write_text("\n".join(rows) + "\n")
             cases = orchestrator.read_cases([str(path)])
         self.assertEqual([(case["id"], case["path"]) for case in cases], [(7, "m/0"), (8, "m/1"), (11, "m/2")])
+
+
+class TheDoors(unittest.TestCase):
+    """What never reaches a door of a mnemonic on the device (`doors.py`)."""
+
+    def test_what_claims_a_request_before_the_doors(self):
+        self.assertEqual(doors.claimed_elsewhere(b""), "the USB host")
+        for request, app in [(b"fingerprint", "xpubs"), (b"xpub m/0", "xpubs"), (b"getrandom 16", "getrandom"),
+                             (b"getlabel a", "label"), (b"setlabel a=b", "label"), (b"slip77 x", "blindingkeys"),
+                             (b"signmessage m ascii:x", "signmessage"), (b"addwallet a&wpkh(x)", "wallets"),
+                             (b"listwallets", "wallets"), (b"sign x", "wallets"), (b"showaddr wpkh m/0", "wallets"),
+                             (b'{"name": "x"}', "compatibility"), (b"# coldcard", "compatibility"),
+                             (b"Name: x", "compatibility"), (b"wpkh(xpub)&" + b"x" * 30, "wallets"),
+                             (b"bitcoin:bc1q?index=0", "wallets"), (b"cHNidP8B" + b"A" * 30, "wallets"),
+                             (b"UR:BYTES/1" + b"A" * 30, "wallets"), (b"tr(x)?index=0" + b"y" * 30, "wallets")]:
+            self.assertEqual(doors.claimed_elsewhere(request), app, request)
+
+    def test_what_the_doors_are_asked(self):
+        for request in [WORDS, " ", "abandon", "abandon&wsh(x)", "abandon index=0", "0123456789abcdef0123456789abcdef",
+                        "0" * 48, "import_mnemonic " + WORDS, WORDS + " " * 200]:
+            self.assertIsNone(doors.claimed_elsewhere(request.encode()), request)
+        # the backup app is a door's, by its first word alone
+        self.assertIsNone(doors.claimed_elsewhere(("bip39: " + WORDS).encode()))
+        self.assertIsNone(doors.claimed_elsewhere(("bip39:\t" + WORDS).encode()))
 
 
 class TheCurve(unittest.TestCase):

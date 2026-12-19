@@ -272,5 +272,90 @@
       "tag": "name:non-ascii"
     },
     "note": "json.dumps of the MicroPython of the device writes a character outside ASCII as it is; the port writes it escaped, as CPython does. The same JSON value, another line."
+  },
+  {
+    "id": "door-routing-by-word",
+    "state": "open",
+    "reference": "#506",
+    "kinds": [
+      "host_import_mnemonic",
+      "host_backup"
+    ],
+    "when": {
+      "verdict": [
+        "screen-mismatch",
+        "line-mismatch",
+        "refusal-text"
+      ],
+      "tag": "door:worded"
+    },
+    "note": "A request that starts with `import_mnemonic` or `verify_address`: a command of the table of the Rust model, and the prefix of no app of the device. The model answers the command (`cmd_of`, rust/model/src/host.rs:58-63): it opens its screen of an import with the words that follow and loads them on Confirm, or refuses the address verification. The device has no app for the word, and its import door reads the request as a text that makes no mnemonic. An issue waits for the change."
+  },
+  {
+    "id": "door-routing-by-shape",
+    "state": "open",
+    "reference": "#506",
+    "kinds": [
+      "host_import_mnemonic",
+      "host_backup"
+    ],
+    "when": {
+      "verdict": [
+        "refusal-text",
+        "line-mismatch"
+      ],
+      "tag": "door:shaped",
+      "legacy_line_prefix": "error: Can't find matching app"
+    },
+    "note": "A request whose first word is no command and whose first 40 bytes hold a marker of a descriptor or of an address: the model reads a wallet to add, an address to verify or a PSBT to sign (`cmd_of`, rust/model/src/host.rs:64-78). The device reads the shape of a request only when it has no first word, that is when its first 20 bytes hold no blank and it is 20 bytes or more (`get_prefix`, src/app.py:32-43; `parse_stream`, src/apps/wallets/manager.py:153-166): it hands this one to its import door, which refuses it: a text that makes no mnemonic, or 16 to 32 bytes whose count is no multiple of 4. An issue waits for the change."
+  },
+  {
+    "id": "import-other-forms",
+    "state": "open",
+    "reference": "#88 (DIV.other-import-forms)",
+    "kinds": [
+      "host_import_mnemonic",
+      "host_backup"
+    ],
+    "when": {
+      "verdict": [
+        "screen-mismatch"
+      ],
+      "tag": "door:other-form"
+    },
+    "note": "The other forms of a mnemonic that the import of the device reads before the text (`maybe_import_mnemonic`, src/specter.py:661-668): a digital one (48 to 96 digits, four a word, its checksum not checked before the screen) and a raw one (16 to 32 bytes whose count is a multiple of 4, the lengths `mnemonic_from_bytes` reads, embit bip39.py:99-101; the door refuses the other counts as it refuses a text that makes no mnemonic). The device opens \"Imported mnemonic:\" for them; the models read a text only and refuse the request as one no app knows. An issue waits for a decision."
+  },
+  {
+    "id": "import-answer",
+    "state": "accepted",
+    "reference": "#150; port/ledger.json, `import-answer` (closed as accepted, 2026-12-13)",
+    "kinds": [
+      "host_import_mnemonic"
+    ],
+    "when": {
+      "verdict": [
+        "line-mismatch"
+      ],
+      "port_line_prefix": "success",
+      "legacy_line_prefix": "error: User cancelled"
+    },
+    "note": "The answer of a confirmed import. The door of the device loads the key and returns nothing (src/specter.py:673-677), so its USB host answers `error: User cancelled` for a confirmed import as for a cancelled one (src/hosts/usb.py:77-81). The Rust model answers `success`, as the command table of the spec says (spec/flows/host.json:224). The key held after the request is compared apart (`after`), and is the same."
+  },
+  {
+    "id": "import-refused-text",
+    "state": "open",
+    "reference": "#176",
+    "kinds": [
+      "host_import_mnemonic",
+      "host_backup"
+    ],
+    "when": {
+      "verdict": [
+        "refusal-text"
+      ],
+      "port_line_prefix": "error: Can't find matching app for this request:\n\n b'",
+      "legacy_line_prefix": "error: Can't find matching app for this request:\n\n b'"
+    },
+    "note": "A text the import door of the device makes no mnemonic of, or 16 to 32 bytes whose count is no multiple of 4 (`mnemonic_from_bytes`, embit bip39.py:99-101): the two sides refuse it alike and print another thing of it. The device prints what its stream holds after the door read 240 bytes of the request (`stream.read(100)`, src/specter.py:707): nothing for a request of 240 bytes or less. The models print the first 100 bytes of the request (`no_app_knows_line`, rust/model/src/hostlines.rs). An issue waits for the change."
   }
 ]

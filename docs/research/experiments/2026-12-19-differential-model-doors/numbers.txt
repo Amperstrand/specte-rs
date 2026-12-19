@@ -1,0 +1,146 @@
+
+** host_import_mnemonic: family, verdict, same key after
+    454  ('import-refused-text', 'refusal-text', True)
+    246  ('import-answer', 'line-mismatch', True)
+    153  ('import-other-forms', 'screen-mismatch', False)
+     91  ('door-routing-by-shape', 'refusal-text', True)
+     28  ('door-routing-by-word', 'refusal-text', True)
+     19  ('import-other-forms', 'screen-mismatch', True)
+      9  ('door-routing-by-word', 'screen-mismatch', False)
+
+** host_backup: family, verdict, same key after
+    661  ('parity', 'parity', True)
+    334  ('import-refused-text', 'refusal-text', True)
+      5  ('import-other-forms', 'screen-mismatch', False)
+
+** host_import_mnemonic: the form of the request x the words x the key before
+    251  ('text', 'words-invalid', 'key before')
+    227  ('text', 'words-invalid', 'no key')
+    138  ('text', 'words-valid', 'key before')
+    108  ('text', 'words-valid', 'no key')
+     89  ('binary', '-', 'key before')
+     77  ('binary', '-', 'no key')
+     62  ('digital', '-', 'key before')
+     48  ('digital', '-', 'no key')
+
+** host_import_mnemonic: the valid words: count of words x key before x port line x device line x same screen x same words x same key after
+     76  (12, 'key before', 'success', 'cancelled', False, True, True)
+     26  (12, 'no key', 'success', 'cancelled', False, True, True)
+     26  (18, 'no key', 'success', 'cancelled', False, True, True)
+     20  (24, 'no key', 'success', 'cancelled', False, True, True)
+     19  (15, 'no key', 'success', 'cancelled', False, True, True)
+     18  (24, 'key before', 'success', 'cancelled', False, True, True)
+     17  (21, 'key before', 'success', 'cancelled', False, True, True)
+     17  (21, 'no key', 'success', 'cancelled', False, True, True)
+     14  (18, 'key before', 'success', 'cancelled', False, True, True)
+     13  (15, 'key before', 'success', 'cancelled', False, True, True)
+
+** import-other-forms: kind x form x (length) x port line x device line x device screen x same key after
+     77  ('host_import_mnemonic', 'digital', '', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+     24  ('host_import_mnemonic', 'binary', 'len 16', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+     19  ('host_import_mnemonic', 'binary', 'len 32', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+     19  ('host_import_mnemonic', 'digital', '', "refused(b'", "refused(b'", 'MnemonicPrompt', True)
+     15  ('host_import_mnemonic', 'binary', 'len 24', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+     11  ('host_import_mnemonic', 'binary', 'len 20', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+      4  ('host_import_mnemonic', 'binary', 'len 16', "error: Can't parse descriptor", 'cancelled', 'MnemonicPrompt', False)
+      3  ('host_import_mnemonic', 'binary', 'len 16', 'no-index', 'cancelled', 'MnemonicPrompt', False)
+      2  ('host_backup', 'binary', 'len 20', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+      2  ('host_backup', 'binary', 'len 24', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+      1  ('host_backup', 'binary', 'len 16', "refused(b'", 'cancelled', 'MnemonicPrompt', False)
+
+** door-routing-by-shape: kind x form x (length) x port line x device line x device screen x same key after
+     30  ('host_import_mnemonic', 'text', '', "error: Can't parse descriptor", "refused(b'", '-', True)
+     15  ('host_import_mnemonic', 'text', '', 'no-index', "refused(b'", '-', True)
+      7  ('host_import_mnemonic', 'binary', 'len 18', "refused(b'", "refused(b'", '-', True)
+      6  ('host_import_mnemonic', 'binary', 'len 19', "refused(b'", "refused(b'", '-', True)
+      5  ('host_import_mnemonic', 'binary', 'len 21', "error: Can't parse descriptor", "refused(b'", '-', True)
+      4  ('host_import_mnemonic', 'binary', 'len 22', "error: Can't parse descriptor", "refused(b'", '-', True)
+      4  ('host_import_mnemonic', 'binary', 'len 22', "refused(b'", "refused(b'", '-', True)
+      4  ('host_import_mnemonic', 'binary', 'len 23', "refused(b'", "refused(b'", '-', True)
+      3  ('host_import_mnemonic', 'binary', 'len 17', "error: Can't parse descriptor", "refused(b'", '-', True)
+      3  ('host_import_mnemonic', 'binary', 'len 19', "error: Can't parse descriptor", "refused(b'", '-', True)
+      2  ('host_import_mnemonic', 'binary', 'len 17', 'no-index', "refused(b'", '-', True)
+      2  ('host_import_mnemonic', 'binary', 'len 25', "error: Can't parse descriptor", "refused(b'", '-', True)
+      2  ('host_import_mnemonic', 'binary', 'len 26', "error: Can't parse descriptor", "refused(b'", '-', True)
+      2  ('host_import_mnemonic', 'binary', 'len 27', "error: Can't parse descriptor", "refused(b'", '-', True)
+      1  ('host_import_mnemonic', 'binary', 'len 18', "error: Can't parse descriptor", "refused(b'", '-', True)
+      1  ('host_import_mnemonic', 'binary', 'len 18', 'no-index', "refused(b'", '-', True)
+
+** door-routing-by-word: kind x form x (length) x port line x device line x device screen x same key after
+     11  ('host_import_mnemonic', 'text', '', 'no-index', "refused(b'", '-', True)
+      9  ('host_import_mnemonic', 'text', '', 'success', "refused(b'", '-', False)
+      8  ('host_import_mnemonic', 'binary', 'len 30', "refused(b'", "refused(b'", '-', True)
+      6  ('host_import_mnemonic', 'text', '', "refused(b'", "refused(b'", '-', True)
+      3  ('host_import_mnemonic', 'binary', 'len 29', 'no-index', "refused(b'", '-', True)
+
+** import-refused-text: kind x form x (length) x port line x device line x device screen x same key after
+    407  ('host_import_mnemonic', 'text', '', "refused(b'", "refused(b'", '-', True)
+    327  ('host_backup', 'text', '', "refused(b'", "refused(b'", '-', True)
+     17  ('host_import_mnemonic', 'binary', 'len 30', "refused(b'", "refused(b'", '-', True)
+     14  ('host_import_mnemonic', 'digital', '', "refused(b'", "refused(b'", '-', True)
+      9  ('host_import_mnemonic', 'binary', 'len 18', "refused(b'", "refused(b'", '-', True)
+      6  ('host_import_mnemonic', 'binary', 'len 21', "refused(b'", "refused(b'", '-', True)
+      2  ('host_backup', 'binary', 'len 17', "refused(b'", "refused(b'", '-', True)
+      2  ('host_backup', 'binary', 'len 22', "refused(b'", "refused(b'", '-', True)
+      2  ('host_backup', 'binary', 'len 23', "refused(b'", "refused(b'", '-', True)
+      1  ('host_backup', 'binary', 'len 21', "refused(b'", "refused(b'", '-', True)
+      1  ('host_import_mnemonic', 'binary', 'len 27', "refused(b'", "refused(b'", '-', True)
+
+** host_backup: reaches the app x words x verdict x family x device line x device screen x same key after
+    420  ('reaches the backup app', 'words-invalid', 'parity', '-', 'error: Invalid mnemonic!', '-', True)
+    327  ('no first word bip39:', 'words-invalid', 'refusal-text', 'import-refused-text', "refused(b'", '-', True)
+    241  ('reaches the backup app', 'words-valid', 'parity', '-', 'success', 'Prompt', True)
+      7  ('no first word bip39:', '-', 'refusal-text', 'import-refused-text', "refused(b'", '-', True)
+      5  ('no first word bip39:', '-', 'screen-mismatch', 'import-other-forms', 'cancelled', 'MnemonicPrompt', False)
+
+** the shortest case of every family
+
+import-answer [text] host_import_mnemonic id 25350 key before: yes
+   request 'ancient elder tip home away fence silly broom knock foam erupt inherit'
+   port   screen 'mnemonic.imported' words 'ancient elder tip home away fence silly ' line 'success' after 'af118a79'
+   device screen 'MnemonicPrompt' words 'ancient elder tip home away fence silly ' line 'error: User cancelled' after 'af118a79'
+
+import-refused-text [text] host_import_mnemonic id 25003 key before: no
+   request ' '
+   port   screen '' words '' line "error: Can't find matching app for this request:\n\n b' '" after 'none'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after 'none'
+
+import-refused-text [digital] host_import_mnemonic id 25031 key before: no
+   request '00000000000000000000000000000000abcd000000000003'
+   port   screen '' words '' line "error: Can't find matching app for this request:\n\n b'00000000000000000" after 'none'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after 'none'
+
+import-refused-text [binary] host_backup id 26744 key before: yes
+   request 'bip39:\tabandon 0b'
+   port   screen '' words '' line "error: Can't find matching app for this request:\n\n b'bip39:\\tabandon 0" after 'bf790253'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after 'bf790253'
+
+import-other-forms [digital] host_import_mnemonic id 25042 key before: yes
+   request '000000000000000000000000000000000000000000000003'
+   port   screen '' words '' line "error: Can't find matching app for this request:\n\n b'00000000000000000" after '37765ba6'
+   device screen 'MnemonicPrompt' words 'abandon abandon abandon abandon abandon ' line 'error: User cancelled' after '73c5da0a'
+
+import-other-forms [binary] host_backup id 26739 key before: no
+   request 'bip39:abandon \xa0'
+   port   screen '' words '' line "error: Can't find matching app for this request:\n\n b'bip39:abandon \\xc" after 'none'
+   device screen 'MnemonicPrompt' words 'give entire art include plastic raise ma' line 'error: User cancelled' after '4bfefd13'
+
+door-routing-by-shape [text] host_import_mnemonic id 25092 key before: yes
+   request 'x tr(x)'
+   port   screen '' words '' line "error: Can't parse descriptor" after '46cba784'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after '46cba784'
+
+door-routing-by-shape [binary] host_import_mnemonic id 25025 key before: yes
+   request 'abandon index=abc'
+   port   screen '' words '' line "error: Can't verify address with unknown index" after '5f99ff2b'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after '5f99ff2b'
+
+door-routing-by-word [text] host_import_mnemonic id 25157 key before: no
+   request 'verify_address'
+   port   screen '' words '' line "error: Can't verify address with unknown index" after 'none'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after 'none'
+
+door-routing-by-word [binary] host_import_mnemonic id 25118 key before: yes
+   request 'verify_address not a mnemonic'
+   port   screen '' words '' line "error: Can't verify address with unknown index" after '73c5da0a'
+   device screen '' words '' line "error: Can't find matching app for this request:\n\n b''" after '73c5da0a'
