@@ -241,8 +241,8 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
 
 - the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
   `rust/board/tools/`, `tools/differential/`, `tools/specgen/` and `tools/`, and 14
-  `tools/test_*.sh`), 880 tests (878 passed, 2 skipped by a test) at `671252f4`, read by the
-  gate of #508; the files that joined are the two of the differential tool
+  `tools/test_*.sh`), 881 tests (879 passed, 2 skipped by a test) at `eea3b271`, read by the
+  gate of #514; the files that joined are the two of the differential tool
   (`tools/differential/`): `test_orchestrator.py`, and `test_orchestrator_run.py`, which asks
   a fixed handful of cases of every kind of the port and of the device (the driver, which the
   step of cargo builds, and the oracle). A file goes in the list when the worst of three runs
