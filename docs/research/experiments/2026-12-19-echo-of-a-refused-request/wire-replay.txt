@@ -1,0 +1,28 @@
+# usb_wire.py replay against the loopback built from the branch of #509 (2026-12-19)
+# identity of the port: {"board": "loopback", "clock": "wall", "console": "sync", "crypto": "specte-wallet", "entropy": "host-urandom", "event": "identity", "keystore": "absent", "renderer": "embedded-graphics", "smartcard": "absent", "spec": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "storage": "absent", "version": "0.1.0", "wallet": true}
+# began: 2026-12-19T15:10:47Z
+
+the ten cases held for #176 on main (8d08372e), replayed:
+  same  a command ended by CRLF
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  a command ended by a line feed alone
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  a command ended by a carriage return alone
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  a carriage return ends a command that holds two line feeds
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  CRLF ends the command before two line feeds start over
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  CRLF is looked for before two carriage returns start over
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  of two commands in one read the second is thrown away
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  a command longer than a read comes in reads of 64 bytes
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+  same  over 240 bytes the legacy echoes the hundred bytes that follow them
+        the port answered: "error: Can't find matching app for this request:\n\n b'zzzzzzzzzzz…"
+  same  set_mnemonic from a host: no app takes it
+        the port answered: "error: Can't find matching app for this request:\n\n b''"
+
+every case: {"same": 31, "shape": 1, "known": 0, "stand_in": 0, "new": 0}
+not the same bytes: ["a long answer, in pieces of 32 bytes"]

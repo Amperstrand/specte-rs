@@ -2119,7 +2119,8 @@
     "rust/model/src/host.rs before #503: the first line of an import was trimmed with `str::trim` (U+00A0, U+2028, U+3000 taken) where the legacy judges the line as it is cut (src/specter.py:669-670), and the words of a backup likewise where the legacy strips six characters (src/apps/backup.py:23; `str.strip()` of its MicroPython, measured: docs/research/experiments/2026-12-18-invalid-mnemonics/strip_set.txt)",
     "tools/differential/orchestrator.py: the kinds `host_*` go through the wallets app of the legacy and `Crypto` of the port; no kind reaches `mnemonic.imported` or `prompt.backup`",
     "2026-12-19: #508: the two kinds are in the run and in the fixed handful of the gate. Seed `2026-12-19-morning`, 1,000 cases of each (in a run of 27,000): `host_import_mnemonic` 1,000 known on five families (246 `import-answer`, accepted, #150; 172 `import-other-forms`, #88; 91 `door-routing-by-shape` and 37 `door-routing-by-word`, #506; 454 `import-refused-text`, #176), `host_backup` 661 at parity and 339 known (334 `import-refused-text`, 5 `import-other-forms`); none unreachable, nothing unexplained, exit 0. For a text of valid words the two sides open the same screen with the same words and hold the same key after the request, 246 of 246; a phrase of the backup that makes no mnemonic is refused alike, 420 of 420 (docs/research/experiments/2026-12-19-differential-model-doors/README.md)",
-    "2026-12-19: #508: measured on the way: the import door of the device reads a digital form (four digits a word) and a raw one (16 to 32 bytes whose count is a multiple of 4) that the models do not (#88); the device loads the key on Confirm and its host answers `error: User cancelled` (#150, accepted); the models read the shape of a request behind a first word that is no command, and the Rust model answers `import_mnemonic` and `verify_address`, which no app of the device has (#506, filed); the fingerprint of a device without a key is `error: Unknown error` on the device and `error: Device is locked` on the port (#507, filed)"
+    "2026-12-19: #508: measured on the way: the import door of the device reads a digital form (four digits a word) and a raw one (16 to 32 bytes whose count is a multiple of 4) that the models do not (#88); the device loads the key on Confirm and its host answers `error: User cancelled` (#150, accepted); the models read the shape of a request behind a first word that is no command, and the Rust model answers `import_mnemonic` and `verify_address`, which no app of the device has (#506, filed); the fingerprint of a device without a key is `error: Unknown error` on the device and `error: Device is locked` on the port (#507, filed)",
+    "2026-12-19: #509 and #510: the first family the two kinds showed is taken out (#176): the port prints the bytes that follow the first 240 of a request no app knows, as the device does (src/specter.py:653, :707). On the 27,000 cases of the seed `2026-12-19-morning` asked again with the port of #509: 823 rows move, all to parity (454 and 334 `import-refused-text`, and 21 `door-routing-by-shape` and 14 `door-routing-by-word` that were refused with another text), none the other way, the answers of the device unchanged; the entry left the ledger of the tool, which has 19; the two kinds after: `host_import_mnemonic` 489 at parity and 511 known, `host_backup` 995 and 5 (docs/research/experiments/2026-12-19-echo-of-a-refused-request/README.md)"
    ],
    "affected_components": [
     "rust/fuzz-driver",
@@ -2137,7 +2138,9 @@
    "owner_approval_required": false,
    "artifacts": [
     "docs/research/experiments/2026-12-19-differential-model-doors/README.md",
-    "docs/research/experiments/2026-12-19-differential-model-doors/summary-run.json"
+    "docs/research/experiments/2026-12-19-differential-model-doors/summary-run.json",
+    "docs/research/experiments/2026-12-19-echo-of-a-refused-request/README.md",
+    "docs/research/experiments/2026-12-19-echo-of-a-refused-request/summary-run.json"
    ],
    "related": [
     "IMP-052",
