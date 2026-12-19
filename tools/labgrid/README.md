@@ -25,8 +25,12 @@ between `35963` and `35984`, two of them outside any lease.
   exporter does not start.
 - A script is installed under the name its unit calls it, or the unit fails with `203/EXEC`.
 - The vpcd driver listens on every interface (`0.0.0.0`), and takes the port of the reader and
-  the one after it. A place has a block of ports of its own (below): never the next free port
-  after another place.
+  the one after it (slot 1 of the same reader: `VPCDSLOTS=2`). A place has a block of ports of
+  its own (below): never the next free port after another place. A build of the driver with the
+  option `IFDVPCD_LISTEN` (Amperstrand/ccid-firmware-rs#656; not the one on the bench on
+  2026-12-19) keeps the listeners of a reader on `127.0.0.1` with
+  `Environment=IFDVPCD_LISTEN=loopback` in the override of its instance: for a place whose card
+  lives on the host (#505 for `vcard-satochip`), never for a slot reached over the network.
 - The coordinator forgets its places when it starts again: every place has a
   `labgrid-<place>-place-ensure` timer.
 - `verify.sh` of the place runs after every deploy and after a start of the host. A deploy that

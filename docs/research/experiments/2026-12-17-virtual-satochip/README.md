@@ -266,8 +266,8 @@ earlier commits of this branch):
   under another name than its unit calls. The place existed all the same (the deploy creates it
   too); the timer would never have healed it after a start of the coordinator.
 - **The port of the place was taken.** `35983`, the next after the Java Card's, is held by a
-  third lane pcscd instance (the driver takes the port after each). The place has a block of its
-  own.
+  third lane pcscd instance (the driver takes the port after each: slot 1 of a reader,
+  `VPCDSLOTS=2`). The place has a block of its own.
 - **The system `pcscd` of this host** listens on `0.0.0.0:35963` and `:35964` for a vpcd
   reader of another lane (`/etc/reader.conf.d/vpcd-nr7101`): not this lane's, left as it is,
   and named here for the owner.
@@ -283,7 +283,11 @@ exhausted). And its ports are a block of its own (`36183`–`36187`): three lane
 hold the ports around `35963`–`35984` already. The card's own ports are on the loopback only
 (`PowerSimCli` binds the loopback since the second change of this lane to it); the slot of the
 lane pcscd instance listens on every interface, as the Java Card's does: the lease is what keeps
-the card one card. Runbook: `tools/labgrid/vcard-satochip/README.md`. And two pieces keep it
+the card one card, and not a client on the network from the slot. The driver has an option for
+that, `IFDVPCD_LISTEN=loopback` (Amperstrand/ccid-firmware-rs#656), tried on the instance on
+2026-12-19 with a private copy of the build: `127.0.0.1` on both ports, and the 21 checks with
+the card ok. The place opts in once a build with the option is on the bench (#505).
+Runbook: `tools/labgrid/vcard-satochip/README.md`. And two pieces keep it
 true without a human: `verify.sh` of the place says after a deploy whether all is as it should
 be (it found, on its first run with `--card`, a lease the runner could not give back under
 another name), and `labgrid-vcard-satochip-reap.timer` stops the card when no lane holds the

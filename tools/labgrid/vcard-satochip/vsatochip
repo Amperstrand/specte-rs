@@ -1,5 +1,6 @@
-# The reader of the place vcard-satochip on the lane pcscd instance pcscd-lane@vsatochip: the
-# vpcd slot on 127.0.0.1:36183 (0x8D57; the driver takes 36184 too). The card connects to it.
+# The reader of the place vcard-satochip on the lane pcscd instance pcscd-lane@vsatochip. The
+# card connects to the vpcd slot 0x8D57 on 127.0.0.1:36183. The driver listens on every
+# interface today, on 36183 and on 36184 (slot 1): #505 is the opt-in to the loopback.
 # MANAGED BY: specte-rs tools/labgrid/vcard-satochip/ (deploy.sh); teardown in README.md.
 FRIENDLYNAME "SatochipSim"
 DEVICENAME /dev/null:0x8D57

@@ -22,7 +22,7 @@ Two kinds of things, two mechanisms.
 | --- | --- | --- |
 | the inputs: `simulator.jar`, `vicc.py`, `PowerSimCli.java` (built into `out/`), `Farm-sato-v<version>/` (the applet's classes: AGPL-3.0, built at deploy, never in git) | `/opt/bench/vcard-satochip/` | `PROVENANCE` beside them; `vcard_inputs.sh` of specte-rs, every input pinned by sha256 |
 | the card: `vcard-satochip.service` → `card.sh`, the bridge in the foreground and the JVM of the applet behind it | on demand | started by the holder of the lease, stopped by it; not enabled at boot: no JVM while nobody holds the place |
-| the reader: lane pcscd instance `pcscd-lane@vsatochip` (`/etc/reader.conf.d.lanes/vsatochip/`), reader `SatochipSim 00 00`, socket `/run/pcscd-lane-vsatochip.comm` | always up | its vpcd slot on `36183` (the driver takes `36184` too); the card connects to it |
+| the reader: lane pcscd instance `pcscd-lane@vsatochip` (`/etc/reader.conf.d.lanes/vsatochip/`), reader `SatochipSim 00 00`, socket `/run/pcscd-lane-vsatochip.comm` | always up | its vpcd slot on `36183` (the driver listens on `36184` too: slot 1 of the reader); the card connects to it |
 | the ports of the card: control `36185` (the hands of the user), the JVM `36186`–`36187` | loopback only | the two servers of `PowerSimCli` bind the loopback since the lane's second change to it |
 | the place: exporter `ai-legion-vcard-satochip` → `vcard-satochip/NetworkService` `127.0.0.1:36183` | `labgrid-exporter-vcard-satochip.service`, `/etc/labgrid/exporter-vcard-satochip.yaml` | its own exporter: the exporter of the Java Card is not touched |
 | the place kept across starts of the coordinator | `labgrid-vcard-satochip-place-ensure.{service,timer}` | every 5 minutes, as for the Java Card |
@@ -106,9 +106,14 @@ systemctl daemon-reload
   line that starts with `#` is a statement to it (the exporter fails to start).
 - The name of a script is the name its unit calls: the place-ensure service failed with `203/EXEC`
   once, the script being installed under another name.
-- The slot of a lane pcscd instance listens on every interface (the driver binds `0.0.0.0`, as the
-  one of the Java Card does on `35973`): the lease is what keeps the card one card. The card holds
-  test material only.
+- The slot of the lane pcscd instance listens on every interface (the driver binds `0.0.0.0` on
+  `36183` and on `36184`, as the one of the Java Card does on `35973`): the lease is what keeps
+  the card one card, and it does not keep a client on the network from the slot. The card holds
+  test material only. The way out is the option of the driver, `IFDVPCD_LISTEN=loopback`
+  (Amperstrand/ccid-firmware-rs#656), tried on this instance on 2026-12-19 with a private copy
+  of the build: `127.0.0.1` on both ports, and the 21 checks with the card ok. It is #505: a
+  build with the option installed on the bench, then one line in
+  `pcscd-lane-vsatochip.override.conf` and a check in `verify.sh`.
 
 ## State on 2026-12-17
 
