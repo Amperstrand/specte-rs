@@ -108,12 +108,13 @@ class WhatTheModelAnswers(unittest.TestCase):
         return self.model.act({"do": "host", "request": request})
 
     def test_a_request_no_app_knows_is_refused_and_no_screen_opens(self):
-        # src/specter.py, process_host_request: HostError with the request as its first 100 bytes
+        # src/specter.py, process_host_request: HostError with what is left of the request
+        # after `maybe_import_mnemonic` read its first 240 bytes (src/specter.py:653, :707)
         for request in ("backup", WRONG_CHECKSUM, "backup " + GOOD, "wpkh(x)#abc", "set_mnemonic", "set_mnemonic " + GOOD):
             with self.subTest(request[:20]):
                 out = self.act(request)
                 self.assertIsNone(out["screen"])
-                self.assertEqual(self.model.host_result, REFUSAL % request.encode()[:100])
+                self.assertEqual(self.model.host_result, REFUSAL % request.encode()[240:340])
                 self.assertEqual(self.model.state, "menu.main")
                 self.assertFalse(self.model.stack)
 
@@ -212,10 +213,16 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertEqual(out["screen"], "Prompt")
                 self.assertFalse((self.model.host_result or "").startswith("error:"))
 
-    def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
-        request = "x" * 150
-        self.act(request)
-        self.assertEqual(self.model.host_result, REFUSAL % request.encode()[:100])
+    def test_the_refusal_shows_what_follows_the_first_240_bytes_of_the_request(self):
+        # `stream.read(240)` of the door of the mnemonic, then `stream.read(100)` of the
+        # refusal (src/specter.py:653, :707): a request of 240 bytes or fewer leaves
+        # nothing, a longer one its next hundred bytes; the cut is at a byte
+        for request, left in (("x" * 150, b""), ("x" * 240, b""),
+                              ("x" * 240 + "y" * 150, b"y" * 100),
+                              ("x" * 239 + "ézzzzz", b"\xa9zzzzz")):
+            with self.subTest(len(request)):
+                self.act(request)
+                self.assertEqual(self.model.host_result, REFUSAL % left)
 
 
 if __name__ == "__main__":

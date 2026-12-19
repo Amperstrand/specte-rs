@@ -1147,9 +1147,13 @@ class SpecModel:
         self.vars["mnemonic"] = self.vars.get("mnemonic")
         cmd_id = self._host_command(request)
         if cmd_id == "import_mnemonic" and not host_request_is_mnemonic(request):
-            # `maybe_import_mnemonic` raised: no app knows the request, no screen opens
+            # `maybe_import_mnemonic` raised: no app knows the request, no screen opens.
+            # The line shows what is left of the request after the door of the mnemonic
+            # read its first 240 bytes (`stream.read(240)`, src/specter.py:653; then
+            # `stream.read(100)` of the refusal, src/specter.py:707): nothing, `b''`, for a
+            # request of 240 bytes or fewer (#176)
             self.as_popup = False
-            self.host_result = "error: Can't find matching app for this request:\n\n %r" % request.encode()[:100]
+            self.host_result = "error: Can't find matching app for this request:\n\n %r" % request.encode()[240:340]
             return {"event": "host", "screen": None, "host_result": self.host_result}
         if cmd_id == "backup" and not host_request_is_mnemonic(request.partition(" ")[2]):
             # src/apps/backup.py:23-25: the app judges the words, after the prefix, before it
