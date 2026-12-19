@@ -121,21 +121,24 @@ board image rc 0, the shadow replay **170 of 170**, the journeys **37 of 37** an
 file of the place changed with the merge: 21 checks, none skipped). The three outputs under
 `evidence/gate-legs/` are of this run.
 
-**Four findings of Codex on the runner, answered the same day, in two rounds.** As it was,
+**Five findings of Codex on the runner, answered the same day, in three rounds.** As it was,
 `fresh` and `control` went on at a `VCARD_WORK` where the chain was another checkout's: they
 stopped its relay, and `fresh` reset its card (P1). And on the bench, `up <version>` took the
 version asked for as the one served, the card being of one applet whatever was asked (P2). On
 that first answer, the second round: the chain of another checkout was guarded only while its
 container ran (`down`, and `up` likewise, went at its bridge and its relay once the container
 was gone), and an `up` that failed after its first step left that half chain up (a container
-running; on the bench, the lease held). Now `up`, `down`, `fresh` and `control` all go by the
-checkout recorded at `VCARD_WORK`, whatever runs of that chain; the card of the bench is asked
-which applet it is, and another one than asked for is refused; and an `up` that fails or is
-refused leaves nothing up. `rust/board/tools/test_vcard_satochip_runner.py` locks it in (12
-tests: the host's commands are stubs on the PATH, the card of the bench two sockets of the
-test; 1.5 s). Against the runner of `6e06a8a2` it fails on the four of the second round, and
-against that of `76b063f9` on fourteen (`evidence/gate-legs/vcard-runner-test.out`). On the
-card of the bench itself, the four refusals and the two ways
+running; on the bench, the lease held). On that one, the third: `up` under `VCARD_BENCH=1`
+looked for the chain of another checkout only in a lease file, so at a simulator chain of
+another's it took the lease, wrote its own name over `checkout`, and stopped that relay. Now
+`up`, `down`, `fresh` and `control` all go by the checkout recorded at `VCARD_WORK`, whatever
+runs of that chain and on either card; the card of the bench is asked which applet it is, and
+another one than asked for is refused; and an `up` that fails or is refused leaves nothing up.
+`rust/board/tools/test_vcard_satochip_runner.py` locks it in (13 tests: the host's commands are
+stubs on the PATH, the card of the bench two sockets of the test; 1.4 s). The same file fails
+on each runner before the answer: 15 cases on that of `76b063f9`, 5 on that of `6e06a8a2`, 1 on
+that of `6426861b` (`evidence/gate-legs/vcard-runner-test.out`). On the card of the bench
+itself, the refusals of `fresh`, `control` and `down` and the two ways
 (`evidence/bench/runner-refusals.out`).
 
 ## Inputs, from their sources (`vcard_inputs.sh`)

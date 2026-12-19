@@ -102,6 +102,8 @@ class Run:
         while self.serving:
             try:
                 conn, _ = self.control.accept()
+            except TimeoutError:
+                continue   # nothing came in a second: the listener stays
             except OSError:
                 return
             with conn:
@@ -130,7 +132,15 @@ class Run:
         self.lane_socket.close()
 
 
-class TheChainOfAnotherCheckout(unittest.TestCase):
+class Refusal:
+    """What a refusal of the runner says: 2, whose chain it is, where this one's goes."""
+
+    def refused(self, done: subprocess.CompletedProcess) -> None:
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn(f"a chain of another checkout ({OTHER}) is up at", done.stderr)
+        self.assertIn("not this one's to touch; VCARD_WORK is the directory of this one", done.stderr)
+
+class TheChainOfAnotherCheckout(Refusal, unittest.TestCase):
     """`fresh` and `control` at a VCARD_WORK where the chain is another checkout's."""
 
     def setUp(self) -> None:
@@ -141,10 +151,6 @@ class TheChainOfAnotherCheckout(unittest.TestCase):
         (self.run.work / "vpcd.conf").write_text("FRIENDLYNAME SatochipSim\n")
         (self.run.work / "checkout").write_text(OTHER + "\n")
 
-    def refused(self, done: subprocess.CompletedProcess) -> None:
-        self.assertEqual(done.returncode, 2, done.stderr)
-        self.assertIn(f"a chain of another checkout ({OTHER}) is up at", done.stderr)
-        self.assertIn("not this one's to touch; VCARD_WORK is the directory of this one", done.stderr)
 
     def test_fresh_is_refused_and_the_relay_of_the_other_stands(self) -> None:
         relay = subprocess.Popen(["sleep", "120"])
@@ -222,7 +228,7 @@ class TheChainOfAnotherCheckout(unittest.TestCase):
         self.assertIn("nothing is up", done.stderr)
 
 
-class TheCardOfTheBench(unittest.TestCase):
+class TheCardOfTheBench(Refusal, unittest.TestCase):
     """`up` under VCARD_BENCH=1: the card says which applet it is, not the request."""
 
     def setUp(self) -> None:
@@ -255,6 +261,21 @@ class TheCardOfTheBench(unittest.TestCase):
         self.gave_back(calls)
         self.assertNotIn("up:", done.stdout)
         self.assertFalse((self.run.work / "version").exists(), "the version asked for was left behind")
+
+    def test_bench_up_takes_no_simulator_chain_of_another_checkout(self) -> None:
+        # no lease at VCARD_WORK, but the simulator chain of another checkout (its relay
+        # standing): `up` under VCARD_BENCH=1 neither takes the lease nor touches that chain
+        relay = subprocess.Popen(["sleep", "120"])
+        self.addCleanup(relay.wait)
+        self.addCleanup(relay.kill)
+        (self.run.work / "relay.pid").write_text(f"{relay.pid}\n")
+        (self.run.work / "checkout").write_text(OTHER + "\n")
+        (self.run.work / "vpcd.conf").write_text("FRIENDLYNAME SatochipSim\n")
+        done = self.run.run("up", "0.14-0.2", bench=True)
+        self.refused(done)
+        self.assertEqual(self.run.calls(), [])
+        self.assertIsNone(relay.poll(), "the relay of the other checkout was stopped")
+        self.assertEqual((self.run.work / "checkout").read_text().strip(), OTHER, "the chain was taken for this one's")
 
     def test_a_card_that_does_not_start_gives_the_place_back(self) -> None:
         done = self.run.run("up", "0.14-0.2", bench=True, restart_rc=1)

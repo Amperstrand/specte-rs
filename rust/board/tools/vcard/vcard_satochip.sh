@@ -366,12 +366,12 @@ trap undo_start EXIT
 case "${1:-}" in
   up)
     version="${2:?an applet version: 0.14-0.2, 0.16-0.1, 0.16-0.2}"
+    mine || exit 2   # as `down` refuses it: a chain at $WORK is its checkout's, its container running or not, on either card
     if [ "$BENCH" = 1 ]; then
       bench_up "$version"
       echo "up: $WORK (the card of the bench, under the lease of $PLACE)"
       "$TOOL" --socket "$WORK/satochip.sock" status; exit 0
     fi
-    mine || exit 2   # as `down` refuses it: a chain at $WORK is its checkout's, its container running or not
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
       echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
     fi

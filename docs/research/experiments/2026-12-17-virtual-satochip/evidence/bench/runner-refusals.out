@@ -1,4 +1,10 @@
 
+### up 0.14-0.2 under VCARD_BENCH=1 at the simulator chain of another checkout (its relay standing, no lease)
+a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
+rc=2
+relay of the other checkout 555913 still up
+place: acquired: None; checkout file: /elsewhere/other
+
 ### up 0.14-0.2
 _: connect: Connection refused
 _: line 1: /dev/tcp/127.0.0.1/36185: Connection refused
@@ -23,7 +29,7 @@ rc=2
 a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
 rc=2
 card unit: active
-relay 365054 still up
+relay 556420 still up
 status after: socket: /tmp/opencode/vpctest/bench2/satochip.sock
 status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
 card state unchanged
