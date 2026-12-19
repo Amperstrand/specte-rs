@@ -1,20 +1,30 @@
 $ .venv/bin/python rust/board/tools/test_vcard_satochip_runner.py -v   # runner of this tree
+test_a_card_that_does_not_start_gives_the_place_back (__main__.TheCardOfTheBench.test_a_card_that_does_not_start_gives_the_place_back) ... ok
 test_a_version_the_card_is_not_is_refused_and_the_place_given_back (__main__.TheCardOfTheBench.test_a_version_the_card_is_not_is_refused_and_the_place_given_back) ... ok
 test_fresh_with_another_version_is_refused (__main__.TheCardOfTheBench.test_fresh_with_another_version_is_refused) ... ok
 test_the_version_the_card_is_goes_on (__main__.TheCardOfTheBench.test_the_version_the_card_is_goes_on) ... ok
+test_a_start_that_fails_is_undone (__main__.TheChainOfAnotherCheckout.test_a_start_that_fails_is_undone) ... ok
 test_control_is_refused (__main__.TheChainOfAnotherCheckout.test_control_is_refused) ... ok
+test_down_is_refused_whatever_runs_of_that_chain (__main__.TheChainOfAnotherCheckout.test_down_is_refused_whatever_runs_of_that_chain) ... ok
 test_fresh_is_refused_and_the_relay_of_the_other_stands (__main__.TheChainOfAnotherCheckout.test_fresh_is_refused_and_the_relay_of_the_other_stands) ... ok
 test_fresh_is_refused_for_the_card_of_the_bench (__main__.TheChainOfAnotherCheckout.test_fresh_is_refused_for_the_card_of_the_bench) ... ok
 test_nothing_up_is_said_as_before (__main__.TheChainOfAnotherCheckout.test_nothing_up_is_said_as_before) ... ok
 test_the_chain_of_this_checkout_goes_on (__main__.TheChainOfAnotherCheckout.test_the_chain_of_this_checkout_goes_on) ... ok
+test_up_takes_no_chain_of_another_checkout_whatever_runs (__main__.TheChainOfAnotherCheckout.test_up_takes_no_chain_of_another_checkout_whatever_runs) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 1.477s
+Ran 12 tests in 1.418s
 
 OK
 
-$ the same file, with the runner of 76b063f9 in place of the one of this tree (a copy of the tree under /tmp):
-Ran 8 tests in 120.926s
+$ the same file, the runner of 6e06a8a2 put in place of the one of this tree (a copy of the tree under /tmp):
+FAIL: test_a_card_that_does_not_start_gives_the_place_back
+FAIL: test_a_start_that_fails_is_undone
+FAIL: test_down_is_refused_whatever_runs_of_that_chain
+FAIL: test_up_takes_no_chain_of_another_checkout_whatever_runs
+Ran 12 tests in 23.907s
+FAILED (failures=4)
 
-FAILED (failures=10)
-  (the five of the refusals, and the three of the card of the bench: each asked the host's own control port for an answer)
+$ the same, with the runner of 76b063f9 (before the first round):
+Ran 12 tests in 143.769s
+FAILED (failures=14)

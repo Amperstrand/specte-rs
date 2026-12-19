@@ -169,8 +169,9 @@ class TrustedReaderLibrary:
                 )
                 if done.returncode:
                     if done.returncode == 2 and step[0] == "up":
-                        # refused before it started anything: what is up at VCARD_WORK (a chain
-                        # of another checkout) is not this run's to stop
+                        # refused before it started anything (a chain of another checkout is at
+                        # VCARD_WORK: not this run's to stop), or failed and undone: the script
+                        # stops what a start that failed had left, and gives back what it took
                         self._vcard = None
                     raise AssertionError(
                         f"vcard_satochip.sh {step[0]} refused (rc={done.returncode}): "

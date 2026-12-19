@@ -29,6 +29,8 @@ OTHER = "/elsewhere/a-second-checkout"
 # What the runner asks of the host is written down and answers well.
 STUB = """#!/bin/bash
 printf '%s\\n' "${0##*/} $*" >> "$VCARD_TEST_LOG"
+# `systemctl restart` may be told to fail: the card of the bench that does not start
+[[ $1 == restart && ${VCARD_TEST_RESTART_RC:-0} -ne 0 ]] && exit "$VCARD_TEST_RESTART_RC"
 exit 0
 """
 TOOL = """#!/bin/bash
@@ -78,7 +80,7 @@ class Run:
         self.lane_socket = socket.socket(socket.AF_UNIX)
         self.lane_socket.bind(str(self.lane))
 
-    def env(self, bench: bool, applet: tuple[str, str]) -> dict[str, str]:
+    def env(self, bench: bool, applet: tuple[str, str], restart_rc: int = 0) -> dict[str, str]:
         """The environment of a run: the stubs first on the PATH, the card of the test for the card of the bench."""
         return dict(
             os.environ,
@@ -91,6 +93,7 @@ class Run:
             VCARD_TEST_APPLET=applet[1],
             VCARD_BENCH_PCSCD_SOCKET=str(self.lane),
             VCARD_BENCH_CONTROL_PORT=str(self.port),
+            VCARD_TEST_RESTART_RC=str(restart_rc),
             LG_USERNAME=f"test-vcard-runner-{os.getpid()}",
             **({"VCARD_BENCH": "1"} if bench else {}),
         )
@@ -109,8 +112,8 @@ class Run:
                     asked = ""
                 conn.sendall(f"OK {'pong' if asked == 'ping' else asked}\n".encode())
 
-    def run(self, *args: str, bench: bool = False, applet: tuple[str, str] = ("0.14", "0.2")) -> subprocess.CompletedProcess:
-        env = self.env(bench, applet)
+    def run(self, *args: str, bench: bool = False, applet: tuple[str, str] = ("0.14", "0.2"), restart_rc: int = 0) -> subprocess.CompletedProcess:
+        env = self.env(bench, applet, restart_rc)
         # the stubs are what the runner will call: said before anything runs, never the host's own
         for name in ("docker", "systemctl", "labgrid-client", "satochip-tool"):
             found = subprocess.run(["bash", "-c", f"command -v {name}"], env=env, capture_output=True, text=True).stdout.strip()
@@ -166,6 +169,43 @@ class TheChainOfAnotherCheckout(unittest.TestCase):
                 self.refused(done)
         self.assertEqual(self.run.calls(), [])
 
+    def test_down_is_refused_whatever_runs_of_that_chain(self) -> None:
+        # the pcscd container of the other checkout is gone (docker ps says no container), its
+        # bridge and its relay stand: a container that died takes no ownership with it
+        relay = subprocess.Popen(["sleep", "120"])
+        self.addCleanup(relay.wait)
+        self.addCleanup(relay.kill)
+        (self.run.work / "relay.pid").write_text(f"{relay.pid}\n")
+        done = self.run.run("down")
+        self.refused(done)
+        self.assertEqual(self.run.calls(), [])
+        self.assertIsNone(relay.poll(), "the relay of the other checkout was stopped")
+        self.assertTrue((self.run.work / "vpcd.conf").exists(), "its files were removed")
+
+    def test_up_takes_no_chain_of_another_checkout_whatever_runs(self) -> None:
+        relay = subprocess.Popen(["sleep", "120"])
+        self.addCleanup(relay.wait)
+        self.addCleanup(relay.kill)
+        (self.run.work / "relay.pid").write_text(f"{relay.pid}\n")
+        done = self.run.run("up", "0.14-0.2")
+        self.refused(done)
+        self.assertEqual(self.run.calls(), [])
+        self.assertIsNone(relay.poll(), "the relay of the other checkout was stopped")
+
+    def test_a_start_that_fails_is_undone(self) -> None:
+        # no applet of the version in VCARD_SIM: the pcscd of the chain was started, and then
+        # the script had to stop: nothing of that half chain is left
+        (self.run.work / "vpcd.conf").unlink()
+        (self.run.work / "checkout").unlink()
+        done = self.run.run("up", "0.14-0.2")
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("no applet of version 0.14-0.2", done.stderr)
+        calls = self.run.calls()
+        self.assertTrue(any(call.startswith("docker run -d") for call in calls), calls)
+        ran = next(i for i, call in enumerate(calls) if call.startswith("docker run -d"))
+        self.assertTrue(any(call.startswith("docker rm -f") for call in calls[ran:]), calls[ran:])
+        self.assertEqual(sorted(p.name for p in self.run.work.iterdir()), ["run"], "files of the half chain are left")
+
     def test_the_chain_of_this_checkout_goes_on(self) -> None:
         (self.run.work / "checkout").write_text(str(ROOT) + "\n")
         done = self.run.run("fresh")
@@ -215,6 +255,12 @@ class TheCardOfTheBench(unittest.TestCase):
         self.gave_back(calls)
         self.assertNotIn("up:", done.stdout)
         self.assertFalse((self.run.work / "version").exists(), "the version asked for was left behind")
+
+    def test_a_card_that_does_not_start_gives_the_place_back(self) -> None:
+        done = self.run.run("up", "0.14-0.2", bench=True, restart_rc=1)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.gave_back(self.run.calls())
+        self.assertNotIn("up:", done.stdout)
 
     def test_the_version_the_card_is_goes_on(self) -> None:
         done = self.run.run("up", "0.14-0.2", bench=True)

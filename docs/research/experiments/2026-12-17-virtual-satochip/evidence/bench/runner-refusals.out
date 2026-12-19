@@ -18,7 +18,12 @@ rc=2
 ### control ping
 a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
 rc=2
-relay 153640 still up
+
+### down (the chain said to be another checkout's)
+a chain of another checkout (/elsewhere/other) is up at /tmp/opencode/vpctest/bench2: not this one's to touch; VCARD_WORK is the directory of this one
+rc=2
+card unit: active
+relay 365054 still up
 status after: socket: /tmp/opencode/vpctest/bench2/satochip.sock
 status: protocol 0.14, applet 0.2, PIN tries 5, PUK tries 3, no seed, set up
 card state unchanged
@@ -44,5 +49,5 @@ set up: PIN and PUK of the card are set
 the card of the bench is of applet 0.14-0.2, not 0.16-0.2: another version is the chain of this lane (vcard_satochip.sh up 0.16-0.2)
 rc=2
 lease file left: none
-relay.log run version 
+relay.log run 
 card unit: inactive; place: acquired: None

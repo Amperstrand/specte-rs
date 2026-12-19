@@ -55,7 +55,8 @@ unix:<socket>`) and `satochip-tool --socket`, and the suite of the lane runs on 
 card of the bench (`VCARD_VERSION`, default `0.14-0.2`, in `/etc/default/vcard-satochip`): `up`
 asks the card which it is, and refuses a run that asked for another (the card stopped, the
 place given back). `fresh` and `control` are for the run of the checkout that did the `up`: at
-a `VCARD_WORK` where the chain is another checkout's they refuse, as `up` and `down` do.
+a `VCARD_WORK` where the chain is another checkout's they refuse, as `up` and `down` do. An
+`up` that fails leaves nothing up: the card stopped, the place given back.
 
 Direct PC/SC, without the relay: `PCSCLITE_CSOCK_NAME=/run/pcscd-lane-vsatochip.comm`, the reader
 `SatochipSim 00 00`. Never the system pcscd for this card.

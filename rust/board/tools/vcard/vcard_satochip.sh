@@ -14,8 +14,9 @@
 #   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
 #   vcard_satochip.sh control <command>       a command to the bridge of the card (ping, unplug,
 #                                              replug, cycle): the hands of the user
-#   `fresh` and `control` are for the chain of this checkout: at a VCARD_WORK where another
-#   checkout's chain is up they refuse, as `up` refuses to take it and `down` to stop it.
+#   `fresh`, `control` and `down` are for the chain of this checkout, and `up` does not take
+#   the chain of another: at a VCARD_WORK where one is recorded they refuse. And an `up` that
+#   fails or is refused leaves nothing up: a start that failed is undone.
 #   With VCARD_BENCH=1 the card is the one of the bench, under the lease of the labgrid place
 #   vcard-satochip: the same commands, another card, of one applet (the card says which: `up`
 #   with another version than that is refused and the place given back;
@@ -291,12 +292,13 @@ bench_up() {  # the card of the bench: the lease of its place, its unit started 
     log_tail "$WORK/lease.log" 3; echo "the place $PLACE is not to be had: another lane holds its lease" >&2; exit 1
   fi
   echo 1 > "$WORK/lease"; echo "$name" > "$WORK/lease.identity"
+  started=1
   mkdir -p "$WORK/run"; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
   bench_fresh "$version"
   have="$(bench_applet || true)"
   if [ "$have" != "$version" ]; then
     "$0" down > /dev/null 2>&1 || true   # the card stopped, the place given back
-    rm -f "$WORK/version"
+    started=""
     echo "the card of the bench is of applet ${have:-none it says}, not $version: another version is the chain of this lane (vcard_satochip.sh up $version)" >&2
     exit 2
   fi
@@ -349,6 +351,18 @@ EOF
   fi
 }
 
+# A start that fails after its first step is undone: an `up` that does not end with 0 leaves
+# nothing running and gives back what it took. So a run that was refused (2) and one whose
+# start failed read alike: nothing of it is up. `started` is set by `up` once it wrote a file
+# of the chain or took the lease; nothing else of this script starts anything.
+started=""
+undo_start() {
+  local rc=$?
+  if [ "$rc" -ne 0 ] && [ -n "$started" ]; then "$0" down > /dev/null 2>&1 || true; fi
+  exit "$rc"
+}
+trap undo_start EXIT
+
 case "${1:-}" in
   up)
     version="${2:?an applet version: 0.14-0.2, 0.16-0.1, 0.16-0.2}"
@@ -357,14 +371,12 @@ case "${1:-}" in
       echo "up: $WORK (the card of the bench, under the lease of $PLACE)"
       "$TOOL" --socket "$WORK/satochip.sock" status; exit 0
     fi
+    mine || exit 2   # as `down` refuses it: a chain at $WORK is its checkout's, its container running or not
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
-      if [ "$(cat "$WORK/checkout" 2> /dev/null)" != "$ROOT" ]; then
-        echo "a chain of another checkout ($(cat "$WORK/checkout" 2> /dev/null)) is up at $WORK:" \
-          "VCARD_WORK is the directory of this one" >&2; exit 2
-      fi
       echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
     fi
     mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
+    started=1
     pcscd_up
     card_up "$version"
     echo "up: $WORK"
@@ -418,11 +430,9 @@ case "${1:-}" in
     echo "# the reader: $READER"
     ;;
   down)
-    # a chain of another checkout at $WORK is not this one's to stop (as `up` refuses to take it)
-    if [ "$(cat "$WORK/checkout" 2> /dev/null)" != "$ROOT" ] && { { [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; } || [ -f "$WORK/lease" ]; }; then
-      echo "a chain of another checkout ($(cat "$WORK/checkout" 2> /dev/null)) is up at $WORK:" \
-        "not this one's to stop; VCARD_WORK is the directory of this one" >&2; exit 2
-    fi
+    # a chain of another checkout at $WORK is not this one's to stop (as `up` refuses to take
+    # it), be its container running or gone: a container that died takes no ownership with it
+    mine || exit 2
     stop_pid "$WORK/relay.pid"; stop_pid "$WORK/vicc.pid"
     docker rm -f "$CONTAINER" > /dev/null 2>&1 || true
     if [ -f "$WORK/lease" ]; then  # the card of the bench: stopped, and the place given back
@@ -430,12 +440,12 @@ case "${1:-}" in
       lease release > /dev/null 2>&1 || echo "the place $PLACE was not given back:" \
         "LG_USERNAME=$(cat "$WORK/lease.identity" 2> /dev/null) labgrid-client -p $PLACE release" >&2
     fi
-    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/satochip.sock" "$WORK/netns" "$WORK/checkout" \
-      "$WORK/lease" "$WORK/lease.log" "$WORK/lease.identity"
+    rm -f "$WORK/vpcd.conf" "$WORK/ports" "$WORK/version" "$WORK/satochip.sock" "$WORK/netns" \
+      "$WORK/checkout" "$WORK/lease" "$WORK/lease.log" "$WORK/lease.identity"
     echo "down: $WORK"
     ;;
   *)
-    sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

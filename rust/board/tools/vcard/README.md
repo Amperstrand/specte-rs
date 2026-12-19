@@ -14,12 +14,12 @@ namespace of their own (the container on no network, the bridge entered into it 
 `nsenter`): the four ports of the chain, in `$VCARD_WORK/ports`, are 35963 and 35967..35969
 *there*. Nothing else reaches the card, and no other run takes a port of it. The hands of the
 user reach the bridge through the runner: `vcard_satochip.sh control ping|unplug|replug|
-cycle|fresh`. A chain belongs to the checkout that started it (`$VCARD_WORK/checkout`), and
-`fresh`, `control` and `down` of another checkout refuse it as `up` does: a
-second checkout is refused until `VCARD_WORK` names a directory of its own. Where `nsenter`
-is not permitted, `VCARD_NETWORK=host` puts the pcscd and the bridge on the network of the
-host as before (the ports probed below the range of the ephemeral ones, and the slot listening
-on every interface).
+cycle|fresh`. A chain belongs to the checkout that started it (`$VCARD_WORK/checkout`), be
+its container running or gone: `fresh`, `control` and `down` of another checkout refuse it, as
+`up` refuses to take it. A second checkout is refused until `VCARD_WORK` names a directory of
+its own. Where `nsenter` is not permitted, `VCARD_NETWORK=host` puts the pcscd and the bridge
+on the network of the host as before (the ports probed below the range of the ephemeral ones,
+and the slot listening on every interface).
 
 **The card of the bench.** With `VCARD_BENCH=1` the same commands drive the virtual Satochip of
 the labgrid place `vcard-satochip` instead of a chain of this lane: `up` takes the lease of the
@@ -27,7 +27,8 @@ place and starts the card, `down` stops it and gives the place back, and a secon
 by the coordinator. For a project with no toolchain to build one, and for a run that wants the
 card as a bench gives it. The card is of one applet, that of its unit (`0.14-0.2` today): `up`
 asks the card which it is, and refuses a run that asked for another (the card stopped, the
-place given back). `tools/labgrid/vcard-satochip/README.md`.
+place given back). And an `up` that fails, on either card, leaves nothing up: what its start
+had put up is taken down, the lease given back. `tools/labgrid/vcard-satochip/README.md`.
 
 What a run needs to put a Satochip at the level a host sees a card, with nothing on the bench:
 
