@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 372,
-  "open": 364,
+  "not_waived": 373,
+  "open": 365,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 29,
-    "open": 29,
+    "total": 30,
+    "open": 30,
     "in_course": 0,
     "waived": 0
    }
@@ -2926,6 +2926,20 @@
    "claimed": "",
    "kind": "divergence",
    "n": 143
+  },
+  {
+   "title": "In the port a tap is made on the screen the finger went down on: the screen the panel shows is counted (`Session::screen_no`, rust/board/device/src/session.rs), a press remembers the number it went down on (`Session::down_on`), and a lift with another number up comes back as no tap (`Session::touch`, rust/board/device/src/session/touch.rs); a page that moves under a resting finger ends its tap as well, and a frame of an animated code does not. The legacy (fa39eb7) takes the lift as a tap on the widget under the finger on the screen that is up: LVGL 6.0.2 searches the object under the point again on every read while the pointer is down (`indev_proc_press`, f469-disco/usermods/udisplay_f469/lvgl/src/lv_core/lv_indev.c:683-767) and sends the release to the object of the screen that is up (`indev_proc_release`, :836+), and a request of the host is shown as a popup over the screen (`Specter.process_host_request`, src/specter.py:679; `open_popup`, src/gui/async_gui.py:54-60). Measured on the simulator of the oracle with a real pointer: the pointer down on the main menu, the prompt of `setlabel` up under it, the pointer lifted: the request was confirmed, and the button it went down on was not taken (docs/research/experiments/2026-12-20-gesture-across-screens/README.md). What differs: a request of the host that comes while a finger rests on the panel is confirmed by the lift on the legacy and is not on the port, which waits for a finger that goes down on its screen. The same on both: the host chooses when its request comes and can change the screen just before a tap begins, and a finger that goes down on the prompt confirms.",
+   "closes": [
+    "DIV.tap-on-the-screen-it-went-down-on"
+   ],
+   "why": "between the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile and the lift of a finger on the port: a tap only on the screen the finger went down on",
+   "acceptance": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
+   "verification": "as the entry says",
+   "tier": "A, C",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 144
   }
  ],
  "journeys": [
@@ -18202,6 +18216,32 @@
     "CAP.smartcard"
    ],
    "why": "between the smartcard keystore of the legacy (the MemoryCard applet of its devkit) and the Satochip as the key on a card in the port"
+  },
+  {
+   "id": "DIV.tap-on-the-screen-it-went-down-on",
+   "category": "divergence",
+   "title": "In the port a tap is made on the screen the finger went down on: the screen the panel shows is counted (`Session::screen_no`, rust/board/device/src/session.rs), a press remembers the number it went down on (`Session::down_on`), and a lift with another number up comes back as no tap (`Session::touch`, rust/board/device/src/session/touch.rs); a page that moves under a resting finger ends its tap as well, and a frame of an animated code does not. The legacy (fa39eb7) takes the lift as a tap on the widget under the finger on the screen that is up: LVGL 6.0.2 searches the object under the point again on every read while the pointer is down (`indev_proc_press`, f469-disco/usermods/udisplay_f469/lvgl/src/lv_core/lv_indev.c:683-767) and sends the release to the object of the screen that is up (`indev_proc_release`, :836+), and a request of the host is shown as a popup over the screen (`Specter.process_host_request`, src/specter.py:679; `open_popup`, src/gui/async_gui.py:54-60). Measured on the simulator of the oracle with a real pointer: the pointer down on the main menu, the prompt of `setlabel` up under it, the pointer lifted: the request was confirmed, and the button it went down on was not taken (docs/research/experiments/2026-12-20-gesture-across-screens/README.md). What differs: a request of the host that comes while a finger rests on the panel is confirmed by the lift on the legacy and is not on the port, which waits for a finger that goes down on its screen. The same on both: the host chooses when its request comes and can change the screen just before a tap begins, and a finger that goes down on the prompt confirms.",
+   "status": "open",
+   "tier": "A, C",
+   "executors": [],
+   "acceptance": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/experiments/2026-12-20-gesture-across-screens/README.md:34",
+    "docs/research/experiments/2026-12-20-gesture-across-screens/result.json",
+    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted",
+    "rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up"
+   ],
+   "kind": "decision",
+   "between": [
+    "the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile",
+    "the lift of a finger on the port: a tap only on the screen the finger went down on"
+   ],
+   "issue": "#515",
+   "about": [],
+   "why": "between the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile and the lift of a finger on the port: a tap only on the screen the finger went down on"
   }
  ],
  "stories": {
@@ -32526,6 +32566,26 @@
     "CAP.smartcard"
    ],
    "tier": "A, D"
+  },
+  {
+   "id": "tap-on-the-screen-it-went-down-on",
+   "what": "In the port a tap is made on the screen the finger went down on: the screen the panel shows is counted (`Session::screen_no`, rust/board/device/src/session.rs), a press remembers the number it went down on (`Session::down_on`), and a lift with another number up comes back as no tap (`Session::touch`, rust/board/device/src/session/touch.rs); a page that moves under a resting finger ends its tap as well, and a frame of an animated code does not. The legacy (fa39eb7) takes the lift as a tap on the widget under the finger on the screen that is up: LVGL 6.0.2 searches the object under the point again on every read while the pointer is down (`indev_proc_press`, f469-disco/usermods/udisplay_f469/lvgl/src/lv_core/lv_indev.c:683-767) and sends the release to the object of the screen that is up (`indev_proc_release`, :836+), and a request of the host is shown as a popup over the screen (`Specter.process_host_request`, src/specter.py:679; `open_popup`, src/gui/async_gui.py:54-60). Measured on the simulator of the oracle with a real pointer: the pointer down on the main menu, the prompt of `setlabel` up under it, the pointer lifted: the request was confirmed, and the button it went down on was not taken (docs/research/experiments/2026-12-20-gesture-across-screens/README.md). What differs: a request of the host that comes while a finger rests on the panel is confirmed by the lift on the legacy and is not on the port, which waits for a finger that goes down on its screen. The same on both: the host chooses when its request comes and can change the screen just before a tap begins, and a finger that goes down on the prompt confirms.",
+   "between": [
+    "the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile",
+    "the lift of a finger on the port: a tap only on the screen the finger went down on"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "decision",
+   "closes_when": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
+   "evidence": [
+    "docs/research/experiments/2026-12-20-gesture-across-screens/README.md:34",
+    "docs/research/experiments/2026-12-20-gesture-across-screens/result.json",
+    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted",
+    "rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up"
+   ],
+   "issue": "#515",
+   "tier": "A, C"
   }
  ]
 }

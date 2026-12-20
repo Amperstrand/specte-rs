@@ -1,5 +1,6 @@
 //! A finger on the panel of the session: the page that is up follows a slide of the finger, a reading of the touch controller
-//! becomes a tap on the widget it lands on, and a button pressed does what its command does.
+//! becomes a tap on the widget it lands on, and a button pressed does what its command does. A tap is made on the screen the
+//! finger went down on: a screen that comes up under a resting finger is not confirmed by the finger's lifting (`#515`).
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -20,12 +21,14 @@ impl Session {
     /// stands below the screen comes up (`rows` above zero), what stands above it comes
     /// down. The page that is up moves, and never past its last row. `false` where the
     /// screen has no page or the page is at that end already; otherwise the panel is given
-    /// the screen again.
+    /// the screen again, and it is another screen for a finger that is down: what is under
+    /// the finger is not what it went down on.
     pub fn scroll(&mut self, rows: i64) -> bool {
         if !self.model.scroll(rows) {
             return false;
         }
         let snap = self.model.snapshot();
+        self.screen_no += 1;
         self.render_screen(&snap);
         true
     }
@@ -34,8 +37,17 @@ impl Session {
     /// pointer makes an event of it when the finger did something it tells (a finger that
     /// trembles tells nothing); a slide of the finger scrolls the page that is up, a row of
     /// the page for a row of its way ([`Slide`]); a tap is the command of the widget it lands
-    /// on, and its lines go to `out`. A finger that slid does not tap. The event is returned
-    /// for the console to say it.
+    /// on, and its lines go to `out`. A finger that slid does not tap.
+    ///
+    /// A tap is made on the screen the finger went down on, as it is on the signer
+    /// (`trusted-display::Pointer`): the screen is remembered at `Down`, and an `Up` taps
+    /// only while the same screen is up. A screen that comes up under a resting finger (a
+    /// request of the host under a finger on the menu, `#515`) is confirmed by nothing the
+    /// finger does from then on: its lifting is no tap, and a press is one when it begins on
+    /// the screen that is up. A frame of an animated code is the same screen. What this does
+    /// not cover: the host chooses when its request arrives, so it can change the screen in
+    /// the moment before a tap begins; that only the person can see. The event is returned
+    /// for the console to say it, with `tap` as the device took it.
     pub fn touch(
         &mut self,
         pointer: &mut Pointer,
@@ -43,7 +55,18 @@ impl Session {
         reading: Option<Sample>,
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
-        let event = pointer.sample(reading)?;
+        let mut event = pointer.sample(reading)?;
+        match event.phase {
+            Phase::Down => self.down_on = Some(self.screen_no),
+            Phase::Up => {
+                // a lift whose press the device did not read, or one on another screen than
+                // the press, is no tap
+                if self.down_on.take() != Some(self.screen_no) {
+                    event.tap = false;
+                }
+            }
+            Phase::Move => {}
+        }
         // read before the model acts: nothing may be borrowed from the screen while it does
         let page = self
             .screen

@@ -43,9 +43,12 @@
 //! no line says a frame, and `!fb` gives the panel as it is.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
-//! lines, so a console log reads the same whether the harness or a finger acted. A slide on
-//! the page that is up is made for a tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]):
-//! a finger that is not on the panel, through the same pointer and slide.
+//! lines, so a console log reads the same whether the harness or a finger acted. A tap is made
+//! on one screen: the finger taps the screen it went down on, and a screen that comes up under
+//! a resting finger (a request of the host under a finger on the menu, `#515`) is not confirmed
+//! by the finger's lifting ([`Session::touch`]). A slide on the page that is up is made for a
+//! tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]): a finger that is not on the panel,
+//! through the same pointer and slide.
 
 mod line;
 mod panel;
@@ -87,6 +90,12 @@ pub struct Session {
     shown_frame: Option<(usize, usize)>,
     /// A request of the host begun without a confirm label, waiting for the user.
     host_open: bool,
+    /// The screen that is up, counted: one more for every screen the panel is shown, and for
+    /// every page that moves ([`Session::scroll`]). A frame of an animated code is the same
+    /// screen. A finger taps only on the screen it went down on ([`Session::touch`]).
+    screen_no: u64,
+    /// The number of the screen the finger went down on, while it is down.
+    down_on: Option<u64>,
 }
 
 impl Session {
@@ -100,6 +109,8 @@ impl Session {
             fresh: true,
             shown_frame,
             host_open: false,
+            screen_no: 0,
+            down_on: None,
         }
     }
 

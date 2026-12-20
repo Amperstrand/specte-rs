@@ -69,8 +69,18 @@ impl Session {
             && self.model.state == "alert.tx_signed"
     }
 
-    /// A screen was shown: the console hears of it, and it is drawn from now on.
+    /// A screen was shown: the console hears of it, and it is drawn from now on. It is another
+    /// screen for a finger that is down ([`Session::touch`]): what it went down on is not
+    /// what is up.
     pub(super) fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        self.screen_no += 1;
+        self.told(snap, out);
+        self.render_screen(snap);
+    }
+
+    /// The screen that is up is sent again, as it is: the console hears of it and the panel
+    /// draws it, and for a finger it is the same screen.
+    pub(super) fn said_again(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         self.told(snap, out);
         self.render_screen(snap);
     }
