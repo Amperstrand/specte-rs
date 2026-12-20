@@ -1427,6 +1427,31 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
         );
     }
     for (at, found) in holding.iter().enumerate() {
+        // What each block is, with every secret masked, and where it was handed out
+        // (#523): said before the assert, so that a failure says what it found.
+        for (where_, len) in found {
+            let kept = Freed::at(*where_).unwrap_or_default();
+            let mut shown = kept.clone();
+            for needle in needles.iter() {
+                let mut from = 0;
+                while let Some(hit) = shown[from..]
+                    .windows(needle.len())
+                    .position(|w| w == *needle)
+                {
+                    let at_hit = from + hit;
+                    shown[at_hit..at_hit + needle.len()].fill(b'*');
+                    from = at_hit + needle.len();
+                }
+            }
+            eprintln!(
+                "a block let go as it was holds the secret {at}: {where_}, {len} bytes, {kept_len} kept, masked: {shown:02x?}",
+                kept_len = kept.len()
+            );
+            eprintln!(
+                "it was handed out at:\n{}",
+                Freed::site(*where_).unwrap_or_default()
+            );
+        }
         assert!(
             found.is_empty(),
             "a block let go as it was holds the secret {at}: {found:?}"

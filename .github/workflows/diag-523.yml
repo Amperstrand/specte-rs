@@ -1,0 +1,51 @@
+# The instrument of #523 on a hosted runner: the one test that is intermittent there and
+# never fails on the host of the lanes, repeated until it fails once, with what it says of
+# the block (masked) and where the block was handed out. Part of the unit on this branch
+# while it is read; it judges nothing.
+name: "diag 523: the freed block, repeated on a hosted runner"
+
+on:
+  pull_request:
+    paths:
+      - "rust/crypto/tests/support/freed.rs"
+      - "rust/board/device/tests/loopback_keystore.rs"
+      - ".github/workflows/diag-523.yml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  repeat-until-red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/board -> target
+      - name: Build the one test
+        run: cd rust/board && cargo test --locked --target x86_64-unknown-linux-gnu --no-run -p specte-device --test loopback_keystore
+      - name: Repeat it until it fails once (at most 30 times)
+        run: |
+          exe=$(cd rust/board && cargo test --locked --target x86_64-unknown-linux-gnu --no-run -p specte-device --test loopback_keystore 2>&1 | grep -oE '\(/[^)]*/loopback_keystore[^ )]*\)' | tr -d '()' | head -1)
+          echo "the test's executable: $exe"
+          for i in $(seq 1 30); do
+            if ! "$exe" no_byte_of_the_keystore --nocapture > "run-$i.log" 2>&1; then
+              echo "failed on run $i of 30"
+              cp "run-$i.log" first-failure.log
+              break
+            fi
+          done
+          test -f first-failure.log || { echo "it did not fail in 30 runs on this runner"; exit 0; }
+      - name: What it said of the block, and where the block was handed out
+        if: always()
+        run: grep -E -A 60 "holds the secret|it was handed out at" first-failure.log 2>/dev/null | head -90 || true

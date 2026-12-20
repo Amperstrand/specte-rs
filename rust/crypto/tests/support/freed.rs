@@ -15,7 +15,9 @@
 // and `#[global_allocator] static DUMP: freed::Dumping = freed::Dumping;` at its root.
 
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::backtrace::Backtrace;
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 
 /// How many secrets, lengths and addresses a thread can name.
 const NAMED: usize = 8;
@@ -25,6 +27,9 @@ const LONGEST: usize = 256;
 const SLOTS: usize = 64;
 /// A block longer than this is kept by its first bytes alone; it is still compared whole.
 const MOST: usize = 4096;
+/// A block at least this long, handed out while armed, keeps where it was handed out: the
+/// backtrace of its allocation, for the tests that ask what a block let go was (#523).
+const SITED: usize = 1024;
 
 /// A block a thread let go: what made it worth keeping, and where its bytes are kept.
 #[derive(Clone, Copy)]
@@ -122,6 +127,8 @@ impl Bin {
 
 thread_local! {
     static ARMED: Cell<bool> = const { Cell::new(false) };
+    static SITING: Cell<bool> = const { Cell::new(false) };
+    static SITES: RefCell<BTreeMap<usize, String>> = RefCell::new(BTreeMap::new());
     static BIN: RefCell<Bin> = const { RefCell::new(Bin::new()) };
 }
 
@@ -130,9 +137,36 @@ pub struct Dumping;
 
 // SAFETY: every call goes to the system's allocator as it came; the dump reads a block
 // before it is let go of and writes nowhere but its own thread-local storage.
+/// Where a block was handed out, for the blocks long enough to be worth asking of. The
+/// backtrace allocates itself: the flag keeps that off this path, and nothing is kept of a
+/// block handed out while the thread is disarmed.
+fn site(ptr: *const u8, len: usize) {
+    if ptr.is_null() || len < SITED {
+        return;
+    }
+    if !ARMED.try_with(|armed| armed.get()).unwrap_or(false) {
+        return;
+    }
+    if SITING
+        .try_with(|siting| siting.replace(true))
+        .unwrap_or(true)
+    {
+        return;
+    }
+    let text = Backtrace::force_capture().to_string();
+    let _ = SITES.try_with(|sites| {
+        if let Ok(mut sites) = sites.try_borrow_mut() {
+            sites.insert(ptr as usize, text);
+        }
+    });
+    let _ = SITING.try_with(|siting| siting.set(false));
+}
+
 unsafe impl GlobalAlloc for Dumping {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        System.alloc(layout)
+        let pointer = System.alloc(layout);
+        site(pointer, layout.size());
+        pointer
     }
 
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
@@ -142,7 +176,9 @@ unsafe impl GlobalAlloc for Dumping {
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         keep(ptr, layout.size());
-        System.realloc(ptr, layout, new_size)
+        let moved = System.realloc(ptr, layout, new_size);
+        site(moved, new_size);
+        moved
     }
 }
 
@@ -209,6 +245,8 @@ impl Freed {
             bin.evicted = 0;
         })
         .expect("the dump of this thread");
+        // the sites are the window's: nothing handed out before this arm is asked of
+        let _ = SITES.try_with(|sites| sites.borrow_mut().clear());
         ARMED.with(|armed| armed.set(true));
     }
 
@@ -278,6 +316,17 @@ impl Freed {
             .map(|(_, _, _, bytes)| bytes)
     }
 
+    /// Where the block handed out at `address` was handed out: the backtrace of its
+    /// allocation, for a block at least [`SITED`] long handed out while armed. `None`
+    /// otherwise. The sites are the last window's, and forgotten at the next [`Self::arm`]:
+    /// an address is one block's while that block lives, so a block let go during the
+    /// window finds its own site, and nothing handed out before the window is asked of.
+    pub fn site(address: usize) -> Option<String> {
+        SITES
+            .try_with(|sites| sites.borrow().get(&address).cloned())
+            .unwrap_or(None)
+    }
+
     /// The blocks of `len` bytes let go, the first let go first: where each was and its
     /// bytes as it was let go.
     pub fn of_len(len: usize) -> Vec<(usize, Vec<u8>)> {
@@ -291,7 +340,46 @@ impl Freed {
 
 #[cfg(test)]
 mod tests {
-    use super::{Freed, LONGEST, MOST, SLOTS};
+    use super::{Freed, LONGEST, MOST, SITED, SLOTS};
+
+    /// A block long enough, handed out while armed, keeps where it was handed out: the
+    /// backtrace of the allocation names this test's frame. A short block, and a block handed
+    /// out while disarmed, keep none (#523's instrument).
+    #[test]
+    fn a_long_block_handed_out_while_armed_keeps_where() {
+        let secret = [0x5au8; 32];
+        Freed::arm(&[&secret], &[], &[]);
+        let mut long = vec![0x3cu8; SITED];
+        long[..32].copy_from_slice(&secret);
+        let at = long.as_ptr() as usize;
+        let mut short = vec![0x5au8; 64];
+        let at_short = short.as_ptr() as usize;
+        drop(long);
+        drop(short);
+        Freed::disarm();
+        let held = Freed::holding();
+        assert_eq!(
+            held[0].len(),
+            2,
+            "the long block and the short one both held it: {held:?}"
+        );
+        let site = Freed::site(at).expect("where the long block was handed out");
+        assert!(
+            site.contains("a_long_block_handed_out_while_armed_keeps_where"),
+            "the backtrace names the frame that asked for it:\n{site}"
+        );
+        assert!(
+            Freed::site(at_short).is_none(),
+            "a block shorter than {SITED} keeps no site"
+        );
+        // the sites are the window's: arming again forgets them
+        Freed::arm(&[&secret], &[], &[]);
+        assert!(
+            Freed::site(at).is_none(),
+            "nothing handed out before this arm is asked of"
+        );
+        Freed::disarm();
+    }
 
     /// The dump keeps the latest blocks let go, as many as it has places for: when it lets
     /// one go to keep another, it says how many.
@@ -305,8 +393,16 @@ mod tests {
         assert_eq!(Freed::evicted(), 0, "none yet: every place was free");
         drop(vec![0x5au8; 32]);
         Freed::disarm();
-        assert_eq!(Freed::holding()[0].len(), SLOTS, "still no more than the places");
-        assert_eq!(Freed::evicted(), 1, "the first block let go is not read any more");
+        assert_eq!(
+            Freed::holding()[0].len(),
+            SLOTS,
+            "still no more than the places"
+        );
+        assert_eq!(
+            Freed::evicted(),
+            1,
+            "the first block let go is not read any more"
+        );
     }
 
     /// A block let go as it was is kept as it was; one wiped before it was let go is kept
