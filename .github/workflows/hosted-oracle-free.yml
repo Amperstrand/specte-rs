@@ -43,15 +43,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: thumbv7em-none-eabihf
+      # Two workspaces, two target directories: without this the cache looks for a
+      # Cargo.toml at the root, finds none, and caches nothing (seen on the first run).
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust -> target
+            rust/board -> target
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # pyscard builds from its source: it wants the PC/SC headers and swig.
+      # pyscard builds from its source: it wants the PC/SC headers and swig. The card's
+      # host tests read a DOS filesystem of the card with mtools (mtype, mdir): a stock
+      # runner has none, and the step that measured #518 was made on a host that has.
       - name: The tools the seven steps need
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libpcsclite-dev swig
+          sudo apt-get install -y -qq libpcsclite-dev swig mtools
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
       # 1. The gate: "the Robot suites in a dry run: the count every target is held
