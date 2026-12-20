@@ -365,18 +365,23 @@ mod tests {
             Freed::site(at_short).is_none(),
             "a block shorter than {SITED} keeps no site"
         );
-        assert_eq!(
-            Freed::holding()[0].len(),
-            SLOTS,
-            "still no more than the places"
-        );
-        assert_eq!(
-            Freed::evicted(),
-            1,
-            "the first block let go is not read any more"
-        );
     }
 
+    /// The dump keeps the latest blocks let go, as many as it has places for: when it lets
+    /// one go to keep another, it says how many.
+    #[test]
+    fn a_dump_that_lets_a_kept_block_go_says_so() {
+        let secret = [0x5au8; 32];
+        Freed::arm(&[&secret], &[], &[]);
+        for _ in 0..SLOTS {
+            drop(vec![0x5au8; 32]);
+        }
+        assert_eq!(Freed::evicted(), 0, "none yet: every place was free");
+        drop(vec![0x5au8; 32]);
+        Freed::disarm();
+        assert_eq!(Freed::holding()[0].len(), SLOTS, "still no more than the places");
+        assert_eq!(Freed::evicted(), 1, "the first block let go is not read any more");
+    }
     /// A block let go as it was is kept as it was; one wiped before it was let go is kept
     /// as zeros; and what names nothing is not kept.
     #[test]
