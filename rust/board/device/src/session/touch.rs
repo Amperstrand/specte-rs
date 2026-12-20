@@ -52,12 +52,20 @@ impl Session {
     /// up may have gone down before the panel showed it, and the device cannot tell the two
     /// apart. That press is no press on this screen: its lift is no tap. A page that moves
     /// needs nothing of this: it moves under a finger that is down, whose lift is the reading
-    /// that finds the panel empty, or under the finger of the `slide` command, which leaves. The reading clears this before the pointer makes an event of it, as a reading that
-    /// finds no finger makes no event when the pointer is up. What this does not cover: the
-    /// host chooses when its request arrives, so it can change the screen in the moment before
-    /// a tap begins, and a finger that goes down on the screen after the device read the panel
-    /// empty confirms; that only the person can see. The event is returned for the console to
-    /// say it, with `tap` as the device took it.
+    /// that finds the panel empty, or under the finger of the `slide` command, which leaves.
+    /// The reading clears this before the pointer makes an event of it, as a reading that
+    /// finds no finger makes no event when the pointer is up.
+    ///
+    /// Under a request of the host, a press counts only once the screen has been up for
+    /// [`SETTLE_NS`], counted from the first reading of the panel after it came up: on the
+    /// board that reading comes right after the draw, the first moment the person can see the
+    /// screen. A tap the person began on the screen before can land one poll after it; a
+    /// press inside the settle is no press on the screen, and its lift is no tap (#535). A
+    /// press is judged when it goes down: one that goes down inside the settle taps nothing
+    /// when it is lifted long after. Outside a request nothing waits. What this does not
+    /// cover: nothing measures how long the person looked, and no hold is asked; that is owed
+    /// in #535. The event is returned for the console to say it, with `tap` as the device took
+    /// it.
     pub fn touch(
         &mut self,
         pointer: &mut Pointer,
@@ -65,13 +73,22 @@ impl Session {
         reading: Option<Sample>,
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
+        if self.read_at.is_none() {
+            // the first reading of the panel since a screen came up: on the board, right
+            // after it was drawn
+            self.read_at = Some(self.model.now_ns());
+        }
         if self.finger_unread && reading.is_none() {
             self.finger_unread = false;
         }
         let mut event = pointer.sample(reading)?;
         match event.phase {
-            // a press that begins before the device found the panel empty belongs to no screen
-            Phase::Down => self.down_on = (!self.finger_unread).then_some(self.screen_no),
+            // a press that begins before the device found the panel empty, or before the
+            // screen of a request had time to be seen, belongs to no screen
+            Phase::Down => {
+                let ready = !self.finger_unread && self.settled();
+                self.down_on = ready.then_some(self.screen_no);
+            }
             Phase::Up => {
                 // a lift whose press the device did not read, or one on another screen than
                 // the press, is no tap
@@ -92,6 +109,16 @@ impl Session {
             self.tap(i64::from(event.x), i64::from(event.y), out);
         }
         Some(event)
+    }
+
+    /// Whether a press that goes down now counts on the screen that is up, as far as time
+    /// goes: outside a request always; under one, once the screen has been up for
+    /// [`SETTLE_NS`] since the panel was first read after it came up ([`Session::read_at`]).
+    fn settled(&self) -> bool {
+        !self.model.in_host_request()
+            || self
+                .read_at
+                .is_some_and(|at| self.model.now_ns().saturating_sub(at) >= super::SETTLE_NS)
     }
 
     /// A slide on the page that is up, as a finger makes it on the panel, for the tools whose
