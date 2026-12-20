@@ -1,0 +1,6 @@
+[toolchain]
+# The same pin as `rust/board`: the workspace declares `rust-version = "1.100.1"`
+# (`Cargo.toml`), and without this file its build depended on the default
+# toolchain of the host.
+channel = "1.100.1"
+components = ["rustfmt"]
