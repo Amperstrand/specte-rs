@@ -1427,8 +1427,13 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
         );
     }
     for (at, found) in holding.iter().enumerate() {
-        // What each block is, with every secret masked, and where it was handed out
-        // (#523): said before the assert, so that a failure says what it found.
+        // What each block is, with every secret masked (#523): said before the assert, so
+        // that a failure says what it found. On 2026-12-20, on a hosted runner and on 4
+        // runs of 7 — never on the host of the lanes — the block was one of 3200 bytes
+        // of the card's filesystem (a FAT12 chain of clusters, cached buffers' addresses,
+        // directory text, erased flash) holding the raw secret once, at an offset that
+        // moved between runs: handed out on the console thread before the window, let go
+        // by `start_over` on this one.
         for (where_, len) in found {
             let kept = Freed::at(*where_).unwrap_or_default();
             let mut shown = kept.clone();
@@ -1446,10 +1451,6 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
             eprintln!(
                 "a block let go as it was holds the secret {at}: {where_}, {len} bytes, {kept_len} kept, masked: {shown:02x?}",
                 kept_len = kept.len()
-            );
-            eprintln!(
-                "it was handed out at:\n{}",
-                Freed::site(*where_).unwrap_or_default()
             );
         }
         assert!(
