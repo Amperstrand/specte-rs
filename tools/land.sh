@@ -7,9 +7,13 @@
 #     gate run under build/ (#322), runs regen --check, gate.sh all, and manifest.py
 #   tools/land.sh claim <body-file>
 #     posts the claim only if the point is free; prints the comment id
-#   tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT] [--expected-tree SHA]
+#   tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT]
+#                       [--expected-tree SHA] [--union FILE]
 #     refuses unless the last word on the point is that claim (and optional gate log is PASS) and the body file is
-#     there, then squash-merges; a non-zero exit of gh after the merge is read back from the pull request (#346)
+#     there; then, before anything is merged, compares the tree the squash will give (git merge-tree of
+#     origin/main and the head) with the tree the gate ran on (union_tree of the record `gate` wrote, found by
+#     --union or beside --gate-log; else --expected-tree) and refuses when they differ: main moved since the gate
+#     (#525); then squash-merges; a non-zero exit of gh after the merge is read back from the pull request (#346)
 # Optional env:
 #   SPECTE_REPO             GitHub owner/repo (default: Amperstrand/specte-rs)
 #   SPECTE_POINT            integration point issue number (default: 50)
@@ -21,6 +25,7 @@
 #   SPECTE_GATE_LOG         default --gate-log for `merge`
 #   SPECTE_ALLOW_RED_REASON default --allow-red-reason for `merge`
 #   SPECTE_EXPECTED_TREE    default --expected-tree for `merge`
+#   SPECTE_GATE_UNION       default --union for `merge` (else <dir of the gate log>/gate-<pr>.union, when there)
 #   GH_BIN / GIT_BIN / HEAVY_BIN / PYTHON_BIN  tool overrides (for testing)
 set -u
 
@@ -32,7 +37,7 @@ GIT_BIN="${GIT_BIN:-git}"
 HEAVY_BIN="${HEAVY_BIN:-heavy}"
 
 usage() {
-  sed -n '2,23p' "$0"
+  sed -n '2,29p' "$0"
 }
 
 resolve_python() {
@@ -77,6 +82,7 @@ cmd_merge() {
   local gate_log="${SPECTE_GATE_LOG:-}"
   local allow_red="${SPECTE_ALLOW_RED_REASON:-}"
   local expected_tree="${SPECTE_EXPECTED_TREE:-}"
+  local union="${SPECTE_GATE_UNION:-}"
   local pos=()
 
   while [ $# -gt 0 ]; do
@@ -96,6 +102,11 @@ cmd_merge() {
         expected_tree="$2"; shift 2 ;;
       --expected-tree=*)
         expected_tree="${1#--expected-tree=}"; shift ;;
+      --union)
+        [ $# -ge 2 ] || { echo "REFUSED: --union requires a path"; exit 2; }
+        union="$2"; shift 2 ;;
+      --union=*)
+        union="${1#--union=}"; shift ;;
       --)
         shift
         while [ $# -gt 0 ]; do pos+=("$1"); shift; done ;;
@@ -107,7 +118,7 @@ cmd_merge() {
   done
 
   if [ "${#pos[@]}" -lt 2 ]; then
-    echo "usage: tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT] [--expected-tree SHA]"
+    echo "usage: tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT] [--expected-tree SHA] [--union FILE]"
     exit 2
   fi
 
@@ -145,6 +156,46 @@ cmd_merge() {
   head_ref=$("$GH_BIN" pr view "$pr" -R "$REPO" --json headRefName --jq .headRefName) || { echo "REFUSED: could not resolve #$pr"; exit 4; }
   h=$("$GIT_BIN" -C "$REPO_ROOT" rev-parse "origin/$head_ref") || { echo "REFUSED: origin/$head_ref not found"; exit 4; }
   [ "$h" = "$head" ] || { echo "REFUSED: #$pr head is $h, not $head"; exit 4; }
+
+  # The tree this merge will give, against the tree the gate ran on (#525). `gate` writes a record
+  # (<out-dir>/gate-<pr>.union: head_sha, main_sha, union_sha, union_tree); the tree a squash gives is the
+  # tree of the merge of origin/main and the head, which git gives without touching anything. When main moved
+  # since the gate the two differ: the tree no gate ran on is not merged. The record is found by --union, or
+  # beside the gate log (its default place); --expected-tree names the tree directly.
+  if [ -z "$union" ] && [ -n "$gate_log" ] && [ -f "$(dirname -- "$gate_log")/gate-$pr.union" ]; then
+    union="$(dirname -- "$gate_log")/gate-$pr.union"
+  fi
+  local gated_tree="" gated_where="" u_head u_tree given mt_rc main_now
+  if [ -n "$union" ]; then
+    [ -f "$union" ] || { echo "REFUSED: the union record is not there: $union (tools/land.sh gate $pr writes it)"; exit 2; }
+    u_head=$(sed -n 's/^head_sha=//p' "$union" | head -n 1)
+    u_tree=$(sed -n 's/^union_tree=//p' "$union" | head -n 1)
+    [ -n "$u_tree" ] || { echo "REFUSED: the union record $union says no union_tree"; exit 2; }
+    if [ -n "$u_head" ] && [ "$u_head" != "$head" ]; then
+      echo "REFUSED: the union record $union is of head $u_head, not of $head: gate this head"; exit 7
+    fi
+    gated_tree="$u_tree"
+    gated_where="$union"
+  elif [ -n "$expected_tree" ]; then
+    gated_tree="$expected_tree"
+    gated_where="--expected-tree"
+  else
+    echo "NOTICE: nothing names the tree that was gated (--union FILE, the record of tools/land.sh gate $pr, or --expected-tree SHA): the tree this merge gives is not checked against the gate (#525)"
+  fi
+  if [ -n "$gated_tree" ]; then
+    main_now=$("$GIT_BIN" -C "$REPO_ROOT" rev-parse origin/main) || main_now="?"
+    given=$("$GIT_BIN" -C "$REPO_ROOT" merge-tree --write-tree origin/main "$head" 2>&1); mt_rc=$?
+    given="${given%%$'\n'*}"
+    if [ "$mt_rc" -ne 0 ]; then
+      echo "REFUSED: #$pr no longer merges clean onto origin/main ($main_now): git merge-tree exited $mt_rc: ${given:-no output}. Gate the union again."; exit 7
+    fi
+    if [ "$given" != "$gated_tree" ]; then
+      echo "REFUSED: main moved since the gate: the tree this merge gives is $given (origin/main $main_now + $head); the gate ran on $gated_tree (from $gated_where). Run tools/land.sh gate $pr again."; exit 7
+    fi
+    echo "tree check before the merge: MATCH (origin/main $main_now + $head gives $given, the tree that was gated)"
+    [ -n "$expected_tree" ] || expected_tree="$gated_tree"
+  fi
+
   if "$GH_BIN" pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$head" --body-file "$body"; then
     echo "merged #$pr at $(date -u +%T); compare the tree of main with the gated tree, then post the release with the comment id $myid"
   else
