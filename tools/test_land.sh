@@ -354,6 +354,111 @@ out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_
 assert_eq "merge: tree check MATCH succeeds" "$rc" "0"
 assert_contains "merge: reports MATCH when origin/main^{tree} matches" "$out" "tree check: MATCH"
 
+# --- 2b. the tree this merge gives, against the tree the gate ran on (#525) ---
+# A record `gate` writes, for a union of an OLDER main with the same head: what a lane holds when main moved
+# between its gate and its claim (2026-12-19: #510 behind #511 on #50).
+OLD_MAIN_UNION_TREE=$(git -C "$WORK" merge-tree --write-tree "$MAIN_BASE" "$PR42_HEAD")
+UNION_DIR="$TMP/gate-out"
+mkdir -p "$UNION_DIR"
+UNION_OK="$UNION_DIR/gate-42.union"
+printf 'pr=42\nhead_ref=feat/clean\nhead_sha=%s\nmain_sha=%s\nunion_sha=%s\nunion_tree=%s\n' \
+  "$PR42_HEAD" "$MAIN_HEAD" "$MAIN_HEAD" "$PR42_UNION_TREE" > "$UNION_OK"
+UNION_OLD="$UNION_DIR/gate-42-old-main.union"
+printf 'pr=42\nhead_ref=feat/clean\nhead_sha=%s\nmain_sha=%s\nunion_sha=%s\nunion_tree=%s\n' \
+  "$PR42_HEAD" "$MAIN_BASE" "$MAIN_BASE" "$OLD_MAIN_UNION_TREE" > "$UNION_OLD"
+UNION_OTHER_HEAD="$UNION_DIR/gate-42-other-head.union"
+printf 'pr=42\nhead_ref=feat/clean\nhead_sha=%s\nmain_sha=%s\nunion_sha=%s\nunion_tree=%s\n' \
+  "$MAIN_HEAD" "$MAIN_HEAD" "$MAIN_HEAD" "$PR42_UNION_TREE" > "$UNION_OTHER_HEAD"
+UNION_NO_TREE="$UNION_DIR/gate-42-no-tree.union"
+printf 'pr=42\nhead_ref=feat/clean\nhead_sha=%s\nmain_sha=%s\n' "$PR42_HEAD" "$MAIN_HEAD" > "$UNION_NO_TREE"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_LOG" --union "$UNION_OK" 2>&1); rc=$?
+assert_eq "merge: --union of this head and this main: merged" "$rc" "0"
+assert_contains "merge: --union: the check before the merge says MATCH" "$out" "tree check before the merge: MATCH"
+assert_eq "merge: --union: calls gh pr merge once" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+assert_contains "merge: --union: the tree is recorded after the merge too" "$out" "tree check: "
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_LOG" --union "$UNION_OLD" 2>&1); rc=$?
+assert_eq "merge: --union of a main that moved: refused exit 7" "$rc" "7"
+assert_contains "merge: --union of a main that moved: says main moved" "$out" "REFUSED: main moved since the gate"
+assert_contains "merge: --union of a main that moved: names both trees" "$out" "the gate ran on $OLD_MAIN_UNION_TREE"
+assert_contains "merge: --union of a main that moved: says what to do" "$out" "Run tools/land.sh gate 42 again"
+assert_eq "merge: --union of a main that moved: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --union "$UNION_OTHER_HEAD" 2>&1); rc=$?
+assert_eq "merge: --union of another head: refused exit 7" "$rc" "7"
+assert_contains "merge: --union of another head: says so" "$out" "is of head $MAIN_HEAD, not of $PR42_HEAD"
+assert_eq "merge: --union of another head: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --union "$UNION_DIR/no-such.union" 2>&1); rc=$?
+assert_eq "merge: --union that is not there: refused exit 2" "$rc" "2"
+assert_contains "merge: --union that is not there: says so" "$out" "REFUSED: the union record is not there"
+assert_eq "merge: --union that is not there: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --union "$UNION_NO_TREE" 2>&1); rc=$?
+assert_eq "merge: --union without union_tree: refused exit 2" "$rc" "2"
+assert_contains "merge: --union without union_tree: says so" "$out" "says no union_tree"
+assert_eq "merge: --union without union_tree: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# The record beside the gate log is found by itself: the invocation of the runbook, unchanged
+GATE_DIR="$TMP/gate-dir"
+mkdir -p "$GATE_DIR"
+cp "$PASS_LOG" "$GATE_DIR/gate.log"
+cp "$UNION_OK" "$GATE_DIR/gate-42.union"
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$GATE_DIR/gate.log" 2>&1); rc=$?
+assert_eq "merge: the record beside the gate log: merged" "$rc" "0"
+assert_contains "merge: the record beside the gate log: the check ran" "$out" "tree check before the merge: MATCH"
+assert_eq "merge: the record beside the gate log: calls gh pr merge once" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+
+cp "$UNION_OLD" "$GATE_DIR/gate-42.union"
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$GATE_DIR/gate.log" 2>&1); rc=$?
+assert_eq "merge: the record beside the gate log, of a main that moved: refused exit 7" "$rc" "7"
+assert_contains "merge: the record beside the gate log, of a main that moved: says main moved" "$out" "REFUSED: main moved since the gate"
+assert_eq "merge: the record beside the gate log, of a main that moved: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# --expected-tree names the gated tree directly: a difference refuses before the merge, not after
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --expected-tree "$OLD_MAIN_UNION_TREE" 2>&1); rc=$?
+assert_eq "merge: --expected-tree that differs: refused exit 7" "$rc" "7"
+assert_contains "merge: --expected-tree that differs: says main moved" "$out" "REFUSED: main moved since the gate"
+assert_contains "merge: --expected-tree that differs: says where the tree came from" "$out" "(from --expected-tree)"
+assert_eq "merge: --expected-tree that differs: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# A pull request that no longer merges clean onto main: refused as well, whatever tree is named
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "43=$PR43_HEAD=$MERGE_BODY" --expected-tree "$PR42_UNION_TREE" 2>&1); rc=$?
+assert_eq "merge: a head that conflicts with origin/main: refused exit 7" "$rc" "7"
+assert_contains "merge: a head that conflicts with origin/main: says so" "$out" "REFUSED: #43 no longer merges clean onto origin/main"
+assert_eq "merge: a head that conflicts with origin/main: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+
+# SPECTE_GATE_UNION is the env form of --union
+: > "$TMP/state/merges.log"
+out=$(SPECTE_GATE_UNION="$UNION_OLD" bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?
+assert_eq "merge: SPECTE_GATE_UNION of a main that moved: refused exit 7" "$rc" "7"
+assert_contains "merge: SPECTE_GATE_UNION of a main that moved: says main moved" "$out" "REFUSED: main moved since the gate"
+assert_eq "merge: SPECTE_GATE_UNION of a main that moved: no merge call" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "0"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --union="$UNION_OLD" 2>&1); rc=$?
+assert_eq "merge: --union=FILE is read like --union FILE" "$rc" "7"
+
+# --union requires a path
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --union 2>&1); rc=$?
+assert_eq "merge: --union without a path: usage, exit 2" "$rc" "2"
+assert_contains "merge: --union without a path: says so" "$out" "REFUSED: --union requires a path"
+
+# Nothing names the gated tree: the merge goes as before, and says it was not checked
+: > "$TMP/state/merges.log"
+out=$(bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" --gate-log "$PASS_LOG" 2>&1); rc=$?
+assert_eq "merge: no union and no expected tree: merged (as before)" "$rc" "0"
+assert_contains "merge: no union and no expected tree: a notice says the tree was not checked" "$out" "NOTICE: nothing names the tree that was gated"
+assert_eq "merge: no union and no expected tree: calls gh pr merge once" "$(wc -l < "$TMP/state/merges.log" | tr -d ' ')" "1"
+
 # Env-var forms: SPECTE_GATE_LOG + SPECTE_ALLOW_RED_REASON + SPECTE_EXPECTED_TREE
 out=$(SPECTE_GATE_LOG="$FAIL_LOG" SPECTE_ALLOW_RED_REASON="env red reason" SPECTE_EXPECTED_TREE="$PR42_UNION_TREE" \
   bash "$LAND" merge 99887766 "42=$PR42_HEAD=$MERGE_BODY" 2>&1); rc=$?

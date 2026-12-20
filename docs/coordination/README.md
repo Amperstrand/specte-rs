@@ -67,16 +67,25 @@ For a pull request whose head is `H`:
 6. Claim the integration point (#50) and squash-merge through `tools/land.sh` (wait at least
    60 s after the claim before merging):
    `tools/land.sh claim <claim-body-file>`
-   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file>`
+   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file> --gate-log <worktree>/build/gate.log --union <worktree>/build/gate-<pr>.union`
+   Before anything is merged the tool compares the tree the squash will give (`git merge-tree`
+   of `origin/main` and the head) with `union_tree` of the record `gate` wrote (#525): equal,
+   it merges; different, it refuses — `main` moved between the gate and the claim — and the
+   union is gated again. The record beside the gate log is found without `--union`;
+   `--expected-tree SHA` names the gated tree when there is no record.
    Both body files by a path from where the tool runs (an absolute path is safe): a body
    file that is not there is refused before the head is asked of GitHub (#346). `MERGE
    FAILED` means the pull request is not merged. When `gh pr merge` exits non-zero after a
    sound merge (the repository deleted the head branch already, and the delete of `gh`
    answers `404`), the tool reads the pull request back, says `merged`, and its tree
-   check follows; the line of `gh` above says what failed (#346).
+   check follows; the line of `gh` above says what failed (#346). When the gate was red on
+   the owner's word (`--allow-red-reason`), or when nothing names the gated tree, the tool
+   says so before it merges.
 7. Read back `state`, `mergedAt`, `mergeCommit`; then compare the tree of `origin/main`
-   with the tree that was gated. When they differ, `main` moved under the merge: run the
-   gate on `main` before the next merge and say so in the ledger. Post the release on #50
+   with the tree that was gated (the tool's `tree check:` line says it). They differ when
+   `main` moved during the merge itself, or when GitHub built another tree than `git
+   merge-tree` did (not seen: four landings of 2026-12-20 were equal): run the gate on
+   `main` before the next merge and say which on the ledger. Post the release on #50
    and the integration evidence table on the pull request.
 
 ## The generated chain
