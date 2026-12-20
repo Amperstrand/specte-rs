@@ -1,0 +1,3287 @@
+{
+ "legacy": {
+  "code": "frozen",
+  "specter": "specter.py",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "boot": {},
+  "sd": "present",
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/root/src/worktrees/specter-diy-oracle-fa39eb7/bin/micropython_unix",
+   "bytes": 2592184,
+   "sha256": "110c0373f306faae114b52df3507407ba7b0f1ce45c38c582931616a7c6206f0",
+   "built": "2026-12-12 22:19"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "probe",
+   "answer": "error: User cancelled"
+  },
+  {
+   "name": "rest",
+   "down_on": "Menu",
+   "at": [
+    355,
+    735
+   ],
+   "home_button_under_the_pointer": [
+    [
+     "Settings",
+     [
+      20,
+      705,
+      440,
+      70
+     ]
+    ]
+   ],
+   "request_up_after_down_s": 0.035,
+   "trace": [
+    [
+     8,
+     "screen",
+     "Menu",
+     ""
+    ],
+    [
+     9,
+     "screen",
+     "Prompt",
+     ""
+    ]
+   ],
+   "up_after_request_s": 1.0,
+   "answered_in_8s": true,
+   "answer": "rest"
+  },
+  {
+   "name": "press",
+   "down_on": "Prompt",
+   "at": [
+    355,
+    735
+   ],
+   "answered_in_8s": true,
+   "answer": "press"
+  }
+ ],
+ "screens": [
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 5
+  },
+  {
+   "labels": [
+    "\n\nSet device label to: probe\n",
+    "Current device label: Specter-DIY"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Prompt",
+   "buttons": [
+    {
+     "text": "Cancel",
+     "g": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "value": false,
+     "has_value": true
+    },
+    {
+     "text": "Confirm",
+     "g": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "value": true,
+     "has_value": true
+    }
+   ],
+   "title": "\n\nSet device label to: probe\n",
+   "note": null,
+   "popup": true,
+   "widgets": [
+    {
+     "text": "Cancel",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "text": "Confirm",
+     "color": "#FFEEEEEE",
+     "x": 250,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 130,
+     "text": "\n\nSet device label to: probe\n",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "Current device label: Specter-DIY",
+     "role": "label",
+     "color": "#FFE5ECF2",
+     "t": "label",
+     "w": 440,
+     "y": 170,
+     "x": 20,
+     "font": "roboto_22"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 150,
+     "h": 600,
+     "x": 0,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "",
+     "role": "icon",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 0,
+     "y": 0,
+     "x": 0,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 6
+  }
+ ],
+ "window_origin": [
+  0,
+  0
+ ],
+ "label_before": "Specter-DIY",
+ "confirm": {
+  "g": [
+   250,
+   700,
+   210,
+   70
+  ],
+  "at": [
+   355,
+   735
+  ],
+  "popup": true
+ },
+ "label_after": "press",
+ "console": [
+  {
+   "sd": "present",
+   "specter": "specter.py",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "event": "identity",
+   "code": "frozen",
+   "boot": {}
+  },
+  {
+   "seq": 1,
+   "event": "ack",
+   "error": null,
+   "cmd": "identity",
+   "ok": true
+  },
+  {
+   "sd": "present",
+   "specter": "specter.py",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "event": "identity",
+   "code": "frozen",
+   "boot": {}
+  },
+  {
+   "seq": 1,
+   "event": "ack",
+   "error": null,
+   "cmd": "identity",
+   "ok": true
+  },
+  {
+   "seq": 1,
+   "event": "ack",
+   "error": null,
+   "cmd": "pin",
+   "ok": true
+  },
+  {
+   "event": "legacy_name",
+   "screen": "PinScreen",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "Confirm your PIN code",
+    "using #FF9A00 internal storage #",
+    "Remember these words,they will stay the same on this device.",
+    "type"
+   ],
+   "event": "screen",
+   "network": null,
+   "screen": "PinScreen",
+   "buttons": [
+    {
+     "text": "Next \uf054",
+     "g": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "0",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "1",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "2",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "3",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "4",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "5",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "6",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "7",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "8",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "9",
+     "key": true,
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "\uf00d",
+     "key": true,
+     "value": null,
+     "has_value": false
+    }
+   ],
+   "title": "Confirm your PIN code",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "color": "#FFEEEEEE",
+     "radius": 10,
+     "x": 20,
+     "font": "roboto_22",
+     "has_value": false,
+     "h": 70,
+     "role": "button",
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "Confirm your PIN code",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "using #FF9A00 internal storage #",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 61,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "Remember these words,they will stay the same on this device.",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 141,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "h": 24,
+     "text": "type",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 171,
+     "x": 20,
+     "font": "roboto_22"
+    },
+    {
+     "h": 31,
+     "text": "",
+     "role": "pin",
+     "color": "#FFFFFFFF",
+     "t": "ta",
+     "w": 440,
+     "y": 109,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "Next \uf054",
+     "role": "next_label",
+     "color": "#FFEEEEEE",
+     "t": "label",
+     "w": 66,
+     "y": 723,
+     "x": 207,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 2
+  },
+  {
+   "seq": 2,
+   "event": "ack",
+   "error": null,
+   "cmd": "pin",
+   "ok": true
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Menu",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "KEY MANAGEMENT",
+    "SETTINGS"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Generate new key",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": 0,
+     "has_value": true
+    },
+    {
+     "text": "Enter recovery phrase",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": 1,
+     "has_value": true
+    },
+    {
+     "text": "Import recovery phrase",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": 777,
+     "has_value": true
+    },
+    {
+     "text": "Load key",
+     "g": [
+      20,
+      360,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Device settings",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Generate new key",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Enter recovery phrase",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Import recovery phrase",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Load key",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 360
+    },
+    {
+     "text": "Device settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "KEY MANAGEMENT",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "SETTINGS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 455,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 3
+  },
+  {
+   "seq": 3,
+   "event": "ack",
+   "error": null,
+   "cmd": "click",
+   "ok": true
+  },
+  {
+   "event": "legacy_name",
+   "screen": "NewMnemonicScreen",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "Your recovery phrase:",
+    "Write it down and never show it to anybody.",
+    "Hint: click on any word above to edit it."
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "NewMnemonicScreen",
+   "buttons": [
+    {
+     "text": "\uf053 Back",
+     "g": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "value": null,
+     "has_value": false
+    },
+    {
+     "text": "\uf00c Done",
+     "g": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "value": null,
+     "has_value": false
+    }
+   ],
+   "title": "Your recovery phrase:",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "color": "#FFEEEEEE",
+     "radius": 10,
+     "x": 20,
+     "font": "roboto_22",
+     "has_value": false,
+     "h": 70,
+     "role": "button",
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "color": "#FFEEEEEE",
+     "radius": 10,
+     "x": 250,
+     "font": "roboto_22",
+     "has_value": false,
+     "h": 70,
+     "role": "button",
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "Your recovery phrase:",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "Write it down and never show it to anybody.",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 56,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "Hint: click on any word above to edit it.",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 640,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "h": 100,
+     "hidden": true,
+     "role": "kb",
+     "color": "#FFEEEEEE",
+     "t": "btnm",
+     "w": 480,
+     "y": 525,
+     "font": "roboto_22",
+     "x": 0
+    },
+    {
+     "color": "#FFE5ECF2",
+     "t": "MnemonicTable",
+     "w": 451,
+     "role": "table",
+     "y": 101,
+     "h": 419,
+     "x": 15,
+     "font": "roboto_22"
+    },
+    {
+     "on": false,
+     "h": 33,
+     "color": "#FFE5ECF2",
+     "role": "switch",
+     "t": "sw",
+     "w": 66,
+     "y": 556,
+     "x": 275,
+     "font": "roboto_22"
+    },
+    {
+     "h": 24,
+     "text": "\uf053 Back",
+     "role": "close_label",
+     "color": "#FFEEEEEE",
+     "t": "label",
+     "w": 70,
+     "y": 723,
+     "x": 90,
+     "font": "roboto_22"
+    },
+    {
+     "h": 24,
+     "text": "\uf00c Done",
+     "role": "done_label",
+     "color": "#FFEEEEEE",
+     "t": "label",
+     "w": 80,
+     "y": 723,
+     "x": 315,
+     "font": "roboto_22"
+    },
+    {
+     "h": 24,
+     "text": "Use 24 words",
+     "role": "switch_lbl",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 135,
+     "y": 560,
+     "x": 120,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 4
+  },
+  {
+   "seq": 4,
+   "event": "ack",
+   "error": null,
+   "cmd": "click",
+   "ok": true
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Menu",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 5
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Prompt",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "\n\nSet device label to: probe\n",
+    "Current device label: Specter-DIY"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Prompt",
+   "buttons": [
+    {
+     "text": "Cancel",
+     "g": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "value": false,
+     "has_value": true
+    },
+    {
+     "text": "Confirm",
+     "g": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "value": true,
+     "has_value": true
+    }
+   ],
+   "title": "\n\nSet device label to: probe\n",
+   "note": null,
+   "popup": true,
+   "widgets": [
+    {
+     "text": "Cancel",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "text": "Confirm",
+     "color": "#FFEEEEEE",
+     "x": 250,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 130,
+     "text": "\n\nSet device label to: probe\n",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "Current device label: Specter-DIY",
+     "role": "label",
+     "color": "#FFE5ECF2",
+     "t": "label",
+     "w": 440,
+     "y": 170,
+     "x": 20,
+     "font": "roboto_22"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 150,
+     "h": 600,
+     "x": 0,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "",
+     "role": "icon",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 0,
+     "y": 0,
+     "x": 0,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 6
+  },
+  {
+   "seq": 6,
+   "event": "ack",
+   "error": null,
+   "cmd": "click",
+   "ok": true
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Menu",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 7
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 8
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Prompt",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "\n\nSet device label to: rest\n",
+    "Current device label: Specter-DIY"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Prompt",
+   "buttons": [
+    {
+     "text": "Cancel",
+     "g": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "value": false,
+     "has_value": true
+    },
+    {
+     "text": "Confirm",
+     "g": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "value": true,
+     "has_value": true
+    }
+   ],
+   "title": "\n\nSet device label to: rest\n",
+   "note": null,
+   "popup": true,
+   "widgets": [
+    {
+     "text": "Cancel",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "text": "Confirm",
+     "color": "#FFEEEEEE",
+     "x": 250,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 130,
+     "text": "\n\nSet device label to: rest\n",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "Current device label: Specter-DIY",
+     "role": "label",
+     "color": "#FFE5ECF2",
+     "t": "label",
+     "w": 440,
+     "y": 170,
+     "x": 20,
+     "font": "roboto_22"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 150,
+     "h": 600,
+     "x": 0,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "",
+     "role": "icon",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 0,
+     "y": 0,
+     "x": 0,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 9
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Menu",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 10
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 11
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Prompt",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "\n\nSet device label to: press\n",
+    "Current device label: rest"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Prompt",
+   "buttons": [
+    {
+     "text": "Cancel",
+     "g": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "value": false,
+     "has_value": true
+    },
+    {
+     "text": "Confirm",
+     "g": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "value": true,
+     "has_value": true
+    }
+   ],
+   "title": "\n\nSet device label to: press\n",
+   "note": null,
+   "popup": true,
+   "widgets": [
+    {
+     "text": "Cancel",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "text": "Confirm",
+     "color": "#FFEEEEEE",
+     "x": 250,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 210,
+     "y": 700
+    },
+    {
+     "style": "title",
+     "h": 130,
+     "text": "\n\nSet device label to: press\n",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "Current device label: rest",
+     "role": "label",
+     "color": "#FFE5ECF2",
+     "t": "label",
+     "w": 440,
+     "y": 170,
+     "x": 20,
+     "font": "roboto_22"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 150,
+     "h": 600,
+     "x": 0,
+     "font": "roboto_28"
+    },
+    {
+     "h": 24,
+     "text": "",
+     "role": "icon",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 0,
+     "y": 0,
+     "x": 0,
+     "font": "roboto_22"
+    }
+   ],
+   "seq": 12
+  },
+  {
+   "event": "legacy_name",
+   "screen": "Menu",
+   "legacy_name_only": true
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 13
+  },
+  {
+   "labels": [
+    "What do you want to do?",
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "event": "screen",
+   "network": "regtest",
+   "screen": "Menu",
+   "buttons": [
+    {
+     "text": "Wallets",
+     "g": [
+      20,
+      105,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "WalletsApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Master public keys",
+     "g": [
+      20,
+      190,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "XpubApp"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "g": [
+      20,
+      275,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "App"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Scan QR code",
+     "g": [
+      20,
+      405,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "QRHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Open SD card file",
+     "g": [
+      20,
+      490,
+      440,
+      70
+     ],
+     "value": {
+      "obj": "SDHost"
+     },
+     "has_value": true
+    },
+    {
+     "text": "Lock device",
+     "g": [
+      20,
+      620,
+      440,
+      70
+     ],
+     "value": 2,
+     "has_value": true
+    },
+    {
+     "text": "Settings",
+     "g": [
+      20,
+      705,
+      440,
+      70
+     ],
+     "value": 3,
+     "has_value": true
+    }
+   ],
+   "title": "What do you want to do?",
+   "note": null,
+   "popup": false,
+   "widgets": [
+    {
+     "text": "Wallets",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 105
+    },
+    {
+     "text": "Master public keys",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 190
+    },
+    {
+     "text": "Deterministic derivation (BIP-85)",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 275
+    },
+    {
+     "text": "Scan QR code",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 405
+    },
+    {
+     "text": "Open SD card file",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 490
+    },
+    {
+     "text": "Lock device",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 620
+    },
+    {
+     "text": "Settings",
+     "color": "#FFEEEEEE",
+     "x": 20,
+     "font": "roboto_22",
+     "radius": 10,
+     "h": 70,
+     "role": "button",
+     "has_value": true,
+     "bg": "#FF506072",
+     "t": "btn",
+     "w": 440,
+     "y": 705
+    },
+    {
+     "style": "title",
+     "h": 31,
+     "text": "What do you want to do?",
+     "role": "label",
+     "color": "#FFFFFFFF",
+     "t": "label",
+     "w": 440,
+     "y": 20,
+     "x": 20,
+     "font": "roboto_28"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "APPLICATIONS",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 70,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "COMMUNICATION",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 370,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "style": "hint",
+     "h": 18,
+     "text": "MORE",
+     "role": "label",
+     "color": "#FF8B9AA5",
+     "t": "label",
+     "w": 440,
+     "y": 585,
+     "x": 20,
+     "font": "roboto_mono_16"
+    },
+    {
+     "color": "#FFFFFFFF",
+     "t": "page",
+     "w": 480,
+     "role": "page",
+     "y": 60,
+     "h": 720,
+     "x": 0,
+     "font": "roboto_28"
+    }
+   ],
+   "seq": 14
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+Running TCP-UART on 127.0.0.1 port 22849 - connect with telnet
+Connect to 127.0.0.1:22849 to send QR code content
+Pin None set to ON
+Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+[Errno 2] ENOENT
+Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet
+Connect to 127.0.0.1:8789 to do USB communication
+QUIT!
