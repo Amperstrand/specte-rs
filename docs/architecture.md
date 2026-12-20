@@ -135,15 +135,18 @@ the panel empty of fingers since the screen came up: the device does not read th
 it answers on the console and draws the panel (about 200 to 260 ms on the board), so a finger
 that is down at the first reading after a request's screen came up may have gone down before
 the panel showed it, and is taken as one that did (`Session::finger_unread`). The legacy takes the lift as a tap on the widget under
-the finger on the screen that is up; the difference is a known divergence
-(`DIV.tap-on-the-screen-it-went-down-on` of `docs/coordination/OBLIGATIONS.md`, measured in
-`docs/research/experiments/2026-12-20-gesture-across-screens/`).
+the finger on the screen that is up; the difference is a divergence the owner accepted on
+2026-12-20 (`DIV.tap-on-the-screen-it-went-down-on` of `docs/coordination/OBLIGATIONS.md`,
+#515; measured in `docs/research/experiments/2026-12-20-gesture-across-screens/`). What
+neither rule covers is a press that goes down after that first reading, however little time
+the screen was up: owed in #535
+(`INV.a-request-s-screen-is-seen-before-a-press-counts`).
 
 One request at a time, whichever host brought it: while a request waits for the user, a
 request of another host is not begun (`Model::host_begin`), the screen of the first stays,
 and the host that asked is answered `error: Device is busy`. The legacy loads the request of
 a second host over the waiting one and never answers the first; that is a divergence the
-owner decides (`DIV.one-request-at-a-time`, #532).
+owner accepted on 2026-12-20 (`DIV.one-request-at-a-time`, #532).
 
 Three devices are built on it, and none keeps a rule of its own:
 

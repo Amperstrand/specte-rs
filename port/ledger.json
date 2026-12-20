@@ -851,6 +851,36 @@
       ]
     },
     {
+      "id": "INV.a-request-s-screen-is-seen-before-a-press-counts",
+      "statement": "A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+      "tier": "A, C",
+      "executors": [
+        "cargo host-test"
+      ],
+      "source": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "find": "A screen came up and no reading of the panel since found no finger"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing"
+        }
+      ],
+      "issue": "#535",
+      "partial": "A finger that goes down after the first reading that found the panel empty confirms, however little time the screen was up: a tap the person began on the screen before can land one poll after the draw. Nothing measures how long a screen was shown before it was confirmed, and no hold is asked; none of this ran on the board. Owed in #535: a settle time under a request (in hand), and hold to confirm on the screens that sign (planned)."
+    },
+    {
       "id": "INV.wipe-starts-over",
       "statement": "The wipe is asked for before it runs, it starts the device over with nothing of the session left, and it forgets the line under way.",
       "tier": "C",
@@ -1883,10 +1913,10 @@
         "the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile",
         "the lift of a finger on the port: a tap only on the screen the finger went down on"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
+      "closes_when": "Closed on main (2026-12-20, the owner's word of about 22:12 UTC in the session of the lane, quoted on #515): the rule of the port is accepted — a lift of a finger taps only on the screen the finger went down on (#524), and a press counts only once a reading of the panel found it empty since the screen came up (#531) — and the rule of the legacy is kept here as what is not copied. What the rules do not cover is owed apart: INV.a-request-s-screen-is-seen-before-a-press-counts (#535).",
       "evidence": [
         {
           "file": "docs/research/experiments/2026-12-20-gesture-across-screens/README.md",
@@ -1911,7 +1941,8 @@
         }
       ],
       "issue": "#515",
-      "tier": "A, C"
+      "tier": "A, C",
+      "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #515"
     },
     {
       "id": "one-request-at-a-time",
@@ -1920,10 +1951,10 @@
         "a request of another host while one waits on the legacy: its screen over the first, the first never answered",
         "a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
+      "closes_when": "Closed on main (2026-12-20, the owner's word of about 22:12 UTC in the session of the lane, quoted on #532): the rule of the port is accepted — a request of another host is refused with `Device is busy` while one waits, and the first goes on (#533, e3e615a7) — and the rule of the legacy is kept here as what is not copied.",
       "evidence": [
         {
           "file": "rust/model/src/tests/one_request.rs",
@@ -1947,7 +1978,8 @@
         }
       ],
       "issue": "#532",
-      "tier": "A, C"
+      "tier": "A, C",
+      "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #532; #533 merged on it"
     }
   ],
   "runs": [

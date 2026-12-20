@@ -1,15 +1,15 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 374,
-  "open": 366,
-  "in_course": 8,
+  "not_waived": 373,
+  "open": 364,
+  "in_course": 9,
   "waived": 0,
   "by_category": {
    "invariant": {
-    "total": 6,
+    "total": 7,
     "open": 0,
-    "in_course": 6,
+    "in_course": 7,
     "waived": 0
    },
    "capability": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 31,
-    "open": 31,
+    "total": 29,
+    "open": 29,
     "in_course": 0,
     "waived": 0
    }
@@ -329,6 +329,22 @@
    "n": 6
   },
   {
+   "title": "what stays of: A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "closes": [
+    "INV.a-request-s-screen-is-seen-before-a-press-counts"
+   ],
+   "why": "A finger that goes down after the first reading that found the panel empty confirms, however little time the screen was up: a tap the person began on the screen before can land one poll after the draw. Nothing measures how long a screen was shown before it was confirmed, and no hold is asked; none of this ran on the board. Owed in #535: a settle time under a request (in hand), and hold to confirm on the screens that sign (planned).",
+   "acceptance": "the test that would prove the invariant is in the tree, passes, and fails when the property is broken",
+   "verification": "the tier the invariant names",
+   "tier": "A, C",
+   "executors": [
+    "cargo host-test"
+   ],
+   "claimed": "#535",
+   "kind": "invariant",
+   "n": 7
+  },
+  {
    "title": "Spend: unlock, register the wallet, read the transaction, sign: make it a journey a user can finish",
    "closes": [
     "INV.review-read-whole",
@@ -346,7 +362,7 @@
    ],
    "claimed": "#144",
    "journey": "spend",
-   "n": 7
+   "n": 8
   },
   {
    "title": "Keep: turn it off and on, and find everything as left: make it a journey a user can finish",
@@ -362,7 +378,7 @@
    ],
    "claimed": "",
    "journey": "keep",
-   "n": 8
+   "n": 9
   },
   {
    "title": "Spend by QR: scan the PSBT, sign, show the signed PSBT: make it a journey a user can finish",
@@ -379,7 +395,7 @@
    ],
    "claimed": "#144",
    "journey": "spend-qr",
-   "n": 9
+   "n": 10
   },
   {
    "title": "Keep a copy: save the key to a card, and load it back: make it a journey a user can finish",
@@ -396,7 +412,7 @@
    ],
    "claimed": "#136 #137",
    "journey": "backup-to-card",
-   "n": 10
+   "n": 11
   },
   {
    "title": "an SD card: make the board have it, with what waits on it",
@@ -432,7 +448,7 @@
    ],
    "claimed": "#136",
    "capability": "CAP.sd",
-   "n": 11
+   "n": 12
   },
   {
    "title": "a QR scanner: make the board have it, with what waits on it",
@@ -455,7 +471,7 @@
    ],
    "claimed": "",
    "capability": "CAP.qr-scanner",
-   "n": 12
+   "n": 13
   },
   {
    "title": "a smart card: make the board have it, with what waits on it",
@@ -501,7 +517,7 @@
    ],
    "claimed": "#137",
    "capability": "CAP.smartcard",
-   "n": 13
+   "n": 14
   },
   {
    "title": "storage that keeps the key, the wallets, the labels and the settings over a power cycle: make the board have it, with what waits on it",
@@ -517,7 +533,7 @@
    ],
    "claimed": "",
    "capability": "CAP.storage",
-   "n": 14
+   "n": 15
   },
   {
    "title": "a touch on the panel by a hand: make the board have it, with what waits on it",
@@ -533,7 +549,7 @@
    ],
    "claimed": "",
    "capability": "CAP.touch",
-   "n": 15
+   "n": 16
   },
   {
    "title": "43 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -592,7 +608,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 16
+   "n": 17
   },
   {
    "title": "5 stories that pass at tier A on `saved`, `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -613,7 +629,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 17
+   "n": 18
   },
   {
    "title": "3 stories that pass at tier A on `wallet_address` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -632,7 +648,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 18
+   "n": 19
   },
   {
    "title": "3 stories that pass at tier A on `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -651,7 +667,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 19
+   "n": 20
   },
   {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -668,7 +684,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 21
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -685,7 +701,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 22
   },
   {
    "title": "1 story that passes at tier A on `check_wallet`, `storage.write` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -702,7 +718,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 22
+   "n": 23
   },
   {
    "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -723,7 +739,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 23
+   "n": 24
   },
   {
    "title": "1 story that passes at tier A on `check_wallet` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -740,7 +756,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 24
+   "n": 25
   },
   {
    "title": "13 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -769,7 +785,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 25
+   "n": 26
   },
   {
    "title": "2 stories that pass at tier A on `saved`, `storage`, `storage.write`, `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -787,7 +803,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 26
+   "n": 27
   },
   {
    "title": "3 stories that pass at tier A on `saved`, `storage`, `storage.write` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -806,7 +822,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 27
+   "n": 28
   },
   {
    "title": "3 stories that pass at tier A on `storage` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
@@ -825,7 +841,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 28
+   "n": 29
   },
   {
    "title": "1 story that passes at tier A on `storage`, `storage.write` that no expectation of its can see: make it see it, or say why the other evidence is enough",
@@ -842,7 +858,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 29
+   "n": 30
   },
   {
    "title": "8 host commands no story sends: a story for each, judging its answer and its panel",
@@ -867,7 +883,7 @@
    ],
    "claimed": "",
    "kind": "host-command",
-   "n": 30
+   "n": 31
   },
   {
    "title": "the 16 label rows the view model never draws: draw them, or take them out of the template",
@@ -899,7 +915,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 31
+   "n": 32
   },
   {
    "title": "the 2 inputs with no transition behind them: a transition each, and a story that drives it",
@@ -917,7 +933,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 32
+   "n": 33
   },
   {
    "title": "stories for the 2 transitions of `alert-key` no story fires",
@@ -937,7 +953,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 33
+   "n": 34
   },
   {
    "title": "stories for the 1 transition of `alert-pin` no story fires",
@@ -956,7 +972,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 34
+   "n": 35
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -975,7 +991,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 35
+   "n": 36
   },
   {
    "title": "stories for the 1 transition of `alert-xpub` no story fires",
@@ -994,7 +1010,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 36
+   "n": 37
   },
   {
    "title": "stories for the 2 transitions of `alert-xpubs` no story fires",
@@ -1014,7 +1030,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 37
+   "n": 38
   },
   {
    "title": "stories for the 1 transition of `bip85-entropy` no story fires",
@@ -1033,7 +1049,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 38
+   "n": 39
   },
   {
    "title": "stories for the 1 transition of `bip85-mnemonic` no story fires",
@@ -1052,7 +1068,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 39
+   "n": 40
   },
   {
    "title": "stories for the 1 transition of `bip85-wif` no story fires",
@@ -1071,7 +1087,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 40
+   "n": 41
   },
   {
    "title": "stories for the 1 transition of `bip85-xprv` no story fires",
@@ -1090,7 +1106,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 41
+   "n": 42
   },
   {
    "title": "stories for the 1 transition of `blinding-key` no story fires",
@@ -1109,7 +1125,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 42
+   "n": 43
   },
   {
    "title": "stories for the 1 transition of `boot` no story fires",
@@ -1128,7 +1144,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 43
+   "n": 44
   },
   {
    "title": "stories for the 1 transition of `derivation-input` no story fires",
@@ -1147,7 +1163,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 44
+   "n": 45
   },
   {
    "title": "stories for the 1 transition of `error` no story fires",
@@ -1166,7 +1182,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 45
+   "n": 46
   },
   {
    "title": "stories for the 1 transition of `host-settings-usb` no story fires",
@@ -1185,7 +1201,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 46
+   "n": 47
   },
   {
    "title": "stories for the 3 transitions of `input-passphrase` no story fires",
@@ -1206,7 +1222,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 47
+   "n": 48
   },
   {
    "title": "stories for the 1 transition of `menu-main` no story fires",
@@ -1225,7 +1241,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 48
+   "n": 49
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-imported` no story fires",
@@ -1245,7 +1261,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 49
+   "n": 50
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-new` no story fires",
@@ -1265,7 +1281,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 50
+   "n": 51
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-recover` no story fires",
@@ -1285,7 +1301,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 51
+   "n": 52
   },
   {
    "title": "stories for the 2 transitions of `modal-mnemonic` no story fires",
@@ -1305,7 +1321,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 52
+   "n": 53
   },
   {
    "title": "stories for the 1 transition of `numeric-account` no story fires",
@@ -1324,7 +1340,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 53
+   "n": 54
   },
   {
    "title": "stories for the 2 transitions of `pin-change-old` no story fires",
@@ -1344,7 +1360,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 54
+   "n": 55
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1364,7 +1380,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 55
+   "n": 56
   },
   {
    "title": "stories for the 2 transitions of `prompt-file` no story fires",
@@ -1384,7 +1400,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 56
+   "n": 57
   },
   {
    "title": "stories for the 1 transition of `prompt-mnemonic` no story fires",
@@ -1403,7 +1419,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 57
+   "n": 58
   },
   {
    "title": "stories for the 1 transition of `prompt-reboot` no story fires",
@@ -1422,7 +1438,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 58
+   "n": 59
   },
   {
    "title": "stories for the 2 transitions of `prompt-set` no story fires",
@@ -1442,7 +1458,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 59
+   "n": 60
   },
   {
    "title": "stories for the 2 transitions of `prompt-setlabel` no story fires",
@@ -1462,7 +1478,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 60
+   "n": 61
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1483,7 +1499,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 61
+   "n": 62
   },
   {
    "title": "stories for the 2 transitions of `prompt-slip77` no story fires",
@@ -1503,7 +1519,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 62
+   "n": 63
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1523,7 +1539,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 63
+   "n": 64
   },
   {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
@@ -1542,7 +1558,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 64
+   "n": 65
   },
   {
    "title": "stories for the 1 transition of `storage-media` no story fires",
@@ -1561,7 +1577,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 65
+   "n": 66
   },
   {
    "title": "stories for the 1 transition of `storage-name` no story fires",
@@ -1580,7 +1596,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 66
+   "n": 67
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1599,7 +1615,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 67
+   "n": 68
   },
   {
    "title": "stories for the 1 transition of `wallet-address` no story fires",
@@ -1618,7 +1634,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 68
+   "n": 69
   },
   {
    "title": "stories for the 1 transition of `wallet-menu` no story fires",
@@ -1637,7 +1653,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 69
+   "n": 70
   },
   {
    "title": "stories for the 2 transitions of `xpub-show` no story fires",
@@ -1657,7 +1673,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 70
+   "n": 71
   },
   {
    "title": "stories for the 1 transition of `xpubs-menu` no story fires",
@@ -1676,7 +1692,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 71
+   "n": 72
   },
   {
    "title": "stories for the 5 states of `alert` no story reaches",
@@ -1699,7 +1715,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 72
+   "n": 73
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1718,7 +1734,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 73
+   "n": 74
   },
   {
    "title": "stories for the 1 state of `error` no story reaches",
@@ -1737,7 +1753,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 74
+   "n": 75
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1756,7 +1772,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 75
+   "n": 76
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1775,7 +1791,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 76
+   "n": 77
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1799,7 +1815,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 77
+   "n": 78
   },
   {
    "title": "port/map.json: the 45 rows that are `no test`: a story in each row's `tests`",
@@ -1861,7 +1877,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 78
+   "n": 79
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
@@ -1879,7 +1895,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 79
+   "n": 80
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1897,7 +1913,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 80
+   "n": 81
   },
   {
    "title": "the legacy's `apps/backup`: 1 screen stubbed, specified or missing",
@@ -1915,7 +1931,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 82
   },
   {
    "title": "the legacy's `apps/bip85`: 2 screens stubbed, specified or missing",
@@ -1934,7 +1950,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 83
   },
   {
    "title": "the legacy's `apps/compatibility`: 1 screen stubbed, specified or missing",
@@ -1952,7 +1968,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 84
   },
   {
    "title": "the legacy's `apps/getrandom`: 1 screen stubbed, specified or missing",
@@ -1970,7 +1986,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 85
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1988,7 +2004,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 86
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -2006,7 +2022,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 87
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -2027,7 +2043,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 88
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -2046,7 +2062,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 89
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -2064,7 +2080,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 90
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -2082,7 +2098,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 91
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -2100,7 +2116,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 92
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -2120,7 +2136,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 93
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -2138,7 +2154,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 94
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -2156,7 +2172,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 95
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2174,7 +2190,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 96
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2192,7 +2208,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 97
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2210,7 +2226,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 98
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2228,7 +2244,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 99
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2246,7 +2262,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 100
   },
   {
    "title": "the legacy's `apps/bip85/App`: 1 screen stubbed, specified or missing",
@@ -2264,7 +2280,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 101
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2282,7 +2298,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 102
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2300,7 +2316,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 103
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2318,7 +2334,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 104
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2336,7 +2352,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 105
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2354,7 +2370,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 105
+   "n": 106
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2372,7 +2388,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 106
+   "n": 107
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2390,7 +2406,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 107
+   "n": 108
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2410,7 +2426,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 108
+   "n": 109
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2428,7 +2444,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 109
+   "n": 110
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2446,7 +2462,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 110
+   "n": 111
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2464,7 +2480,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 111
+   "n": 112
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2482,7 +2498,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 112
+   "n": 113
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2500,7 +2516,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 113
+   "n": 114
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2519,7 +2535,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 114
+   "n": 115
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2533,7 +2549,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 116
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2547,7 +2563,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 117
   },
   {
    "title": "`sign UR:BYTES/<code>`, a code in Legacy BC-UR under the command word, is decoded, reviewed and signed; the legacy answers `Invalid PSBT magic!`: the word makes its wallets app read a PSBT of the raw or the base64 form (`SIGN_PSBT`, src/apps/wallets/manager.py:157-158 and :209-216), and only a request without the word is a code (`:170-174`).",
@@ -2561,7 +2577,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 118
   },
   {
    "title": "The reader of the frames of a camera (`PsbtQrDecoder`, rust/qr-encode/src/decoder.rs) is not the camera host of the legacy (src/hosts/qr.py:880-1058, src/qrencoder.py): a part is `p<m>of<n>` with digits only and `m` at least one, where the legacy reads `m = 0` as the last of its code and a sign before a number (`parse_prefix`, :1049-1058); a part read again with another text is refused, where the legacy keeps the one it read last (:970, :1036); the digest of a code in Legacy BC-UR is checked against what the code decodes to, where the legacy only tells the parts of one code from those of another (:964-966); a frame `UR:CRYPTO-…` of another type than crypto-psbt is refused, where the legacy gives every one of them to its decoder of UR (:895-897); the characters are read strictly; and a fountain `ur:bytes/…` is not read.",
@@ -2575,7 +2591,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 119
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2589,7 +2605,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 120
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own. Except where the session with the smartcard is gone: the port shows the `error` state the card hosts use then (`Smartcard error: Nothing was signed`), and the legacy has no Satochip.",
@@ -2603,7 +2619,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 121
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2617,7 +2633,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 122
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2631,7 +2647,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 123
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2645,7 +2661,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 124
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2659,7 +2675,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 125
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2673,7 +2689,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 126
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2687,7 +2703,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 127
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2701,7 +2717,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 128
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2715,7 +2731,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 129
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2729,7 +2745,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 130
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2743,7 +2759,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 131
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's loopback: ten mutants of the QR drawing pass every story in the crate and stopped the simulator while the gate ran it (rust_sim, measured 2026-12-09, EXP-E); on the loopback they are not measured yet.",
@@ -2757,7 +2773,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 131
+   "n": 132
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2771,7 +2787,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 132
+   "n": 133
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2785,7 +2801,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 133
+   "n": 134
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2799,7 +2815,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 134
+   "n": 135
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2813,7 +2829,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 135
+   "n": 136
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2827,7 +2843,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 136
+   "n": 137
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2841,7 +2857,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 137
+   "n": 138
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2855,7 +2871,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 138
+   "n": 139
   },
   {
    "title": "`CardKeystore` (rust/smartcard/src/keystore.rs) is not the `MemoryCard` keystore of the legacy (src/keystore/memorycard.py) where the screens are. The rows of the model ask whether the card holds bytes where the legacy asks whether it holds a key it can read (`check_saved`, :139-154; `is_key_saved`, :276-277); the prompt before an overwrite is one screen where the legacy chooses one of three messages (:229-241); no screen asks for the PIN of the card, and a locked card refuses with its code where the legacy asks for it inside `check_card` (:330-332); a save leaves the wallet as it was where the legacy loads the key it saved, without the passphrase (:266, :289-292); an exception the legacy did not expect shows `Unknown error: <message>` where the legacy shows `Something unexpected happened` (src/specter.py:146-154); and three lines of `alert.card_info` (`platform`, `applet`, `version`) are not set. No host boots with `CardKeystore` today: a user reaches none of it.",
@@ -2869,7 +2885,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 139
+   "n": 140
   },
   {
    "title": "A code read on `qr.scan` from the list of the sources of an import (`import.source`) is refused with `not in this build`: the legacy reads a mnemonic from it, digital, binary or text, and asks to confirm it (`import_mnemonic`, src/specter.py:299-326; the row of `import.source` pushes nothing, spec/flows/core.json:644-645). A code is read as a request of the host from the main menu alone (rust/model/src/qrhost.rs).",
@@ -2883,7 +2899,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 140
+   "n": 141
   },
   {
    "title": "An answer of a request the camera brought that is not a signed transaction goes nowhere: the legacy shows it as a code on an alert, titled as the app's meta says or `Your data:` (`send_data`, src/hosts/qr.py:1071-1089). What the port shows is the signed transaction alone (`alert.tx_signed`).",
@@ -2897,7 +2913,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 141
+   "n": 142
   },
   {
    "title": "The screen of a master public key for an account other than 0 (`xpub.show`): the port shows a stand-in. The wallet of the recorded answers holds one key, so it shows the xpub the spec holds for the test mnemonic under the origin of the account asked for, in no SLIP-132 form (`xpub_export`, rust/model/src/crypto.rs:1003-1026; `show_xpub` asks it, rust/model/src/wallet_screens.rs:57). The legacy shows the key it derives for that account (`XPubScreen`, src/apps/xpubs/screens.py:19-24; `show_xpub`, src/apps/xpubs/xpubs.py:280-297). The spec model shows nothing: its row for another account sets the forms of the screen to nothing (spec/flows/keys.json:452-458). Deriving the key is a unit of the wallet core not opened.",
@@ -2911,7 +2927,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 142
+   "n": 143
   },
   {
    "title": "The legacy (fa39eb7) has no Satochip. Its smartcard keystore (`keystore/memorycard.py`, `MemoryCard`) is for the MemoryCard applet of its devkit: the secret is kept on the card under the PIN and moved to the memory of the device when the PIN is entered (`RAMKeyStore`), so the device derives, signs and can show the words. In the port the Satochip applet is the key of the device: the seed never enters the device, the device boots on the PIN of the card and asks it for public keys and signatures. Both change the PIN of the card from the device (`_change_pin`) and lock it (`lock`). What differs: a card whose PIN is blocked is an error in the port, where the legacy wipes the device (`CriticalErrorWipeImmediately` on `0503`); the recovery screens write a seed to a card without one, over `SETUP`, `IMPORT_SEED`, `UNBLOCK_PIN` and `FACTORY_RESET`, which the applet of the legacy does not have (`keystore/javacard/applets/secureapplet.py`: a PIN set, changed, unlocked and locked, and the secret of the MemoryCard applet, nothing of a PUK or a seed); the export of a secret is refused with a line (`Not available with a smartcard key`) where the legacy shows the words from the memory of the device; the device never sets a card up and never chooses its PIN: a host does, with `satochip-tool setup`; the screen of the card's information (`Get card info` in the legacy) is not in the port; and the pin of the authentikey of the card is per boot, not kept in the storage of the device. In the firmware the line of the slot is USART2 in its smartcard mode: on a unit of the bench the line spoke to the card and the journeys of the card ran on the board (report 6, `docs/research/experiments/2026-12-07-hardware-hil/rust-board-06-satochip-on-the-board.md`); the card of the unit was set up from a host over the console of the board, a way of a bench (`card-relay`), for a user has no line from a host to the slot.",
@@ -2925,35 +2941,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 143
-  },
-  {
-   "title": "In the port a tap is made on the screen the finger went down on: the screen the panel shows is counted (`Session::screen_no`, rust/board/device/src/session.rs), a press remembers the number it went down on (`Session::down_on`), and a lift with another number up comes back as no tap (`Session::touch`, rust/board/device/src/session/touch.rs); a page that moves under a resting finger ends its tap as well, and a frame of an animated code does not. The legacy (fa39eb7) takes the lift as a tap on the widget under the finger on the screen that is up: LVGL 6.0.2 searches the object under the point again on every read while the pointer is down (`indev_proc_press`, f469-disco/usermods/udisplay_f469/lvgl/src/lv_core/lv_indev.c:683-767) and sends the release to the object of the screen that is up (`indev_proc_release`, :836+), and a request of the host is shown as a popup over the screen (`Specter.process_host_request`, src/specter.py:679; `open_popup`, src/gui/async_gui.py:54-60). Measured on the simulator of the oracle with a real pointer: the pointer down on the main menu, the prompt of `setlabel` up under it, the pointer lifted: the request was confirmed, and the button it went down on was not taken (docs/research/experiments/2026-12-20-gesture-across-screens/README.md). What differs: a request of the host that comes while a finger rests on the panel is confirmed by the lift on the legacy and is not on the port, which waits for a finger that goes down on its screen. The port goes one step further, which the legacy has no notion of: a press counts on a screen only once a reading of the panel found it empty of fingers since the screen came up (`Session::finger_unread`, rust/board/device/src/session.rs), because the device does not read the finger while it answers on the console and draws the panel (243 and 61 bytes on the wire at 115200 baud, then 172 to 234 ms of draw and present on the board: about 200 to 260 ms, docs/research/experiments/2026-12-09-baseline-milestone-1/board.json); a finger that is down at the first reading after a request's screen came up taps nothing, where the legacy takes the finger it finds on its next read as a press on the screen that is up. What stays the same on both, and is written here as a gap rather than closed: the host chooses when its request comes and can change the screen just before a tap begins, and a finger that goes down on the prompt after the panel was read empty confirms; nothing measures how long a screen was up before it was approved, and nothing can make a person look (the signer writes the same gap down, Amperstrand/signer, docs/threat-model.md:88-93).",
-   "closes": [
-    "DIV.tap-on-the-screen-it-went-down-on"
-   ],
-   "why": "between the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile and the lift of a finger on the port: a tap only on the screen the finger went down on",
-   "acceptance": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
-   "verification": "as the entry says",
-   "tier": "A, C",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
    "n": 144
-  },
-  {
-   "title": "In the port one request is open at a time, whichever host brought it: while a request waits for the user, a request of another host is not begun (`Model::host_begin`, rust/model/src/host.rs), the screen of the first stays, and the host that asked is answered at once with `error: Device is busy` (`Model::BUSY`; the session takes it in `Session::finish_host`, rust/board/device/src/session/protocol.rs; the wire of the loopback writes it to the connection that asked, rust/board/device/examples/loopback/usb.rs). The session refused a second request of the console on its own before (`Session::host`); the model alone copied the legacy, and that was reachable: with the request of the camera waiting, a request of the console or of the wire took its place (the screen of the camera's transaction gave way to the other request's), and the camera's request was lost. The legacy (fa39eb7) has each of its hosts as a task of its own: the request of a second host loads its screen over the waiting one (`show_screen` in `Specter.process_host_request`, src/specter.py:679) and the first is never answered; its USB host alone reads nothing while a command is processed (`update`, src/hosts/usb.py:151-182), so a second command waits in its buffer. What differs: a second host is refused where the legacy showed its screen, and the first request is answered where the legacy dropped it. The wire of the loopback had made the same choice for a request the session refuses (docs/research/experiments/2026-12-10-usb-wire-protocol.md). The Bitcoin app of Ledger rejects a command in the middle of another the same way (`SW_INCORRECT_DATA`, LedgerHQ/app-bitcoin-new).",
-   "closes": [
-    "DIV.one-request-at-a-time"
-   ],
-   "why": "between a request of another host while one waits on the legacy: its screen over the first, the first never answered and a request of another host while one waits on the port: refused with `Device is busy`, the first goes on",
-   "acceptance": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
-   "verification": "as the entry says",
-   "tier": "A, C",
-   "executors": [],
-   "claimed": "",
-   "kind": "divergence",
-   "n": 145
   }
  ],
  "journeys": [
@@ -5129,6 +5117,30 @@
    "in_course": {
     "who": "a test of the tree, in part",
     "issue": ""
+   }
+  },
+  {
+   "id": "INV.a-request-s-screen-is-seen-before-a-press-counts",
+   "category": "invariant",
+   "title": "A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "status": "in course",
+   "tier": "A, C",
+   "executors": [
+    "cargo host-test"
+   ],
+   "acceptance": "the test that would prove the invariant is in the tree, passes, and fails when the property is broken",
+   "verification": "the tier the invariant names",
+   "dependencies": [],
+   "source": "a security invariant without a test",
+   "evidence": [
+    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing",
+    "rust#specte-device::Session"
+   ],
+   "proof": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing",
+   "partial": "A finger that goes down after the first reading that found the panel empty confirms, however little time the screen was up: a tap the person began on the screen before can land one poll after the draw. Nothing measures how long a screen was shown before it was confirmed, and no hold is asked; none of this ran on the board. Owed in #535: a settle time under a request (in hand), and hold to confirm on the screens that sign (planned).",
+   "in_course": {
+    "who": "a test of the tree, in part",
+    "issue": "#535"
    }
   },
   {
@@ -18230,61 +18242,6 @@
     "CAP.smartcard"
    ],
    "why": "between the smartcard keystore of the legacy (the MemoryCard applet of its devkit) and the Satochip as the key on a card in the port"
-  },
-  {
-   "id": "DIV.tap-on-the-screen-it-went-down-on",
-   "category": "divergence",
-   "title": "In the port a tap is made on the screen the finger went down on: the screen the panel shows is counted (`Session::screen_no`, rust/board/device/src/session.rs), a press remembers the number it went down on (`Session::down_on`), and a lift with another number up comes back as no tap (`Session::touch`, rust/board/device/src/session/touch.rs); a page that moves under a resting finger ends its tap as well, and a frame of an animated code does not. The legacy (fa39eb7) takes the lift as a tap on the widget under the finger on the screen that is up: LVGL 6.0.2 searches the object under the point again on every read while the pointer is down (`indev_proc_press`, f469-disco/usermods/udisplay_f469/lvgl/src/lv_core/lv_indev.c:683-767) and sends the release to the object of the screen that is up (`indev_proc_release`, :836+), and a request of the host is shown as a popup over the screen (`Specter.process_host_request`, src/specter.py:679; `open_popup`, src/gui/async_gui.py:54-60). Measured on the simulator of the oracle with a real pointer: the pointer down on the main menu, the prompt of `setlabel` up under it, the pointer lifted: the request was confirmed, and the button it went down on was not taken (docs/research/experiments/2026-12-20-gesture-across-screens/README.md). What differs: a request of the host that comes while a finger rests on the panel is confirmed by the lift on the legacy and is not on the port, which waits for a finger that goes down on its screen. The port goes one step further, which the legacy has no notion of: a press counts on a screen only once a reading of the panel found it empty of fingers since the screen came up (`Session::finger_unread`, rust/board/device/src/session.rs), because the device does not read the finger while it answers on the console and draws the panel (243 and 61 bytes on the wire at 115200 baud, then 172 to 234 ms of draw and present on the board: about 200 to 260 ms, docs/research/experiments/2026-12-09-baseline-milestone-1/board.json); a finger that is down at the first reading after a request's screen came up taps nothing, where the legacy takes the finger it finds on its next read as a press on the screen that is up. What stays the same on both, and is written here as a gap rather than closed: the host chooses when its request comes and can change the screen just before a tap begins, and a finger that goes down on the prompt after the panel was read empty confirms; nothing measures how long a screen was up before it was approved, and nothing can make a person look (the signer writes the same gap down, Amperstrand/signer, docs/threat-model.md:88-93).",
-   "status": "open",
-   "tier": "A, C",
-   "executors": [],
-   "acceptance": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "docs/research/experiments/2026-12-20-gesture-across-screens/README.md:34",
-    "docs/research/experiments/2026-12-20-gesture-across-screens/result.json",
-    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted",
-    "rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up",
-    "rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing",
-    "rust#specte-device::a_press_counts_once_a_reading_found_the_panel_empty"
-   ],
-   "kind": "decision",
-   "between": [
-    "the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile",
-    "the lift of a finger on the port: a tap only on the screen the finger went down on"
-   ],
-   "issue": "#515",
-   "about": [],
-   "why": "between the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile and the lift of a finger on the port: a tap only on the screen the finger went down on"
-  },
-  {
-   "id": "DIV.one-request-at-a-time",
-   "category": "divergence",
-   "title": "In the port one request is open at a time, whichever host brought it: while a request waits for the user, a request of another host is not begun (`Model::host_begin`, rust/model/src/host.rs), the screen of the first stays, and the host that asked is answered at once with `error: Device is busy` (`Model::BUSY`; the session takes it in `Session::finish_host`, rust/board/device/src/session/protocol.rs; the wire of the loopback writes it to the connection that asked, rust/board/device/examples/loopback/usb.rs). The session refused a second request of the console on its own before (`Session::host`); the model alone copied the legacy, and that was reachable: with the request of the camera waiting, a request of the console or of the wire took its place (the screen of the camera's transaction gave way to the other request's), and the camera's request was lost. The legacy (fa39eb7) has each of its hosts as a task of its own: the request of a second host loads its screen over the waiting one (`show_screen` in `Specter.process_host_request`, src/specter.py:679) and the first is never answered; its USB host alone reads nothing while a command is processed (`update`, src/hosts/usb.py:151-182), so a second command waits in its buffer. What differs: a second host is refused where the legacy showed its screen, and the first request is answered where the legacy dropped it. The wire of the loopback had made the same choice for a request the session refuses (docs/research/experiments/2026-12-10-usb-wire-protocol.md). The Bitcoin app of Ledger rejects a command in the middle of another the same way (`SW_INCORRECT_DATA`, LedgerHQ/app-bitcoin-new).",
-   "status": "open",
-   "tier": "A, C",
-   "executors": [],
-   "acceptance": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
-   "verification": "as the entry says",
-   "dependencies": [],
-   "source": "an open finding or decision of the research registry",
-   "evidence": [
-    "rust#specte-model::a_request_while_one_waits_is_not_begun_and_the_first_goes_on",
-    "rust#specte-model::a_request_of_the_tables_while_one_waits_is_refused_and_leaves_the_panel_to_the_first",
-    "rust#specte-device::a_request_of_the_console_while_one_of_the_camera_waits_is_refused",
-    "rust#specte-device::a_request_that_reaches_the_model_around_the_session_is_refused_as_well",
-    "py#rust::board::tools::test_usb_wire::OneRequestAtATime::test_the_wire_is_answered_busy_while_the_camera_holds_a_request"
-   ],
-   "kind": "decision",
-   "between": [
-    "a request of another host while one waits on the legacy: its screen over the first, the first never answered",
-    "a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
-   ],
-   "issue": "#532",
-   "about": [],
-   "why": "between a request of another host while one waits on the legacy: its screen over the first, the first never answered and a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
   }
  ],
  "stories": {
@@ -31744,6 +31701,40 @@
    ]
   },
   {
+   "id": "INV.a-request-s-screen-is-seen-before-a-press-counts",
+   "statement": "A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "tier": "A, C",
+   "executors": [
+    "cargo host-test"
+   ],
+   "source": [
+    {
+     "file": "rust/board/device/src/session.rs",
+     "find": "A screen came up and no reading of the panel since found no finger"
+    }
+   ],
+   "proof": [
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing"
+    }
+   ],
+   "issue": "#535",
+   "partial": "A finger that goes down after the first reading that found the panel empty confirms, however little time the screen was up: a tap the person began on the screen before can land one poll after the draw. Nothing measures how long a screen was shown before it was confirmed, and no hold is asked; none of this ran on the board. Owed in #535: a settle time under a request (in hand), and hold to confirm on the screens that sign (planned).",
+   "proof_where": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing",
+   "sources": [
+    "rust#specte-device::Session"
+   ]
+  },
+  {
    "id": "INV.wipe-starts-over",
    "statement": "The wipe is asked for before it runs, it starts the device over with nothing of the session left, and it forgets the line under way.",
    "tier": "C",
@@ -32617,10 +32608,10 @@
     "the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile",
     "the lift of a finger on the port: a tap only on the screen the finger went down on"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "decision",
-   "closes_when": "The owner accepts the rule of the port for the lift of a finger (a word on #515, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of the gesture changed to say so.",
+   "closes_when": "Closed on main (2026-12-20, the owner's word of about 22:12 UTC in the session of the lane, quoted on #515): the rule of the port is accepted — a lift of a finger taps only on the screen the finger went down on (#524), and a press counts only once a reading of the panel found it empty since the screen came up (#531) — and the rule of the legacy is kept here as what is not copied. What the rules do not cover is owed apart: INV.a-request-s-screen-is-seen-before-a-press-counts (#535).",
    "evidence": [
     "docs/research/experiments/2026-12-20-gesture-across-screens/README.md:34",
     "docs/research/experiments/2026-12-20-gesture-across-screens/result.json",
@@ -32630,7 +32621,8 @@
     "rust#specte-device::a_press_counts_once_a_reading_found_the_panel_empty"
    ],
    "issue": "#515",
-   "tier": "A, C"
+   "tier": "A, C",
+   "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #515"
   },
   {
    "id": "one-request-at-a-time",
@@ -32639,10 +32631,10 @@
     "a request of another host while one waits on the legacy: its screen over the first, the first never answered",
     "a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
    ],
-   "status": "open",
+   "status": "closed",
    "registry": "",
    "kind": "decision",
-   "closes_when": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
+   "closes_when": "Closed on main (2026-12-20, the owner's word of about 22:12 UTC in the session of the lane, quoted on #532): the rule of the port is accepted — a request of another host is refused with `Device is busy` while one waits, and the first goes on (#533, e3e615a7) — and the rule of the legacy is kept here as what is not copied.",
    "evidence": [
     "rust#specte-model::a_request_while_one_waits_is_not_begun_and_the_first_goes_on",
     "rust#specte-model::a_request_of_the_tables_while_one_waits_is_refused_and_leaves_the_panel_to_the_first",
@@ -32651,7 +32643,8 @@
     "py#rust::board::tools::test_usb_wire::OneRequestAtATime::test_the_wire_is_answered_busy_while_the_camera_holds_a_request"
    ],
    "issue": "#532",
-   "tier": "A, C"
+   "tier": "A, C",
+   "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #532; #533 merged on it"
   }
  ]
 }
