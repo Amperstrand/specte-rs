@@ -44,10 +44,20 @@ impl Session {
     /// only while the same screen is up. A screen that comes up under a resting finger (a
     /// request of the host under a finger on the menu, `#515`) is confirmed by nothing the
     /// finger does from then on: its lifting is no tap, and a press is one when it begins on
-    /// the screen that is up. A frame of an animated code is the same screen. What this does
-    /// not cover: the host chooses when its request arrives, so it can change the screen in
-    /// the moment before a tap begins; that only the person can see. The event is returned
-    /// for the console to say it, with `tap` as the device took it.
+    /// the screen that is up. A frame of an animated code is the same screen.
+    ///
+    /// A press counts on a screen only once a reading found the panel empty of fingers since
+    /// the screen came up: the device does not read the finger while it answers on the console
+    /// and draws the panel, so a finger that is down at the first reading after a screen came
+    /// up may have gone down before the panel showed it, and the device cannot tell the two
+    /// apart. That press is no press on this screen: its lift is no tap. A page that moves
+    /// needs nothing of this: it moves under a finger that is down, whose lift is the reading
+    /// that finds the panel empty, or under the finger of the `slide` command, which leaves. The reading clears this before the pointer makes an event of it, as a reading that
+    /// finds no finger makes no event when the pointer is up. What this does not cover: the
+    /// host chooses when its request arrives, so it can change the screen in the moment before
+    /// a tap begins, and a finger that goes down on the screen after the device read the panel
+    /// empty confirms; that only the person can see. The event is returned for the console to
+    /// say it, with `tap` as the device took it.
     pub fn touch(
         &mut self,
         pointer: &mut Pointer,
@@ -55,9 +65,13 @@ impl Session {
         reading: Option<Sample>,
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
+        if self.finger_unread && reading.is_none() {
+            self.finger_unread = false;
+        }
         let mut event = pointer.sample(reading)?;
         match event.phase {
-            Phase::Down => self.down_on = Some(self.screen_no),
+            // a press that begins before the device found the panel empty belongs to no screen
+            Phase::Down => self.down_on = (!self.finger_unread).then_some(self.screen_no),
             Phase::Up => {
                 // a lift whose press the device did not read, or one on another screen than
                 // the press, is no tap

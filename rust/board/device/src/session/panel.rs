@@ -71,9 +71,11 @@ impl Session {
 
     /// A screen was shown: the console hears of it, and it is drawn from now on. It is another
     /// screen for a finger that is down ([`Session::touch`]): what it went down on is not
-    /// what is up.
+    /// what is up, and a press counts on it only once a reading found the panel empty
+    /// ([`Session::finger_unread`]).
     pub(super) fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         self.screen_no += 1;
+        self.finger_unread = true;
         self.told(snap, out);
         self.render_screen(snap);
     }
