@@ -109,6 +109,18 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
   the screens is sealed on the flash image and loads back via `Load key` without re-typing
   words (#391, S7). **On the board, none of this runs yet**: internal flash persistence and
   sector erase at wipe (`CAP.storage`, #338 slice S6) are not wired into the firmware yet.
+- **The USB device driver of the firmware**: not in the build; the host reaches the board by
+  the console of the ST-LINK port, and the wire of the legacy is proved on the loopback only
+  (the row `the wire` above). A requirement on the driver when it comes, so that it is found
+  written before the first line of it: **the wire has no confirm label to give.** A request
+  arrives as a request of the host that waits for the user (`rust/board/device/examples/loopback/usb.rs`,
+  `console_line`: `{"cmd":"host","request":..}` and nothing else); any other line of the
+  console sent on it is a request no app knows; a `confirm` label inside the bytes confirms
+  nothing; and a second request while one waits is answered `error: Device is busy`. Proved on
+  the wire of the loopback (`rust/board/tools/test_usb_wire.py`: `TheWireCannotConfirm`,
+  `TheConsoleIsNotOnTheWire`, `OneRequestAtATime`). What the wire cannot do, a finger still
+  can: a press in the first reading after a request's screen came up is not a tap since #531,
+  and a press after that is.
 - **A fee limit**: none (#289).
 - **Mainnet**: the records are of regtest (the journeys, the stories, the proof of the
   wire); nothing has run on mainnet.
