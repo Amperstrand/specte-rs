@@ -248,7 +248,7 @@ impl Session {
             Some(why) => out.push(ack("tick", self.seq, false, Some(why))),
             None => {
                 let snap = self.model.snapshot();
-                self.shown(&snap, out);
+                self.said_again(&snap, out);
                 let mut fields = json!({ "ms": ms });
                 if let Some((part, total)) = self.model.signed_psbt_frame_index() {
                     fields["part"] = json!(part);

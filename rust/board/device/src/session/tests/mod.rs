@@ -15,6 +15,8 @@ mod animation;
 #[cfg(test)]
 mod card;
 #[cfg(test)]
+mod gesture;
+#[cfg(test)]
 mod host_requests;
 #[cfg(test)]
 mod protocol;

@@ -128,6 +128,13 @@ it, so that the firmware gives it USART6 and a test gives it the virtual module 
 crate. It brings the crate and `embedded-io-async` into the dependencies of
 `specte-device`; `sim` is a dev-dependency of it alone, and the firmware never gets it.
 
+A tap is made on the screen the finger went down on (#515): a screen that comes up under a
+resting finger, a request of the host for one, is not confirmed by the finger's lifting, and
+a page that moves under it ends its tap. The legacy takes the lift as a tap on the widget under
+the finger on the screen that is up; the difference is a known divergence
+(`DIV.tap-on-the-screen-it-went-down-on` of `docs/coordination/OBLIGATIONS.md`, measured in
+`docs/research/experiments/2026-12-20-gesture-across-screens/`).
+
 Three devices are built on it, and none keeps a rule of its own:
 
 | device | where | its hardware | its host |
