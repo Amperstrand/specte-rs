@@ -88,6 +88,14 @@ executor of the gate (`port/map.json`): `addwallet`, `fingerprint`, `getlabel`, 
   is tried as a mnemonic and refused.
 - **Refused with `not in this build`** (D14): `addasset`, `dumpassets`, `set_mnemonic`, and
   a taproot descriptor (`tr(…)`) the host sends with `addwallet` (#471).
+- **One request at a time** (#532): a request of the host while one waits for the user is
+  refused with `error: Device is busy`, on the console, on the wire of the loopback and in
+  the model, so a request of the console under a request of the camera that waits is refused
+  too, where the legacy shows the console's screen and drops the camera's. `tests/one_request.rs`
+  in `rust/model` and in `specte-device`, and on the wire of the loopback
+  (`rust/board/tools/test_usb_wire.py`, the camera's request waiting behind the socket of its
+  scanner); the tests fail where the model replaces. A known divergence
+  (`DIV.one-request-at-a-time`).
 - **The name of a wallet the host adds** is what stands before the last `&` of the payload,
   and `Untitled` without one, as on the device. The port trims the name and gives `Untitled`
   to an empty one, where the device keeps both: two documented divergences (#470).

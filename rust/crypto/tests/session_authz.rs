@@ -577,32 +577,68 @@ fn what_was_read_before_a_lock_is_not_signed_after_it() {
     assert!(model.in_host_request());
 }
 
+/// A sign request is read and waits; another request comes: it is not begun (`Device is
+/// busy`), the first is not over and nothing of it is signed. The user backs out of it: it
+/// is over, and nothing of it is signed either. The address a request answers when its
+/// screen closes is not answered for another request: none is begun under that screen, and
+/// the one after it has its own answer.
 #[test]
-fn a_request_is_over_when_the_next_one_arrives() {
+fn a_request_is_over_when_the_user_ends_it_not_when_the_next_one_arrives() {
     let (spy, _, wallet) = Spy::pair();
     let mut model = at(Place::Unlocked, &Spy::behind(&spy), clock);
-    // a sign request is read and waits; another request comes: the first is over, nothing of it is signed
+    // a sign request is read and waits; another request comes
     assert!(model.host_begin(SIGN).is_some());
-    let (_, answer) = asked(&mut model, "getlabel", "Confirm");
-    assert_eq!(answer, "Specter-DIY");
+    let waiting = model.state.clone();
+    let (screen, answer) = asked(&mut model, "getlabel", "Confirm");
+    assert_eq!(
+        (screen.as_deref(), answer.as_str()),
+        (None, "`Confirm` is refused: Device is busy"),
+        "the next request is not begun"
+    );
+    assert_eq!(model.state, waiting, "the screen of the first is still up");
+    assert!(model.in_host_request(), "the first is not over");
+    // the user backs out of it: it is over, and nothing of it is signed
+    tap(&mut model, "Cancel");
     assert!(!model.in_host_request());
     assert!(
         wallet.lock().unwrap().held().is_none(),
         "nothing of the request that is over is signed"
     );
+
     // the address a request answers when its screen closes is not answered for another request
     assert!(model.host_begin("showaddr wpkh m/84h/1h/0h/0/0").is_some());
+    let (screen, answer) = asked(&mut model, "fingerprint", "Confirm");
+    assert_eq!(
+        (screen.as_deref(), answer.as_str()),
+        (None, "`Confirm` is refused: Device is busy"),
+        "no request is begun under the screen of the address"
+    );
+    tap(&mut model, go("showaddr"));
     let (_, answer) = asked(&mut model, "fingerprint", "Confirm");
     assert_eq!(answer, FINGERPRINT, "{answer}");
     assert_ne!(answer, first_address());
 }
 
+/// The answer is for the key that is unlocked now. Another key does not come by a later
+/// request while a sign request waits: that request is not begun, and the key is the one
+/// before. The request over, a later one loads the other key when the user confirms it, and
+/// what was read for the key before is signed by no key.
 #[test]
 fn the_answer_is_for_the_key_that_is_unlocked_now() {
     let (spy, _, wallet) = Spy::pair();
     let mut model = at(Place::Unlocked, &Spy::behind(&spy), clock);
     assert!(model.host_begin(SIGN).is_some());
-    // another key comes by a later request, and is loaded when the user confirms it
+    // another key by a later request: not begun while the sign request waits
+    let (screen, answer) = asked(&mut model, OTHER_WORDS, "Confirm");
+    assert_eq!(
+        (screen.as_deref(), answer.as_str()),
+        (None, "`Confirm` is refused: Device is busy")
+    );
+    assert!(model.in_host_request(), "the sign request still waits");
+    // the sign request over: the key is the one before, and a later request loads the other,
+    // when the user confirms it
+    tap(&mut model, "Cancel");
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
     let (_, answer) = asked(&mut model, OTHER_WORDS, "Confirm");
     assert!(!answer.starts_with("error"), "{answer}");
     let other = asked(&mut model, "fingerprint", "Confirm").1;

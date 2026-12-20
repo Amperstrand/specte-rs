@@ -244,7 +244,10 @@ class WithAPort:
         usb_wire.the_loopback()  # says SkipTest when there is none
         cls.scratch = tempfile.TemporaryDirectory(prefix="usb-wire-test-")
         cls.addClassCleanup(cls.scratch.cleanup)
-        cls.port = usb_wire.Port(usb_wire.a_free_port(), real=cls.real, out=Path(cls.scratch.name))
+        # a class that says so has the camera host behind a socket beside the wire
+        cls.scanner_address = usb_wire.a_free_port() if getattr(cls, "scanner", False) else None
+        cls.port = usb_wire.Port(usb_wire.a_free_port(), real=cls.real, out=Path(cls.scratch.name),
+                                 scanner=cls.scanner_address)
         # a cleanup of the class runs when setUpClass fails after this line too: the loopback
         # and its wire do not outlive the class, whatever happens next
         cls.addClassCleanup(cls.port.close)
@@ -451,7 +454,19 @@ class AClosedDevice(WithAPort, unittest.TestCase):
         self.assertEqual(self.asks(b"fingerprint\r\n"), [self.LOCKED])
 
 
+def the_example_psbt() -> bytes:
+    """The example `sign` request of the spec, without its word: what a code holds."""
+    flows = json.loads((ROOT / "spec" / "flows" / "host.json").read_text(encoding="utf-8"))
+    example = next(command["example"] for command in flows["commands"] if command["id"] == "sign")
+    said = "sign "
+    assert example["request"].startswith(said), example["request"][:40]
+    return example["request"][len(said):].encode("ascii")
+
+
 class OneRequestAtATime(WithAPort, unittest.TestCase):
+    """One request at a time on the device, whichever host brought it (#533, `DIV.one-request-at-a-time`)."""
+
+    scanner = True
 
     def test_the_wire_is_answered_busy_while_the_console_holds_a_request(self) -> None:
         self.port.device.ask(json.dumps({"cmd": "host", "request": "setlabel Busy"}))
@@ -459,6 +474,23 @@ class OneRequestAtATime(WithAPort, unittest.TestCase):
         events, _ = self.port.device.ask(json.dumps({"cmd": "click", "text": "Cancel"}))
         refused = [event for event in events if event.get("event") == "host"]
         self.assertEqual([event["result"] for event in refused], ["error: User cancelled"])
+        self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}Specter-DIY\r\n"], "the wire is free again")
+
+    def test_the_wire_is_answered_busy_while_the_camera_holds_a_request(self) -> None:
+        """The request of the camera waits (a PSBT read whole from the main menu) and the console
+        holds nothing: a request on the wire is not begun all the same, and the camera's goes on.
+        Before #533 the request of the wire took the place of the camera's, which was lost."""
+        self.port.device.ask(json.dumps({"cmd": "click", "text": "Scan QR code"}))
+        with socket.create_connection(self.scanner_address, timeout=10) as code:
+            code.sendall(the_example_psbt() + b"\n")
+            time.sleep(0.5)  # the code reaches the device through its scanner
+        screen = self.port.device.command('{"cmd":"screen"}')
+        self.assertEqual(screen["template"], "transaction", "the request of the camera waits")
+        self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}error: Device is busy\r\n"])
+        events, _ = self.port.device.ask(json.dumps({"cmd": "click", "text": "Confirm"}))
+        shown = [event["template"] for event in events if event.get("event") == "screen"]
+        self.assertEqual(shown[:1], ["qr_alert"], "the camera has its answer: the code of what was signed")
+        self.port.device.ask(json.dumps({"cmd": "click", "text": "Close"}))
         self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}Specter-DIY\r\n"], "the wire is free again")
 
 

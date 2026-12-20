@@ -346,8 +346,12 @@ class Oracle:
 class Port:
     """The loopback of the device crate: its console on a pipe, its wire on a TCP port."""
 
-    def __init__(self, address: tuple[str, int], real: bool = False, out: Path | None = None):
+    def __init__(self, address: tuple[str, int], real: bool = False, out: Path | None = None,
+                 scanner: tuple[str, int] | None = None):
         more = [f"--usb={address[0]}:{address[1]}"] + (["--wallet=real"] if real else [])
+        if scanner is not None:
+            # the camera host behind a socket too (`--scanner`): where the board has the GM65
+            more.append(f"--scanner={scanner[0]}:{scanner[1]}")
         self.address = address
         self.out = out if out is not None else Path(tempfile.mkdtemp(prefix="usb-wire-port-"))
         self.out.mkdir(parents=True, exist_ok=True)

@@ -132,6 +132,10 @@ pub const TOO_LONG: &str = "error: command too long";
 /// request of the console waits for the user and one comes on the wire, this line is the wire's
 /// answer at once, where the legacy would have let it wait. That is a choice of the port, said in the note of
 /// `docs/research/experiments/2026-12-10-usb-wire-protocol.md`, not a behaviour of the legacy.
+/// The model refuses a request under one that waits the same way, whichever host brought the
+/// first (`Model::BUSY`; a request of the camera waits and one comes on the wire): the line is
+/// then the answer of the host itself, on the event of the host, not this refusal of the
+/// acknowledgement (`DIV.one-request-at-a-time`, #532).
 pub const BUSY: &str = "error: Device is busy";
 
 /// Carries what the session said to the connection that asked.

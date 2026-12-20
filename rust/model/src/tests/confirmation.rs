@@ -183,18 +183,22 @@ fn a_confirmation_does_not_outlive_the_action_that_gave_it() {
         "the lock leaves no confirmation"
     );
 
-    // a new request of the host while one waits: the confirmation of the first is over with it
+    // a new request of the host while one waits is not begun (one request at a time,
+    // `tests/one_request.rs`): nothing of the first changes, its confirmation included
     let (mut model, _asked) = over("sign psbt-a");
-    model.confirmed = Some(Confirmation {
+    let confirmation = Confirmation {
         digest: digest("psbt-a"),
         details: false,
         first: 0,
-    });
-    model.host_begin("sign psbt-b").expect("a screen");
-    assert_eq!(model.confirmation(), None);
+    };
+    model.confirmed = Some(confirmation.clone());
+    assert!(model.host_begin("sign psbt-b").is_none(), "not begun");
+    assert_eq!(model.busy_answer(), Some(Model::BUSY));
+    assert!(model.in_host_request, "the first still waits");
+    assert_eq!(model.confirmation(), Some(confirmation));
     assert_eq!(
         model.reviewed.as_ref().map(|r| r.digest),
-        Some(digest("psbt-b"))
+        Some(digest("psbt-a"))
     );
 
     // an action that has no transition of its own ends it too: the signing path that

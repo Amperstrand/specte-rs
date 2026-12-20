@@ -139,6 +139,12 @@ the finger on the screen that is up; the difference is a known divergence
 (`DIV.tap-on-the-screen-it-went-down-on` of `docs/coordination/OBLIGATIONS.md`, measured in
 `docs/research/experiments/2026-12-20-gesture-across-screens/`).
 
+One request at a time, whichever host brought it: while a request waits for the user, a
+request of another host is not begun (`Model::host_begin`), the screen of the first stays,
+and the host that asked is answered `error: Device is busy`. The legacy loads the request of
+a second host over the waiting one and never answers the first; that is a divergence the
+owner decides (`DIV.one-request-at-a-time`, #532).
+
 Three devices are built on it, and none keeps a rule of its own:
 
 | device | where | its hardware | its host |

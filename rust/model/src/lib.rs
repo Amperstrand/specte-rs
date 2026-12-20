@@ -145,6 +145,10 @@ pub struct Model {
     pub state: String,
     pub trace: Vec<Snapshot>,
     pub host_result: Option<String>,
+    /// The answer to the last request a host brought that was not begun because another
+    /// waited for the user ([`Model::host_begin`]): [`Model::BUSY`]. The session takes it to
+    /// answer the host that asked ([`Model::take_busy_answer`]).
+    busy_answer: Option<&'static str>,
     pipeline_stages: Vec<String>,
     pipeline_after: Option<String>,
     in_host_request: bool,
@@ -264,6 +268,17 @@ impl Model {
     /// screen of it opens until the PIN is set or entered.
     pub fn host_closed(&self) -> bool {
         self.host_closed
+    }
+
+    /// The answer of a request that was not begun because another waited for the user, if the
+    /// last request a host brought was one ([`Model::host_begin`]).
+    pub fn busy_answer(&self) -> Option<&'static str> {
+        self.busy_answer
+    }
+
+    /// Takes the answer of the request that was not begun ([`Model::busy_answer`]).
+    pub fn take_busy_answer(&mut self) -> Option<&'static str> {
+        self.busy_answer.take()
     }
 
     /// The clock the model asks for animated QR timing and as the fallback seed of a shuffled

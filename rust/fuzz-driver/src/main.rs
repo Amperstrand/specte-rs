@@ -536,9 +536,9 @@ fn device(case: &Fields, network_name: &str) -> Result<Model, String> {
 /// with the real wallet behind them: a bare text of words a host sends for an import, and
 /// `bip39:` with a phrase for a backup. The request is asked of a model as a host sends
 /// it: what screen it opens first and the words its table shows (`screen` and `words`,
-/// both empty where none opens), and then the request asked again and Confirm tapped at
-/// every screen of it, the line the host reads (`line`), followed by the key the device
-/// holds after the request (`after`): the fingerprint as a host reads it, or `none` where
+/// both empty where none opens), and then the request asked again on a device of its own and
+/// Confirm tapped at every screen of it, the line the host reads (`line`), followed by the
+/// key the device holds after the request (`after`): the fingerprint as a host reads it, or `none` where
 /// that request is refused, a device without a key refusing it in its own words on either
 /// side (the line as it was read is `after_asked`).
 fn doors(case: &Fields) -> Value {
@@ -564,8 +564,14 @@ fn doors(case: &Fields) -> Value {
         }
         None => (String::new(), String::new()),
     };
-    // a request left open by the first question is over before this one begins
-    // (`host_begin`): nothing of it was confirmed, so the device holds what it held
+    // The request is asked again on a device of its own: one request at a time
+    // (`Model::host_begin`), a request the first question left open would refuse the second
+    // with `Device is busy`. Nothing of the first was confirmed, so the device holds what it
+    // held.
+    let mut model = match device(case, network_name) {
+        Ok(model) => model,
+        Err(why) => return json!({ "unreachable": why }),
+    };
     let asked = model
         .host(request, Some("Confirm"))
         .map_err(|why| json!({ "error": "ModelError", "message": why }));

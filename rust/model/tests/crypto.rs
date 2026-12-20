@@ -1846,29 +1846,42 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     );
 }
 
-/// A request that comes while one is open ends the open one and brings back the screen
-/// it was over.
+/// A request that comes while one is open is not begun: the open one goes on, the screen
+/// it was over is still under it, and the wallet is asked nothing. The user ends the open
+/// one as ever, and the screen under it is back.
 #[test]
-fn a_request_over_an_open_one_brings_the_screen_under_it_back() {
+fn a_request_over_an_open_one_is_refused_and_the_open_one_keeps_its_screen() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     let depth = model.stack.len();
     let first = model.host_begin("setlabel Bar").expect("the screen");
     assert!(first.popup);
+    let (screen, under) = (model.state.clone(), model.stack.len());
     assert!(model.host_begin("fingerprint").is_none());
+    assert_eq!(model.busy_answer(), Some(Model::BUSY));
+    assert_eq!(
+        (model.state.as_str(), model.stack.len()),
+        (screen.as_str(), under)
+    );
+    assert!(model.in_host_request());
+    assert!(model.snapshot().popup);
+    assert_eq!(model.host_result, None, "nothing is answered for the first");
+    assert!(
+        log.so_far().is_empty(),
+        "the wallet is asked nothing while the request waits: {:?}",
+        log.so_far()
+    );
+    // the user ends the open one: the screen under it is back, and the wallet knows it
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("cancelled");
     assert_eq!(
         (model.state.as_str(), model.stack.len()),
         ("menu.main", depth)
     );
     assert!(!model.in_host_request());
     assert!(!model.snapshot().popup);
-    assert_eq!(model.host_result.as_deref(), Some("answered fingerprint"));
-    assert_eq!(
-        log.so_far()[0],
-        "cancel",
-        "the open request is over in the wallet before the new one is read: {:?}",
-        log.so_far()
-    );
+    assert_eq!(log.so_far(), ["cancel".to_string()]);
 }
 
 /// Once a sign request is over nothing is left that a later sign on the device could sign.
@@ -1988,6 +2001,11 @@ fn a_name_may_hold_an_ampersand_and_an_empty_one_is_untitled() {
             Some(format!("check {name} {DESCRIPTOR}")),
             "{payload}"
         );
+        // one request at a time: this one is over before the next begins
+        model
+            .act(&Action::Click("Cancel".into()))
+            .expect("not added");
+        assert!(!model.in_host_request(), "{payload}");
     }
 }
 
@@ -2447,11 +2465,19 @@ fn a_way_out_of_the_popup_is_the_device_s_own() {
     assert!(!model.in_host_request());
 }
 
-/// A request over one still open, and one over a screen that has no wallet, end as the
-/// first one does: the screen the device was on has its own back when the last request
-/// is over.
+/// A request over one still open is not begun, and one over a screen that has no wallet
+/// ends as the first one does: the screen the device was on has its own back when each
+/// request is over.
 #[test]
 fn a_request_over_a_request_and_over_a_screen_without_a_wallet() {
+    fn own(model: &Model) -> (String, Option<Var>, String, String) {
+        (
+            model.str_var("wallet.name").to_string(),
+            model.vars.get("index").cloned(),
+            model.str_var("branch").to_string(),
+            model.str_var("address").to_string(),
+        )
+    }
     let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
     let other = "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw";
     let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
@@ -2459,16 +2485,23 @@ fn a_request_over_a_request_and_over_a_screen_without_a_wallet() {
     fake.address_request = Ok(Some(request_address()));
     let mut model = on_the_address_screen(fake);
     address_popup(&mut model, "showaddr wpkh m/84h/1h/0h/1/2");
+    // a request over the request that waits is not begun: nothing of the screen under it moves
+    assert!(model.host_begin("showaddr wpkh m/84h/1h/0h/1/3").is_none());
+    assert_eq!(model.busy_answer(), Some(Model::BUSY));
+    assert!(model.in_host_request());
+    // the first is over as any request is, and the next is begun as the first was
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert!(!model.in_host_request());
     address_popup(&mut model, "showaddr wpkh m/84h/1h/0h/1/3");
     model.act(&Action::Click("Close".into())).expect("closed");
     assert_eq!(
+        own(&model),
         (
-            model.str_var("wallet.name").as_str(),
-            model.vars.get("index").cloned(),
-            model.str_var("branch").as_str(),
-            model.str_var("address").as_str()
-        ),
-        ("Default", Some(Var::Int(1)), "Receiving", a0)
+            "Default".to_string(),
+            Some(Var::Int(1)),
+            "Receiving".to_string(),
+            a0.to_string()
+        )
     );
     // the host has the address of the last request
     assert_eq!(model.host_result.as_deref(), Some(other));
@@ -2857,6 +2890,9 @@ fn an_import_reads_the_first_line_of_the_request() {
         .expect("the words of the first line");
     assert_eq!(screen.state, "mnemonic.imported");
     assert_eq!(model.str_var("import words"), WORDS);
+    // one request at a time: the import is over before the next request is read
+    model.act(&Action::Click("Cancel".into())).expect("left");
+    assert!(!model.in_host_request());
     let digits = "0000".repeat(12);
     assert!(model.host_begin(&digits).is_none());
     let line = "error: Can't find matching app for this request:\n\n b''";
@@ -2912,10 +2948,14 @@ fn the_backup_strips_the_blanks_of_the_device_and_no_others() {
     assert_eq!(log.so_far()[..1], [format!("valid {WORDS}")]);
     assert_eq!(model.str_var("mnemonic"), WORDS);
     // a no-break space is not a blank of the device: it stays with the first word
+    // one request at a time: the prompt is over before the next request is read
+    model.act(&Action::Click("Cancel".into())).expect("left");
+    assert!(!model.in_host_request());
     let kept = format!("\u{a0}{WORDS}");
     model
         .host_begin(&format!("bip39: {kept}"))
         .expect("the wallet of this test counts words");
+    // the cancel of the prompt between the two is the line in between
     assert_eq!(log.so_far()[2..], [format!("valid {kept}")]);
 }
 

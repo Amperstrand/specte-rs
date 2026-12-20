@@ -299,7 +299,10 @@ impl Session {
     /// request is begun and waits for the user on the panel: a tap goes on as any tap does,
     /// and the answer is sent (`{"event":"host","seq":N,"result":..}`) before the
     /// acknowledgement of the tap that finished the request, or of this command when the
-    /// request needed no screen. A request that waits refuses the next.
+    /// request needed no screen. A request that waits refuses the next; and a request that
+    /// came by another way (the camera's, which waits without `host_open`) makes the model
+    /// refuse this one the same moment, with `error: Device is busy` on the line of the
+    /// host ([`Model::host_begin`]).
     fn host(&mut self, request: &str, confirm: Option<&str>, out: &mut Vec<String>) {
         if self.host_open {
             out.push(ack(
@@ -353,8 +356,9 @@ impl Session {
         }
         let result = self
             .model
-            .host_result
-            .clone()
+            .take_busy_answer()
+            .map(String::from)
+            .or_else(|| self.model.host_result.clone())
             .or_else(|| (!self.model.in_host_request()).then(|| "success".to_string()));
         if let Some(result) = result {
             self.host_open = false;

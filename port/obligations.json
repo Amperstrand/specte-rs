@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 373,
-  "open": 365,
+  "not_waived": 374,
+  "open": 366,
   "in_course": 8,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 30,
+    "total": 31,
+    "open": 31,
     "in_course": 0,
     "waived": 0
    }
@@ -2940,6 +2940,20 @@
    "claimed": "",
    "kind": "divergence",
    "n": 144
+  },
+  {
+   "title": "In the port one request is open at a time, whichever host brought it: while a request waits for the user, a request of another host is not begun (`Model::host_begin`, rust/model/src/host.rs), the screen of the first stays, and the host that asked is answered at once with `error: Device is busy` (`Model::BUSY`; the session takes it in `Session::finish_host`, rust/board/device/src/session/protocol.rs; the wire of the loopback writes it to the connection that asked, rust/board/device/examples/loopback/usb.rs). The session refused a second request of the console on its own before (`Session::host`); the model alone copied the legacy, and that was reachable: with the request of the camera waiting, a request of the console or of the wire took its place (the screen of the camera's transaction gave way to the other request's), and the camera's request was lost. The legacy (fa39eb7) has each of its hosts as a task of its own: the request of a second host loads its screen over the waiting one (`show_screen` in `Specter.process_host_request`, src/specter.py:679) and the first is never answered; its USB host alone reads nothing while a command is processed (`update`, src/hosts/usb.py:151-182), so a second command waits in its buffer. What differs: a second host is refused where the legacy showed its screen, and the first request is answered where the legacy dropped it. The wire of the loopback had made the same choice for a request the session refuses (docs/research/experiments/2026-12-10-usb-wire-protocol.md). The Bitcoin app of Ledger rejects a command in the middle of another the same way (`SW_INCORRECT_DATA`, LedgerHQ/app-bitcoin-new).",
+   "closes": [
+    "DIV.one-request-at-a-time"
+   ],
+   "why": "between a request of another host while one waits on the legacy: its screen over the first, the first never answered and a request of another host while one waits on the port: refused with `Device is busy`, the first goes on",
+   "acceptance": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
+   "verification": "as the entry says",
+   "tier": "A, C",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 145
   }
  ],
  "journeys": [
@@ -18244,6 +18258,33 @@
    "issue": "#515",
    "about": [],
    "why": "between the lift of a finger on the legacy: a tap on the widget under it, whatever screen came up meanwhile and the lift of a finger on the port: a tap only on the screen the finger went down on"
+  },
+  {
+   "id": "DIV.one-request-at-a-time",
+   "category": "divergence",
+   "title": "In the port one request is open at a time, whichever host brought it: while a request waits for the user, a request of another host is not begun (`Model::host_begin`, rust/model/src/host.rs), the screen of the first stays, and the host that asked is answered at once with `error: Device is busy` (`Model::BUSY`; the session takes it in `Session::finish_host`, rust/board/device/src/session/protocol.rs; the wire of the loopback writes it to the connection that asked, rust/board/device/examples/loopback/usb.rs). The session refused a second request of the console on its own before (`Session::host`); the model alone copied the legacy, and that was reachable: with the request of the camera waiting, a request of the console or of the wire took its place (the screen of the camera's transaction gave way to the other request's), and the camera's request was lost. The legacy (fa39eb7) has each of its hosts as a task of its own: the request of a second host loads its screen over the waiting one (`show_screen` in `Specter.process_host_request`, src/specter.py:679) and the first is never answered; its USB host alone reads nothing while a command is processed (`update`, src/hosts/usb.py:151-182), so a second command waits in its buffer. What differs: a second host is refused where the legacy showed its screen, and the first request is answered where the legacy dropped it. The wire of the loopback had made the same choice for a request the session refuses (docs/research/experiments/2026-12-10-usb-wire-protocol.md). The Bitcoin app of Ledger rejects a command in the middle of another the same way (`SW_INCORRECT_DATA`, LedgerHQ/app-bitcoin-new).",
+   "status": "open",
+   "tier": "A, C",
+   "executors": [],
+   "acceptance": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "rust#specte-model::a_request_while_one_waits_is_not_begun_and_the_first_goes_on",
+    "rust#specte-model::a_request_of_the_tables_while_one_waits_is_refused_and_leaves_the_panel_to_the_first",
+    "rust#specte-device::a_request_of_the_console_while_one_of_the_camera_waits_is_refused",
+    "rust#specte-device::a_request_that_reaches_the_model_around_the_session_is_refused_as_well",
+    "py#rust::board::tools::test_usb_wire::OneRequestAtATime::test_the_wire_is_answered_busy_while_the_camera_holds_a_request"
+   ],
+   "kind": "decision",
+   "between": [
+    "a request of another host while one waits on the legacy: its screen over the first, the first never answered",
+    "a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
+   ],
+   "issue": "#532",
+   "about": [],
+   "why": "between a request of another host while one waits on the legacy: its screen over the first, the first never answered and a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
   }
  ],
  "stories": {
@@ -32589,6 +32630,27 @@
     "rust#specte-device::a_press_counts_once_a_reading_found_the_panel_empty"
    ],
    "issue": "#515",
+   "tier": "A, C"
+  },
+  {
+   "id": "one-request-at-a-time",
+   "what": "In the port one request is open at a time, whichever host brought it: while a request waits for the user, a request of another host is not begun (`Model::host_begin`, rust/model/src/host.rs), the screen of the first stays, and the host that asked is answered at once with `error: Device is busy` (`Model::BUSY`; the session takes it in `Session::finish_host`, rust/board/device/src/session/protocol.rs; the wire of the loopback writes it to the connection that asked, rust/board/device/examples/loopback/usb.rs). The session refused a second request of the console on its own before (`Session::host`); the model alone copied the legacy, and that was reachable: with the request of the camera waiting, a request of the console or of the wire took its place (the screen of the camera's transaction gave way to the other request's), and the camera's request was lost. The legacy (fa39eb7) has each of its hosts as a task of its own: the request of a second host loads its screen over the waiting one (`show_screen` in `Specter.process_host_request`, src/specter.py:679) and the first is never answered; its USB host alone reads nothing while a command is processed (`update`, src/hosts/usb.py:151-182), so a second command waits in its buffer. What differs: a second host is refused where the legacy showed its screen, and the first request is answered where the legacy dropped it. The wire of the loopback had made the same choice for a request the session refuses (docs/research/experiments/2026-12-10-usb-wire-protocol.md). The Bitcoin app of Ledger rejects a command in the middle of another the same way (`SW_INCORRECT_DATA`, LedgerHQ/app-bitcoin-new).",
+   "between": [
+    "a request of another host while one waits on the legacy: its screen over the first, the first never answered",
+    "a request of another host while one waits on the port: refused with `Device is busy`, the first goes on"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "decision",
+   "closes_when": "The owner accepts the rule of the port (a word on #532, and a number for the decision if the owner wants one) and the legacy's is kept here as what is not copied; or the port takes the rule of the legacy back, with the tests of `one_request` changed to say so.",
+   "evidence": [
+    "rust#specte-model::a_request_while_one_waits_is_not_begun_and_the_first_goes_on",
+    "rust#specte-model::a_request_of_the_tables_while_one_waits_is_refused_and_leaves_the_panel_to_the_first",
+    "rust#specte-device::a_request_of_the_console_while_one_of_the_camera_waits_is_refused",
+    "rust#specte-device::a_request_that_reaches_the_model_around_the_session_is_refused_as_well",
+    "py#rust::board::tools::test_usb_wire::OneRequestAtATime::test_the_wire_is_answered_busy_while_the_camera_holds_a_request"
+   ],
+   "issue": "#532",
    "tier": "A, C"
   }
  ]
