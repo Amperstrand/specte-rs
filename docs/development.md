@@ -250,7 +250,8 @@ tool takes `--port`, `--booted` and `--image`, and the board is the owner's to r
   `tools/port.py context <obligation>` gives an agent one obligation with where each citation
   is today and the exact command of every test it names.
 - The pull request says what was tested and what was not. The gate is the coordinator's
-  (`tools/land.sh`); the merge is behind the claim of the integration point (#50).
+  (`tools/land.sh`); the merge is behind the claim of the integration point (#50) and behind
+  the comparison of the tree it will give with the tree that was gated (#525).
 
 ## Traps
 

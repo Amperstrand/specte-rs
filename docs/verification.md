@@ -32,7 +32,10 @@ in the nightly suite (`tests/robot/nightly/`: 59 in `recorded_edges.json` and 1 
 ## The gate
 
 `tools/gate.sh` is the judge of a landing. The coordinator runs it (`tools/land.sh gate`);
-a lane never runs it on its own work. In mode `all` it takes seventeen steps, in this order:
+a lane never runs it on its own work. A landing is the tree the gate ran on: `tools/land.sh
+merge` compares, before anything is merged, the tree the squash will give with the tree of
+the gated union, and refuses when `main` moved between the two (#525). In mode `all` the
+gate takes seventeen steps, in this order:
 
 | # | step | what it holds |
 |---|---|---|

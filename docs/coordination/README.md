@@ -56,6 +56,9 @@ For a pull request whose head is `H`:
    owner's word first (`DECISIONS.md`, D1, of 2026-12-09). Anything else merges when the
    gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
+   `tools/land.sh gate <pr> --worktree <worktree> --target-dir <dir>` does this and step 3,
+   and writes the record of the union (`<worktree>/build/gate-<pr>.union`: the head, the
+   `main`, the tree the gate ran on), which step 6 compares before the merge.
 3. `tools/gate.sh all` there, with a build directory of its own
    (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` for the gate worktree and
    `/root/.cargo-target-specte-owner` for the checkout of the coordinator since 2026-12-11;
@@ -67,12 +70,16 @@ For a pull request whose head is `H`:
 6. Claim the integration point (#50) and squash-merge through `tools/land.sh` (wait at least
    60 s after the claim before merging):
    `tools/land.sh claim <claim-body-file>`
-   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file> --gate-log <worktree>/build/gate.log --union <worktree>/build/gate-<pr>.union`
+   `tools/land.sh merge <claim-id> <pr>=<head-sha>=<squash-body-file> --gate-log <worktree>/build/gate.log`
    Before anything is merged the tool compares the tree the squash will give (`git merge-tree`
-   of `origin/main` and the head) with `union_tree` of the record `gate` wrote (#525): equal,
-   it merges; different, it refuses — `main` moved between the gate and the claim — and the
-   union is gated again. The record beside the gate log is found without `--union`;
-   `--expected-tree SHA` names the gated tree when there is no record.
+   of `origin/main` and the head) with the tree the gate ran on (#525): equal, it merges;
+   different, it refuses — `main` moved between the gate and the claim — and the union is
+   gated again. The gated tree is `union_tree` of the record `tools/land.sh gate` wrote
+   (`--union FILE`; beside the gate log it is found without the flag). When the gate ran by
+   hand (steps 2 and 3 as written), no record exists: pass
+   `--expected-tree $(git -C <worktree> rev-parse 'HEAD^{tree}')`, the tree of the union the
+   gate ran on — the tree the claim names. With neither, the tool merges as before and says
+   that the tree was not checked.
    Both body files by a path from where the tool runs (an absolute path is safe): a body
    file that is not there is refused before the head is asked of GitHub (#346). `MERGE
    FAILED` means the pull request is not merged. When `gh pr merge` exits non-zero after a
