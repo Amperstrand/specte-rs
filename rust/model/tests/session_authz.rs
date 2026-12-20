@@ -314,8 +314,14 @@ fn the_device_is_not_locked_under_an_open_request() {
     assert_eq!(model.state, "tx.confirm");
     assert!(model.in_host_request());
     assert!(!model.host_closed());
-    // the next request ends the one that waits
+    // the next request is not begun while the one that waits does: the user ends it
     assert!(!model.host_begin("getlabel").is_some());
+    assert!(
+        model.in_host_request(),
+        "the request that waits is not over"
+    );
+    assert_eq!(model.state, "tx.confirm");
+    tap(&mut model, "Cancel");
     assert!(!model.in_host_request());
     assert_eq!(model.state, "menu.main");
     tap(&mut model, "Lock device");
@@ -457,17 +463,26 @@ fn nothing_is_asked_of_the_wallet_while_the_device_is_closed() {
     }
 }
 
+/// A request no wallet reads opens its screen and waits. The next request does not end it:
+/// it is refused and asks the wallet nothing. The user backs out of it: its words are gone
+/// with it, and no key came of them.
 #[test]
-fn a_request_still_open_is_over_when_the_next_one_arrives() {
+fn a_request_still_open_is_not_over_when_the_next_one_arrives() {
     let calls = Pen::default();
     let mut model = at(Place::Unlocked, &pen(&calls), clock);
     // a request no wallet reads opens its screen and waits
     assert!(model.host_begin(OTHER_WORDS).is_some());
     assert!(model.in_host_request());
     assert_eq!(model.state, "mnemonic.imported");
-    // the next request ends it: its words are gone with it, and no key came of them
+    // the next request is refused: the screen is the first's, and the wallet is asked nothing
     calls.0.lock().unwrap().clear();
     assert!(!model.host_begin("getlabel").is_some());
+    assert_eq!(model.busy_answer(), Some(Model::BUSY));
+    assert!(model.in_host_request());
+    assert_eq!(model.state, "mnemonic.imported");
+    assert!(calls.calls().is_empty(), "{:?}", calls.calls());
+    // the user backs out of it: its words are gone with it, and no key came of them
+    tap(&mut model, "Cancel");
     assert!(!model.in_host_request());
     assert_eq!(model.str_var("import words"), "");
     assert!(

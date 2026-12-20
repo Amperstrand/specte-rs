@@ -151,20 +151,36 @@ impl Model {
         self.emit()
     }
 
+    /// The answer to a request that was not begun because another waits for the user: the
+    /// line the legacy has for a device that cannot take a command (`HostError("Device is
+    /// busy")`, src/hosts/usb.py:67-68), which the legacy itself never answers.
+    pub const BUSY: &'static str = "error: Device is busy";
+
     /// Begin a host request. `Some(snapshot)` is the first popup the user must
-    /// answer on the device; `None` means the answer comes from the tables.
+    /// answer on the device; `None` means the answer comes from the tables, or that the
+    /// request was not begun at all because another waits for the user, and then
+    /// [`Model::busy_answer`] is [`Model::BUSY`].
+    ///
+    /// One request at a time, whichever host brought it. A request that waits for the user
+    /// keeps the panel: nothing of another host comes up over it, and the host that asked is
+    /// answered [`Model::BUSY`] at once. The legacy loads the request of a second host over
+    /// the screen of the first (`show_screen` in `Specter.process_host_request`,
+    /// src/specter.py:679; each of its hosts is a task of its own) and never answers the first,
+    /// whose coroutine waits for a button that is gone. The port does not copy that: a screen
+    /// a finger is about to tap is not changed by another host, and no request is lost.
+    /// (`DIV.one-request-at-a-time`.) Its USB host has no such case either way, as it reads
+    /// nothing while a command is processed (`update`, src/hosts/usb.py:151-182).
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
+        self.busy_answer = None;
+        if self.in_host_request {
+            // refused before anything of the open request is touched
+            self.busy_answer = Some(Self::BUSY);
+            return None;
+        }
         // what a request of the card's or the camera's left open is not this request's
         self.card_forget();
         self.qr_forget();
         let cmd_id = self.cmd_of(request);
-        if self.in_host_request {
-            // a request still open is over before this one begins, and the screen under it is back
-            self.in_host_request = false;
-            self.as_popup = false;
-            self.state = self.stack.pop().unwrap_or_else(|| "menu.main".into());
-            self.request_over();
-        }
         self.host_result = None;
         self.answer_signed = None;
         self.wallet_under = None;
@@ -440,7 +456,12 @@ impl Model {
         let confirm = confirm.unwrap_or("Confirm").to_string();
         let from = self.trace.len();
         let Some(first) = self.host_begin(request) else {
-            return Ok(self.snapshot());
+            // not begun because another request waits: said as a refusal, on the line of the
+            // acknowledgement
+            return match self.busy_answer {
+                Some(busy) => Err(busy.trim_start_matches("error: ").into()),
+                None => Ok(self.snapshot()),
+            };
         };
         let first_state = self.state.clone();
         let mut snap = first;

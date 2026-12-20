@@ -17,6 +17,8 @@ mod menus;
 #[cfg(test)]
 mod model;
 #[cfg(test)]
+mod one_request;
+#[cfg(test)]
 mod qr_codes;
 #[cfg(test)]
 mod wallet_screens;

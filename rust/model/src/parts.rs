@@ -212,6 +212,7 @@ impl Model {
             state: String::new(),
             trace: vec![],
             host_result: None,
+            busy_answer: None,
             pipeline_stages: vec![],
             pipeline_after: None,
             in_host_request: false,
