@@ -1,0 +1,93 @@
+name: "hosted: the seven oracle-free steps (not the gate)"
+
+# What this is not: the gate. The gate is tools/gate.sh, run by the supervisor on a host that
+# can read the legacy oracle (/root/src/specter-diy); six of its quick-mode steps need that
+# oracle and cannot run on a hosted runner. What this is: a second judge, on every push and
+# pull request, of the seven steps that need no oracle — each by calling what the gate calls,
+# never a copy of its logic (#518). Measured on 2026-12-20: 2 min 54 s with the workspaces built.
+#
+# Its result is not the gate's result, and a lane does not read it as one: D1 keeps meaning
+# what it means. What it catches is what independence catches: a page gone stale, an image
+# only half linked, a workspace that stopped building on a machine that is not the host the
+# lanes run on (it did, on the signer, the day this was proposed).
+#
+# The toolchain is the one both workspaces pin (rust/rust-toolchain.toml, #517; rust/board's
+# since before), so the judge does not depend on a host's default.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-oracle-free-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  oracle-free:
+    name: the seven steps that need no oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # pyscard builds from its source: it wants the PC/SC headers and swig.
+      - name: The tools the seven steps need
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpcsclite-dev swig
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
+      # 1. The gate: "the Robot suites in a dry run: the count every target is held
+      #    against" — judged by the dry run's summary carrying a count (tools/gate.sh).
+      - name: 1. the Robot suites in a dry run
+        run: |
+          set -o pipefail
+          .venv/bin/robot --dryrun --pythonpath python --output NONE --log NONE --report NONE \
+            tests/robot/generated | tee dryrun.log
+          grep -Eq '[0-9]+ tests?, [0-9]+ passed, 0 failed' dryrun.log
+      - name: 2. compiled spec is up to date
+        run: .venv/bin/python tools/compile_spec.py --check
+      - name: 3. generated Robot suites are up to date
+        run: .venv/bin/python tools/gen_robot.py --check
+      - name: 4. port map has no dangling references
+        run: .venv/bin/python tools/port_map.py --check
+      # The gate judges cargo by "a test passed and none failed" (tools/gate.sh): cargo's own
+      # exit status says the second; the first is one grep, as it is there.
+      - name: 5. the Rust model replays the stories
+        run: |
+          (cd rust && cargo test -q --no-fail-fast) | tee rust-test.log
+          # `set -e` does not act on a negated command: the refusals are spelled out.
+          if grep -qE 'test result: FAILED|--- FAILED' rust-test.log; then
+            echo "a test of the Rust model failed" >&2; exit 1
+          fi
+          grep -qE '^test result: ok\. [1-9]' rust-test.log || { echo "no test of the Rust model passed" >&2; exit 1; }
+      - name: 6. rust/board, the host tests of the board workspace
+        run: |
+          (cd rust/board && cargo test -q --locked --no-fail-fast \
+            --target x86_64-unknown-linux-gnu -p specte-card -p specte-device -p specte-render) \
+            | tee board-host-test.log
+          if grep -qE 'test result: FAILED|--- FAILED' board-host-test.log; then
+            echo "a host test of the board workspace failed" >&2; exit 1
+          fi
+          grep -qE '^test result: ok\. [1-9]' board-host-test.log \
+            || { echo "no host test of the board workspace passed" >&2; exit 1; }
+      - name: 7. rust/board, the firmware checks for its target
+        run: |
+          cd rust/board && cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf
