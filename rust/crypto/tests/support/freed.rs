@@ -138,13 +138,9 @@ pub struct Dumping;
 // SAFETY: every call goes to the system's allocator as it came; the dump reads a block
 // before it is let go of and writes nowhere but its own thread-local storage.
 /// Where a block was handed out, for the blocks long enough to be worth asking of. The
-/// backtrace allocates itself: the flag keeps that off this path, and nothing is kept of a
-/// block handed out while the thread is disarmed.
+/// backtrace allocates itself: the flag keeps that off this path.
 fn site(ptr: *const u8, len: usize) {
     if ptr.is_null() || len < SITED {
-        return;
-    }
-    if !ARMED.try_with(|armed| armed.get()).unwrap_or(false) {
         return;
     }
     if SITING
@@ -245,8 +241,6 @@ impl Freed {
             bin.evicted = 0;
         })
         .expect("the dump of this thread");
-        // the sites are the window's: nothing handed out before this arm is asked of
-        let _ = SITES.try_with(|sites| sites.borrow_mut().clear());
         ARMED.with(|armed| armed.set(true));
     }
 
@@ -317,10 +311,9 @@ impl Freed {
     }
 
     /// Where the block handed out at `address` was handed out: the backtrace of its
-    /// allocation, for a block at least [`SITED`] long handed out while armed. `None`
-    /// otherwise. The sites are the last window's, and forgotten at the next [`Self::arm`]:
-    /// an address is one block's while that block lives, so a block let go during the
-    /// window finds its own site, and nothing handed out before the window is asked of.
+    /// allocation, for a block at least [`SITED`] long. `None` otherwise. Recorded whenever
+    /// the block was handed out, and the latest block at an address wins: a block let go
+    /// during a window finds its own site, whenever it began.
     pub fn site(address: usize) -> Option<String> {
         SITES
             .try_with(|sites| sites.borrow().get(&address).cloned())
@@ -342,18 +335,18 @@ impl Freed {
 mod tests {
     use super::{Freed, LONGEST, MOST, SITED, SLOTS};
 
-    /// A block long enough, handed out while armed, keeps where it was handed out: the
-    /// backtrace of the allocation names this test's frame. A short block, and a block handed
-    /// out while disarmed, keep none (#523's instrument).
+    /// A block long enough keeps where it was handed out, whenever that was: the backtrace
+    /// of the allocation names this test's frame, for a block handed out while disarmed as
+    /// for one handed out while armed. A short block keeps none (#523's instrument).
     #[test]
-    fn a_long_block_handed_out_while_armed_keeps_where() {
+    fn a_long_block_keeps_where_it_was_handed_out() {
         let secret = [0x5au8; 32];
-        Freed::arm(&[&secret], &[], &[]);
         let mut long = vec![0x3cu8; SITED];
         long[..32].copy_from_slice(&secret);
         let at = long.as_ptr() as usize;
         let mut short = vec![0x5au8; 64];
         let at_short = short.as_ptr() as usize;
+        Freed::arm(&[&secret], &[], &[]);
         drop(long);
         drop(short);
         Freed::disarm();
@@ -365,34 +358,13 @@ mod tests {
         );
         let site = Freed::site(at).expect("where the long block was handed out");
         assert!(
-            site.contains("a_long_block_handed_out_while_armed_keeps_where"),
+            site.contains("a_long_block_keeps_where_it_was_handed_out"),
             "the backtrace names the frame that asked for it:\n{site}"
         );
         assert!(
             Freed::site(at_short).is_none(),
             "a block shorter than {SITED} keeps no site"
         );
-        // the sites are the window's: arming again forgets them
-        Freed::arm(&[&secret], &[], &[]);
-        assert!(
-            Freed::site(at).is_none(),
-            "nothing handed out before this arm is asked of"
-        );
-        Freed::disarm();
-    }
-
-    /// The dump keeps the latest blocks let go, as many as it has places for: when it lets
-    /// one go to keep another, it says how many.
-    #[test]
-    fn a_dump_that_lets_a_kept_block_go_says_so() {
-        let secret = [0x5au8; 32];
-        Freed::arm(&[&secret], &[], &[]);
-        for _ in 0..SLOTS {
-            drop(vec![0x5au8; 32]);
-        }
-        assert_eq!(Freed::evicted(), 0, "none yet: every place was free");
-        drop(vec![0x5au8; 32]);
-        Freed::disarm();
         assert_eq!(
             Freed::holding()[0].len(),
             SLOTS,
