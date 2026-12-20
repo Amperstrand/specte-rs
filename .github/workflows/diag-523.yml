@@ -36,10 +36,9 @@ jobs:
         run: cd rust/board && cargo test --locked --target x86_64-unknown-linux-gnu --no-run -p specte-device --test loopback_keystore
       - name: Repeat it until it fails once (at most 30 times)
         run: |
-          exe=$(cd rust/board && cargo test --locked --target x86_64-unknown-linux-gnu --no-run -p specte-device --test loopback_keystore 2>&1 | grep -oE '\(/[^)]*/loopback_keystore[^ )]*\)' | tr -d '()' | head -1)
-          echo "the test's executable: $exe"
           for i in $(seq 1 30); do
-            if ! "$exe" no_byte_of_the_keystore --nocapture > "run-$i.log" 2>&1; then
+            if ! (cd rust/board && cargo test -q --locked --target x86_64-unknown-linux-gnu \
+                  -p specte-device --test loopback_keystore no_byte_of_the_keystore -- --nocapture) > "run-$i.log" 2>&1; then
               echo "failed on run $i of 30"
               cp "run-$i.log" first-failure.log
               break
