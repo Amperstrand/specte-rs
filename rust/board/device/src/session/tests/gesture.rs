@@ -1,8 +1,11 @@
 //! A gesture is made on one screen: the finger taps the screen it went down on. A screen that
 //! comes up under a resting finger (`#515`: a request of the host under a finger on the menu) is
 //! confirmed by nothing the finger does from then on: its lifting is no tap, and a press is one
-//! when it begins on the screen that is up. A frame of an animated code is the same screen; a
-//! page that moved is not.
+//! when it begins on the screen that is up, after a reading found the panel empty of fingers.
+//! The device does not read the finger while it answers on the console and draws the panel, so
+//! a finger that is down at the first reading after a screen came up may have gone down before
+//! the panel showed it: it is taken as one that did. A frame of an animated code is the same
+//! screen; a page that moved is not.
 
 use super::*;
 use crate::pointer::{Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
@@ -104,6 +107,96 @@ fn a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted() 
     assert!(!s.model().in_host_request());
 }
 
+/// The device does not read the finger while it answers the request on the console and draws
+/// the panel (about 200 to 260 ms on the board), so it cannot tell a finger that went down
+/// before the panel showed the new screen from one that went down after: a host that times its
+/// request to a tap the person begins on the screen before would have that tap land on Confirm.
+/// A finger that is down at the first reading after a screen came up is taken as the first
+/// kind: its lift is no tap, the request still waits, and a finger that goes down once a
+/// reading found the panel empty confirms.
+#[test]
+fn a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing() {
+    let (x, y) = place_of("Confirm");
+    let (_, signed) = example_sign();
+    let mut s = session("menu.main");
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    finger(&mut s, &mut pointer, &mut slide, None);
+
+    // the request comes, and the first reading after its screen is up finds a finger there
+    let (_, said) = ask(&mut s, SIGN);
+    assert!(
+        said.iter()
+            .any(|e| e["event"] == "screen" && e["template"] == "transaction"),
+        "{said:?}"
+    );
+    let (down, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, y)));
+    assert_eq!(down.map(|e| e.phase), Some(Phase::Down));
+    assert!(said.is_empty(), "{said:?}");
+
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(
+        up.map(|e| (e.phase, e.tap)),
+        Some((Phase::Up, false)),
+        "the finger may have come down before the panel showed this screen"
+    );
+    assert!(said.is_empty(), "no signature: {said:?}");
+    assert!(s.model().in_host_request(), "the request still waits");
+
+    // a press that begins after a reading found the panel empty is one on this screen
+    finger(&mut s, &mut pointer, &mut slide, Some((x, y)));
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(up.map(|e| e.tap), Some(true));
+    assert_eq!(
+        told_host(&said).map(|e| e["result"].clone()),
+        Some(json!(signed))
+    );
+    assert_eq!(s.model().state, "menu.main");
+}
+
+/// A finger that is still down through the change is covered twice: the lift is no tap because
+/// the finger did not go down on this screen, and a press read before the device found the
+/// panel empty is no press on it. However it trembles, nothing is confirmed.
+#[test]
+fn a_finger_down_through_the_change_and_one_read_before_an_empty_panel_tap_alike() {
+    let (x, y) = place_of("Confirm");
+    let mut s = session("menu.main");
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    finger(&mut s, &mut pointer, &mut slide, Some((x, y)));
+    ask(&mut s, SIGN);
+    let (tremble, _) = finger(&mut s, &mut pointer, &mut slide, Some((x + 2, y + 1)));
+    assert!(
+        tremble.is_none() || tremble.map(|e| e.phase) == Some(Phase::Move),
+        "{tremble:?}"
+    );
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(up.map(|e| e.tap), Some(false));
+    assert!(said.is_empty() && s.model().in_host_request());
+}
+
+/// A press is one on a screen that a reading found with nothing on it: the request comes, the
+/// panel is read empty, and a finger that goes down on it confirms. Nothing of a person's tap
+/// is lost: a finger cannot go down on a screen the person has not seen drawn.
+#[test]
+fn a_press_counts_once_a_reading_found_the_panel_empty() {
+    let (x, y) = place_of("Confirm");
+    let (_, signed) = example_sign();
+    let mut s = session("menu.main");
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    ask(&mut s, SIGN);
+    let (none, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert!(none.is_none() && said.is_empty(), "{none:?} {said:?}");
+
+    let (down, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, y)));
+    assert_eq!(down.map(|e| e.phase), Some(Phase::Down));
+    assert!(said.is_empty());
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(up.map(|e| e.tap), Some(true));
+    assert_eq!(
+        told_host(&said).map(|e| e["result"].clone()),
+        Some(json!(signed))
+    );
+}
+
 /// A finger that was down when the screen changed taps nothing until it is lifted, however it
 /// comes up: it may tremble where it is and come up in the middle of Confirm.
 #[test]
@@ -151,6 +244,8 @@ fn a_second_request_under_a_finger_is_refused_and_the_finger_still_confirms_the_
     let mut s = session("menu.main");
     ask(&mut s, SIGN);
     let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    // the panel is read with nothing on it, as it is between the draw and a finger of a person
+    finger(&mut s, &mut pointer, &mut slide, None);
 
     let (down, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, y)));
     assert_eq!(down.map(|e| e.phase), Some(Phase::Down));

@@ -46,7 +46,10 @@
 //! lines, so a console log reads the same whether the harness or a finger acted. A tap is made
 //! on one screen: the finger taps the screen it went down on, and a screen that comes up under
 //! a resting finger (a request of the host under a finger on the menu, `#515`) is not confirmed
-//! by the finger's lifting ([`Session::touch`]). A slide on the page that is up is made for a
+//! by the finger's lifting ([`Session::touch`]). A press counts on a screen only once a reading
+//! found the panel empty of fingers since the screen came up: a finger that is down at the first
+//! reading after a screen came up may have gone down before the panel showed it, which the
+//! device cannot tell. A slide on the page that is up is made for a
 //! tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]): a finger that is not on the panel,
 //! through the same pointer and slide.
 
@@ -96,6 +99,10 @@ pub struct Session {
     screen_no: u64,
     /// The number of the screen the finger went down on, while it is down.
     down_on: Option<u64>,
+    /// A screen came up and no reading of the panel since found no finger. A finger that is
+    /// down meanwhile may have gone down before the panel showed it: the device cannot tell, as
+    /// it does not read the finger while it draws. Its lift is no tap ([`Session::touch`]).
+    finger_unread: bool,
 }
 
 impl Session {
@@ -111,6 +118,7 @@ impl Session {
             host_open: false,
             screen_no: 0,
             down_on: None,
+            finger_unread: false,
         }
     }
 

@@ -130,7 +130,11 @@ crate. It brings the crate and `embedded-io-async` into the dependencies of
 
 A tap is made on the screen the finger went down on (#515): a screen that comes up under a
 resting finger, a request of the host for one, is not confirmed by the finger's lifting, and
-a page that moves under it ends its tap. The legacy takes the lift as a tap on the widget under
+a page that moves under it ends its tap. A press counts on a screen only once a reading found
+the panel empty of fingers since the screen came up: the device does not read the finger while
+it answers on the console and draws the panel (about 200 to 260 ms on the board), so a finger
+that is down at the first reading after a request's screen came up may have gone down before
+the panel showed it, and is taken as one that did (`Session::finger_unread`). The legacy takes the lift as a tap on the widget under
 the finger on the screen that is up; the difference is a known divergence
 (`DIV.tap-on-the-screen-it-went-down-on` of `docs/coordination/OBLIGATIONS.md`, measured in
 `docs/research/experiments/2026-12-20-gesture-across-screens/`).
