@@ -3,6 +3,9 @@
 The places of the virtual cards and the rules they share. One place, one directory with its
 runbook: `vcard/` (the virtual Java Card), `vcard-satochip/` (the virtual Satochip).
 
+`status.sh` is the read-only status of the places this repository touches (who holds them,
+what each matches): the labgrid command of a session that has no window.
+
 ## Two mechanisms
 
 - **What a lane can multiply needs no coordination; it needs isolation.** A chain a lane starts
@@ -15,6 +18,23 @@ runbook: `vcard/` (the virtual Java Card), `vcard-satochip/` (the virtual Satoch
 A chain on the network of the host is neither. Its ports collide with the others', and its slot
 listens on every interface of the host: on 2026-12-17 three pcscd instances held the ports
 between `35963` and `35984`, two of them outside any lease.
+
+## The board's place, and the owner's rules (2026-12-20)
+
+- **One board, one place.** The F469 on ai-legion-small is `f469-specter-film` on the canonical
+  coordinator; its resource is the ST-Link's console port, so acquiring it holds the whole board,
+  the debug port included. `rust/board/tools/hw_worker.py` takes it under a signed name
+  (`--as 'specte-rs#mission~est=1h~wallet-on-board'`). A project never makes a place of its own
+  for a board that has one (the long form: Amperstrand/hackathon-tooling
+  `docs/handbook/one-board-one-place.md`).
+- **Read-only by default.** A session without a window runs `status.sh` and stops there;
+  acquiring, flashing, a power cycle or a console need the owner's word for that action.
+- **No backup, and the last image stays.** A labgrid development board is expected to carry
+  nothing of value: the window does not read the old image back, and the board ends with the
+  last image flashed.
+- **All of a project's tests before the next project's**, on a board that more than one uses.
+- **Taps and screens are proven once, where their primitives live** (the board support package's
+  HIL); a session on the board takes what needs no finger and names the rest.
 
 ## Rules of a place
 
