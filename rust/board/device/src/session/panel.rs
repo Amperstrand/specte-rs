@@ -84,6 +84,7 @@ impl Session {
     /// A screen on the way to another: the console hears of it, the panel does not draw it.
     pub(super) fn told(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         self.seq += 1;
+        self.pages_shown += 1;
         out.push(self.screen_event(snap));
     }
 

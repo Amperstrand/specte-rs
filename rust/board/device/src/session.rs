@@ -87,6 +87,11 @@ pub struct Session {
     shown_frame: Option<(usize, usize)>,
     /// A request of the host begun without a confirm label, waiting for the user.
     host_open: bool,
+    /// How many pages the panel has been given: counted up whenever the screen shown changes or
+    /// the page that is up moves. A finger taps only the page it went down on ([`Session::touch`]).
+    pages_shown: u64,
+    /// The page the finger went down on, while a finger is down.
+    finger_page: Option<u64>,
 }
 
 impl Session {
@@ -100,6 +105,8 @@ impl Session {
             fresh: true,
             shown_frame,
             host_open: false,
+            pages_shown: 0,
+            finger_page: None,
         }
     }
 

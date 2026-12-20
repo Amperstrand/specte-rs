@@ -4,7 +4,7 @@ use super::*;
 
 /// A session on the confirmation of a transaction whose review is longer than the
 /// screen holds, as the test of the simulator's window makes one.
-fn review(lines: usize) -> Session {
+pub(super) fn review(lines: usize) -> Session {
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str("regtest".into()));
     vars.insert(

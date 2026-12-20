@@ -27,6 +27,8 @@ impl Session {
         }
         let snap = self.model.snapshot();
         self.render_screen(&snap);
+        // the page that is up moved: what is under a resting finger is not what it went down on
+        self.pages_shown += 1;
         true
     }
 
@@ -44,6 +46,13 @@ impl Session {
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
         let event = pointer.sample(reading)?;
+        if event.phase == Phase::Down {
+            // The finger went down on the page that is up now, and taps only that page: the
+            // host can change the screen at any moment, and a finger that was down when it
+            // changed taps nothing until it is lifted. A finger resting where a button will
+            // be, under a request the host sends later, confirms nothing when it comes up.
+            self.finger_page = Some(self.pages_shown);
+        }
         // read before the model acts: nothing may be borrowed from the screen while it does
         let page = self
             .screen
@@ -51,9 +60,24 @@ impl Session {
             .first()
             .map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
         slide.follow(event, page, |rows| self.scroll(rows));
-        if event.tap {
-            self.tap(i64::from(event.x), i64::from(event.y), out);
-        }
+        let event = if event.phase == Phase::Up {
+            let on_its_page = self.finger_page == Some(self.pages_shown);
+            self.finger_page = None;
+            if event.tap && on_its_page {
+                self.tap(i64::from(event.x), i64::from(event.y), out);
+                event
+            } else if event.tap {
+                // The tap is not made, and the console must not say it was.
+                PointerEvent {
+                    tap: false,
+                    ..event
+                }
+            } else {
+                event
+            }
+        } else {
+            event
+        };
         Some(event)
     }
 

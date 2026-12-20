@@ -1,6 +1,7 @@
 //! Panel tap tests: buttons, empty areas, keypad digits, PIN submission, clear/backspace, switches.
 
 use super::*;
+use crate::pointer::{Phase, Pointer, Sample, Slide, MOVE_PX};
 
 fn tap_key(s: &mut Session, key: &str) -> Vec<J> {
     let k = s
@@ -228,5 +229,158 @@ fn a_switch_the_model_has_no_row_for_is_refused_as_its_command_is() {
         s.screen().switches[0].on,
         switch.on,
         "the switch did not turn"
+    );
+}
+
+/// A finger that went down on one screen taps the next one when it comes up: the host chooses
+/// when its request arrives, and a finger resting where Confirm will be confirms the request
+/// nobody saw (specte-rs#515). The tap is bound to the page the finger went down on.
+#[test]
+fn a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted() {
+    let request = r#"{"cmd":"host","request":"sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V"}"#;
+
+    // Where the Confirm button of the transaction screen is.
+    let mut probe = session("menu.main");
+    ask(&mut probe, request);
+    let confirm = probe
+        .screen()
+        .buttons
+        .iter()
+        .find(|b| b.text == "Confirm")
+        .expect("the Confirm button")
+        .clone();
+    let (x, y) = centre(confirm.x, confirm.y, confirm.w, confirm.h);
+
+    let mut s = session("menu.main");
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+
+    // 1. The finger comes down on the home screen, and stays.
+    let mut out = Vec::new();
+    let down = s
+        .touch(
+            &mut pointer,
+            &mut slide,
+            Some(Sample {
+                x: x as i32,
+                y: y as i32,
+            }),
+            &mut out,
+        )
+        .expect("an event");
+    assert_eq!(down.phase, Phase::Down);
+    assert!(
+        out.is_empty(),
+        "nothing is under the finger on the home screen: {out:?}"
+    );
+
+    // 2. The host asks for a signature: the transaction screen comes up under the finger.
+    let (_, said) = ask(&mut s, request);
+    assert!(
+        said.iter().any(|e| e["event"] == "screen"),
+        "a screen was shown under the finger: {said:?}"
+    );
+    assert!(s.model().in_host_request());
+
+    // 3. The finger comes up, where the Confirm button now is: that is not a tap on it.
+    let mut lifted = Vec::new();
+    let up = s
+        .touch(&mut pointer, &mut slide, None, &mut lifted)
+        .expect("an event");
+    assert_eq!(up.phase, Phase::Up);
+    assert!(
+        !up.tap,
+        "a finger that went down on another page taps nothing: {up:?}"
+    );
+    assert!(lifted.is_empty(), "nothing was clicked: {lifted:?}");
+    assert!(
+        s.model().in_host_request(),
+        "the request still waits for the user"
+    );
+}
+
+/// A page that moves under a resting finger: what is under the finger when it comes up is not
+/// what it went down on, so that is not a tap either. (The host cannot replace a request under
+/// a finger here — the model refuses a second request while one waits — but the page can scroll.)
+#[test]
+fn a_page_that_scrolls_under_a_finger_taps_nothing_when_it_is_lifted() {
+    // A confirmation whose review is longer than the screen holds (slide's `review`).
+    let mut probe = super::slide::review(60);
+    let confirm = probe
+        .screen()
+        .buttons
+        .iter()
+        .find(|b| b.text == "Confirm")
+        .expect("the Confirm button")
+        .clone();
+    let (x, y) = centre(confirm.x, confirm.y, confirm.w, confirm.h);
+
+    let mut s = super::slide::review(60);
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+
+    // The finger comes down on Confirm.
+    let mut out = Vec::new();
+    s.touch(
+        &mut pointer,
+        &mut slide,
+        Some(Sample {
+            x: x as i32,
+            y: y as i32,
+        }),
+        &mut out,
+    )
+    .expect("an event");
+    assert!(
+        out.is_empty(),
+        "a finger coming down clicks nothing: {out:?}"
+    );
+
+    // The page that is up moves, the way a tool's slide or a finger's slide moves it.
+    assert!(s.scroll(1), "the review has a page to move");
+
+    let mut lifted = Vec::new();
+    let up = s
+        .touch(&mut pointer, &mut slide, None, &mut lifted)
+        .expect("an event");
+    assert!(!up.tap, "the finger went down on another page: {up:?}");
+    assert!(lifted.is_empty(), "nothing was clicked: {lifted:?}");
+    assert_eq!(s.model().state, "tx.confirm", "nothing was confirmed");
+}
+
+/// A finger that comes down on the page that is up taps it: the binding to the page costs
+/// nothing to a tap made in the ordinary way.
+#[test]
+fn a_finger_that_comes_down_on_the_page_taps_it() {
+    let mut s = session("menu.main");
+    let wallets = s
+        .screen()
+        .buttons
+        .iter()
+        .find(|b| b.text == "Wallets")
+        .expect("the button")
+        .clone();
+    let (x, y) = centre(wallets.x, wallets.y, wallets.w, wallets.h);
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    let mut out = Vec::new();
+    s.touch(
+        &mut pointer,
+        &mut slide,
+        Some(Sample {
+            x: x as i32,
+            y: y as i32,
+        }),
+        &mut out,
+    )
+    .expect("an event");
+    let up = s
+        .touch(&mut pointer, &mut slide, None, &mut out)
+        .expect("an event");
+    assert!(
+        up.tap,
+        "a tap made on the page the finger went down on: {up:?}"
+    );
+    assert_eq!(
+        s.model().state,
+        "wallets.list",
+        "and it did what the button does: {out:?}"
     );
 }
