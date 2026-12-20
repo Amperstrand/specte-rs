@@ -188,7 +188,10 @@ embassy) uses it so (`rust/board/README.md`, "The board, as the firmware uses it
   open, as it gets the frame of the `qr` line. Nothing of it has run on a board: the rig
   is #57.
 - **Not in the firmware**: a USB device driver. A code reaches the session by the scanner
-  where it reads, and by the `qr` line of the console.
+  where it reads, and by the `qr` line of the console. The wire of the legacy is on the
+  loopback only (`examples/loopback/usb.rs`), and it is the pattern for the driver: it brings
+  a request in as a request of the host and nothing else, with no confirm label to give
+  (`docs/capabilities.md`, "The USB device driver of the firmware").
 
 The wallet firmware links only with the small tables of the crypto stack and at
 `opt-level = "s"`, the profile of the board: 2 MiB of flash is the limit
