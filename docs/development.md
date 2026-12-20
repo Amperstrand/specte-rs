@@ -11,10 +11,10 @@ uv venv .venv --python /usr/bin/python3 && uv pip install --python .venv/bin/pyt
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py
 ```
 
-The toolchain of `rust/board` is pinned in its `rust-toolchain.toml` and rustup installs it
-where that directory is. Both workspaces name the same version as the least they build with
-(`rust-version = "1.100.1"` at each root, inherited by every member): cargo refuses an older
-compiler before it reads the code. The tools and the tests of the board need, on the host:
+The toolchains of `rust` and `rust/board` are pinned in their `rust-toolchain.toml` and rustup
+installs them where those directories are. Both workspaces name the same version as the least
+they build with (`rust-version = "1.100.1"` at each root, inherited by every member): cargo
+refuses an older compiler before it reads the code. The tools and the tests of the board need, on the host:
 
 | tool | used for |
 |---|---|
