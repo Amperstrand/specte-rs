@@ -875,10 +875,22 @@
         {
           "file": "rust/board/device/src/session/tests/gesture.rs",
           "test": "a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_press_under_a_request_in_its_first_moments_taps_nothing"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty"
         }
       ],
       "issue": "#535",
-      "partial": "A finger that goes down after the first reading that found the panel empty confirms, however little time the screen was up: a tap the person began on the screen before can land one poll after the draw. Nothing measures how long a screen was shown before it was confirmed, and no hold is asked; none of this ran on the board. Owed in #535: a settle time under a request (in hand), and hold to confirm on the screens that sign (planned)."
+      "partial": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, so the race of the host's timing is closed to a clock. What stays is the person's: nothing measures how long a screen was read before it was confirmed, and no hold is asked. Owed in #535: hold to confirm on the screens that sign (planned, not started). None of this ran on the board."
     },
     {
       "id": "INV.wipe-starts-over",
@@ -1943,6 +1955,35 @@
       "issue": "#515",
       "tier": "A, C",
       "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #515"
+    },
+    {
+      "id": "settle-time-under-a-request",
+      "what": "In the port a press under a request of the host counts only once the screen has been up for 400 ms, counted from the first reading of the panel after it came up (`Session::SETTLE_NS`, `Session::read_at`, rust/board/device/src/session.rs and rust/board/device/src/session/touch.rs): the device does not read the finger while it draws, so a tap the person began on the screen before can land one poll after the draw, and the first empty reading (`Session::finger_unread`) cannot tell it from a press that began there. A press inside the settle is no press on the screen, judged when it goes down; outside a request nothing waits. The legacy (fa39eb7) has no such time: a tap on the widget under the finger confirms as soon as the screen is up. What differs: under a request, a person who taps within 400 ms of the screen has to tap again. The number is about the time a person needs to stop a movement already begun, with a margin (the order of the stop-signal literature; not measured here).",
+      "between": [
+        "a tap on the screen of a request at once on the legacy",
+        "a press under a request counts 400 ms after the screen was first read on the port"
+      ],
+      "status": "closed",
+      "registry": "",
+      "kind": "decision",
+      "closes_when": "Closed on main (2026-12-20, the owner's word of about 22:12 UTC taking the lane's recommendations, quoted on #532 and #515; the plan is #535): the rule of the port is kept and recorded as accepted — the first step of #535. What stays is owed by INV.a-request-s-screen-is-seen-before-a-press-counts.",
+      "evidence": [
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_press_under_a_request_in_its_first_moments_taps_nothing"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty"
+        }
+      ],
+      "issue": "#535",
+      "tier": "A, C",
+      "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken (#535, step 1); landed with its tests"
     },
     {
       "id": "one-request-at-a-time",

@@ -70,6 +70,14 @@ pub use crate::board::{Board, CardAsk};
 /// How many screens of the way the model keeps (see `Session::forget`).
 const WAY_KEPT: usize = 64;
 
+/// How long the screen of a request must be up before a press on it counts
+/// ([`Session::touch`], #535): about the time a person needs to stop a movement already
+/// begun, with a margin. The host chooses when its request comes, so it can change the screen
+/// in the moment before a tap the person began on the screen before lands; a press inside
+/// this time is no press on the screen, wherever it lands. Outside a request a press counts
+/// at once: there the person chose when the screen changed.
+const SETTLE_NS: u64 = 400_000_000;
+
 /// What a line from the harness means for the session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Flow {
@@ -103,6 +111,11 @@ pub struct Session {
     /// down meanwhile may have gone down before the panel showed it: the device cannot tell, as
     /// it does not read the finger while it draws. Its lift is no tap ([`Session::touch`]).
     finger_unread: bool,
+    /// The clock at the first reading of the panel after a screen came up, and `None` until
+    /// then: on the board the moment right after the panel drew the screen, the first the
+    /// person can see it. A press under a request counts only once [`SETTLE_NS`] passed since
+    /// ([`Session::touch`]).
+    read_at: Option<u64>,
 }
 
 impl Session {
@@ -119,6 +132,7 @@ impl Session {
             screen_no: 0,
             down_on: None,
             finger_unread: false,
+            read_at: None,
         }
     }
 

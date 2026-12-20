@@ -287,8 +287,9 @@ impl Model {
         *self.clock.borrow_mut() = clock;
     }
 
-    /// The time of the clock of the model.
-    fn now_ns(&self) -> u64 {
+    /// The time of the clock of the model. `specte-device` reads it too, to time a press on
+    /// the panel against the moment the screen came up.
+    pub fn now_ns(&self) -> u64 {
         self.clock.borrow_mut().now_ns()
     }
 

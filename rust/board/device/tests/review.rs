@@ -1146,7 +1146,10 @@ fn finger(
 fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let reader = reader();
     let (tx, _, input, ..) = seven_payments(&wallet());
-    let mut session = device(&[]);
+    // the clock of the device is the test's: under a request a press counts once the screen
+    // had time to be seen
+    let now = Arc::new(AtomicU64::new(0));
+    let mut session = device_with(&[], Box::new(Set(now.clone())));
     let answers = ask(&mut session, &tx);
     assert!(
         answers.iter().all(|answer| answer["event"] != "host"),
@@ -1320,7 +1323,9 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     assert_eq!(session.screen().template, "transaction");
     assert!(session.model().in_host_request(), "nothing was confirmed");
     assert_eq!(session.model().confirmation(), None);
-    // the tap on Confirm after the slides confirms, and the host has its signature. The
+    // the tap on Confirm after the slides, once the screen had time to be seen, confirms,
+    // and the host has its signature. The
+    now.fetch_add(400_000_000, Ordering::SeqCst);
     // answer has the maps the legacy answers with (`psbt::strip_for_response`): the signature
     // and the witness utxo, neither the non-witness utxo nor the derivation of the request,
     // so a shorter text than the request: the signature is read in the PSBT, not guessed
