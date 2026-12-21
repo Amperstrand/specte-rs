@@ -148,8 +148,12 @@ the hold on that reading as on any other. A lift before the count confirms nothi
 refuses nothing, and the button reads
 "hold to confirm" until the screen is shown again; a finger that leaves the button, a page
 that moves under it or a screen that comes up under it ends the hold the same way. The
-panel alone shows the hold: a bar along the bottom of the button (`ScreenWidgets::hold`,
-drawn by `specte-render` with its button), handed to the panel on its own while the finger
+panel alone shows the hold: ten blocks across the top of the screen, under the bar of the
+network, that light one by one in the colour of the button's text (`ScreenWidgets::hold`,
+drawn by `specte-render`; not on the button, where the finger holding it would hide them,
+#540; bright on the background and 12 px tall, as the camera of the bench can count them,
+`rust/board/README.md`, "What the camera of the bench reads"), handed to the panel on its
+own while the finger
 is down (`Session::take_bar`, `specte_render::bar`), because a whole screen costs about
 200 ms on the board and the hold is judged on every reading. The console's `click` stays a
 tap, as Cancel is. The legacy takes the lift as a tap on the widget under the finger on the

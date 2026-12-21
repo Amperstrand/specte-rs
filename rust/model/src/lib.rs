@@ -712,8 +712,9 @@ pub struct MboxVm {
 
 /// A hold on a button of the screen, by which the panel confirms what the button signs
 /// (#535: the Confirm button of `tx.confirm` and `prompt.signmessage`). `button` is its rank
-/// in `buttons`. `done` is how far the hold is, of [`HELD`]: the panel draws a bar on the
-/// button, as wide as the hold is far. `words` is what the button reads in place of its
+/// in `buttons`. `done` is how far the hold is, of [`HELD`]: the panel lights as many of its
+/// ten blocks across the top of the screen as the hold is far in tenths (#540: not on the
+/// button, where the finger holding it would hide them). `words` is what the button reads in place of its
 /// text after a short tap; `None` while a finger holds it.
 ///
 /// The builder never sets a hold: the spec knows no finger. The device does, while one is on

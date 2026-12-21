@@ -55,8 +55,9 @@
 //!
 //! The Confirm button of the screens that sign (`tx.confirm`, `prompt.signmessage`) is pressed
 //! by holding it: a tap on it confirms nothing (#535, [`Session::touch`]). The panel alone says
-//! what a finger does there: a bar fills on the button while it is held, and after a short tap
-//! the button reads "hold to confirm". The console hears what a tap on the button would have
+//! what a finger does there: ten blocks light up across the top of the screen while the
+//! button is held (on the button itself the finger would hide them, #540), and after a short tap the
+//! button reads "hold to confirm". The console hears what a tap on the button would have
 //! said when the hold counts, nothing of the bar or the words; its `click` stays a tap, as the
 //! legacy's is.
 

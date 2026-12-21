@@ -13,9 +13,9 @@ use embedded_graphics::prelude::DrawTarget;
 use embedded_graphics::primitives::Rectangle;
 use embedded_graphics::Pixel;
 use specte_model::{
-    snapshot_widgets, Action, MemoryCard, Model, ScreenWidgets, Spec, Storage, Var,
+    snapshot_widgets, Action, HoldVm, MemoryCard, Model, ScreenWidgets, Spec, Storage, Var,
 };
-use specte_render::{draw, parse_color, present, Canvas, TOP_BAR};
+use specte_render::{draw, parse_color, present, Canvas, HOLD_LINE, TOP_BAR};
 
 const W: u32 = 480;
 const H: u32 = 800;
@@ -1018,4 +1018,118 @@ fn sd_select_file_draws_file_buttons_and_full_empty_section_header() {
         "full header width drawn: {} px ({l}..={r})",
         r - l
     );
+}
+
+/// The hold on Confirm of the review, looked at (#535): the ten blocks across the top of the
+/// screen at the marks a finger passes, and the words after a short tap. The pictures are
+/// written out one by one (`hold-confirm-*`) and beside each other, half size
+/// (`hold-to-confirm`). And what makes the top of the screen the place for the blocks, so
+/// that they are not on the button they belong to: the rows they lie in are the screen's own
+/// on every screen of the spec, so they cover nothing, and the button is far below them,
+/// where a finger that holds it (a pad about as wide as the button is tall) cannot reach the
+/// blocks.
+#[test]
+fn a_hold_on_confirm_is_looked_at_and_its_blocks_lie_on_the_background_of_every_screen() {
+    let lines = (0..29)
+        .map(|at| format!("{at}: 0.10000000 tBTC to"))
+        .collect::<Vec<_>>();
+    let mut vars = vars();
+    vars.insert(
+        "inputs summary".to_string(),
+        Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()),
+    );
+    vars.insert("page lines".to_string(), Var::List(lines));
+    vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+    let model = Model::new(Spec::load(), "tx.confirm", vars);
+    let mut vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let confirm = vm
+        .buttons
+        .iter()
+        .position(|b| b.text == "Confirm")
+        .expect("the Confirm button of the review");
+    let marks: [(u32, Option<&'static str>); 5] = [
+        (0, None),
+        (200, None),
+        (500, None),
+        (980, None),
+        (0, Some("hold to confirm")),
+    ];
+    let names = [
+        "hold-confirm-before",
+        "hold-confirm-200",
+        "hold-confirm-500",
+        "hold-confirm-980",
+        "hold-confirm-words",
+    ];
+    let (tile_w, tile_h) = (W / 2, H / 2);
+    let mut sheet_pixels = vec![Rgb888::BLACK; (tile_w * 5 * tile_h) as usize];
+    {
+        let mut sheet = Canvas::new(&mut sheet_pixels, Size::new(tile_w * 5, tile_h)).unwrap();
+        for (i, (done, words)) in marks.iter().enumerate() {
+            vm.hold = if i == 0 {
+                None
+            } else {
+                Some(HoldVm {
+                    button: confirm,
+                    done: *done,
+                    words: *words,
+                })
+            };
+            let pixels = render(&vm);
+            save(names[i], &pixels, Size::new(W, H));
+            for y in 0..tile_h {
+                for x in 0..tile_w {
+                    sheet.fill(
+                        Rectangle::new(
+                            Point::new((i as u32 * tile_w + x) as i32, y as i32),
+                            Size::new(1, 1),
+                        ),
+                        pixels[(y * 2 * W + x * 2) as usize],
+                    );
+                }
+            }
+        }
+    }
+    save(
+        "hold-to-confirm",
+        &sheet_pixels,
+        Size::new(tile_w * 5, tile_h),
+    );
+
+    // the blocks are far above the button they belong to
+    let button = &vm.buttons[confirm];
+    assert!(
+        button.y >= i64::from(TOP_BAR + HOLD_LINE) + 400,
+        "Confirm is at y = {}; the blocks end at y = {}",
+        button.y,
+        TOP_BAR + HOLD_LINE
+    );
+
+    // and on every screen of the spec the rows it lies in are the screen's own
+    let spec = Spec::load();
+    let mut looked_at = 0;
+    for state in spec.states.keys() {
+        let p = picture(state, &[]);
+        // a message box covers the top of the screen, the bar of the network with it
+        if !p.vm.mboxes.is_empty() {
+            continue;
+        }
+        looked_at += 1;
+        let own = p.at(240, TOP_BAR as i32);
+        assert_eq!(
+            p.at(0, TOP_BAR as i32),
+            own,
+            "{state}: the row under the bar"
+        );
+        for y in TOP_BAR..TOP_BAR + HOLD_LINE {
+            for x in (0..W).step_by(4) {
+                assert_eq!(
+                    p.at(x as i32, y as i32),
+                    own,
+                    "{state}: something is drawn under the bar of the network at ({x}, {y})"
+                );
+            }
+        }
+    }
+    assert!(looked_at > 100, "{looked_at} screens looked at");
 }

@@ -99,7 +99,14 @@ with a board and a card in its slot.
 
    The inputs (what is spent, and from which wallet), the outputs, the fee, and
    `Show detailed information` for the two pages of the legacy. A review longer than a
-   screen is read by a slide. Then the prompt:
+   screen is read by a slide. `Confirm` is pressed by holding it (#535); while a finger
+   holds it, ten blocks light up one by one across the top of the screen, under the bar
+   of the network, where the finger cannot hide them (#540). The frame is as the renderer
+   drew it on the host, all ten lit (not a frame of the board):
+
+   <img src="images/hold-to-confirm.png" alt="The review while Confirm is held, all ten blocks lit at the top" width="240">
+
+   Then the prompt:
 
    <img src="images/signed-saved.png" alt="Saved, and the offer of a code" width="240">
 
