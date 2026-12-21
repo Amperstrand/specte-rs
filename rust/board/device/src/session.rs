@@ -52,6 +52,13 @@
 //! device cannot tell. A slide on the page that is up is made for a
 //! tool by `{"cmd":"slide","rows":N}` ([`Session::slide`]): a finger that is not on the panel,
 //! through the same pointer and slide.
+//!
+//! The Confirm button of the screens that sign (`tx.confirm`, `prompt.signmessage`) is pressed
+//! by holding it: a tap on it confirms nothing (#535, [`Session::touch`]). The panel alone says
+//! what a finger does there: a bar fills on the button while it is held, and after a short tap
+//! the button reads "hold to confirm". The console hears what a tap on the button would have
+//! said when the hold counts, nothing of the bar or the words; its `click` stays a tap, as the
+//! legacy's is.
 
 mod line;
 mod panel;
@@ -77,6 +84,41 @@ const WAY_KEPT: usize = 64;
 /// this time is no press on the screen, wherever it lands. Outside a request a press counts
 /// at once: there the person chose when the screen changed.
 const SETTLE_NS: u64 = 400_000_000;
+
+/// How long the finger must stay on the Confirm button of a screen that signs for the press
+/// to count ([`Session::touch`], #535): about a second, long enough that the press cannot be
+/// the end of a movement the person began on the screen before (a host that changes the
+/// screen in the moment before a tap lands), and short enough to hold without thinking of it.
+const HOLD_NS: u64 = 1_000_000_000;
+
+/// How many times at most the bar of a hold is given to the panel while the finger is down:
+/// a step of [`HOLD_NS`] over this, so a device that polls the panel every 20 ms draws the
+/// bar once a poll at most.
+const HOLD_STEPS: u64 = 50;
+
+/// How far the bar of a hold is further after a step, of [`specte_model::HELD`].
+const HOLD_STEP: u32 = specte_model::HELD / HOLD_STEPS as u32;
+
+/// What the Confirm button reads after a short tap: the panel says why nothing happened.
+const HOLD_WORDS: &str = "hold to confirm";
+
+/// How far a hold is, of [`specte_model::HELD`], once `elapsed` nanoseconds of [`HOLD_NS`]
+/// passed: whole steps ([`HOLD_STEPS`]), so that the bar is not given again for a change too
+/// small to see.
+fn hold_done(elapsed: u64) -> u32 {
+    (elapsed / (HOLD_NS / HOLD_STEPS)).min(HOLD_STEPS - 1) as u32 * HOLD_STEP
+}
+
+/// A finger holding the Confirm button of a screen that signs ([`Session::touch`]).
+#[derive(Clone, Copy)]
+struct Hold {
+    /// the screen the finger went down on ([`Session::screen_no`])
+    screen: u64,
+    /// the button, by its rank among the buttons of the screen
+    button: usize,
+    /// the clock when the device read the finger down
+    began: u64,
+}
 
 /// What a line from the harness means for the session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -116,6 +158,16 @@ pub struct Session {
     /// person can see it. A press under a request counts only once [`SETTLE_NS`] passed since
     /// ([`Session::touch`]).
     read_at: Option<u64>,
+    /// A finger is holding the Confirm button of a screen that signs ([`Session::touch`]):
+    /// the screen it went down on, the button, and the clock when the device read the finger
+    /// down. `None` once the hold is over, whether or not it confirmed.
+    hold: Option<Hold>,
+    /// The Confirm button has read "hold to confirm" since a short tap: the button, by its
+    /// rank. Until the screen is shown again ([`Session::render_screen`]).
+    words: Option<usize>,
+    /// The bar of a hold moved on since the panel was last given it: the button, by its rank
+    /// ([`Session::take_bar`]).
+    bar: Option<usize>,
 }
 
 impl Session {
@@ -133,6 +185,9 @@ impl Session {
             down_on: None,
             finger_unread: false,
             read_at: None,
+            hold: None,
+            words: None,
+            bar: None,
         }
     }
 

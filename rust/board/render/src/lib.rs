@@ -14,6 +14,12 @@
 //! legacy firmware holds as outlines: the places are the same, the shapes of the letters are
 //! not. The glyphs the display texts use outside ASCII (a filled dot, a check mark, a cross, a
 //! left arrow) are drawn as shapes.
+//!
+//! A hold on a button (`specte_model::HoldVm`: what the device makes of a finger that stays on
+//! the Confirm button of a screen that signs) is drawn with its button: a bar along its bottom,
+//! and the words of a short tap in place of its text. The bar can be drawn again alone
+//! ([`bar`]) and handed to the panel alone ([`present_part`]), so that a device shows it
+//! without drawing the whole screen.
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -32,5 +38,5 @@ pub mod png;
 mod text;
 
 pub use canvas::{Canvas, Tint, TrueColor};
-pub use draw::{draw, parse_color, present, TOP_BAR};
+pub use draw::{bar, draw, parse_color, present, present_part, TOP_BAR};
 pub use text::{draw_text, font_for, line_height, Align, TextStyle, VAlign, Wrap};

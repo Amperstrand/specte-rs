@@ -87,12 +87,15 @@ impl<'a, C: TrueColor> Canvas<'a, C> {
         }
     }
 
+    /// The part of `rect` inside the canvas, or `None` where no pixel of it is.
+    pub fn part(&self, rect: Rectangle) -> Option<Rectangle> {
+        let inner = rect.intersection(&Rectangle::new(Point::zero(), self.size));
+        (inner.size.width > 0 && inner.size.height > 0).then_some(inner)
+    }
+
     /// The part of `rect` inside the canvas, as pixel bounds `[x0, x1)` by `[y0, y1)`.
     fn clip(&self, rect: Rectangle) -> Option<(usize, usize, usize, usize)> {
-        let inner = rect.intersection(&Rectangle::new(Point::zero(), self.size));
-        if inner.size.width == 0 || inner.size.height == 0 {
-            return None;
-        }
+        let inner = self.part(rect)?;
         let x0 = inner.top_left.x as usize;
         let y0 = inner.top_left.y as usize;
         Some((

@@ -6,7 +6,9 @@ use embedded_graphics::prelude::{DrawTarget, Drawable, Primitive};
 use embedded_graphics::primitives::{
     Arc, Circle, CornerRadii, PrimitiveStyle, Rectangle, RoundedRectangle,
 };
-use specte_model::{ArcVm, BtnVm, KeyVm, Lbl, MboxVm, PageVm, QrVm, ScreenWidgets, SwVm, TaVm};
+use specte_model::{
+    ArcVm, BtnVm, HoldVm, KeyVm, Lbl, MboxVm, PageVm, QrVm, ScreenWidgets, SwVm, TaVm, HELD,
+};
 
 use crate::canvas::{Canvas, TrueColor};
 use crate::text::{draw_text, Align, TextStyle, VAlign, Wrap};
@@ -28,6 +30,11 @@ const SPINNER_SWEEP: i32 = 30;
 const THUMB: i32 = 6;
 const THUMB_LEAST: i32 = 40;
 const THUMB_GAP: i32 = 8;
+/// The bar of a hold on a button: how tall, how far above the bottom of the button, and how
+/// far in from its sides, clear of the rounded corners.
+const HOLD_BAR: i32 = 6;
+const HOLD_GAP: i32 = 6;
+const HOLD_INSET: i32 = BUTTON_RADIUS;
 
 /// The colour of a `#RRGGBB` of the theme; black when the text is not one.
 pub fn parse_color(hex: &str) -> Rgb888 {
@@ -69,6 +76,8 @@ where
 }
 
 /// Draw the screen: what the view model holds, in the order the simulator's window holds it.
+/// A hold on a button ([`ScreenWidgets::hold`]) is drawn with its button: the words of a short
+/// tap in place of its text, and the bar of the hold along its bottom.
 pub fn draw<C: TrueColor>(canvas: &mut Canvas<'_, C>, vm: &ScreenWidgets) {
     canvas.clear(parse_color(&vm.background).into());
     canvas.fill(
@@ -99,9 +108,52 @@ pub fn draw<C: TrueColor>(canvas: &mut Canvas<'_, C>, vm: &ScreenWidgets) {
     for m in &vm.mboxes {
         message_box(canvas, m);
     }
-    for b in &vm.buttons {
-        button(canvas, b);
+    for (at, b) in vm.buttons.iter().enumerate() {
+        button(canvas, b, vm.hold.filter(|h| h.button == at));
     }
+}
+
+/// The bar of a hold on a button, as [`draw`] draws it on the `at`-th button of the screen:
+/// drawn again alone, and the part of the canvas it lies in, for a device to hand to the
+/// panel ([`present_part`]) when the hold moved on and nothing else on the screen did. The
+/// bar lies inside the button, clear of its text, so the pixels around it are as a whole
+/// draw leaves them. `None` where the screen holds no hold on that button, or the button
+/// cannot be pressed: translucent as it is, the bar would not be what `draw` draws.
+pub fn bar<C: TrueColor>(
+    canvas: &mut Canvas<'_, C>,
+    vm: &ScreenWidgets,
+    at: usize,
+) -> Option<Rectangle> {
+    let hold = vm.hold.filter(|h| h.button == at)?;
+    let b = vm.buttons.get(at).filter(|b| b.enabled)?;
+    hold_bar(canvas, b, hold.done);
+    canvas.part(hold_track(b))
+}
+
+/// Hand a part of a finished picture to the panel: the pixels of the canvas inside `rect`,
+/// row by row from the top, in the order the target takes them.
+pub fn present_part<C: TrueColor, D>(
+    canvas: &Canvas<'_, C>,
+    rect: Rectangle,
+    target: &mut D,
+) -> Result<(), D::Error>
+where
+    D: DrawTarget<Color = C>,
+{
+    let Some(part) = canvas.part(rect) else {
+        return Ok(());
+    };
+    let width = canvas.size().width as usize;
+    let (x0, y0) = (part.top_left.x as usize, part.top_left.y as usize);
+    let (x1, y1) = (
+        x0 + part.size.width as usize,
+        y0 + part.size.height as usize,
+    );
+    let pixels = canvas.as_pixels();
+    target.fill_contiguous(
+        &part,
+        (y0..y1).flat_map(move |y| pixels[y * width + x0..y * width + x1].iter().copied()),
+    )
 }
 
 /// A label: from the top of its box, wrapped in its width or cut with dots.
@@ -321,8 +373,10 @@ fn message_box<C: TrueColor>(canvas: &mut Canvas<'_, C>, m: &MboxVm) {
     );
 }
 
-/// A button: solid when it can be pressed, half transparent when it cannot.
-fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm) {
+/// A button: solid when it can be pressed, half transparent when it cannot. Under a hold
+/// the words of a short tap stand in place of its text, and the bar of the hold lies along
+/// its bottom.
+fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, hold: Option<HoldVm>) {
     let rect = rect(b.x, b.y, b.w, b.h);
     let color = parse_color(&b.color);
     if b.enabled {
@@ -334,7 +388,7 @@ fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm) {
         canvas,
         rect,
         TextStyle {
-            text: &b.text,
+            text: hold.and_then(|h| h.words).unwrap_or(&b.text),
             size: BUTTON_TEXT,
             color: parse_color(&b.text_color),
             align: Align::Center,
@@ -343,6 +397,32 @@ fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm) {
             spacing: 0,
             alpha: if b.enabled { u8::MAX } else { 127 },
         },
+    );
+    if let Some(h) = hold {
+        hold_bar(canvas, b, h.done);
+    }
+}
+
+/// The box the bar of a hold on a button lies in: along the bottom of the button, clear of
+/// its rounded corners and of its text.
+fn hold_track(b: &BtnVm) -> Rectangle {
+    rect(
+        b.x + i64::from(HOLD_INSET),
+        b.y + b.h - i64::from(HOLD_GAP + HOLD_BAR),
+        b.w - 2 * i64::from(HOLD_INSET),
+        i64::from(HOLD_BAR),
+    )
+}
+
+/// The bar of a hold `done` of [`HELD`] on a button: its track in the colour of the button,
+/// and the bar in the colour of the button's text, filling from the left.
+fn hold_bar<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, done: u32) {
+    let track = hold_track(b);
+    canvas.fill(track, parse_color(&b.color).into());
+    let filled = track.size.width * done.min(HELD) / HELD;
+    canvas.fill(
+        Rectangle::new(track.top_left, Size::new(filled, track.size.height)),
+        parse_color(&b.text_color).into(),
     );
 }
 
@@ -357,7 +437,9 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::string::String;
     use std::vec;
+    use std::vec::Vec;
 
     #[test]
     fn a_colour_of_the_theme_is_read_and_nothing_else_is() {
@@ -406,6 +488,183 @@ mod tests {
             canvas.pixel(probe(true)),
             Some(Rgb888::BLACK),
             "15 degrees above three o'clock"
+        );
+    }
+
+    /// The Confirm button of the confirmation of a transaction, as the spec lays it out.
+    fn confirm() -> BtnVm {
+        BtnVm {
+            x: 250,
+            y: 700,
+            w: 210,
+            h: 70,
+            text: String::from("Confirm"),
+            color: String::from("#1F2530"),
+            text_color: String::from("#FFFFFF"),
+            enabled: true,
+        }
+    }
+
+    /// A screen of a bare background with the Confirm button on it, under a hold `done` of
+    /// [`HELD`] that says `words` or not.
+    fn screen_with(hold: Option<(u32, Option<&'static str>)>) -> ScreenWidgets {
+        ScreenWidgets {
+            template: String::new(),
+            labels: vec![],
+            buttons: vec![confirm()],
+            switches: vec![],
+            areas: vec![],
+            keys: vec![],
+            qrs: vec![],
+            arcs: vec![],
+            mboxes: vec![],
+            pages: vec![],
+            background: String::from("#192432"),
+            topbar: String::from("#197911"),
+            hold: hold.map(|(done, words)| HoldVm {
+                button: 0,
+                done,
+                words,
+            }),
+        }
+    }
+
+    fn size() -> Size {
+        Size::new(480, 800)
+    }
+
+    fn pixels(vm: &ScreenWidgets) -> Vec<Rgb888> {
+        let mut pixels = vec![Rgb888::MAGENTA; (480 * 800) as usize];
+        draw(&mut Canvas::new(&mut pixels, size()).unwrap(), vm);
+        pixels
+    }
+
+    /// The pixels that differ between two pictures, as `(x, y)`.
+    fn changed(a: &[Rgb888], b: &[Rgb888]) -> Vec<(usize, usize)> {
+        a.iter()
+            .zip(b)
+            .enumerate()
+            .filter_map(|(i, (a, b))| (a != b).then_some((i % 480, i / 480)))
+            .collect()
+    }
+
+    /// The track of the bar of a hold on the Confirm button: 190 px wide and 6 tall, 6 px
+    /// above the bottom of the button.
+    fn in_the_track(p: (usize, usize)) -> bool {
+        (260..450).contains(&p.0) && (758..764).contains(&p.1)
+    }
+
+    #[test]
+    fn a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text() {
+        let plain = pixels(&screen_with(None));
+        let half = pixels(&screen_with(Some((500, None))));
+        // only the track of the bar changed: the text and all around it are as they were
+        let differ = changed(&plain, &half);
+        assert!(!differ.is_empty());
+        assert!(differ.iter().all(|p| in_the_track(*p)));
+        // half of it is filled from the left, in the colour of the text; the rest of the
+        // track is the colour of the button
+        let button = Rgb888::new(0x1F, 0x25, 0x30);
+        assert_eq!(half[760 * 480 + 300], Rgb888::WHITE, "inside the bar");
+        assert_eq!(
+            half[760 * 480 + 354],
+            Rgb888::WHITE,
+            "the bar is 95 px wide"
+        );
+        assert_eq!(half[760 * 480 + 355], button);
+        assert_eq!(half[760 * 480 + 440], button);
+        // the whole hold fills the track, and an empty one draws nothing
+        let whole = pixels(&screen_with(Some((HELD, None))));
+        assert!(changed(&plain, &whole).iter().all(|p| in_the_track(*p)));
+        assert_eq!(changed(&whole, &half).len(), 95 * 6);
+        assert_eq!(
+            changed(&plain, &pixels(&screen_with(Some((0, None))))),
+            Vec::<(usize, usize)>::new()
+        );
+        // and the bar grows past nothing: more than the whole is the whole
+        assert_eq!(
+            changed(&whole, &pixels(&screen_with(Some((HELD + 7, None))))),
+            Vec::<(usize, usize)>::new()
+        );
+    }
+
+    #[test]
+    fn the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over() {
+        let whole = pixels(&screen_with(Some((500, None))));
+        // the bar drawn again alone, on a picture drawn without it
+        let mut pixels = pixels(&screen_with(None));
+        let mut canvas = Canvas::new(&mut pixels, size()).unwrap();
+        let part = bar(&mut canvas, &screen_with(Some((500, None))), 0).expect("the bar");
+        assert_eq!(
+            part,
+            Rectangle::new(Point::new(260, 758), Size::new(190, 6))
+        );
+        assert_eq!(
+            canvas.as_pixels(),
+            whole,
+            "the bar alone makes the picture whole"
+        );
+        // and only that part is handed to a panel
+        let mut panel_pixels = vec![Rgb888::MAGENTA; (480 * 800) as usize];
+        let mut panel = Canvas::new(&mut panel_pixels, size()).unwrap();
+        present_part(&canvas, part, &mut panel).unwrap();
+        let handed = changed(&panel_pixels, &whole);
+        assert_eq!(handed.len(), (480 * 800 - 190 * 6) as usize);
+        assert!(handed.iter().all(|p| !in_the_track(*p)));
+        assert_eq!(panel_pixels[760 * 480 + 300], Rgb888::WHITE);
+        assert_eq!(
+            panel_pixels[10 * 480 + 10],
+            Rgb888::MAGENTA,
+            "outside the part"
+        );
+    }
+
+    #[test]
+    fn there_is_no_bar_to_hand_over_where_the_screen_holds_none() {
+        let mut pixels = vec![Rgb888::BLACK; (480 * 800) as usize];
+        let mut canvas = Canvas::new(&mut pixels, size()).unwrap();
+        assert!(bar(&mut canvas, &screen_with(None), 0).is_none());
+        // a hold on another button
+        let other = ScreenWidgets {
+            hold: Some(HoldVm {
+                button: 1,
+                done: 500,
+                words: None,
+            }),
+            ..screen_with(None)
+        };
+        assert!(bar(&mut canvas, &other, 0).is_none());
+        // a button that cannot be pressed
+        let mut disabled = screen_with(Some((500, None)));
+        disabled.buttons[0].enabled = false;
+        assert!(bar(&mut canvas, &disabled, 0).is_none());
+        // a part off the canvas hands nothing over
+        let mut panel_pixels = vec![Rgb888::MAGENTA; 4];
+        let mut panel = Canvas::new(&mut panel_pixels, Size::new(2, 2)).unwrap();
+        present_part(
+            &canvas,
+            Rectangle::new(Point::new(600, 900), Size::new(3, 3)),
+            &mut panel,
+        )
+        .unwrap();
+        assert_eq!(panel_pixels, vec![Rgb888::MAGENTA; 4]);
+    }
+
+    #[test]
+    fn the_words_of_a_short_tap_stand_in_place_of_the_text_of_the_button() {
+        let plain = pixels(&screen_with(None));
+        let words = pixels(&screen_with(Some((0, Some("hold to confirm")))));
+        let differ = changed(&plain, &words);
+        assert!(!differ.is_empty(), "the words are drawn");
+        // within the button, and clear of the bar along its bottom
+        assert!(differ
+            .iter()
+            .all(|&(x, y)| (250..460).contains(&x) && (700..758).contains(&y)));
+        let xs = differ.iter().map(|&(x, _)| x).collect::<Vec<_>>();
+        let (lo, hi) = (*xs.iter().min().unwrap(), *xs.iter().max().unwrap());
+        assert!(
+            lo >= 260 && hi <= 449,
+            "the words stand clear of the sides of the button: {lo}..{hi}"
         );
     }
 }

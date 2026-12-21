@@ -1141,7 +1141,7 @@ fn finger(
 /// A finger slides on the panel: the page follows it, a row of the page for a row of its
 /// way, to its last row and never past it, and the way back starts at once; what is on the
 /// screen is read from the pixels at every step. A finger that slid taps nothing: a slide
-/// that begins on Confirm confirms nothing, and the tap that follows confirms.
+/// that begins on Confirm confirms nothing, and the hold that follows confirms.
 #[test]
 fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let reader = reader();
@@ -1323,13 +1323,13 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     assert_eq!(session.screen().template, "transaction");
     assert!(session.model().in_host_request(), "nothing was confirmed");
     assert_eq!(session.model().confirmation(), None);
-    // the tap on Confirm after the slides, once the screen had time to be seen, confirms,
-    // and the host has its signature. The
+    // the press on Confirm after the slides, once the screen had time to be seen, is made by
+    // holding it (#535): the finger comes down, the count passes with it still there, and the
+    // host has its signature. The answer has the maps the legacy answers with
+    // (`psbt::strip_for_response`): the signature and the witness utxo, neither the
+    // non-witness utxo nor the derivation of the request, so a shorter text than the request:
+    // the signature is read in the PSBT, not guessed from its length
     now.fetch_add(400_000_000, Ordering::SeqCst);
-    // answer has the maps the legacy answers with (`psbt::strip_for_response`): the signature
-    // and the witness utxo, neither the non-witness utxo nor the derivation of the request,
-    // so a shorter text than the request: the signature is read in the PSBT, not guessed
-    // from its length
     let said = finger(
         &mut session,
         &mut pointer,
@@ -1337,7 +1337,13 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
         Some((x as i32, y as i32)),
     );
     assert!(said.is_empty(), "a finger that comes down says nothing");
-    let said = finger(&mut session, &mut pointer, &mut slide, None);
+    now.fetch_add(1_000_000_000, Ordering::SeqCst);
+    let said = finger(
+        &mut session,
+        &mut pointer,
+        &mut slide,
+        Some((x as i32, y as i32)),
+    );
     let signed = said
         .iter()
         .find(|l| l["event"] == "host")
@@ -1351,6 +1357,8 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     );
     assert!(answered.inputs[0].non_witness_utxo.is_none());
     assert!(answered.inputs[0].bip32_derivation.is_empty());
+    let said = finger(&mut session, &mut pointer, &mut slide, None);
+    assert!(said.is_empty(), "the lift after the press says nothing");
 }
 
 /// Inputs of two wallets of the device: the title names both, and both pages warn.
