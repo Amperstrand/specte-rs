@@ -286,7 +286,8 @@ fn main() {
         } else {
             None
         };
-        if let Some(ev) = session.touch(&mut pointer, &mut slide, reading, &mut out) {
+        let event = session.touch(&mut pointer, &mut slide, reading, &mut out);
+        if let Some(ev) = event {
             events += 1;
             say(
                 &mut stdout,
@@ -299,18 +300,21 @@ fn main() {
                     events,
                 ),
             );
-            for answer in &out {
-                say(&mut stdout, answer);
-            }
-            usb::route(&out, None, &mut waiting);
-            out.clear();
-            if session.take_screen().is_some() {
-                panel.show(&session);
-                copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
-                if let Some(dir) = args.dump.as_deref() {
-                    dump_frame(&panel, dir, frame_index);
-                    frame_index += 1;
-                }
+        }
+        // what the finger made the device say goes out at once: a hold on Confirm that
+        // comes to its count says its lines while the finger is still down
+        for answer in &out {
+            say(&mut stdout, answer);
+        }
+        usb::route(&out, None, &mut waiting);
+        out.clear();
+        // the window draws whole screens: a bar of a hold that moved on is one to draw again
+        if session.take_bar().is_some() || session.take_screen().is_some() {
+            panel.show(&session);
+            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+            if let Some(dir) = args.dump.as_deref() {
+                dump_frame(&panel, dir, frame_index);
+                frame_index += 1;
             }
         }
 

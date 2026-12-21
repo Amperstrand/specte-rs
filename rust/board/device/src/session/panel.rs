@@ -1,12 +1,12 @@
 //! The panel of the session: the screen last shown and the one the loop of the device takes to draw it, the frames of an
-//! animated code, and the event the console hears of a screen.
+//! animated code, the bar of a hold on a button, and the event the console hears of a screen.
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use serde_json::json;
 
-use specte_model::{snapshot_widgets, Model, ScreenWidgets, Snapshot};
+use specte_model::{snapshot_widgets, HoldVm, Model, ScreenWidgets, Snapshot};
 
 use super::Session;
 
@@ -24,6 +24,16 @@ impl Session {
         } else {
             None
         }
+    }
+
+    /// The bar of a hold on the Confirm button moved on since the panel was last given it:
+    /// the button, by its rank among the buttons of [`Session::screen`]. The bar alone is to
+    /// be drawn again ([`specte_render::bar`]): nothing else on the screen moved, and a whole
+    /// screen takes the device from the panel for about 200 ms on the board, long enough to
+    /// miss the finger coming up. A device that draws whole screens only takes it as a screen
+    /// to draw again: [`Session::screen`] holds the bar as it stands.
+    pub fn take_bar(&mut self) -> Option<usize> {
+        self.bar.take()
     }
 
     /// Rebuilds the screen for the panel when an animated code on it has moved to another
@@ -92,6 +102,15 @@ impl Session {
     pub(super) fn render_screen(&mut self, snap: &Snapshot) {
         self.shown_frame = animated_part(&self.model);
         self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        // the words of a short tap are gone with the screen; a finger that still holds its
+        // Confirm button goes on holding it only where the screen under it is the same one
+        self.words = None;
+        let hold = self.hold;
+        self.screen.hold = hold.filter(|h| h.screen == self.screen_no).map(|h| HoldVm {
+            button: h.button,
+            done: super::hold_done(self.model.now_ns().saturating_sub(h.began)),
+            words: None,
+        });
         self.fresh = true;
     }
 

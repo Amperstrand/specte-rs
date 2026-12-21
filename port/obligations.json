@@ -329,11 +329,11 @@
    "n": 6
   },
   {
-   "title": "what stays of: A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "title": "what stays of: A press that confirms a request of the host began on the screen it confirms, after that screen could be seen, and on the screens that sign it stayed on Confirm for a count: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, a press that goes down later confirms only once the screen had time to be seen, and the Confirm button of the screens that signs is pressed by a hold of about a second, on a reading that finds the finger there after the count. A tap on it confirms nothing and says why; a lift, a finger that leaves the button, a page that moves or a screen that comes up ends the hold with nothing confirmed. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the press began on what it shows and stayed on it.",
    "closes": [
     "INV.a-request-s-screen-is-seen-before-a-press-counts"
    ],
-   "why": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, so the race of the host's timing is closed to a clock. What stays is the person's: nothing measures how long a screen was read before it was confirmed, and no hold is asked. Owed in #535: hold to confirm on the screens that sign (planned, not started). None of this ran on the board.",
+   "why": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, and the Confirm button of the screens that signs is pressed by a hold of about a second, made on a reading that finds the finger on the button after the count (DIV.hold-to-confirm): the races of the host's timing are closed to a clock. What stays is the person's: nothing measures how long the screen was read before it was confirmed, and a hold asks that the press is one on the screen that is up, not that it was read. The hold is judged by tests on the host with a clock they set, and the bar and the words are read from pixels on the host; the loop of the firmware hands the bar to the panel alone (`show_bar`, rust/board/firmware/src/main.rs), and none of this ran on the board: how the bar looks there and how the hold feels to a person are not seen.",
    "acceptance": "the test that would prove the invariant is in the tree, passes, and fails when the property is broken",
    "verification": "the tier the invariant names",
    "tier": "A, C",
@@ -5122,7 +5122,7 @@
   {
    "id": "INV.a-request-s-screen-is-seen-before-a-press-counts",
    "category": "invariant",
-   "title": "A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "title": "A press that confirms a request of the host began on the screen it confirms, after that screen could be seen, and on the screens that sign it stayed on Confirm for a count: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, a press that goes down later confirms only once the screen had time to be seen, and the Confirm button of the screens that signs is pressed by a hold of about a second, on a reading that finds the finger there after the count. A tap on it confirms nothing and says why; a lift, a finger that leaves the button, a page that moves or a screen that comes up ends the hold with nothing confirmed. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the press began on what it shows and stayed on it.",
    "status": "in course",
    "tier": "A, C",
    "executors": [
@@ -5133,11 +5133,14 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty",
-    "rust#specte-device::Session"
+    "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty; rust#specte-device::a_second_request_under_a_finger_is_refused_and_the_finger_still_confirms_the_first; rust#specte-device::a_hold_ends_with_the_screen_it_began_on; rust#specte-device::the_confirm_button_of_a_screen_that_signs_is_pressed_by_holding_it; rust#specte-device::a_short_tap_on_confirm_confirms_nothing_and_the_button_says_why; rust#specte-device::a_lift_at_the_count_before_a_reading_found_the_finger_confirms_nothing; rust#specte-device::a_finger_that_leaves_confirm_before_the_count_confirms_nothing; rust#specte-device::a_page_that_moved_under_a_resting_finger_ends_its_tap; rust#specte-device::a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading; rust#specte-device::a_finger_that_moves_within_confirm_still_holds_it; rust#specte-device::the_words_stay_while_a_finger_holds_the_button_after_a_short_tap; rust#specte-device::the_confirm_of_a_message_to_sign_is_held_too_and_the_console_s_click_stays_a_tap; rust#specte-device::cancel_on_a_screen_that_is_held_stays_a_tap; rust#specte-device::on_a_screen_that_signs_nothing_confirm_is_a_tap; rust#specte-render::a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text; rust#specte-render::the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over; rust#specte-render::there_is_no_bar_to_hand_over_where_the_screen_holds_none; rust#specte-render::the_words_of_a_short_tap_stand_in_place_of_the_text_of_the_button; rust#specte-device::a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing",
+    "rust#specte-device::Session",
+    "rust#specte-device::HELD_ON",
+    "rust#specte-device::HOLD_NS",
+    "rust/board/render/src/draw.rs#find=/// The bar of a hold on a button, as [`draw`] draws it on the `at`-th button of the screen"
    ],
-   "proof": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty",
-   "partial": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, so the race of the host's timing is closed to a clock. What stays is the person's: nothing measures how long a screen was read before it was confirmed, and no hold is asked. Owed in #535: hold to confirm on the screens that sign (planned, not started). None of this ran on the board.",
+   "proof": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty; rust#specte-device::a_second_request_under_a_finger_is_refused_and_the_finger_still_confirms_the_first; rust#specte-device::a_hold_ends_with_the_screen_it_began_on; rust#specte-device::the_confirm_button_of_a_screen_that_signs_is_pressed_by_holding_it; rust#specte-device::a_short_tap_on_confirm_confirms_nothing_and_the_button_says_why; rust#specte-device::a_lift_at_the_count_before_a_reading_found_the_finger_confirms_nothing; rust#specte-device::a_finger_that_leaves_confirm_before_the_count_confirms_nothing; rust#specte-device::a_page_that_moved_under_a_resting_finger_ends_its_tap; rust#specte-device::a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading; rust#specte-device::a_finger_that_moves_within_confirm_still_holds_it; rust#specte-device::the_words_stay_while_a_finger_holds_the_button_after_a_short_tap; rust#specte-device::the_confirm_of_a_message_to_sign_is_held_too_and_the_console_s_click_stays_a_tap; rust#specte-device::cancel_on_a_screen_that_is_held_stays_a_tap; rust#specte-device::on_a_screen_that_signs_nothing_confirm_is_a_tap; rust#specte-render::a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text; rust#specte-render::the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over; rust#specte-render::there_is_no_bar_to_hand_over_where_the_screen_holds_none; rust#specte-render::the_words_of_a_short_tap_stand_in_place_of_the_text_of_the_button; rust#specte-device::a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing",
+   "partial": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, and the Confirm button of the screens that signs is pressed by a hold of about a second, made on a reading that finds the finger on the button after the count (DIV.hold-to-confirm): the races of the host's timing are closed to a clock. What stays is the person's: nothing measures how long the screen was read before it was confirmed, and a hold asks that the press is one on the screen that is up, not that it was read. The hold is judged by tests on the host with a clock they set, and the bar and the words are read from pixels on the host; the loop of the firmware hands the bar to the panel alone (`show_bar`, rust/board/firmware/src/main.rs), and none of this ran on the board: how the bar looks there and how the hold feels to a person are not seen.",
    "in_course": {
     "who": "a test of the tree, in part",
     "issue": "#535"
@@ -31702,7 +31705,7 @@
   },
   {
    "id": "INV.a-request-s-screen-is-seen-before-a-press-counts",
-   "statement": "A press that confirms a request of the host began on the screen it confirms, and after that screen could be seen: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, and a press that goes down later confirms only once the screen had time to be seen. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the tap began on what it shows.",
+   "statement": "A press that confirms a request of the host began on the screen it confirms, after that screen could be seen, and on the screens that sign it stayed on Confirm for a count: a finger that was down when the screen came up taps nothing, a finger that is down at the first reading after it taps nothing, a press that goes down later confirms only once the screen had time to be seen, and the Confirm button of the screens that signs is pressed by a hold of about a second, on a reading that finds the finger there after the count. A tap on it confirms nothing and says why; a lift, a finger that leaves the button, a page that moves or a screen that comes up ends the hold with nothing confirmed. The host chooses when its request comes; the person chooses what they tap, and the device asks at least that the press began on what it shows and stayed on it.",
    "tier": "A, C",
    "executors": [
     "cargo host-test"
@@ -31711,6 +31714,18 @@
     {
      "file": "rust/board/device/src/session.rs",
      "find": "A screen came up and no reading of the panel since found no finger"
+    },
+    {
+     "file": "rust/board/device/src/session/touch.rs",
+     "find": "const HELD_ON"
+    },
+    {
+     "file": "rust/board/device/src/session.rs",
+     "find": "const HOLD_NS"
+    },
+    {
+     "file": "rust/board/render/src/draw.rs",
+     "find": "/// The bar of a hold on a button, as [`draw`] draws it on the `at`-th button of the screen"
     }
    ],
    "proof": [
@@ -31737,13 +31752,88 @@
     {
      "file": "rust/board/device/src/session/tests/gesture.rs",
      "test": "outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_second_request_under_a_finger_is_refused_and_the_finger_still_confirms_the_first"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_hold_ends_with_the_screen_it_began_on"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "the_confirm_button_of_a_screen_that_signs_is_pressed_by_holding_it"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_short_tap_on_confirm_confirms_nothing_and_the_button_says_why"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_lift_at_the_count_before_a_reading_found_the_finger_confirms_nothing"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_finger_that_leaves_confirm_before_the_count_confirms_nothing"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_page_that_moved_under_a_resting_finger_ends_its_tap"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "a_finger_that_moves_within_confirm_still_holds_it"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "the_words_stay_while_a_finger_holds_the_button_after_a_short_tap"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "the_confirm_of_a_message_to_sign_is_held_too_and_the_console_s_click_stays_a_tap"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "cancel_on_a_screen_that_is_held_stays_a_tap"
+    },
+    {
+     "file": "rust/board/device/src/session/tests/gesture.rs",
+     "test": "on_a_screen_that_signs_nothing_confirm_is_a_tap"
+    },
+    {
+     "file": "rust/board/render/src/draw.rs",
+     "test": "a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text"
+    },
+    {
+     "file": "rust/board/render/src/draw.rs",
+     "test": "the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over"
+    },
+    {
+     "file": "rust/board/render/src/draw.rs",
+     "test": "there_is_no_bar_to_hand_over_where_the_screen_holds_none"
+    },
+    {
+     "file": "rust/board/render/src/draw.rs",
+     "test": "the_words_of_a_short_tap_stand_in_place_of_the_text_of_the_button"
+    },
+    {
+     "file": "rust/board/device/tests/review.rs",
+     "test": "a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing"
     }
    ],
    "issue": "#535",
-   "partial": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, so the race of the host's timing is closed to a clock. What stays is the person's: nothing measures how long a screen was read before it was confirmed, and no hold is asked. Owed in #535: hold to confirm on the screens that sign (planned, not started). None of this ran on the board.",
-   "proof_where": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty",
+   "partial": "Under a request a press counts only once the screen has been up for 400 ms, about what a person needs to stop a tap begun before, and the Confirm button of the screens that signs is pressed by a hold of about a second, made on a reading that finds the finger on the button after the count (DIV.hold-to-confirm): the races of the host's timing are closed to a clock. What stays is the person's: nothing measures how long the screen was read before it was confirmed, and a hold asks that the press is one on the screen that is up, not that it was read. The hold is judged by tests on the host with a clock they set, and the bar and the words are read from pixels on the host; the loop of the firmware hands the bar to the panel alone (`show_bar`, rust/board/firmware/src/main.rs), and none of this ran on the board: how the bar looks there and how the hold feels to a person are not seen.",
+   "proof_where": "rust#specte-device::a_finger_at_rest_when_a_request_arrives_confirms_nothing_when_it_is_lifted; rust#specte-device::a_finger_that_was_down_when_the_screen_changed_taps_nothing_how_it_comes_up; rust#specte-device::a_finger_down_at_the_first_reading_after_a_screen_came_up_taps_nothing; rust#specte-device::a_press_under_a_request_in_its_first_moments_taps_nothing; rust#specte-device::a_press_that_went_down_inside_the_settle_taps_nothing_when_it_is_lifted_after_it; rust#specte-device::outside_a_request_a_press_counts_as_soon_as_the_panel_was_read_empty; rust#specte-device::a_second_request_under_a_finger_is_refused_and_the_finger_still_confirms_the_first; rust#specte-device::a_hold_ends_with_the_screen_it_began_on; rust#specte-device::the_confirm_button_of_a_screen_that_signs_is_pressed_by_holding_it; rust#specte-device::a_short_tap_on_confirm_confirms_nothing_and_the_button_says_why; rust#specte-device::a_lift_at_the_count_before_a_reading_found_the_finger_confirms_nothing; rust#specte-device::a_finger_that_leaves_confirm_before_the_count_confirms_nothing; rust#specte-device::a_page_that_moved_under_a_resting_finger_ends_its_tap; rust#specte-device::a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading; rust#specte-device::a_finger_that_moves_within_confirm_still_holds_it; rust#specte-device::the_words_stay_while_a_finger_holds_the_button_after_a_short_tap; rust#specte-device::the_confirm_of_a_message_to_sign_is_held_too_and_the_console_s_click_stays_a_tap; rust#specte-device::cancel_on_a_screen_that_is_held_stays_a_tap; rust#specte-device::on_a_screen_that_signs_nothing_confirm_is_a_tap; rust#specte-render::a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text; rust#specte-render::the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over; rust#specte-render::there_is_no_bar_to_hand_over_where_the_screen_holds_none; rust#specte-render::the_words_of_a_short_tap_stand_in_place_of_the_text_of_the_button; rust#specte-device::a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing",
    "sources": [
-    "rust#specte-device::Session"
+    "rust#specte-device::Session",
+    "rust#specte-device::HELD_ON",
+    "rust#specte-device::HOLD_NS",
+    "rust/board/render/src/draw.rs#find=/// The bar of a hold on a button, as [`draw`] draws it on the `at`-th button of the screen"
    ]
   },
   {
@@ -32677,6 +32767,32 @@
    "issue": "#532",
    "tier": "A, C",
    "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC): the recommendation of the lane taken, quoted on #532; #533 merged on it"
+  },
+  {
+   "id": "hold-to-confirm",
+   "what": "In the port the Confirm button of the screens that sign (`tx.confirm`, `prompt.signmessage`; `HELD_ON`, rust/board/device/src/session/touch.rs) is pressed by holding it: a press on it begins a hold, and the press is made on the first reading, after a count of a second on the clock of the model (`Session::HOLD_NS`, rust/board/device/src/session.rs), that finds the finger still on the button of the screen it went down on. A lift before the count confirms nothing and refuses nothing: the request waits, and the button reads \"hold to confirm\" until the screen is shown again. A finger that leaves the button, a page that moves under it or a screen that comes up under it ends the hold the same way, and a press that is no press on the screen (#531, the settle) begins no hold. Cancel and the console's `click` stay taps. The panel alone shows the hold: a bar along the bottom of the button follows the clock (`Session::take_bar`, `specte_render::bar`), and the words are the panel's; the console hears what a tap on the button would have said, when the press is made. The legacy (fa39eb7) confirms on a tap. What differs: a person with a finger on the panel keeps it on Confirm for about a second where the legacy took a tap. The number is the one proposed in #535 (the industry's are between one and three seconds); not measured here.",
+   "between": [
+    "a tap on Confirm confirms on the legacy",
+    "the Confirm button of a screen that signs is pressed by a hold of about a second on the port"
+   ],
+   "status": "closed",
+   "registry": "",
+   "kind": "decision",
+   "closes_when": "Closed with the change that builds it: the plan is the owner's (2026-12-20, the owner's word taking the lane's recommendations, quoted on #532 and #515; the plan is #535, and this is its second step). The choices #535 left open — a bar rather than an arc, on the button; the words in place of the button's text, as the screen of a transaction has no note; the press on the first reading after the count, a lift never confirming — were proposed on #535 with the pull request and taken as proposed. What stays is the person's, owed by INV.a-request-s-screen-is-seen-before-a-press-counts; how it looks and feels is not seen on a board.",
+   "evidence": [
+    "rust#specte-device::the_confirm_button_of_a_screen_that_signs_is_pressed_by_holding_it",
+    "rust#specte-device::a_short_tap_on_confirm_confirms_nothing_and_the_button_says_why",
+    "rust#specte-device::a_lift_at_the_count_before_a_reading_found_the_finger_confirms_nothing",
+    "rust#specte-device::cancel_on_a_screen_that_is_held_stays_a_tap"
+   ],
+   "issue": "#535",
+   "about": [
+    "INV.a-request-s-screen-is-seen-before-a-press-counts",
+    "DIV.settle-time-under-a-request",
+    "DIV.tap-on-the-screen-it-went-down-on"
+   ],
+   "tier": "A, C",
+   "closed_by": "the owner's word of 2026-12-20 (about 22:12 UTC) taking the plan of #535, whose second step this is; the choices left open were taken as proposed on #535; landed with its tests"
   }
  ]
 }

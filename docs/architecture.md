@@ -139,15 +139,28 @@ request of the host, a press counts only once the screen has been up for 400 ms,
 from the first reading of the panel after it came up (`Session::SETTLE_NS`): the host
 chooses when its request comes, and a tap the person began on the screen before can land one
 poll after the draw; a press inside that time is no press on the screen, and outside a
-request nothing waits (#535). The legacy takes the lift as a tap on the widget under the
-finger on the screen that is up, and confirms on a tap at once; the difference is a
-divergence the owner accepted on 2026-12-20
-(`DIV.tap-on-the-screen-it-went-down-on`, `DIV.settle-time-under-a-request` of
+request nothing waits (#535). The Confirm button of the screens that sign (`tx.confirm`,
+`prompt.signmessage`) is pressed by holding it: a press on it begins a hold, and the press
+is made on the first reading, after a count of a second on the clock of the model
+(`Session::HOLD_NS`), that finds the finger still on the button of the screen it went down
+on, after what the reading did to the page: a slide of the finger that moves the page ends
+the hold on that reading as on any other. A lift before the count confirms nothing and
+refuses nothing, and the button reads
+"hold to confirm" until the screen is shown again; a finger that leaves the button, a page
+that moves under it or a screen that comes up under it ends the hold the same way. The
+panel alone shows the hold: a bar along the bottom of the button (`ScreenWidgets::hold`,
+drawn by `specte-render` with its button), handed to the panel on its own while the finger
+is down (`Session::take_bar`, `specte_render::bar`), because a whole screen costs about
+200 ms on the board and the hold is judged on every reading. The console's `click` stays a
+tap, as Cancel is. The legacy takes the lift as a tap on the widget under the finger on the
+screen that is up, and confirms on a tap at once; the difference is a divergence the owner
+accepted on 2026-12-20 (`DIV.tap-on-the-screen-it-went-down-on`,
+`DIV.settle-time-under-a-request`, `DIV.hold-to-confirm` of
 `docs/coordination/OBLIGATIONS.md`, #515; measured in
 `docs/research/experiments/2026-12-20-gesture-across-screens/`). What the rules do not
 cover is the person's: nothing measures how long a screen was read before it was confirmed,
-and no hold is asked. Owed in #535
-(`INV.a-request-s-screen-is-seen-before-a-press-counts`).
+and a hold asks that the press is one on the screen that is up, not that it was read
+(`INV.a-request-s-screen-is-seen-before-a-press-counts`). None of it ran on the board.
 
 One request at a time, whichever host brought it: while a request waits for the user, a
 request of another host is not begun (`Model::host_begin`), the screen of the first stays,

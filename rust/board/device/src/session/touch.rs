@@ -1,6 +1,7 @@
 //! A finger on the panel of the session: the page that is up follows a slide of the finger, a reading of the touch controller
 //! becomes a tap on the widget it lands on, and a button pressed does what its command does. A tap is made on the screen the
 //! finger went down on: a screen that comes up under a resting finger is not confirmed by the finger's lifting (`#515`).
+//! The Confirm button of the screens that sign is pressed by holding it (`#535`).
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -8,13 +9,17 @@ use alloc::vec::Vec;
 use serde_json::json;
 
 use crate::pointer::{drag, Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
-use specte_model::Action;
+use specte_model::{Action, HoldVm};
 
-use crate::tap::{hit, Tap};
+use crate::tap::{button_at, hit, Tap};
 
 use super::line::{ack, is_digit};
-
 use super::Session;
+use super::{hold_done, Hold, HOLD_NS, HOLD_WORDS};
+
+/// The screens whose Confirm button a finger holds to press (#535), and the button: the
+/// screens that sign, a transaction and a message. On every other screen Confirm is a tap.
+const HELD_ON: [(&str, &str); 2] = [("tx.confirm", "Confirm"), ("prompt.signmessage", "Confirm")];
 
 impl Session {
     /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
@@ -63,9 +68,24 @@ impl Session {
     /// press inside the settle is no press on the screen, and its lift is no tap (#535). A
     /// press is judged when it goes down: one that goes down inside the settle taps nothing
     /// when it is lifted long after. Outside a request nothing waits. What this does not
-    /// cover: nothing measures how long the person looked, and no hold is asked; that is owed
-    /// in #535. The event is returned for the console to say it, with `tap` as the device took
-    /// it.
+    /// cover: nothing measures how long the person looked; that is owed in #535.
+    ///
+    /// The Confirm button of the screens that sign ([`HELD_ON`]) is pressed by holding it
+    /// (#535). A press that counts on the screen begins a hold when it lands on the button;
+    /// from then on every reading must find the finger on the button of the screen it went
+    /// down on, and the press is made on the first reading, after [`HOLD_NS`], that does, once
+    /// the reading had its effect on the page: a lift before it confirms nothing, and so does
+    /// a finger that leaves the button or a page that moves under it, on that reading too.
+    /// Then the button reads "hold to confirm" until the screen is shown again. A press that
+    /// is no press on the screen begins no hold, and says nothing. The lift of a hold is no
+    /// tap, whatever the hold came to.
+    ///
+    /// The panel alone shows the hold: a bar on the button follows the clock
+    /// ([`Session::take_bar`]), and the words are the button's. The console hears what a tap
+    /// on the button would have said, when the press is made: its `click` stays a tap, as the
+    /// legacy's is. The event is returned for the console to say it, with `tap` as the device
+    /// took it; a hold that comes to its count says its lines with no event, as a finger that
+    /// rests tells the pointer nothing.
     pub fn touch(
         &mut self,
         pointer: &mut Pointer,
@@ -81,19 +101,38 @@ impl Session {
         if self.finger_unread && reading.is_none() {
             self.finger_unread = false;
         }
-        let mut event = pointer.sample(reading)?;
+        if self.hold.is_some() {
+            self.follow_hold(reading);
+        }
+        let Some(mut event) = pointer.sample(reading) else {
+            // a finger that rests tells the pointer nothing; whether its hold counts is
+            // judged on the reading all the same
+            self.complete_hold(reading, out);
+            return None;
+        };
         match event.phase {
             // a press that begins before the device found the panel empty, or before the
             // screen of a request had time to be seen, belongs to no screen
             Phase::Down => {
                 let ready = !self.finger_unread && self.settled();
                 self.down_on = ready.then_some(self.screen_no);
+                if ready && self.begin_hold(i64::from(event.x), i64::from(event.y)) {
+                    self.down_on = None;
+                }
             }
             Phase::Up => {
                 // a lift whose press the device did not read, or one on another screen than
                 // the press, is no tap
                 if self.down_on.take() != Some(self.screen_no) {
                     event.tap = false;
+                }
+                // a finger that held Confirm came up before the count: nothing is confirmed,
+                // and the button says why
+                if let Some(h) = self.hold.take() {
+                    event.tap = false;
+                    if h.screen == self.screen_no {
+                        self.says_hold(h.button);
+                    }
                 }
             }
             Phase::Move => {}
@@ -105,10 +144,119 @@ impl Session {
             .first()
             .map(|p| (p.first, p.shown, p.rows.len(), p.line_h));
         slide.follow(event, page, |rows| self.scroll(rows));
+        // the press of a hold comes after what the reading did to the page: a slide of the
+        // finger that moved the page on this reading ended the hold, as it does on any
+        // reading before the count
+        self.complete_hold(reading, out);
         if event.tap {
             self.tap(i64::from(event.x), i64::from(event.y), out);
         }
         Some(event)
+    }
+
+    /// The button at (`x`, `y`) where it is the one a finger holds to press on the screen that
+    /// is up: the Confirm button of a screen that signs ([`HELD_ON`]), by its rank.
+    fn held_button(&self, x: i64, y: i64) -> Option<usize> {
+        let text = HELD_ON
+            .iter()
+            .find(|(state, _)| *state == self.model.state)?
+            .1;
+        let at = button_at(&self.screen, x, y)?;
+        (self.screen.buttons.get(at)?.text == text).then_some(at)
+    }
+
+    /// A press that counts on the screen begins at (`x`, `y`): on the Confirm button of a
+    /// screen that signs, the hold begins there. Answers whether it did.
+    fn begin_hold(&mut self, x: i64, y: i64) -> bool {
+        let Some(button) = self.held_button(x, y) else {
+            return false;
+        };
+        self.hold = Some(Hold {
+            screen: self.screen_no,
+            button,
+            began: self.model.now_ns(),
+        });
+        // the bar is empty; the words of a short tap before stay while the finger holds
+        self.screen.hold = Some(HoldVm {
+            button,
+            done: 0,
+            words: self.words.map(|_| HOLD_WORDS),
+        });
+        true
+    }
+
+    /// A reading while a finger holds the Confirm button, taken before the pointer and the
+    /// page see to it. The finger must still be on the button of the screen it went down on:
+    /// a page that moved under it ends the hold, and so does leaving the button, which says
+    /// why on the button. The bar on the button follows the clock. Whether the hold counts is
+    /// [`Session::complete_hold`], after the reading had its effect on the page.
+    fn follow_hold(&mut self, reading: Option<Sample>) {
+        let Some(h) = self.hold else {
+            return;
+        };
+        if h.screen != self.screen_no {
+            self.hold = None;
+            return;
+        }
+        let Some(at) = reading else {
+            return;
+        };
+        if self.held_button(i64::from(at.x), i64::from(at.y)) != Some(h.button) {
+            self.hold = None;
+            self.says_hold(h.button);
+            return;
+        }
+        // the bar on the button follows the clock, a step at a time
+        let elapsed = self.model.now_ns().saturating_sub(h.began);
+        let done = hold_done(elapsed);
+        if self.screen.hold.map(|shown| shown.done) != Some(done) {
+            self.screen.hold = Some(HoldVm {
+                button: h.button,
+                done,
+                words: self.words.map(|_| HOLD_WORDS),
+            });
+            self.bar = Some(h.button);
+        }
+    }
+
+    /// Whether the hold counts on this reading, taken after the pointer and the page had it:
+    /// the press is made, as the tap of the button is ([`Session::tap`]), once [`HOLD_NS`]
+    /// passed on the clock of the model and the reading found the finger on the button
+    /// ([`Session::follow_hold`]). A page that moved under the finger on this reading, by a
+    /// slide of it, ended the hold first, as it does on any reading before the count: the
+    /// outcome of a slide does not depend on the poll that reads it. A finger that leaves is
+    /// the pointer's to tell: its `Up` ends the hold in [`Session::touch`].
+    fn complete_hold(&mut self, reading: Option<Sample>, out: &mut Vec<String>) {
+        let Some(h) = self.hold else {
+            return;
+        };
+        if h.screen != self.screen_no {
+            self.hold = None;
+            return;
+        }
+        let Some(at) = reading else {
+            return;
+        };
+        let elapsed = self.model.now_ns().saturating_sub(h.began);
+        if elapsed >= HOLD_NS {
+            self.hold = None;
+            // the screen the press brings has no bar: none is left to hand for the button
+            self.bar = None;
+            self.tap(i64::from(at.x), i64::from(at.y), out);
+        }
+    }
+
+    /// A hold on the Confirm button ended before the count: nothing is confirmed, and the
+    /// button reads "hold to confirm" until the screen is shown again. The panel alone says
+    /// it: the console hears what the legacy hears, which is nothing.
+    fn says_hold(&mut self, button: usize) {
+        self.words = Some(button);
+        self.screen.hold = Some(HoldVm {
+            button,
+            done: 0,
+            words: Some(HOLD_WORDS),
+        });
+        self.fresh = true;
     }
 
     /// Whether a press that goes down now counts on the screen that is up, as far as time
@@ -196,6 +344,12 @@ impl Session {
     /// The widget there does what its command does and the console says so with the same
     /// lines: a button or a switch is a `click`, a digit of a keypad is `digits`, any other key
     /// is `key`. A tap that lands on nothing is silent.
+    ///
+    /// A finger reaches the panel through [`Session::touch`], and this is the tap under it. A
+    /// hold on the Confirm button of a screen that signs comes here when the hold counts
+    /// ([`Session::complete_hold`]); a finger's short tap on that button does not: it confirms
+    /// nothing, and the button says why. The console's `click` is a tap as the legacy's is,
+    /// and does not come through here.
     pub fn tap(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
         // what the tap sends is copied first: nothing may be borrowed from the screen while
         // the model acts

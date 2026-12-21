@@ -710,6 +710,24 @@ pub struct MboxVm {
     pub overlay: i64,
 }
 
+/// A hold on a button of the screen, by which the panel confirms what the button signs
+/// (#535: the Confirm button of `tx.confirm` and `prompt.signmessage`). `button` is its rank
+/// in `buttons`. `done` is how far the hold is, of [`HELD`]: the panel draws a bar on the
+/// button, as wide as the hold is far. `words` is what the button reads in place of its
+/// text after a short tap; `None` while a finger holds it.
+///
+/// The builder never sets a hold: the spec knows no finger. The device does, while one is on
+/// the panel (`specte_device::Session`), and a screen built again has none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HoldVm {
+    pub button: usize,
+    pub done: u32,
+    pub words: Option<&'static str>,
+}
+
+/// How far a hold is when it is whole ([`HoldVm::done`]).
+pub const HELD: u32 = 1000;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
@@ -726,6 +744,9 @@ pub struct ScreenWidgets {
     pub pages: Vec<PageVm>,
     pub background: String,
     pub topbar: String,
+    /// a hold on one of the buttons, or the words a short tap left on it ([`HoldVm`]);
+    /// `None` from the builder
+    pub hold: Option<HoldVm>,
 }
 
 /// What [`widget_trace`] says of one widget of a template: the reading `port/rendered.json`
@@ -888,6 +909,7 @@ fn widgets_of(
         pages: vec![],
         background,
         topbar,
+        hold: None,
     };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {

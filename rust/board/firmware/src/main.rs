@@ -68,7 +68,7 @@ use specte_device::timed::Stats;
 use specte_device::timed::TimedCrypto;
 use specte_device::{Board, Flow, Scanner, ScannerTold, Session};
 use specte_model::{Clock, Model, Spec, Var};
-use specte_render::{draw as draw_screen, present, Canvas};
+use specte_render::{bar, draw as draw_screen, present, present_part, Canvas};
 use static_cell::StaticCell;
 use stm32_metapac::USART3 as CONSOLE_REGS;
 
@@ -369,6 +369,24 @@ where
     facts.present_ms = present_ms;
     facts.worst_draw_ms = facts.worst_draw_ms.max(facts.last_draw_ms);
     (draw_ms, present_ms)
+}
+
+/// The bar of a hold on a button moved on ([`Session::take_bar`]): the bar alone is drawn
+/// again and handed to the panel. Not the whole screen, as [`show`] draws it: that takes
+/// about 200 ms on this board, and would keep the loop from the touch controller that long,
+/// while the hold is judged on every reading.
+fn show_bar<D>(session: &Session, pixels: &mut [Rgb888], panel: &mut D, button: usize)
+where
+    D: DrawTarget<Color = Rgb888>,
+{
+    let size = Size::new(FB_WIDTH as u32, FB_HEIGHT as u32);
+    let Some(mut canvas) = Canvas::new(pixels, size) else {
+        return;
+    };
+    let Some(part) = bar(&mut canvas, session.screen(), button) else {
+        return;
+    };
+    let _ = present_part(&canvas, part, panel);
 }
 
 /// Fill the heap with a pattern and read it back: SDRAM that is not wired right fails here.
@@ -750,7 +768,8 @@ async fn main(spawner: Spawner) {
                 });
                 // a slide of the finger scrolls the page that is up, a tap is the command of
                 // the widget it lands on: what the device does with a finger is the device's
-                if let Some(ev) = session.touch(&mut pointer, &mut slide, reading, &mut out) {
+                let event = session.touch(&mut pointer, &mut slide, reading, &mut out);
+                if let Some(ev) = event {
                     events += 1;
                     console
                         .line(format_args!(
@@ -762,9 +781,12 @@ async fn main(spawner: Spawner) {
                             events,
                         ))
                         .await;
-                    console.lines(&out).await;
-                    out.clear();
                 }
+                // what the finger made the device say goes out at once: a hold on Confirm
+                // that comes to its count says its lines while the finger is still down,
+                // and the pointer tells nothing then
+                console.lines(&out).await;
+                out.clear();
             }
         }
         facts.tx_errors += console.tx_errors;
@@ -773,7 +795,11 @@ async fn main(spawner: Spawner) {
         // whether the one on the panel is past (`Session::refresh`), and the ticker above wakes
         // the loop every 20 ms, so a frame is never more than that late
         session.refresh();
-        // the answer goes out first; then the panel shows what the answer was about
+        // the answer goes out first; then the panel shows what the answer was about: the
+        // bar of a hold alone where only it moved, else the whole screen
+        if let Some(button) = session.take_bar() {
+            show_bar(&session, &mut pixels, &mut fb, button);
+        }
         if session.take_screen().is_some() {
             show(&session, &mut pixels, &mut fb, &mut facts);
         }

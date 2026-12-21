@@ -550,10 +550,22 @@ thing it carries is the first screen. The rules are in the module docs of
   called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
   (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
-  answered with the same lines. A finger that moves scrolls the page that is up, a row of
-  the page for a row of its way, and taps nothing (`specte_device::Session::touch`, #144);
-  a push past an end of the page, even less than a row, is forgotten, so that the way back
-  starts at once.
+  answered with the same lines, with one exception, the next point. A finger that moves
+  scrolls the page that is up, a row of the page for a row of its way, and taps nothing
+  (`specte_device::Session::touch`, #144); a push past an end of the page, even less than a
+  row, is forgotten, so that the way back starts at once.
+- **The Confirm button of the screens that sign is pressed by holding it** (#535): on the
+  confirmation of a transaction (`tx.confirm`) and of a message (`prompt.signmessage`), a
+  press on Confirm begins a hold, and the press is made on the first reading, after a second
+  (`Session::HOLD_NS`), that finds the finger still on the button. A bar fills along the
+  bottom of the button meanwhile; the bar alone is handed to the panel (`Session::take_bar`,
+  `show_bar` in `firmware/src/main.rs`), as a whole screen costs about 200 ms to draw. **A
+  tap on Confirm confirms nothing and refuses nothing**: the request waits, and the button
+  reads "hold to confirm" until the screen is shown again. A lift before the count, a finger
+  that leaves the button or a page that moves under it ends the hold. Cancel is a tap, and the
+  console's `click` on Confirm stays a tap. Not seen on a board: the hold is read by the host
+  tests, the bar and the words from pixels on the host, the firmware built for the board and
+  not run on it.
   Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
   event. A tool makes the slide with `{"cmd":"slide","rows":N}` (`Session::slide`): a finger
   that is not on the panel, through the same pointer and slide. It answers the screen and an
@@ -912,8 +924,8 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   after restarts of the board; the card set up from the host through the console of the
   board (the feature `card-relay`).
 
-Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
-mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
+Not done on the board: a tap on the panel by a hand, and the hold of Confirm that presses
+the screens that sign (#535), a photograph of it, the SD card, mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
 judged: the key does not change on this image (defect 5, taken by #51 on `main`: not run on
 the board since). The device keeps no key and no PIN over a power
 cycle: every boot asks for the words again (the wallets the host brought and the label are

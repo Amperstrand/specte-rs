@@ -50,6 +50,15 @@ pub fn hit<'a>(screen: &'a ScreenWidgets, x: i64, y: i64) -> Option<Tap<'a>> {
         })
 }
 
+/// The button a tap at (`x`, `y`) lands on ([`hit`]), by its rank among the buttons of the
+/// screen; `None` where it lands on no button.
+pub fn button_at(screen: &ScreenWidgets, x: i64, y: i64) -> Option<usize> {
+    let Tap::Button(under) = hit(screen, x, y)? else {
+        return None;
+    };
+    screen.buttons.iter().position(|b| core::ptr::eq(b, under))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -113,6 +122,7 @@ mod tests {
             pages: Vec::new(),
             background: String::new(),
             topbar: String::new(),
+            hold: None,
         }
     }
 
@@ -188,6 +198,31 @@ mod tests {
             vec![],
         );
         assert_eq!(which(&s, 120, 735), Some("Cancel"));
+    }
+
+    #[test]
+    fn a_button_is_named_by_its_rank_and_it_is_the_one_under_the_tap() {
+        let s = screen(
+            vec![
+                button(0, 700, 480, 70, "Cancel", true),
+                button(20, 700, 215, 70, "Yes", true),
+                button(245, 700, 215, 70, "No", true),
+            ],
+            vec![switch(0, 0, "qr")],
+            vec![],
+        );
+        assert_eq!(button_at(&s, 350, 735), Some(2), "the No over the Cancel");
+        assert_eq!(
+            button_at(&s, 10, 735),
+            Some(0),
+            "the Cancel where only it lies"
+        );
+        assert_eq!(
+            button_at(&s, 240, 735),
+            Some(0),
+            "between Yes and No: the Cancel under them"
+        );
+        assert_eq!(button_at(&s, 50, 20), None, "the switch is no button");
     }
 
     #[test]

@@ -212,6 +212,7 @@ fn alone(vm: &ScreenWidgets, kind: Option<usize>) -> ScreenWidgets {
         arcs: if some(6) { vm.arcs.clone() } else { vec![] },
         mboxes: if some(7) { vm.mboxes.clone() } else { vec![] },
         buttons: if some(8) { vm.buttons.clone() } else { vec![] },
+        hold: None,
     }
 }
 
