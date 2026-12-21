@@ -143,7 +143,9 @@ request nothing waits (#535). The Confirm button of the screens that sign (`tx.c
 `prompt.signmessage`) is pressed by holding it: a press on it begins a hold, and the press
 is made on the first reading, after a count of a second on the clock of the model
 (`Session::HOLD_NS`), that finds the finger still on the button of the screen it went down
-on. A lift before the count confirms nothing and refuses nothing, and the button reads
+on, after what the reading did to the page: a slide of the finger that moves the page ends
+the hold on that reading as on any other. A lift before the count confirms nothing and
+refuses nothing, and the button reads
 "hold to confirm" until the screen is shown again; a finger that leaves the button, a page
 that moves under it or a screen that comes up under it ends the hold the same way. The
 panel alone shows the hold: a bar along the bottom of the button (`ScreenWidgets::hold`,

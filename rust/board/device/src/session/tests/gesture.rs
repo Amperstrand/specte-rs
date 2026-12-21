@@ -13,8 +13,10 @@
 //! The Confirm button of the screens that sign is pressed by holding it (#535): a press on it
 //! begins a hold, and the press is made on the first reading, after [`HOLD_NS`], that finds the
 //! finger still on the button of the screen it went down on. A lift before it confirms nothing,
-//! and the button says "hold to confirm". The console hears of a hold only what a tap on the
-//! button would have said, when the press is made.
+//! and the button says "hold to confirm". The hold is judged after what each reading did to the
+//! page: a slide that moves the page under the finger ends it, on the reading after the count
+//! as on any other. The console hears of a hold only what a tap on the button would have said,
+//! when the press is made.
 
 use super::*;
 use crate::pointer::{Phase, Pointer, PointerEvent, Sample, Slide, MOVE_PX};
@@ -1016,6 +1018,99 @@ fn a_finger_that_moves_within_confirm_still_holds_it() {
     );
 }
 
+/// #535. A hold is judged after what its reading did to the page. A finger that slides a row
+/// up while it holds Confirm, and stays within the button, moves the review and ends the
+/// hold, whether the slide is read one poll before the count or on the first reading after
+/// it: no reading that moved the page under the finger makes the press.
+#[test]
+fn a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading() {
+    let mut s = review(60);
+    let (x, low, high) = {
+        let confirm = s
+            .screen()
+            .buttons
+            .iter()
+            .find(|b| b.text == "Confirm")
+            .expect("Confirm");
+        let line_h = s.screen().pages[0].line_h;
+        // low in the button, so that a row up from there is within it still
+        assert!(
+            line_h < confirm.h - 16,
+            "a row is {line_h} px, the button {} px tall",
+            confirm.h
+        );
+        (
+            confirm.x + confirm.w / 2,
+            confirm.y + confirm.h - 8,
+            confirm.y + confirm.h - 8 - line_h,
+        )
+    };
+    let (mut pointer, mut slide) = (Pointer::new(MOVE_PX), Slide::new());
+    assert_eq!(s.screen().pages[0].first, 0);
+
+    // a slide on the first reading after the count: the page moves and the hold ends, as it
+    // does before the count, and nothing is confirmed
+    let (down, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, low)));
+    assert_eq!(down.map(|e| e.phase), Some(Phase::Down));
+    assert!(
+        said.is_empty(),
+        "a finger that comes down presses nothing yet: {said:?}"
+    );
+    assert_eq!(
+        s.screen().hold.map(|h| h.button),
+        Some(confirm_rank(&s)),
+        "the hold began on Confirm"
+    );
+    later(&mut s, HOLD_MS);
+    let (moved, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, high)));
+    assert_eq!(moved.map(|e| e.phase), Some(Phase::Move), "{moved:?}");
+    assert_eq!(s.screen().pages[0].first, 1, "the page moved a row");
+    assert!(
+        said.is_empty() && s.model().state == "tx.confirm",
+        "nothing is confirmed: {said:?}"
+    );
+    assert!(
+        s.screen().hold.is_none(),
+        "and the hold ended with the page"
+    );
+
+    // the finger stays, and comes up where it is: nothing more
+    let (rest, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, high)));
+    assert!(rest.is_none() && said.is_empty(), "{rest:?} {said:?}");
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(up.map(|e| e.tap), Some(false));
+    assert!(said.is_empty(), "{said:?}");
+
+    // the same slide one poll before the count ends the hold the same way
+    let (down, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, low)));
+    assert_eq!(down.map(|e| e.phase), Some(Phase::Down));
+    assert!(said.is_empty(), "{said:?}");
+    later(&mut s, HOLD_MS / 2);
+    let (moved, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, high)));
+    assert_eq!(moved.map(|e| e.phase), Some(Phase::Move), "{moved:?}");
+    assert_eq!(s.screen().pages[0].first, 2, "the page moved a row again");
+    assert!(
+        said.is_empty() && s.model().state == "tx.confirm",
+        "nothing is confirmed: {said:?}"
+    );
+    assert!(s.screen().hold.is_none());
+    later(&mut s, HOLD_MS);
+    let (rest, said) = finger(&mut s, &mut pointer, &mut slide, Some((x, high)));
+    assert!(rest.is_none() && said.is_empty(), "{rest:?} {said:?}");
+    let (up, said) = finger(&mut s, &mut pointer, &mut slide, None);
+    assert_eq!(up.map(|e| e.tap), Some(false));
+    assert!(said.is_empty(), "{said:?}");
+
+    // and a finger that holds still makes the press: the screen the spec gives a click on
+    // Confirm of the review
+    let said = hold(&mut s, &mut pointer, &mut slide, (x, low));
+    assert!(
+        said.iter()
+            .any(|e| e["event"] == "ack" && e["cmd"] == "click" && e["ok"] == true),
+        "the press is made: {said:?}"
+    );
+    assert_ne!(s.model().state, "tx.confirm", "{said:?}");
+}
 /// #535. A screen that comes up under a finger holding Confirm is nobody's: the hold ended
 /// with the screen it began on, and the finger that stays on it and comes up presses nothing
 /// on the screen that came up.

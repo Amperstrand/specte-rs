@@ -930,6 +930,10 @@
         },
         {
           "file": "rust/board/device/src/session/tests/gesture.rs",
+          "test": "a_page_that_slides_under_a_holding_finger_ends_the_hold_on_any_reading"
+        },
+        {
+          "file": "rust/board/device/src/session/tests/gesture.rs",
           "test": "a_finger_that_moves_within_confirm_still_holds_it"
         },
         {
