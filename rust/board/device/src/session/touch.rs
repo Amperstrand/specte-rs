@@ -80,7 +80,7 @@ impl Session {
     /// is no press on the screen begins no hold, and says nothing. The lift of a hold is no
     /// tap, whatever the hold came to.
     ///
-    /// The panel alone shows the hold: a bar on the button follows the clock
+    /// The panel alone shows the hold: blocks at the top of the screen follow the clock
     /// ([`Session::take_bar`]), and the words are the button's. The console hears what a tap
     /// on the button would have said, when the press is made: its `click` stays a tap, as the
     /// legacy's is. The event is returned for the console to say it, with `tap` as the device
@@ -188,7 +188,7 @@ impl Session {
     /// A reading while a finger holds the Confirm button, taken before the pointer and the
     /// page see to it. The finger must still be on the button of the screen it went down on:
     /// a page that moved under it ends the hold, and so does leaving the button, which says
-    /// why on the button. The bar on the button follows the clock. Whether the hold counts is
+    /// why on the button. The blocks of the hold follow the clock. Whether the hold counts is
     /// [`Session::complete_hold`], after the reading had its effect on the page.
     fn follow_hold(&mut self, reading: Option<Sample>) {
         let Some(h) = self.hold else {
@@ -206,7 +206,7 @@ impl Session {
             self.says_hold(h.button);
             return;
         }
-        // the bar on the button follows the clock, a step at a time
+        // the blocks of the hold follow the clock, a step at a time
         let elapsed = self.model.now_ns().saturating_sub(h.began);
         let done = hold_done(elapsed);
         if self.screen.hold.map(|shown| shown.done) != Some(done) {

@@ -1,0 +1,4 @@
+hold-confirm-before: counted 0, expected 0; at the block centres 100  98 100  99  99  98 100 101 101  98; between them  97 100 100  98 100  98 100  99  98
+hold-confirm-200: counted 2, expected 2; at the block centres 223 226 100  99 100 100 100 101  99  99; between them 114 100 100  98  99  98 100  98  98
+hold-confirm-500: counted 5, expected 5; at the block centres 224 227 226 225 225  99 100 101 100  99; between them 109 107 106 104 102 100 101  98  98
+hold-confirm-980: counted 10, expected 10; at the block centres 224 226 224 225 222 223 223 222 222 221; between them 114 110 111 109 112 110 113 112 113

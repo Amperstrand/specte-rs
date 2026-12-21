@@ -30,11 +30,18 @@ const SPINNER_SWEEP: i32 = 30;
 const THUMB: i32 = 6;
 const THUMB_LEAST: i32 = 40;
 const THUMB_GAP: i32 = 8;
-/// The bar of a hold on a button: how tall, how far above the bottom of the button, and how
-/// far in from its sides, clear of the rounded corners.
-const HOLD_BAR: i32 = 6;
-const HOLD_GAP: i32 = 6;
-const HOLD_INSET: i32 = BUTTON_RADIUS;
+/// The blocks of a hold on a button: how many, how wide, how tall, and the gap between two.
+/// They lie across the top of the screen, under the bar of the network ([`TOP_BAR`]), where no
+/// finger on the button hides them: the pad of a finger is about as wide as the button is tall
+/// (70 px on a panel of 0.13 mm a pixel), so anything drawn inside the button is under the
+/// finger for as long as it holds. Ten blocks that light one by one, bright on the background
+/// and at least 12 px on a side, are what the camera of the bench can count: it is tilted and
+/// soft, the face of a button comes out half way to white in its photos, and the wrap over the
+/// panel throws highlights, so it loses a thin line and a shade on a shade.
+pub const HOLD_BLOCKS: u32 = 10;
+pub const HOLD_BLOCK: u32 = 40;
+pub const HOLD_LINE: u32 = 12;
+const HOLD_GAP: u32 = 8;
 
 /// The colour of a `#RRGGBB` of the theme; black when the text is not one.
 pub fn parse_color(hex: &str) -> Rgb888 {
@@ -76,8 +83,9 @@ where
 }
 
 /// Draw the screen: what the view model holds, in the order the simulator's window holds it.
-/// A hold on a button ([`ScreenWidgets::hold`]) is drawn with its button: the words of a short
-/// tap in place of its text, and the bar of the hold along its bottom.
+/// A hold on a button ([`ScreenWidgets::hold`]) is drawn in two places: the words of a short
+/// tap in place of its button's text, and the blocks of the hold across the top of the
+/// screen.
 pub fn draw<C: TrueColor>(canvas: &mut Canvas<'_, C>, vm: &ScreenWidgets) {
     canvas.clear(parse_color(&vm.background).into());
     canvas.fill(
@@ -111,14 +119,21 @@ pub fn draw<C: TrueColor>(canvas: &mut Canvas<'_, C>, vm: &ScreenWidgets) {
     for (at, b) in vm.buttons.iter().enumerate() {
         button(canvas, b, vm.hold.filter(|h| h.button == at));
     }
+    if let Some(h) = vm.hold {
+        if let Some(b) = vm.buttons.get(h.button).filter(|b| b.enabled) {
+            let width = canvas.size().width;
+            hold_line(canvas, width, b, h.done);
+        }
+    }
 }
 
-/// The bar of a hold on a button, as [`draw`] draws it on the `at`-th button of the screen:
-/// drawn again alone, and the part of the canvas it lies in, for a device to hand to the
-/// panel ([`present_part`]) when the hold moved on and nothing else on the screen did. The
-/// bar lies inside the button, clear of its text, so the pixels around it are as a whole
-/// draw leaves them. `None` where the screen holds no hold on that button, or the button
-/// cannot be pressed: translucent as it is, the bar would not be what `draw` draws.
+/// The blocks of a hold on a button, as [`draw`] draws them for the `at`-th button of the
+/// screen: drawn again alone, and the part of the canvas they lie in, for a device to hand to
+/// the panel ([`present_part`]) when the hold moved on and nothing else on the screen did.
+/// The blocks lie under the bar of the network, across the width of the screen, where every
+/// screen leaves its background, so the pixels around them are as a whole draw leaves them.
+/// `None` where the screen holds no hold on that button, no block is lit, or the button
+/// cannot be pressed: a whole draw draws none there either.
 pub fn bar<C: TrueColor>(
     canvas: &mut Canvas<'_, C>,
     vm: &ScreenWidgets,
@@ -126,8 +141,9 @@ pub fn bar<C: TrueColor>(
 ) -> Option<Rectangle> {
     let hold = vm.hold.filter(|h| h.button == at)?;
     let b = vm.buttons.get(at).filter(|b| b.enabled)?;
-    hold_bar(canvas, b, hold.done);
-    canvas.part(hold_track(b))
+    let width = canvas.size().width;
+    hold_line(canvas, width, b, hold.done)?;
+    canvas.part(hold_track(width))
 }
 
 /// Hand a part of a finished picture to the panel: the pixels of the canvas inside `rect`,
@@ -374,8 +390,8 @@ fn message_box<C: TrueColor>(canvas: &mut Canvas<'_, C>, m: &MboxVm) {
 }
 
 /// A button: solid when it can be pressed, half transparent when it cannot. Under a hold
-/// the words of a short tap stand in place of its text, and the bar of the hold lies along
-/// its bottom.
+/// the words of a short tap stand in place of its text; the blocks of the hold are not
+/// drawn here, but across the top of the screen ([`hold_line`]).
 fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, hold: Option<HoldVm>) {
     let rect = rect(b.x, b.y, b.w, b.h);
     let color = parse_color(&b.color);
@@ -398,32 +414,61 @@ fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, hold: Option<Hold
             alpha: if b.enabled { u8::MAX } else { 127 },
         },
     );
-    if let Some(h) = hold {
-        hold_bar(canvas, b, h.done);
-    }
 }
 
-/// The box the bar of a hold on a button lies in: along the bottom of the button, clear of
-/// its rounded corners and of its text.
-fn hold_track(b: &BtnVm) -> Rectangle {
+/// The box the blocks of a hold lie in, on a screen `width` pixels wide: across the whole
+/// width, right under the bar of the network ([`TOP_BAR`]).
+fn hold_track(width: u32) -> Rectangle {
     rect(
-        b.x + i64::from(HOLD_INSET),
-        b.y + b.h - i64::from(HOLD_GAP + HOLD_BAR),
-        b.w - 2 * i64::from(HOLD_INSET),
-        i64::from(HOLD_BAR),
+        0,
+        i64::from(TOP_BAR),
+        i64::from(width),
+        i64::from(HOLD_LINE),
     )
 }
 
-/// The bar of a hold `done` of [`HELD`] on a button: its track in the colour of the button,
-/// and the bar in the colour of the button's text, filling from the left.
-fn hold_bar<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, done: u32) {
-    let track = hold_track(b);
-    canvas.fill(track, parse_color(&b.color).into());
-    let filled = track.size.width * done.min(HELD) / HELD;
-    canvas.fill(
-        Rectangle::new(track.top_left, Size::new(filled, track.size.height)),
-        parse_color(&b.text_color).into(),
-    );
+/// How many of the [`HOLD_BLOCKS`] blocks of a hold are lit at `done` of [`HELD`]: the first
+/// lights as the hold begins, the last a tenth before the whole.
+pub fn hold_lit(done: u32) -> u32 {
+    let tenths = HELD / HOLD_BLOCKS;
+    done.min(HELD).div_ceil(tenths)
+}
+
+/// The `at`-th of the [`HOLD_BLOCKS`] blocks of a hold, on a screen `width` pixels wide: the
+/// blocks are spread over the width with a gap between two and half of it at each end. On a
+/// screen with no spare room they start at its edge, and what runs past the other is cut.
+fn hold_block(width: u32, at: u32) -> Rectangle {
+    let width = width.max(HOLD_BLOCKS * HOLD_BLOCK);
+    let spare = width - HOLD_BLOCKS * HOLD_BLOCK;
+    let gap = (spare / (HOLD_BLOCKS * 2 - 1)).max(HOLD_GAP);
+    let side = spare.saturating_sub(gap * (HOLD_BLOCKS - 1)) / 2;
+    let x = side + at * (HOLD_BLOCK + gap);
+    rect(
+        i64::from(x),
+        i64::from(TOP_BAR),
+        i64::from(HOLD_BLOCK),
+        i64::from(HOLD_LINE),
+    )
+}
+
+/// The blocks of a hold `done` of [`HELD`] on a button, on a screen `width` pixels wide: as
+/// many as [`hold_lit`] says, from the left, in the colour of the button's text, and nothing
+/// where a block is not lit. Nothing before the hold begins, and nothing to draw ([`None`])
+/// where the blocks would lie off the canvas.
+fn hold_line<C: TrueColor>(
+    canvas: &mut Canvas<'_, C>,
+    width: u32,
+    b: &BtnVm,
+    done: u32,
+) -> Option<()> {
+    if hold_lit(done) == 0 {
+        return None;
+    }
+    canvas.part(hold_track(width))?;
+    for at in 0..hold_lit(done) {
+        canvas.fill(hold_block(width, at), parse_color(&b.text_color).into());
+    }
+    Some(())
 }
 
 /// Hand a finished picture to the panel: every pixel, in the order the target takes them.
@@ -448,6 +493,34 @@ mod tests {
         for other in ["", "#19243", "#19G432", "192432", "#19243200", "# 19243"] {
             assert_eq!(parse_color(other), Rgb888::BLACK, "{other:?}");
         }
+    }
+
+    #[test]
+    fn the_blocks_are_spread_over_the_width_with_a_gap_between_two() {
+        let first = hold_block(480, 0);
+        let last = hold_block(480, HOLD_BLOCKS - 1);
+        assert_eq!(
+            (first.top_left.x, first.size.width),
+            (4, HOLD_BLOCK),
+            "the first block, with half a gap at the left"
+        );
+        assert_eq!(
+            (last.top_left.x, last.size.width),
+            (436, HOLD_BLOCK),
+            "the last block, with half a gap at the right"
+        );
+        assert_eq!(
+            hold_block(480, 1).top_left.x - first.top_left.x,
+            i32::try_from(HOLD_BLOCK + HOLD_GAP).unwrap(),
+            "the gap between two"
+        );
+        assert_eq!(first.size.height, HOLD_LINE);
+        // on the panel the blocks span 4..476 of its 480: clear of both edges
+        assert_eq!(last.top_left.x + last.size.width as i32, 476);
+        // a screen narrower than its blocks, with no spare room for a gap at the ends, is
+        // laid out from its edge: what runs past the other edge is cut there, as every fill is
+        assert_eq!(hold_block(300, 0).top_left.x, 0);
+        assert_eq!(hold_block(300, 9).top_left.x, 432);
     }
 
     #[test]
@@ -548,40 +621,67 @@ mod tests {
             .collect()
     }
 
-    /// The track of the bar of a hold on the Confirm button: 190 px wide and 6 tall, 6 px
-    /// above the bottom of the button.
-    fn in_the_track(p: (usize, usize)) -> bool {
-        (260..450).contains(&p.0) && (758..764).contains(&p.1)
+    /// Where the blocks of a hold lie: across the width of the screen, 12 px tall, right
+    /// under the 5 px of the bar of the network. Nowhere near the button, so that a finger
+    /// holding it cannot hide them.
+    fn on_the_line(p: (usize, usize)) -> bool {
+        (0..480).contains(&p.0) && (5..17).contains(&p.1)
+    }
+
+    /// Whether `(x, y)` is inside the `at`-th of the ten blocks, 40 px wide and 8 apart.
+    fn in_block(at: usize, p: (usize, usize)) -> bool {
+        (4 + at * 48..44 + at * 48).contains(&p.0) && (5..17).contains(&p.1)
     }
 
     #[test]
-    fn a_hold_draws_a_bar_along_the_bottom_of_its_button_in_the_colour_of_its_text() {
+    fn a_hold_lights_its_blocks_across_the_top_of_the_screen_in_the_colour_of_its_button_s_text() {
         let plain = pixels(&screen_with(None));
         let half = pixels(&screen_with(Some((500, None))));
-        // only the track of the bar changed: the text and all around it are as they were
+        // only the blocks changed: the button, its text and all around are as they were
         let differ = changed(&plain, &half);
         assert!(!differ.is_empty());
-        assert!(differ.iter().all(|p| in_the_track(*p)));
-        // half of it is filled from the left, in the colour of the text; the rest of the
-        // track is the colour of the button
-        let button = Rgb888::new(0x1F, 0x25, 0x30);
-        assert_eq!(half[760 * 480 + 300], Rgb888::WHITE, "inside the bar");
+        assert!(differ.iter().all(|p| on_the_line(*p)));
+        // five of the ten are lit, from the left, in the colour of the button's text; the
+        // rest is the background, as it was
+        for at in 0..10 {
+            let lit = at < 5;
+            assert_eq!(
+                half[10 * 480 + 24 + at * 48] != plain[10 * 480 + 24 + at * 48],
+                lit
+            );
+            assert_eq!(
+                half[10 * 480 + 24 + at * 48] == Rgb888::WHITE,
+                lit,
+                "block {at}"
+            );
+        }
+        assert!(differ.iter().all(|p| (0..5).any(|at| in_block(at, *p))));
+        assert_eq!(differ.len(), 5 * 40 * 12);
+        // the rows above and below the blocks are as they were
+        for (y, what) in [
+            (4usize, "the last row of the bar of the network"),
+            (17, "below"),
+        ] {
+            assert_eq!(half[y * 480 + 100], plain[y * 480 + 100], "{what}");
+        }
+        // no pixel of the button changed
+        assert!(differ.iter().all(|&(_, y)| y < 17));
+        // a tenth more lights one block more; the whole hold lights the tenth
         assert_eq!(
-            half[760 * 480 + 354],
-            Rgb888::WHITE,
-            "the bar is 95 px wide"
+            changed(&half, &pixels(&screen_with(Some((501, None))))).len(),
+            40 * 12
         );
-        assert_eq!(half[760 * 480 + 355], button);
-        assert_eq!(half[760 * 480 + 440], button);
-        // the whole hold fills the track, and an empty one draws nothing
         let whole = pixels(&screen_with(Some((HELD, None))));
-        assert!(changed(&plain, &whole).iter().all(|p| in_the_track(*p)));
-        assert_eq!(changed(&whole, &half).len(), 95 * 6);
+        assert!(changed(&plain, &whole).iter().all(|p| on_the_line(*p)));
+        assert!(changed(&plain, &whole)
+            .iter()
+            .all(|p| (0..10).any(|at| in_block(at, *p))));
+        assert_eq!(changed(&whole, &half).len(), 5 * 40 * 12);
+        // an empty hold draws nothing, and more than the whole is the whole
         assert_eq!(
             changed(&plain, &pixels(&screen_with(Some((0, None))))),
             Vec::<(usize, usize)>::new()
         );
-        // and the bar grows past nothing: more than the whole is the whole
         assert_eq!(
             changed(&whole, &pixels(&screen_with(Some((HELD + 7, None))))),
             Vec::<(usize, usize)>::new()
@@ -589,38 +689,50 @@ mod tests {
     }
 
     #[test]
-    fn the_bar_alone_is_what_the_whole_draw_makes_of_it_and_only_it_is_handed_over() {
+    fn as_many_blocks_are_lit_as_the_hold_is_far_in_tenths() {
+        assert_eq!((hold_lit(0), hold_lit(1), hold_lit(100)), (0, 1, 1));
+        assert_eq!((hold_lit(101), hold_lit(500), hold_lit(900)), (2, 5, 9));
+        assert_eq!(
+            (hold_lit(901), hold_lit(HELD), hold_lit(HELD + 7)),
+            (10, 10, 10)
+        );
+    }
+
+    #[test]
+    fn the_blocks_alone_are_what_the_whole_draw_makes_of_them_and_only_they_are_handed_over() {
         let whole = pixels(&screen_with(Some((500, None))));
-        // the bar drawn again alone, on a picture drawn without it
+        // the blocks drawn again alone, on a picture drawn without them
         let mut pixels = pixels(&screen_with(None));
         let mut canvas = Canvas::new(&mut pixels, size()).unwrap();
-        let part = bar(&mut canvas, &screen_with(Some((500, None))), 0).expect("the bar");
-        assert_eq!(
-            part,
-            Rectangle::new(Point::new(260, 758), Size::new(190, 6))
-        );
+        let part = bar(&mut canvas, &screen_with(Some((500, None))), 0).expect("the blocks");
+        assert_eq!(part, Rectangle::new(Point::new(0, 5), Size::new(480, 12)));
         assert_eq!(
             canvas.as_pixels(),
             whole,
-            "the bar alone makes the picture whole"
+            "the blocks alone make the picture whole"
         );
         // and only that part is handed to a panel
         let mut panel_pixels = vec![Rgb888::MAGENTA; (480 * 800) as usize];
         let mut panel = Canvas::new(&mut panel_pixels, size()).unwrap();
         present_part(&canvas, part, &mut panel).unwrap();
         let handed = changed(&panel_pixels, &whole);
-        assert_eq!(handed.len(), (480 * 800 - 190 * 6) as usize);
-        assert!(handed.iter().all(|p| !in_the_track(*p)));
-        assert_eq!(panel_pixels[760 * 480 + 300], Rgb888::WHITE);
+        assert_eq!(handed.len(), (480 * 800 - 480 * 12) as usize);
+        assert!(handed.iter().all(|p| !on_the_line(*p)));
+        assert_eq!(panel_pixels[10 * 480 + 100], Rgb888::WHITE);
         assert_eq!(
-            panel_pixels[10 * 480 + 10],
+            panel_pixels[10 * 480 + 300],
+            Rgb888::new(0x19, 0x24, 0x32),
+            "a block that is not lit is the background"
+        );
+        assert_eq!(
+            panel_pixels[760 * 480 + 300],
             Rgb888::MAGENTA,
-            "outside the part"
+            "the button is not handed over"
         );
     }
 
     #[test]
-    fn there_is_no_bar_to_hand_over_where_the_screen_holds_none() {
+    fn there_are_no_blocks_to_hand_over_where_the_screen_holds_none() {
         let mut pixels = vec![Rgb888::BLACK; (480 * 800) as usize];
         let mut canvas = Canvas::new(&mut pixels, size()).unwrap();
         assert!(bar(&mut canvas, &screen_with(None), 0).is_none());
@@ -638,6 +750,12 @@ mod tests {
         let mut disabled = screen_with(Some((500, None)));
         disabled.buttons[0].enabled = false;
         assert!(bar(&mut canvas, &disabled, 0).is_none());
+        // a hold that has not begun to fill
+        assert!(bar(&mut canvas, &screen_with(Some((0, None))), 0).is_none());
+        // a screen too small to hold the blocks
+        let mut tiny = vec![Rgb888::BLACK; 4];
+        let mut tiny = Canvas::new(&mut tiny, Size::new(2, 2)).unwrap();
+        assert!(bar(&mut tiny, &screen_with(Some((500, None))), 0).is_none());
         // a part off the canvas hands nothing over
         let mut panel_pixels = vec![Rgb888::MAGENTA; 4];
         let mut panel = Canvas::new(&mut panel_pixels, Size::new(2, 2)).unwrap();
@@ -656,10 +774,11 @@ mod tests {
         let words = pixels(&screen_with(Some((0, Some("hold to confirm")))));
         let differ = changed(&plain, &words);
         assert!(!differ.is_empty(), "the words are drawn");
-        // within the button, and clear of the bar along its bottom
+        // within the button, and nowhere else: the blocks of a hold are not drawn for
+        // words alone
         assert!(differ
             .iter()
-            .all(|&(x, y)| (250..460).contains(&x) && (700..758).contains(&y)));
+            .all(|&(x, y)| (250..460).contains(&x) && (700..770).contains(&y)));
         let xs = differ.iter().map(|&(x, _)| x).collect::<Vec<_>>();
         let (lo, hi) = (*xs.iter().min().unwrap(), *xs.iter().max().unwrap());
         assert!(

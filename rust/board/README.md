@@ -444,6 +444,20 @@ not turn on.
 - Panel: NT35510, 480 by 800, ARGB8888, in SDRAM from `0xC0000000`. The heap is the
   SDRAM behind the panel.
 - Touch: FT6X06 on I2C1.
+- **What the camera of the bench reads of the panel** (#540; from its photo of 2026-12-09,
+  `docs/research/experiments/2026-12-09-touch-on-the-panel/01-panel-before-960.jpg`, so these
+  are the numbers of that one photo): a 960 by 720 frame; the board on its side, its top to
+  the left, seen from aside and tilted about 13°, so that the 800 px of the panel are about
+  650 px of the photo and its 480 px about 330; soft. It lifts the middle of the range: the
+  dark background of the theme comes out at about 96 of 255, the face of a button (97 on the
+  panel) at 142 to 177 across the panel, white at about 227; and the wrap over the panel
+  throws highlights as bright as white. So, for anything a test is to read from a photo of the
+  panel: bright on the background, where white keeps about 130 levels (on a button about 60,
+  beside highlights as big); 12 px or more on every side; and counted in whole blocks, not
+  placed by an edge. A frame is set upright by the four corners of its lit panel, and a block
+  is lit against a threshold taken from the frame. The blocks of the hold follow this rule;
+  they were checked in frames made to these numbers, not in a photo of a board
+  (`docs/research/experiments/2026-12-21-hold-blocks-for-the-camera/`).
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
@@ -557,9 +571,13 @@ thing it carries is the first screen. The rules are in the module docs of
 - **The Confirm button of the screens that sign is pressed by holding it** (#535): on the
   confirmation of a transaction (`tx.confirm`) and of a message (`prompt.signmessage`), a
   press on Confirm begins a hold, and the press is made on the first reading, after a second
-  (`Session::HOLD_NS`), that finds the finger still on the button. A bar fills along the
-  bottom of the button meanwhile; the bar alone is handed to the panel (`Session::take_bar`,
-  `show_bar` in `firmware/src/main.rs`), as a whole screen costs about 200 ms to draw. **A
+  (`Session::HOLD_NS`), that finds the finger still on the button. Meanwhile ten blocks
+  across the top of the screen, right under the bar of the network, light up one by one, in
+  the colour of the button's text: not on the button, where the finger that holds it would
+  hide them (#540), and bright on the background, 12 px tall, as the camera of the bench can
+  count them ("What the camera of the bench reads", below). The blocks alone are handed to
+  the panel (`Session::take_bar`, `show_bar` in `firmware/src/main.rs`),
+  as a whole screen costs about 200 ms to draw. **A
   tap on Confirm confirms nothing and refuses nothing**: the request waits, and the button
   reads "hold to confirm" until the screen is shown again. A lift before the count, a finger
   that leaves the button or a page that moves under it ends the hold. Cancel is a tap, and the

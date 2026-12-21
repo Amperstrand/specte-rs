@@ -16,10 +16,12 @@
 //! left arrow) are drawn as shapes.
 //!
 //! A hold on a button (`specte_model::HoldVm`: what the device makes of a finger that stays on
-//! the Confirm button of a screen that signs) is drawn with its button: a bar along its bottom,
-//! and the words of a short tap in place of its text. The bar can be drawn again alone
-//! ([`bar`]) and handed to the panel alone ([`present_part`]), so that a device shows it
-//! without drawing the whole screen.
+//! the Confirm button of a screen that signs) is drawn in two places: ten blocks across the
+//! top of the screen, under the bar of the network, that light one by one in the colour of the
+//! button's text — where no finger on the button can hide them, and where the camera of the
+//! bench can count them — and the words of a short tap in place of the button's text. The
+//! blocks can be drawn again alone ([`bar`]) and handed to the panel alone ([`present_part`]),
+//! so that a device shows them without drawing the whole screen.
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -38,5 +40,8 @@ pub mod png;
 mod text;
 
 pub use canvas::{Canvas, Tint, TrueColor};
-pub use draw::{bar, draw, parse_color, present, present_part, TOP_BAR};
+pub use draw::{
+    bar, draw, hold_lit, parse_color, present, present_part, HOLD_BLOCK, HOLD_BLOCKS, HOLD_LINE,
+    TOP_BAR,
+};
 pub use text::{draw_text, font_for, line_height, Align, TextStyle, VAlign, Wrap};
