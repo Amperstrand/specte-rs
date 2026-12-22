@@ -3,7 +3,7 @@
 The lane `device/hold-line-at-the-top` (an opencode session), for #540, on `main` at `2fc7bbe2`.
 The bench run it prepares is #541.
 
-Reviewed the same day, after it landed. What the review corrected is in the text, and marked
+Reviewed the day after it landed, 2026-12-22. What the review corrected is in the text, and marked
 where it is: the scale read off the photo, the limits of the model, and the claim that a frame is
 set upright by the corners of its lit panel, which holds for the made frames and for no real
 photo yet. `sweep.py` and `sweep.txt` came with it.
@@ -122,7 +122,7 @@ fixed one is what the photo gives, no more.
   and it gives (33, 150), (772, 211), (707, 392), (105, 501), where the panel's rim runs from
   (33, 151) by its top right corner, at about (640, 6) on the top edge of the frame, to (707,
   390) and (105, 501). Found in
-  the review of 2026-12-21, measured, and not put right:
+  the review of 2026-12-22, measured, and not put right:
   - a mask that asks for blue beyond red by 15 keeps to the panel on that photo (x from 33 to
     705), but the corners still fall inside it where the glare covers a rim: (624, 161) for the
     top right. And it costs the margin on contrast in the made frames: with the mask as it is
@@ -136,7 +136,7 @@ fixed one is what the photo gives, no more.
     rows are 8 to 12 px off: the far rim's doing. The corners want lines fitted to the outer
     edge of the mask, column by column, with nothing left outside; a start was made and is not
     in the tree.
-- **The camera of the jig points down** (the owner's word, 2026-12-21: *"the camera is likely
+- **The camera of the jig points down** (the owner's word, 2026-12-22: *"the camera is likely
   facing down now and not worth using when it is facing down like this. we will have to skip the
   camera review when the camera is pointing wrong"*). While it does, the camera's part of the
   bench run is skipped, and a photo of the jig shows nothing either way.
