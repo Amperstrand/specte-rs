@@ -1,0 +1,52 @@
+blur:
+     1.6: by the frame's threshold counted; by 162 counted
+       3: by the frame's threshold counted; by 162 counted
+       4: by the frame's threshold counted; by 162 counted
+       5: by the frame's threshold counted; by 162 counted
+       6: by the frame's threshold counted; by 162 MISSED
+       7: by the frame's threshold MISSED; by 162 MISSED
+       8: by the frame's threshold MISSED; by 162 MISSED
+      10: by the frame's threshold MISSED; by 162 MISSED
+  by the frame's threshold: counted to 6, first missed at 7
+  by the fixed threshold, 162: counted to 5, first missed at 6
+darker:
+     -30: by the frame's threshold counted; by 162 counted
+     -60: by the frame's threshold counted; by 162 counted
+     -90: by the frame's threshold counted; by 162 MISSED
+    -120: by the frame's threshold counted; by 162 MISSED
+    -150: by the frame's threshold MISSED; by 162 MISSED
+    -180: by the frame's threshold MISSED; by 162 MISSED
+    -210: by the frame's threshold MISSED; by 162 MISSED
+    -240: by the frame's threshold MISSED; by 162 MISSED
+  by the frame's threshold: counted to -120, first missed at -150
+  by the fixed threshold, 162: counted to -60, first missed at -90
+brighter:
+      30: by the frame's threshold counted; by 162 counted
+      60: by the frame's threshold counted; by 162 counted
+      90: by the frame's threshold counted; by 162 MISSED
+     120: by the frame's threshold counted; by 162 MISSED
+     150: by the frame's threshold MISSED; by 162 MISSED
+     180: by the frame's threshold MISSED; by 162 MISSED
+  by the frame's threshold: counted to 120, first missed at 150
+  by the fixed threshold, 162: counted to 60, first missed at 90
+contrast:
+     0.5: by the frame's threshold counted; by 162 MISSED
+    0.35: by the frame's threshold counted; by 162 MISSED
+     0.3: by the frame's threshold counted; by 162 MISSED
+    0.25: by the frame's threshold counted; by 162 MISSED
+    0.22: by the frame's threshold counted; by 162 MISSED
+     0.2: by the frame's threshold MISSED; by 162 MISSED
+    0.18: by the frame's threshold MISSED; by 162 MISSED
+    0.15: by the frame's threshold MISSED; by 162 MISSED
+  by the frame's threshold: counted to 0.22, first missed at 0.2
+  by the fixed threshold, 162: counted to None, first missed at 0.5
+noise:
+       4: by the frame's threshold counted; by 162 counted
+      10: by the frame's threshold counted; by 162 counted
+      25: by the frame's threshold counted; by 162 counted
+      50: by the frame's threshold counted; by 162 counted
+      75: by the frame's threshold counted; by 162 counted
+     100: by the frame's threshold counted; by 162 counted
+     150: by the frame's threshold counted; by 162 counted
+  by the frame's threshold: counted to 150 and to the end of what was tried
+  by the fixed threshold, 162: counted to 150 and to the end of what was tried
