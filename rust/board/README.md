@@ -454,9 +454,11 @@ not turn on.
   throws highlights as bright as white. So, for anything a test is to read from a photo of the
   panel: bright on the background, where white keeps about 130 levels (on a button about 60,
   beside highlights as big); 12 px or more on every side; and counted in whole blocks, not
-  placed by an edge. A frame is set upright by the four corners of its lit panel, and a block
-  is lit against a threshold taken from the frame. The blocks of the hold follow this rule;
-  they were checked in frames made to these numbers, not in a photo of a board
+  placed by an edge. A block is counted against a threshold taken from the frame, and in frames
+  made to these numbers a frame is set upright by the four corners of its lit panel; on the one
+  real photo those corners are not found under the wrap's glare (that experiment, "What it does
+  not show"). The blocks of the hold follow this rule; they were checked in frames made to
+  these numbers, not in a photo of a board
   (`docs/research/experiments/2026-12-21-hold-blocks-for-the-camera/`).
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
