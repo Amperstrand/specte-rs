@@ -496,14 +496,15 @@ async fn main(spawner: Spawner) {
             FB_BYTES
         ))
         .await;
-    let mut display = DisplayCtrl::new(
+    let mut display = DisplayCtrl::try_new(
         fb_bytes,
         p.LTDC,
         p.DSIHOST,
         p.PJ2,
         p.PH7,
         BoardHint::ForceNt35510,
-    );
+    )
+    .expect("display init");
     let mut fb = display.fb();
 
     let i2c = i2c::I2c::new_blocking(p.I2C1, p.PB8, p.PB9, i2c::Config::default());
