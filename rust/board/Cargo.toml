@@ -22,7 +22,8 @@ embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "execu
 # Keep the default features: `rt` is what makes the HAL generate the time driver's
 # interrupt handler (TIM12 on this chip). Without it the board hangs shortly after start.
 embassy-stm32 = { version = "0.6.0", features = ["stm32f469ni", "time-driver-any", "exti"] }
-embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "1c0dd34" }
+# The tag v0.3.0 (2ff1f2a): the BSP's first, board-run 2026-12-23 — the fleet's one pin for this board.
+embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "2ff1f2a" }
 embassy-time = { version = "0.5.1" }
 embedded-graphics = "0.8.2"
 # Without default features: no `std`, so it links into the firmware. The model in the tree
