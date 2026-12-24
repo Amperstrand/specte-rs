@@ -19,7 +19,8 @@
 //!   modify it there;
 //! - switching to a different sector, calling [`BlockDevice::flush`], or calling
 //!   [`BlockDevice::release`] erases the dirty sector and programs the updated buffer back;
-//! - [`BlockDevice::release`] also frees the RAM buffer once flushed.
+//! - [`BlockDevice::release`] also frees the RAM buffer once flushed. A buffer is wiped
+//!   before it is let go: the files of the keystore are in it in clear.
 //!
 //! Physical NOR power-cut window: erasing a sector resets every byte of that 16 KiB or
 //! 64 KiB sector to `0xFF` before anything is programmed back. A loss of power after an
@@ -37,6 +38,8 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt::{self, Display};
+
+use zeroize::Zeroizing;
 
 use crate::blocks::{BlockDevice, Stream};
 use crate::Fat;
@@ -191,7 +194,9 @@ impl<E: Sectors + ?Sized> Sectors for &mut E {
 
 struct CachedSector {
     info: SectorInfo,
-    data: Vec<u8>,
+    /// The sector as the flash has it, with the blocks written to it since. Wiped before it
+    /// is let go: a file of the keystore is in it in clear (#523).
+    data: Zeroizing<Vec<u8>>,
     dirty: bool,
 }
 
@@ -320,7 +325,7 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
             None => true,
         };
         if need_load {
-            let mut data = vec![0xFFu8; info.size];
+            let mut data = Zeroizing::new(vec![0xFFu8; info.size]);
             self.sectors.read(info.base, &mut data);
             self.cache = Some(CachedSector {
                 info,

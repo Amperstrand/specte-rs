@@ -11,6 +11,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::{self, Debug, Display};
 
+use zeroize::Zeroizing;
+
 /// A card as a device: whole blocks, read and written in place.
 pub trait BlockDevice {
     /// What a call on the device failed with.
@@ -120,10 +122,11 @@ impl fatfs::IoError for StreamError {
     }
 }
 
-/// The block cache of a stream: one block, and whether the device has it yet.
+/// The block cache of a stream: one block, and whether the device has it yet. The block is
+/// wiped before it is let go: a file of the keystore passes through it in clear (#523).
 struct Held {
     block: u64,
-    data: Vec<u8>,
+    data: Zeroizing<Vec<u8>>,
     dirty: bool,
 }
 
@@ -180,7 +183,7 @@ impl<B: BlockDevice> Stream<B> {
     fn hold(&mut self, block: u64) -> Result<(), StreamError> {
         if self.held.as_ref().is_none_or(|held| held.block != block) {
             self.store()?;
-            let mut data = alloc::vec![0; self.block_size as usize];
+            let mut data = Zeroizing::new(alloc::vec![0; self.block_size as usize]);
             self.device().read(block, &mut data).map_err(failed)?;
             self.held = Some(Held {
                 block,

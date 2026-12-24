@@ -1773,6 +1773,7 @@ dependencies = [
  "fatfs",
  "serde_json",
  "specte-model",
+ "zeroize",
 ]
 
 [[package]]
