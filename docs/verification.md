@@ -250,7 +250,11 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   a fixed handful of cases of every kind of the port and of the device (the driver, which the
   step of cargo builds, and the oracle). A file goes in the list when the worst of three runs
   alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in the script), and never
-  by a glob.
+  by a glob. Two files joined on 2026-12-19, on the word of the owner given for them ("you can
+  decide", to the lane that reported them; the lane `reader/place-loopback`):
+  `rust/board/tools/test_vcard_satochip_runner.py` (17 tests, 2.1 s / 2.1 s) and
+  `rust/board/tools/test_trusted_reader_library.py` (2 tests, 0.1 s / 0.1 s) — the list is 69
+  files, 899 tests (897 passed, 2 skipped by a test).
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).
@@ -263,7 +267,8 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   of its tests; `rust/board/tools/test_console.py` (0.04 s) and `rust/board/tools/test_satochip_journey.py`
   (0.1 s), in the tree since #443 and #444 and both well under the bound, whose lines for the list of the
   gate wait for the owner's word: the list is a file of D1, and the window that added them does not change
-  it (#426). `python/` holds no `test_*.py`.
+  it (#426) — the word of 2026-12-19 was for the two files above, not for these two. `python/`
+holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15
 builds (skipped, with the reason, in the modes that build none), `oracle` the checkout step 13
