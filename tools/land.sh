@@ -4,7 +4,8 @@
 #     lists open PRs (non-draft first, then draft) with mergeability vs origin/main and D1 / SECOND-READER flags
 #   tools/land.sh gate <pr> [--worktree DIR] [--target-dir DIR] [--out-dir DIR] [--dry-run]
 #     merges PR head onto detached origin/main, writes union record, removes the evidence of an earlier
-#     gate run under build/ (#322), runs regen --check, gate.sh all, and manifest.py
+#     gate run under build/ (#322), runs regen --check, gate.sh all, and manifest.py; refuses
+#     without a build directory of its own (#58)
 #   tools/land.sh claim <body-file>
 #     posts the claim only if the point is free; prints the comment id
 #   tools/land.sh merge <claim-id> <pr>=<head>=<body-file> [--gate-log PATH] [--allow-red-reason TEXT]
@@ -20,7 +21,8 @@
 #   SPECTE_REPO_ROOT        git checkout used for fetch / head / tree checks (default: repo root of this script)
 #   SPECTE_CLAIM_ID_FILE    if set, writes the posted claim comment id to this path
 #   SPECTE_GATE_WORKTREE    default --worktree for `gate`
-#   SPECTE_GATE_TARGET_DIR  default --target-dir for `gate` (falls back to CARGO_TARGET_DIR)
+#   SPECTE_GATE_TARGET_DIR  default --target-dir for `gate` (falls back to CARGO_TARGET_DIR; with
+#                          neither set `gate` refuses: the shared build directory is not for a gate)
 #   SPECTE_GATE_OUT_DIR     default --out-dir for `gate` (falls back to <worktree>/build)
 #   SPECTE_GATE_LOG         default --gate-log for `merge`
 #   SPECTE_ALLOW_RED_REASON default --allow-red-reason for `merge`
@@ -37,7 +39,7 @@ GIT_BIN="${GIT_BIN:-git}"
 HEAVY_BIN="${HEAVY_BIN:-heavy}"
 
 usage() {
-  sed -n '2,29p' "$0"
+  sed -n '2,31p' "$0"
 }
 
 resolve_python() {
@@ -282,6 +284,12 @@ cmd_gate() {
   if [ -n "$dirty" ]; then
     echo "REFUSED: worktree '$worktree' is dirty:"
     printf '%s\n' "$dirty"
+    exit 2
+  fi
+
+  if [ -z "$target_dir" ]; then
+    echo "REFUSED: no build directory of its own: give --target-dir DIR (or SPECTE_GATE_TARGET_DIR=DIR, or CARGO_TARGET_DIR=DIR)."
+    echo "Without one the gate builds where ~/.cargo/config.toml sends every cargo of the host, the shared /root/.cargo-target, and one checkout's stale artifact fails another's gate (#58)."
     exit 2
   fi
 
