@@ -21,6 +21,10 @@ publish.workspace = true
 [dependencies]
 specte-model = { workspace = true }
 fatfs = { workspace = true }
+# The buffers the files of the card pass through are wiped before they are let go
+# (`Zeroizing`): the secret of the keystore is in them in clear. Without `std`, as the model
+# takes it (`rust/model/Cargo.toml`), and at the version it pins.
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 # What the DOS tools list on an image of the card, as `rust/board/tools/sdcard.py` prints it.

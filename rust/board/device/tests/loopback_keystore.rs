@@ -1379,10 +1379,10 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
     }
 }
 
-/// N: no byte of the keystore leaves by the console, and none stays in the memory the
-/// session let go of. The PIN itself is typed on the console (`{"cmd":"pin",...}`), so what
-/// is searched for in what the device says is the secret, `enc_secret` and the key it is
-/// sealed with, in every form a line could carry them.
+/// N: no byte of the keystore leaves by the console, and none stays in the memory the session
+/// let go of, from its first screen to its start over. The PIN itself is typed on the console
+/// (`{"cmd":"pin",...}`), so what is searched for in what the device says is the secret,
+/// `enc_secret` and the key it is sealed with, in every form a line could carry them.
 #[test]
 fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
     let scratch = Scratch::new("leaks");
@@ -1392,6 +1392,12 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
     let needles: [&[u8]; 4] = [&secret, &enc_secret, &pin_secret, &new_pin_secret];
     let forms: Vec<Vec<String>> = needles.iter().map(|needle| forms(needle)).collect();
 
+    // The window is the whole life of the device (#523). The buffers of the filesystem let
+    // the secret go while the device reads and writes the keystore, long before the start
+    // over; what the allocator makes of them after that is not one thing on every host. A
+    // window around the start over alone sees the secret only where a later allocation
+    // found it and lived to the start over.
+    Freed::arm(&needles, &[], &[]);
     let mut device = Device::start(&flash, None);
     a_wrong_pin(&mut device, 9);
     device.pin(PIN);
@@ -1404,7 +1410,6 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
     // journal in any
     let lines = device.said.clone();
 
-    Freed::arm(&needles, &[], &[]);
     device.session.start_over();
     Freed::disarm();
 
@@ -1417,12 +1422,16 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
             );
         }
     }
-    // said, not judged: what the memory a start lets go of still holds (the buffers of the
-    // filesystem are not the keystore's to wipe)
+    // what the memory the device let go of in its life still holds
     let holding = Freed::holding();
+    assert_eq!(
+        Freed::evicted(),
+        0,
+        "the dump let a kept block go: what it held was not read"
+    );
     for (at, found) in holding.iter().enumerate() {
         eprintln!(
-            "after `start_over`, blocks let go as they were that hold secret {at}: {}",
+            "in the life of the device, blocks let go as they were that hold secret {at}: {}",
             found.len()
         );
     }
@@ -1430,10 +1439,11 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
         // What each block is, with every secret masked (#523): said before the assert, so
         // that a failure says what it found. On 2026-12-20, on a hosted runner and on 4
         // runs of 7 — never on the host of the lanes — the block was one of 3200 bytes
-        // of the card's filesystem (a FAT12 chain of clusters, cached buffers' addresses,
-        // directory text, erased flash) holding the raw secret once, at an offset that
-        // moved between runs: handed out on the console thread before the window, let go
-        // by `start_over` on this one.
+        // holding the raw secret once near its end, at an offset that moved between runs,
+        // with erased flash after it: the bytes of the image of a flash sector as the
+        // filesystem had let it go, in a block handed out later over that memory (on the
+        // host of the lanes the block was the keypad of a screen, 2176 bytes). The image
+        // is wiped before it is let go since; `rust/board/card/tests/no_byte_left.rs`.
         for (where_, len) in found {
             let kept = Freed::at(*where_).unwrap_or_default();
             let mut shown = kept.clone();
