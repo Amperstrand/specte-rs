@@ -34,6 +34,10 @@
       "request": "fingerprint",
       "response": "<8 hex chars of the master fingerprint>",
       "gui": [],
+      "errors": {
+        "no key": "error: Device is locked"
+      },
+      "note": "a device that holds no key answers this line before any screen, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#507); the legacy has no line of the kind: its USB host is off in the menu of that place (src/specter.py:243-247), and its app, given a keystore without a key, fails on a fingerprint that is `None` (src/apps/xpubs/xpubs.py:263-264), which the USB host answers \"error: Unknown error\" (src/hosts/usb.py:173-178)",
       "example": {
         "request": "fingerprint",
         "response": "73c5da0a"
@@ -48,8 +52,10 @@
       "response": "<base58 xpub for the selected network>",
       "gui": [],
       "errors": {
-        "bad path": "error: Invalid path: \"...\""
+        "bad path": "error: Invalid path: \"...\"",
+        "no key": "error: Device is locked"
       },
+      "note": "a device that holds no key answers `error: Device is locked` first, before the path is read, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host (#507); the legacy with no key answers \"error: Keystore is not ready\" for a path that parses (src/keystore/ram.py:114-116, answered src/hosts/usb.py:169-170) and the line of a bad path otherwise (src/apps/xpubs/xpubs.py:268-273), and nothing at all on the wire in the menu of that place, its USB host being off (src/specter.py:243-247)",
       "example": {
         "request": "xpub m/44h/1h/0h",
         "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
