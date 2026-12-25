@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The virtual Java Card seat, under its labgrid lease.
 
-    python3 rust/board/tools/vcard.py                    # take the seat, ask the card, let go
-    python3 rust/board/tools/vcard.py --identity mylane
+    python3 rust/board/tools/javacard_seat.py             # take the seat, ask the card, let go
+    python3 rust/board/tools/javacard_seat.py --identity mylane
 
 The card is a labgrid place on the bench host, `vcard-javacard`: jCardSim (a Java Card
 runtime on the JVM) behind the Amperstrand VpcdBridge, reached through the lane pcscd
@@ -96,7 +96,7 @@ def ask(connection, exchanges: list | None = None) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="the virtual Java Card seat, under its labgrid lease")
-    parser.add_argument("--identity", default=f"vcard-{os.getpid()}", help="the name the lease is held under")
+    parser.add_argument("--identity", default=f"javacard-seat-{os.getpid()}", help="the name the lease is held under")
     args = parser.parse_args(argv)
     try:
         labgrid("acquire", identity=args.identity)

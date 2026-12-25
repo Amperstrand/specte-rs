@@ -13,10 +13,10 @@
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=${1:-$(cd "$HERE/../../.." && pwd)}
-INPUTS="$SRC/rust/board/tools/vcard/vcard_inputs.sh"
+INPUTS="$SRC/rust/board/tools/vsatochip/vsatochip_inputs.sh"
 PREFIX=/opt/bench/vcard-satochip
 LANE=vsatochip
-[ -x "$INPUTS" ] || { echo "no vcard_inputs.sh under $SRC (a checkout of specte-rs)" >&2; exit 2; }
+[ -x "$INPUTS" ] || { echo "no vsatochip_inputs.sh under $SRC (a checkout of specte-rs)" >&2; exit 2; }
 for tool in labgrid-client labgrid-exporter javac python3 systemctl install strings sha256sum; do
   command -v "$tool" > /dev/null || { echo "$tool is needed" >&2; exit 2; }
 done

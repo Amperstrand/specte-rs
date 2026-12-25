@@ -166,10 +166,10 @@ is one session with the card, so a command that needs the PIN takes `--pin`. The
 relays the card to the device with `serve --socket <path>`; a simulator of jcardsim is a
 reader with `--sim <host>:<port>`.
 
-**A Satochip with no hardware, at the level of PC/SC**: `rust/board/tools/vcard/` brings the
-inputs of the card from their sources and runs the applet behind a vpcd slot that a pcscd of
+**A Satochip with no hardware, at the level of PC/SC**: `rust/board/tools/vsatochip/` brings
+the inputs of the card from their sources and runs the applet behind a vpcd slot that a pcscd of
 the run serves, with the relay of specte-rs on the reader `SatochipSim` — the path of the card
-of the bench, with no bench and no lease: `vcard_satochip.sh up 0.14-0.2`, then the commands
+of the bench, with no bench and no lease: `vsatochip.sh up 0.14-0.2`, then the commands
 above on that reader. A card taken out and put back is the same card (`unplug`, `replug` on the
 control port of the bridge); `fresh` is another one, factory-fresh. The report:
 `docs/research/experiments/2026-12-17-virtual-satochip/README.md`.

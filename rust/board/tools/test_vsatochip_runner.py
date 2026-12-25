@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The runner `vcard/vcard_satochip.sh` refuses what is not its own, and takes the applet of the
+"""The runner `vsatochip/vsatochip.sh` refuses what is not its own, and takes the applet of the
 card of the bench from the card (the two findings of Codex on #474).
 
-  .venv/bin/python rust/board/tools/test_vcard_satochip_runner.py
+  .venv/bin/python rust/board/tools/test_vsatochip_runner.py
 
 Nothing of the bench is touched: the commands the runner calls (`docker`, `systemctl`,
 `labgrid-client`, the tool) are stubs on the PATH of the run, the card of the bench is a socket
@@ -24,7 +24,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RUNNER = HERE / "vcard" / "vcard_satochip.sh"
+RUNNER = HERE / "vsatochip" / "vsatochip.sh"
 ROOT = HERE.parents[2]  # what the runner calls $ROOT
 OTHER = "/elsewhere/a-second-checkout"
 
@@ -85,7 +85,7 @@ class Run:
         self.bin.mkdir()
         self.log = top / "calls.log"
         self.holder = top / "holder"   # what the coordinator of the test says: who holds the place
-        self.identity = f"test-vcard-runner-{os.getpid()}"
+        self.identity = f"test-vsatochip-runner-{os.getpid()}"
         for name, body in (("docker", STUB), ("systemctl", STUB), ("labgrid-client", LG_STUB), ("satochip-tool", TOOL)):
             path = self.bin / name
             path.write_text(body)
@@ -169,7 +169,7 @@ class TheChainOfAnotherCheckout(Refusal, unittest.TestCase):
     """`fresh` and `control` at a VCARD_WORK where the chain is another checkout's."""
 
     def setUp(self) -> None:
-        tmp = tempfile.TemporaryDirectory(prefix="vcard-runner-")
+        tmp = tempfile.TemporaryDirectory(prefix="vsatochip-runner-")
         self.addCleanup(tmp.cleanup)
         self.run = Run(Path(tmp.name))
         self.addCleanup(self.run.close)
@@ -257,7 +257,7 @@ class TheCardOfTheBench(Refusal, unittest.TestCase):
     """`up` under VCARD_BENCH=1: the card says which applet it is, not the request."""
 
     def setUp(self) -> None:
-        tmp = tempfile.TemporaryDirectory(prefix="vcard-runner-")
+        tmp = tempfile.TemporaryDirectory(prefix="vsatochip-runner-")
         self.addCleanup(tmp.cleanup)
         self.run = Run(Path(tmp.name))
         self.addCleanup(self.run.close)
