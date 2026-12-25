@@ -8,8 +8,8 @@ for real, in its three legacy forms, on the loopback of the host, judged by Core
 
 Nothing here touches a board: the module of the camera host, its UART and its driver are the
 firmware's (`gm65-scanner`, `firmware/src/gm65.rs`) and are not run. What runs is the loopback
-(`usb_wire.the_loopback`) with the arm the firmware's loop has for a frame (`Scanner::read`),
-and the device's own lines for it.
+(`usb_wire.loopback_program`: built already) with the arm the firmware's loop has for a frame
+(`Scanner::read`), and the device's own lines for it.
 """
 
 from __future__ import annotations
@@ -264,6 +264,18 @@ class JourneyRegistration(unittest.TestCase):
         self.assertIsNone(journey.scanner_of(argparse.Namespace(port=RunWith("--wallet=real", "--usb=127.0.0.1:8789"))))
         self.assertIsNone(journey.scanner_of(argparse.Namespace(port=None)), "a board")
 
+    def test_where_nothing_is_built_the_journey_skips_and_no_program_named_cargo_host_run_is_launched(self) -> None:
+        """#547: `the_loopback()` answers the string `cargo host-run` where no loopback is built and
+        cargo is there. Named in `SPECTE_LOOPBACK`, which is read as the path of a binary already
+        built, it was launched as a program of that name."""
+        # nothing built, no variable in the environment, and cargo on the PATH
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(usb_wire, "loopback_program", return_value=None), mock.patch("shutil.which", return_value="/usr/bin/cargo"), mock.patch.object(console.subprocess, "Popen") as popen:
+            with self.assertRaisesRegex(unittest.SkipTest, "no loopback is built: build it with"):
+                name_the_loopback_for_the_port()
+            self.assertNotIn("SPECTE_LOOPBACK", os.environ, "nothing is named for the port to launch")
+            journey.LoopbackPort("regtest", more=["--wallet=real"])  # had a test of the journey gone on to its device
+        self.assertEqual(popen.call_args.args[0][:2], ["cargo", "host-run"], "the port's own command, a list: never a program named `cargo host-run`")
+
     def test_main_refuses_the_road_where_it_does_not_go(self) -> None:
         for argv, said in (
             (["--loopback", "--real", "--journey", "usb-sign", "--via", "scanner"], "--via is only for --journey qr-sign"),
@@ -279,6 +291,20 @@ class JourneyRegistration(unittest.TestCase):
                 self.assertIn(said, err.getvalue())
 
 
+def name_the_loopback_for_the_port() -> None:
+    """`SPECTE_LOOPBACK` names the loopback of the journey, built already; `unittest.SkipTest` where
+    none is. Not `the_loopback()`'s answer: where nothing is built and cargo is there that is the
+    string `cargo host-run`, which the port launches as a program (#547). The port would build the
+    loopback itself where nothing is named, but only in the 120 s `a_device` gives it to come up:
+    whether the journey ran would hang on how long a build takes, so it runs where the loopback is
+    built, and says so where it is not."""
+    built = usb_wire.loopback_program()
+    if built is None:
+        raise unittest.SkipTest("no loopback is built: build it with `cd rust/board && cargo host-test -p "
+                                "specte-device --no-run`, or name one in SPECTE_LOOPBACK")
+    os.environ["SPECTE_LOOPBACK"] = built
+
+
 class TheJourneyOnTheLoopback(unittest.TestCase):
     """The journey for real: the loopback of the host with the real wallet, and Core judging.
     Runs where the loopback is built, the tree of the legacy is, and `bitcoind`, `qrencode`
@@ -286,7 +312,7 @@ class TheJourneyOnTheLoopback(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        os.environ["SPECTE_LOOPBACK"] = usb_wire.the_loopback()  # SkipTest where neither is there
+        name_the_loopback_for_the_port()
         if not (qr_sign.LEGACY_ROOT / "src" / "qrencoder.py").is_file():
             raise unittest.SkipTest(f"legacy tree not found at {qr_sign.LEGACY_ROOT}")
         for tool in ("bitcoind", "qrencode", "zbarimg", "tesseract"):
