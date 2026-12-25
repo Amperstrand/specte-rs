@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""What the harness waits for instead of sleeping: the end of a simulator, and its ports.
+"""What the harness waits for instead of sleeping: the end of a simulator, its ports, and the
+ack of the first command it is given.
 
   .venv/bin/python tools/test_harness_waits.py
 
@@ -7,12 +8,17 @@ No simulator is needed: the processes are children of the test, and the ports ar
 """
 from __future__ import annotations
 
+import contextlib
 import json
+import queue
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -69,6 +75,134 @@ class APortIsAskedOften(unittest.TestCase):
 
     def test_the_legacy_simulator_every_ten_milliseconds(self):
         self.assertEqual(self.refused_twice_then_open(legacy_sim.LegacySim(), legacy_sim), [0.01, 0.01])
+
+
+class _Clock:
+    """A monotonic clock that moves only where the event queue of the test takes it."""
+
+    def __init__(self):
+        self.now = 0.0
+
+
+class _AcksOnTheClock(queue.Queue):
+    """The event queue of a GUI channel, read by the clock of the test: the ack of the command
+    asked comes `after` seconds later where the wait is that long, and the wait is empty otherwise."""
+
+    def __init__(self, clock: _Clock, after: float | None):
+        super().__init__()
+        self.clock = clock
+        self.after = after
+        self.asked: dict = {}
+
+    def get(self, timeout: float | None = None) -> dict:
+        if self.queue:
+            return super().get_nowait()
+        if self.after is None or self.after > timeout:
+            self.clock.now += timeout
+            raise queue.Empty
+        self.clock.now += self.after
+        return {"event": "ack", "cmd": self.asked["cmd"], "ok": True}
+
+
+class _ChannelOnTheClock(legacy_sim.GuiChannel):
+    """A GUI channel with no socket and no thread: nothing it is sent leaves the test, and what it
+    answers is the clock's to say. Its command() is the channel's own. The identity the simulator
+    gives is in its trace from the start."""
+
+    def __init__(self, events: _AcksOnTheClock):
+        self.events = events
+        self.trace = [{"event": "identity", "code": "source", "specter": "/legacy/src/specter.py",
+                       "commit": "0" * 40, "boot": {}, "sd": "present"}]
+        self.lock = threading.Lock()
+        self.timeout = 15.0
+        self.sent: list[str] = []
+        self.quit_asked = False
+
+    def send_line(self, data) -> None:
+        self.sent.append(data)
+        if data == "quit":
+            self.quit_asked = True
+        else:
+            self.events.asked = json.loads(data)
+
+    def close(self) -> None:
+        pass
+
+
+def _on_the_clock(clock: _Clock):
+    """A patch under which the harness reads this clock."""
+    return mock.patch.object(legacy_sim.time, "monotonic", side_effect=lambda: clock.now)
+
+
+def _launching(proc) -> types.ModuleType:
+    """The subprocess module as legacy_sim sees it: what it launches is a process already there."""
+    module = types.ModuleType("subprocess")
+    module.__dict__.update(vars(subprocess))
+    module.Popen = mock.Mock(return_value=proc)
+    return module
+
+
+class FirstAckOfASimulator(unittest.TestCase):
+    """The first command of a simulator that has just started is its identity. A loaded host can
+    be slow to ack it, so that one wait is sixty seconds and the log says how long the ack took;
+    every other command keeps its ten seconds, the device being up (#512)."""
+
+    def simulator(self, ack_after: float | None):
+        """A simulator of a temporary legacy root, not started: the ack of a command it is given
+        comes `ack_after` seconds of the clock later, or never. Returns the simulator, its GUI
+        channel and the clock."""
+        root = Path(tempfile.mkdtemp(prefix="specter-sim-first-ack-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "bin").mkdir()
+        (root / "bin" / "micropython_unix").write_bytes(b"a stand-in: nothing is launched")
+        clock = _Clock()
+        gui = _ChannelOnTheClock(_AcksOnTheClock(clock, ack_after))
+        return legacy_sim.LegacySim(legacy_root=root, code="source"), gui, clock
+
+    def launch(self, sim: legacy_sim.LegacySim, gui: _ChannelOnTheClock) -> list[str]:
+        """start() with nothing launched, no port asked and no channel opened: returns what the
+        harness logged while the simulator started."""
+        proc = mock.Mock(pid=NO_SUCH_PID)
+        proc.poll.side_effect = lambda: 0 if gui.quit_asked else None
+        no_socket = mock.patch.object(legacy_sim.socket, "create_connection", return_value=mock.MagicMock())
+        with contextlib.ExitStack() as stand_ins:
+            stand_ins.enter_context(_on_the_clock(gui.events.clock))
+            stand_ins.enter_context(mock.patch.object(legacy_sim, "port_free", return_value=True))
+            stand_ins.enter_context(mock.patch.object(legacy_sim, "GuiChannel", return_value=gui))
+            stand_ins.enter_context(mock.patch.object(legacy_sim, "LineChannel"))
+            stand_ins.enter_context(mock.patch.object(legacy_sim, "subprocess", _launching(proc)))
+            stand_ins.enter_context(no_socket)
+            with self.assertLogs(legacy_sim.__name__, level="INFO") as said:
+                sim.start()
+        self.addCleanup(sim.stop)
+        return [record.getMessage() for record in said.records]
+
+    def test_the_first_identity_is_answered_after_more_than_ten_seconds(self):
+        sim, gui, clock = self.simulator(ack_after=30.0)
+        said = self.launch(sim, gui)
+        self.assertEqual(clock.now, 30.0)
+        self.assertEqual(sim.identity_info["code"], "source")
+        self.assertEqual(said, ["the simulator answered {'cmd': 'identity'} 30.00 s after it was asked (bound 60 s)"])
+
+    def test_no_first_ack_in_sixty_seconds_is_refused_and_the_identity_is_not_asked_twice(self):
+        sim, gui, clock = self.simulator(ack_after=None)
+        with self.assertRaisesRegex(TimeoutError, r"no ack for command \{'cmd': 'identity'\}"):
+            self.launch(sim, gui)
+        self.assertEqual(clock.now, 60.0)
+        self.assertEqual([json.loads(line) for line in gui.sent if line != "quit"], [{"cmd": "identity"}])
+
+    def test_a_command_to_a_device_that_is_up_keeps_its_ten_seconds(self):
+        sim, gui, clock = self.simulator(ack_after=30.0)
+        self.launch(sim, gui)
+        gui.events.after = 30.0
+        with _on_the_clock(clock), mock.patch.object(legacy_sim.log, "info") as info:
+            with self.assertRaisesRegex(TimeoutError, r"no ack for command \{'cmd': 'click', 'text': 'Settings'\}"):
+                gui.command({"cmd": "click", "text": "Settings"})
+            self.assertEqual(clock.now, 40.0)
+            with self.assertRaisesRegex(TimeoutError, r"no ack for command \{'cmd': 'identity'\}"):
+                sim.identity()
+            self.assertEqual(clock.now, 50.0)
+            info.assert_not_called()
 
 
 def _screen(seq: int, cls: str, title: str, buttons: list[str]) -> dict:

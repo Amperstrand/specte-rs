@@ -268,17 +268,23 @@ class RegenTest(unittest.TestCase):
         self.assertEqual(regen.display_python(str(venv_py), self.root), ".venv/bin/python")
 
     def test_check_against_real_repo_checkout(self) -> None:
+        """The chain against the checkout this file is in: it judges the tree, not the run of a
+        gate in the same worktree. tools/gen_port_map.py --check, the one link that reads what a
+        gate leaves under build/, is left out (--skip-port-map), so that a red leg of the device
+        is the gate's own line and not a failure of the tools (#512); the links that read the
+        tree all still run."""
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = regen.main(["--check"])
+            rc = regen.main(["--check", "--skip-port-map"])
         self.assertEqual(rc, 0, out.getvalue() + err.getvalue())
-        # what the chain checked, not a fixed count: the links of the chain, and gen_port_map
-        # with them where the checkout holds the outputs of a gate (eight in the worktree a gate
-        # ran in, as the step "tools tests" of tools/gate.sh runs this file in, #342)
+        # what the chain checked, not a fixed count: the links of the chain, and never
+        # tools/gen_port_map.py, wherever this file runs: the port map against the outputs of a
+        # gate under build/ is the gate's own step "port map rows are what this gate run proves"
         said = re.search(r"^regen: OK \((\d+) checks passed; chain: (.+)\)$", out.getvalue(), re.M)
         self.assertIsNotNone(said, out.getvalue())
         self.assertGreaterEqual(int(said.group(1)), len([link for link in regen.CHAIN if link.in_summary]))
         self.assertEqual(said.group(2), regen.CHAIN_ORDER)
+        self.assertNotIn("tools/gen_port_map.py", out.getvalue())
 
 
 class RenderedToolTest(unittest.TestCase):
