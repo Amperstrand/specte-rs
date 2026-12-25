@@ -39,18 +39,22 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.100.1
+      # The four actions are pinned by commit, the name each was read at beside it: a name
+      # is its maintainer's to move, a commit is not. To take a newer one, resolve the name
+      # to its commit (`gh api repos/<owner>/<repo>/git/ref/tags/<name>`, or `heads/` for
+      # dtolnay's branches) and change both.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b  # 1.100.1
         with:
           targets: thumbv7em-none-eabihf
       # Two workspaces, two target directories: without this the cache looks for a
       # Cargo.toml at the root, finds none, and caches nothing (seen on the first run).
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
         with:
           workspaces: |
             rust -> target
             rust/board -> target
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
       # pyscard builds from its source: it wants the PC/SC headers and swig. The card's
