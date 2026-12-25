@@ -11,6 +11,10 @@ entry point and connects its three TCP channels:
 Port 8787 is also used by unrelated services on shared hosts. When it is taken,
 run the whole test process inside a network namespace (tools/netns-exec).
 
+The first command a simulator is given, the identity start() asks, may be slow to be acked on a
+loaded host: it waits FIRST_IDENTITY_SECONDS (sixty) and the log says how long the ack took;
+nothing is asked again. Every other command waits ACK_SECONDS (ten): the device is up.
+
 The code the simulator runs. By default (code="frozen", or SPECTER_LEGACY_CODE=frozen)
 the application is loaded from the bytecode that bin/mpy-cross froze into the unix binary
 at build time: the compiler that makes the board's image. A simulator that compiles the
@@ -36,6 +40,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import queue
 import shutil
@@ -55,6 +60,10 @@ USB_PORT = 8789
 QR_PORT = 22849
 CODES = ("frozen", "source")
 FROZEN_SOURCES = ("src", "f469-disco/libs", "manifests")
+ACK_SECONDS = 10.0
+FIRST_IDENTITY_SECONDS = 60.0
+
+log = logging.getLogger(__name__)
 
 
 def default_legacy_root() -> Path:
@@ -223,10 +232,14 @@ class GuiChannel(LineChannel):
                 return ev
             skipped.append(ev)
 
-    def command(self, cmd: dict, timeout: float = 10.0) -> dict:
-        """Send a JSON command and wait for its ack."""
+    def command(self, cmd: dict, timeout: float = ACK_SECONDS) -> dict:
+        """Send a JSON command and wait for its ack.
+
+        A command given more than ACK_SECONDS is the first identity of a simulator that has just
+        started (LegacySim.identity): how long its ack took is logged here, and nothing is retried."""
         self.send_line(json.dumps(cmd))
-        deadline = time.monotonic() + timeout
+        began = time.monotonic()
+        deadline = began + timeout
         pending: list[dict] = []
         while True:
             remaining = deadline - time.monotonic()
@@ -239,6 +252,9 @@ class GuiChannel(LineChannel):
             if ev.get("event") == "ack" and ev.get("cmd") == cmd.get("cmd"):
                 for p in pending:
                     self.events.put(p)
+                if timeout > ACK_SECONDS:
+                    log.info(f"the simulator answered {cmd} {time.monotonic() - began:.2f} s after it was asked "
+                             f"(bound {timeout:.0f} s)")
                 return ev
             pending.append(ev)
 
@@ -425,7 +441,7 @@ class LegacySim:
                                          stderr=subprocess.STDOUT, start_new_session=True)
             self._wait_port(self.gui_port)
             self.gui = GuiChannel(self.gui_port)
-            self.identity_info = self.identity()
+            self.identity_info = self.identity(first=True)
         except Exception:
             self.stop()
             raise
@@ -453,15 +469,21 @@ class LegacySim:
             raise RuntimeError(f"newer than {mp}, so its frozen application is not what the tree builds: {names}. "
                                f"Rebuild the simulator (make unix), or run it on the source tree with code='source'.")
 
-    def identity(self) -> dict:
+    def identity(self, first: bool = False) -> dict:
         """What this simulator runs, checked against what was asked for.
 
         The application says itself where specter was loaded from (the frozen name or a file of
         the source tree) and which commit git_info names; the binary (digest, size, time) and the
         state of the source tree are read on the host. With code="frozen" a simulator that loaded
-        specter from the tree raises RuntimeError."""
+        specter from the tree raises RuntimeError.
+
+        `first` is the identity start() asks of a simulator it has just launched, the first command
+        the device is given: on a loaded host its ack can be slower than a device that is up is
+        waited for, so it has FIRST_IDENTITY_SECONDS instead of ACK_SECONDS, the log says how long
+        the ack took, and it is not asked again."""
         mp = self.legacy_root / "bin" / "micropython_unix"
-        self.gui.command({"cmd": "identity"})
+        bound = FIRST_IDENTITY_SECONDS if first else ACK_SECONDS
+        self.gui.command({"cmd": "identity"}, timeout=bound)
         with self.gui.lock:
             answer = next((e for e in reversed(self.gui.trace) if e.get("event") == "identity"), None)
         if answer is None:
