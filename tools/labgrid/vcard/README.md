@@ -68,6 +68,12 @@ transitions of three swap attempts on 2026-12-25 (amperstrand-ops#237). A SELECT
 `6A82` more than 5 s after a swap is not that instant: it was seen once, on 2026-12-24, and not
 reproduced. Capture it with `-Dvjc.debug=true` under the lease instead of retrying.
 
+`SCARD_E_NOT_TRANSACTED` ("Transaction failed") on a command, then `SCARD_W_REMOVED_CARD` on
+disconnect, is another matter: the bridge closed the connection. The bridge of 2026-12-25 does
+so, without a log line, for an APDU whose `Lc` does not match its data (a hand-typed SELECT with
+the AID's length off by one, for instance). It reconnects by itself and the next well-formed
+command passes. Check the client's bytes before suspecting the seat.
+
 ## Rules
 
 - Lease first, always: the card is one card, and its port takes one reader-side connection.
