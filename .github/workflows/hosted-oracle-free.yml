@@ -60,10 +60,13 @@ jobs:
       # pyscard builds from its source: it wants the PC/SC headers and swig. The card's
       # host tests read a DOS filesystem of the card with mtools (mtype, mdir): a stock
       # runner has none, and the step that measured #518 was made on a host that has.
+      # The firmware check (step 7) builds C for its target through `cc`: it wants the C
+      # compiler of the ARM, which a stock runner has not either (the first run of #520 on
+      # `main`, 2026-12-25: "failed to find tool arm-none-eabi-gcc").
       - name: The tools the seven steps need
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libpcsclite-dev swig mtools
+          sudo apt-get install -y -qq libpcsclite-dev swig mtools gcc-arm-none-eabi
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
       # 1. The gate: "the Robot suites in a dry run: the count every target is held
