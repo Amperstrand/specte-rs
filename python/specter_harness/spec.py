@@ -110,6 +110,7 @@ WALLET_VARS = ("wallet.name", "index", "branch", "address", "policy")
 # requests the Rust model answers with what the wallet signed or computed (`answer_signed`,
 # rust/model/src/host.rs:338-343, rust/model/src/lib.rs:2717), which this model does not hold
 SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
+NO_KEY_REFUSED = ("fingerprint", "xpub")
 CARD_EXTENSIONS = (".psbt", ".txt", ".json")
 CARD_MOUNT = "/sd"
 CARD_HAS_FILE = "the SD card has a file with an allowed extension"
@@ -1146,6 +1147,10 @@ class SpecModel:
             return {"event": "host", "screen": None, "host_result": self.host_result}
         self.vars["mnemonic"] = self.vars.get("mnemonic")
         cmd_id = self._host_command(request)
+        if cmd_id in NO_KEY_REFUSED and not self.vars.get("mnemonic_loaded"):
+            self.as_popup = False
+            self.host_result = self.spec["commands"][cmd_id]["errors"]["no key"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
         if cmd_id == "import_mnemonic" and not host_request_is_mnemonic(request):
             # `maybe_import_mnemonic` raised: no app knows the request, no screen opens.
             # The line shows what is left of the request after the door of the mnemonic

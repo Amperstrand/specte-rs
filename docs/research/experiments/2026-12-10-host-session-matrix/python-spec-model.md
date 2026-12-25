@@ -6,8 +6,8 @@ The Python spec model closes the device to its host in five of these eight place
 
 | command | request | no PIN set | PIN set, locked | PIN entered, no key | unlocked | locked by `Lock device` | unlocked again | export of the key: PIN asked | after a wipe |
 |---|---|---|---|---|---|---|---|---|---|
-| fingerprint | `fingerprint` | error: Device is locked | error: Device is locked | the fingerprint 73c5da0a | the fingerprint 73c5da0a | error: Device is locked | the fingerprint 73c5da0a | error: Device is locked | error: Device is locked |
-| xpub | `xpub m/44h/1h/0h` | error: Device is locked | error: Device is locked | xpub (111 chars) | xpub (111 chars) | error: Device is locked | xpub (111 chars) | error: Device is locked | error: Device is locked |
+| fingerprint | `fingerprint` | error: Device is locked | error: Device is locked | error: Device is locked | the fingerprint 73c5da0a | error: Device is locked | the fingerprint 73c5da0a | error: Device is locked | error: Device is locked |
+| xpub | `xpub m/44h/1h/0h` | error: Device is locked | error: Device is locked | error: Device is locked | xpub (111 chars) | error: Device is locked | xpub (111 chars) | error: Device is locked | error: Device is locked |
 | listwallets | `listwallets` | error: Device is locked | error: Device is locked | [] | ["Default"] | error: Device is locked | ["Default"] | error: Device is locked | error: Device is locked |
 | addwallet | `addwallet Imported&wpkh([73c5da0a/44h/1h…` | error: Device is locked | error: Device is locked | `wallet.confirm`: success | `wallet.confirm`: success | error: Device is locked | `wallet.confirm`: success | error: Device is locked | error: Device is locked |
 | sign | `sign cHNidP8B…` (the example of the table) | error: Device is locked | error: Device is locked | `tx.confirm`: a psbt (the recorded answer: a signature is not checked here) | `tx.confirm`: a psbt (the recorded answer: a signature is not checked here) | error: Device is locked | `tx.confirm`: a psbt (the recorded answer: a signature is not checked here) | error: Device is locked | error: Device is locked |
@@ -31,8 +31,8 @@ What the request gets when the user takes it on, and when they back out of it.
 
 | command | request | PIN entered, no key | unlocked | unlocked again |
 |---|---|---|---|---|
-| fingerprint | `fingerprint` | `Confirm`: the fingerprint 73c5da0a; `Cancel`: the fingerprint 73c5da0a | `Confirm`: the fingerprint 73c5da0a; `Cancel`: the fingerprint 73c5da0a | `Confirm`: the fingerprint 73c5da0a; `Cancel`: the fingerprint 73c5da0a |
-| xpub | `xpub m/44h/1h/0h` | `Confirm`: xpub (111 chars); `Cancel`: xpub (111 chars) | `Confirm`: xpub (111 chars); `Cancel`: xpub (111 chars) | `Confirm`: xpub (111 chars); `Cancel`: xpub (111 chars) |
+| fingerprint | `fingerprint` | `Confirm`: error: Device is locked; `Cancel`: error: Device is locked | `Confirm`: the fingerprint 73c5da0a; `Cancel`: the fingerprint 73c5da0a | `Confirm`: the fingerprint 73c5da0a; `Cancel`: the fingerprint 73c5da0a |
+| xpub | `xpub m/44h/1h/0h` | `Confirm`: error: Device is locked; `Cancel`: error: Device is locked | `Confirm`: xpub (111 chars); `Cancel`: xpub (111 chars) | `Confirm`: xpub (111 chars); `Cancel`: xpub (111 chars) |
 | listwallets | `listwallets` | `Confirm`: []; `Cancel`: [] | `Confirm`: ["Default"]; `Cancel`: ["Default"] | `Confirm`: ["Default"]; `Cancel`: ["Default"] |
 | addwallet | `addwallet Imported&wpkh([73c5da0a/44h/1h…` | `Confirm`: success; `Cancel`: error: User cancelled | `Confirm`: success; `Cancel`: error: User cancelled | `Confirm`: success; `Cancel`: error: User cancelled |
 | sign | `sign cHNidP8B…` (the example of the table) | `Confirm`: a psbt (the recorded answer: a signature is not checked here); `Cancel`: error: User cancelled | `Confirm`: a psbt (the recorded answer: a signature is not checked here); `Cancel`: error: User cancelled | `Confirm`: a psbt (the recorded answer: a signature is not checked here); `Cancel`: error: User cancelled |
