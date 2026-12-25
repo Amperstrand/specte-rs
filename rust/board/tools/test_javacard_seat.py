@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The card seat tool without a card, and once with the real lease.
 
-  .venv/bin/python rust/board/tools/test_vcard.py
-  SPECTE_VCARD_SEAT=1 python3 rust/board/tools/test_vcard.py     # on the bench host only
+  .venv/bin/python rust/board/tools/test_javacard_seat.py
+  SPECTE_VCARD_SEAT=1 python3 rust/board/tools/test_javacard_seat.py     # on the bench host only
 
 The first tests need neither pyscard nor the coordinator: a fake card answers as the
 bridge answered on 2026-12-10. The last takes the real seat, so it runs only when it is
@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import vcard  # noqa: E402
+import javacard_seat  # noqa: E402
 
 # what the bridge answered on 2026-12-10, read through the lane pcscd instance
 RUN = {
@@ -39,7 +39,7 @@ class FakeCard:
     same status word on its own: so the data of the run carries 9000 at its end.
     """
 
-    def __init__(self, atr: str = vcard.ATR, mark: bool = True, echo: bool = True) -> None:
+    def __init__(self, atr: str = javacard_seat.ATR, mark: bool = True, echo: bool = True) -> None:
         self.atr, self.mark, self.echo = atr, mark, echo
         self.connected = False
 
@@ -53,10 +53,10 @@ class FakeCard:
         if capdu[:4] == [0x00, 0xA4, 0x04, 0x00]:
             if not self.mark:
                 return [], 0x6A, 0x82
-            fci = bytes.fromhex("6F168409") + vcard.ECHO_AID + bytes.fromhex("9009") + vcard.MARK
+            fci = bytes.fromhex("6F168409") + javacard_seat.ECHO_AID + bytes.fromhex("9009") + javacard_seat.MARK
             return list(fci + b"\x90\x00"), 0x90, 0x00
         if self.echo:
-            return list(vcard.PING + b"\x90\x00"), 0x90, 0x00
+            return list(javacard_seat.PING + b"\x90\x00"), 0x90, 0x00
         return [], 0x6D, 0x00
 
     def disconnect(self) -> None:
@@ -65,28 +65,28 @@ class FakeCard:
 
 class TheCommands(unittest.TestCase):
     def test_select_is_the_command_the_card_takes(self) -> None:
-        self.assertEqual(vcard.select(vcard.ECHO_AID).hex().upper(), RUN["select"]["request"])
+        self.assertEqual(javacard_seat.select(javacard_seat.ECHO_AID).hex().upper(), RUN["select"]["request"])
 
     def test_echo_carries_the_bytes(self) -> None:
-        self.assertEqual(vcard.echo(vcard.PING).hex().upper(), RUN["echo"]["request"])
+        self.assertEqual(javacard_seat.echo(javacard_seat.PING).hex().upper(), RUN["echo"]["request"])
 
 
 class TheAnswers(unittest.TestCase):
     def test_what_the_run_of_2026_12_10_brought_is_our_card(self) -> None:
-        self.assertTrue(vcard.judge(RUN))
+        self.assertTrue(javacard_seat.judge(RUN))
 
     def test_the_fake_card_is_asked_and_judged(self) -> None:
         exchanges = []
-        got = vcard.ask(FakeCard(), exchanges)
+        got = javacard_seat.ask(FakeCard(), exchanges)
         self.assertTrue(got["ok"])
         self.assertEqual(got["select"]["response"], RUN["select"]["response"])
         self.assertEqual([e["request"] for e in exchanges], [RUN["select"]["request"], RUN["echo"]["request"]])
 
     def test_another_atr_is_not_our_card(self) -> None:
-        self.assertFalse(vcard.ask(FakeCard(atr="3B00"))["ok"])
+        self.assertFalse(javacard_seat.ask(FakeCard(atr="3B00"))["ok"])
 
     def test_a_select_without_the_mark_is_not_our_card(self) -> None:
-        got = vcard.ask(FakeCard(mark=False))
+        got = javacard_seat.ask(FakeCard(mark=False))
         self.assertFalse(got["ok"])
         self.assertEqual((got["select"]["sw"], got["select"]["response"]), ("6A82", ""))
 
@@ -99,13 +99,13 @@ class TheAnswers(unittest.TestCase):
             return (response[:-1] if capdu[1] == 0xB0 else response), sw1, sw2
 
         card.transmit = changed
-        self.assertFalse(vcard.ask(card)["ok"])
+        self.assertFalse(javacard_seat.ask(card)["ok"])
 
 
 @unittest.skipUnless(os.environ.get("SPECTE_VCARD_SEAT"), "the real lease: SPECTE_VCARD_SEAT=1, on the bench host")
 class TheSeat(unittest.TestCase):
     def test_the_card_answers_under_the_lease(self) -> None:
-        self.assertEqual(vcard.main(["--identity", f"test-vcard-{os.getpid()}"]), 0)
+        self.assertEqual(javacard_seat.main(["--identity", f"test-javacard-seat-{os.getpid()}"]), 0)
 
 
 if __name__ == "__main__":

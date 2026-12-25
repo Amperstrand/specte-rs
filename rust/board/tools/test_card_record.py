@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import card_record  # noqa: E402
-from test_vcard import FakeCard  # noqa: E402
+from test_javacard_seat import FakeCard  # noqa: E402
 
 
 class TheScript(unittest.TestCase):

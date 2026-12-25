@@ -12,7 +12,7 @@ Environment: `SPECTE_LOOPBACK` names the loopback built (without it the port wou
 one), `SPECTE_WINDOW` the example `window` built (for `surface=window`, which needs a DISPLAY),
 `SATOCHIP_TOOL` the tool built (default: `satochip-tool` of the PATH), `TRUSTED_READER_SIM` the
 directory of the simulator (`simulator.jar`, `out/`, the directories of applet classes),
-`VCARD_SATOCHIP` the script of the virtual reader (default: `vcard/vcard_satochip.sh` next to
+`VCARD_SATOCHIP` the script of the virtual reader (default: `vsatochip/vsatochip.sh` next to
 this file) and `VCARD_WORK` its directory (default `/tmp/specte-vcard`).
 
 A card in a reader is never started from here: `Use Served Card` takes the socket of a relay
@@ -84,7 +84,7 @@ class TrustedReaderLibrary:
         self._status_was: str | None = None
         self._jvm: subprocess.Popen | None = None
         self._sockets: Path | None = None
-        self._vcard: str | None = None
+        self._runner: str | None = None
         self._relay: subprocess.Popen | None = None
         self._core: j.Core | None = None
         self.port = None
@@ -144,18 +144,18 @@ class TrustedReaderLibrary:
 
     @keyword("Start Virtual Card")
     def start_virtual_card(self, version: str = "0.14-0.2") -> str:
-        """A Satochip with no hardware at the level a host sees a card (`vcard_satochip.sh`):
+        """A Satochip with no hardware at the level a host sees a card (`vsatochip.sh`):
         the applet in jCardSim behind a vpcd slot, a pcscd of the run in a container, and the
         relay of specte-rs on the reader `SatochipSim`. The code that talks to the card of the
         bench talks to this one. Factory-fresh, PIN and PUK of test material set, no seed (the
         device writes the test vector, see `Unlock Card`). Said: the socket of the relay.
         Stopped, container included, by `Stop Everything`."""
         script = os.environ.get(
-            "VCARD_SATOCHIP", str(HERE / "vcard" / "vcard_satochip.sh")
+            "VCARD_SATOCHIP", str(HERE / "vsatochip" / "vsatochip.sh")
         )
         work = os.environ.get("VCARD_WORK", "/tmp/specte-vcard")
         # known as started before it is: a chain that fails to come up is stopped by Stop Everything
-        self._vcard = script
+        self._runner = script
         self.socket = os.path.join(work, "satochip.sock")
         try:
             for step in (["up", version], ["fresh", version]):
@@ -167,21 +167,21 @@ class TrustedReaderLibrary:
                     check=False,
                 )
                 logger.info(
-                    f"vcard_satochip.sh {step[0]}: rc={done.returncode}\n{done.stdout}{done.stderr}"
+                    f"vsatochip.sh {step[0]}: rc={done.returncode}\n{done.stdout}{done.stderr}"
                 )
                 if done.returncode:
                     if done.returncode == 2 and step[0] == "up":
                         # refused before it started anything (a chain of another checkout is at
                         # VCARD_WORK: not this run's to stop), or failed and undone: the script
                         # stops what a start that failed had left, and gives back what it took
-                        self._vcard = None
+                        self._runner = None
                     raise AssertionError(
-                        f"vcard_satochip.sh {step[0]} refused (rc={done.returncode}): "
+                        f"vsatochip.sh {step[0]} refused (rc={done.returncode}): "
                         f"{(done.stderr or done.stdout).strip()[-400:]}"
                     )
         except subprocess.TimeoutExpired as error:
             raise AssertionError(
-                f"vcard_satochip.sh did not end in time: {step}"
+                f"vsatochip.sh did not end in time: {step}"
             ) from error
         self._status_was = self.card_status()
         return self.socket
@@ -492,12 +492,12 @@ class TrustedReaderLibrary:
     def _card_control(self, command: str) -> str:
         """One command to the bridge of the virtual card, through its runner ("control"): the
         hands of the user. The bridge answers "OK <command>"; its port is not on the host."""
-        if self._vcard is None:
+        if self._runner is None:
             raise AssertionError(
                 "no virtual card to take out: the story needs one (Start Virtual Card)"
             )
         done = subprocess.run(
-            [self._vcard, "control", command],
+            [self._runner, "control", command],
             capture_output=True,
             text=True,
             timeout=30,
@@ -588,12 +588,12 @@ class TrustedReaderLibrary:
         if self._sockets is not None:
             shutil.rmtree(self._sockets, ignore_errors=True)
             self._sockets = None
-        if self._vcard is not None:
+        if self._runner is not None:
             subprocess.run(
-                [self._vcard, "down"],
+                [self._runner, "down"],
                 capture_output=True,
                 text=True,
                 timeout=300,
                 check=False,
             )
-            self._vcard = None
+            self._runner = None

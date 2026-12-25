@@ -7,14 +7,14 @@
 #   tools/labgrid/vcard-satochip/verify.sh --card     # and: the card taken under a lease, asked, let go
 #
 # --card takes the lease of the place for a moment: not while another lane holds it. It needs the
-# runner of a checkout (rust/board/tools/vcard/vcard_satochip.sh) and SATOCHIP_TOOL, the relay
+# runner of a checkout (rust/board/tools/vsatochip/vsatochip.sh) and SATOCHIP_TOOL, the relay
 # built there. MANAGED BY: specte-rs tools/labgrid/vcard-satochip/; the runbook is README.md.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 PLACE=vcard-satochip
 LANE=vsatochip
 BLOCK="36183 36184 36185 36186 36187"
-RUNNER="$HERE/../../../rust/board/tools/vcard/vcard_satochip.sh"
+RUNNER="$HERE/../../../rust/board/tools/vsatochip/vsatochip.sh"
 bad=0; could=0
 ok() { echo "ok: $*"; }
 no() { echo "NOT: $*"; bad=1; }

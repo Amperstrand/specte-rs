@@ -9,7 +9,7 @@ what each matches): the labgrid command of a session that has no window.
 ## Two mechanisms
 
 - **What a lane can multiply needs no coordination; it needs isolation.** A chain a lane starts
-  for itself is to share nothing with the host: no port (`rust/board/tools/vcard/vcard_satochip.sh`
+  for itself is to share nothing with the host: no port (`rust/board/tools/vsatochip/vsatochip.sh`
   puts the pcscd, the bridge and the JVM of a lane's chain in a network namespace of their own),
   no name (a chain belongs to the checkout that started it), no unit.
 - **What cannot be multiplied is shared by lease.** A real reader, a card that is one card for

@@ -210,7 +210,7 @@ on a board.
 | `cargo host-test` in `rust/board/` (step 11) | 293 passed, 0 failed, 1 ignored (`write_the_file` generator in `rust/board/render/tests/rendered.rs`) in 24 targets |
 | firmware check (step 12, `thumbv7em-none-eabihf`, default with wallet) | PASS |
 | Robot `spec`, `legacy_sim`, and `loopback` (steps 8, 14, 15) | 110 of 110 passed on each of the three executors |
-| fast tests of the tools (step 17) | 64 files, 64 ok, 0 failed; 810 tests, 808 passed, 2 skipped by a test (`test_qr_evidence.py` optional legacy `embit`, `test_vcard.py` bench host lease) |
+| fast tests of the tools (step 17) | 64 files, 64 ok, 0 failed; 810 tests, 808 passed, 2 skipped by a test (`test_qr_evidence.py` optional legacy `embit`, `test_javacard_seat.py` bench host lease) |
 | nightly runbook checks on the same gated union (`2026-12-14T11:32–11:47Z`) | nightly suites 60 of 60 on each of `spec`, `legacy_sim`, and `loopback`; `NIGHTLY_TOOLS` 3 files, 73 of 73 passed |
 
 Historical baseline runs recorded earlier (not re-run on `2dafb20`):
@@ -252,7 +252,7 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   alone is under thirty seconds (`TOOLS_TEST_SECONDS`; the reason is in the script), and never
   by a glob. Two files joined on 2026-12-19, on the word of the owner given for them ("you can
   decide", to the lane that reported them; the lane `reader/place-loopback`):
-  `rust/board/tools/test_vcard_satochip_runner.py` (17 tests, 2.1 s / 2.1 s) and
+  `rust/board/tools/test_vsatochip_runner.py` (17 tests, 2.1 s / 2.1 s) and
   `rust/board/tools/test_trusted_reader_library.py` (2 tests, 0.1 s / 0.1 s) — the list is 69
   files, 899 tests (897 passed, 2 skipped by a test).
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
@@ -274,9 +274,9 @@ What a file needs of the host is said after its name in the list: `loopback` is 
 builds (skipped, with the reason, in the modes that build none), `oracle` the checkout step 13
 names (skipped in mode `quick`). Three tests are skipped by their own file on a host without the
 fixture, and the line of the gate says so with the reason: `test_qr_evidence.py` has one that
-needs a Python with the legacy's `embit` (`SPECTER_QR_EMBIT_PYTHON`), `test_vcard.py` one that
-needs the bench host (`SPECTE_VCARD_SEAT=1`), and `test_usb_wire.py`, in the nightly, one that
-needs `pyserial` and `hwilib`: the nightly counts that skip as red.
+needs a Python with the legacy's `embit` (`SPECTER_QR_EMBIT_PYTHON`), `test_javacard_seat.py`
+one that needs the bench host (`SPECTE_VCARD_SEAT=1`), and `test_usb_wire.py`, in the nightly,
+one that needs `pyserial` and `hwilib`: the nightly counts that skip as red.
 
 ## Reading a claim in a report
 

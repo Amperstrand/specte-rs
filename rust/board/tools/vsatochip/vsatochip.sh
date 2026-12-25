@@ -1,18 +1,18 @@
 #!/bin/bash
-# vcard_satochip.sh — a Satochip with no hardware, at the level a host sees a card: the applet
+# vsatochip.sh — a Satochip with no hardware, at the level a host sees a card: the applet
 # in jCardSim, behind a vpcd slot that a pcscd of this run (a container) serves as a reader.
 # A client of that pcscd gets what it gets with a card in a reader: a reader by name
 # ("SatochipSim"), a card that comes and goes, the protocol of the slot. So the code of specte-rs
 # that talks to the card of the bench (`PcscCard`, T=1 of its own on top of pcscd, the relay
 # `satochip-tool serve --reader`) runs as it does there, with nothing on the bench touched.
 #
-#   vcard_satochip.sh up <applet version>      a factory-fresh card (0.14-0.2, 0.16-0.1, 0.16-0.2),
+#   vsatochip.sh up <applet version>           a factory-fresh card (0.14-0.2, 0.16-0.1, 0.16-0.2),
 #                                              PIN and PUK of test material
 #                                              set, the relay served on $VCARD_WORK/satochip.sock
-#   vcard_satochip.sh fresh [<version>]        the card factory-fresh again, set up again, on the
+#   vsatochip.sh fresh [<version>]             the card factory-fresh again, set up again, on the
 #                                              same reader (another version: the chain comes up again)
-#   vcard_satochip.sh readers | status | env   the readers of that pcscd; the card; the exports for a client
-#   vcard_satochip.sh control <command>       a command to the bridge of the card (ping, unplug,
+#   vsatochip.sh readers | status | env        the readers of that pcscd; the card; the exports for a client
+#   vsatochip.sh control <command>            a command to the bridge of the card (ping, unplug,
 #                                              replug, cycle): the hands of the user
 #   `fresh`, `control` and `down` are for the chain of this checkout, and `up` does not take
 #   the chain of another: at a VCARD_WORK where one is recorded they refuse. And an `up` that
@@ -23,10 +23,10 @@
 #   tools/labgrid/vcard-satochip/README.md). Before the card of the bench is stopped, started
 #   again or touched, the coordinator is asked whether the place is still in the hands of
 #   this chain.
-#   vcard_satochip.sh down                     the relay, the bridge, its JVM, the container
+#   vsatochip.sh down                          the relay, the bridge, its JVM, the container
 #
 # Environment: VCARD_SIM, the inputs (`simulator.jar`, `out/`, `src/PowerSimCli.java`, `vicc.py`,
-# `Farm-sato-<version>/`: see `vcard_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
+# `Farm-sato-<version>/`: see `vsatochip_inputs.sh`); SATOCHIP_TOOL, the tool built; VCARD_WORK
 # (default /tmp/specte-vcard: the socket of the relay needs a short path); VCARD_IMAGE
 # (default specte-vcard-pcscd:1, built once from ubuntu:24.04 and its pcscd); VCARD_DRIVER (the
 # vpcd driver of pcscd); VCARD_NETWORK (default none: the pcscd and the bridge of the chain
@@ -165,9 +165,9 @@ bench_applet() {  # the applet the card of the bench says it is (the status of t
 }
 
 classes_of() {  # version -> the directory of the applet's classes and its class
-  # Farm-sato-v<version>/: what vcard_inputs.sh built for that version
+  # Farm-sato-v<version>/: what vsatochip_inputs.sh built for that version
   local classes="$SIM/Farm-sato-v$1"
-    [ -d "$classes/org/satochip/applet" ] || { echo "no applet of version $1 in $SIM (vcard_inputs.sh builds 0.14-0.2, 0.16-0.1, 0.16-0.2)" >&2; exit 2; }
+    [ -d "$classes/org/satochip/applet" ] || { echo "no applet of version $1 in $SIM (vsatochip_inputs.sh builds 0.14-0.2, 0.16-0.1, 0.16-0.2)" >&2; exit 2; }
   local applet=org.satochip.applet.CardEdge
   [ -f "$classes/org/satochip/applet/Satochip.class" ] && applet=org.satochip.applet.Satochip
   echo "$classes $applet"
@@ -208,7 +208,7 @@ start_card() {  # the bridge: the vpcd slot on VPCD, the JVM of the applet behin
   local classes applet pid extra
   read -r classes applet <<<"$(classes_of "$1")"
   read -r -a extra <<<"${VCARD_VICC_ARGS:-}"
-  [ -d "$classes" ] || { echo "no classes of the applet at $classes (vcard_inputs.sh)" >&2; exit 2; }
+  [ -d "$classes" ] || { echo "no classes of the applet at $classes (vsatochip_inputs.sh)" >&2; exit 2; }
   if [ ! -f "$SIM/out/satochip/sim/PowerSimCli.class" ]; then
     javac -cp "$SIM/simulator.jar" -d "$SIM/out" "$SIM/src/PowerSimCli.java"
   fi
@@ -323,13 +323,13 @@ bench_up() {  # the card of the bench: the lease of its place, its unit started 
   if [ "$have" != "$version" ]; then
     "$0" down > /dev/null 2>&1 || true   # the card stopped, the place given back
     started=""
-    echo "the card of the bench is of applet ${have:-none it says}, not $version: another version is the chain of this lane (vcard_satochip.sh up $version)" >&2
+    echo "the card of the bench is of applet ${have:-none it says}, not $version: another version is the chain of this lane (vsatochip.sh up $version)" >&2
     exit 2
   fi
 }
 
 bench_fresh() {  # the card of the bench factory-fresh again (a new JVM), set up again
-  [ "$1" = "$(cat "$WORK/version" 2> /dev/null)" ] || { echo "the card of the bench is of one applet ($(cat "$WORK/version")): another version is the chain of this lane (vcard_satochip.sh up $1)" >&2; return 2; }
+  [ "$1" = "$(cat "$WORK/version" 2> /dev/null)" ] || { echo "the card of the bench is of one applet ($(cat "$WORK/version")): another version is the chain of this lane (vsatochip.sh up $1)" >&2; return 2; }
   stop_pid "$WORK/relay.pid"
   systemctl restart "$BENCH_UNIT"
   bench_ready || return 1
@@ -397,7 +397,7 @@ case "${1:-}" in
       "$TOOL" --socket "$WORK/satochip.sock" status; exit 0
     fi
     if [ -f "$WORK/vpcd.conf" ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
-      echo "already up: $WORK (vcard_satochip.sh fresh for a factory-fresh card)"; exit 0
+      echo "already up: $WORK (vsatochip.sh fresh for a factory-fresh card)"; exit 0
     fi
     mkdir -p "$WORK/run"; ports; echo "$version" > "$WORK/version"; echo "$ROOT" > "$WORK/checkout"
     started=1

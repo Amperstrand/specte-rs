@@ -4,7 +4,7 @@ The twin of `tools/labgrid/vcard/` (the virtual Java Card, 2026-12-10) for the S
 software Satochip — the applet in jCardSim behind the bridge of the lane `reader/trusted-reader`
 (`vicc.py` and `PowerSimCli.java`, MIT) — as a place of the coordinator of the bench,
 `vcard-satochip`, had through a lease. The chain itself, and the why of it:
-`rust/board/tools/vcard/README.md` and
+`rust/board/tools/vsatochip/README.md` and
 `docs/research/experiments/2026-12-17-virtual-satochip/README.md`.
 
 ## What it is
@@ -12,7 +12,7 @@ software Satochip — the applet in jCardSim behind the bridge of the lane `read
 Two kinds of things, two mechanisms.
 
 - **What a lane can multiply needs no coordination; it needs isolation.** The chain of a lane
-  (`vcard_satochip.sh up`, no `VCARD_BENCH`) is that lane's own: a network namespace of its own,
+  (`vsatochip.sh up`, no `VCARD_BENCH`) is that lane's own: a network namespace of its own,
   nothing listening on the host, up in 2 s, with the applet version the lane wants.
 - **What cannot be multiplied is shared by lease.** The real reader (`reader-gempc-twin`), the
   virtual Java Card (`vcard-javacard`), and this card — for the projects that have no toolchain to
@@ -20,7 +20,7 @@ Two kinds of things, two mechanisms.
 
 | What | Where | Notes |
 | --- | --- | --- |
-| the inputs: `simulator.jar`, `vicc.py`, `PowerSimCli.java` (built into `out/`), `Farm-sato-v<version>/` (the applet's classes: AGPL-3.0, built at deploy, never in git) | `/opt/bench/vcard-satochip/` | `PROVENANCE` beside them; `vcard_inputs.sh` of specte-rs, every input pinned by sha256 |
+| the inputs: `simulator.jar`, `vicc.py`, `PowerSimCli.java` (built into `out/`), `Farm-sato-v<version>/` (the applet's classes: AGPL-3.0, built at deploy, never in git) | `/opt/bench/vcard-satochip/` | `PROVENANCE` beside them; `vsatochip_inputs.sh` of specte-rs, every input pinned by sha256 |
 | the card: `vcard-satochip.service` → `card.sh`, the bridge in the foreground and the JVM of the applet behind it | on demand | started by the holder of the lease, stopped by it; not enabled at boot: no JVM while nobody holds the place |
 | the reader: lane pcscd instance `pcscd-lane@vsatochip` (`/etc/reader.conf.d.lanes/vsatochip/`), reader `SatochipSim 00 00`, socket `/run/pcscd-lane-vsatochip.comm` | always up | its vpcd slot on `36183` (the driver listens on `36184` too: slot 1 of the reader), on `127.0.0.1` only since 2026-12-19 (#505); the card connects to it. The driver is a copy of its own: the row below |
 | the driver of the reader: `libifdvpcd-amperstrand-vsatochip.so`, a build of ccid-firmware-rs with `IFDVPCD_LISTEN`, put there by hand ("The driver of the reader" below); the instance opts into the loopback in `pcscd-lane-vsatochip.override.conf` | `/usr/local/lib/pcsc/drivers/serial/`; its sha256 is in `PROVENANCE` | the shared `libifdvpcd-amperstrand.so` (the build of 2026-10-31, without the option) stays what it is: the readers that name it are other lanes' |
@@ -43,10 +43,10 @@ new JVM in any case: the applet factory-fresh.
 
 ```sh
 export SATOCHIP_TOOL=<the tool built> VCARD_BENCH=1 LG_USERNAME=<the lane>
-rust/board/tools/vcard/vcard_satochip.sh up 0.14-0.2     # the lease, the card, the relay
-rust/board/tools/vcard/vcard_satochip.sh fresh           # factory-fresh again, set up again
-rust/board/tools/vcard/vcard_satochip.sh control unplug  # the hands of the user
-rust/board/tools/vcard/vcard_satochip.sh down            # the card stopped, the place given back
+rust/board/tools/vsatochip/vsatochip.sh up 0.14-0.2      # the lease, the card, the relay
+rust/board/tools/vsatochip/vsatochip.sh fresh            # factory-fresh again, set up again
+rust/board/tools/vsatochip/vsatochip.sh control unplug   # the hands of the user
+rust/board/tools/vsatochip/vsatochip.sh down             # the card stopped, the place given back
 ```
 
 The same commands as for the chain of a lane, the same relay, another card: the relay is on

@@ -23,7 +23,7 @@ used for this card.
     labgrid-client -p vcard-javacard release
     labgrid-client who                            # who holds what
 
-Or through the tool: `python3 rust/board/tools/vcard.py --identity mylane` takes the seat,
+Or through the tool: `python3 rust/board/tools/javacard_seat.py --identity mylane` takes the seat,
 asks the card, prints one line of JSON and lets go (exit 0 is the card this tool expects,
 3 is a seat not to be had).
 
@@ -32,7 +32,7 @@ asks the card, prints one line of JSON and lets go (exit 0 is the card this tool
 The lane instance has its own socket; the PC/SC library reads the name before it is loaded:
 
     export PCSCLITE_CSOCK_NAME=/run/pcscd-lane-vjavacard.comm
-    opensc-tool --reader 0 --atr        # or pyscard, as vcard.py does
+    opensc-tool --reader 0 --atr        # or pyscard, as javacard_seat.py does
 
 - Readers: `vJavaCard sim 00 00` (the card) and `vJavaCard sim 00 01` (empty: the driver has two slots).
 - ATR: `3B858131FE458073C8211084`, the shape of the J3R180 the bench has.
@@ -42,7 +42,7 @@ The lane instance has its own socket; the PC/SC library reads the name before it
   (`B00B5111CB01`): **the card does not run that applet yet**, so the legacy keystore cannot
   load a key from it. That applet is the next unit (#137).
 - After the lane instance starts, the card connects to it within about half a second; the
-  first connection can still be refused once. `vcard.py` waits up to 30 s.
+  first connection can still be refused once. `javacard_seat.py` waits up to 30 s.
 - The bridge ends what it sends with the status word, and the driver reports the same status
   word on its own: the data of an answer carries `9000` at its end.
 
@@ -74,7 +74,7 @@ there already, jCardSim in the Maven cache, `zip`, and Maven in offline mode.
 - Under the lease, through the tool: ATR `3B858131FE458073C8211084`; SELECT of the echo
   applet `6F168409A00000015145434F019009564A415641434152449000`, `9000`; echo of `ping`
   `70696E679000`, `9000`. The seat was free again after the release.
-- `SPECTE_VCARD_SEAT=1 .venv/bin/python rust/board/tools/test_vcard.py`: 8 tests, 8 passed,
+- `SPECTE_VCARD_SEAT=1 .venv/bin/python rust/board/tools/test_javacard_seat.py`: 8 tests, 8 passed,
   with the real lease. Without the variable the last one is skipped and the rest need neither
   pyscard nor the coordinator.
 - ccid-firmware-rs's own suite `tests/hardware/host/test_vjavacard.py`, run through the lane

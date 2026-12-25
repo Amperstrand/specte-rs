@@ -15,7 +15,7 @@ The commands are the first two of the legacy's smartcard client, read in its sou
 comes after them is inside the secure channel of the legacy and is recorded by the legacy
 itself, not here.
 
-Needs pyscard on the host (the bench host), as `vcard.py` does.
+Needs pyscard on the host (the bench host), as `javacard_seat.py` does.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ import sys
 import time
 from pathlib import Path
 
-import vcard
+import javacard_seat
 
 LEGACY_AID = bytes.fromhex("B00B5111CB01")  # src/keystore/javacard/applets/memorycard.py
 SCRIPT = (
@@ -40,7 +40,7 @@ SCRIPT = (
 
 def labgrid(place: str, *verbs: str, identity: str) -> str:
     out = subprocess.run(
-        ["labgrid-client", "-x", vcard.COORDINATOR, "-p", place, *verbs],
+        ["labgrid-client", "-x", javacard_seat.COORDINATOR, "-p", place, *verbs],
         capture_output=True,
         text=True,
         env={**os.environ, "LG_USERNAME": identity},
@@ -97,11 +97,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="record what a card answers, exchange by exchange")
     parser.add_argument("--out", type=Path, required=True, help="where the transcript is written")
     parser.add_argument("--identity", default=f"card-record-{os.getpid()}")
-    parser.add_argument("--place", default=vcard.PLACE, help="the labgrid place that is leased")
-    parser.add_argument("--reader", default=vcard.READER, help="the reader, as PC/SC names it")
+    parser.add_argument("--place", default=javacard_seat.PLACE, help="the labgrid place that is leased")
+    parser.add_argument("--reader", default=javacard_seat.READER, help="the reader, as PC/SC names it")
     args = parser.parse_args(argv)
-    if args.place == vcard.PLACE:
-        os.environ["PCSCLITE_CSOCK_NAME"] = vcard.LANE_SOCKET  # before the PC/SC library is loaded
+    if args.place == javacard_seat.PLACE:
+        os.environ["PCSCLITE_CSOCK_NAME"] = javacard_seat.LANE_SOCKET  # before the PC/SC library is loaded
     try:
         from smartcard.Exceptions import SmartcardException
         from smartcard.System import readers
@@ -118,7 +118,7 @@ def main(argv=None) -> int:
         if not found:
             print(f"no reader {args.reader!r}: {[str(r) for r in readers()]}", file=sys.stderr)
             return 1
-        deadline = time.time() + vcard.SECONDS_TO_WAIT
+        deadline = time.time() + javacard_seat.SECONDS_TO_WAIT
         while True:
             try:
                 got = run(found[0].createConnection())
@@ -126,7 +126,7 @@ def main(argv=None) -> int:
             except SmartcardException:
                 # the virtual card connects to its lane instance again every half second
                 if time.time() > deadline:
-                    print(f"the card did not answer in {vcard.SECONDS_TO_WAIT} s", file=sys.stderr)
+                    print(f"the card did not answer in {javacard_seat.SECONDS_TO_WAIT} s", file=sys.stderr)
                     return 1
                 time.sleep(1)
     finally:

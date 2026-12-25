@@ -1,5 +1,5 @@
 #!/bin/bash
-# vcard_inputs.sh [dir] — the inputs of a Satochip with no hardware (`vcard_satochip.sh`, the
+# vsatochip_inputs.sh [dir] — the inputs of a Satochip with no hardware (`vsatochip.sh`, the
 # keyword `Start Simulator Card` of the Robot library), each from its source and taken only if
 # it is of the sha256 pinned here. Default dir: build/trusted-reader/sim, which git ignores.
 # The two of this directory are the bridge, vendored (README.md); a new applet is one line below.
