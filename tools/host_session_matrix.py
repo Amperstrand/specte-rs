@@ -12,7 +12,8 @@ by side.
 
 The page is compared by a step of the gate (`tools/gate.sh`, after the Robot run of the spec
 model), and `--write` as well as `--check` first hold `requirements()`: what the model must
-answer whatever the page says.
+answer whatever the page says. Among it, at `PIN entered, no key`, what the Rust model answers
+there: the two columns must agree on every command that needs a key (`keyless`).
 """
 
 from __future__ import annotations
@@ -25,9 +26,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from specter_harness.spec import SpecError, SpecModel, load_spec  # noqa: E402
+from specter_harness.spec import NO_KEY_REFUSED, SpecError, SpecModel, load_spec  # noqa: E402
 
 PAGE = ROOT / "docs/research/experiments/2026-12-10-host-session-matrix/python-spec-model.md"
+# the table of the Rust model, written by `cargo test -p specte-crypto --test session_authz`: the
+# record of what the port answers, that the column here is held to where the two must agree
+RUST_PAGE = ROOT / "docs/research/experiments/2026-12-10-host-session-matrix/rust-model.md"
 
 PIN = "1234"
 WORDS = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
@@ -207,6 +211,22 @@ def short(text: str) -> str:
     return f"`{text}`"
 
 
+def said_at(place: int, cmd: str, request: str) -> str:
+    """The cell of the table of every place: the screen the request opened, if any, and the answer."""
+    screen, answer = cell(place, request, go(cmd))
+    said = f"`{screen}`: {kind(answer)}" if screen else kind(answer)
+    return said.replace("|", "\\|")
+
+
+def said_in_words(place: int, cmd: str, request: str) -> str:
+    """The cell of the open places: what the request gets when the user takes it on, and when
+    they back out of it."""
+    said = f"`{go(cmd)}`: {kind(cell(place, request, go(cmd))[1]).replace('|', '\\|')}"
+    if leave(cmd) != go(cmd):
+        said += f"; `{leave(cmd)}`: {kind(cell(place, request, leave(cmd))[1]).replace('|', '\\|')}"
+    return said
+
+
 def page() -> str:
     spec = load_spec()
     first_address = AN_ADDRESS
@@ -228,11 +248,7 @@ def page() -> str:
     ]
     rows = []
     for cmd, request in commands(first_address):
-        cells = []
-        for place in range(len(PLACES)):
-            screen, answer = cell(place, request, go(cmd))
-            said = f"`{screen}`: {kind(answer)}" if screen else kind(answer)
-            cells.append(said.replace("|", "\\|"))
+        cells = [said_at(place, cmd, request) for place in range(len(PLACES))]
         out.append(f"| {cmd} | {short(request)} | " + " | ".join(cells) + " |")
         rows.append((cmd, request))
     out.append("\n### The places where the legacy has its host on, in words\n")
@@ -240,18 +256,14 @@ def page() -> str:
     out.append("| command | request | " + " | ".join(PLACES[p][0] for p in OPEN) + " |")
     out.append("|---|---|" + "---|" * len(OPEN))
     for cmd, request in rows:
-        cells = []
-        for place in OPEN:
-            said = f"`{go(cmd)}`: {kind(cell(place, request, go(cmd))[1]).replace('|', '\\|')}"
-            if leave(cmd) != go(cmd):
-                said += f"; `{leave(cmd)}`: {kind(cell(place, request, leave(cmd))[1]).replace('|', '\\|')}"
-            cells.append(said)
+        cells = [said_in_words(place, cmd, request) for place in OPEN]
         out.append(f"| {cmd} | {short(request)} | " + " | ".join(cells) + " |")
     return "\n".join(out) + "\n"
 
 
 REFUSAL = "error: Device is locked"
 UNLOCKED = 3  # `at(3)`: unlocked, on the main menu, a key loaded
+NO_KEY = 2  # `at(2)`: the PIN entered, no key in RAM (the init menu)
 
 
 def card_switch(model: SpecModel) -> None:
@@ -270,11 +282,72 @@ def refused(model: SpecModel, where: str) -> None:
             raise SystemExit(f"{cmd} {where}: screen {screen!r}, answer {answer!r}")
 
 
+def column(text: str, place: int) -> dict[str, tuple[str, ...]]:
+    """`{command: the cells it has at a place}` as a page of the matrix writes them, in the order
+    of its tables: one in the table of every place, one in the open places, in words. The page of
+    the Rust model has its tables twice, once for each of two wallets: the first, the real wallet,
+    is the one read."""
+    out: dict[str, list[str]] = {}
+    table: list[list[str]] = []
+
+    def take(rows: list[list[str]]) -> None:
+        if len(rows) > 2 and PLACES[place][0] in rows[0]:
+            at = rows[0].index(PLACES[place][0])
+            for row in rows[2:]:
+                out.setdefault(row[0], []).append(row[at])
+
+    sections = text.split("\n## ")
+    for line in (sections[1] if len(sections) > 1 else text).splitlines():
+        if line.startswith("|"):
+            table.append([c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]])
+            continue
+        take(table)
+        table = []
+    take(table)
+    return {cmd: tuple(cells) for cmd, cells in out.items()}
+
+
+def keyless() -> None:
+    """At `PIN entered, no key` a device that holds no key gives nothing that needs one: every
+    command the Rust model answers `error: Device is locked` there is one `NO_KEY_REFUSED` names,
+    the row of the command table states the line (`errors`, `no key`), and this model answers as
+    the Rust model does, the screen included: none, or the prompt of `signmessage` for a path that
+    begins with `m`, which the refusal answers on Confirm; a path behind a fingerprint gets no
+    prompt (#507, #553)."""
+    where = PLACES[NO_KEY][0]
+    rust = column(RUST_PAGE.read_text(), NO_KEY)
+    spec = load_spec()
+    requests = dict(commands(AN_ADDRESS))
+    for cmd in sorted(set(NO_KEY_REFUSED) | set(rust)):
+        there = REFUSAL in rust.get(cmd, ("",))[0]
+        named = cmd in NO_KEY_REFUSED
+        if not there and not named:
+            continue
+        if cmd not in requests:
+            raise SystemExit(f"{cmd} is in the page of the Rust model and not in the table of commands here")
+        stated = spec["commands"][cmd].get("errors", {}).get("no key")
+        if named and stated != REFUSAL:
+            raise SystemExit(
+                f"{cmd} at {where}: NO_KEY_REFUSED names it, and its row of the command table states "
+                f"{stated!r}, not {REFUSAL}")
+        mine = (said_at(NO_KEY, cmd, requests[cmd]), said_in_words(NO_KEY, cmd, requests[cmd]))
+        if named != there or mine != rust.get(cmd):
+            raise SystemExit(
+                f"{cmd} at {where}: NO_KEY_REFUSED names it: {named}; the Python spec model answers "
+                f"{mine}; the Rust model answers {rust.get(cmd)}")
+    # what the table does not carry: `signmessage` for a path behind a fingerprint is known by
+    # the fingerprint of the device, and refused before any screen where it holds no key
+    # (`message::read`, rust/crypto); the prompt is for a path that begins with `m`
+    screen, answer = asked(at(NO_KEY), f"signmessage {FINGERPRINT}/0/1 ascii:x", "Confirm")
+    if screen is not None or answer != REFUSAL:
+        raise SystemExit(f"signmessage for a path behind a fingerprint at {where}: screen {screen!r}, answer {answer!r}")
+
+
 def requirements() -> None:
     """What the model must answer, whoever writes the page: no signature, no xpub, no
-    fingerprint, no descriptor and no mnemonic leaves a device that is not unlocked. `--check`
-    fails on the first that does not hold, so a rule removed with its page written again does
-    not pass."""
+    fingerprint, no descriptor and no mnemonic leaves a device that is not unlocked, and nothing
+    that needs a key is answered by a device that holds none. `--check` fails on the first that
+    does not hold, so a rule removed with its page written again does not pass."""
     for place in CLOSED:
         name = PLACES[place][0]
         model = at(place)
@@ -285,6 +358,8 @@ def requirements() -> None:
         screen, answer = asked(at(place), "getlabel", "Confirm")
         if answer == REFUSAL or screen is not None:
             raise SystemExit(f"getlabel at {PLACES[place][0]}: the device is closed there")
+    # the PIN entered and no key in RAM: what the Rust model answers there, nothing that needs a key
+    keyless()
     # the way to another smartcard locks the keystore before it asks for the PIN
     model = at(UNLOCKED)
     card_switch(model)
