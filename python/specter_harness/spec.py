@@ -119,6 +119,12 @@ SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
 NO_KEY_REFUSED = (
     "fingerprint", "xpub", "addwallet", "sign", "showaddr", "signmessage", "slip77",
 )
+# of those, the ones the Rust model reads before it asks for the key, so that a request it
+# cannot read is refused with its line on a device that holds no key as well: `message::read`
+# (rust/crypto/src/message.rs:118-151), `check_wallet`, which parses the descriptor before
+# `owns` asks for the key (rust/crypto/src/seam.rs:75-79), and `derived_address`, which counts
+# the parts and reads the path before :624 asks for it (rust/crypto/src/lib.rs:595-624)
+READ_BEFORE_KEY = ("signmessage", "addwallet", "showaddr")
 CARD_EXTENSIONS = (".psbt", ".txt", ".json")
 CARD_MOUNT = "/sd"
 CARD_HAS_FILE = "the SD card has a file with an allowed extension"
@@ -305,6 +311,69 @@ def wallet_name_of(payload: str) -> str:
     model follows the port."""
     name = payload.rsplit("&", 1)[0].strip() if "&" in payload else "Untitled"
     return name or "Untitled"
+
+
+# the blanks a request is stripped of before the device reads it: those of ASCII alone, a
+# vertical tab and a form feed included (`stripped`, rust/crypto/src/lib.rs:74-79)
+ASCII_BLANKS = " \t\n\r\x0b\x0c"
+
+
+def read_derivation(text: str) -> list[int]:
+    """The steps of a derivation path as the Rust wallet reads it for the lines of the legacy
+    (`path::parse`, rust/wallet/src/path.rs:51-77; `parse_path` of its embit): `m`, `m/84h/0'/1`,
+    `84H/0`, a trailing `/` ignored; a step is read in decimal, with a sign, and a hardened one
+    ends in `h`, `H` or `'`. Raises ValueError for a step that is empty or no number, and
+    OverflowError for one beyond the range of an index, a negative one too. The legacy reads
+    such a step and fails later, where the key is derived, as the device does not know the
+    exception (`xpub m/4294967296`, measured on the oracle, fa39eb7, 2026-12-26: `error: Unknown
+    error`; `xpub m/-1`: a key, by the ledger of the port): a divergence that ledger accepts
+    (entry 14, rust/wallet/README.md; D16, docs/playbook/reasoning.md). The Rust model refuses
+    both with the line of the command, and so does this model (`_host`)."""
+    steps = text.rstrip("/").split("/")
+    out = []
+    for step in steps[1:] if steps[0] == "m" else steps:
+        hardened = step[-1:] in ("h", "H", "'")
+        body = (step[:-1] if hardened else step).strip(ASCII_BLANKS)
+        digits = body[1:] if body[:1] in ("+", "-") else body
+        if not (digits.isascii() and digits.isdigit()):
+            raise ValueError(step)
+        value = int(digits) * (-1 if body[:1] == "-" else 1) + (0x80000000 if hardened else 0)
+        if not 0 <= value < 1 << 32:
+            raise OverflowError(step)
+        out.append(value)
+    return out
+
+
+def python_int(text: str) -> int:
+    """`int()` of MicroPython as the Rust model reads it (`python_int`,
+    rust/model/src/crypto.rs:233-255): the blanks of ASCII, a sign, digits, the blanks again;
+    no underscores and no prefix of a base. Raises ValueError where the device answers a line
+    for an exception it does not know."""
+    body = text.lstrip(ASCII_BLANKS)
+    digits = (body[1:] if body[:1] in ("+", "-") else body).rstrip(ASCII_BLANKS)
+    if not digits or not (digits.isascii() and digits.isdigit()):
+        raise ValueError(text)
+    return int(digits) * (-1 if body[:1] == "-" else 1)
+
+
+def read_verify_address(request: str) -> tuple[str, int | None]:
+    """The address and the index a request to verify an address carries, as the Rust model reads
+    them before a wallet is looked for (`read_verify_address`, rust/model/src/crypto.rs:156-180;
+    the legacy: src/apps/wallets/manager.py:259-271): the scheme stepped over, then every
+    `bitcoin:` dropped; no `index=` or no `?` names no index. Raises LookupError where the
+    device answers that it cannot verify an address of an unknown index, and ValueError where
+    the query does not split in two or the index is no number."""
+    data = request[8:] if request[:8] in ("bitcoin:", "BITCOIN:") else request
+    data = data.replace("bitcoin:", "")
+    if "index=" not in data or "?" not in data:
+        raise LookupError("no index")
+    parts = data.split("?")
+    if len(parts) != 2:
+        raise ValueError(data)
+    for arg in parts[1].split("&"):
+        if arg.startswith("index="):
+            return parts[0], python_int(arg[6:])
+    return parts[0], None
 
 
 def _truncate_card_name(name: str) -> str:
@@ -1159,9 +1228,25 @@ class SpecModel:
             return {"event": "host", "screen": None, "host_result": self.host_result}
         self.vars["mnemonic"] = self.vars.get("mnemonic")
         cmd_id = self._host_command(request)
-        if cmd_id in NO_KEY_REFUSED and cmd_id != "signmessage" and not self.vars.get("mnemonic_loaded"):
-            # `signmessage` is asked below, in the order of the wallet: a path that begins with
-            # `m` opens its prompt without a key, and the refusal is the answer on Confirm
+        cmd = self.spec["commands"].get(cmd_id, {})
+        errors = cmd.get("errors", {})
+        # what follows the command word, or the whole of a request the legacy tells by what it
+        # carries (`host_args` of the Rust model, rust/model/src/host.rs:187-200): read once, so
+        # that a request too short for what a screen would read of it faults nowhere below (#559)
+        word = "bip39:" if cmd_id == "backup" else cmd_id
+        args = request[len(word) + 1:] if request.startswith(word + " ") else ("" if request == word else request)
+
+        def refused(line: str) -> dict:
+            """Answered without a screen: nothing this request shows is a popup."""
+            self.as_popup = False
+            self.host_result = line
+            return {"event": "host", "screen": None, "host_result": self.host_result}
+
+        if cmd_id in NO_KEY_REFUSED and cmd_id not in READ_BEFORE_KEY and not self.vars.get("mnemonic_loaded"):
+            # `signmessage`, `addwallet` and `showaddr` are asked below, in the order of the Rust
+            # model, which reads them before it asks for the key (`READ_BEFORE_KEY`): a path that
+            # begins with `m` opens its prompt without a key and the refusal is the answer on
+            # Confirm, and a request that cannot be read is refused with its line first
             self.as_popup = False
             self.host_result = self.spec["commands"][cmd_id]["errors"]["no key"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
@@ -1204,27 +1289,133 @@ class SpecModel:
                 else:
                     self.host_result = self.spec["commands"]["getrandom"]["errors"]["too many"]
                 return {"event": "host", "screen": None, "host_result": self.host_result}
+        path = ""
         if cmd_id == "signmessage":
-            data = request.partition(" ")[2].strip()
-            if " " in data:
-                path, message = data.split(" ", 1)
-                fp = (self.spec["story_meta"]["test_mnemonic"]["fingerprint"]
-                      if self.vars.get("test_mnemonic") else "73c5da0a").lower()
-                if not path.startswith("m") and not self.vars.get("mnemonic_loaded"):
-                    # a path behind a fingerprint is known by the fingerprint of the device, which
-                    # the wallet is asked for first and holds no key: refused before any screen
-                    self.as_popup = False
-                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["no key"]
-                    return {"event": "host", "screen": None, "host_result": self.host_result}
-                if not path.startswith("m") and path[:8].lower() != fp:
-                    self.as_popup = False
-                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["fingerprint"]
-                    return {"event": "host", "screen": None, "host_result": self.host_result}
-                if not message.startswith(("ascii:", "base64:")):
-                    self.as_popup = False
-                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["encoding"]
-                    return {"event": "host", "screen": None, "host_result": self.host_result}
-        cmd = self.spec["commands"].get(cmd_id, {})
+            # the path and the message, read before any screen as the Rust model reads them
+            # (`message::read`, rust/crypto/src/message.rs:118-151), in the order of the legacy
+            # (src/apps/signmessage/signmessage.py:39-59): one word is no data; a token that is
+            # neither a path from `m` nor an even count of hex digits, eight at most read, is an
+            # exception the device does not know, asked of nothing else; then the device has no
+            # fingerprint to know the path by where it holds no key, and a token that is not the
+            # fingerprint of the device is refused with its line; the path is read; then the
+            # encoding of the message
+            data = args.strip(ASCII_BLANKS)
+            if " " not in data:
+                return refused(errors["short"])
+            path, message = data.split(" ", 1)
+            fp = (self.spec["story_meta"]["test_mnemonic"]["fingerprint"]
+                  if self.vars.get("test_mnemonic") else "73c5da0a").lower()
+            if not path.startswith("m"):
+                # the first eight characters of the token as hex, the whole of it where it is
+                # shorter (rust/crypto/src/message.rs:131-132; `unhexlify`,
+                # src/apps/signmessage/signmessage.py:47): what is not hex, or of an odd length,
+                # is the exception; fewer than four bytes are not the fingerprint of the device
+                # (message.rs:133-136; signmessage.py:48-49)
+                head = path[:8]
+                if not re.fullmatch(r"(?:[0-9a-fA-F]{2})+", head):
+                    return refused(errors["malformed path"])
+                if not self.vars.get("mnemonic_loaded"):
+                    return refused(errors["no key"])
+                if head.lower() != fp:
+                    return refused(errors["fingerprint"])
+                path = "m" + path[8:]
+            try:
+                steps = read_derivation(path)
+            except (ValueError, OverflowError):
+                return refused(errors["malformed path"])
+            # the path as the legacy writes it back (`path_to_str` of its embit): `m`, the steps
+            # in decimal, `h` for a hardened one
+            path = "m" + "".join("/%d%s" % (step & 0x7FFFFFFF, "h" if step >= 0x80000000 else "") for step in steps)
+            if not message.startswith(("ascii:", "base64:")):
+                return refused(errors["encoding"])
+        if cmd_id == "xpub":
+            # src/apps/xpubs/xpubs.py:267-273: the path is read to the end of the request, stripped,
+            # and one that is no path is refused with its line before anything is shown, as the Rust
+            # wallet refuses it (`xpub`, rust/crypto/src/lib.rs:502-506): a step that is no number,
+            # and a step the Rust wallet refuses as it reads it, beyond the range of an index or
+            # negative, answer the same line. The legacy reads such a step and fails where the key
+            # is derived, by an exception it does not know (`xpub m/4294967296`, measured on the
+            # oracle, fa39eb7, 2026-12-26: `error: Unknown error`; `xpub m/-1`: a key): a
+            # divergence of the port its ledger accepts (entry 14, rust/wallet/README.md; D16,
+            # docs/playbook/reasoning.md), and the model follows the port (read_derivation)
+            requested = args.strip(ASCII_BLANKS)
+            try:
+                read_derivation(requested)
+            except (ValueError, OverflowError):
+                return refused(errors["bad path"].replace("...", requested, 1))
+        if cmd_id == "addwallet":
+            # src/apps/wallets/manager.py:252-253, :768-772: a descriptor that is nothing cannot
+            # be read, and is refused with the line of the parser before any screen, as the Rust
+            # wallet refuses it (`checked`, rust/crypto/src/lib.rs:709-714) before it asks for the
+            # key (`check_wallet`, rust/crypto/src/seam.rs:75-79): where the device holds none
+            if not args.strip():
+                return refused(errors["parse"])
+            if not self.vars.get("mnemonic_loaded"):
+                return refused(errors["no key"])
+        if cmd_id == "sign":
+            # rust/crypto/src/sign.rs, `psbt_bytes`: what is neither a PSBT in BC-UR nor base64
+            # under `cHNi` is refused with the line of the legacy (src/apps/wallets/manager.py:209-216).
+            # The model reads no PSBT: under the magic every request goes to its screen
+            payload = args.strip(ASCII_BLANKS)
+            if not payload.startswith(("UR:BYTES/", "cHNi")):
+                return refused(errors["magic"])
+        if cmd_id == "showaddr":
+            # read as the Rust wallet reads it (`derived_address`, rust/crypto/src/lib.rs:595-637;
+            # the legacy, src/apps/wallets/manager.py:276-283 and :683-716): the parts first, then
+            # the redeem script the host sends, as hex, and the script type it is for, or the
+            # count of the paths and the path itself; the key of the device is asked for before
+            # the script type of a path is read (lib.rs:624)
+            parts = args.split(" ")
+            if len(parts) not in (2, 3):
+                return refused(errors["arguments"])
+            script_type, shown_path = parts[0], parts[1]
+            if len(parts) == 3:
+                if not re.fullmatch(r"(?:[0-9a-fA-F]{2})*", parts[2]):
+                    return refused(errors["malformed path"])
+                if script_type not in ("wsh", "sh-wsh", "sh"):
+                    return refused(errors["unsupported script"].replace("<script>", script_type))
+            else:
+                if "," in shown_path:
+                    return refused(errors["paths"])
+                try:
+                    # a path behind a fingerprint loses the eight characters of it
+                    read_derivation(shown_path if shown_path.startswith("m/") else "m" + shown_path[8:])
+                except (ValueError, OverflowError):
+                    return refused(errors["malformed path"])
+                if not self.vars.get("mnemonic_loaded"):
+                    return refused(errors["no key"])
+                if script_type not in ("wpkh", "sh-wpkh", "pkh"):
+                    return refused(errors["unsupported script"].replace("<script>", script_type))
+            if not shown_path.startswith("m") and not re.fullmatch(r"(?:[0-9a-fA-F]{2})*", shown_path[:8]):
+                # the wallet that owns the address is looked for from the first eight characters
+                # of the path as the fingerprint of the key (`owner_of`, lib.rs:567-568;
+                # `find_wallet_from_address`, src/apps/wallets/manager.py:810-811)
+                return refused(errors["malformed path"])
+            if not self.vars.get("mnemonic_loaded"):
+                return refused(errors["no key"])
+        if cmd_id == "verify_address":
+            # read before a wallet is looked for (`read_verify_address`, rust/model/src/crypto.rs:156-180;
+            # src/apps/wallets/manager.py:259-271), in the order of the Rust model
+            # (`verified_address`, rust/crypto/src/lib.rs:645-665)
+            try:
+                address, index = read_verify_address(request)
+            except LookupError:
+                return refused(errors["no index"])
+            except ValueError:
+                return refused(errors["malformed"])
+            if index is None or not self.vars.get("wallets"):
+                # no index named, or no wallet on the device: none can own the address
+                # (find_wallet_from_address, src/apps/wallets/manager.py:801-824)
+                return refused(errors["unknown"].replace("<addr>", address))
+            if not 0 <= index < 1 << 31:
+                # the index reaches the first wallet as it is, which asks for the address at it:
+                # one that is negative, or of the hardened range or more, is refused with its
+                # number before any screen (lib.rs:649-656; src/apps/wallets/wallet.py:154-155)
+                return refused(errors["index out of range"].replace("<index>", str(index)))
+            if not self.vars.get("mnemonic_loaded"):
+                # a device that holds the PIN entered and no key holds no wallet either: the line
+                # of a wallet that is not found, which the Rust model answers there (#559)
+                return refused(errors["no key"].replace("<addr>", address))
         gui = cmd.get("gui", [])
         first_screen = None
         for g in gui:
@@ -1243,20 +1434,21 @@ class SpecModel:
             # USB protocol emulation: show the popup, let the caller click, answer later
             self.in_host_request = True
             self.as_popup = True
-            self.vars["path"] = request.split(" ", 2)[1] if first_screen == "prompt.signmessage" else ""
+            self.vars["path"] = path if first_screen == "prompt.signmessage" else ""
             if first_screen == "prompt.setlabel":
                 self.vars["current label"] = self.vars.get("label") or "Specter-DIY"
                 self.vars["label_new"] = request.split(" ", 1)[1]
                 self.vars["label"] = self.vars["label_new"]
             if first_screen == "wallet.confirm":
                 self._keep_wallet_screen()
-                self.vars["new_wallet_name"] = wallet_name_of(request.split(" ", 1)[1])
+                self.vars["new_wallet_name"] = wallet_name_of(args)
                 self.vars["wallet.name"] = self.vars["new_wallet_name"]
                 origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
                 if origin and origin.group(1) != "/44h/1h/0h":
                     first_screen = "prompt.wallet_nokey"  # key not ours: warning first
             elif first_screen == "wallet.address":
                 self._keep_wallet_screen()
+                self._address_place(cmd_id, args, request)
             if cmd_id == "sign":
                 self.vars["signed_inputs"] = 0
                 self.vars["num_inputs"] = 1
@@ -1267,10 +1459,41 @@ class SpecModel:
             self.pending_confirm = (cmd_id, request)
             return self.trace[-1]
         if first_screen == "prompt.signmessage":
-            self.vars["path"] = request.split(" ", 2)[1]
+            self.vars["path"] = path
             self.state = first_screen
             snap = self._emit()
             self._answer_prompt(confirm, "Confirm", "Cancel")
+            return snap
+        if first_screen == "prompt.slip77":
+            # the prompt of the master blinding key opens where the device is unlocked to its host:
+            # Confirm answers the key, Cancel the error of a user who backed out, as the rows of
+            # the state say (#559)
+            self.state = first_screen
+            snap = self._emit()
+            self._answer_prompt(confirm, "Confirm", "Cancel")
+            return snap
+        if first_screen == "wallet.address":
+            # the screen of an address of a wallet opens (`WalletScreen`,
+            # src/apps/wallets/screens.py:18-40): the model holds no address, and cannot tell
+            # whether a wallet of the device owns the one asked for, so the request always
+            # reaches it, as it does on the Rust model with its recorded wallet
+            # (`VectorCrypto::show_address`, rust/model/src/crypto.rs). One tap is taken, the
+            # label the caller gives or `Close`, the way out of the screen; a label the screen
+            # does not show leaves the request waiting here, as where a story stops at it
+            self._keep_wallet_screen()
+            self._address_place(cmd_id, args, request)
+            self.state = first_screen
+            snap = self._emit()
+            self.pending_confirm = (cmd_id, request)
+            try:
+                self.act({"do": "click", "label": action.get("confirm") or "Close"})
+            except SpecError:
+                return snap
+            if self.host_result is None and self.state not in self.host_screens:
+                # the request is over and the tap answered nothing: `answer_signed` of the Rust
+                # model gives `success` for a verification, and for the address of its recorded
+                # wallet (rust/model/src/host.rs:356-364)
+                self.host_result = "success"
             return snap
         if first_screen == "prompt.setlabel":
             new_label = request.split(" ", 1)[1]
@@ -1289,7 +1512,7 @@ class SpecModel:
             return snap
         if first_screen == "wallet.confirm":
             self._keep_wallet_screen()
-            self.vars["new_wallet_name"] = wallet_name_of(request.split(" ", 1)[1])
+            self.vars["new_wallet_name"] = wallet_name_of(args)
             self.vars["wallet.name"] = self.vars["new_wallet_name"]
             # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
             # other origin path in the descriptor is a key that is not ours
@@ -1365,6 +1588,35 @@ class SpecModel:
             self.host_result = "success"
         return snap or {"event": "host", "screen": None, "host_result": self.host_result}
 
+    def _address_place(self, cmd_id: str, args: str, request: str) -> None:
+        """Where in its wallet the screen of an address is, as the request names it: the branch
+        and the index (`WalletScreen(w, network, idx, branch_idx)`, src/apps/wallets/screens.py:18-40).
+        The last two steps of the path of a `showaddr`, the index of the query of a verification;
+        the first address of the receiving branch where neither reads so."""
+        if cmd_id == "verify_address":
+            try:
+                _, index = read_verify_address(request)
+            except (LookupError, ValueError):
+                return
+            if index is not None and 0 <= index < 0x80000000:
+                self.vars["index"], self.vars["branch"] = index, "Receiving"
+            return
+        parts = args.split(" ")
+        if not 2 <= len(parts) <= 3:
+            return
+        path = parts[1]
+        if not path.startswith("m/"):
+            # behind the fingerprint of the device, eight hex digits (manager.py:704-705)
+            path = "m" + path[8:]
+        try:
+            steps = read_derivation(path)
+        except (ValueError, OverflowError):
+            return
+        if len(steps) >= 2 and all(0 <= step < 0x80000000 for step in steps[-2:]):
+            branch, index = steps[-2:]
+            self.vars["index"] = index
+            self.vars["branch"] = {0: "Receiving", 1: "Change"}.get(branch, "Branch %d" % branch)
+
     def _answer_prompt(self, confirm: str | None, yes: str, no: str) -> None:
         label = confirm or yes
         t = self._find_transition({"do": "click", "label": label, "flags": {"host request": True}})
@@ -1394,8 +1646,14 @@ class SpecModel:
         for it (`in_request_screens`, :2464-2466; the rule at :2003). Nothing where the Rust
         model answers with what the wallet signed or computed (`answer_signed`: the PSBT of a
         `sign`, rust/model/src/lib.rs:2717; the address of `showaddr`, the `success` of
-        `verify_address`, rust/model/src/host.rs:338-343)."""
-        if self.host_result is not None or not was_request or self.host_cmd in SIGNED_ANSWERS:
+        `verify_address`, rust/model/src/host.rs:338-343). Of these the model holds no address:
+        where the screen of the address is closed it answers `success`, as the Rust model does
+        for its recorded wallet (#559)."""
+        if self.host_result is not None or not was_request:
+            return
+        if self.host_cmd in SIGNED_ANSWERS:
+            if t.get("from") == "wallet.address" and target == "$pop":
+                self.host_result = "success"
             return
         if target != "$pop" and self.state in self.host_screens:
             return

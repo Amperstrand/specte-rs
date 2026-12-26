@@ -13,7 +13,14 @@ by side.
 The page is compared by a step of the gate (`tools/gate.sh`, after the Robot run of the spec
 model), and `--write` as well as `--check` first hold `requirements()`: what the model must
 answer whatever the page says. Among it, at `PIN entered, no key`, what the Rust model answers
-there: the two columns must agree on every command that needs a key (`keyless`).
+there: the two columns must agree on every command that needs a key (`keyless`); a request
+too short for what a screen would read of it is answered, never raised on (`too_short`), where
+the device is unlocked to its host and, for the commands the Rust model reads before it asks for
+the key, where it holds none; where the device is unlocked to its host, the screen a request
+opens is the one the Rust model opens (`screens_opened`). A requirement reads the answer whole:
+a cell of a page is cut at 72 characters (`kind`), and a line the page of the Rust model cuts is
+held by the whole of it (`WHOLE_LINES`). A tap the model refuses is a fault of the model there
+(`asked`, `strict`), where the page writes the refusal in words.
 """
 
 from __future__ import annotations
@@ -161,7 +168,9 @@ def at(place: int) -> SpecModel:
 
 
 def kind(answer: str) -> str:
-    """What an answer is: the same kinds as the test of the wallet says of the Rust model."""
+    """What an answer is: the same kinds as the test of the wallet says of the Rust model. A line
+    is cut at 72 characters, as a cell of a page is; a requirement holds an answer by the answer
+    itself (`asked`), whole."""
     line = answer.split("\n")[0]
     text = answer.rstrip()
     base64 = bool(re.fullmatch(r"[A-Za-z0-9+/=\n]+", text))
@@ -187,20 +196,24 @@ def kind(answer: str) -> str:
     return text[:72]
 
 
-def asked(model: SpecModel, request: str, label: str) -> tuple[str | None, str]:
-    """The first screen the request opened, if any, and the answer of the model."""
+def asked(model: SpecModel, request: str, label: str, strict: bool = False) -> tuple[str | None, str]:
+    """The first screen the request opened, if any, and the answer of the model, whole. `strict`:
+    a tap the model refuses is a fault of the model, said and fatal, where a requirement asks;
+    the page writes the refusal in words."""
     was, screens = model.state, len(model.trace)
     try:
         model.act({"do": "host", "request": request, "confirm": label})
     except SpecError as refused:
+        if strict:
+            raise SystemExit(f"{request!r} on {model.state}: the model refuses `{label}`: {refused}")
         return None, f"`{label}` is refused: {refused}"
     screen = next((snap["state"] for snap in model.trace[screens:] if snap["state"] != was), None)
     answer = model.host_result if model.host_result is not None else f"(no answer: the model waits on {model.state})"
     return screen, str(answer)
 
 
-def cell(place: int, request: str, label: str) -> tuple[str | None, str]:
-    return asked(at(place), request, label)
+def cell(place: int, request: str, label: str, strict: bool = False) -> tuple[str | None, str]:
+    return asked(at(place), request, label, strict)
 
 
 def short(text: str) -> str:
@@ -211,19 +224,19 @@ def short(text: str) -> str:
     return f"`{text}`"
 
 
-def said_at(place: int, cmd: str, request: str) -> str:
+def said_at(place: int, cmd: str, request: str, strict: bool = False) -> str:
     """The cell of the table of every place: the screen the request opened, if any, and the answer."""
-    screen, answer = cell(place, request, go(cmd))
+    screen, answer = cell(place, request, go(cmd), strict)
     said = f"`{screen}`: {kind(answer)}" if screen else kind(answer)
     return said.replace("|", "\\|")
 
 
-def said_in_words(place: int, cmd: str, request: str) -> str:
+def said_in_words(place: int, cmd: str, request: str, strict: bool = False) -> str:
     """The cell of the open places: what the request gets when the user takes it on, and when
     they back out of it."""
-    said = f"`{go(cmd)}`: {kind(cell(place, request, go(cmd))[1]).replace('|', '\\|')}"
+    said = f"`{go(cmd)}`: {kind(cell(place, request, go(cmd), strict)[1]).replace('|', '\\|')}"
     if leave(cmd) != go(cmd):
-        said += f"; `{leave(cmd)}`: {kind(cell(place, request, leave(cmd))[1]).replace('|', '\\|')}"
+        said += f"; `{leave(cmd)}`: {kind(cell(place, request, leave(cmd), strict)[1]).replace('|', '\\|')}"
     return said
 
 
@@ -264,6 +277,35 @@ def page() -> str:
 REFUSAL = "error: Device is locked"
 UNLOCKED = 3  # `at(3)`: unlocked, on the main menu, a key loaded
 NO_KEY = 2  # `at(2)`: the PIN entered, no key in RAM (the init menu)
+UNLOCKED_AGAIN = 5  # `at(5)`: unlocked again after `Lock device`
+# the lines the page of the Rust model cuts at 72 characters, whole as its code answers them: a
+# requirement holds them by the whole of the answer, a cut cell saying nothing of its end
+WHOLE_LINES = {
+    # `verified_address`, rust/crypto/src/lib.rs:662-664, for the address of the request
+    ("verify_address", NO_KEY): "error: Can't find wallet owning address " + AN_ADDRESS,
+}
+
+
+def cut(said: str) -> bool:
+    """Whether a part of a cell of a page ends in a line cut at 72 characters (`kind`): the cell
+    of the table of every place, or each of the taps of a cell of the open places."""
+    parts = said.split("; ") if said.startswith("`") else [said]
+    return any(len(part.split(": ", 1)[-1] if part.startswith("`") else part) >= 72 for part in parts)
+
+
+def held_whole(cmd: str, place: int, request: str, there: tuple[str, ...]) -> None:
+    """Where a cell of the Rust model is cut, the answer of this model is held to the whole of
+    the line, from `WHOLE_LINES`; a cut cell without a whole line is not compared at all."""
+    for said in there:
+        if not cut(said):
+            continue
+        if (cmd, place) not in WHOLE_LINES:
+            raise SystemExit(f"{cmd} at {PLACES[place][0]}: the page of the Rust model cuts {said!r}, "
+                             "and no whole line is held")
+        screen, answer = asked(at(place), request, go(cmd), True)
+        if screen is not None or answer != WHOLE_LINES[cmd, place]:
+            raise SystemExit(f"{cmd} at {PLACES[place][0]}: the Python spec model answers {answer!r}, whole; "
+                             f"the Rust model answers {WHOLE_LINES[cmd, place]!r}")
 
 
 def card_switch(model: SpecModel) -> None:
@@ -277,7 +319,7 @@ def card_switch(model: SpecModel) -> None:
 def refused(model: SpecModel, where: str) -> None:
     """Every command gets the refusal from the device `model` is on, and nothing else."""
     for cmd, request in commands(AN_ADDRESS):
-        screen, answer = asked(model, request, go(cmd))
+        screen, answer = asked(model, request, go(cmd), True)
         if screen is not None or answer != REFUSAL:
             raise SystemExit(f"{cmd} {where}: screen {screen!r}, answer {answer!r}")
 
@@ -330,17 +372,101 @@ def keyless() -> None:
             raise SystemExit(
                 f"{cmd} at {where}: NO_KEY_REFUSED names it, and its row of the command table states "
                 f"{stated!r}, not {REFUSAL}")
-        mine = (said_at(NO_KEY, cmd, requests[cmd]), said_in_words(NO_KEY, cmd, requests[cmd]))
+        mine = (said_at(NO_KEY, cmd, requests[cmd], True), said_in_words(NO_KEY, cmd, requests[cmd], True))
         if named != there or mine != rust.get(cmd):
             raise SystemExit(
                 f"{cmd} at {where}: NO_KEY_REFUSED names it: {named}; the Python spec model answers "
                 f"{mine}; the Rust model answers {rust.get(cmd)}")
+        held_whole(cmd, NO_KEY, requests[cmd], rust[cmd])
     # what the table does not carry: `signmessage` for a path behind a fingerprint is known by
     # the fingerprint of the device, and refused before any screen where it holds no key
     # (`message::read`, rust/crypto); the prompt is for a path that begins with `m`
-    screen, answer = asked(at(NO_KEY), f"signmessage {FINGERPRINT}/0/1 ascii:x", "Confirm")
+    screen, answer = asked(at(NO_KEY), f"signmessage {FINGERPRINT}/0/1 ascii:x", "Confirm", True)
     if screen is not None or answer != REFUSAL:
         raise SystemExit(f"signmessage for a path behind a fingerprint at {where}: screen {screen!r}, answer {answer!r}")
+
+
+def too_short() -> None:
+    """A request too short for what a screen would read of it is answered, never raised on
+    (#559): every command of the table by its word alone, on the unlocked device, and the forms
+    the Rust model answers with a line of its own answered with that line, read from its code,
+    which each line names; at `PIN entered, no key` the same for the commands the Rust model
+    reads before it asks for the key, which answer that line there as well. `verify_address` by
+    its word alone is not among the lines: the legacy has no app of that name
+    (`door-routing-by-word`, #506), and the two models differ there already; `getrandom` alone
+    is answered `success` where the Rust model answers entropy. A refusal of the model is a
+    fault, not an answer (`asked`, `strict`)."""
+    spec = load_spec()
+    words = sorted(cid for cid, c in spec["commands"].items()
+                   if c.get("prefix") and not str(c["prefix"]).startswith("(")
+                   and "cross-app only" not in str(c.get("app", "")))
+    if len(words) < 12:
+        raise SystemExit(f"the table gives a prefix to {len(words)} commands only")
+    lines = {
+        "signmessage": "error: Invalid data encoding",  # `message::read`, rust/crypto/src/message.rs:123
+        "xpub": 'error: Invalid path: ""',  # `xpub`, rust/crypto/src/lib.rs:506
+        "addwallet": "error: Can't parse descriptor",  # `checked`, rust/crypto/src/lib.rs:713
+        "showaddr": "error: Too many arguments",  # `derived_address`, rust/crypto/src/lib.rs:600
+        "sign": "error: Invalid PSBT magic!",  # `psbt_bytes`, rust/crypto/src/sign.rs:153
+    }
+    # at `PIN entered, no key` too, for the commands the Rust model reads before it asks for the
+    # key: `check_wallet` parses the descriptor before `owns` asks for it
+    # (rust/crypto/src/seam.rs:75-79), `derived_address` counts the parts before :624 asks for it
+    # (rust/crypto/src/lib.rs:596-601), and `message::read` reads before the fingerprint. `xpub`
+    # and `sign` answer `Device is locked` there, the key being asked for first (`keyless`)
+    reads_first = [word for word in lines if word not in ("sign", "xpub")]
+    for place, asked_words in ((UNLOCKED, words), (NO_KEY, reads_first)):
+        where = PLACES[place][0]
+        for word in asked_words:
+            try:
+                screen, answer = asked(at(place), word, "Confirm", True)
+            except Exception as exc:  # a request of a host is answered, whatever its length
+                raise SystemExit(f"{word}, its word alone, at {where}: {type(exc).__name__}: {exc}")
+            if screen is None and not answer or answer.startswith("(no answer"):
+                raise SystemExit(f"{word}, its word alone, at {where}: no screen, no answer")
+            if word in lines and (screen is not None or answer != lines[word]):
+                raise SystemExit(f"{word}, its word alone, at {where}: screen {screen!r}, answer {answer!r}, "
+                                 f"where the Rust model answers {lines[word]!r} without a screen")
+    # a token that is neither a path from `m` nor eight hex digits: an exception the device does
+    # not know, before a key is asked for and before the fingerprint is compared (`message::read`,
+    # rust/crypto/src/message.rs:334), on a device that holds a key and on one that holds none
+    for place in (NO_KEY, UNLOCKED):
+        for token in ("zzz/84h/1h/0h/0/0", "73c5da0/84h/1h/0h/0/0", "M/84h/1h/0h/0/0"):
+            screen, answer = asked(at(place), f"signmessage {token} ascii:x", "Confirm", True)
+            if screen is not None or answer != "error: Unknown error":
+                raise SystemExit(f"signmessage {token} ascii:x at {PLACES[place][0]}: screen {screen!r}, answer {answer!r}")
+
+
+def screens_opened() -> None:
+    """Where the device is unlocked to its host, a request that shows a screen shows the screen
+    the Rust model shows (#559): the address of a wallet for `showaddr` and `verify_address`,
+    the prompt of the blinding key for `slip77`. The cells of the page of the Rust model are
+    held whole where this model answers what it answers (`verify_address`, `slip77`), and by the
+    screen they name for `showaddr`, whose address this model does not hold. At `PIN entered,
+    no key`, `verify_address` is held to the page whole as well: no wallet there, no screen. A
+    line the page of the Rust model cuts is held whole by its own (`held_whole`)."""
+    requests = dict(commands(AN_ADDRESS))
+    rust = column(RUST_PAGE.read_text(), NO_KEY)
+    mine = said_at(NO_KEY, "verify_address", requests["verify_address"], True)
+    there = rust.get("verify_address", ("",))[0]
+    if mine != there or "`" in mine:
+        raise SystemExit(f"verify_address at {PLACES[NO_KEY][0]}: the Python spec model answers {mine!r}; "
+                         f"the Rust model answers {there!r}")
+    held_whole("verify_address", NO_KEY, requests["verify_address"], (there,))
+    for place in (UNLOCKED, UNLOCKED_AGAIN):
+        rust = column(RUST_PAGE.read_text(), place)
+        for cmd in ("showaddr", "verify_address", "slip77"):
+            mine = (said_at(place, cmd, requests[cmd], True), said_in_words(place, cmd, requests[cmd], True))
+            there = rust.get(cmd)
+            if not there or len(there) != 2:
+                raise SystemExit(f"{cmd} at {PLACES[place][0]}: the page of the Rust model has {there!r}")
+            held_whole(cmd, place, requests[cmd], there)
+            if cmd == "showaddr":
+                mine = tuple(cell.split(":", 1)[0] for cell in mine)
+                there = tuple(cell.split(":", 1)[0] for cell in there)
+            if mine != there:
+                raise SystemExit(f"{cmd} at {PLACES[place][0]}: the Python spec model answers {mine}; "
+                                 f"the Rust model answers {there}")
 
 
 def requirements() -> None:
@@ -355,11 +481,15 @@ def requirements() -> None:
         if model.state != PLACES[place][1] or model.in_host_request:
             raise SystemExit(f"a request of the host moved the device at {name}")
     for place in OPEN:
-        screen, answer = asked(at(place), "getlabel", "Confirm")
+        screen, answer = asked(at(place), "getlabel", "Confirm", True)
         if answer == REFUSAL or screen is not None:
             raise SystemExit(f"getlabel at {PLACES[place][0]}: the device is closed there")
     # the PIN entered and no key in RAM: what the Rust model answers there, nothing that needs a key
     keyless()
+    # a request too short to be read faults nobody, and a screen a request opens is the one the
+    # Rust model opens (#559)
+    too_short()
+    screens_opened()
     # the way to another smartcard locks the keystore before it asks for the PIN
     model = at(UNLOCKED)
     card_switch(model)
@@ -368,7 +498,7 @@ def requirements() -> None:
         raise SystemExit(f"the card switch leads to {model.state}")
     refused(model, "on the PIN pad of a card switch")
     pin(model, PIN)
-    if asked(model, "getlabel", "Confirm")[1] == REFUSAL:
+    if asked(model, "getlabel", "Confirm", True)[1] == REFUSAL:
         raise SystemExit("the device stays closed after the PIN of the card switch")
     # a wrong old PIN in a PIN change locks nothing, as in the legacy: the device stays open
     model = at(UNLOCKED)
@@ -377,7 +507,7 @@ def requirements() -> None:
     tap(model, "Change PIN code")
     pin(model, "0000")
     for screen_name in ("alert.pin_error", "pin.enter"):
-        if model.state != screen_name or asked(model, "fingerprint", "Confirm")[1] == REFUSAL:
+        if model.state != screen_name or asked(model, "fingerprint", "Confirm", True)[1] == REFUSAL:
             raise SystemExit(f"a wrong old PIN closed the device on {model.state}")
         if screen_name == "alert.pin_error":
             tap(model, "OK")
@@ -386,7 +516,7 @@ def requirements() -> None:
     # that is reached from `boot` cannot tell that another of the eight left the rule
     spec = load_spec()
     for state in sorted(spec["states"]):
-        closed = asked(SpecModel(spec, start=state), "getlabel", "Confirm")[1] == REFUSAL
+        closed = asked(SpecModel(spec, start=state), "getlabel", "Confirm", True)[1] == REFUSAL
         if closed != (state in CLOSED_AT_START):
             raise SystemExit(f"a device started on {state} is {'closed' if closed else 'open'} to its host")
 

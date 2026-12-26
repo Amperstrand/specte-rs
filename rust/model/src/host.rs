@@ -329,7 +329,8 @@ impl Model {
                 }
             }
             Some("prompt.slip77") => {
-                // the legacy refuses before any screen when the device has no key
+                // the legacy refuses before any screen while its keystore is locked: the lock
+                // of the PIN (`is_locked`, src/apps/blindingkeys/app.py:39-40), not of a key
                 match self.crypto.slip77() {
                     Err(refused) => {
                         self.host_result = Some(refused);
