@@ -222,10 +222,10 @@ class Comparer:
             facts = {k_: v for k_, v in kept.items() if not k_.startswith("_")}
             if facts.get("repeat"):
                 facts["repeat"]["runs"] = [ra.get("run") if ra else None, rb.get("run") if rb else None]
-            facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, M.load(pa) if (pa and self._needs_ink(sa, phase, k)) else None)
+            facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, (lambda: M.load(pa)) if pa else None)
             verdict = classify(facts, self.policy, self.kind, self.accepted)
             rec = self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict,
-                              self.triplet_file(meta, i, phase, k, kept["_triplet"]))
+                              self.triplet_file(meta, i, phase, k, kept["_triplet"]) if self.triplets_on else None)
             rec["_cache"] = key
             return rec
         self.cache.misses += 1
@@ -329,7 +329,9 @@ class Comparer:
             snap_a, snap_b = (ref_a or {}).get("snapshot"), (ref_b or {}).get("snapshot")
         fields = pol.get("security_critical_fields")
         if snap_a is not None and snap_b is not None:
-            facts["semantic"] = semantic_diff(snap_a, snap_b, ignore, order_matters)
+            diff = semantic_diff(snap_a, snap_b, ignore, order_matters)
+            facts["wording"] = [d for d in diff if d["field"] == "wording"]
+            facts["semantic"] = [d for d in diff if d["field"] != "wording"]
             facts["field_diff"] = field_diff(snap_a, snap_b, ignore, fields)
             facts["field_diff_raw"] = field_diff(snap_a, snap_b, ignore, fields)
             facts["critical"] = critical(snap_a, snap_b, ignore, order_matters,
@@ -348,7 +350,7 @@ class Comparer:
             facts["unreported"] = field_unreported(snap_a, snap_b)
         if phase == "stable" and ((sa.get("transition") is None) != (sb.get("transition") is None)):
             facts["transition_only"] = "a" if sa.get("transition") is not None else "b"
-        facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, img_a)
+        facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, (lambda: M.load(pa)) if pa else None)
         verdict = classify(facts, self.policy, self.kind, self.accepted)
         triplet = None
         if self.triplets_on:
@@ -364,6 +366,7 @@ class Comparer:
         self.cache.put(key, {**facts, "_triplet": triplet})
         rec = self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet)
         rec["_cache"] = key
+        rec["_computed"] = True
         return rec
 
     def triplet_rel(self, meta, i: int, phase: str, k: int) -> Path:
@@ -384,10 +387,13 @@ class Comparer:
             shutil.copyfile(self.out / kept, path)
         return str(rel)
 
-    def tree_fact(self, sa, sb, phase: str, k: int, facts: dict, img_a=None) -> dict | None:
+    def tree_fact(self, sa, sb, phase: str, k: int, facts: dict, load_a=None) -> dict | None:
         """The elements of the screen on both sides matched (tree.py), with the texts drawn that
         no element draws on the other side. Computed from the captures' words, never cached
-        with the measures: it costs nothing, and the code that says it changes apart."""
+        with the measures: it costs nothing, and the code that says it changes apart. The
+        legacy's image is looked at (`load_a`) to see whether a text its elements hold is on
+        the screen: the image as captured, not the one measured, where what moves between two
+        captures is painted over."""
         ra, rb = _ref(sa, phase, k) or {}, _ref(sb, phase, k) or {}
         fact = tree_diff(ra.get("tree"), rb.get("tree"), facts.get("template"))
         if fact is None:
@@ -398,20 +404,13 @@ class Comparer:
             fact.update({"unsaid": [], "twice_a": [], "twice_b": []})
             return fact
         # said of the legacy's elements only what its screen shows: instantiated is not drawn
-        kept = [n for n in fact["only_a"] if n.get("text") is None or shows_ink(img_a, n["box"])]
-        fact["not_shown_a"] = len(fact["only_a"]) - len(kept)
-        fact["only_a"] = kept
+        if any(n.get("text") is not None for n in fact["only_a"]):
+            img = load_a() if load_a else None
+            kept = [n for n in fact["only_a"] if n.get("text") is None or shows_ink(img, n["box"])]
+            fact["not_shown_a"] = len(fact["only_a"]) - len(kept)
+            fact["only_a"] = kept
         fact["unsaid"] = unsaid(fact, facts.get("semantic"))
         return fact
-
-    @staticmethod
-    def _needs_ink(step: dict | None, phase: str, k: int) -> bool:
-        """The legacy's image is opened for a cached screen when its elements hold a text that
-        may be said; else nothing is opened."""
-        try:
-            return phase == "stable" and any(n.get("text") for n in (_ref(step, phase, k) or {}).get("tree") or [])
-        except Exception:
-            return True
 
     def record(self, meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet) -> dict:
         step = sa or sb or {}
@@ -520,7 +519,9 @@ def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None =
         for recs in pool.map(_job, todo, chunksize=4):
             records.extend(recs)
     records.sort(key=lambda r: (r["story"], r["step"], r["phase"], r.get("k", 0)))
-    keys = [key for key in (r.pop("_cache", None) for r in records) if key]
+    cached = sum(1 for r in records if r.pop("_cache", None) and not r.pop("_computed", False))
+    for r in records:
+        r.pop("_computed", None)
     seconds = round(time.time() - began, 1)
     name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}{name_suffix}.jsonl"
     path = out / name
@@ -530,7 +531,7 @@ def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None =
     run = {"schema": "specte-visual-run/1", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "seconds": seconds, "screens": len(records), "stories": len(todo), "workers": workers, "kind": kind,
            "a": a, "b": b, "repeat": repeat, "policy": policy.id, "triplets": triplets, "cache": cache,
-           "cached": len(keys), "computed": len(records) - len(keys), "partial": bool(name_suffix)}
+           "cached": cached, "computed": len(records) - cached, "partial": bool(name_suffix)}
     (out / "runs").mkdir(exist_ok=True)
     (out / "runs" / f"{path.name[:-6]}.json").write_text(json.dumps(run, indent=1) + "\n")
     (out / "runs" / f"{path.name[:-6]}.keys").write_text("".join(k + "\n" for k in keys))

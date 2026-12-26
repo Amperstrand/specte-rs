@@ -523,6 +523,74 @@ def cmd_history(args) -> int:
     return 0
 
 
+def cmd_calibrate(args) -> int:
+    """The classifier held against the known (visual/calibrate.py): read after causes."""
+    from visual import calibrate as vc
+    from visual.causes import Inventories, attribute
+
+    out = Path(args.out)
+    records = load_records(out, args.kind, args.a, args.b)
+    clusters = cluster_records(records)
+    causes = json.loads((out / "causes.json").read_text(encoding="utf-8")) if (out / "causes.json").is_file() \
+        else attribute(records, clusters, Inventories())
+    report = vc.calibrate(out, results_path(out, args.kind, args.a, args.b).name, records, causes, clusters)
+    target = out / "calibration.json"
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
+    say(vc.said(report))
+    say(f"calibration: {target}")
+    return 1 if report["failed"] else 0
+
+
+def cmd_explore(args) -> int:
+    """A bounded walk of the controls no story clicks (visual/explore.py): candidates of the stories,
+    captured on both sides into a run of their own, and what they reach that no story reached."""
+    import shutil
+
+    from visual import explore as ve
+    from visual.compare import compare as run_compare
+    from visual.policy import load_policy
+
+    out = Path(args.out)
+    began = time.time()
+    known = ve.walked(out, args.known_run, "rust_renderer")
+    unclicked = sum(1 for n in known.values() for b in n["buttons"] if ("click", b) not in n["tried"])
+    picks = ve.candidates(known, args.limit)
+    say(f"visual: the stories of {args.known_run} reached {len(known)} screens; {unclicked} controls were never clicked; "
+        f"{len(picks)} candidates taken (limit {args.limit})")
+    if not picks:
+        return 0
+    cands = ve.candidate_stories(picks, {s["id"]: s for s in stories.all_stories()})
+    extra = out / "stories" / "explore.json"
+    extra.parent.mkdir(parents=True, exist_ok=True)
+    extra.write_text(json.dumps({"stories": cands}, indent=1, ensure_ascii=False) + "\n")
+    capture = argparse.Namespace(out=args.out, stories=[], file=["extra:explore.json"], all=False, representatives=False,
+                                 executors="legacy_sim,rust_renderer", repeat=1, force=True, lock=None, impact=None, verify=0,
+                                 run=args.run, workers=args.workers, network=args.network, legacy_root=args.legacy_root,
+                                 loopback=args.loopback, quiet=True)
+    cmd_capture(capture)
+    chosen = [s for s in stories.all_stories() if s["file"] == "extra:explore.json"]
+    run_compare(out, f"legacy_sim@{args.run}", f"rust_renderer@{args.run}", chosen, None, load_policy(args.policy),
+                "legacy_vs_port", args.workers, True, say, None, "-explore")
+    rep = ve.report(out, args.run, args.known_run, picks, time.time() - began)
+    (out / "explore.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n")
+    say(ve.said(rep))
+    say(f"exploration: {out / 'explore.json'}")
+    keep = out / "candidates"
+    keep.mkdir(exist_ok=True)
+    shutil.move(str(extra), str(keep / f"explore-{args.run}.json"))      # out of the stories: a later --all does not take them
+    return 0
+
+
+def cmd_framebuffer(args) -> int:
+    """The firmware's frame, encoded from a capture and decoded by the harness (visual/framebuffer.py)."""
+    from visual import framebuffer as vf
+
+    rep = vf.of_run(Path(args.out), args.run, args.stories or ["crawl.009"])
+    (Path(args.out) / "framebuffer.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n")
+    say(vf.said(rep))
+    return 0
+
+
 def cmd_scorecard(args) -> int:
     from visual.scorecard import scorecard, table
 
@@ -631,6 +699,7 @@ def parser() -> argparse.ArgumentParser:
                                 ("status", cmd_status, "the checkpoint: what is captured, compared, clustered, next"),
                                 ("causes", cmd_causes, "the clusters under their causes: what in the two implementations makes them"),
                                 ("history", cmd_history, "what the comparison came to, beside the runs before it"),
+                                ("calibrate", cmd_calibrate, "the classifier held against the known defects and the harmless differences"),
                                 ("validate-policy", cmd_validate_policy, "the policies and the accepted divergences are well formed")):
         c = sub.add_parser(name, help=help_text)
         c.add_argument("--out", default=str(BUILD))
@@ -649,6 +718,17 @@ def parser() -> argparse.ArgumentParser:
             c.add_argument("--name", help="the entry's name (default: the results file's)")
             c.add_argument("--fresh", action="store_true", help="read the causes again before writing the entry")
         c.set_defaults(fn=fn)
+    c = sub.add_parser("explore", help="a bounded walk of the controls no story clicks: candidates, captured and compared")
+    c.add_argument("--limit", type=int, default=40, help="at most this many candidates (one unclicked control each)")
+    c.add_argument("--known-run", default="t1", help="the run whose captures say what the stories reached")
+    c.add_argument("--run", default="explore", help="the run the candidates are captured into")
+    c.add_argument("--workers", type=int, default=4)
+    c.add_argument("--out", default=str(BUILD))
+    c.add_argument("--policy", default="framebuffer-v1")
+    c.add_argument("--network", default="regtest")
+    c.add_argument("--legacy-root")
+    c.add_argument("--loopback")
+    c.set_defaults(fn=cmd_explore)
     c = sub.add_parser("repro", help="a repro package for a cause (K-...), a cluster's cause (C-...), or every cause (all)")
     c.add_argument("id", help="K-... (a prefix does), C-..., or all")
     c.add_argument("--check", action="store_true", help="take the steps again on the port only and say whether the cause still shows")
@@ -683,6 +763,11 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--kind", default="legacy_vs_port")
     c.set_defaults(fn=cmd_packet)
 
+    c = sub.add_parser("framebuffer", help="what a dump of the panel costs on the console, and that it compares (no board)")
+    c.add_argument("--run", default="t1")
+    c.add_argument("--stories", nargs="*", default=[])
+    c.add_argument("--out", default=str(BUILD))
+    c.set_defaults(fn=cmd_framebuffer)
     c = sub.add_parser("scorecard", help="what a parity session pays and gets: one small JSON, before and after")
     c.add_argument("--results", help="the results file read (default: the latest)")
     c.add_argument("--out", default=str(BUILD))

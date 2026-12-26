@@ -40,6 +40,13 @@ def P(text) -> str:
     return plain(text) if isinstance(text, str) else ""
 
 
+def said_alike(a: str, b: str) -> bool:
+    """The same words in the same order, broken into lines or punctuated another way (a comma
+    where a line ends). Figures are not touched: a point and a dash are part of a number, an
+    address or a path, and are not punctuation."""
+    return re.sub(r"[\s,;]", "", P(a)) == re.sub(r"[\s,;]", "", P(b))
+
+
 def key(text) -> str:
     """A text as it is compared: the harness's `plain` (symbols and recolour marks of the theme
     gone, whitespace collapsed), and then without whitespace at all. How a text is broken into
@@ -168,6 +175,15 @@ def semantic_diff(a: dict | None, b: dict | None, ignore: set[str] = frozenset()
     ta, tb = texts(a), texts(b)
     missing = sorted(k for k in ta if k not in tb and k not in ignore)
     extra = sorted(k for k in tb if k not in ta and k not in ignore)
+    alike: dict[str, str] = {}
+    for k in missing:
+        k2 = next((e for e in extra if e not in alike.values() and said_alike(ta[k], tb[e])), None)
+        if k2 is not None:
+            alike[k] = k2
+    missing = [k for k in missing if k not in alike]
+    extra = [k for k in extra if k not in alike.values()]
+    if alike:
+        out.append({"field": "wording", "a": [ta[k] for k in alike], "b": [tb[k2] for k2 in alike.values()]})
     if missing or extra:
         out.append({"field": "texts", "missing_on_b": [ta[k] for k in missing], "extra_on_b": [tb[k] for k in extra],
                     "title_differs": bool(_title(a) != _title(b)), "message_differs": bool(_message(a) != _message(b))})
@@ -239,4 +255,4 @@ def same_content(a: dict | None, b: dict | None) -> bool:
     """Do two captures of one implementation say the same thing?"""
     if a is None or b is None:
         return a is b
-    return not semantic_diff(a, b, order_matters=False)
+    return not [d for d in semantic_diff(a, b, order_matters=False) if d["field"] != "wording"]

@@ -304,6 +304,9 @@ def findings(facts: dict, policy: Policy, kind: str) -> list[dict]:
         for address in (facts.get("qr_disagrees") or {}).get(side) or []:
             out.append({"measure": "security", "code": "qr_disagrees",
                         "detail": f"{side}: the address written on the screen is not the address of its code"})
+    for d in facts.get("wording") or []:
+        out.append({"measure": "semantic", "code": "wording", "decides": False,
+                    "detail": f"the same words, said another way: {d['a']} on a, {d['b']} on b"})
     for u in facts.get("unreported") or []:
         out.append({"measure": "capture", "code": "unreported",
                     "detail": f"{u['side']} says of its screen a {u['field']} that the other does not say of its own "

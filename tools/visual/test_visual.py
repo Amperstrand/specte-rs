@@ -32,14 +32,15 @@ from visual.cluster import cluster, priorities, reconcile  # noqa: E402
 from visual.compare import Comparer, phases, template_of  # noqa: E402
 from visual.photo import find_panel, rectify, synthetic_photo  # noqa: E402
 from visual.policy import KINDS, all_policies, load_accepted, load_policy, validate_accepted, validate_policy  # noqa: E402
-from visual.semantics import (button_texts, field_diff, field_unreported, key, moved_between, qr_disagrees,  # noqa: E402
-                              semantic_diff, security_fields)
+from visual.semantics import (button_texts, critical, field_diff, field_unreported, key, moved_between,  # noqa: E402
+                              qr_disagrees, same_content, semantic_diff, security_fields)
 
 BG = (25, 36, 50)
 WHITE = (229, 236, 242)
 GREY = (80, 96, 114)
 TEAL = (5, 165, 199)
 ADDRESS = "bc1q7kavh87xxktj8dqhgm9qkd5uu6u0w96mgkvrxy"
+ADDRESS_GROUP = "bcrt1q"                       # what every address of the regtest stories begins with
 
 
 def screen(title_width: int = 120, title_height: int = 14, title_y: int = 30, buttons=(200, 300),
@@ -158,6 +159,16 @@ class TheSemantics(unittest.TestCase):
         self.assertEqual(qr_disagrees(a, [{"text": ADDRESS}]), [])
         self.assertEqual(qr_disagrees(a, [{"text": "bc1q3tavfax2rk26kc2d7lksw9k85l3jtpz3jccfse"}]), [ADDRESS])
         self.assertEqual(qr_disagrees(a, []), [])
+
+    def test_the_same_words_punctuated_another_way_are_not_a_difference(self):
+        one = snapshot(message="Policy: Native Segwit, single key")
+        other = snapshot(message="Policy: Native Segwit\nsingle key")
+        self.assertEqual([d["field"] for d in semantic_diff(one, other)], ["wording"])
+        self.assertEqual(critical(one, other), [])
+        self.assertTrue(same_content(one, other))
+        self.assertEqual([d["field"] for d in semantic_diff(one, snapshot(message="Policy: Native Segwit, single key account"))], ["texts"])
+        figure = [d["field"] for d in field_diff(snapshot(message="0.10000000 tBTC"), snapshot(message="0.1000000 tBTC"), fields=["amount"])]
+        self.assertEqual(figure, ["amount"])                                  # a point is not punctuation
 
     def test_what_is_drawn_at_random_is_what_moved_between_two_captures(self):
         first = snapshot(note="Remember these words, they will stay the same on this device.", labels=["resist"])
@@ -593,6 +604,47 @@ class TheElements(unittest.TestCase):
         self.assertEqual(classify(facts(tree=None), policy, "legacy_vs_port")["class"], "EXACT_MATCH")
         found = [f["measure"] for f in findings(dict(facts(tree=twice), codes=verdict["codes"]), policy, "legacy_vs_port")]
         self.assertEqual(found.count("tree"), 1)
+
+    def test_a_defect_put_into_the_elements_of_a_real_screen_is_caught_and_a_harmless_one_is_not(self):
+        """The mutations of the elements, held against the port's known defects (calibration.json)."""
+        policy = load_policy()
+        def tree_of(executor: str) -> list | None:
+            path = mutate.BUILD / "captures" / executor / "t1" / "crawl.009" / "manifest.json"
+            return json.loads(path.read_text())["steps"][7]["stable"].get("tree") if path.is_file() else None
+        legacy, port = tree_of("legacy_sim"), tree_of("rust_renderer")
+        if not legacy or not port:
+            self.skipTest("no capture with elements under build/visual (take one: capture --all --run t1)")
+        fact = T.diff(legacy, port, "wallet_address")
+        said = T.unsaid(fact, [])
+        self.assertTrue(any(u["side"] == "a" and ADDRESS_GROUP in key(u["text"]) for u in said))      # the address under its code
+        self.assertTrue(fact["twice_b"])                                                            # a control at two places
+        # the mutations: the port drawn as the legacy is (the row put back, one control) decides nothing
+        healed = [{"kind": n["kind"], "box": n["box"], "text": n.get("text")} for n in port]
+        healed.append({"kind": "label", "box": [20, 440, 440, 120], "text": next(u["text"] for u in said if u["side"] == "a")})
+        twice, kept, seen = {t["text"] for t in fact["twice_b"]}, [], set()
+        for n in healed:
+            if n["text"] not in twice or n["text"] not in seen:
+                kept.append(n)                                        # one of each control the port draws at two places
+            seen.add(n["text"])
+        mended = T.diff(legacy, kept, "wallet_address")
+        self.assertFalse([u for u in T.unsaid(mended, []) if u["side"] == "a"])
+        self.assertFalse(mended["twice_b"])
+        # what the legacy does not tell of its own is not a defect of the port: said, and deciding nothing
+        caption = {"matched": [], "only_a": [], "twice_a": [], "twice_b": [],
+                   "only_b": [{"type": "label", "box": [40, 500, 330, 24], "text": "Show derivation path"}], "unsaid": []}
+        caption["unsaid"] = T.unsaid(caption, [])
+        verdict = classify(facts(tree=caption), policy, "legacy_vs_port")
+        self.assertEqual(verdict["class"], "EXACT_MATCH")
+        self.assertEqual([(f["code"], f["decides"]) for f in findings(dict(facts(tree=caption), codes=[]), policy, "legacy_vs_port")],
+                         [("text_only_on_b", False)])
+        # the same words said another way is not a difference either, on a screen where a difference is security-critical
+        wording = facts(template="wallet_info", wording=[{"field": "wording", "a": ["Policy: a, b"], "b": ["Policy: a\nb"]}])
+        self.assertEqual(classify(wording, policy, "legacy_vs_port")["class"], "EXACT_MATCH")
+        self.assertEqual(findings(dict(wording, codes=[]), policy, "legacy_vs_port")[0]["decides"], False)
+        # of a popup the elements are not those of the screen at rest: nothing is said of them
+        popup = Comparer.__new__(Comparer).tree_fact({"host_screens": [{"tree": legacy}]}, {"host_screens": [{"tree": []}]}, "host", 0,
+                                                     {"template": "wallet_address"})
+        self.assertEqual((popup["unsaid"], popup["twice_b"]), ([], []))
 
 
 class TheCache(unittest.TestCase):

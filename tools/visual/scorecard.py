@@ -122,10 +122,13 @@ def context_of(build: Path, clusters: list[dict], tool: Path) -> dict:
 
 def classifier_of(build: Path) -> dict:
     sc = _j(build / "self-check.json") or {}
-    cal = _j(ROOT / "tools" / "visual" / "calibration.json")
+    cal = _j(build / "calibration.json") if build.is_dir() else None
     out = {"self_check": {k: sc.get(k) for k in ("mutations", "passed", "failed", "skipped", "seconds") if k in sc}}
     if cal:
-        out["calibration"] = {"expected": len(cal["cases"]), "checked": 0, "agree": 0}
+        out["calibration"] = {"expected": cal["passed"] + cal["failed"] + cal["skipped"], "checked": cal["passed"] + cal["failed"],
+                              "agree": cal["passed"], "skipped": cal["skipped"], "by_category": cal.get("by_category")}
+    elif _j(ROOT / "tools" / "visual" / "calibration.json"):
+        out["calibration"] = {"expected": len(_j(ROOT / "tools" / "visual" / "calibration.json")["cases"]), "checked": 0, "agree": 0}
     return out
 
 
@@ -189,7 +192,8 @@ def table(card: dict) -> str:
         row("packet bytes, p0 total / mean", f"{ctx['packet_bytes_p0_total']} / {ctx['packet_bytes_p0_mean']}"),
         row("repro packages / mean bytes", f"{ctx['repro_packages']} / {ctx['repro_bytes_mean']}"),
         row("self-check passed/failed/skipped", "/".join(str(cls["self_check"].get(k, "n/a")) for k in ("passed", "failed", "skipped"))),
-        row("calibration", cls.get("calibration", "n/a: none")),
+        row("calibration (agree/checked)", f"{cls['calibration']['agree']}/{cls['calibration']['checked']} of {cls['calibration']['expected']} cases "
+                                           f"({cls['calibration']['skipped']} skipped)" if isinstance(cls.get("calibration"), dict) else "n/a: none"),
         row("spec states / reached by stories", f"{exp['states_in_spec']} / {exp['states_exercised_by_stories']}"),
         row("states found anew", card.get("exploration", {}).get("states_new", "n/a: no exploration")),
     ])
