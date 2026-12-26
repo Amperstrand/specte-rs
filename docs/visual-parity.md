@@ -33,7 +33,7 @@ decide    a person: a defect to fix, a divergence to accept with its reference, 
 
 ```sh
 uv pip install --python .venv/bin/python -r tools/visual/requirements.txt     # once (docs/research/visual-diff-tooling.md)
-.venv/bin/python tools/visual.py capture --all --workers 6            # both executors, runs r1 and r2 (32 min)
+.venv/bin/python tools/visual.py capture --all --repeat 2 --workers 6     # both executors, runs r1 and r2 (32 min)
 .venv/bin/python tools/visual.py compare --all --workers 8            # ~11 min; build/visual/results-*.jsonl, triplets
 .venv/bin/python tools/visual.py atlas --limit 60                     # ~45 s; build/visual/atlas/index.html
 .venv/bin/python tools/visual.py clusters --priority 0
@@ -41,7 +41,7 @@ uv pip install --python .venv/bin/python -r tools/visual/requirements.txt     # 
 .venv/bin/python tools/visual.py validate-policy
 .venv/bin/python tools/visual.py self-check                          # the mutations: ~80 s, exit 1 on a failure
 .venv/bin/python tools/visual.py status
-.venv/bin/python tools/visual/test_visual.py                         # the unit tests (31, no capture needed)
+.venv/bin/python tools/visual/test_visual.py                         # the unit tests (37, no capture needed)
 .venv/bin/python tools/visual.py photo --profile near --executors rust_renderer   # synthetic photographs
 ```
 
@@ -55,9 +55,9 @@ for the full run of 2026-12-26: captures 98 MB, triplets 68 MB, atlas 65 MB).
 | what | where | schema |
 |---|---|---|
 | captures | `build/visual/captures/<executor>/<run>/<story>/{manifest.json,steps/*.png}` | `specte-visual-capture/1` |
-| results | `build/visual/results-<kind>-<a>-<b>.jsonl`, one record per screen (and per host screen) | `specte-visual-result/1` |
-| triplets | `build/visual/triplets/<story>/<phase><NNN>[_k].png`: legacy, port, the differences | |
-| atlas | `build/visual/atlas/{index.html,results.jsonl,clusters.json,checkpoint.json,sheets/}` | `specte-visual-atlas/1` |
+| results | `build/visual/results-<kind>-<a>-<b>.jsonl`, one record per screen (and per host screen); a selection of the stories (`--stories`, `--file`) writes `...-partial.jsonl` and leaves the run's file alone | `specte-visual-result/1` |
+| triplets | `build/visual/triplets/<story>/<phase><NNN>[_k].png`: legacy, port, the differences; a comparison other than the run's (a candidate, a photograph, two captures) adds `__<kind>__<a>-<b>` to the name | |
+| atlas | `build/visual/atlas/{index.html,results.jsonl,clusters.json,p0-clusters.json,checkpoint.json,sheets/}` | `specte-visual-atlas/1` |
 | packets | `build/visual/packets/<cluster or story>.png`: the crops of what differs, both sides | |
 | self-check | `build/visual/self-check.json` | `specte-visual-self-check/1` |
 | policies | `tools/visual/policy/{framebuffer-v1,optical-v1,accepted-divergences}.json` | `specte-visual-policy/1` |
@@ -99,12 +99,12 @@ where a line that is not as long as it was has lost its end.
 | class | question | examples |
 |---|---|---|
 | `INVALID_CAPTURE` | can this be compared as the panel it says it is? | another resolution; one colour only |
-| `FUNCTIONAL_DIFFERENCE` | did one side fail the story? | an action raised; an expectation of the step not met |
+| `FUNCTIONAL_DIFFERENCE` | did one side fail the story? | an action raised on one side |
 | `MISSING_SCREEN` | is the screen there on both sides? | the story stopped earlier on one side |
-| `UNMATCHED_STATE` | are the two on the same screen of the spec? | the title is not the title |
+| `UNMATCHED_STATE` | are the two on the same screen of the spec? | another template on one side: `pin` on a, `menu` on b |
 | `NONDETERMINISTIC_CAPTURE` | is the screen one thing to compare? | it moves by itself (over 200 px); two captures of one implementation differ |
-| `SECURITY_CRITICAL_DIFFERENCE` | is a security-critical thing different? | the screen, the title or the message of a security-critical screen; a control; a security field; what the code decodes to; the pixels beyond the budget on such a screen; a line of text changed there, where the fonts are not free to differ |
-| `SEMANTIC_DIFFERENCE` | is something else said, or can something else be done? | a text, a control, their order; on a security-critical screen, with `security_template` in the codes |
+| `SECURITY_CRITICAL_DIFFERENCE` | is a security-critical thing different? | the screen, the title or the message of a security-critical screen; a control; a security field; what the code decodes to; on such a screen, where the pixels decide, any pixel changed (`security_changed_ratio_budget`: 0 under framebuffer-v1, where the render is one thing every time); a line of text changed there, where the fonts are not free to differ |
+| `SEMANTIC_DIFFERENCE` | is something else said, or can something else be done? | a text, a control, their order; an expectation of the step not met on one side; on a security-critical screen, with `security_template` in the codes |
 | `LAYOUT_DIFFERENCE` | is something elsewhere, of another size, not there? | `moved`, `resized`, `font_size`, `a_only`, `b_only`; text that does not stand out on one side |
 | `COSMETIC_DIFFERENCE` | only the colours? | the bar of state: (5,165,199) against (0,202,241) |
 | `NEEDS_REVIEW` | beyond the budget, and nothing names it | |
@@ -118,9 +118,18 @@ found and masked on both sides, and the texts and security fields that moved bet
 snapshots (`moved_between`) are left out of the comparison of texts: a PIN pad in another
 order, a mnemonic drawn at random, an address of a random key. What moved is reported
 (`repeat`, `left_out`), never judged. A screen that moves by itself between two captures a
-moment apart over 200 px is `NONDETERMINISTIC_CAPTURE` (the port's progress screens:
-1073-1182 px); under that it is a caret (62 px on its input screens), said in the reasons and
-otherwise judged.
+moment apart over 200 px is `NONDETERMINISTIC_CAPTURE` (the legacy simulator's progress
+screens: 1073-1182 px; the port's captures are still); under that it is a caret (62 px on the
+legacy simulator's input screens), said in the reasons and otherwise judged.
+
+A popup the host asked for is judged as the screen it is, under its own template: a
+transaction to sign is a screen where a difference is security-critical, whatever the screen
+underneath it is. The capture keeps what the device said of it (`snapshot`, `template` of the
+host screen) since 2026-12-26; a capture of before kept only the kind of screen the device
+calls it, and its popups are judged by the pixels and the elements under the template that
+kind names (`POPUP_TEMPLATES`, `tools/visual/compare.py`). A frame between two screens is
+compared when both sides kept one; what one side kept alone is said on the record of the
+screen at rest (`transition_only`) and is no screen missing.
 
 ## 5. Accepting a divergence
 
@@ -151,12 +160,14 @@ correlation, softens both sides by 1.2 px (a render has edges of one pixel that 
 gives), leaves the codes out (their pixels are not what is judged; what they decode to is),
 evens the lighting out, and then measures.
 
-Measured on 12 photographs of three screens of the port (2026-12-26): the same screen and
-its photograph differ on 0.04-0.91% of the pixels with SSIM 0.925-0.963; a warning not drawn
-on 2.18-2.53% with SSIM 0.876-0.889. What the policy does with that: the pixels decide; the
-matching of lines does not (0-15 lines a screen without a counterpart, the same screen or a
-warning not drawn alike: the softening breaks the thin lines of the pixel font differently on
-the two sides); contrast is not judged on a photograph. **Not caught:** a line clipped at
+Measured by the self-check of 2026-12-26 (`tools/visual.py self-check`, section 8: the
+photographs of three screens of the port, near and far): the same screen and its photograph
+differ on 0.16-0.22% of the pixels with SSIM 0.956-0.958; a warning not drawn on 2.33% with
+SSIM 0.892. What the policy does with that: the pixels decide (a budget of 2% and a floor of
+0.90 stand between the two); the matching of lines does not (6 lines of the same screen
+without a counterpart on the other side through the near photograph, none through the far
+one, 20 where a warning is not drawn: the softening breaks the thin lines of the pixel font
+differently on the two sides); contrast is not judged on a photograph. **Not caught:** a line clipped at
 its end (an address that lost its last quarter is `WITHIN_TOLERANCE` through the near
 photograph); what catches that is what the code beside it decodes to against the address the
 device reports, or the device's own text. The profiles are a model: nothing was photographed,
@@ -165,18 +176,18 @@ and the figures are to be confirmed before they decide anything on a device.
 ## 7. The first full run (2026-12-26)
 
 The report of the run, with what its findings rest on, is
-`docs/research/experiments/2026-12-26-visual-parity-first-run/`: 1734 screens of 170
-stories; 1070 `LAYOUT_DIFFERENCE` (the floor: the port's pixel font against the legacy's on
+`docs/research/experiments/2026-12-26-visual-parity-first-run/`: 1733 screens of 170
+stories; 1075 `LAYOUT_DIFFERENCE` (the floor: the port's pixel font against the legacy's on
 every screen with a title), 623 `SEMANTIC_DIFFERENCE`, 32 `SECURITY_CRITICAL_DIFFERENCE` in
-8 clusters, 8 `NONDETERMINISTIC_CAPTURE`, 1 `MISSING_SCREEN`; 168 clusters: P0 8, P2 60,
-P3 100; 57 new, 111 recorded and open, 0 accepted. The two to look at first are the port's:
+8 clusters, 3 `NONDETERMINISTIC_CAPTURE`, no screen missing; 170 clusters: P0 8, P2 66,
+P3 96; 57 new, 113 recorded and open, 0 accepted. The two to look at first are the port's:
 it does not draw the message of its alerts (About this device; a key stored), and its
 snapshot reports the template of the spec with its placeholders.
 
 ## 8. What proves the tool sees a defect
 
 `tools/visual.py self-check` puts 12 defects into real captures of the port, one at a time,
-and runs them through the pipeline (2026-12-26: 18 passed, 0 failed, 2 skipped):
+and runs them through the pipeline, 20 cases (2026-12-26: 19 passed, 0 failed, 1 skipped, 80 s):
 
 | defect put in | comparison | must get | got |
 |---|---|---|---|
@@ -191,13 +202,13 @@ and runs them through the pipeline (2026-12-26: 18 passed, 0 failed, 2 skipped):
 | a warning's text not drawn | the same; the legacy against the port | SECURITY_CRITICAL_DIFFERENCE | ok, ok |
 | a code that says something else | the same; the legacy against the port | SECURITY_CRITICAL_DIFFERENCE | ok, ok |
 | the title of the PIN screen not saying which entry it is | the same; the legacy against the port | SECURITY_CRITICAL_DIFFERENCE | ok, ok |
-| a figure of a transaction with a character not drawn | the legacy against the port | | skipped: no transaction screen in the captures |
+| a figure of a transaction with a character not drawn | port against the candidate (a popup the host asked for: a transaction to sign) | SECURITY_CRITICAL_DIFFERENCE | ok |
 | the keypad of the PIN screen in another order between two captures (the control) | the port's two captures | WITHIN_TOLERANCE, the keypad left out | ok |
 | a screen and its photograph (near; far) | optical | WITHIN_TOLERANCE | ok, ok |
 | a warning not drawn, through the photograph | optical | SECURITY_CRITICAL_DIFFERENCE | ok |
 | an address clipped, through the photograph | optical | measured | not caught (section 6) |
 
-The unit tests (`tools/visual/test_visual.py`, 31 cases, 6 s, no capture needed) hold the
+The unit tests (`tools/visual/test_visual.py`, 37 cases, 8 s, no capture needed) hold the
 policy, the semantics (a bech32 address is kept only with a valid checksum), the measures on
 synthetic screens (the same screen twice is the same; a moved button; a taller line; ΔE2000
 of the two bars; phase correlation; the panel found in a photograph and brought back), the
@@ -226,6 +237,10 @@ nothing).
 - A photograph does not show a clipped line (section 6); the optical profiles are synthetic.
 - The capture is of the screen at rest; what is shown for a frame between two screens is the
   `transition` capture, compared when both sides have it.
+- What the device says of a popup is in the captures since 2026-12-26 only (section 4); the
+  run of that day judged its 11 popups by the pixels and the elements.
+- A fingerprint is not among the security fields the tool finds (section 2 of the policy:
+  `security_critical_fields`); an amount, a fee, a key, a path and an address are.
 - What the stand-ins say the other tools cannot see on a story (`port/obligations.json`,
   85 `STANDIN.*`), this tool cannot see either where it is not on the panel.
 

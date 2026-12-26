@@ -15,9 +15,8 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from pathlib import Path
 
-from visual.classify import PRIORITIES, describe
+from visual.classify import PRIORITIES
 from visual.policy import ROOT, accepted_for, load_accepted
 
 MEASURE_PRIORITY = {"security": 0, "capture": 1, "semantic": 2, "layout": 2, "legibility": 2, "pixels": 2,
@@ -107,6 +106,29 @@ def title_of(key: tuple, finding: dict, rec: dict) -> str:
     return " ".join(str(k) for k in key)
 
 
+def cluster_id(key) -> str:
+    """The id of a cluster: its key in small letters and dashes, and six signs of its digest: an id
+    names one cluster, whatever two keys lose in the shortening (two texts in capitals alone were
+    the same id before 2026-12-26)."""
+    import hashlib
+
+    slug = "-".join(re.sub(r"[^a-z0-9]+", "-", str(k).lower()).strip("-")[:28] for k in key).strip("-")[:64] or "cluster"
+    return f"C-{slug}-{hashlib.sha1(repr([str(k) for k in key]).encode()).hexdigest()[:6]}"
+
+
+def priorities(text: str) -> set[int]:
+    """The priorities a command names: `0`, `0,2`, `0-2`."""
+    out: set[int] = set()
+    for part in text.split(","):
+        part = part.strip()
+        if "-" in part:
+            lo, hi = (int(p) for p in part.split("-", 1))
+            out.update(range(lo, hi + 1))
+        elif part:
+            out.add(int(part))
+    return out
+
+
 def cluster(records: list[dict], accepted: list[dict] | None = None) -> list[dict]:
     """The clusters of the findings of `records`, most important first.
 
@@ -150,7 +172,7 @@ def cluster(records: list[dict], accepted: list[dict] | None = None) -> list[dic
         entry = None if classes == {"ACCEPTED_DIVERGENCE"} else \
             accepted_for(accepted, example["class"], [g["code"]], example.get("kind"), example.get("template"), example["story"])
         out.append({
-            "id": "C-" + "-".join(re.sub(r"[^a-z0-9]+", "-", str(k)).strip("-")[:28] for k in key)[:80],
+            "id": cluster_id(key),
             "priority": priority, "measure": g["measure"], "code": g["code"], "title": g["title"],
             "screens": len(g["records"]), "decided": sum(g["deciding"].values()),
             "stories": sorted(g["stories"]),
@@ -162,6 +184,8 @@ def cluster(records: list[dict], accepted: list[dict] | None = None) -> list[dic
             "accepted": ({"id": entry["id"], "reference": entry["reference"]} if entry else None),
         })
     out.sort(key=lambda c: (c["priority"], -c["decided"], -c["screens"], c["title"]))
+    if len({c["id"] for c in out}) != len(out):
+        raise ValueError("two clusters with one id")
     return out
 
 

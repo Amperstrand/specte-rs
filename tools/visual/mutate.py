@@ -20,7 +20,6 @@ what colour they are decide: they are the ones whose defect is in what is said."
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import sys
@@ -277,13 +276,22 @@ def find_screen(out: Path, executor: str, run: str, screen: str, phase: str = "s
         if m.get("error"):
             continue
         for st in m["steps"]:
+            if phase == "host":       # a popup the host asked for is found by its own kind of screen
+                if any(host_kind(st, h) == screen for h in st.get("host_screens") or []):
+                    return m["story"]["id"], st["i"]
+                continue
             if st.get("screen") != screen:
                 continue
-            if phase == "host" and st.get("host_screens"):
-                return m["story"]["id"], st["i"]
             if phase == "stable" and st.get("stable"):
                 return m["story"]["id"], st["i"]
     return None
+
+
+def host_kind(step: dict, ref: dict | None) -> str | None:
+    """The template of a popup the host asked for, as the comparison sees it."""
+    from visual.compare import template_of
+
+    return template_of(step, ref)
 
 
 def make_mutant(out: Path, executor: str, run: str, story: str, step: int, phase: str, k: int,
@@ -333,7 +341,7 @@ def optical_checks(out: Path, port: str, run: str, log=print) -> list[dict]:
              ("wallet_address", "truncate-address", "near", None,
               "an address clipped, seen through the photograph (measured: said, not presumed)")]
     def through_the_lens(source: str, story: str, step: int, profile: str):
-        name = f"photo-{source}-{profile}"
+        name = f"photo-{source}-{profile}-{story.replace('.', '_').replace('-', '_')}"     # one run, one case
         photo_run(out, port, source, name, profile, stories=[story], steps_of={story: {step}}, log=lambda *_: None)
         recs = vc.compare(out, f"{port}@{run}", f"{port}@{name}", [{"id": story, "title": story, "tags": []}], None,
                           optical, "optical", 1, True, log=lambda *_: None, steps_of={story: {step}})
@@ -395,6 +403,10 @@ def self_check(out: Path, policy=None, log=print) -> dict:
             continue
         story, step = found
         k = 0
+        if phase == "host":
+            steps = json.loads((out / "captures" / port / base_run / story / "manifest.json").read_text())["steps"]
+            st = next(s for s in steps if s["i"] == step)
+            k = next((n for n, h in enumerate(st.get("host_screens") or []) if host_kind(st, h) == mutation["screen"]), 0)
         sides = [("port_vs_candidate", f"{port}@{base_run}", f"{port}@mut-{mutation['id']}")]
         if legacy and mutation.get("also_legacy_vs_port"):
             sides.append(("legacy_vs_port", f"{legacy}@{base_run}", f"{port}@mut-{mutation['id']}"))

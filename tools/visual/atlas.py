@@ -12,16 +12,13 @@ atlas costs a picture, a cluster costs a line, and a line is read first."""
 
 from __future__ import annotations
 
-import html
 import json
 import time
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
 from PIL import Image, ImageDraw
 
-from visual import metrics as M
 
 SCHEMA = "specte-visual-atlas/1"
 BADGE = {"SECURITY_CRITICAL_DIFFERENCE": "P0 security", "FUNCTIONAL_DIFFERENCE": "P1 functional",
@@ -201,6 +198,8 @@ def build(out: Path, records: list[dict], clusters: list[dict], summary: dict, a
     began = time.time()
     (atlas / "results.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records))
     (atlas / "clusters.json").write_text(json.dumps(clusters, ensure_ascii=False, indent=1))
+    (atlas / "p0-clusters.json").write_text(json.dumps([c for c in clusters if c["priority"] == 0],
+                                                       ensure_ascii=False, indent=1) + "\n")
     sheets = {}
     for story in sorted({r["story"] for r in records}):
         path = contact_sheet(atlas, out, records, story)

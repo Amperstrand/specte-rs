@@ -112,7 +112,7 @@ def cmd_capture(args) -> int:
     procs = []
     for k, items in enumerate(shards):
         cmd = [str(ROOT / "tools" / "netns-exec"), sys.executable, __file__, "_shard",
-               "--out", str(out), "--legacy-root", args.legacy_root, "--loopback", args.loopback,
+               "--out", str(out), "--legacy-root", args.legacy_root, "--loopback", args.loopback or "",
                "--card", str(card), "--network", args.network, "--executors", ",".join(executors),
                "--quiet" if args.quiet else "--loud", "--items", " ".join(f"{r}:{i}" for r, i in items)]
         log = open(out / f"shard-{k:02d}.log", "w")
@@ -197,12 +197,18 @@ def cmd_compare(args) -> int:
     from visual.policy import load_policy
 
     from collections import Counter
+    # a selection of the stories is not the run: its results do not take the place of the run's
+    partial = not args.all and bool(args.stories or args.file or args.representatives)
     records = vc.compare(Path(args.out), args.a, args.b, selected(args), args.repeat_run or None,
-                         load_policy(args.policy), args.kind, args.workers, not args.no_triplets)
+                         load_policy(args.policy), args.kind, args.workers, not args.no_triplets,
+                         name_suffix="-partial" if partial else "")
     count = Counter(r["class"] for r in records)
     for cls, n in sorted(count.items(), key=lambda kv: -kv[1]):
         say(f"  {n:5d}  {cls}")
-    return 0
+    failed = [r for r in records if "worker_error" in (r.get("codes") or [])]
+    if failed:
+        say(f"visual: {len(failed)} story could not be compared (a worker's failure); its results are not the run's")
+    return 1 if failed else 0
 
 
 def results_path(out: Path, kind: str, a: str, b: str) -> Path:
@@ -239,14 +245,17 @@ def cmd_atlas(args) -> int:
 
 
 def cmd_clusters(args) -> int:
-    from visual.cluster import summary
+    from visual.cluster import priorities, summary
 
     records = load_records(Path(args.out), args.kind, args.a, args.b)
     clusters = cluster_records(records)
     if args.measure:
         clusters = [c for c in clusters if c["measure"] in args.measure.split(",")]
     if args.priority:
-        clusters = [c for c in clusters if c["priority"] in args.priority]
+        wanted = priorities(args.priority)
+        clusters = [c for c in clusters if c["priority"] in wanted]
+        members = {(m["story"], m["step"], m["phase"], m["k"]) for c in clusters for m in c["members"]}
+        records = [r for r in records if (r["story"], r["step"], r["phase"], r.get("k", 0)) in members]
     say(va_text_summary(clusters, summary(clusters, records), args.limit))
     return 0
 
@@ -258,7 +267,6 @@ def va_text_summary(clusters, info, limit):
 
 
 def cmd_packet(args) -> int:
-    from visual.cluster import summary
 
     records = load_records(Path(args.out), args.kind, args.a, args.b)
     target = args.target
@@ -394,7 +402,7 @@ def parser() -> argparse.ArgumentParser:
         c.add_argument("--limit", type=int, default=40)
         if name == "clusters":
             c.add_argument("--measure", help="only clusters of these measures (security,layout,color,...)")
-            c.add_argument("--priority", help="only these priorities (0,1,2,3)")
+            c.add_argument("--priority", help="only these priorities: 0, 0,2 or 0-2")
         c.set_defaults(fn=fn)
     c = sub.add_parser("photo", help="a run of synthetic photographs of a run of captures (optical)")
     c.add_argument("--run", default="r1", help="the run of captures photographed")

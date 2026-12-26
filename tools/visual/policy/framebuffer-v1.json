@@ -27,7 +27,8 @@
       "port_vs_candidate": true,
       "same_implementation": true
     },
-    "why": "Measured 2026-12-26 on the 15 representative stories (tools/visual.py compare, build/visual): with the fonts free every line of text differs pixel by pixel, and a menu whose five buttons are at the same place to the pixel reads SSIM 0.93 and 3.2% changed against budgets of 0.95 and 3%. The budgets do not separate a difference from the font there, so in legacy_vs_port the pixels are measured and reported and decide nothing. Between two captures of one implementation the same pair of screens reads 1.0 and 0% (zero screens move between two captures, of 229), so there the budgets decide. The numbers are the ones the parity doctrine starts with (docs/parity.md); none was moved."
+    "why": "Measured 2026-12-26 on the 15 representative stories (tools/visual.py compare, build/visual): with the fonts free every line of text differs pixel by pixel, and a menu whose five buttons are at the same place to the pixel reads SSIM 0.93 and 3.2% changed against budgets of 0.95 and 3%. The budgets do not separate a difference from the font there, so in legacy_vs_port the pixels are measured and reported and decide nothing. Between two captures of one implementation taken a moment apart (the probe of the run of 1734 screens, 2026-12-26) nothing moves on all but 15 screens of the legacy simulator: 12 carets of 62 px and 3 progress screens of 1073-1182 px; the port's captures are still. Between the two runs of that day what moves is what is drawn at random (603 of the legacy's screens, 591 of the port's: a keypad in another order, a mnemonic, an address), which is found and left out; so there the budgets decide. Where the pixels decide, a screen where a difference is security-critical has no budget at all (security_changed_ratio_budget): the render is one thing every time, and a pixel changed is a difference. The numbers are the ones the parity doctrine starts with (docs/parity.md); none was moved.",
+    "security_changed_ratio_budget": 0.0
   },
   "layout": {
     "position_px": 8,
@@ -50,7 +51,7 @@
       "port_vs_candidate": true,
       "same_implementation": true
     },
-    "why": "A colour that covers half a percent of the panel or more and has no counterpart within CIEDE2000 5 (a difference a person sees side by side) is a different colour. Measured 2026-12-26: the background (25,36,50) and the button grey (80,96,114) of the theme are the same to the port to the channel; the bar of the network differs (legacy (5,165,199), port (0,202,431-family (0,202,241)): dE 10.1)."
+    "why": "A colour that covers half a percent of the panel or more and has no counterpart within CIEDE2000 5 (a difference a person sees side by side) is a different colour. Measured 2026-12-26: the background (25,36,50) and the button grey (80,96,114) of the theme are the same to the port to the channel; the bar of the network differs (legacy (5,165,199), port (0,202,241)): dE 10.1)."
   },
   "legibility": {
     "contrast_min": 4.5,
@@ -60,13 +61,15 @@
       "port_vs_candidate": true,
       "same_implementation": true
     },
-    "why": "4.5:1 is WCAG 2.2's contrast for text (AA). Asked of each image on its own: text that does not stand out from its background is a finding on whichever implementation draws it. The height is the smallest thing a person is asked to read."
+    "why": "4.5:1 is WCAG 2.2's contrast for text (AA). Asked of each image on its own: text that does not stand out from its background is a finding on whichever implementation draws it. The height is the smallest thing a person is asked to read.",
+    "contrast_tolerance": 0.15,
+    "why_contrast_tolerance": "two screens whose text stands out about as much, within this part of the better one, are not a difference between them"
   },
   "repeatability": {
     "changed_channel_threshold": 1,
     "dilate_px": 3,
     "self_moving_max_px": 200,
-    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured: the carets of the port's input screens are 62 px, its progress screens 1073-1182 px)",
+    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured on the run of 2026-12-26: the carets of the legacy simulator's input screens are 62 px, its progress screens 1073-1182 px; the port's captures are still)",
     "why": "Between two captures of one implementation any channel that differs at all is content that moved; the union, grown by 3 px, is left out of the comparison and reported as what was left out."
   },
   "security_critical_templates": [
@@ -110,8 +113,8 @@
     "amount",
     "fee",
     "xpub",
-    "path",
-    "fingerprint"
+    "path"
   ],
-  "why_security_critical": "A difference on one of these screens, or in one of these fields wherever it is shown, is classed SECURITY_CRITICAL_DIFFERENCE whatever it looks like: a warning, a PIN, a destination, an amount, a key or the words of a key."
+  "why_security_critical": "A difference on one of these screens, or in one of these fields wherever it is shown, is classed SECURITY_CRITICAL_DIFFERENCE whatever it looks like: a warning, a PIN, a destination, an amount, a key or the words of a key.",
+  "why_security_critical_fields": "the kinds of figure a difference of which is security-critical wherever it is shown. Those the tool finds: an address, an amount, a fee, a key, a path. A fingerprint was in the list until 2026-12-26 and is not: no pattern of the tool finds one yet, and a list that names what is not looked for says what is not true."
 }

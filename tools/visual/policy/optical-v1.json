@@ -9,14 +9,13 @@
       480,
       800
     ],
-    "alignment_px": 8,
     "why": "rectifying the panel from its edges leaves a pixel or two of misalignment, which phase correlation finds to the whole pixel; what is left below a pixel is a difference of the photograph, not of the screen",
     "match_blur_px": 1.2,
     "why_match_blur_px": "measured, 2026-12-26, on synthetic photographs of the port's screens: without it the render and its photograph differ on 2.5-5.7% of the pixels with SSIM 0.51-0.66 (the render has edges of one pixel that no lens gives), and two photographs of one screen on 0.02-1.5% with SSIM 0.39-0.66; both softened by 1.2 px (and the codes left out, the lighting evened out), 0.04-0.91% with SSIM 0.925-0.963. What is left to differ is what is drawn"
   },
   "pixel": {
     "perceptual_threshold": 0.2,
-    "why": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, on 12 synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.04-0.91% of the pixels with SSIM 0.925-0.963; a warning not drawn differs on 2.18-2.53% with SSIM 0.876-0.889. The budget of 2% and the floor of 0.90 stand between the two.",
+    "why": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, by the self-check (tools/visual.py self-check): synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.16-0.22% of the pixels with SSIM 0.956-0.958; a warning not drawn differs on 2.33% with SSIM 0.892. The budget of 2% and the floor of 0.90 stand between the two.",
     "include_anti_aliasing": true,
     "changed_ratio_budget": 0.02,
     "ssim_min": 0.9,
@@ -26,7 +25,9 @@
       "optical": true
     },
     "note": "informational in legacy_vs_port: the fonts are free, as under framebuffer-v1",
-    "why_ssim_min": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, on 12 synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.04-0.91% of the pixels with SSIM 0.925-0.963; a warning not drawn differs on 2.18-2.53% with SSIM 0.876-0.889. The budget of 2% and the floor of 0.90 stand between the two."
+    "why_ssim_min": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, by the self-check (tools/visual.py self-check): synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.16-0.22% of the pixels with SSIM 0.956-0.958; a warning not drawn differs on 2.33% with SSIM 0.892. The budget of 2% and the floor of 0.90 stand between the two.",
+    "security_changed_ratio_budget": 0.02,
+    "why_security_changed_ratio_budget": "a photograph is not exact: on a screen where a difference is security-critical the pixels say what they say of any screen there, beyond the budget of 2%"
   },
   "layout": {
     "position_px": 3,
@@ -38,7 +39,9 @@
       "same_implementation": true,
       "optical": false
     },
-    "why_decides_optical": "false, measured: on the same 12 photographs the matching of lines finds 0-15 lines a screen without a counterpart on the other side, the same screen or a warning not drawn alike: the softening of a lens breaks the thin lines of the pixel font differently on the render and on the photograph, and a word that is a thing on one is under the least area on the other. The lines are still reported as findings; what is drawn missing is caught by the pixels"
+    "why_decides_optical": "false, measured 2026-12-26 (the self-check's photographs of three screens, near and far): the matching of lines finds 6 lines of a screen without a counterpart on the other side where the screen is the same (none through the far photograph), and 20 where a warning is not drawn alike: the softening of a lens breaks the thin lines of the pixel font differently on the render and on the photograph, and a word that is a thing on one is under the least area on the other. The lines are still reported as findings; what is drawn missing is caught by the pixels",
+    "ink_distance": 28,
+    "word_gap": 24
   },
   "color": {
     "delta_e_2000": 12.0,
@@ -59,13 +62,15 @@
       "same_implementation": true,
       "optical": false
     },
-    "why_decides_optical": "false, measured: softened by match_blur_px as both sides are, the text of the port's pixel font measures 1.71:1 on the render and 1.45:1 on its photograph against 3.0:1 and more unsoftened: the softening is what lowers the contrast, on both sides alike, and says nothing about the panel. Contrast is judged on framebuffer captures"
+    "why_decides_optical": "false, measured: softened by match_blur_px as both sides are, the text of the port's pixel font measures 1.71:1 on the render and 1.45:1 on its photograph against 3.0:1 and more unsoftened: the softening is what lowers the contrast, on both sides alike, and says nothing about the panel. Contrast is judged on framebuffer captures",
+    "contrast_tolerance": 0.15,
+    "why_contrast_tolerance": "two screens whose text stands out about as much, within this part of the better one, are not a difference between them"
   },
   "repeatability": {
     "changed_channel_threshold": 1,
     "dilate_px": 3,
     "self_moving_max_px": 200,
-    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured: the carets of the port's input screens are 62 px, its progress screens 1073-1182 px)"
+    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured on the run of 2026-12-26: the carets of the legacy simulator's input screens are 62 px, its progress screens 1073-1182 px; the port's captures are still)"
   },
   "security_critical_templates": [
     "pin",
@@ -108,10 +113,10 @@
     "amount",
     "fee",
     "xpub",
-    "path",
-    "fingerprint"
+    "path"
   ],
   "not_caught": [
     "a line of text clipped at its end (measured: an address that lost its last quarter is WITHIN_TOLERANCE through the near photograph): what catches it is what the code beside it decodes to against the address the device reports (qr_disagrees), or the device's own text; not the pixels of a photograph"
-  ]
+  ],
+  "why_security_critical_fields": "the kinds of figure a difference of which is security-critical wherever it is shown. Those the tool finds: an address, an amount, a fee, a key, a path. A fingerprint was in the list until 2026-12-26 and is not: no pattern of the tool finds one yet, and a list that names what is not looked for says what is not true."
 }

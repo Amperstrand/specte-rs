@@ -63,6 +63,25 @@ class Policy:
         return template in (self.get("security_text_templates") or [])
 
 
+# What the code reads of a policy (every `get("section.key")` of tools/visual/). An entry that is
+# not here says something nothing does: on 2026-12-26 six entries of the two policies were read by
+# no line of the code, and were wired in or taken out. Beside them a section may say why: `why`,
+# `note`, and any key that begins with `why_`.
+READ = {
+    "top": {"$comment", "schema", "id", "mode", "about", "source", "kinds", "capture", "pixel", "layout", "color",
+            "legibility", "repeatability", "security_critical_templates", "security_text_templates",
+            "why_security_text_templates", "security_critical_fields", "why_security_critical_fields",
+            "why_security_critical", "not_caught"},
+    "section": {("pixel", "perceptual_threshold"), ("pixel", "include_anti_aliasing"), ("pixel", "changed_ratio_budget"),
+                ("pixel", "ssim_min"), ("pixel", "max_channel_diff_exact"), ("pixel", "security_changed_ratio_budget"),
+                ("layout", "position_px"), ("layout", "dimension"), ("layout", "font_size"), ("layout", "ink_distance"),
+                ("layout", "word_gap"), ("color", "delta_e_2000"), ("color", "palette_min_fraction"),
+                ("legibility", "contrast_min"), ("legibility", "contrast_tolerance"), ("legibility", "line_height_min_px"),
+                ("repeatability", "changed_channel_threshold"), ("repeatability", "dilate_px"),
+                ("repeatability", "self_moving_max_px"), ("capture", "panel"), ("capture", "match_blur_px")},
+}
+
+
 def validate_policy(doc: dict) -> list[str]:
     """What is wrong with a policy file (an empty list: nothing)."""
     problems = []
@@ -88,6 +107,14 @@ def validate_policy(doc: dict) -> list[str]:
             problems.append(f"{section}.decides must name kinds among {KINDS}")
         if not doc.get(section, {}).get("why"):
             problems.append(f"{section} has no why: every threshold says what was measured")
+    for key in doc:
+        if key not in READ["top"]:
+            problems.append(f"{key} is not a key the tool reads")
+    for section in SECTIONS + ("repeatability", "capture"):
+        for key in doc.get(section) or {}:
+            said = key in ("decides", "why", "note") or key.startswith("why_")
+            if not said and (section, key) not in READ["section"]:
+                problems.append(f"{section}.{key} is not a key the tool reads")
     return problems
 
 

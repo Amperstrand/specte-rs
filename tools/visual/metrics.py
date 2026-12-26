@@ -193,14 +193,14 @@ def contrast_ratio(rgb_a, rgb_b) -> float:
     return float((hi + 0.05) / (lo + 0.05))
 
 
-def legibility(img: np.ndarray, bg, elements: list[dict]) -> dict:
+def legibility(img: np.ndarray, bg, elements: list[dict], min_h: int = 9) -> dict:
     """Is what is drawn readable? Of the lines of text (elements that are not blocks): the
     colour most of their ink has, its contrast against the background as a WCAG contrast
     ratio, and how tall they stand (the height of a line's letters, roughly).
 
     Said of one image: both implementations are asked this separately, and a screen whose
     text does not stand out from its background is a finding on its own, whoever draws it."""
-    lines = [e for e in elements if e["kind"] == "ink" and e["w"] >= 12]
+    lines = [e for e in elements if e["kind"] == "ink" and e["w"] >= 12 and e["h"] >= min_h]
     if not lines:
         return {"text_contrast": None, "text_color": None, "bg": [int(c) for c in bg], "line_height": None}
     contrasts = [(round(contrast_ratio(e["color"], [int(c) for c in bg]), 2), e["color"], e["area"])

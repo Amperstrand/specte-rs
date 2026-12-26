@@ -21,12 +21,16 @@ from collections import Counter
 
 from specter_harness.spec import plain
 
+# On the text as it is shown, its whitespace collapsed (`plain`): a figure is known by the word
+# before it and the unit after it, and a word boundary is the space between two words. (Until
+# 2026-12-26 the text was matched without its whitespace, and a path after a word, an amount after
+# a word, a key with another prefix than t or x were not found.)
 FIELD_PATTERNS = {
     "address": re.compile(r"(?:bc1|tb1|bcrt1)[a-zA-HJ-NP-Z0-9]{14,90}|\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b"),
-    "xpub": re.compile(r"\b[xtz]pub[1-9A-HJ-NP-Za-km-z]{40,120}|\b[xtz]prv[1-9A-HJ-NP-Za-km-z]{40,120}"),
-    "path": re.compile(r"\bm/\d+h?(?:/\d+?h?)*"),
+    "xpub": re.compile(r"(?i:\b[xtuvz](?:pub|prv))[1-9A-HJ-NP-Za-km-z]{40,120}"),
+    "path": re.compile(r"(?<![\w/])m(?:/\d+[h']?)+"),
     "amount": re.compile(r"\b\d[\d,]*(?:\.\d+)?\s*(?:t?BTC|sats?|satoshi)\b"),
-    "fee": re.compile(r"\bFee[:\s][^\n|]*", re.IGNORECASE),
+    "fee": re.compile(r"(?i)\bfee\b[:\s]*[^\n|]*"),
 }
 TEXT_FIELDS = ("title", "note", "message")
 
@@ -116,7 +120,7 @@ def security_fields(snapshot: dict | None) -> dict[str, list[str]]:
     """The addresses, amounts, fees, keys and paths a screen shows, each kind in a list."""
     found: dict[str, list[str]] = {}
     for shown in list(texts(snapshot).values()) + button_texts(snapshot):
-        text = re.sub(r"\s+", "", shown)
+        text = shown
         for name, pattern in FIELD_PATTERNS.items():
             hits = addresses(text) if name == "address" else pattern.findall(text)
             for hit in hits:
@@ -178,11 +182,14 @@ def semantic_diff(a: dict | None, b: dict | None, ignore: set[str] = frozenset()
     return out
 
 
-def field_diff(a: dict | None, b: dict | None, ignore: set[str] = frozenset()) -> list[dict]:
-    """The security-critical figures that both screens show and that are not the same."""
+def field_diff(a: dict | None, b: dict | None, ignore: set[str] = frozenset(), fields=None) -> list[dict]:
+    """The security-critical figures that both screens show and that are not the same. `fields`
+    names the kinds that count (the policy's list); a kind that is not there is not reported."""
     fa, fb = security_fields(a), security_fields(b)
     out = []
     for name in sorted(set(fa) | set(fb)):
+        if fields and name not in fields:
+            continue
         xa = [x for x in fa.get(name, []) if x not in ignore and key(x) not in ignore]
         xb = [x for x in fb.get(name, []) if x not in ignore and key(x) not in ignore]
         if xa != xb and xa and xb:

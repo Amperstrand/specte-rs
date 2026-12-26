@@ -142,6 +142,11 @@ def photo_run(out: Path, executor: str, run: str, name: str, profile: str, stori
         (dst_root / story / "steps").mkdir(parents=True)
         for st in manifest["steps"]:
             if steps_of and story in steps_of and st["i"] not in steps_of[story]:
+                # a step not photographed names no photograph: an image that is not there is not compared
+                for key in ("stable", "transition"):
+                    st.pop(key, None)
+                st["host_screens"] = []
+                st["not_photographed"] = "outside the selection"
                 continue
             for ref in [st.get("stable"), *st.get("host_screens", []), st.get("transition")]:
                 if not ref:

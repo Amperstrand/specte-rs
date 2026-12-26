@@ -25,11 +25,12 @@ sys.path.insert(0, str(ROOT / "python"))
 from visual import metrics as M  # noqa: E402
 from visual import mutate  # noqa: E402
 from visual.classify import classify, findings  # noqa: E402
-from visual.cluster import cluster, reconcile  # noqa: E402
+from visual.cluster import cluster, priorities, reconcile  # noqa: E402
+from visual.compare import Comparer, phases, template_of  # noqa: E402
 from visual.photo import find_panel, rectify, synthetic_photo  # noqa: E402
 from visual.policy import KINDS, all_policies, load_accepted, load_policy, validate_accepted, validate_policy  # noqa: E402
 from visual.semantics import (button_texts, field_diff, field_unreported, key, moved_between, qr_disagrees,  # noqa: E402
-                              semantic_diff, texts)
+                              semantic_diff, security_fields)
 
 BG = (25, 36, 50)
 WHITE = (229, 236, 242)
@@ -80,8 +81,12 @@ class ThePolicy(unittest.TestCase):
             self.assertEqual(policy.id, policy.path.stem)
             for section in ("pixel", "layout", "color", "legibility"):
                 keys = set(policy.get(f"{section}.decides"))
-            self.assertLessEqual(keys, set(KINDS))
-            self.assertTrue(keys)
+                self.assertLessEqual(keys, set(KINDS))
+                self.assertTrue(keys)
+                self.assertTrue(all(isinstance(v, bool) for v in policy.get(f"{section}.decides").values()))
+            stranger = {**policy.doc, "pixel": {**policy.doc["pixel"], "budget": 1}}
+            self.assertTrue(validate_policy(stranger), policy.id)        # a key nothing reads is refused
+            self.assertNotIn("fingerprint", policy.get("security_critical_fields"))
         self.assertEqual(load_policy("optical-v1").decides("pixel", "optical"), True)
         self.assertFalse(load_policy().decides("pixel", "optical"))
 
@@ -364,9 +369,20 @@ class TheClusters(unittest.TestCase):
         self.assertEqual(cluster(records, accepted=[])[0]["priority"], 3)
 
     def test_every_record_has_the_fields_the_atlas_reads(self):
-        records = [self.rec("a.1", 1, "EXACT_MATCH", [], [])]
-        c = cluster(records, accepted=[])
-        self.assertEqual(c, [])
+        f = {"story": "a.1", "template": "menu", "capture_problems": {}, "missing": None, "action_error": {},
+             "repeat": {"available": False}, "semantic": [], "field_diff": [], "left_out": [],
+             "qr": {"a": [], "b": [], "same": True},
+             "pixel": {"changed_ratio": 0.0, "changed": 0, "ssim": 1.0, "max_channel_diff": 0, "excluded_ratio": 0.0},
+             "layout": {"a": 1, "b": 1, "counts": {"same": 1}, "items": []}, "color": {"max_de": 0.0, "over": []},
+             "legibility": {"a": {"text_contrast": 12.0}, "b": {"text_contrast": 11.0}}}
+        comparer = Comparer.__new__(Comparer)          # what a worker has, without a run
+        comparer.a, comparer.b, comparer.kind, comparer.policy = "x@r1", "y@r1", "legacy_vs_port", load_policy()
+        rec = comparer.record({"id": "a.1", "title": "A story", "tags": []}, 1, None, None, "stable", 0, None, None,
+                              f, classify(f, comparer.policy, "legacy_vs_port", []), None)
+        for field in ("story", "title", "step", "phase", "template", "class", "reasons", "codes", "priority",
+                      "findings", "triplet", "layout", "pixel", "a", "b", "accepted"):
+            self.assertIn(field, rec)                   # the atlas and a packet read them without a default
+        self.assertEqual(cluster([rec], accepted=[]), [])   # a record with no finding makes no cluster
 
 
 class TheMutations(unittest.TestCase):
@@ -426,6 +442,87 @@ class ThePhotograph(unittest.TestCase):
         # on this screen of sharp edges that the lens blurs (real screens: the self-check measures them)
         self.assertGreater(M.ssim(a, b)[0], 0.5)
 
+
+class TheSecondReader(unittest.TestCase):
+    """What the second reader of 2026-12-26 found, each behind a test that fails without its fix."""
+
+    def cls(self, f, kind="legacy_vs_port", policy=None):
+        return classify(f, policy or load_policy(), kind, [])
+
+    def test_the_priorities_a_command_names(self):
+        self.assertEqual(priorities("0"), {0})
+        self.assertEqual(priorities("0,2"), {0, 2})
+        self.assertEqual(priorities("0-2"), {0, 1, 2})
+        self.assertEqual(priorities(" 3 "), {3})
+
+    def test_a_popup_the_host_asked_for_is_a_screen_of_its_own_kind(self):
+        step = {"screen": "menu", "stable": {"screen": "Menu 'What do you want to do?'"}}
+        self.assertEqual(template_of(step, {"screen": "TransactionScreen (popup) 'Inputs: 0.98 tBTC'"}), "transaction")
+        self.assertEqual(template_of(step, {"screen": "Prompt (popup) 'Warning!'"}), "prompt")
+        self.assertEqual(template_of(step, {"screen": "ConfirmWalletScreen (popup) ''"}), "wallet_confirm")
+        self.assertEqual(template_of(step, {"screen": "x", "template": "xpub"}), "xpub")     # what the device says comes first
+        self.assertEqual(template_of(step, {"screen": "SomethingElse (popup) ''"}), "menu")   # not known: the screen underneath
+        self.assertEqual(template_of(step, step["stable"]), "menu")      # the screen at rest is still itself
+        self.assertEqual(template_of({"screen": None}, {"screen": "x"}), None)      # nothing says what it is
+        self.assertIsNone(template_of(None))
+
+    def test_a_transaction_popup_is_security_critical_by_its_pixels(self):
+        pixel = {"changed_ratio": 0.001, "changed": 384, "ssim": 0.999, "max_channel_diff": 200, "excluded_ratio": 0.0}
+        f = {"story": "t.1", "template": "transaction", "template_a": "transaction", "template_b": "transaction",
+             "capture_problems": {}, "missing": None, "action_error": {}, "repeat": {"available": False},
+             "semantic": [], "field_diff": [], "qr": {"a": [], "b": [], "same": True}, "pixel": pixel,
+             "layout": {"items": [], "counts": {"same": 3}}, "color": {"max_de": 0.0, "over": []},
+             "legibility": {"a": {"text_contrast": 12.0}, "b": {"text_contrast": 11.0}}, "left_out": []}
+        self.assertEqual(self.cls(f, "port_vs_candidate")["class"], "SECURITY_CRITICAL_DIFFERENCE")   # no budget there
+        f["template"] = f["template_a"] = f["template_b"] = "menu"
+        self.assertEqual(self.cls(f, "port_vs_candidate")["class"], "WITHIN_TOLERANCE")
+
+    def test_a_frame_one_side_kept_is_no_screen_missing(self):
+        both = [("stable", 0), ("transition", 0)]
+        self.assertEqual(phases({"transition": {"png": "a"}}, {"transition": {"png": "b"}}), both)
+        self.assertEqual(phases({"transition": {"png": "a"}}, {}), [("stable", 0)])
+        self.assertEqual(phases({}, {}), [("stable", 0)])
+
+    def test_the_security_fields_are_found_on_the_text_as_it_is_shown(self):
+        def fields(*labels):
+            return security_fields({"labels": list(labels), "buttons": []})
+        found = fields(f"Send 0.100 tBTC to {ADDRESS}")
+        self.assertEqual(found["amount"], ["0.100 tBTC"])
+        self.assertEqual(found["address"], [ADDRESS])
+        self.assertEqual(fields("Single Native Segwit m/84h/1h/1h")["path"], ["m/84h/1h/1h"])
+        self.assertEqual(fields("m/84'/1'/0'")["path"], ["m/84'/1'/0'"])
+        self.assertEqual(fields("Fee: 0.0001 tBTC")["fee"], ["Fee: 0.0001 tBTC"])
+        for prefix in ("xpub", "tpub", "vpub", "Vpub", "upub", "zpub"):
+            hit = fields(prefix + "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789" * 2)["xpub"]
+            self.assertEqual(len(hit), 1, prefix)
+            self.assertTrue(hit[0].startswith(prefix), prefix)
+        self.assertEqual(fields("Amount 0.5 tBTC")["amount"], ["0.5 tBTC"])
+        self.assertEqual(fields("Fingerprint: 34F8A1B2"), {})        # not looked for, and not in the policy's list
+        a, b = {"labels": ["Fee: 0.1 tBTC"], "buttons": []}, {"labels": ["Fee: 0.2 tBTC"], "buttons": []}
+        self.assertEqual([d["field"] for d in field_diff(a, b)], ["amount", "fee"])   # a fee is an amount too
+        self.assertEqual(field_diff(a, b, fields=["xpub"]), [])       # what the policy does not name is not reported
+
+    def test_an_id_names_one_cluster(self):
+        from visual import cluster as vc
+
+        first = vc.cluster_id(("menu: a text shown on a and not on b", "SD CARD"))
+        second = vc.cluster_id(("menu: a text shown on a and not on b", "NO FILES FOUND"))
+        self.assertNotEqual(first, second)                      # two texts, two clusters, two ids
+        self.assertIn("-sd-card-", first)
+        self.assertTrue(vc.cluster_id(("ALERT",)).startswith("C-alert-"))     # small letters, not letters dropped
+        finding = {"measure": "semantic", "code": "texts", "decides": True, "detail": "NO FILES FOUND",
+                   "missing_on_b": ["NO FILES FOUND"]}
+        records = [{"story": "a.1", "step": 1, "phase": "stable", "k": 0, "class": "SEMANTIC_DIFFERENCE",
+                    "template": "menu", "findings": [finding], "codes": ["texts"], "reasons": ["x"],
+                    "layout": {"items": []}, "kind": "legacy_vs_port"}]
+        original, vc.cluster_id = vc.cluster_id, (lambda key: "C-same")
+        try:
+            with self.assertRaises(ValueError):                 # said, not presumed
+                other = dict(records[0], story="a.2", step=2,
+                             findings=[dict(finding, detail="SD CARD", missing_on_b=["SD CARD"])])
+                vc.cluster(records + [other], accepted=[])
+        finally:
+            vc.cluster_id = original
 
 if __name__ == "__main__":
     unittest.main()

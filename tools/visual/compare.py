@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import sys
 import time
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -37,7 +36,6 @@ from visual.classify import PRIORITIES, classify, findings as findings_of  # noq
 from visual.policy import Policy, load_accepted, load_policy  # noqa: E402
 from visual.semantics import (button_texts, critical, field_diff, field_unreported, moved_between,  # noqa: E402
                               qr_disagrees, semantic_diff)
-from visual.stories import all_stories  # noqa: E402
 
 RESULT_SCHEMA = "specte-visual-result/1"
 BUILD = ROOT / "build" / "visual"
@@ -92,12 +90,27 @@ def phases(sa: dict | None, sb: dict | None) -> list[tuple[str, int]]:
     out = [("stable", 0)]
     n = max(len((sa or {}).get("host_screens") or []), len((sb or {}).get("host_screens") or []))
     out.extend(("host", k) for k in range(n))
-    if (sa or {}).get("transition") or (sb or {}).get("transition"):
-        out.append(("transition", 0))
+    if (sa or {}).get("transition") and (sb or {}).get("transition"):
+        out.append(("transition", 0))      # what one side kept and the other did not is no screen missing
     return out
 
 
-def template_of(step: dict | None) -> str | None:
+# A popup the host asked for is a screen of its own kind; the capture of before 2026-12-26 kept
+# only what the device calls that kind of screen, not its template
+POPUP_TEMPLATES = {"TransactionScreen": "transaction", "Prompt": "prompt", "ConfirmWalletScreen": "wallet_confirm"}
+
+
+def template_of(step: dict | None, ref: dict | None = None) -> str | None:
+    """The template of the screen at rest, or of the image `ref` names when it is a popup the host
+    asked for: its own template where the capture kept it, else the kind of screen the device
+    calls it. A popup is judged as the screen it is: a transaction to sign is a screen where a
+    difference is security-critical, whatever the screen underneath it is."""
+    if ref is not None and ref.get("template"):
+        return ref["template"]
+    if ref is not None and ref.get("screen"):
+        kind = POPUP_TEMPLATES.get(str(ref["screen"]).split(" ", 1)[0])
+        if kind:
+            return kind
     if not step:
         return None
     if step.get("screen"):
@@ -152,7 +165,7 @@ class Comparer:
         if ref_a is None and ref_b is None:
             return None
         pa, pb = image_ref(ma, sa, phase, k), image_ref(mb, sb, phase, k)
-        template_a, template_b = template_of(sa), template_of(sb)
+        template_a, template_b = template_of(sa, ref_a), template_of(sb, ref_b)
         facts = {"story": meta["id"], "template": template_a or template_b,
                  "template_a": template_a if sa else None, "template_b": template_b if sb else None,
                  "capture_problems": {}, "missing": "a" if pa is None else "b" if pb is None else None,
@@ -202,15 +215,27 @@ class Comparer:
                                "runs": [ra.get("run"), rb.get("run")]}
             self_moving = [(ref or {}).get("probe_changed") or 0 for ref in (ref_a, ref_b)]
             facts["repeat"]["probe_changed"] = {"a": self_moving[0], "b": self_moving[1]}
+        elif self.kind == "same_implementation" and phase == "stable":
+            # here the two runs are the two sides: what differs between them is what does not repeat
+            mask = M.changed_mask(img_a, img_b, pol.get("repeatability.changed_channel_threshold", 1))
+            moved_content = sorted(moved_between(sa.get("snapshot"), sb.get("snapshot")))
+            frac = M.mask_fraction(mask)
+            facts["repeat"] = {"available": True, "a_changed": frac, "b_changed": frac,
+                               "a_content_differs": bool(moved_content), "b_content_differs": bool(moved_content),
+                               "random_texts_a": moved_content, "random_texts_b": moved_content,
+                               "runs": [ma.get("run"), mb.get("run")]}
         if noise is not None and noise.any():
             img_a = img_a.copy()
             img_b = img_b.copy()
             img_a[noise] = M.background(img_a)
             img_b[noise] = M.background(img_b)
+        decoded = None
         if self.kind == "optical":        # what rectifying left: found and undone, and said
             dx, dy = M.shift_between(img_a, img_b)
             img_b = M.shifted(img_b, dy, dx)
             facts["alignment"] = {"dx": dx, "dy": dy}
+            # what the codes say is read here, before their pixels are left out
+            decoded = (M.qr_payloads(img_a), M.qr_payloads(img_b))
             # both as through the lens (the render has sharp edges the photograph cannot have),
             # and the codes left out: their pixels are not what is judged
             blur = float(pol.get("capture.match_blur_px", 0) or 0)
@@ -236,7 +261,8 @@ class Comparer:
                           "max_channel_diff": M.max_channel_diff(img_a, img_b),
                           "excluded_ratio": round(M.mask_fraction(noise), 4)}
         bg_a, bg_b = M.background(img_a), M.background(img_b)
-        ea, eb = M.elements(img_a, bg_a), M.elements(img_b, bg_b)
+        ink, gap = pol.get("layout.ink_distance", M.INK_DISTANCE), pol.get("layout.word_gap", 24)
+        ea, eb = (M.elements(img_a, bg_a, distance=ink, word_gap=gap), M.elements(img_b, bg_b, distance=ink, word_gap=gap))
         matched = M.match_elements(ea, eb, pol.get("layout.position_px"), pol.get("layout.dimension"),
                                    pol.get("layout.font_size"), judge_text_width=self.kind != "legacy_vs_port")
         from collections import Counter
@@ -252,29 +278,44 @@ class Comparer:
         facts["color"] = {"max_de": round(max((c["de"] for c in compared if c["fraction"] >= significant), default=0.0), 2),
                           "over": [c for c in compared if c["de"] > pol.get("color.delta_e_2000")
                                    and (c["fraction"] >= significant or c["pixels"] >= 1500)]}
-        facts["legibility"] = {"a": M.legibility(img_a, bg_a, ea), "b": M.legibility(img_b, bg_b, eb)}
-        if phase == "stable":
-            facts["semantic"] = semantic_diff(sa.get("snapshot"), sb.get("snapshot"), ignore, order_matters)
-            facts["field_diff"] = field_diff(sa.get("snapshot"), sb.get("snapshot"), ignore)
-            facts["field_diff_raw"] = field_diff(sa.get("snapshot"), sb.get("snapshot"))
-            facts["critical"] = critical(sa.get("snapshot"), sb.get("snapshot"), ignore, order_matters,
-                                         any_text=pol.security_text(template_a or template_b))
-            facts["expect_errors"] = {"a": sa.get("expect_errors") or [], "b": sb.get("expect_errors") or []}
+        min_h = pol.get("legibility.line_height_min_px", 9)
+        facts["legibility"] = {"a": M.legibility(img_a, bg_a, ea, min_h), "b": M.legibility(img_b, bg_b, eb, min_h)}
+        snap_a, snap_b = sa.get("snapshot"), sb.get("snapshot")
+        if phase != "stable":
+            # a popup the host asked for: asked of what the device said of it where the capture kept
+            # it (since 2026-12-26); of what the device calls it only, before
+            snap_a, snap_b = (ref_a or {}).get("snapshot"), (ref_b or {}).get("snapshot")
+        fields = pol.get("security_critical_fields")
+        if snap_a is not None and snap_b is not None:
+            facts["semantic"] = semantic_diff(snap_a, snap_b, ignore, order_matters)
+            facts["field_diff"] = field_diff(snap_a, snap_b, ignore, fields)
+            facts["field_diff_raw"] = field_diff(snap_a, snap_b, ignore, fields)
+            facts["critical"] = critical(snap_a, snap_b, ignore, order_matters,
+                                          any_text=pol.security_text(template_a or template_b))
+            if phase == "stable":
+                facts["expect_errors"] = {"a": sa.get("expect_errors") or [], "b": sb.get("expect_errors") or []}
         else:
             summary_a, summary_b = (ref_a or {}).get("screen"), (ref_b or {}).get("screen")
             facts["semantic"] = [] if summary_a == summary_b else [{"field": "screen", "a": summary_a, "b": summary_b}]
         facts["left_out"] = sorted(ignore)
-        qa, qb = M.qr_payloads(img_a), M.qr_payloads(img_b)
+        qa, qb = decoded if decoded is not None else (M.qr_payloads(img_a), M.qr_payloads(img_b))
         same_qr = [q["text"] for q in qa] == [q["text"] for q in qb]
         facts["qr"] = {"a": [q["text"][:160] for q in qa], "b": [q["text"][:160] for q in qb], "same": same_qr}
-        if phase == "stable":
-            facts["qr_disagrees"] = {"a": qr_disagrees(sa.get("snapshot"), qa), "b": qr_disagrees(sb.get("snapshot"), qb)}
-            facts["unreported"] = field_unreported(sa.get("snapshot"), sb.get("snapshot"))
+        if snap_a is not None and snap_b is not None:
+            facts["qr_disagrees"] = {"a": qr_disagrees(snap_a, qa), "b": qr_disagrees(snap_b, qb)}
+            facts["unreported"] = field_unreported(snap_a, snap_b)
+        if phase == "stable" and ((sa.get("transition") is None) != (sb.get("transition") is None)):
+            facts["transition_only"] = "a" if sa.get("transition") is not None else "b"
         verdict = classify(facts, self.policy, self.kind, self.accepted)
         triplet = None
         if self.triplets_on:
             marks = facts["layout"]["items"]
-            name = f"{phase}{i:03d}" + (f"_{k}" if phase == "host" else "") + ".png"
+            name = f"{phase}{i:03d}" + (f"_{k}" if phase == "host" else "")
+            if not (self.kind == "legacy_vs_port" and self.repeat):
+                # another comparison than the one of the two implementations is another image: it does
+                # not take the place of the one the comparison of the run names
+                name += f"__{self.kind}__{self.a.replace('@', '_')}-{self.b.replace('@', '_')}"
+            name += ".png"
             rel = Path("triplets") / meta["id"] / name
             path = self.out / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -292,9 +333,11 @@ class Comparer:
                "step": i, "action": step.get("action"), "arg": str(step.get("arg") or "")[:80], "phase": phase, "k": k,
                "template": facts.get("template"),
                "a": {"side": self.a, "image": image_summary(ref_a),
-                     "snapshot": slim(sa.get("snapshot")) if (sa and phase == "stable") else None},
+                     "snapshot": slim(sa.get("snapshot")) if (sa and phase == "stable")
+                     else (slim(ref_a["snapshot"]) if ref_a and ref_a.get("snapshot") else None)},
                "b": {"side": self.b, "image": image_summary(ref_b),
-                     "snapshot": slim(sb.get("snapshot")) if (sb and phase == "stable") else None},
+                     "snapshot": slim(sb.get("snapshot")) if (sb and phase == "stable")
+                     else (slim(ref_b["snapshot"]) if ref_b and ref_b.get("snapshot") else None)},
                "expect_ok": {"a": (sa or {}).get("expect_ok"), "b": (sb or {}).get("expect_ok")},
                "repeat": facts.get("repeat"),
                "semantic": facts.get("semantic"), "field_diff": facts.get("field_diff"), "qr": facts.get("qr"),
@@ -310,6 +353,9 @@ class Comparer:
                                     "same": (sa or {}).get("response") == (sb or {}).get("response")}
         if facts.get("aborted"):
             verdict["reasons"].insert(0, facts["aborted"])
+        if facts.get("transition_only"):
+            rec["transition_only"] = (f"only side {facts['transition_only']} kept an image of the frame between two screens "
+                                      "(not compared)")
         rec.update(verdict)
         rec["findings"] = findings_of(facts, self.policy, self.kind) if facts.get("template") else []
         rec["priority"] = PRIORITIES[verdict["class"]]
@@ -367,7 +413,7 @@ def _job(meta: dict) -> list[dict]:
 
 def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None = "r2", policy: Policy | None = None,
             kind: str = "legacy_vs_port", workers: int = 6, triplets: bool = True, log=print,
-            steps_of: dict | None = None) -> list[dict]:
+            steps_of: dict | None = None, name_suffix: str = "") -> list[dict]:
     policy = policy or load_policy()
     out.mkdir(parents=True, exist_ok=True)
     todo = []
@@ -385,7 +431,7 @@ def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None =
         for recs in pool.map(_job, todo, chunksize=4):
             records.extend(recs)
     records.sort(key=lambda r: (r["story"], r["step"], r["phase"], r.get("k", 0)))
-    name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}.jsonl"
+    name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}{name_suffix}.jsonl"
     path = out / name
     with path.open("w") as f:
         for r in records:

@@ -108,7 +108,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
     # 4. Does the screen repeat itself?
     repeat = facts.get("repeat") or {}
     if kind == "same_implementation":
-        if facts["pixel"]["max_channel_diff"] == 0 and not facts.get("semantic"):
+        if facts["pixel"]["max_channel_diff"] <= policy.get("pixel.max_channel_diff_exact", 0) and not facts.get("semantic"):
             reasons.append("two captures of one implementation, the same to the pixel")
             return result("EXACT_MATCH")
         moved = [s for s in ("a", "b") if repeat.get(f"{s}_content_differs")]
@@ -145,9 +145,12 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
     security = policy.security_template(template)
     field_diff = facts.get("field_diff") or []
     qr = facts.get("qr") or {}
-    if security and policy.decides("pixel", kind) and not pixel_within:
+    # where the pixels decide, a security-critical screen has no budget: the render is one thing
+    # every time, what is drawn at random is left out first, and a pixel changed is a difference
+    security_budget = policy.get("pixel.security_changed_ratio_budget", policy.get("pixel.changed_ratio_budget"))
+    if security and policy.decides("pixel", kind) and (not pixel_within or pixel["changed_ratio"] > security_budget):
         reasons.append(f"pixels differ on {template}, a screen where a difference is security-critical: "
-                       f"{pixel['changed_ratio']:.2%} changed, SSIM {pixel['ssim']:.3f}")
+                        f"{pixel['changed_ratio']:.3%} changed (budget {security_budget:.0%}), SSIM {pixel['ssim']:.3f}")
         codes.append("pixels")
         return result("SECURITY_CRITICAL_DIFFERENCE")
     if field_diff:
@@ -210,7 +213,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
 
     # 8. The pixels, each measure against the policy.
     layout_reasons, layout_codes = _layout_reasons(layout)
-    exact = pixel["max_channel_diff"] == 0 and not pixel.get("excluded_ratio")
+    exact = pixel["max_channel_diff"] <= policy.get("pixel.max_channel_diff_exact", 0) and not pixel.get("excluded_ratio")
     if policy.decides("layout", kind) and layout_codes:
         reasons.extend(layout_reasons)
         codes.extend(layout_codes)
@@ -226,7 +229,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         low = [s for s in ("a", "b") if (legibility.get(s) or {}).get("text_contrast") is not None
                and legibility[s]["text_contrast"] < floor]
         if len(low) == 1 or (len(low) == 2 and abs(legibility["a"]["text_contrast"] - legibility["b"]["text_contrast"])
-                             > policy.get("layout.font_size") * max(legibility["a"]["text_contrast"],
+                             > policy.get("legibility.contrast_tolerance", 0.15) * max(legibility["a"]["text_contrast"],
                                                                      legibility["b"]["text_contrast"])):
             reasons.append("text that does not stand out from its background on "
                            + ", ".join(f"{s} ({legibility[s]['text_contrast']}:1, at least {floor}:1)" for s in low))
@@ -235,12 +238,6 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         if len(low) == 2:
             reasons.append(f"text at {legibility['a']['text_contrast']}:1 on both, below {floor}:1: the same in both")
             codes.append("legibility_both")
-    if policy.decides("color", kind) and color.get("over"):
-        reasons.append("colours without a counterpart on the other side: "
-                       + ", ".join(f"{c['rgb']} on {c.get('side', 'a')} ({c['fraction']:.1%} of the panel, dE {c['de']})"
-                                   for c in color["over"]))
-        codes.append("color")
-        return result("COSMETIC_DIFFERENCE")
     if policy.decides("pixel", kind) and not pixel_within and pixel["changed_ratio"] > 0:
         reasons.append(f"pixels differ beyond the budget: {pixel['changed_ratio']:.2%} changed "
                        f"(budget {policy.get('pixel.changed_ratio_budget'):.0%}), SSIM {pixel['ssim']:.3f} "

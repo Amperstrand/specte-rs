@@ -47,10 +47,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from specter_harness.device import DeviceSession, button_texts, screen_summary  # noqa: E402
+from specter_harness.device import DeviceSession, screen_summary  # noqa: E402
 from specter_harness.expectations import check_expectation, snapshot_template  # noqa: E402
 from specter_harness.keywords import HOST_SCREEN_GRACE, HOST_SCREENS_AT_MOST  # noqa: E402
-from specter_harness.spec import SYMBOL_ALIASES, normalize_label  # noqa: E402
+from specter_harness.spec import SYMBOL_ALIASES  # noqa: E402
 
 SCHEMA = "specte-visual-capture/1"
 EXECUTORS = ("legacy_sim", "rust_renderer")
@@ -351,8 +351,12 @@ class Capture:
         path = self.shots / f"{name}.png"
         extra = self.ex.capture(d, path)
         digest, colors = pixel_digest(path)
-        return {"png": f"steps/{name}.png", "sha256_file": sha256_file(path), "pixels_sha256": digest,
-                "colors": colors, **extra, "screen": screen_summary(ev), "seq": ev.get("seq") if ev else None}
+        ref = {"png": f"steps/{name}.png", "sha256_file": sha256_file(path), "pixels_sha256": digest,
+               "colors": colors, **extra, "screen": screen_summary(ev), "seq": ev.get("seq") if ev else None,
+               "template": (ev or {}).get("template")}
+        if name.startswith("h") and ev:
+            ref["snapshot"] = identity_of(ev)     # a popup the host asked for: what the device said of it
+        return ref
 
     def at_rest(self, d: DeviceSession, ev: dict) -> dict:
         """The screen at rest: the active screen is read again until two readings in a row agree

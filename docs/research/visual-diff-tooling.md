@@ -56,7 +56,7 @@ the three lines into `requirements.txt`, which also needs `NAME_IN_THE_FILE["ski
 
 ## 4. How far each dependency is trusted, and what checks it
 
-- `tools/visual/test_visual.py` (29 unittest cases, no capture needed) holds the
+- `tools/visual/test_visual.py` (37 unittest cases, no capture needed) holds the
   measures against known answers on synthetic screens: the same screen twice is the
   same (0 pixels differ, SSIM 1.0), a moved button is `moved`, a taller line `font_size`,
   CIEDE2000 of (5,165,199) against (0,202,241) is above 5, phase correlation finds a
