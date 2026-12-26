@@ -164,49 +164,14 @@ and the figures are to be confirmed before they decide anything on a device.
 
 ## 7. The first full run (2026-12-26)
 
-Legacy oracle `fa39eb7f9787c59a2a7f47e7970b2f281be606cd` against the port at `e943e53e`
-(branch `tools/visual-diff`): 170 stories on two executors in two runs, 680 manifests,
-0 capture errors (1914 s with 6 workers for 310 of the 340 story-runs); 1734 screens
-compared in 628 s with 8 workers; 168 clusters.
-
-| class | screens | |
-|---|---|---|
-| LAYOUT_DIFFERENCE | 1070 | the floor: the port's pixel font against the legacy's (a title 17 px against 28 px) on every screen with a title |
-| SEMANTIC_DIFFERENCE | 623 | texts beside the content on security-critical screens, controls, punctuation |
-| SECURITY_CRITICAL_DIFFERENCE | 32 | 8 clusters, below |
-| NONDETERMINISTIC_CAPTURE | 8 | 3 progress screens that move by themselves; 5 xpub screens whose security field is drawn at random between the runs |
-| MISSING_SCREEN | 1 | `edge.010` step 5: a transition the port does not show |
-
-By priority: P0 8 clusters (32 screens), P2 60, P3 100. By status: 57 new, 111 recorded and
-open (an obligation of the renderer or of a divergence names them), 0 accepted.
-
-**P0, the clusters to look at first** (ids in `build/visual/atlas/clusters.json`):
-
-| screens | what | status |
-|---|---|---|
-| 9 | `alert`: the legacy simulator crashes on BIP-85 at an index too large ("Something unexpected happened... Traceback ... embit/bip85.py, in derive_mnemonic"); the port shows its own screen | new: a defect of the legacy, recorded in the stories of the divergences |
-| 5 | `alert` About this device: the legacy shows "Firmware version unknown / Commit: fa39eb7... / Firmware mode: Simulator / Read protection... / Build type: Unix"; the port draws the title and the button only, and its snapshot reports the message of `spec/flows/core.json` with its placeholders (`Firmware version {{version}} ... {{mode}}`) | new: a defect of the port (the message is neither filled nor drawn) |
-| 2 | `alert` Success ("Your key is stored now. Name: My key"): the port draws the title and OK only; its snapshot says `Name: {{name}}` (`spec/flows/keys.json`) | new: a defect of the port |
-| 5 | `wallet_address`: the legacy shows "Receiving address 0", the port does not | recorded, open: `UI.wallet_address.row.*` |
-| 4 | `wallet_info`: the legacy shows "Policy: Native Segwit single key", the port "Native Segwit, single key" | recorded, open: `UI.wallet_info.row.policy` |
-| 5 | `derivation_input`: the legacy has a Back control, the port has not | recorded, open: `UI.derivation_input.row.prefix` |
-| 1 | `wallet_address`: the legacy shows the grouped address text; the port's snapshot has no text for it | recorded, open; the port's account of an address screen omits the address (`rust/board/device/src/session/panel.rs`) |
-| 1 | `wallet_confirm`: "Policy: Legacy single key" on the legacy only | recorded, open: `UI.wallet_confirm.row.policy` |
-
-**P2, the largest:** the port's "using internal storage" on every PIN screen (373); the
-legacy's "Firmware version unknown" in the menu where the port says "1.10.5" (108); the
-port-only hint on the mnemonic screen, "Hint: click on any word above to edit it." (111);
-lines and blocks of the menu at other places (a line of the legacy's menu unmatched on 247
-screens, a block on 231); the `[ space ]` control of the legacy's keyboard the port has not
-(16).
-
-**P3, the floors:** the bar of state (5,165,199) against (0,202,241), ΔE 10.1, on 1326
-screens; the port's (0,202,241) on 1325; the legacy's button colour (106,132,153) on 219;
-text below 4.5:1 on both (the headers, about 2.1:1).
-
-A coverage fact of the run: no screen of the `transaction` template was captured on the port
-in these 170 stories (the 11 host screens are menus), so the review of a transaction is not
-in what this run saw.
+The report of the run, with what its findings rest on, is
+`docs/research/experiments/2026-12-26-visual-parity-first-run/`: 1734 screens of 170
+stories; 1070 `LAYOUT_DIFFERENCE` (the floor: the port's pixel font against the legacy's on
+every screen with a title), 623 `SEMANTIC_DIFFERENCE`, 32 `SECURITY_CRITICAL_DIFFERENCE` in
+8 clusters, 8 `NONDETERMINISTIC_CAPTURE`, 1 `MISSING_SCREEN`; 168 clusters: P0 8, P2 60,
+P3 100; 57 new, 111 recorded and open, 0 accepted. The two to look at first are the port's:
+it does not draw the message of its alerts (About this device; a key stored), and its
+snapshot reports the template of the spec with its placeholders.
 
 ## 8. What proves the tool sees a defect
 

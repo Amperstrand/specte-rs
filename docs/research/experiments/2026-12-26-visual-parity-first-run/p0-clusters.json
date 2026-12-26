@@ -1,0 +1,286 @@
+{
+ "schema": "specte-visual-atlas/1 (clusters of priority 0, as the atlas wrote them)",
+ "legacy": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+ "port": "e943e53e",
+ "tooling": "ec71bf58",
+ "clusters": [
+  {
+   "id": "C-security-texts-alert-omething-unexpected-happened-missing-on-b",
+   "priority": 0,
+   "title": "alert: a text shown on a and not on b: Something unexpected happened... Traceback (most …",
+   "status": "new",
+   "screens": 9,
+   "stories": [
+    "bip85.index_too_large",
+    "crawl.005",
+    "divergence.settings_usb_error_with_key",
+    "edge.002",
+    "edge.016",
+    "edge.017"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "bip85.index_too_large",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/bip85.index_too_large/stable008.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.bip85.index_too_large",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: bip85.index_too_large"
+    }
+   ]
+  },
+  {
+   "id": "C-security-texts-alert-irmware-version-unknown-ommi-missing-on-b",
+   "priority": 0,
+   "title": "alert: a text shown on a and not on b: Firmware version unknown Commit: fa39eb7f9787c59a…",
+   "status": "new",
+   "screens": 5,
+   "stories": [
+    "crawl.033",
+    "edge.011",
+    "edge.047",
+    "settings.navigate",
+    "settings.network_label"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "crawl.033",
+    "step": 4,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/crawl.033/stable004.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": []
+  },
+  {
+   "id": "C-security-buttons-derivation-input-ack-missing-on-b",
+   "priority": 0,
+   "title": "derivation_input: the controls shown on a and not on b: Back",
+   "status": "recorded, open",
+   "screens": 5,
+   "stories": [
+    "crawl.027",
+    "qr.xpub_custom",
+    "wallet_type.legacy_custom_derivation"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "crawl.027",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/crawl.027/stable006.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.qr.xpub_custom",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: qr.xpub_custom"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.wallet_type.legacy_custom_derivation",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: wallet_type.legacy_custom_derivation"
+    }
+   ]
+  },
+  {
+   "id": "C-security-texts-wallet-address-eceiving-address-0-missing-on-b",
+   "priority": 0,
+   "title": "wallet_address: a text shown on a and not on b: Receiving address 0",
+   "status": "recorded, open",
+   "screens": 5,
+   "stories": [
+    "crawl.009",
+    "divergence.wallet_address_after_info",
+    "edge.003",
+    "wallets.browse_default"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "crawl.009",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/crawl.009/stable007.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.divergence.wallet_address_after_info",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: divergence.wallet_address_after_info"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.wallets.browse_default",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: wallets.browse_default"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.crawl.009",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: crawl.009"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.edge.003",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: edge.003"
+    }
+   ]
+  },
+  {
+   "id": "C-security-texts-wallet-info-olicy-ative-egwit-single-key-missing-on-b",
+   "priority": 0,
+   "title": "wallet_info: a text shown on a and not on b: Policy: Native Segwit single key",
+   "status": "recorded, open",
+   "screens": 4,
+   "stories": [
+    "crawl.014",
+    "divergence.wallet_address_after_info",
+    "edge.004",
+    "wallets.browse_default"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "crawl.014",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/crawl.014/stable008.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.divergence.wallet_address_after_info",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: divergence.wallet_address_after_info"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.wallets.browse_default",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: wallets.browse_default"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.crawl.014",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: crawl.014"
+    },
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.edge.004",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: edge.004"
+    }
+   ]
+  },
+  {
+   "id": "C-security-texts-alert-our-key-is-stored-now-ame-y--missing-on-b",
+   "priority": 0,
+   "title": "alert: a text shown on a and not on b: Your key is stored now. Name: My key",
+   "status": "new",
+   "screens": 2,
+   "stories": [
+    "storage.flash_key_deleted",
+    "ways_back.flash_key_stored"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "storage.flash_key_deleted",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/storage.flash_key_deleted/stable010.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": []
+  },
+  {
+   "id": "C-security-texts-wallet-address-bcrt1q-6rz28m-cfaxtm-d6v789--missing-on-b",
+   "priority": 0,
+   "title": "wallet_address: a text shown on a and not on b: bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp …",
+   "status": "recorded, open",
+   "screens": 1,
+   "stories": [
+    "qr.wallet_export"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "qr.wallet_export",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/qr.wallet_export/stable007.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.qr.wallet_export",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: qr.wallet_export"
+    }
+   ]
+  },
+  {
+   "id": "C-security-texts-wallet-confirm-olicy-egacy-single-key-missing-on-b",
+   "priority": 0,
+   "title": "wallet_confirm: a text shown on a and not on b: Policy: Legacy single key",
+   "status": "recorded, open",
+   "screens": 1,
+   "stories": [
+    "xpubs.wallet_confirm"
+   ],
+   "class": null,
+   "codes": null,
+   "example": {
+    "story": "xpubs.wallet_confirm",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "triplet": "triplets/xpubs.wallet_confirm/stable010.png",
+    "class": "SECURITY_CRITICAL_DIFFERENCE"
+   },
+   "obligations": null,
+   "related": [
+    {
+     "where": "stand-in: what the other tools cannot see on a story",
+     "id": "STANDIN.xpubs.wallet_confirm",
+     "state": "open",
+     "title": "a story whose pass rests on a stand-in: xpubs.wallet_confirm"
+    }
+   ]
+  }
+ ]
+}

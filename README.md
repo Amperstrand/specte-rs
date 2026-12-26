@@ -301,4 +301,5 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
 - `docs/verification.md`: the gate, the four tiers, the ledger.
 - `docs/development.md`: the commands of a session.
 - `docs/framework.md`: the method. `docs/parity.md`: what "the same device" means.
+- `docs/visual-parity.md`: what the two firmwares show on the panel, compared mechanically (a tool for review, not a judge).
 - `docs/coordination/README.md`: how a lane claims, lands and ends.
