@@ -90,6 +90,16 @@ proves what a user meets on a host where the card is a file and the codes enter 
 the console. Only a run on the board speaks of the board, and the last one is of 2026-12-10:
 nothing that reached `main` since has run there.
 
+## The look of the screens: outside the gate
+
+What the two firmwares draw is compared by `tools/visual.py`
+(`docs/visual-parity.md`), a tool for review since 2026-12-26: it captures every screen
+of the stories on both executors, measures the differences, names a class for each screen,
+clusters the differences by cause and lays them out for a decision. It judges nothing: it
+is not in the gate, it accepts no divergence, and its self-check
+(`tools/visual.py self-check`) runs by hand. The findings of its first run are in
+`docs/research/experiments/2026-12-26-visual-parity-first-run/`.
+
 ## The journeys
 
 The stories replay recorded steps. The journeys (`rust/board/tools/journey.py`) do what a

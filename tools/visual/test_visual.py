@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""The visual differential testing, on what it can test without a capture: synthetic screens.
+
+  .venv/bin/python tools/visual/test_visual.py           (unittest; no device, no network)
+
+A screen is built here as the panel is: a background, a bar of state, lines of text as rows of
+small rectangles, two buttons. The measures, the semantics, the classes, the mutations and the
+photograph are held against it: what must be found is found, what must not be is not, and the
+policy files are well formed. What a real device shows is for `tools/visual.py self-check`,
+which runs the mutations on real captures."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "python"))
+
+from visual import metrics as M  # noqa: E402
+from visual import mutate  # noqa: E402
+from visual.classify import classify, findings  # noqa: E402
+from visual.cluster import cluster, priorities, reconcile  # noqa: E402
+from visual.compare import Comparer, phases, template_of  # noqa: E402
+from visual.photo import find_panel, rectify, synthetic_photo  # noqa: E402
+from visual.policy import KINDS, all_policies, load_accepted, load_policy, validate_accepted, validate_policy  # noqa: E402
+from visual.semantics import (button_texts, field_diff, field_unreported, key, moved_between, qr_disagrees,  # noqa: E402
+                              semantic_diff, security_fields)
+
+BG = (25, 36, 50)
+WHITE = (229, 236, 242)
+GREY = (80, 96, 114)
+TEAL = (5, 165, 199)
+ADDRESS = "bc1q7kavh87xxktj8dqhgm9qkd5uu6u0w96mgkvrxy"
+
+
+def screen(title_width: int = 120, title_height: int = 14, title_y: int = 30, buttons=(200, 300),
+           bar=TEAL, fill=GREY, title=WHITE) -> np.ndarray:
+    """A panel: a bar of state, a line of text (a row of characters), buttons, and a line of an
+    address below the title."""
+    img = np.full((800, 480, 3), BG, dtype=np.uint8)
+    img[0:5, :] = bar
+    for x in range(20, 20 + title_width, 10):
+        img[title_y:title_y + title_height, x:x + 6] = title
+    for y in range(60, 60 + 16, 9):
+        for x in range(20, 20 + 300, 8):
+            img[y:y + 6, x:x + 5] = WHITE
+    for y in buttons:
+        img[y:y + 70, 20:460] = fill
+        img[y + 28:y + 40, 40:160] = WHITE
+    return img
+
+
+def snapshot(title="Send coins", note=None, message="", labels=None, buttons=("Back", "Send"), popup=False):
+    return {"template": "menu", "screen": "Menu", "title": title, "note": note, "message": message,
+            "labels": list(labels or []), "buttons": [{"text": b} for b in buttons], "popup": popup}
+
+
+def facts(**over) -> dict:
+    base = {"story": "t.1", "template": "menu", "template_a": "menu", "template_b": "menu",
+            "capture_problems": {}, "missing": None, "action_error": {}, "repeat": {"available": False},
+            "semantic": [], "field_diff": [], "qr": {"a": [], "b": [], "same": True},
+            "pixel": {"changed_ratio": 0.0, "changed": 0, "ssim": 1.0, "max_channel_diff": 0, "excluded_ratio": 0.0},
+            "layout": {"items": [], "counts": {"same": 3}}, "color": {"max_de": 0.0, "over": []},
+            "legibility": {"a": {"text_contrast": 12.0}, "b": {"text_contrast": 11.0}}, "left_out": []}
+    base.update(over)
+    return base
+
+
+class ThePolicy(unittest.TestCase):
+    def test_every_policy_is_well_formed_and_decides_what_its_mode_decides(self):
+        policies = list(all_policies())
+        self.assertGreaterEqual(len(policies), 2)
+        for policy in policies:
+            self.assertEqual(validate_policy(policy.doc), [], policy.id)
+            self.assertEqual(policy.id, policy.path.stem)
+            for section in ("pixel", "layout", "color", "legibility"):
+                keys = set(policy.get(f"{section}.decides"))
+                self.assertLessEqual(keys, set(KINDS))
+                self.assertTrue(keys)
+                self.assertTrue(all(isinstance(v, bool) for v in policy.get(f"{section}.decides").values()))
+            stranger = {**policy.doc, "pixel": {**policy.doc["pixel"], "budget": 1}}
+            self.assertTrue(validate_policy(stranger), policy.id)        # a key nothing reads is refused
+            self.assertNotIn("fingerprint", policy.get("security_critical_fields"))
+        self.assertEqual(load_policy("optical-v1").decides("pixel", "optical"), True)
+        self.assertFalse(load_policy().decides("pixel", "optical"))
+
+    def test_pixels_do_not_decide_between_the_legacy_and_the_port(self):
+        policy = load_policy()
+        self.assertFalse(policy.decides("pixel", "legacy_vs_port"))
+        for kind in ("port_vs_candidate", "same_implementation"):
+            self.assertTrue(policy.decides("pixel", kind))
+            self.assertTrue(policy.decides("layout", kind))
+        self.assertTrue(policy.decides("layout", "legacy_vs_port"))
+        self.assertTrue(policy.security_template("transaction"))
+        self.assertFalse(policy.security_template("menu"))
+
+    def test_accepted_divergences_file_validates_and_starts_empty_or_recorded(self):
+        doc = json.loads((ROOT / "tools/visual/policy/accepted-divergences.json").read_text())
+        self.assertEqual(validate_accepted(doc), [])
+        for entry in doc["entries"]:
+            self.assertTrue(entry["reference"] and entry["decided_by"] and entry["date"], entry["id"])
+
+
+class TheSemantics(unittest.TestCase):
+    def test_a_text_is_compared_without_its_spacing_and_its_marks(self):
+        self.assertEqual(key("Policy: Native Segwit\nsingle key"), "Policy:NativeSegwitsinglekey")
+        self.assertEqual(key("using #FF9A00 internal storage #"), "usinginternalstorage")
+        self.assertEqual(key("bc1q7k avh87x xktj8d qhgm9q \nkd5uu6 u0w96m gkvrxy"), ADDRESS)
+        self.assertEqual(key(None), "")
+
+    def test_what_is_said_not_where_it_is_put(self):
+        a = snapshot(note="using #FF9A00 internal storage #", labels=["Send coins", "Write it down."])
+        b = snapshot(labels=["Write it down.", "using internal storage"])
+        self.assertEqual(semantic_diff(a, b), [])
+        c = snapshot(labels=["Write it down."])
+        d = semantic_diff(a, c)
+        self.assertEqual(d[0]["field"], "texts")
+        self.assertEqual(d[0]["missing_on_b"], ["using internal storage"])
+
+    def test_keys_of_a_keypad_are_not_controls(self):
+        a = snapshot(buttons=("Next", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"))
+        self.assertEqual(button_texts(a), ["Next"])
+        self.assertEqual(semantic_diff(a, snapshot(buttons=("Next",))), [])
+
+    def test_a_control_not_there_is_found_and_an_order_is_not_where_it_is_drawn(self):
+        a = snapshot(buttons=("Back", "Next", "Send"))
+        b = snapshot(buttons=("Back", "Send"))
+        d = semantic_diff(a, b)
+        self.assertEqual(d[0]["field"], "buttons")
+        self.assertEqual(d[0]["missing_on_b"], ["Next"])
+        self.assertEqual(semantic_diff(a, snapshot(buttons=("Send", "Next", "Back")), order_matters=False), [])
+        self.assertEqual(semantic_diff(a, snapshot(buttons=("Send", "Next", "Back")))[0]["field"], "button_order")
+
+    def test_a_figure_that_differs_and_one_that_is_only_not_told(self):
+        a = snapshot(note=f"Send 0.100 tBTC to {ADDRESS}")
+        other = "bc1q3tavfax2rk26kc2d7lksw9k85l3jtpz3jccfse"
+        b = snapshot(note=f"Send 0.100 tBTC to {other}")
+        self.assertEqual(field_diff(a, b), [{"field": "address", "a": [ADDRESS], "b": [other]}])
+        self.assertEqual(__import__("visual.semantics", fromlist=["addresses"]).addresses(
+            "tobc1q7kavh87xxktj8dqhgm9qkd5uu6u0w96mgkvrxy,andbc1qqqqqqqq"), [ADDRESS])
+        self.assertTrue(__import__("visual.semantics", fromlist=["bech32_ok"]).bech32_ok(ADDRESS))
+        c = snapshot(note="Send 0.100 tBTC to bc1q7k avh87x xktj8d qhgm9q kd5uu6 u0w96m gkvrxy")
+        self.assertEqual(field_diff(a, c), [])
+        self.assertEqual(field_unreported(a, snapshot(note="Send"))[0]["field"], "address")
+        self.assertEqual(field_unreported(a, b), [])
+
+    def test_a_code_that_does_not_carry_the_address_written_beside_it(self):
+        a = snapshot(note=f"Send to {ADDRESS}")
+        self.assertEqual(qr_disagrees(a, [{"text": ADDRESS}]), [])
+        self.assertEqual(qr_disagrees(a, [{"text": "bc1q3tavfax2rk26kc2d7lksw9k85l3jtpz3jccfse"}]), [ADDRESS])
+        self.assertEqual(qr_disagrees(a, []), [])
+
+    def test_what_is_drawn_at_random_is_what_moved_between_two_captures(self):
+        first = snapshot(note="Remember these words, they will stay the same on this device.", labels=["resist"])
+        second = snapshot(note="Remember these words, they will stay the same on this device.", labels=["avoid"])
+        self.assertEqual(moved_between(first, second), {"resist", "avoid"})
+        self.assertEqual(moved_between(first, first), set())
+        one = snapshot(note=f"Send to {ADDRESS}")
+        two = snapshot(note="Send to bc1q3tavfax2rk26kc2d7lksw9k85l3jtpz3jccfse")
+        self.assertEqual(moved_between(one, two), {key(one["note"]), key(two["note"]), ADDRESS,
+                                                    "bc1q3tavfax2rk26kc2d7lksw9k85l3jtpz3jccfse"})
+        self.assertEqual(moved_between(one, one), set())
+        self.assertEqual(moved_between(one, None), set())
+
+
+class TheMeasures(unittest.TestCase):
+    def test_a_screen_is_found_as_blocks_and_lines(self):
+        elements = M.elements(screen(), BG)
+        kinds = sorted(e["kind"] for e in elements)
+        self.assertEqual(kinds.count("block"), 2)
+        self.assertGreaterEqual(kinds.count("ink"), 2)
+        self.assertIn([20, 200, 460, 270], [e["bbox"] for e in elements if e["kind"] == "block"])
+        self.assertEqual(tuple(int(c) for c in M.background(screen())), BG)
+
+    def test_a_capture_that_cannot_be_compared(self):
+        self.assertEqual(M.capture_problems(screen(), (480, 800)), [])
+        self.assertTrue(M.capture_problems(screen()[:400], (480, 800)))
+        self.assertTrue(M.capture_problems(np.zeros((480, 800, 3), dtype=np.uint8), (480, 800)))
+        self.assertTrue(M.capture_problems(np.zeros((800, 480, 4), dtype=np.uint8), (480, 800)))
+
+    def test_the_same_screen_twice_is_the_same(self):
+        a = screen()
+        changed, count, _ = M.perceptual_diff(a, a.copy())
+        self.assertEqual(count, 0)
+        self.assertEqual(M.ssim(a, a)[0], 1.0)
+        self.assertEqual(M.max_channel_diff(a, a), 0)
+
+    def test_a_button_at_another_place_and_a_title_in_another_size(self):
+        a = screen()
+        b = a.copy()
+        b[200:270, 20:460] = BG
+        b[200:270, 32:472] = GREY
+        b[228:240, 52:172] = WHITE
+        pairs = M.match_elements(M.elements(a, BG), M.elements(b, BG), 8, 0.10, 0.15)["pairs"]
+        self.assertEqual([p["status"] for p in pairs].count("moved"), 1)
+        c = screen(title_height=20, title_width=170)
+        pairs = M.match_elements(M.elements(a, BG), M.elements(c, BG), 8, 0.10, 0.15)["pairs"]
+        self.assertIn("font_size", [p["status"] for p in pairs])
+
+    def test_colours_by_how_far_they_are(self):
+        self.assertLess(M.delta_e([5, 165, 199], [5, 166, 200]), 1.0)
+        self.assertGreater(M.delta_e([5, 165, 199], [0, 202, 241]), 5.0)
+        self.assertGreater(M.delta_e([25, 36, 50], [255, 255, 255]), 50.0)
+        compared = M.palette_compare(M.palette(screen(), 0.0, 200), M.palette(screen(bar=(0, 202, 241)), 0.0, 200))
+        bar = next(c for c in compared if c["rgb"] == list(TEAL))
+        self.assertEqual(bar["nearest"], [0, 202, 241])
+        self.assertGreater(bar["de"], 5.0)
+
+    def test_a_pixel_is_found_by_whole_pixels(self):
+        a = screen()
+        self.assertEqual(M.shift_between(a, M.shifted(a, 3, -2)), (2, -3))
+        self.assertEqual(M.shift_between(a, a), (0, 0))
+        back = M.shifted(M.shifted(a, 3, -2), -3, 2)
+        self.assertTrue((back[10:790, 10:470] == a[10:790, 10:470]).all())
+
+
+class TheClass(unittest.TestCase):
+    def setUp(self):
+        self.policy = load_policy()
+
+    def cls(self, f, kind="legacy_vs_port", accepted=None):
+        return classify(f, self.policy, kind, accepted)
+
+    def test_the_order_of_what_matters(self):
+        self.assertEqual(self.cls(facts(capture_problems={"a": ["2 colours only"]}))["class"], "INVALID_CAPTURE")
+        self.assertEqual(self.cls(facts(missing="b"))["class"], "MISSING_SCREEN")
+        self.assertEqual(self.cls(facts(action_error={"a": "TimeoutError: no screen"}))["class"], "FUNCTIONAL_DIFFERENCE")
+        self.assertEqual(self.cls(facts(template_a="pin", template_b="menu"))["class"], "UNMATCHED_STATE")
+        self.assertEqual(self.cls(facts(repeat={"available": True, "probe_changed": {"a": 1182, "b": 0}}))["class"],
+                         "NONDETERMINISTIC_CAPTURE")
+        caret = self.cls(facts(repeat={"available": True, "probe_changed": {"a": 62, "b": 0}}))
+        self.assertEqual(caret["class"], "EXACT_MATCH")       # a caret is not the screen
+        self.assertIn("self_moving_small", caret["codes"])
+        self.assertEqual(self.cls(facts(field_diff=[{"field": "address", "a": ["x"], "b": ["y"]}]))["class"],
+                         "SECURITY_CRITICAL_DIFFERENCE")
+        self.assertEqual(self.cls(facts(template="pin", semantic=[{"field": "texts", "missing_on_b": ["Choose your PIN code"],
+                                                                   "extra_on_b": ["Confirm your PIN code"], "title_differs": True, "message_differs": False}],
+                                        critical=[{"field": "texts", "missing_on_b": ["Choose your PIN code"],
+                                                   "extra_on_b": ["Confirm your PIN code"], "title_differs": True, "message_differs": False}]))["class"],
+                         "SECURITY_CRITICAL_DIFFERENCE")
+        self.assertEqual(self.cls(facts(template="pin", semantic=[{"field": "texts", "missing_on_b": ["using internal storage"],
+                                                                   "extra_on_b": [], "title_differs": False, "message_differs": False}],
+                                        critical=[]))["class"], "SEMANTIC_DIFFERENCE")
+        self.assertEqual(self.cls(facts(semantic=[{"field": "buttons", "missing_on_b": ["Next"], "extra_on_b": []}]))["class"],
+                         "SEMANTIC_DIFFERENCE")
+        self.assertEqual(self.cls(facts(layout={"items": [{"status": "font_size"}], "counts": {"font_size": 1}}))["class"],
+                         "LAYOUT_DIFFERENCE")
+        self.assertEqual(self.cls(facts(color={"max_de": 10.1, "over": [{"rgb": TEAL, "fraction": 0.006, "de": 10.1}]}))["class"],
+                         "COSMETIC_DIFFERENCE")
+        self.assertEqual(self.cls(facts(pixel={"changed_ratio": 0.032, "changed": 12288, "ssim": 0.929,
+                                              "max_channel_diff": 200, "excluded_ratio": 0.0}))["class"], "WITHIN_TOLERANCE")
+        self.assertEqual(self.cls(facts())["class"], "EXACT_MATCH")
+
+    def test_the_pixels_decide_only_where_the_policy_says_so(self):
+        pixel = {"changed_ratio": 0.05, "changed": 19200, "ssim": 0.93, "max_channel_diff": 200, "excluded_ratio": 0.0}
+        self.assertEqual(self.cls(facts(pixel=pixel), "legacy_vs_port")["class"], "WITHIN_TOLERANCE")
+        self.assertEqual(self.cls(facts(pixel=pixel), "port_vs_candidate")["class"], "NEEDS_REVIEW")
+        self.assertEqual(self.cls(facts(pixel=pixel, template="transaction"), "port_vs_candidate")["class"],
+                         "SECURITY_CRITICAL_DIFFERENCE")
+
+    def test_two_captures_of_one_implementation(self):
+        self.assertEqual(self.cls(facts(), "same_implementation")["class"], "EXACT_MATCH")
+        self.assertEqual(self.cls(facts(pixel={"changed_ratio": 0.01, "changed": 3840, "ssim": 0.99,
+                                              "max_channel_diff": 200, "excluded_ratio": 0.0}), "same_implementation")["class"],
+                         "NONDETERMINISTIC_CAPTURE")
+
+    def test_text_that_does_not_stand_out_on_one_side_only(self):
+        low = {"a": {"text_contrast": 3.6}, "b": {"text_contrast": 9.0}}
+        self.assertEqual(self.cls(facts(legibility=low))["class"], "LAYOUT_DIFFERENCE")
+        both = {"a": {"text_contrast": 2.09}, "b": {"text_contrast": 2.21}}
+        r = self.cls(facts(legibility=both))
+        self.assertEqual(r["class"], "EXACT_MATCH")      # the same in both: not a difference, and said
+        self.assertIn("legibility_both", r["codes"])
+        self.assertIn("legibility_both", [f["code"] for f in findings(facts(legibility=both), self.policy, "legacy_vs_port")])
+
+    def test_nothing_is_accepted_without_a_decision(self):
+        f = facts(layout={"items": [{"status": "font_size"}], "counts": {"font_size": 1}})
+        self.assertEqual(self.cls(f)["class"], "LAYOUT_DIFFERENCE")
+        self.assertEqual(self.cls(f, accepted=load_accepted())["class"], "LAYOUT_DIFFERENCE")
+        entry = {"id": "font-of-the-port", "reference": "#1 in Amperstrand/specte-rs", "decided_by": "the owner",
+                 "date": "2026-12-26", "reason": "the port's font is not the legacy's",
+                 "match": {"kind": "legacy_vs_port", "reason_codes": ["font_size"], "classes": ["LAYOUT_DIFFERENCE"]}}
+        self.assertEqual(validate_accepted({"schema": "specte-visual-accepted-divergences/1", "entries": [entry]}), [])
+        self.assertTrue(validate_accepted({"schema": "specte-visual-accepted-divergences/1", "entries": [
+            {**entry, "reference": "no issue named"}]}))
+        r = self.cls(f, accepted=[entry])
+        self.assertEqual(r["class"], "ACCEPTED_DIVERGENCE")
+        self.assertEqual(r["was"], "LAYOUT_DIFFERENCE")
+        self.assertEqual(r["accepted"]["id"], "font-of-the-port")
+        self.assertEqual(self.cls(facts(color={"max_de": 10.0, "over": [{"rgb": TEAL, "fraction": 0.006, "de": 10.0}]}),
+                                  accepted=[entry])["class"], "COSMETIC_DIFFERENCE")
+
+    def test_a_security_critical_screen_stays_so_in_a_photograph(self):
+        pixel = {"changed_ratio": 0.05, "changed": 19200, "ssim": 0.93, "max_channel_diff": 200, "excluded_ratio": 0.0}
+        self.assertEqual(classify(facts(pixel=pixel, template="wallet_address"), load_policy("optical-v1"), "optical")["class"],
+                         "SECURITY_CRITICAL_DIFFERENCE")
+        within = {"changed_ratio": 0.01, "changed": 3840, "ssim": 0.95, "max_channel_diff": 200, "excluded_ratio": 0.0}
+        self.assertEqual(classify(facts(pixel=within), load_policy("optical-v1"), "optical")["class"], "WITHIN_TOLERANCE")
+
+
+class TheClusters(unittest.TestCase):
+    def rec(self, story, step, cls, findings_, codes, template="menu"):
+        return {"story": story, "step": step, "phase": "stable", "k": 0, "class": cls, "template": template,
+                "findings": findings_, "codes": codes, "reasons": ["x"], "layout": {"items": []},
+                "kind": "legacy_vs_port"}
+
+    def test_findings_of_one_cause_are_one_cluster_and_the_priority_is_what_it_decided(self):
+        font = {"measure": "layout", "code": "font_size", "detail": "font_size: [20,20,140,34] on a, [20,20,90,20] on b"}
+        bar = {"measure": "color", "code": "color", "rgb": list(TEAL), "de": 10.1, "detail": "the bar"}
+        records = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font, bar], ["font_size"]),
+                   self.rec("a.2", 2, "LAYOUT_DIFFERENCE", [font, bar], ["font_size"]),
+                   self.rec("b.1", 1, "COSMETIC_DIFFERENCE", [font, bar], ["color"])]
+        clusters = reconcile(cluster(records, accepted=[]), sources=([], [], []))
+        self.assertEqual(len(clusters), 2)
+        top = clusters[0]
+        self.assertEqual((top["code"], top["priority"], top["screens"], top["decided"]), ("font_size", 2, 3, 2))
+        colour = clusters[1]
+        self.assertEqual((colour["code"], colour["priority"], colour["decided"]), ("color", 3, 1))
+        self.assertEqual(sorted(top["stories"]), ["a.1", "a.2", "b.1"])
+        self.assertEqual([c["status"] for c in clusters], ["new", "new"])
+        # a screen with many findings of one cause is one screen in the cluster
+        many = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font] * 40, ["font_size"])]
+        self.assertEqual(cluster(many, accepted=[])[0]["screens"], 1)
+
+    def test_what_names_a_cluster_and_what_only_relates_to_it(self):
+        font = {"measure": "layout", "code": "font_size", "detail": "x"}
+        records = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font], ["font_size"]),
+                   self.rec("a.2", 2, "LAYOUT_DIFFERENCE", [font], ["font_size"])]
+        renderer = [{"id": "UI.menu.row.section", "category": "renderer", "status": "open",
+                     "title": "a label row the view model never draws: `menu`, role `section`"}]
+        clusters = reconcile(cluster(records, accepted=[]), sources=([], renderer, []))
+        self.assertEqual([c["status"] for c in clusters], ["recorded, open"])
+        self.assertEqual(clusters[0]["known"][0]["id"], "UI.menu.row.section")
+        # an obligation of a divergence, or a story of the divergences, names a cluster when it
+        # names half of its stories at least: one story of two does, one of a hundred does not
+        div = [{"id": "DIV.one", "category": "divergence", "status": "open", "title": "about a.1", "story": "a.1"}]
+        both = [{"id": "DIV.two", "category": "divergence", "status": "open", "title": "about both",
+                 "stories": ["a.1", "a.2"]}]
+        self.assertEqual(reconcile(cluster(records, accepted=[]), sources=([], div, []))[0]["status"], "recorded, open")
+        self.assertEqual(reconcile(cluster(records, accepted=[]), sources=([], both, []))[0]["status"], "recorded, open")
+        three = records + [self.rec("a.3", 3, "LAYOUT_DIFFERENCE", [font], ["font_size"])]
+        self.assertEqual(reconcile(cluster(three, accepted=[]), sources=([], div, []))[0]["status"], "new")
+        stories = [{"id": "a.1", "title": "t"}, {"id": "a.2", "title": "t"}]
+        self.assertEqual(reconcile(cluster(records, accepted=[]), sources=([], [], stories))[0]["status"], "recorded, open")
+        # a known divergence of behaviour and a stand-in are related, and accept nothing
+        behaviour = [{"id": "path-radix", "state": "accepted", "when": {"tag": "path:radix"}, "reference": "#467"}]
+        standin = [{"id": "STANDIN.a.1", "category": "stand-in", "status": "open", "title": "not seen"}]
+        clusters = reconcile(cluster(records, accepted=[]), sources=(behaviour, standin, []))
+        self.assertEqual(clusters[0]["status"], "new")
+        self.assertEqual([r["id"] for r in clusters[0]["related"]], ["STANDIN.a.1"])
+
+    def test_an_accepted_divergence_names_the_look_not_the_behaviour(self):
+        font = {"measure": "layout", "code": "font_size", "detail": "x"}
+        records = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font], ["font_size"])]
+        entry = {"id": "font", "reference": "#9 in Amperstrand/specte-rs", "decided_by": "the owner", "date": "2026-12-26",
+                 "reason": "r", "match": {"kind": "legacy_vs_port", "reason_codes": ["font_size"],
+                                          "classes": ["LAYOUT_DIFFERENCE"]}}
+        self.assertEqual(reconcile(cluster(records, accepted=[entry]))[0]["status"], "accepted")
+
+    def test_a_difference_that_decided_nothing_is_p3(self):
+        pixels = {"measure": "pixels", "code": "changed", "decides": False, "detail": "3% differ"}
+        records = [self.rec("a.1", 1, "COSMETIC_DIFFERENCE", [pixels], ["color"])]
+        self.assertEqual(cluster(records, accepted=[])[0]["priority"], 3)
+
+    def test_every_record_has_the_fields_the_atlas_reads(self):
+        f = {"story": "a.1", "template": "menu", "capture_problems": {}, "missing": None, "action_error": {},
+             "repeat": {"available": False}, "semantic": [], "field_diff": [], "left_out": [],
+             "qr": {"a": [], "b": [], "same": True},
+             "pixel": {"changed_ratio": 0.0, "changed": 0, "ssim": 1.0, "max_channel_diff": 0, "excluded_ratio": 0.0},
+             "layout": {"a": 1, "b": 1, "counts": {"same": 1}, "items": []}, "color": {"max_de": 0.0, "over": []},
+             "legibility": {"a": {"text_contrast": 12.0}, "b": {"text_contrast": 11.0}}}
+        comparer = Comparer.__new__(Comparer)          # what a worker has, without a run
+        comparer.a, comparer.b, comparer.kind, comparer.policy = "x@r1", "y@r1", "legacy_vs_port", load_policy()
+        rec = comparer.record({"id": "a.1", "title": "A story", "tags": []}, 1, None, None, "stable", 0, None, None,
+                              f, classify(f, comparer.policy, "legacy_vs_port", []), None)
+        for field in ("story", "title", "step", "phase", "template", "class", "reasons", "codes", "priority",
+                      "findings", "triplet", "layout", "pixel", "a", "b", "accepted"):
+            self.assertIn(field, rec)                   # the atlas and a packet read them without a default
+        self.assertEqual(cluster([rec], accepted=[]), [])   # a record with no finding makes no cluster
+
+
+class TheMutations(unittest.TestCase):
+    def test_the_defects_are_in_the_pixels(self):
+        img = screen()
+        bg = BG
+        elements = M.elements(img, bg)
+        title = [e for e in elements if e["kind"] == "ink" and e["bbox"][1] == 30][0]
+        erased = mutate.erase(img, title["bbox"], bg, "last")
+        self.assertGreater(M.mask_fraction(M.changed_mask(img, erased)), 0.0)
+        box = next(e for e in M.elements(erased, bg) if e["kind"] == "ink" and e["bbox"][1] == 30)
+        self.assertLess(box["w"], title["w"])
+        block = [e for e in elements if e["kind"] == "block" and e["bbox"][1] == 200][0]
+        moved = mutate.shift(img, block["bbox"], bg, 12, 0)
+        self.assertTrue((moved[200:270, 20:32] == BG).all())
+        self.assertTrue((moved[210:220, 300:310] == GREY).all())
+        self.assertTrue((mutate.recolor(img, block["bbox"], (149, 30, 45))[210:220, 300:310] == (149, 30, 45)).all())
+        grown = mutate.scale(img, title["bbox"], 1.3)
+        self.assertGreater(next(e for e in M.elements(grown, bg) if e["kind"] == "ink" and e["bbox"][1] == 30)["h"], title["h"])
+        self.assertTrue((mutate.blank_element(img, block["bbox"], bg)[210:220, 300:310] == BG).all())
+        long = mutate.overflow(img, title["bbox"], to_x=600)
+        self.assertFalse((long[30:44, 470:480] == BG).all())
+        self.assertEqual(list(mutate.swap_qr(img, "x").shape), list(img.shape))
+        degraded = mutate.degrade(img, seed=1)
+        self.assertEqual(degraded.shape, img.shape)
+        self.assertGreater(M.mask_fraction(M.changed_mask(img, degraded, 1)), 0.9)
+
+    def test_every_mutation_names_a_defect_and_the_class_it_must_get(self):
+        for mutation in mutate.MUTATIONS:
+            self.assertIn(mutation["expect"], ("INVALID_CAPTURE", "LAYOUT_DIFFERENCE", "COSMETIC_DIFFERENCE",
+                                               "SEMANTIC_DIFFERENCE", "SECURITY_CRITICAL_DIFFERENCE"))
+            self.assertTrue(mutation["defect"] and mutation["screen"] and mutation["apply"])
+
+
+class ThePhotograph(unittest.TestCase):
+    def test_the_panel_is_found_in_its_photograph_and_brought_back(self):
+        for profile in ("near", "far"):
+            params = __import__("visual.photo", fromlist=["PROFILES"]).PROFILES[profile]
+            photo = synthetic_photo(screen(), seed=3, dx=17, dy=-23, **params)
+            self.assertEqual(photo.shape, (int(1200 * params["zoom"]), int(720 * params["zoom"]), 3))
+            box = find_panel(photo)
+            self.assertIsNotNone(box, profile)
+            fixed = rectify(photo)
+            self.assertEqual(fixed.shape, (800, 480, 3))
+            dx, dy = M.shift_between(screen(), fixed)
+            self.assertLessEqual(abs(dx) + abs(dy), 6, profile)
+            self.assertTrue(M.capture_problems(fixed, (480, 800)) == [])
+
+    def test_what_the_photograph_costs_and_what_it_does_not(self):
+        params = __import__("visual.photo", fromlist=["PROFILES"]).PROFILES["near"]
+        a, b = rectify(synthetic_photo(screen(), seed=5, dx=9, **params)), rectify(synthetic_photo(screen(), seed=6, dy=-4, **params))
+        dx, dy = M.shift_between(a, b)
+        b = M.shifted(b, dy, dx)
+        changed, count, _ = M.perceptual_diff(a, b, 0.20, True)
+        ratio = count / (480 * 800)
+        self.assertLess(ratio, 0.02, f"{ratio:.2%} of the pixels differ between two photographs of one screen")
+        # on this screen of sharp edges that the lens blurs (real screens: the self-check measures them)
+        self.assertGreater(M.ssim(a, b)[0], 0.5)
+
+
+class TheSecondReader(unittest.TestCase):
+    """What the second reader of 2026-12-26 found, each behind a test that fails without its fix."""
+
+    def cls(self, f, kind="legacy_vs_port", policy=None):
+        return classify(f, policy or load_policy(), kind, [])
+
+    def test_the_priorities_a_command_names(self):
+        self.assertEqual(priorities("0"), {0})
+        self.assertEqual(priorities("0,2"), {0, 2})
+        self.assertEqual(priorities("0-2"), {0, 1, 2})
+        self.assertEqual(priorities(" 3 "), {3})
+
+    def test_a_popup_the_host_asked_for_is_a_screen_of_its_own_kind(self):
+        step = {"screen": "menu", "stable": {"screen": "Menu 'What do you want to do?'"}}
+        self.assertEqual(template_of(step, {"screen": "TransactionScreen (popup) 'Inputs: 0.98 tBTC'"}), "transaction")
+        self.assertEqual(template_of(step, {"screen": "Prompt (popup) 'Warning!'"}), "prompt")
+        self.assertEqual(template_of(step, {"screen": "ConfirmWalletScreen (popup) ''"}), "wallet_confirm")
+        self.assertEqual(template_of(step, {"screen": "x", "template": "xpub"}), "xpub")     # what the device says comes first
+        self.assertEqual(template_of(step, {"screen": "SomethingElse (popup) ''"}), "menu")   # not known: the screen underneath
+        self.assertEqual(template_of(step, step["stable"]), "menu")      # the screen at rest is still itself
+        self.assertEqual(template_of({"screen": None}, {"screen": "x"}), None)      # nothing says what it is
+        self.assertIsNone(template_of(None))
+
+    def test_a_transaction_popup_is_security_critical_by_its_pixels(self):
+        pixel = {"changed_ratio": 0.001, "changed": 384, "ssim": 0.999, "max_channel_diff": 200, "excluded_ratio": 0.0}
+        f = {"story": "t.1", "template": "transaction", "template_a": "transaction", "template_b": "transaction",
+             "capture_problems": {}, "missing": None, "action_error": {}, "repeat": {"available": False},
+             "semantic": [], "field_diff": [], "qr": {"a": [], "b": [], "same": True}, "pixel": pixel,
+             "layout": {"items": [], "counts": {"same": 3}}, "color": {"max_de": 0.0, "over": []},
+             "legibility": {"a": {"text_contrast": 12.0}, "b": {"text_contrast": 11.0}}, "left_out": []}
+        self.assertEqual(self.cls(f, "port_vs_candidate")["class"], "SECURITY_CRITICAL_DIFFERENCE")   # no budget there
+        f["template"] = f["template_a"] = f["template_b"] = "menu"
+        self.assertEqual(self.cls(f, "port_vs_candidate")["class"], "WITHIN_TOLERANCE")
+
+    def test_a_frame_one_side_kept_is_no_screen_missing(self):
+        both = [("stable", 0), ("transition", 0)]
+        self.assertEqual(phases({"transition": {"png": "a"}}, {"transition": {"png": "b"}}), both)
+        self.assertEqual(phases({"transition": {"png": "a"}}, {}), [("stable", 0)])
+        self.assertEqual(phases({}, {}), [("stable", 0)])
+
+    def test_the_security_fields_are_found_on_the_text_as_it_is_shown(self):
+        def fields(*labels):
+            return security_fields({"labels": list(labels), "buttons": []})
+        found = fields(f"Send 0.100 tBTC to {ADDRESS}")
+        self.assertEqual(found["amount"], ["0.100 tBTC"])
+        self.assertEqual(found["address"], [ADDRESS])
+        self.assertEqual(fields("Single Native Segwit m/84h/1h/1h")["path"], ["m/84h/1h/1h"])
+        self.assertEqual(fields("m/84'/1'/0'")["path"], ["m/84'/1'/0'"])
+        self.assertEqual(fields("Fee: 0.0001 tBTC")["fee"], ["Fee: 0.0001 tBTC"])
+        for prefix in ("xpub", "tpub", "vpub", "Vpub", "upub", "zpub"):
+            hit = fields(prefix + "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789" * 2)["xpub"]
+            self.assertEqual(len(hit), 1, prefix)
+            self.assertTrue(hit[0].startswith(prefix), prefix)
+        self.assertEqual(fields("Amount 0.5 tBTC")["amount"], ["0.5 tBTC"])
+        self.assertEqual(fields("Fingerprint: 34F8A1B2"), {})        # not looked for, and not in the policy's list
+        a, b = {"labels": ["Fee: 0.1 tBTC"], "buttons": []}, {"labels": ["Fee: 0.2 tBTC"], "buttons": []}
+        self.assertEqual([d["field"] for d in field_diff(a, b)], ["amount", "fee"])   # a fee is an amount too
+        self.assertEqual(field_diff(a, b, fields=["xpub"]), [])       # what the policy does not name is not reported
+
+    def test_an_id_names_one_cluster(self):
+        from visual import cluster as vc
+
+        first = vc.cluster_id(("menu: a text shown on a and not on b", "SD CARD"))
+        second = vc.cluster_id(("menu: a text shown on a and not on b", "NO FILES FOUND"))
+        self.assertNotEqual(first, second)                      # two texts, two clusters, two ids
+        self.assertIn("-sd-card-", first)
+        self.assertTrue(vc.cluster_id(("ALERT",)).startswith("C-alert-"))     # small letters, not letters dropped
+        finding = {"measure": "semantic", "code": "texts", "decides": True, "detail": "NO FILES FOUND",
+                   "missing_on_b": ["NO FILES FOUND"]}
+        records = [{"story": "a.1", "step": 1, "phase": "stable", "k": 0, "class": "SEMANTIC_DIFFERENCE",
+                    "template": "menu", "findings": [finding], "codes": ["texts"], "reasons": ["x"],
+                    "layout": {"items": []}, "kind": "legacy_vs_port"}]
+        original, vc.cluster_id = vc.cluster_id, (lambda key: "C-same")
+        try:
+            with self.assertRaises(ValueError):                 # said, not presumed
+                other = dict(records[0], story="a.2", step=2,
+                             findings=[dict(finding, detail="SD CARD", missing_on_b=["SD CARD"])])
+                vc.cluster(records + [other], accepted=[])
+        finally:
+            vc.cluster_id = original
+
+if __name__ == "__main__":
+    unittest.main()

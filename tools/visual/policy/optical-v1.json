@@ -1,0 +1,122 @@
+{
+  "$comment": "What a camera sees, compared: the policy of photographs of the panel (synthetic ones so far, tools/visual/photo.py). Looser than the framebuffer where a photograph is loose (anti-aliasing and focus, the exposure and white balance of the room, the noise of a sensor), as strict where it is not: after rectifying and aligning, a thing is at the same place within 3 px, in the same size of font, and a difference on a security-critical screen is one still. The figures are calibrated on synthetic photographs (tools/visual/photo.py), with the measurements in the why's; they are to be confirmed on photographs of the panel before they decide anything on a real device.",
+  "schema": "specte-visual-policy/1",
+  "id": "optical-v1",
+  "mode": "optical",
+  "source": "synthetic photographs of the framebuffer: the panel at zoom 1.3 (near) or 3.4 (far) in a dark frame, sheared 0.002, blur sigma 1.2-1.4 px, noise sigma 6-9, gain 0.94-1.10, white balance +-4%, glare 0.10; rectified by the panel's edges (photo.rectify), aligned by phase correlation (metrics.shift_between)",
+  "capture": {
+    "panel": [
+      480,
+      800
+    ],
+    "why": "rectifying the panel from its edges leaves a pixel or two of misalignment, which phase correlation finds to the whole pixel; what is left below a pixel is a difference of the photograph, not of the screen",
+    "match_blur_px": 1.2,
+    "why_match_blur_px": "measured, 2026-12-26, on synthetic photographs of the port's screens: without it the render and its photograph differ on 2.5-5.7% of the pixels with SSIM 0.51-0.66 (the render has edges of one pixel that no lens gives), and two photographs of one screen on 0.02-1.5% with SSIM 0.39-0.66; both softened by 1.2 px (and the codes left out, the lighting evened out), 0.04-0.91% with SSIM 0.925-0.963. What is left to differ is what is drawn"
+  },
+  "pixel": {
+    "perceptual_threshold": 0.2,
+    "why": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, by the self-check (tools/visual.py self-check): synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.16-0.22% of the pixels with SSIM 0.956-0.958; a warning not drawn differs on 2.33% with SSIM 0.892. The budget of 2% and the floor of 0.90 stand between the two.",
+    "include_anti_aliasing": true,
+    "changed_ratio_budget": 0.02,
+    "ssim_min": 0.9,
+    "decides": {
+      "legacy_vs_port": false,
+      "same_implementation": true,
+      "optical": true
+    },
+    "note": "informational in legacy_vs_port: the fonts are free, as under framebuffer-v1",
+    "why_ssim_min": "pixelmatch at 0.20: blur and noise move a pixel's colour by more than the 0.10 of a framebuffer capture without saying anything about the screen. Measured, 2026-12-26, by the self-check (tools/visual.py self-check): synthetic photographs of three screens of the port against their renders (near and far, with the render softened by match_blur_px, the codes left out and the lighting evened out): the same screen differs on 0.16-0.22% of the pixels with SSIM 0.956-0.958; a warning not drawn differs on 2.33% with SSIM 0.892. The budget of 2% and the floor of 0.90 stand between the two.",
+    "security_changed_ratio_budget": 0.02,
+    "why_security_changed_ratio_budget": "a photograph is not exact: on a screen where a difference is security-critical the pixels say what they say of any screen there, beyond the budget of 2%"
+  },
+  "layout": {
+    "position_px": 3,
+    "why": "after alignment a thing that is at the same place is at it within the 3 px that resampling a photograph costs",
+    "dimension": 0.1,
+    "font_size": 0.15,
+    "decides": {
+      "legacy_vs_port": true,
+      "same_implementation": true,
+      "optical": false
+    },
+    "why_decides_optical": "false, measured 2026-12-26 (the self-check's photographs of three screens, near and far): the matching of lines finds 6 lines of a screen without a counterpart on the other side where the screen is the same (none through the far photograph), and 20 where a warning is not drawn alike: the softening of a lens breaks the thin lines of the pixel font differently on the render and on the photograph, and a word that is a thing on one is under the least area on the other. The lines are still reported as findings; what is drawn missing is caught by the pixels",
+    "ink_distance": 28,
+    "word_gap": 24
+  },
+  "color": {
+    "delta_e_2000": 12.0,
+    "why": "the white balance and exposure of a room move every colour by up to about dE 10 on the synthetic photographs; a colour of another hue is further than that",
+    "palette_min_fraction": 0.005,
+    "decides": {
+      "legacy_vs_port": true,
+      "same_implementation": true,
+      "optical": true
+    }
+  },
+  "legibility": {
+    "contrast_min": 3.0,
+    "why": "glare and exposure lower the contrast of text on a photograph; what stands out at 3:1 on the photograph stands out more on the panel",
+    "line_height_min_px": 9,
+    "decides": {
+      "legacy_vs_port": true,
+      "same_implementation": true,
+      "optical": false
+    },
+    "why_decides_optical": "false, measured: softened by match_blur_px as both sides are, the text of the port's pixel font measures 1.71:1 on the render and 1.45:1 on its photograph against 3.0:1 and more unsoftened: the softening is what lowers the contrast, on both sides alike, and says nothing about the panel. Contrast is judged on framebuffer captures",
+    "contrast_tolerance": 0.15,
+    "why_contrast_tolerance": "two screens whose text stands out about as much, within this part of the better one, are not a difference between them"
+  },
+  "repeatability": {
+    "changed_channel_threshold": 1,
+    "dilate_px": 3,
+    "self_moving_max_px": 200,
+    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured on the run of 2026-12-26: the carets of the legacy simulator's input screens are 62 px, its progress screens 1073-1182 px; the port's captures are still)"
+  },
+  "security_critical_templates": [
+    "pin",
+    "transaction",
+    "wallet_address",
+    "xpub",
+    "wallet_info",
+    "wallet_confirm",
+    "derivation_input",
+    "mnemonic",
+    "mnemonic_new",
+    "mnemonic_recover",
+    "mnemonic_export",
+    "mnemonic_prompt",
+    "bip85_mnemonic",
+    "qr_alert",
+    "qr_with_sd",
+    "alert",
+    "prompt",
+    "host_settings",
+    "exit_dialog"
+  ],
+  "security_text_templates": [
+    "alert",
+    "qr_alert",
+    "qr_with_sd",
+    "transaction",
+    "wallet_confirm",
+    "wallet_info",
+    "wallet_address",
+    "xpub",
+    "mnemonic_export",
+    "mnemonic_prompt",
+    "bip85_mnemonic",
+    "prompt"
+  ],
+  "why_security_text_templates": "of the security-critical screens, those whose content is text: an alert or a warning, what a wallet is, an address, a code's caption, an exported key. There a text that is not the same is what the screen says, and is security-critical; on the others (a PIN, an input, a menu) a text beside the content is a semantic difference with the screen's flag on it",
+  "security_critical_fields": [
+    "address",
+    "amount",
+    "fee",
+    "xpub",
+    "path"
+  ],
+  "not_caught": [
+    "a line of text clipped at its end (measured: an address that lost its last quarter is WITHIN_TOLERANCE through the near photograph): what catches it is what the code beside it decodes to against the address the device reports (qr_disagrees), or the device's own text; not the pixels of a photograph"
+  ],
+  "why_security_critical_fields": "the kinds of figure a difference of which is security-critical wherever it is shown. Those the tool finds: an address, an amount, a fee, a key, a path. A fingerprint was in the list until 2026-12-26 and is not: no pattern of the tool finds one yet, and a list that names what is not looked for says what is not true."
+}

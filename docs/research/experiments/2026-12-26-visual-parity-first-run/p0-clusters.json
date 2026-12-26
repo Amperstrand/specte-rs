@@ -1,0 +1,675 @@
+[
+ {
+  "id": "C-security-texts-alert-something-unexpected-happene-missing-on-b-44990c",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "alert: a text shown on a and not on b: Something unexpected happened... Traceback (most …",
+  "screens": 9,
+  "decided": 9,
+  "stories": [
+   "bip85.index_too_large",
+   "crawl.005",
+   "divergence.settings_usb_error_with_key",
+   "edge.002",
+   "edge.016",
+   "edge.017"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 9
+  },
+  "details": [
+   "shown on a and not on b: ['Something unexpected happened... Traceback (most recent call last): File \"specter.py\", line 132, in handle_exception File \"specter.p…"
+  ],
+  "example": {
+   "story": "bip85.index_too_large",
+   "step": 8,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/bip85.index_too_large/stable008.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "bip85.index_too_large",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "bip85.index_too_large",
+    "step": 13,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "bip85.index_too_large",
+    "step": 18,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "bip85.index_too_large",
+    "step": 24,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "crawl.005",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "divergence.settings_usb_error_with_key",
+    "step": 11,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "edge.002",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "edge.016",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "edge.017",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   }
+  ],
+  "accepted": null,
+  "known": [],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.bip85.index_too_large",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: bip85.index_too_large"
+   }
+  ],
+  "status": "new"
+ },
+ {
+  "id": "C-security-texts-alert-firmware-version-unknown-com-missing-on-b-4d5df5",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "alert: a text shown on a and not on b: Firmware version unknown Commit: fa39eb7f9787c59a…",
+  "screens": 5,
+  "decided": 5,
+  "stories": [
+   "crawl.033",
+   "edge.011",
+   "edge.047",
+   "settings.navigate",
+   "settings.network_label"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 5
+  },
+  "details": [
+   "shown on a and not on b: ['Firmware version unknown Commit: fa39eb7f9787c59a2a7f47e7970b2f281be606cd Firmware mode: Simulator Read protection: Not applicable W…"
+  ],
+  "example": {
+   "story": "crawl.033",
+   "step": 4,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/crawl.033/stable004.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "crawl.033",
+    "step": 4,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "edge.011",
+    "step": 4,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "edge.047",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "settings.navigate",
+    "step": 4,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "settings.network_label",
+    "step": 4,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   }
+  ],
+  "accepted": null,
+  "known": [],
+  "related": [],
+  "status": "new"
+ },
+ {
+  "id": "C-security-buttons-derivation-input-back-missing-on-b-a6f6c6",
+  "priority": 0,
+  "measure": "security",
+  "code": "buttons",
+  "title": "derivation_input: the controls shown on a and not on b: Back",
+  "screens": 5,
+  "decided": 5,
+  "stories": [
+   "crawl.027",
+   "qr.xpub_custom",
+   "wallet_type.legacy_custom_derivation"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 5
+  },
+  "details": [
+   "controls on a and not on b: ['Back']"
+  ],
+  "example": {
+   "story": "crawl.027",
+   "step": 6,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/crawl.027/stable006.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "crawl.027",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "derivation_input"
+   },
+   {
+    "story": "qr.xpub_custom",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "derivation_input"
+   },
+   {
+    "story": "qr.xpub_custom",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "derivation_input"
+   },
+   {
+    "story": "wallet_type.legacy_custom_derivation",
+    "step": 6,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "derivation_input"
+   },
+   {
+    "story": "wallet_type.legacy_custom_derivation",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "derivation_input"
+   }
+  ],
+  "accepted": null,
+  "known": [
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.derivation_input.row.prefix",
+    "state": "open",
+    "title": "a label row the view model never draws: `derivation_input`, role `prefix`"
+   }
+  ],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.qr.xpub_custom",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: qr.xpub_custom"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.wallet_type.legacy_custom_derivation",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: wallet_type.legacy_custom_derivation"
+   }
+  ],
+  "status": "recorded, open"
+ },
+ {
+  "id": "C-security-texts-wallet-address-receiving-address-0-missing-on-b-c7f0b7",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "wallet_address: a text shown on a and not on b: Receiving address 0",
+  "screens": 5,
+  "decided": 5,
+  "stories": [
+   "crawl.009",
+   "divergence.wallet_address_after_info",
+   "edge.003",
+   "wallets.browse_default"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 5
+  },
+  "details": [
+   "shown on a and not on b: ['Receiving address 0']"
+  ],
+  "example": {
+   "story": "crawl.009",
+   "step": 7,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/crawl.009/stable007.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "crawl.009",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   },
+   {
+    "story": "crawl.009",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   },
+   {
+    "story": "divergence.wallet_address_after_info",
+    "step": 11,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   },
+   {
+    "story": "edge.003",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   },
+   {
+    "story": "wallets.browse_default",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   }
+  ],
+  "accepted": null,
+  "known": [
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_address.row.policy",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_address`, role `policy`"
+   },
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_address.row.warning",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_address`, role `warning`"
+   }
+  ],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.divergence.wallet_address_after_info",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: divergence.wallet_address_after_info"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.wallets.browse_default",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: wallets.browse_default"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.crawl.009",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: crawl.009"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.edge.003",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: edge.003"
+   }
+  ],
+  "status": "recorded, open"
+ },
+ {
+  "id": "C-security-texts-wallet-info-policy-native-segwit-single--missing--9fd102",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "wallet_info: a text shown on a and not on b: Policy: Native Segwit single key",
+  "screens": 4,
+  "decided": 4,
+  "stories": [
+   "crawl.014",
+   "divergence.wallet_address_after_info",
+   "edge.004",
+   "wallets.browse_default"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 4
+  },
+  "details": [
+   "shown on a and not on b: ['Policy: Native Segwit single key']; shown on b and not on a: ['Policy: Native Segwit, single key']"
+  ],
+  "example": {
+   "story": "crawl.014",
+   "step": 8,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/crawl.014/stable008.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "crawl.014",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_info"
+   },
+   {
+    "story": "divergence.wallet_address_after_info",
+    "step": 13,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_info"
+   },
+   {
+    "story": "edge.004",
+    "step": 8,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_info"
+   },
+   {
+    "story": "wallets.browse_default",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_info"
+   }
+  ],
+  "accepted": null,
+  "known": [
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_info.row.policy",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_info`, role `policy`"
+   }
+  ],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.divergence.wallet_address_after_info",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: divergence.wallet_address_after_info"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.wallets.browse_default",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: wallets.browse_default"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.crawl.014",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: crawl.014"
+   },
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.edge.004",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: edge.004"
+   }
+  ],
+  "status": "recorded, open"
+ },
+ {
+  "id": "C-security-texts-alert-your-key-is-stored-now-name--missing-on-b-ef57d0",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "alert: a text shown on a and not on b: Your key is stored now. Name: My key",
+  "screens": 2,
+  "decided": 2,
+  "stories": [
+   "storage.flash_key_deleted",
+   "ways_back.flash_key_stored"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 2
+  },
+  "details": [
+   "shown on a and not on b: ['Your key is stored now. Name: My key']; shown on b and not on a: ['Your key is stored now. Name: {{name}}']"
+  ],
+  "example": {
+   "story": "storage.flash_key_deleted",
+   "step": 10,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/storage.flash_key_deleted/stable010.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "storage.flash_key_deleted",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   },
+   {
+    "story": "ways_back.flash_key_stored",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "alert"
+   }
+  ],
+  "accepted": null,
+  "known": [],
+  "related": [],
+  "status": "new"
+ },
+ {
+  "id": "C-security-texts-wallet-address-bcrt1q-6rz28m-cfaxtm-d6v789--missi-5365bb",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "wallet_address: a text shown on a and not on b: bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp …",
+  "screens": 1,
+  "decided": 1,
+  "stories": [
+   "qr.wallet_export"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 1
+  },
+  "details": [
+   "shown on a and not on b: ['bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp pk']"
+  ],
+  "example": {
+   "story": "qr.wallet_export",
+   "step": 7,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/qr.wallet_export/stable007.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "qr.wallet_export",
+    "step": 7,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_address"
+   }
+  ],
+  "accepted": null,
+  "known": [
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_address.row.policy",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_address`, role `policy`"
+   },
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_address.row.warning",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_address`, role `warning`"
+   }
+  ],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.qr.wallet_export",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: qr.wallet_export"
+   }
+  ],
+  "status": "recorded, open"
+ },
+ {
+  "id": "C-security-texts-wallet-confirm-policy-legacy-single-key-missing-o-aa8837",
+  "priority": 0,
+  "measure": "security",
+  "code": "texts",
+  "title": "wallet_confirm: a text shown on a and not on b: Policy: Legacy single key",
+  "screens": 1,
+  "decided": 1,
+  "stories": [
+   "xpubs.wallet_confirm"
+  ],
+  "classes": {
+   "SECURITY_CRITICAL_DIFFERENCE": 1
+  },
+  "details": [
+   "shown on a and not on b: ['Policy: Legacy single key']; shown on b and not on a: ['Policy: Legacy, single key']"
+  ],
+  "example": {
+   "story": "xpubs.wallet_confirm",
+   "step": 10,
+   "phase": "stable",
+   "k": 0,
+   "triplet": "triplets/xpubs.wallet_confirm/stable010.png",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "members": [
+   {
+    "story": "xpubs.wallet_confirm",
+    "step": 10,
+    "phase": "stable",
+    "k": 0,
+    "class": "SECURITY_CRITICAL_DIFFERENCE",
+    "template": "wallet_confirm"
+   }
+  ],
+  "accepted": null,
+  "known": [
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_confirm.row.policy",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_confirm`, role `policy`"
+   },
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_confirm.row.slip_label",
+    "state": "open",
+    "title": "a label row the view model never draws: `wallet_confirm`, role `slip_label`"
+   },
+   {
+    "where": "obligation of the renderer on this screen",
+    "id": "UI.wallet_confirm.input.toggle-switch",
+    "state": "open",
+    "title": "an input with no transition behind it: `wallet_confirm`, `toggle switch`"
+   }
+  ],
+  "related": [
+   {
+    "where": "stand-in: what the other tools cannot see on a story",
+    "id": "STANDIN.xpubs.wallet_confirm",
+    "state": "open",
+    "title": "a story whose pass rests on a stand-in: xpubs.wallet_confirm"
+   }
+  ],
+  "status": "recorded, open"
+ }
+]

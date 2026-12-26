@@ -1,0 +1,5 @@
+{
+  "$comment": "The divergences somebody decided to accept, each with who decided, when and where that is written. An entry matches by kind of comparison, class, reason codes, screen templates or stories; what matches an entry is classed ACCEPTED_DIVERGENCE and cites it. A difference is never accepted by a score, by being seen often, or by being small. To add one: the decision first (an issue, a line of a ledger), the entry after, naming it.",
+  "schema": "specte-visual-accepted-divergences/1",
+  "entries": []
+}
