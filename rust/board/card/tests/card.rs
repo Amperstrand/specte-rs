@@ -7,7 +7,9 @@
 
 use fatfs::{FatType, FileSystem, FormatVolumeOptions, FsOptions};
 use specte_card::{BlockDevice, Fat, Stream};
-use specte_model::{Erased, Storage, StorageError};
+use specte_model::{
+    Erased, FlashKeyStore, KeyStore, KeystoreError, RandomBytes, Storage, StorageError,
+};
 use std::io::Seek;
 
 const BLOCK: usize = 512;
@@ -469,6 +471,143 @@ fn a_device_that_is_not_a_volume_is_corrupt() {
     assert_eq!(card.remove("Default.json"), Err(StorageError::Corrupt));
     let device = card.into_device();
     assert!(device.log.is_empty(), "nothing was written");
+}
+
+/// A block device that does not answer from its `from`-th read: a card pulled, a slot that
+/// failed. Its writes work, and it counts them.
+struct Deaf {
+    card: Ram,
+    from: u64,
+    reads: u64,
+}
+
+impl BlockDevice for Deaf {
+    type Error = Failed;
+
+    fn block_size(&self) -> u32 {
+        BLOCK as u32
+    }
+
+    fn blocks(&mut self) -> Result<u64, Self::Error> {
+        Ok((self.card.data.len() / BLOCK) as u64)
+    }
+
+    fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error> {
+        self.reads += 1;
+        if self.reads >= self.from {
+            return Err(Failed(self.reads));
+        }
+        self.card.read(block, into)
+    }
+
+    fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
+        self.card.write(block, from)
+    }
+}
+
+/// A device that does not answer when it is read is not said to be corrupt: the card is
+/// there, and the call says the device failed, for nothing was read of it and nothing is
+/// known of what it holds. It matters to a keystore on a medium with an erase, which wipes
+/// a storage that answers `Corrupt` (`FlashKeyStore::open`) and leaves one that answers
+/// `Failed` as it is: a read that failed at the mount erases nothing, as the legacy formats
+/// nothing it could not read (`FR_DISK_ERR` at the mount, `ports/stm32/main.c:280-286`).
+/// Nothing is written to the device, and once it answers again the card is as it was (the
+/// review of #560, N3; S6-a2 of #338).
+#[test]
+fn a_device_that_does_not_answer_is_not_a_corrupt_card() {
+    // a card with a file on it, whole
+    let mut made = small();
+    made.write("Default.json", b"whole").expect("written");
+    let mut whole = made.into_device();
+    whole.record();
+
+    // the device fails from its first read (the boot sector, where the mount begins) and from
+    // its second (the root directory, where a listing goes on): the call says the device
+    // failed, and no file is written, renamed or removed
+    for from in [1, 2] {
+        let mut card = Fat::new(Deaf {
+            card: whole.clone(),
+            from,
+            reads: 0,
+        });
+        assert!(card.present(), "the card is there");
+        for shown in [
+            card.list().map(|_| ()),
+            card.exists("Default.json").map(|_| ()),
+            card.read("Default.json").map(|_| ()),
+            card.write("Default.json", b"cut"),
+            card.remove("Default.json"),
+        ] {
+            assert!(
+                matches!(shown, Err(StorageError::Failed(_))),
+                "failing from read {from}: {shown:?}"
+            );
+        }
+        let device = card.into_device();
+        assert!(
+            device.card.log.is_empty(),
+            "failing from read {from}: nothing was written"
+        );
+        assert_eq!(device.card.data, whole.base, "the card is as it was");
+    }
+
+    // failing from the third read, the boot sector of the next mount: the listing answered
+    // before, the reading of the file says the device failed, and nothing is written
+    let mut card = Fat::new(Deaf {
+        card: whole.clone(),
+        from: 3,
+        reads: 0,
+    });
+    let listed: Vec<String> = card
+        .list()
+        .expect("the listing answers")
+        .into_iter()
+        .map(|entry| entry.name)
+        .collect();
+    assert_eq!(listed, [String::from("Default.json")]);
+    assert_eq!(
+        card.read("Default.json"),
+        Err(StorageError::Failed(String::from("IO error: Failed(3)"))),
+        "the error says the call that failed"
+    );
+    let device = card.into_device();
+    assert!(device.card.log.is_empty(), "nothing was written");
+
+    // a keystore on it is not opened, and wipes nothing: the answer is the error of the
+    // storage, where `Corrupt` is what makes it wipe
+    let mut keystore = FlashKeyStore::new(
+        Fat::new(Deaf {
+            card: whole.clone(),
+            from: 1,
+            reads: 0,
+        }),
+        Fixed(0),
+    );
+    assert!(
+        matches!(
+            keystore.open(),
+            Err(KeystoreError::Storage(StorageError::Failed(_)))
+        ),
+        "a keystore on a card that does not answer"
+    );
+    let device = keystore.into_storage().into_device();
+    assert!(device.card.log.is_empty(), "nothing was written");
+    assert_eq!(device.card.data, whole.base, "the card is as it was");
+
+    // and once the device answers again, the card is as it was
+    let mut again = Fat::new(whole.clone());
+    assert_eq!(names(&mut again), [String::from("Default.json")]);
+    assert_eq!(again.read("Default.json"), Ok(b"whole".to_vec()));
+}
+
+/// A byte for the random bytes a keystore asks for: the open asks for none.
+struct Fixed(u8);
+
+impl RandomBytes for Fixed {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        bytes.fill(self.0);
+        true
+    }
 }
 
 /// The device fails while a save is under way, at each of its first writes: the error is

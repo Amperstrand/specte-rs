@@ -46,7 +46,11 @@ pub trait BlockDevice {
     fn block_size(&self) -> u32;
     /// How many blocks the device holds.
     fn blocks(&mut self) -> Result<u64, Self::Error>;
-    /// Reads the block `block` into `into`, which is one block long.
+    /// Reads the block `block` into `into`, which is one block long. A device that cannot
+    /// answer says so with `Err`: nothing was read, so nothing is known of what it holds,
+    /// and [`crate::Fat`] answers [`specte_model::StorageError::Failed`] for the call. It is
+    /// never taken for a card that holds no volume, which is `Corrupt`, and which a keystore
+    /// on a medium with an erase wipes.
     fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error>;
     /// Writes the block `block` from `from`, which is one block long.
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error>;

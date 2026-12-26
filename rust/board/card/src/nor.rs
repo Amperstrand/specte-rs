@@ -33,11 +33,21 @@
 //! erase and before its program leaves the sector blank. Sector 2 holds the boot sector,
 //! the FAT and the root directory of the volume: with anything left in sectors 3 and 4 no
 //! file can be found and [`Fat`] answers [`specte_model::StorageError::Corrupt`] to
-//! everything (fail closed); with nothing left there the flash reads as a chip never
-//! written, and the next start formats it: a device without a PIN and without keys, as a
-//! legacy device starts in the same window (`ports/stm32/main.c:235-242` formats whatever
-//! does not mount). For a data sector, a file under its name is whole as before or whole
-//! as new (`Fat::write`); a temporary file left there is never read.
+//! everything, which a keystore on this medium erases and makes anew at the start
+//! (`FlashKeyStore::open`, [`open_flash`]); with nothing left there the flash reads as a
+//! chip never written, and the next start formats it. Either way the device comes up
+//! without a PIN and without keys, as a legacy device starts in the same window:
+//! `init_flash_fs_part` makes a volume anew where the mount finds none
+//! (`ports/stm32/main.c:270-278`), and where the device does not answer it goes on without
+//! `/flash` (`:280-286`). The port keeps that difference: [`Fat`] answers `Failed` where the
+//! device did not answer, and [`open_flash`] erases nothing. For a data sector, a file
+//! under its name is whole as before or whole as new (`Fat::write`); a temporary file left
+//! there is never read.
+//!
+//! A wipe of the keystore erases first and takes no file off one by one (`FlashKeyStore`:
+//! the three sectors, then an empty volume in their place), so no stop of it leaves the
+//! bytes of the keystore on the flash beside a volume: either the keystore is whole as it
+//! was, or the flash is blank or not a volume, which the next start erases.
 
 use alloc::format;
 use alloc::string::String;
@@ -179,6 +189,21 @@ impl Display for NorError {
 }
 
 /// What NOR flash can do: erase one sector (2, 3, or 4), program bytes, read.
+///
+/// **Today `read` cannot fail: it answers nothing, so it cannot say that the flash did not
+/// answer.** A [`NorCache`] over a `Sectors` whose read did not answer gives the filesystem
+/// whatever the buffer holds, and a buffer of zeros where the volume was is a boot sector
+/// that does not hold together: `Corrupt`, which a keystore on this medium wipes
+/// (`FlashKeyStore::open`; the review of #560, N3).
+///
+/// **What S6-b owes, before any `EmbassySectors` stands behind a keystore:** that this trait
+/// answers `Result` from `read`, and that [`NorCache::read`] passes the failure on, so that
+/// [`Fat`] answers `Failed` for the call and erases nothing it could not read, as it does
+/// for every other device. Neither is done: the signature below is as it was. Taken to the
+/// board as it is, a read the flash refused would come to the mount as a boot sector
+/// without `55 AA`, be read as "no volume", and the first start would erase the keystore of
+/// the legacy. Until then the image of the host is the only `Sectors`, and its reads stop
+/// the program (`ImageSectors::read`).
 pub trait Sectors {
     fn erase(&mut self, sector: u8) -> Result<(), NorError>;
     fn program(&mut self, address: u32, bytes: &[u8]) -> Result<(), NorError>;
@@ -369,11 +394,12 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
 /// the sector cache.
 ///
 /// `f_mkfs` of the legacy on the same 192 sectors makes one FAT and 512 root entries
-/// (`lib/oofatfs/ff.c:5391-5392`), which costs 27 more sectors before the first cluster.
-/// `fatfs`, the DOS tools and the legacy read either layout alike, so the port keeps the one
-/// that leaves the most room: 185 data clusters where the legacy has 158. The keystore takes
-/// one root entry (its folder); a root directory that fills is refused as a card without
-/// room, before any data is written.
+/// (`lib/oofatfs/ff.c:5391-5392`): 34 sectors before the first cluster, where this volume
+/// has 11, and 158 clusters where this volume has 181. `fatfs`, the DOS tools and the
+/// legacy read either layout alike (the volume of the legacy is mounted and read in the
+/// tests of the crate), so the port keeps the one that leaves the most room. The keystore
+/// takes one root entry (its folder); a root directory that fills is refused as a card
+/// without room, before any data is written.
 pub fn format_fat12<E: Sectors>(cache: &mut NorCache<E>) -> Result<(), NorError> {
     let mut stream = Stream::new(&mut *cache);
     let opts = fatfs::FormatVolumeOptions::new()
@@ -393,12 +419,14 @@ pub fn format_fat12<E: Sectors>(cache: &mut NorCache<E>) -> Result<(), NorError>
 /// When all 96 KiB are `0xFF` (a brand new chip, or one erased by a factory reset), formats a
 /// fresh FAT12 volume first. When any byte is not `0xFF`, leaves the flash untouched:
 /// [`Fat`] mounts the volume it finds, or answers [`specte_model::StorageError::Corrupt`] to
-/// everything. The legacy differs there: what does not mount, it formats without a word
-/// (`ports/stm32/main.c:235-242`). The port keeps what is there and says `Corrupt`; the
-/// keystore that is answered so on a device with an erase erases the sectors and makes the
-/// volume anew itself (`FlashKeyStore::open` in `specte-model`, through
-/// [`BlockDevice::erase_media`]: #338, slice S6-a), and starts as the legacy's does, without
-/// a PIN.
+/// everything where what the device answered is no volume, and `Failed` where the device
+/// did not answer (the review of #560, N3). The legacy differs on the first: what holds no
+/// filesystem, it formats without a word (`init_flash_fs_part`,
+/// `ports/stm32/main.c:271-278`); on the second it goes on without `/flash` (`:280-286`).
+/// The port keeps what is there: said `Corrupt`, the keystore on a device with an erase
+/// erases the sectors and makes the volume anew itself (`FlashKeyStore::open` in
+/// `specte-model`, through [`BlockDevice::erase_media`]: #338, slice S6-a), and starts as
+/// the legacy's does, without a PIN; said `Failed`, it is an error and erases nothing.
 pub fn open_flash<E: Sectors>(sectors: E) -> Result<Fat<NorCache<E>>, NorError> {
     let mut cache = NorCache::new(sectors);
     if cache.is_erased()? {
