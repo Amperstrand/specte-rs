@@ -647,6 +647,19 @@ class TheElements(unittest.TestCase):
         self.assertEqual((popup["unsaid"], popup["twice_b"]), ([], []))
 
 
+
+    def test_two_controls_whose_role_fell_on_the_neighbour_are_paired_by_what_they_say(self):
+        # the rows of the spec are where the port puts them; the legacy puts its controls where
+        # the legacy puts them, so the role `save_sd` fell on 'Show as QR code' (2026-12-26:
+        # 'Save to SD card (plaintext)' was said not drawn, and it is drawn)
+        legacy = [{"kind": "btn", "text": t, "box": box} for t, box in
+                  (("Show as QR code", [20, 510, 440, 70]), ("Save to SD card (plaintext)", [20, 590, 440, 70]), ("OK", [20, 700, 440, 70]))]
+        port = [{"kind": "button", "text": t, "box": box} for t, box in
+                (("Show as QR code", [20, 401, 440, 70]), ("Save to SD card (plaintext)", [20, 481, 440, 70]), ("OK", [20, 700, 440, 70]))]
+        d = T.diff(legacy, port, "mnemonic_export")
+        self.assertEqual((d["only_a"], d["only_b"]), ([], []))
+        self.assertEqual(len(d["matched"]), 3)
+
 class TheCache(unittest.TestCase):
     def test_the_key_names_the_inputs_and_nothing_volatile(self):
         cache = FactsCache(None)

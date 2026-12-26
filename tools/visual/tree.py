@@ -242,7 +242,7 @@ def unsaid(fact: dict, semantic: list[dict] | None) -> list[dict]:
 
 
 def diff(a_nodes: list[dict] | None, b_nodes: list[dict] | None, template: str | None) -> dict | None:
-    """The elements of the two sides matched: by role, then by text, then by kind and place."""
+    """The elements of the two sides matched: by text, then by role, then by kind and place."""
     if a_nodes is None or b_nodes is None:
         return None
     a, b = normalize(a_nodes, "a", template), normalize(b_nodes, "b", template)
@@ -263,8 +263,12 @@ def diff(a_nodes: list[dict] | None, b_nodes: list[dict] | None, template: str |
         p, q = key_(x.get("text")), key_(y.get("text"))
         return bool(p) and bool(q) and p[:24] == q[:24] and x["type"] == y["type"]
 
-    passes = (("role", lambda x, y: bool(x.get("role")) and x.get("role") == y.get("role"), None),
-              ("text", lambda x, y: bool(x.get("text")) and _same_text(x["text"], y["text"]), None),
+    # the text first: a role is where the spec puts a row, and the legacy puts its controls
+    # where the legacy puts them, so a role falls on the control next to it (mnemonic_export:
+    # `save_sd` on 'Show as QR code'). Two elements of one role that say another thing are
+    # paired after the texts, and said to say another thing (text_b).
+    passes = (("text", lambda x, y: bool(x.get("text")) and _same_text(x["text"], y["text"]), None),
+              ("role", lambda x, y: bool(x.get("role")) and x.get("role") == y.get("role"), None),
               ("near", near, None),
               ("kind", lambda x, y: x["type"] == y["type"], NEAR_PX))
     for how, same, limit in passes:
